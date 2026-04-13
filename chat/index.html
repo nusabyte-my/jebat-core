@@ -610,8 +610,8 @@
         let isStreaming = false;
         
         const OLLAMA_URL = window.location.origin.includes('jebat.online') 
-            ? 'http://<JEBAT_MODEL_HOST>:11434' 
-            : 'http://<JEBAT_MODEL_HOST>:11434';
+            ? '/ollama' 
+            : '/ollama';
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
