@@ -4,7 +4,7 @@
 
 set -e
 
-VPS_HOST="root@<JEBAT_INGRESS_HOST>"
+VPS_HOST="root@<JEBAT_MODEL_HOST>"
 VPS_CODE_DIR="/var/www/jebat-core"
 LOCAL_DIR="$(cd "$(dirname "$0")" && pwd)"
 
