@@ -28,6 +28,28 @@ from .layers import (
 
 logger = logging.getLogger(__name__)
 
+# MemoryImportance (enum) → the 0..1 float EnhancedMemorySystem.encode expects.
+_IMPORTANCE_FLOATS = {
+    MemoryImportance.CRITICAL: 1.0,
+    MemoryImportance.HIGH: 0.8,
+    MemoryImportance.MEDIUM: 0.5,
+    MemoryImportance.LOW: 0.3,
+    MemoryImportance.TRIVIAL: 0.1,
+}
+
+
+def _importance_to_float(importance) -> float:
+    if isinstance(importance, MemoryImportance):
+        return _IMPORTANCE_FLOATS.get(importance, 0.5)
+    if isinstance(importance, str):
+        try:
+            return _IMPORTANCE_FLOATS.get(MemoryImportance(importance), 0.5)
+        except ValueError:
+            return 0.5
+    if isinstance(importance, (int, float)):
+        return max(0.0, min(1.0, float(importance)))
+    return 0.5
+
 
 class MemoryManager:
     """
@@ -185,11 +207,19 @@ class MemoryManager:
                 # dedup entirely and re-stored the same text on every call.
                 # Measured: 17 identical traces for one sentence. The linkage is
                 # carried by `source_trace_id` instead, which is not compared.
+                #
+                # Tags/importance/context MUST be forwarded: AutoMimpi scopes a
+                # dream cycle by `project:<name>` tags and `context.project_root`
+                # (project_traces in features/memory/automimpi.py). Dropping them
+                # made every `memory_store` fact untagged, so it was invisible to
+                # the project-scoped dream/analyze and leaked into every other
+                # project's global reads.
                 await enhanced.encode(
                     content=content,
                     memory_type=mem_type,
-                    importance=0.5,
-                    context={"user_id": user_id},
+                    importance=_importance_to_float(memory.metadata.importance),
+                    context={**memory.metadata.context, "user_id": user_id},
+                    tags=set(memory.metadata.tags) or None,
                     source_trace_id=memory.memory_id,
                 )
             except Exception:
