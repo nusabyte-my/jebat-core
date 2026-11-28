@@ -28,7 +28,7 @@
       "name": "JEBAT",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Linux, Windows, macOS",
-      "softwareVersion": "8.5.0",
+      "softwareVersion": "8.5.2",
       "description": "Sovereign AI command layer for model orchestration, persistent memory, MCP tool integration, and enterprise governance.",
       "url": "https://jebat.online",
       "license": "https://opensource.org/licenses/MIT",
@@ -56,7 +56,7 @@
   <div class="wrap nav-in">
     <a class="brand" href="#command">
       <span class="brand-logo"><picture><source type="image/webp" srcset="assets/Jebat-Transparent-ink.webp"><img src="assets/Jebat-Transparent-ink.png" alt="JEBAT logo" width="88" height="59"></picture></span>
-      <small>v8.5.0</small>
+      <small>v8.5.2</small>
     </a>
     <ul class="nav-links">
       <li><a href="#proof">Proof</a></li>
@@ -134,7 +134,7 @@
         <button class="jchip" type="button" aria-pressed="false" data-capture="teams">Teams</button>
       </div>
       <pre class="term-body" id="hero-cli-output" aria-live="polite">$ jebat status
-JEBAT v8.5.0
+JEBAT v8.5.2
   providers    0 configured · active: (none)
   agentix      0 deployed solutions · 0 recorded runs
   sessions     0 saved</pre>
@@ -486,7 +486,7 @@ jebat agentix runs</pre>
 <section class="section updates-section" id="updates" aria-labelledby="updates-title">
   <div class="wrap">
     <div class="updates-heading">
-      <div><span class="release-version">JEBAT 8.5.0</span><h2 id="updates-title">Latest updates</h2></div>
+      <div><span class="release-version">JEBAT 8.5.2</span><h2 id="updates-title">Latest updates</h2></div>
       <p>New capabilities, with the implementation and verification behind them.</p>
     </div>
     <div class="updates-layout">
@@ -525,12 +525,14 @@ jebat agentix runs</pre>
           <button class="jchip" id="install-tab-docker" data-install-method="docker" role="tab" aria-selected="false" onclick="switchInstall('docker',this)">Docker</button>
           <button class="jchip" id="install-tab-npx" data-install-method="npx" role="tab" aria-selected="false" onclick="switchInstall('npx',this)">npx</button>
           <button class="jchip" id="install-tab-remote" data-install-method="remote" role="tab" aria-selected="false" onclick="switchInstall('remote',this)">Remote HTTP</button>
+          <button class="jchip" id="install-tab-bunx" data-install-method="bunx" role="tab" aria-selected="false" onclick="switchInstall('bunx',this)">bunx</button>
         </div>
         <div class="tradeoffs" id="install-tradeoffs" aria-live="polite" aria-atomic="true">
           <div class="topt" data-for="cli"><b>Try locally: install on this machine</b><p><strong>Requires:</strong> Python 3.11+ with venv support, Git, curl, and Bash on Linux, macOS, or WSL. The installer downloads dependencies and may provision local inference; review the script before running it. Your IDE must be able to launch the installed <code>jebat</code> command.</p></div>
           <div class="topt" data-for="ide" hidden><b>Already installed: connect your IDE</b><p><strong>Requires:</strong> JEBAT installed with Python 3.11+ on the IDE’s machine and an MCP-capable IDE. Print the configuration for your client with <code>jebat mcp ide-config</code>. This option does not install JEBAT or configure a model provider.</p></div>
           <div class="topt" data-for="docker" hidden><b>Run a configured container</b><p><strong>Requires:</strong> Docker Engine with Compose, a JEBAT checkout, <code>.env.production</code> with a server API key, and the external network and data volume declared in the Compose file. Review the rendered configuration before starting services; keep the port private or put authenticated access behind TLS.</p></div>
           <div class="topt" data-for="npx" hidden><b>Try locally: use the npm launcher</b><p><strong>Requires:</strong> Node.js 18+ with npm/npx and Python 3.11+. First use may download the installer and dependencies; review the package and meet the installer’s platform prerequisites before granting tool access. No repository clone is needed before invoking the launcher.</p></div>
+          <div class="topt" data-for="bunx" hidden><b>Try locally: run with Bun</b><p><strong>Requires:</strong> Bun 1.0+ and Python 3.11+. Same launcher as npx — first use may download the installer and dependencies; review the package and meet the installer’s platform prerequisites before granting tool access. No global install needed.</p></div>
           <div class="topt" data-for="remote" hidden><b>Use a server: connect to Remote HTTP</b><p><strong>Requires:</strong> A running MCP endpoint over HTTPS, the server API key from your administrator, and an IDE that supports HTTP MCP. No local Python installation is needed for this connection. Use the authentication header your gateway requires—<code>Authorization: Bearer</code> or <code>X-API-Key</code>—and restrict server access. Never paste real keys into shared examples.</p></div>
         </div>
 

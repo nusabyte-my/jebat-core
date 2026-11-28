@@ -1,6 +1,6 @@
 {
   "name": "jebat-workspace",
-  "version": "8.5.0",
+  "version": "8.5.2",
   "private": true,
   "description": "JEBAT workspace root. The publishable launcher is @nusabyte/jebat in ./jebat-npm.",
   "type": "module",

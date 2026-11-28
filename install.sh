@@ -40,7 +40,7 @@ winpath() {
 }
 
 # ── constants ────────────────────────────────────────────────────────
-JEBAT_VERSION="8.5.0"
+JEBAT_VERSION="8.5.2"
 REPO_URL="${JEBAT_REPO_URL:-https://github.com/nusabyte-my/jebat-core.git}"
 INSTALL_DIR="${JEBAT_HOME:-$HOME/.local/jebat}"
 BIN_DIR="$HOME/.local/bin"

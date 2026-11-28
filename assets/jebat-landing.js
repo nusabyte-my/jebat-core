@@ -6,6 +6,7 @@ const INSTALL_CMDS = {
   ide: '# Print the templates, then copy the section for your IDE\njebat mcp ide-config\n\n# Start a local stdio server through the IDE configuration\n# command: jebat\n# args: ["mcp", "serve", "--transport", "stdio"]',
   docker: '# From a configured checkout: review external networks, volumes, and env_file first\ndocker compose -f infra/vps/vps/docker-compose.mcp.yml config\n\n# Start only after providing the required environment and credentials\ndocker compose -f infra/vps/vps/docker-compose.mcp.yml up -d\n\n# Inspect the actual health result; no success is assumed\ndocker inspect --format \'{{.State.Health.Status}}\' jebat-mcp',
   npx: '# Requires Node.js and Python 3.11+ already installed\nnpx @nusabyte/jebat mcp serve --transport stdio\n\n# The launcher may download dependencies on first use.\n# Review the package and configuration before granting tool access.',
+  bunx: '# Requires Bun and Python 3.11+ already installed\nbunx @nusabyte/jebat mcp serve --transport stdio\n\n# Same launcher as npx; Bun runs it without a global install.\n# Review the package and configuration before granting tool access.',
   remote: '# Choose your IDE in the configuration panel.\n# Replace the example URL with your running HTTPS MCP endpoint.\n# Supply the existing server key using the header your gateway requires.\n# Generating a new key alone does not grant access to an existing server.\n\n# Confirm authenticated tool discovery before running agents.\n# Require TLS and restricted network access.'
 };
 const LOCAL_SERVER = { command: 'jebat', args: ['mcp', 'serve', '--transport', 'stdio'] };
@@ -16,9 +17,10 @@ let selectedIde = 'cursor';
 function renderIdeConfig() {
   let server = LOCAL_SERVER;
   let transport = 'Local stdio';
-  if (selectedInstall === 'npx') {
-    server = { command: 'npx', args: ['@nusabyte/jebat', 'mcp', 'serve', '--transport', 'stdio'] };
-    transport = 'npm launcher · stdio';
+  if (selectedInstall === 'npx' || selectedInstall === 'bunx') {
+    const bin = selectedInstall === 'bunx' ? 'bunx' : 'npx';
+    server = { command: bin, args: ['@nusabyte/jebat', 'mcp', 'serve', '--transport', 'stdio'] };
+    transport = (selectedInstall === 'bunx' ? 'bunx' : 'npm') + ' launcher · stdio';
   } else if (selectedInstall === 'docker' || selectedInstall === 'remote') {
     server = {
       type: 'http',
@@ -61,8 +63,8 @@ function switchInstall(method, button) {
   document.getElementById('verify-command-wrap').hidden = http;
   document.getElementById('verify-local-note').hidden = http;
   document.getElementById('verify-http-note').hidden = !http;
-  const command = method === 'npx' ? 'npx @nusabyte/jebat ' : 'jebat ';
-  document.getElementById('verify-command').textContent = command + 'doctor\n' + command + 'mcp ide-config';
+  const launcher = method === 'bunx' ? 'bunx @nusabyte/jebat ' : method === 'npx' ? 'npx @nusabyte/jebat ' : 'jebat ';
+  document.getElementById('verify-command').textContent = launcher + 'doctor\n' + launcher + 'mcp ide-config';
 }
 
 function switchIde(ide, button) {

@@ -18,7 +18,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const PACKAGE_NAME = 'jebat';
-const JEBAT_VERSION = '8.5.1';
+const JEBAT_VERSION = '8.5.2';
 
 // Canonical bootstrap script. The raw GitHub URL ALWAYS serves the script as
 // plaintext, so it is the reliable default for both humans and agents.
@@ -111,6 +111,22 @@ function fetchJson(url) {
   });
 }
 
+// Download binary content to a Buffer; resolves null on any failure.
+function fetchBuffer(url, redirects = 0) {
+  return new Promise((resolve) => {
+    https.get(url, { timeout: 120000 }, (res) => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects < 5) {
+        res.resume();
+        return resolve(fetchBuffer(res.headers.location, redirects + 1));
+      }
+      if (!res.statusCode || res.statusCode !== 200) { res.resume(); return resolve(null); }
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve(Buffer.concat(chunks)));
+    }).on('error', () => resolve(null)).on('timeout', function () { this.destroy(); resolve(null); });
+  });
+}
+
 // Download the installer and run it with bash (--yes --quiet for agents/CI).
 // Falls back to the alternate URL if the primary returns HTML or fails.
 async function installJebat() {
@@ -118,10 +134,8 @@ async function installJebat() {
   log('Bootstrapping JEBAT via the installer…');
 
   if (!hasCommand('bash')) {
-    if (IS_WIN) {
-      error('bash not found. On Windows, install Git for Windows (adds bash to PATH) or run inside WSL, then retry: npx @nusabyte/jebat repl');
-    }
-    error('bash not found. Install bash and retry: npx @nusabyte/jebat repl');
+    log('bash not found — using the pure-Python bootstrap (same venv layout as install.sh).');
+    return installJebatNoBash();
   }
 
   // An explicit JEBAT_INSTALL_SCRIPT is authoritative: no remote fallback,
@@ -160,6 +174,56 @@ async function installJebat() {
   if (!py || !hasJebat(py)) error('JEBAT install did not complete. Check the logs above.');
   stepDone(t, 'jebat_cli_new importable');
   return true;
+}
+
+// Pure-Python bootstrap used when bash is unavailable (Windows without
+// Git-Bash/WSL, minimal POSIX). Mirrors install.sh: $JEBAT_HOME venv,
+// source checkout, editable install with the same extras. Uses only the
+// Python stdlib (venv, zipfile) — no shell script execution.
+async function installJebatNoBash() {
+  const TOTAL = 4;
+  const installDir = process.env.JEBAT_HOME || resolve(os.homedir(), '.local', 'jebat');
+  const venvDir = resolve(installDir, 'venv');
+  const vpy = IS_WIN ? resolve(venvDir, 'Scripts', 'python.exe') : resolve(venvDir, 'bin', 'python');
+  const py = findPython();
+  if (!py) error('Python 3.11+ not found. Install it from https://python.org and retry.');
+
+  let t = step(1, TOTAL, 'downloading source zipball');
+  const zipPath = resolve(os.tmpdir(), `jebat-source-${Date.now()}.zip`);
+  const buf = await fetchBuffer('https://github.com/nusabyte-my/jebat-core/archive/refs/heads/main.zip');
+  if (!buf) error('Failed to download the JEBAT source zipball (network). Retry, or install bash and run: npx @nusabyte/jebat update');
+  fs.writeFileSync(zipPath, buf);
+  stepDone(t, `${(buf.length / 1024 / 1024).toFixed(1)} MB`);
+
+  t = step(2, TOTAL, 'provisioning venv');
+  fs.mkdirSync(installDir, { recursive: true });
+  if (spawnSync(py[0], [...py.slice(1), '-m', 'venv', venvDir], { stdio: 'inherit' }).status !== 0) {
+    error(`Failed to create the venv at ${venvDir}`);
+  }
+  if (!fs.existsSync(vpy)) error(`venv python missing at ${vpy}`);
+  spawnSync(vpy, ['-m', 'pip', 'install', '--quiet', '--upgrade', 'pip'], { stdio: 'inherit' });
+  stepDone(t, venvDir);
+
+  t = step(3, TOTAL, 'extracting source');
+  // Extract under $JEBAT_HOME; the editable install points at the extracted
+  // checkout, so it stays in place (no rename) to keep `pip install -e` valid.
+  if (spawnSync(vpy, ['-c', 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])', zipPath, installDir], { stdio: 'pipe' }).status !== 0) {
+    error('Failed to extract the source archive');
+  }
+  stepDone(t, 'extracted');
+  fs.unlinkSync(zipPath);
+
+  t = step(4, TOTAL, 'installing jebat CLI (editable + security,channels extras)');
+  const src = [resolve(installDir, 'jebat-core-main'), installDir].find((p) => fs.existsSync(resolve(p, 'pyproject.toml')));
+  if (!src) error(`Source checkout with pyproject.toml not found under ${installDir}`);
+  const r = spawnSync(vpy, ['-m', 'pip', 'install', '--quiet', '-e', `${src}[security,channels]`], {
+    stdio: 'inherit',
+    env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+  });
+  if (r.status !== 0) error('pip install failed. Set JEBAT_PYTHON to a Python 3.11+ binary and retry, or install bash for the full installer: https://jebat.online/install.html');
+  stepDone(t, 'jebat CLI installed');
+
+  return fs.existsSync(vpy) && spawnSync(vpy, ['-c', 'import jebat_cli_new'], { stdio: 'pipe', cwd: os.tmpdir() }).status === 0;
 }
 
 let _warned = false;
@@ -246,6 +310,8 @@ function printHelp() {
 Usage: npx @nusabyte/jebat [command] [options]
 
 Commands:
+  setup             Assisted installer: detects runtime + IDEs, asks before each step
+  install           Install the JEBAT runtime (non-interactive bootstrap)
   repl              Start interactive REPL (default)
   chat <prompt>     One-shot chat
   agent <prompt>    Run one-shot agent task
@@ -261,18 +327,21 @@ Commands:
   --version         Show version
   --help            Show this help
 
+Options:
+  --dry-run         Show what setup would do, change nothing (with setup)
 Examples:
-  npx @nusabyte/jebat repl
+  bunx @nusabyte/jebat repl
   npx @nusabyte/jebat chat "Hello JEBAT"
   npx @nusabyte/jebat agent "Audit all API endpoints in src/services"
   npx @nusabyte/jebat code "Create a REST API"
   npx @nusabyte/jebat webui
   npx @nusabyte/jebat mcp serve --transport stdio
+  npx @nusabyte/jebat setup
 
 Installation:
   This wrapper installs the Python package automatically on first run.
-  Requires: Python 3.11+, pip, Git, and bash (Git for Windows or WSL on Windows).
-  No sudo required. For AI agents / CI, installation is non-interactive.
+  Or run the assisted installer (auto-detects Python, IDEs; asks before each step):
+    npx @nusabyte/jebat setup [--dry-run] [--ide=cursor,vscode] [--yes]
 
 MCP:
   Start the server through the installed CLI:
@@ -294,6 +363,17 @@ async function main() {
     console.log(`JEBAT ${JEBAT_VERSION} (npm wrapper)`);
     return;
   }
+
+  if (args[0] === 'setup') {
+    const { runSetup } = await import('./setup.js');
+    process.exit(await runSetup(args.slice(1), { selfPath: __filename }));
+  }
+
+  if (args[0] === 'install') {
+    const ok = await installJebat();
+    process.exit(ok ? 0 : 1);
+  }
+
 
   if (args[0] === 'deps' || args.includes('--check-deps')) {
     const py = venvPython() || findPython();
@@ -333,4 +413,11 @@ async function main() {
   runJebat(installed, args);
 }
 
-main().catch((err) => error(`Unexpected error: ${err.message}`));
+// ── exports for setup.js ──────────────────────────────────────────────
+// main() runs only when this file is the entry point, so setup.js can
+// import the bootstrap helpers without re-triggering the CLI.
+export { log, warnOnce, error, hasCommand, findPython, venvPython, hasJebat, runJebat, installJebat, fetchBuffer, IS_WIN, JEBAT_VERSION };
+
+import { pathToFileURL } from 'url';
+const invokedDirectly = process.argv[1] && (process.argv[1] === __filename || import.meta.url === pathToFileURL(resolve(process.argv[1])).href);
+if (invokedDirectly) main().catch((err) => error(`Unexpected error: ${err.message}`));
