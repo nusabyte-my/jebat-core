@@ -1,0 +1,10 @@
+{
+  "id": "missing-headers",
+  "title": "Are my security headers correct?",
+  "detail": "Audits HSTS, CSP, frame policy, and MIME-sniffing protection on the fixture.",
+  "target_type": "website",
+  "default_target": "http://127.0.0.1:3100",
+  "mode": "auto",
+  "visibility": "n/a",
+  "expected": ["security_header"]
+}
