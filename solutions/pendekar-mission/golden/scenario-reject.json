@@ -1,0 +1,13 @@
+{
+  "task": "Reject an unknown Pendekar Mission scenario id and report the exact refusal reason plus how to discover valid ids.",
+  "checks": [
+    {
+      "type": "regex",
+      "value": "(unknown scenario|INTAKE REJECTED|not-a-scenario)"
+    },
+    {
+      "type": "regex",
+      "value": "(--list)"
+    }
+  ]
+}
