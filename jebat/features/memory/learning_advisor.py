@@ -47,7 +47,11 @@ class LearningAdvisor:
             if focus and not any(focus.casefold() in t.content.casefold() or any(focus.casefold() in tag.casefold() for tag in t.tags) for t in evidence):
                 continue
             # A decision applies to this evidence version, not all future occurrences.
-            source = json.dumps([item["type"], item["action"], item["evidence_count"], [
+            # Hash ONLY the evidence snapshot — not the volatile global evidence_count.
+            # The count rises whenever any memory accrues anywhere, so including it made
+            # every advise() run mint a new source_id (and a new KB row) for identical
+            # advice: 117 rows for 4 distinct recommendations before this fix.
+            source = json.dumps([item["type"], item["action"], [
                 [t.trace_id, t.content, t.confidence, t.created_at.isoformat(), t.last_accessed.isoformat()]
                 for t in evidence
             ]], sort_keys=True)
