@@ -1,0 +1,13 @@
+{
+  "task": "Contract a Pendekar mission non-interactively: path D:/Jebat, recommended objective, website target http://127.0.0.1:3100, authority owned, dry-run. Report the mission_id (or DRY-RUN output) and the NEXT step line.",
+  "checks": [
+    {
+      "type": "regex",
+      "value": "(CONTRACTED|DRY-RUN|mission-\\d{8}-\\d{6}|brief\\.json)"
+    },
+    {
+      "type": "regex",
+      "value": "(mend_plan|LOOP TERTIB|Sumpah|sumpah)"
+    }
+  ]
+}
