@@ -591,6 +591,23 @@ jebat mcp ide-config</pre>
       </div>
     </div>
 
+
+    <div class="panel" style="margin-top:16px">
+      <h3 style="margin-bottom:6px">Easiest path: assisted setup</h3>
+      <p class="learning-footnote" style="margin-bottom:12px">One command on Windows, macOS, or Linux. Detects Python and installed IDEs, shows a plan, asks before each step. On Windows it works without bash.</p>
+      <div class="code-wrap">
+        <button class="code-copy copy-button" type="button" onclick="copySnippet('setup-command',this)" aria-label="Copy assisted setup command" aria-describedby="copy-feedback-setup" data-feedback="copy-feedback-setup"><span class="copy-label">Copy</span></button>
+        <pre class="code" id="setup-command">npx @nusabyte/jebat setup
+# or with Bun:  bunx @nusabyte/jebat setup
+# preview only: npx @nusabyte/jebat setup --dry-run
+# CI, no prompts: npx @nusabyte/jebat setup --yes</pre>
+      </div>
+      <p class="copy-feedback" id="copy-feedback-setup"></p>
+    </div>
+
+    <div class="panel" style="margin-top:16px;overflow-x:auto">
+      <img src="assets/install-flow.svg" alt="JEBAT assisted installation workflow: run the launcher, detect environment and IDEs, install the runtime if Python is missing, write MCP config after asking, verify with jebat doctor" style="max-width:100%;height:auto;display:block;" loading="lazy">
+    </div>
     <p class="learning-footnote">Installation snippets are commands/configuration examples, not evidence of a live connection. Check your server response, authentication, and project root before relying on it.</p>
   </div>
 </section>
