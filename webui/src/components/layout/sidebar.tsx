@@ -13,6 +13,7 @@ import {
   Settings,
   Server,
   BarChart3,
+  ClipboardList,
   ChevronLeft,
   ChevronRight,
   LogOut,
@@ -20,12 +21,13 @@ import {
 import { useAuthStore } from '@/store/auth';
 
 const navigation = [
-  { name: 'Chat', href: '/chat', icon: MessageSquare },
-  { name: 'Memories', href: '/memories', icon: Database },
-  { name: 'Agents', href: '/agents', icon: Bot },
-  { name: 'Analytics', href: '/analytics', icon: BarChart3 },
-  { name: 'Channels', href: '/channels', icon: Server },
-  { name: 'Settings', href: '/settings', icon: Settings },
+  { name: 'Chat', href: '/dashboard/chat', icon: MessageSquare },
+  { name: 'Missions', href: '/dashboard/missions', icon: ClipboardList },
+  { name: 'Memories', href: '/dashboard/memories', icon: Database },
+  { name: 'Agents', href: '/dashboard/agents', icon: Bot },
+  { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart3 },
+  { name: 'Channels', href: '/dashboard/channels', icon: Server },
+  { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
 
 export function Sidebar() {

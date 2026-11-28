@@ -4487,6 +4487,8 @@ def main():
 
     if args[0] == "learning":
 
+        from jebat_cli_new.learning_command import run_learning_command
+
         return run_learning_command(args[1:])
 
     if args[0] == "workflow":

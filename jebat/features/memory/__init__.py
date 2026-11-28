@@ -1097,7 +1097,7 @@ class EnhancedMemorySystem:
         # `force`: an explicit forget may empty the store, which the
         # anti-clobber guard would otherwise refuse to persist — the deletion
         # would look applied in-process and reappear on the next load.
-        self._save(force=True)
+        self._save(force=True, deleted_ids=frozenset(doomed))
         return len(doomed)
 
     async def _auto_associate(self, trace: MemoryTrace):
@@ -1148,7 +1148,7 @@ class EnhancedMemorySystem:
 
     # ── Persistence ─────────────────────────────────────────────────
 
-    def _save(self, force: bool = False):
+    def _save(self, force: bool = False, *, deleted_ids: frozenset[str] = frozenset()):
         """Save memory to disk. Failure is surfaced loudly — a silently
         swallowed save exception previously lost traces with no trace of
         the error (a corrupt trace made the whole write no-op).
@@ -1179,7 +1179,7 @@ class EnhancedMemorySystem:
                     with open(self.traces_file, encoding="utf-8") as f:
                         persisted = json.load(f).get("traces", {})
                     for key, raw in persisted.items():
-                        if key not in self.traces:
+                        if key not in self.traces and key not in deleted_ids:
                             item = dict(raw)
                             for field_name in ("created_at", "last_accessed", "last_reinforced", "last_consolidated"):
                                 if item.get(field_name):

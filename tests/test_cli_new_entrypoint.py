@@ -1,6 +1,7 @@
 """CLI entrypoint contracts for terminal and automation compatibility."""
 
 import os
+from pathlib import Path
 import subprocess
 import sys
 
@@ -64,3 +65,25 @@ def test_init_dispatches_workspace_capture(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr("sys.argv", ["jebat", "--no-extensions", "init"])
     assert main() == 0
     assert (tmp_path / "AGENTS.md").is_file()
+
+
+@pytest.mark.unit
+def test_learning_help_dispatches_to_learning_command(tmp_path) -> None:
+    """The module entrypoint must reach the learning parser, not inference."""
+    environment = os.environ.copy()
+    environment.update(
+        HOME=str(tmp_path),
+        USERPROFILE=str(tmp_path),
+        PYTHONPATH=str(Path(__file__).resolve().parents[1]),
+    )
+    completed = subprocess.run(
+        [sys.executable, "-m", "jebat_cli_new", "--no-extensions", "learning", "--help"],
+        cwd=tmp_path,
+        capture_output=True,
+        env=environment,
+        timeout=30,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert b"usage: jebat learning" in completed.stdout
+    assert b"advise" in completed.stdout

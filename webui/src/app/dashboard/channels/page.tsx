@@ -43,7 +43,10 @@ const channels = [
 
 export default function ChannelsPage() {
   const { isAuthenticated } = useAuth();
-
+  const [origin, setOrigin] = React.useState('');
+  React.useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -135,7 +138,7 @@ export default function ChannelsPage() {
                 </Button>
               </div>
               <div className="text-xs text-muted-foreground">
-                Webhook URL: <code className="bg-muted px-1 rounded">{window.location.origin}/webhook/{channel.id}</code>
+                Webhook URL: <code className="bg-muted px-1 rounded">{origin}/webhook/{channel.id}</code>
               </div>
             </CardContent>
           </Card>
