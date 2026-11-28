@@ -112,7 +112,7 @@
 <!-- Hero -->
 <section class="hero">
     <div class="container">
-        <div class="hero-badge">v8.2.0 — Now Available</div>
+        <div class="hero-badge">v8.5.2 — Now Available</div>
         <h1>Install <span style="color:var(--cyan)">JEBAT</span></h1>
         <p>Sovereign Agent Operating System. One command. Three surfaces. Your data never leaves your network.</p>
 
@@ -123,6 +123,15 @@
                 curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash
             </div>
             <button class="copy-btn" onclick="navigator.clipboard.writeText('curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash')">Copy</button>
+        </div>
+
+        <div class="install-box">
+            <div class="install-label">Assisted setup — detects everything, asks before each step</div>
+            <div class="install-cmd">
+                <span class="comment"># Windows · macOS · Linux (no bash needed on Windows)</span><br>
+                npx @nusabyte/jebat setup
+            </div>
+            <button class="copy-btn" onclick="navigator.clipboard.writeText('npx @nusabyte/jebat setup')">Copy</button>
         </div>
 
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
@@ -258,6 +267,25 @@
 <span class="comment"># Or install globally</span>
 <span class="cmd">npm install -g @nusabyte/jebat</span>
 <span class="cmd">jebat repl</span></pre>
+        </div>
+
+        <div class="code-block">
+            <pre><span class="comment"># Preview what setup would do (changes nothing)</span>
+<span class="cmd">npx @nusabyte/jebat setup --dry-run</span>
+
+<span class="comment"># CI / non-interactive</span>
+<span class="cmd">npx @nusabyte/jebat setup --yes</span></pre>
+        </div>
+    </div>
+</section>
+
+<!-- Install workflow -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Installation workflow</h2>
+        <p class="section-desc">What <code>npx @nusabyte/jebat setup</code> does, end to end.</p>
+        <div style="background:var(--bg-card, #12121a); border:1px solid var(--line, #2a2a3a); border-radius:14px; padding:16px; overflow-x:auto;">
+            <img src="assets/install-flow.svg" alt="JEBAT assisted installation workflow: run launcher, detect environment and IDEs, install runtime if Python missing, write MCP config after asking, verify with jebat doctor" style="max-width:100%; height:auto; display:block;">
         </div>
     </div>
 </section>
