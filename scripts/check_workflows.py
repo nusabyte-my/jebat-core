@@ -52,10 +52,15 @@ async def check_memory():
         await tools.session_learning_commit("handoff", ["durable workflow boundary"])
         recalled = await tools.project_recall(query="durable workflow boundary")
         assert [fact["content"] for fact in recalled["facts"]] == ["durable workflow boundary"]
+        handoff_id = recalled["facts"][0]["memory_id"]
+        sibling = EnhancedMemorySystem(storage_path=memory.storage_path)
+        sibling_fact = await sibling.encode("Independent writer fact", memory_type=MemoryType.SEMANTIC)
+        assert sibling_fact.trace_id not in memory.traces
         assert (await tools.project_forget(own.trace_id))["status"] == "deleted"
+        assert own.trace_id not in memory.traces
     persisted = EnhancedMemorySystem(storage_path=memory.storage_path)
     assert own.trace_id not in persisted.traces
-    assert foreign.trace_id in persisted.traces
+    assert {foreign.trace_id, handoff_id, sibling_fact.trace_id} <= persisted.traces.keys()
     print("PASS project recall, deletion boundary, handoff persistence")
 
 

@@ -60,6 +60,22 @@ def _project_name() -> str:
     return Path(os.getcwd()).name or "workspace"
 
 
+def _scope(
+    project: Optional[str] = None,
+    project_root: Optional[str] = None,
+) -> tuple[str, str]:
+    """Resolve the project scope of one call.
+
+    cwd is only truthful for stdio clients, where one process serves one
+    workspace. The streamable-http server is long-lived and launched from
+    D:\\Jebat, so its cwd names the hub, not the caller's workspace: remote
+    callers pass their workspace in, and cwd stays the fallback.
+    """
+    root = str(Path(project_root).expanduser().resolve()) if project_root else str(Path.cwd().resolve())
+    name = project.strip() if isinstance(project, str) and project.strip() else (Path(root).name or "workspace")
+    return name, root
+
+
 def _get_memory() -> EnhancedMemorySystem:
     global _memory
     if _memory is None:
@@ -80,10 +96,10 @@ def _get_selflearn() -> SelfLearn:
     return _selflearn
 
 
-def _get_learning_advisor() -> LearningAdvisor:
+def _get_learning_advisor(project_root: Optional[str] = None) -> LearningAdvisor:
     from jebat.features.wiki.wiki_rag import _get_store
 
-    return LearningAdvisor(_get_memory(), _get_store(), str(Path.cwd().resolve()))
+    return LearningAdvisor(_get_memory(), _get_store(), project_root or str(Path.cwd().resolve()))
 
 
 def _project_context_filter() -> str:
@@ -93,17 +109,18 @@ def _project_context_filter() -> str:
 
 # ── mimpi_dream ─────────────────────────────────────────────────────────
 
-def _workspace_dream_state_path() -> Path:
-    """Workspace mirror of dream state: <cwd>/memory/.dream-state.json.
+def _workspace_dream_state_path(project_root: Optional[str] = None) -> Path:
+    """Workspace mirror of dream state: <project_root>/memory/.dream-state.json.
 
     The JEBAT skill's dream-gate check reads THIS file, so it keeps its path and
     camelCase schema for compatibility. Its values are a *view* of the canonical
     state in the dream engine — it is not a second ledger.
     """
-    return Path(os.getcwd()) / "memory" / ".dream-state.json"
+    root = Path(project_root) if project_root else Path(os.getcwd())
+    return root / "memory" / ".dream-state.json"
 
 
-def _mirror_dream_state_to_workspace() -> Optional[str]:
+def _mirror_dream_state_to_workspace(project_root: Optional[str] = None) -> Optional[str]:
     """Refresh the workspace bootstrap file from the canonical dream state.
 
     Reads the canonical state from disk rather than the in-memory engine, so the
@@ -115,7 +132,7 @@ def _mirror_dream_state_to_workspace() -> Optional[str]:
 
     state = load_dream_state()
     last = state.get("last_dream")
-    path = _workspace_dream_state_path()
+    path = _workspace_dream_state_path(project_root)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "lastDreamAt": last,
@@ -139,6 +156,18 @@ def _mirror_dream_state_to_workspace() -> Optional[str]:
                 "default": False,
                 "description": "Force a full consolidation cycle even if recently run.",
             },
+            "project": {
+                "type": "string",
+                "description": "Project name to scope the cycle. Pass the caller's "
+                    "workspace when using the shared HTTP server; defaults to the "
+                    "server's cwd name.",
+            },
+            "project_root": {
+                "type": "string",
+                "description": "Absolute workspace path to scope the cycle (e.g. "
+                    "'E:/AI-Dev/nusabyte-project/CetakTshirt'). Strongly recommended "
+                    "for HTTP clients: the shared server's cwd is not the workspace.",
+            },
         },
     },
     safety_tier="auto",
@@ -146,31 +175,32 @@ def _mirror_dream_state_to_workspace() -> Optional[str]:
     description="Run JEBAT's dream cycle: consolidate memories, extract patterns, "
                 "assess learning profile, and produce personalized suggestions. "
                 "This is how JEBAT 'remembers the project' — call it to turn "
-                "recent session activity into durable knowledge.",
+                "recent session activity into durable knowledge. On the shared HTTP "
+                "server, pass project_root so the cycle scopes to the workspace.",
 )
-async def mimpi_dream(force: bool = False) -> dict[str, Any]:
-    """Consolidate the active project's evidence and persist its report in the KB."""
+async def mimpi_dream(force: bool = False, project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
+    """Consolidate the scoped project's evidence and persist its report in the KB."""
     engine = _get_automimpi()
-    root = str(Path.cwd().resolve())
+    name, root = _scope(project, project_root)
     try:
-        advisor = _get_learning_advisor()
+        advisor = _get_learning_advisor(root)
         previous = await asyncio.to_thread(advisor.kb.search_learning, root, "", "dream", 1)
         if previous["records"]:
             from datetime import datetime, timezone
             last = datetime.fromtimestamp(previous["records"][0]["created_at"], timezone.utc)
-            engine._last_scope_dream[(_project_name(), root)] = last
-        report = await engine.dream(force=force, project=_project_name(), project_root=root)
+            engine._last_scope_dream[(name, root)] = last
+        report = await engine.dream(force=force, project=name, project_root=root)
     except Exception as exc:
         return {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
     payload = asdict(report)
     for suggestion in payload["suggestions"]:
         suggestion["type"] = suggestion.pop("suggestion_type").value
         suggestion["urgency"] = suggestion["urgency"].value
-    payload.update(status="ok" if report.status == "completed" else "skipped", project=_project_name(), project_root=root)
+    payload.update(status="ok" if report.status == "completed" else "skipped", project=name, project_root=root)
     if report.status == "completed":
         try:
             payload["kb_record_id"] = await asyncio.to_thread(advisor.record_dream, report, engine.dream_count)
-            payload["dream_state_mirror"] = _mirror_dream_state_to_workspace()
+            payload["dream_state_mirror"] = _mirror_dream_state_to_workspace(root)
         except Exception as exc:
             # Consolidation already committed: do not report it as rolled back.
             payload.update(status="partial", persistence_error=f"{type(exc).__name__}: {exc}")
@@ -183,19 +213,24 @@ async def mimpi_dream(force: bool = False) -> dict[str, Any]:
     "mimpi_status",
     schema={
         "type": "object",
-        "properties": {},
+        "properties": {
+            "project": {"type": "string", "description": "Project name to report against. Defaults to the server cwd name."},
+            "project_root": {"type": "string", "description": "Absolute workspace path to report against; recommended for HTTP clients."},
+        },
     },
     safety_tier="auto",
     timeout=10,
     description="Get autoMimpi engine status: dream count, memory count, patterns, "
                 "generalizations, and last dream timestamp.",
 )
-async def mimpi_status() -> dict[str, Any]:
+async def mimpi_status(project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
     """Get autoMimpi status."""
     engine = _get_automimpi()
+    name, root = _scope(project, project_root)
     try:
-        return {"status": "ok", **engine.get_status(), "counter_scope": "shared memory store", "project_root": str(Path.cwd().resolve()),
-                "kb": await learning_kb_status()}
+        return {"status": "ok", **engine.get_status(), "counter_scope": "shared memory store",
+                "project": name, "project_root": root,
+                "kb": await learning_kb_status(project=name, project_root=root)}
     except Exception as e:
         return {"status": "error", "error": f"{type(e).__name__}: {e}"}
 
@@ -212,6 +247,8 @@ async def mimpi_status() -> dict[str, Any]:
                 "default": True,
                 "description": "Also return project-specific context facts from memory.",
             },
+            "project": {"type": "string", "description": "Project name to analyze. Defaults to the server cwd name."},
+            "project_root": {"type": "string", "description": "Absolute workspace path to analyze; recommended for HTTP clients."},
         },
     },
     safety_tier="auto",
@@ -220,23 +257,24 @@ async def mimpi_status() -> dict[str, Any]:
                 "knowledge coverage, learning velocity, retention health, and "
                 "recommendations. Use to adapt behavior to the current project.",
 )
-async def selflearn_analyze(include_project: bool = True) -> dict[str, Any]:
+async def selflearn_analyze(include_project: bool = True, project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
     """Full self-learning analysis."""
     engine = _get_selflearn()
     memory = _get_memory()
+    name, root = _scope(project, project_root)
     try:
-        analysis = engine.analyze(_project_name(), str(Path.cwd().resolve()))
+        analysis = engine.analyze(name, root)
     except Exception as e:
         return {"status": "error", "error": f"{type(e).__name__}: {e}"}
 
     result: Dict[str, Any] = {
         "status": "ok",
-        "project": _project_name(),
+        "project": name,
         "analysis": analysis,
-        "project_root": str(Path.cwd().resolve()),
+        "project_root": root,
     }
     if include_project:
-        project_facts = _recall_project_facts(memory)
+        project_facts = _recall_project_facts(memory, name, root)
         if project_facts:
             result["project_facts"] = project_facts
     return result
@@ -268,6 +306,18 @@ async def selflearn_analyze(include_project: bool = True) -> dict[str, Any]:
                 "default": 0.5,
                 "description": "Importance 0-1. High-importance facts survive consolidation.",
             },
+            "project": {
+                "type": "string",
+                "description": "Project name this fact belongs to. Defaults to the "
+                    "server cwd name — pass the caller's workspace name on the shared "
+                    "HTTP server.",
+            },
+            "project_root": {
+                "type": "string",
+                "description": "Absolute workspace path this fact belongs to (e.g. "
+                    "'E:/AI-Dev/nusabyte-project/CetakTshirt'). Strongly recommended "
+                    "for HTTP clients, which otherwise inherit D:/Jebat.",
+            },
         },
         "required": ["fact"],
     },
@@ -275,9 +325,11 @@ async def selflearn_analyze(include_project: bool = True) -> dict[str, Any]:
     timeout=10,
     description="Remember a durable fact about the current project: stack, build "
                 "commands, conventions, environment quirks, gotchas, or goals. "
-                "The IDE recalls these via project_recall in future sessions.",
+                "The IDE recalls these via project_recall in future sessions. "
+                "On the shared HTTP server, pass project_root so recall scopes correctly.",
 )
-async def project_remember(fact: str, category: str = "other", importance: float = 0.5) -> dict[str, Any]:
+async def project_remember(fact: str, category: str = "other", importance: float = 0.5,
+                           project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
     """Store a project context fact as a tagged semantic memory."""
     import math
     if not isinstance(fact, str) or not fact.strip() or len(fact) > 16000:
@@ -288,12 +340,12 @@ async def project_remember(fact: str, category: str = "other", importance: float
         raise ValueError("importance must be a finite value from 0 to 1")
     fact = redact_learning_text(fact)
     memory = _get_memory()
-    project = _project_name()
-    tags = {PROJECT_TAG, f"project:{project}", f"category:{category}"}
+    name, root = _scope(project, project_root)
+    tags = {PROJECT_TAG, f"project:{name}", f"category:{category}"}
     try:
         trace = await memory.encode(
-            context={"project_root": str(Path.cwd().resolve())},
-            content=f"[{project}][{category}] {fact}",
+            context={"project_root": root},
+            content=f"[{name}][{category}] {fact}",
             memory_type=MemoryType.SEMANTIC,
             tags=tags,
             importance=importance,
@@ -301,7 +353,8 @@ async def project_remember(fact: str, category: str = "other", importance: float
         return {
             "status": "stored",
             "memory_id": trace.trace_id,
-            "project": project,
+            "project": name,
+            "project_root": root,
             "category": category,
             "fact": fact,
         }
@@ -333,18 +386,30 @@ async def project_remember(fact: str, category: str = "other", importance: float
                 "default": 20,
                 "description": "Max facts to return.",
             },
+            "project": {
+                "type": "string",
+                "description": "Project name to recall. Defaults to the server cwd name.",
+            },
+            "project_root": {
+                "type": "string",
+                "description": "Absolute workspace path to recall (e.g. "
+                    "'E:/AI-Dev/nusabyte-project/CetakTshirt'); recommended for HTTP clients.",
+            },
         },
     },
     safety_tier="auto",
     timeout=10,
     description="Recall durable facts about the current project that were stored "
                 "with project_remember. Call this at the start of a session to "
-                "remember the project's stack, commands, conventions, and gotchas.",
+                "remember the project's stack, commands, conventions, and gotchas. "
+                "On the shared HTTP server, pass project_root or facts stay invisible.",
 )
-async def project_recall(category: str = "all", query: str = "", limit: int = 20) -> dict[str, Any]:
+async def project_recall(category: str = "all", query: str = "", limit: int = 20,
+                         project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
     """Recall project context facts from memory."""
     memory = _get_memory()
-    facts = _recall_project_facts(memory)
+    name, root = _scope(project, project_root)
+    facts = _recall_project_facts(memory, name, root)
 
     # Filter by category
     if category != "all":
@@ -369,20 +434,23 @@ async def project_recall(category: str = "all", query: str = "", limit: int = 20
     )
     return {
         "status": "ok",
-        "project": _project_name(),
-        "project_root": str(Path.cwd().resolve()),
+        "project": name,
+        "project_root": root,
         "count": len(facts[:limit]),
         "facts": facts[:limit],
     }
 
 
-def _recall_project_facts(memory: EnhancedMemorySystem) -> List[Dict[str, Any]]:
-    """Extract only traces explicitly tagged for the active server project."""
+def _recall_project_facts(memory: EnhancedMemorySystem,
+                          project: Optional[str] = None,
+                          project_root: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Extract only traces explicitly tagged for the scoped project."""
     import re
     _prefix_re = re.compile(r"^\[([^\]]+)\]\[([^\]]+)\]\s*(.*)$")
     facts = []
-    project_tag = f"project:{_project_name()}"
-    for trace in project_traces(memory, _project_name(), str(Path.cwd().resolve())):
+    name, root = _scope(project, project_root)
+    project_tag = f"project:{name}"
+    for trace in project_traces(memory, name, root):
         if PROJECT_TAG not in trace.tags or project_tag not in trace.tags:
             continue
         content = trace.content
@@ -414,6 +482,8 @@ def _recall_project_facts(memory: EnhancedMemorySystem) -> List[Dict[str, Any]]:
                 "type": "string",
                 "description": "memory_id from project_recall results.",
             },
+            "project": {"type": "string", "description": "Project name to forget within. Defaults to the server cwd name."},
+            "project_root": {"type": "string", "description": "Absolute workspace path to forget within; recommended for HTTP clients."},
         },
         "required": ["memory_id"],
     },
@@ -421,10 +491,11 @@ def _recall_project_facts(memory: EnhancedMemorySystem) -> List[Dict[str, Any]]:
     timeout=10,
     description="Forget a single project fact by its memory_id.",
 )
-async def project_forget(memory_id: str) -> dict[str, Any]:
+async def project_forget(memory_id: str, project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
     """Delete a project memory by ID."""
     memory = _get_memory()
-    allowed = {t.trace_id for t in project_traces(memory, _project_name(), str(Path.cwd().resolve())) if PROJECT_TAG in t.tags}
+    name, root = _scope(project, project_root)
+    allowed = {t.trace_id for t in project_traces(memory, name, root) if PROJECT_TAG in t.tags}
     if memory_id in allowed:
         memory.forget(memory_id)
         return {"status": "deleted", "memory_id": memory_id}
@@ -437,7 +508,10 @@ async def project_forget(memory_id: str) -> dict[str, Any]:
     "adapt_environment",
     schema={
         "type": "object",
-        "properties": {},
+        "properties": {
+            "project": {"type": "string", "description": "Project name to adapt to. Defaults to the server cwd name."},
+            "project_root": {"type": "string", "description": "Absolute workspace path to adapt to; recommended for HTTP clients."},
+        },
     },
     safety_tier="auto",
     timeout=30,
@@ -445,12 +519,12 @@ async def project_forget(memory_id: str) -> dict[str, Any]:
                 "in this project based on learned project context and self-learning "
                 "analysis. Combines project facts with learning recommendations.",
 )
-async def adapt_environment() -> dict[str, Any]:
+async def adapt_environment(project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
     """Combine project context + self-learning into adaptation guidance."""
     memory = _get_memory()
-    project = _project_name()
+    name, root = _scope(project, project_root)
 
-    facts = _recall_project_facts(memory)
+    facts = _recall_project_facts(memory, name, root)
     by_cat: Dict[str, List[str]] = {}
     for f in facts:
         by_cat.setdefault(f["category"], []).append(f["content"])
@@ -458,14 +532,15 @@ async def adapt_environment() -> dict[str, Any]:
     # Self-learning recommendations
     engine = _get_selflearn()
     try:
-        analysis = engine.analyze(project, str(Path.cwd().resolve()))
+        analysis = engine.analyze(name, root)
         recommendations = analysis.get("recommendations", [])
     except Exception as exc:
         return {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
 
     return {
         "status": "ok",
-        "project": project,
+        "project": name,
+        "project_root": root,
         "project_facts_by_category": by_cat,
         "total_project_facts": len(facts),
         "learning_recommendations": recommendations,
@@ -487,14 +562,16 @@ async def adapt_environment() -> dict[str, Any]:
         "type": "object",
         "properties": {
             "tool_name": {"type": "string", "description": "Tool or domain to get guidance for"},
+            "project": {"type": "string", "description": "Project name. Defaults to the server cwd name."},
+            "project_root": {"type": "string", "description": "Absolute workspace path; recommended for HTTP clients."},
         },
         "required": ["tool_name"],
     },
 )
-async def selflearn_tool_guidance(tool_name: str) -> dict[str, Any]:
+async def selflearn_tool_guidance(tool_name: str, project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
     if not isinstance(tool_name, str) or not tool_name.strip():
         raise ValueError("tool_name must be a non-empty string")
-    project, root = _project_name(), str(Path.cwd().resolve())
+    project, root = _scope(project, project_root)
     analysis = _get_selflearn().analyze(project, root)
     needle = tool_name.casefold()
     relevant = {name: info for name, info in analysis["skill_assessment"].items() if needle in name.casefold() or name.casefold() in needle}
@@ -520,17 +597,20 @@ async def selflearn_tool_guidance(tool_name: str) -> dict[str, Any]:
             "tool_name": {"type": "string"},
             "error": {"type": "string"},
             "context": {"type": "string", "description": "What was being attempted"},
+            "project": {"type": "string", "description": "Project name. Defaults to the server cwd name."},
+            "project_root": {"type": "string", "description": "Absolute workspace path; recommended for HTTP clients."},
         },
         "required": ["tool_name", "error"],
     },
 )
-async def mimpi_record_failure(tool_name: str, error: str, context: str = "") -> dict[str, Any]:
+async def mimpi_record_failure(tool_name: str, error: str, context: str = "",
+                               project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
     import re
     if not isinstance(tool_name, str) or not re.fullmatch(r"[\w.:-]{1,128}", tool_name):
         raise ValueError("tool_name must be a bounded tool identifier")
     if not isinstance(error, str) or not error.strip() or not isinstance(context, str):
         raise ValueError("error must be non-empty and context must be text")
-    project, root = _project_name(), str(Path.cwd().resolve())
+    project, root = _scope(project, project_root)
     trace, similar = _get_automimpi().record_failure(tool_name, error, context, project, root)
     result = {"recorded": True, "memory_id": trace.trace_id, "similar_failures": len(similar), "project_root": root}
     if len(similar) >= 3:
@@ -550,22 +630,26 @@ async def mimpi_record_failure(tool_name: str, error: str, context: str = "") ->
             "summary": {"type": "string", "description": "Summary of what was learned in this session"},
             "key_facts": {"type": "array", "items": {"type": "string"}, "description": "Key facts to remember"},
             "session_id": {"type": "string", "description": "Session identifier"},
+            "project": {"type": "string", "description": "Project name. Defaults to the server cwd name."},
+            "project_root": {"type": "string", "description": "Absolute workspace path; recommended for HTTP clients."},
         },
         "required": ["summary"],
     },
 )
-async def session_learning_commit(summary: str, key_facts: Optional[List[str]] = None, session_id: str = "") -> dict[str, Any]:
+async def session_learning_commit(summary: str, key_facts: Optional[List[str]] = None, session_id: str = "",
+                                  project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
     if not isinstance(summary, str) or not summary.strip() or len(summary) > 16000:
         raise ValueError("summary must contain 1 to 16000 characters")
     if not isinstance(session_id, str) or len(session_id) > 256:
         raise ValueError("session_id must be a string of at most 256 characters")
     if key_facts is not None and (not isinstance(key_facts, list) or len(key_facts) > 50 or not all(isinstance(fact, str) and fact.strip() and len(fact) <= 16000 for fact in key_facts)):
         raise ValueError("key_facts must contain at most 50 non-empty strings of at most 16000 characters")
+    name, root = _scope(project, project_root)
     ids = _get_automimpi().commit_session_learning(
         redact_learning_text(summary), [redact_learning_text(fact) for fact in key_facts or []],
-        session_id, _project_name(), str(Path.cwd().resolve()),
+        session_id, name, root,
     )
-    return {"committed": len(ids), "memory_ids": ids, "project": _project_name()}
+    return {"committed": len(ids), "memory_ids": ids, "project": name, "project_root": root}
 
 
 @register_tool(
@@ -574,11 +658,13 @@ async def session_learning_commit(summary: str, key_facts: Optional[List[str]] =
     schema={"type": "object", "properties": {
         "focus": {"type": "string", "maxLength": 500, "description": "Optional tool or domain filter"},
         "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5},
+        "project_root": {"type": "string", "description": "Absolute workspace path; recommended for HTTP clients."},
     }},
     safety_tier="auto", timeout=30,
 )
-async def learning_advisor(focus: str = "", limit: int = 5) -> dict[str, Any]:
-    advisor = _get_learning_advisor()
+async def learning_advisor(focus: str = "", limit: int = 5, project_root: Optional[str] = None) -> dict[str, Any]:
+    _, root = _scope(project_root=project_root)
+    advisor = _get_learning_advisor(root)
     return await asyncio.to_thread(advisor.advise, focus, limit)
 
 
@@ -589,11 +675,13 @@ async def learning_advisor(focus: str = "", limit: int = 5) -> dict[str, Any]:
         "record_id": {"type": "string"},
         "outcome": {"type": "string", "enum": ["helpful", "unhelpful", "dismissed"]},
         "evidence": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "project_root": {"type": "string", "description": "Absolute workspace path; recommended for HTTP clients."},
     }, "required": ["record_id", "outcome", "evidence"]},
     safety_tier="confirm", timeout=10,
 )
-async def learning_feedback(record_id: str, outcome: str, evidence: str) -> dict[str, Any]:
-    return await asyncio.to_thread(_get_learning_advisor().feedback, record_id, outcome, evidence)
+async def learning_feedback(record_id: str, outcome: str, evidence: str, project_root: Optional[str] = None) -> dict[str, Any]:
+    _, root = _scope(project_root=project_root)
+    return await asyncio.to_thread(_get_learning_advisor(root).feedback, record_id, outcome, evidence)
 
 
 @register_tool(
@@ -603,18 +691,23 @@ async def learning_feedback(record_id: str, outcome: str, evidence: str) -> dict
         "query": {"type": "string", "maxLength": 2000},
         "kind": {"type": "string", "enum": ["", "dream", "advice", "page"], "default": ""},
         "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
+        "project_root": {"type": "string", "description": "Absolute workspace path; recommended for HTTP clients."},
     }}, safety_tier="auto", timeout=15,
 )
-async def learning_kb_search(query: str = "", kind: str = "", limit: int = 10) -> dict[str, Any]:
-    advisor = _get_learning_advisor()
+async def learning_kb_search(query: str = "", kind: str = "", limit: int = 10, project_root: Optional[str] = None) -> dict[str, Any]:
+    _, root = _scope(project_root=project_root)
+    advisor = _get_learning_advisor(root)
     return await asyncio.to_thread(advisor.kb.search_learning, advisor.project_root, query, kind, limit)
 
 
 @register_tool(
     "learning_kb_status",
     description="Show persisted project-scoped dream/advice counts and explicit feedback counts from the existing KB database.",
-    schema={"type": "object", "properties": {}}, safety_tier="auto", timeout=10,
+    schema={"type": "object", "properties": {
+        "project_root": {"type": "string", "description": "Absolute workspace path; recommended for HTTP clients."},
+    }}, safety_tier="auto", timeout=10,
 )
-async def learning_kb_status() -> dict[str, Any]:
-    advisor = _get_learning_advisor()
+async def learning_kb_status(project_root: Optional[str] = None) -> dict[str, Any]:
+    _, root = _scope(project_root=project_root)
+    advisor = _get_learning_advisor(root)
     return await asyncio.to_thread(advisor.kb.learning_status, advisor.project_root)

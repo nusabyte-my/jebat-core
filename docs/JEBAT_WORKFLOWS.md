@@ -172,7 +172,9 @@ python scripts/check_workflows.py
 
 No test framework required. Application dependencies are required. The check launches a child with temporary `HOME` **and** `USERPROFILE`, asserts the redirected home, uses temporary memory/workspace state, launches the real CLI and stdio MCP, then removes the sandbox. No model calls, external delivery, production reads/writes, or deployment.
 
-Observed: all smoke groups passed: project recall/deletion/handoff persistence; DAG rerun/failure/cancellation; dream failure/cooldown/success; actual CLI resume/continue/manual-save/error codes, recall, and literal quoted commits; actual MCP catalog/error/scope checks and CLI/MCP playbook parity; local authenticated legacy HTTP 401/200, SSE endpoint, and real notification delivery.
+2026-11-20 checkout recheck (Python 3.12, disposable profile): project recall, explicit deletion after reload (including preservation of unrelated and independently written facts), DAG, and dream groups passed. The full workflow smoke stopped at the missing-session exit-code assertion; later groups did not run in that pass. Separate audit probes found that MCP stdio accepts a missing workflow task and that the legacy HTTP SSE smoke timed out waiting for `advisorReady`. Earlier full passes are historical, not current release evidence.
+
+The source `learning` dispatch import was restored. `python scripts/check_learning.py` passed end to end, and `tests/test_cli_new_entrypoint.py` passed all four tests, including `python -m jebat_cli_new learning --help` from a neutral directory.
 
 CI configuration: parsed YAML, exercised main-push/main-dispatch/PR/other-branch trigger matrix, and checked deployment shell syntax without executing SSH. Local inventory commands `status`, `doctor`, `agentix templates`, and `agentix teams` exited 0 in the sandbox.
 
