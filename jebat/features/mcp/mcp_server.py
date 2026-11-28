@@ -590,6 +590,8 @@ class MCPServer:
             # Marketing & SEO (Pawang Pemasaran — strategy + on-page/search visibility)
             ("seo", "jebat.tools.seo_tools"),
             ("marketing", "jebat.tools.marketing_tools"),
+            # Jebat Mend — supervised repair mesh (rebranded TrustPatch core, read-only bridge)
+            ("mend_tools", "jebat.tools.mend_tools"),
         ]
         _loaded = 0
         _failed = []
