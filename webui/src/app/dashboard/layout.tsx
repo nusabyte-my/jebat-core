@@ -6,6 +6,7 @@ export const runtime = 'nodejs';
 import * as React from 'react';
 import { Sidebar } from '@/components/layout/sidebar';
 import { ThemeProvider } from 'next-themes';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
 
 function DashboardContent({
@@ -33,9 +34,12 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const [queryClient] = React.useState(() => new QueryClient());
   return (
-    <AuthProvider>
-      <DashboardContent>{children}</DashboardContent>
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <DashboardContent>{children}</DashboardContent>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }

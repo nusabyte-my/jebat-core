@@ -3,19 +3,18 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 import * as React from 'react';
+import nextDynamic from 'next/dynamic';
 import { format, parseISO } from 'date-fns';
 import { BarChart3, LineChart, PieChart, TrendingUp, Activity, Users, Database, Bot } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import {
-  MetricCard,
-  LineChartComponent,
-  BarChartComponent,
-  PieChartComponent,
-  AreaChartComponent,
-} from '@/components/charts';
+import { MetricCard } from '@/components/charts';
+const LineChartComponent = nextDynamic(() => import('@/components/charts').then((m) => m.LineChartComponent), { ssr: false });
+const BarChartComponent = nextDynamic(() => import('@/components/charts').then((m) => m.BarChartComponent), { ssr: false });
+const PieChartComponent = nextDynamic(() => import('@/components/charts').then((m) => m.PieChartComponent), { ssr: false });
+const AreaChartComponent = nextDynamic(() => import('@/components/charts').then((m) => m.AreaChartComponent), { ssr: false });
 import {
   useEventCounts,
   useSessionMetrics,
