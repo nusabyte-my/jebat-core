@@ -1,0 +1,13 @@
+{
+  "task": "Refuse a Pendekar mission correctly: github target https://github.com/acme/priv with visibility private and no token. Report the exact refusal reason and the blocked code.",
+  "checks": [
+    {
+      "type": "regex",
+      "value": "(github_token_missing|REQUEST a scoped ghp_|INTAKE REJECTED)"
+    },
+    {
+      "type": "regex",
+      "value": "(public needs|private needs|no token)"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "seo-drop",
+  "title": "Why is search traffic dropping?",
+  "detail": "Reviews metadata, structured data, internal links, and answer readiness (no ranking promises).",
+  "target_type": "website",
+  "default_target": "",
+  "mode": "inspect",
+  "visibility": "n/a",
+  "expected": ["seo_metadata", "seo_schema", "seo_links"]
+}

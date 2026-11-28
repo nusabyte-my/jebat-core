@@ -257,3 +257,14 @@ EvolvePlayBoost_Mailbox_Passwords_*.pdf
 /.tools/
 /.tmp-js-cfg/
 /.tmp-js-out/
+
+# WebUI build artifacts
+webui/.next/
+webui/tsconfig.tsbuildinfo
+
+# Dated manual backups (superseded by git history)
+/*.bak.pre-oath-*
+/*/*.bak.pre-oath-*
+
+# Vendored fork analysis output
+jebat-security/jebat_security_output_liblzma/

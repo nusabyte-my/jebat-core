@@ -1,0 +1,23 @@
+name: jebat-security
+version: 1.0.0
+description: >
+  Agentic reverse engineer for native binaries (ELF/PE/Mach-O): strips symbols, recovers function names, types, structs and parameter names via a five-phase Ghidra pipeline (triage -> call-graph-ordered LLM analysis -> cleanup -> semantic synthesis -> Ghidra writeback), plus agentic deobfuscation. Use for reverse engineering, decompile, disassemble, analyse or deobfuscate a binary, triage a suspicious executable, or understand how a shipped program works internally.
+template: reflex
+runtime: llm
+provider:
+model:
+max_iterations: 16
+llm_tools:
+  - read_file
+  - search_files
+  - terminal
+  - write_file
+  - list_dir
+llm_workspace:             # none: operates on the host repo/target
+budget:
+  tokens: 150000
+  wall_clock: 30m
+deploy:
+  allow:
+    - local
+    - mcp
