@@ -39,6 +39,8 @@ class LearningAdvisor:
         analysis = analysis if analysis is not None else SelfLearn(self.memory).analyze(self.project, self.project_root)
         traces = {t.trace_id: t for t in project_traces(self.memory, self.project, self.project_root)}
         feedback = self.kb.advice_feedback(self.project_root)
+        by_record = feedback["by_record"]
+        by_title = feedback["by_title"]
         recommendations, suppressed = [], 0
         for item in analysis["recommendations"]:
             evidence = [traces[tid] for tid in item["evidence_ids"] if tid in traces]
@@ -67,7 +69,7 @@ class LearningAdvisor:
             }
             record_id = self.kb.record_learning(self.project_root, "advice", source_id, title,
                                                 title + "\nProposed action: " + item["action"], payload, payload["evidence_ids"])
-            outcome = feedback.get(record_id)
+            outcome = by_record.get(record_id) or by_title.get(title)
             if outcome in {"unhelpful", "dismissed"}:
                 suppressed += 1
                 continue

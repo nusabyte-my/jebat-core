@@ -230,3 +230,21 @@ def test_record_learning_distinguishes_different_evidence_versions() -> None:
         records = wiki.search_learning(r"D:\proj", "revalidate", kind="advice")["records"]
         assert len(records) == 2
         assert len({r["record_id"] for r in records}) == 2
+
+
+def test_feedback_survives_evidence_version_remint() -> None:
+    """A verdict binds to the advice class, not just one evidence-version record."""
+    with tempfile.TemporaryDirectory() as tmp:
+        wiki = WikiStore(wiki_dir=os.path.join(tmp, "wiki"))
+        rid1 = wiki.record_learning(r"D:\proj", "advice", "src-a", "Revalidate stale evidence",
+                                    "Revalidate stale evidence", {}, ["m1"])
+        wiki.learning_feedback(r"D:\proj", rid1, "dismissed", "Reviewer dismissed this class of advice.")
+
+        # New evidence version mints a new record_id for the same advice class.
+        rid2 = wiki.record_learning(r"D:\proj", "advice", "src-b", "Revalidate stale evidence",
+                                    "Revalidate stale evidence", {}, ["m1", "m2"])
+        assert rid2 != rid1
+
+        feedback = wiki.advice_feedback(r"D:\proj")
+        assert feedback["by_record"][rid1] == "dismissed"
+        assert feedback["by_title"]["Revalidate stale evidence"] == "dismissed"

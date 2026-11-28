@@ -713,8 +713,19 @@ class WikiStore:
         return {"project_root": root, "database": str(self._db_path), "records_by_kind": counts,
                 "feedback_counts": feedback, "feedback_basis": "explicit reviewer judgments, not measured task success"}
 
-    def advice_feedback(self, project_root: str) -> dict[str, str]:
+    def advice_feedback(self, project_root: str) -> dict[str, dict[str, str]]:
+        """Feedback for advice, keyed both ways.
+
+        ``by_record`` matches a specific decision record (feedback's primary key).
+        ``by_title`` keys on the advice *class* (project + title), so an
+        unhelpful/dismissed verdict survives a legitimate evidence-version
+        re-mint: the record_id changes when the evidence snapshot changes, but
+        the recommendation class does not.
+        """
         root = self._learning_root(project_root)
         with closing(self._get_conn()) as conn:
-            return dict(conn.execute("""SELECT f.record_id, f.outcome FROM learning_feedback f
-                JOIN learning_records r ON r.record_id=f.record_id WHERE r.project_root=?""", (root,)))
+            rows = conn.execute("""SELECT f.record_id, f.outcome, r.title FROM learning_feedback f
+                JOIN learning_records r ON r.record_id=f.record_id WHERE r.project_root=?""", (root,)).fetchall()
+        by_record = {record_id: outcome for record_id, outcome, _ in rows}
+        by_title = {title: outcome for _, outcome, title in rows}
+        return {"by_record": by_record, "by_title": by_title}
