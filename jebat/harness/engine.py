@@ -37,7 +37,20 @@ class Engine:
         role = ROLES[key]
         sys = role["system"] + "\n\nMEMORY (L1):\n" + (self.memory.read_l1() or "none")
         user = f"TASK:\n{task}\n\nCONTEXT:\n{context[:2500]}"
-        out = self.llm.chat(sys, user)
+        try:
+            out = self.llm.chat(sys, user)
+        except Exception as exc:  # noqa: BLE001 — a role failure is evidence, not a crash
+            # Degrade, don't die: the failure text flows into the iteration
+            # results, the gates judge it, the circuit breaker opens on
+            # repeated failure, and Jurutulis still writes a report.
+            self.bus.emit("agent.error", agent=role["name"], error=str(exc)[:200])
+            self.memory.add_l3(f"role {role['name']} failed: {exc}")
+            return {
+                "role": role["name"],
+                "text": f"[{role['name']} unavailable: {exc}]",
+                "tokens": 0,
+                "error": str(exc),
+            }
         return {"role": role["name"], "text": out["text"], "tokens": out["tokens"]}
 
     def _dispatch(self, tool, args, parent_id=None):
