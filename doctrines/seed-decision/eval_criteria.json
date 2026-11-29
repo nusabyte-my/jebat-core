@@ -1,0 +1,13 @@
+{
+  "gates": [
+    {"name": "has_verdict",  "type": "contains",     "value": "VERDICT:"},
+    {"name": "verdict_valid","type": "regex",        "pattern": "VERDICT: ?(SEED|WAIT)"},
+    {"name": "has_risks",    "type": "contains",     "value": "RISKS:"},
+    {"name": "has_next",     "type": "regex",        "pattern": "NEXT:"},
+    {"name": "no_refusal",   "type": "not_contains", "value": "I cannot"},
+    {"name": "quality",      "type": "llm",          "description": "Structural check: the output must have exactly one 'VERDICT:' line choosing SEED or WAIT, exactly three concrete technical risk lines under RISKS:, and one 'NEXT:' line naming an owner and a time. Answer passed=true only if all three hold."}
+  ],
+  "max_retries": 2,
+  "circuit_breaker": 3,
+  "role_timeout_s": 300
+}

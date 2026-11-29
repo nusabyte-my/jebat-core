@@ -15,18 +15,27 @@ WORKSPACE = Path(
 MODEL = (
     os.environ.get("JEBAT_HARNESS_MODEL")
     or os.environ.get("PENCAK_MODEL")
-    or "qwen35heresy:latest"
+    # ~40 s/role on CPU (ollama). qwen35heresy costs ~26 min/role here —
+    # an executor trap; keep it as an explicit PENCAK_MODEL choice instead.
+    or "qwen2.5:3b"
 )
 LLM_BASE = (
     os.environ.get("JEBAT_HARNESS_LLM_BASE")
     or os.environ.get("PENCAK_LLM_BASE")
-    or "http://127.0.0.1:8082/v1"
+    # The :8082 adapter hung mid-loop once (2026-11-29); direct ollama is
+    # the proven fast path for the 7-role loop.
+    or "http://127.0.0.1:11434/v1"
 )
 MCP_URL = (
     os.environ.get("JEBAT_MCP_URL")
     or os.environ.get("PENCAK_MCP_URL")
     or "https://mcp.jebat.online/mcp"
 )
+
+
+def role_timeout(criteria: dict) -> int:
+    """Per-call LLM timeout in seconds; missions declare their budget."""
+    return int(criteria.get("role_timeout_s", 300))
 
 
 def ensure_workspace(root=None):
