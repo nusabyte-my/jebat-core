@@ -4509,6 +4509,12 @@ def main():
 
         return run_agentix_command(args[1:])
 
+    if args[0] == "harness":
+        # Ultra-harness (Pencak): mission loop, ledger, gates, MCP probe.
+        from jebat_cli_new.harness_command import run_harness_command
+
+        return run_harness_command(args[1:])
+
     if args[0] == "config":
         # Config import (and future config subcommands) — standalone parser
         # owns the subcommand token.

@@ -32,6 +32,7 @@ COMMANDS = [
     SlashCommand(name="yolo", aliases=["y"], help="Toggle auto-approve tool calls", usage="on|off"),
     SlashCommand(name="commit", aliases=["ci"], help="Auto-commit changes", usage="[message]"),
     SlashCommand(name="exit", aliases=["quit", "q"], help="Exit session"),
+    SlashCommand(name="harness", aliases=["pencak"], help="Ultra-harness (Pencak): status | run | verify | trace | mcp", usage="<status|run|verify|trace|mcp> [args]"),
     SlashCommand(name="clear", aliases=["reset"], help="Clear conversation history"),
     SlashCommand(name="plan", aliases=["think"], help="Plan-then-answer mode", usage="<task>"),
     SlashCommand(name="rerank", aliases=["r"], help="Rerank last answer"),

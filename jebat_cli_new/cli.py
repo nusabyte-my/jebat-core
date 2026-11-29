@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 SUBCOMMANDS = (
     "repl", "code", "agent", "chat", "think", "provider", "model",
     "mcp", "config", "agentix", "learning", "workflow", "doctor",
-    "status", "webui", "tool", "tools", "init",
+    "status", "webui", "tool", "tools", "init", "harness",
 )
 
 MODES = ("text", "json", "rpc", "rpc-ui")
