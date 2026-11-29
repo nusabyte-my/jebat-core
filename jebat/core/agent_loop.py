@@ -927,6 +927,7 @@ class AgentLoop:
             "jebat.features.telemetry.telemetry",
             "jebat.features.pentest.pentest_tools",
             "jebat.tools.mend_tools",
+            "jebat.tools.harness_tools",
         ]
         for mod_name in _tool_modules:
             try:

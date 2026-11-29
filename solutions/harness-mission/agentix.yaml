@@ -1,0 +1,28 @@
+name: harness-mission
+version: 1.0.0
+description: >
+  JEBAT ultra-harness mission runner (Pencak). Intake -> governed loop with
+  seven jurus roles (Panglima plans, Pawang recon, Hulubalang executes,
+  Hakim judges, Bendahara ledgers, Jurutulis reports, Mimpi consolidates),
+  machine-verifiable gates, hash-chained evidence ledger, and jebat.online
+  MCP tier-gated tools. Use for missions that need evidence, gates, and a
+  verifiable audit trail rather than a single chat turn.
+template: flow
+runtime: llm
+provider:
+model:
+max_iterations: 12
+llm_tools:
+  - read_file
+  - search_files
+  - terminal
+  - write_file
+  - list_dir
+llm_workspace: workspace
+budget:
+  tokens: 150000
+  wall_clock: 30m
+deploy:
+  allow:
+    - local
+    - mcp
