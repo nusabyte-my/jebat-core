@@ -24,7 +24,7 @@ class LLM:
             bases.insert(0, self.base)
         return bases
 
-    def chat(self, system, user, temperature=0.2, max_tokens=600, history=None):
+    def chat(self, system, user, temperature=0.2, max_tokens=600, history=None, timeout=None):
         msgs = [{"role": "system", "content": system}]
         for m in (history or [])[-12:]:
             role = m.get("role")
@@ -47,7 +47,7 @@ class LLM:
                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.key}"},
             )
             try:
-                with urllib.request.urlopen(req, timeout=300) as r:
+                with urllib.request.urlopen(req, timeout=timeout or 300) as r:
                     out = json.loads(r.read())
             except urllib.error.HTTPError as ex:
                 detail = ex.read().decode(errors="ignore")[:300]
