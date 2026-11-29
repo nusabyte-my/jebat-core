@@ -592,6 +592,8 @@ class MCPServer:
             ("marketing", "jebat.tools.marketing_tools"),
             # Jebat Mend — supervised repair mesh (rebranded TrustPatch core, read-only bridge)
             ("mend_tools", "jebat.tools.mend_tools"),
+            # JEBAT ultra-harness (Pencak): governed autonomy loop tools
+            ("harness", "jebat.tools.harness_tools"),
         ]
         _loaded = 0
         _failed = []

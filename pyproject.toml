@@ -87,6 +87,7 @@ all = [
 
 [project.scripts]
 jebat = "jebat_cli_new.jebat:main"
+pencak = "jebat.harness.__main__:main"
 
 [build-system]
 requires = ["setuptools>=68.0"]
