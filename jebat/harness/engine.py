@@ -2,7 +2,7 @@
 import json
 import time
 import uuid
-from .config import ensure_workspace
+from .config import ensure_workspace, role_timeout
 from .ledger import Ledger
 from .bus import Bus
 from .memory import Memory
@@ -37,19 +37,29 @@ class Engine:
         role = ROLES[key]
         sys = role["system"] + "\n\nMEMORY (L1):\n" + (self.memory.read_l1() or "none")
         user = f"TASK:\n{task}\n\nCONTEXT:\n{context[:2500]}"
-        try:
-            out = self.llm.chat(sys, user)
-        except Exception as exc:  # noqa: BLE001 — a role failure is evidence, not a crash
+        last_exc: Exception | None = None
+        # One retry with backoff: transient ollama hiccups must not burn an
+        # iteration. Degrade only on the second failure.
+        for attempt in (1, 2):
+            try:
+                out = self.llm.chat(sys, user, timeout=self._role_timeout)
+                break
+            except Exception as exc:  # noqa: BLE001 — a role failure is evidence, not a crash
+                last_exc = exc
+                self.bus.emit("agent.retry", agent=role["name"], attempt=attempt, error=str(exc)[:120])
+                if attempt == 1:
+                    time.sleep(2)
+        if last_exc is not None:
             # Degrade, don't die: the failure text flows into the iteration
             # results, the gates judge it, the circuit breaker opens on
             # repeated failure, and Jurutulis still writes a report.
-            self.bus.emit("agent.error", agent=role["name"], error=str(exc)[:200])
-            self.memory.add_l3(f"role {role['name']} failed: {exc}")
+            self.bus.emit("agent.error", agent=role["name"], error=str(last_exc)[:200])
+            self.memory.add_l3(f"role {role['name']} failed: {last_exc}")
             return {
                 "role": role["name"],
-                "text": f"[{role['name']} unavailable: {exc}]",
+                "text": f"[{role['name']} unavailable: {last_exc}]",
                 "tokens": 0,
-                "error": str(exc),
+                "error": str(last_exc),
             }
         return {"role": role["name"], "text": out["text"], "tokens": out["tokens"]}
 
@@ -68,6 +78,7 @@ class Engine:
         crit = self.criteria()
         gates = crit.get("gates", [])
         breaker = crit.get("circuit_breaker", 3)
+        self._role_timeout = role_timeout(crit)
         max_iterations = max(1, int(max_iterations or 1))
 
         self.bus.emit("turn.started", run_id=self.run_id, task=mission[:200])
@@ -138,11 +149,21 @@ class Engine:
             "MISSION:\n" + mission + "\n\nRESULTS:\n" + "\n".join(results),
         )["text"]
         iterations_run = iteration + 1
+        # Deterministic gate table after the prose: machine-diffable, zero
+        # tokens, survives even when Jurutulis degraded.
+        gate_rows = "\n".join(
+            f"| {v['name']} | {'PASS' if v['passed'] else 'FAIL'} | {v.get('reason','')} |"
+            for v in verdicts
+        ) or "| (none defined) | - | advisory verdict |"
+        report_block = (
+            f"{report}\n\n"
+            f"## Gates\n\n| Gate | Result | Reason |\n|---|---|---|\n{gate_rows}\n"
+        )
         rp = self.root / "reports" / f"{self.run_id}.md"
         rp.write_text(
             f"# Pencak run {self.run_id}\n\n"
             f"**Verdict: {'PASS' if all_passed else 'FAIL'}** "
-            f"({iterations_run} iteration(s))\n\n{report}\n"
+            f"({iterations_run} iteration(s))\n\n{report_block}\n"
         )
         self._record("Jurutulis", "report", results, {"path": str(rp)}, parent=root_ev["id"])
 
