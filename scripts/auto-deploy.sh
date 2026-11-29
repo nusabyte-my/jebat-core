@@ -163,15 +163,27 @@ else
             > /tmp/jebat-deploy-files.txt
         N=$(wc -l < /tmp/jebat-deploy-files.txt)
         echo "  rsyncing $N changed file(s) to $API_HOST:$API_DIR"
+        # 123 = some files skipped (vanished locally, dir/file mismatch on
+        # target); report it, never abort — the stamp/verify block below
+        # catches a half-shipped tree, and the restart must still happen.
         rsync -az --files-from=/tmp/jebat-deploy-files.txt \
-            -e "ssh $SSH_OPTS" "$REPO_DIR/" "$API_HOST:$API_DIR/"
+            -e "ssh $SSH_OPTS" "$REPO_DIR/" "$API_HOST:$API_DIR/" \
+            || echo "  WARNING: rsync reported errors (continuing)"
     fi
 
     # 4c. Remove files deleted in the commit range (tracked deletions only).
+    # A stale path can be a DIRECTORY on the target (a file git deleted may
+    # have been re-created as a dir) — `rm -f` then exits 123 and, under
+    # pipefail, aborts the whole script BEFORE the PM2 restart below. That
+    # exact failure (j3b4t-p3nt3st-cli) silently skipped restarts on every
+    # push until fixed 2026-11-29. rm -rf -- clears file-or-dir alike, and
+    # the guard turns any residual deletion failure into a warning, never a
+    # deploy abort: restart must run on every push.
     if [ -n "$DELETED" ]; then
         echo "  removing $(echo "$DELETED" | wc -l) deleted file(s) on $API_HOST"
         printf '%s\n' "$DELETED" | ssh $SSH_OPTS "$API_HOST" \
-            "cd '$API_DIR' && xargs -r rm -f"
+            "cd '$API_DIR' && xargs -r rm -rf --" \
+            || echo "  WARNING: some deletions failed on $API_HOST (continuing)"
     fi
 
     # 4d. Install deps on the API host if requirements changed.
