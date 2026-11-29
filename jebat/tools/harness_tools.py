@@ -126,6 +126,46 @@ async def harness_mcp(url: str | None = None):
 
 
 @register_tool(
+    "harness_stream",
+    schema={"type": "object", "properties": {
+        "task": {"type": "string", "description": "Mission text. Omit to use the workspace mission.md."},
+        "iterations": {"type": "integer", "description": "Max execute->gate cycles (default 2)."},
+        "root": {"type": "string", "description": "Optional workspace root."},
+    }},
+    safety_tier="confirm",
+    timeout=600,
+    description="Run the harness loop and return the full event stream (turn.started, agent.*, gate.evaluated, memory.promoted, turn.finished) alongside the final result. Use to watch a mission's phases without attaching to SSE.",
+)
+async def harness_stream(task: str | None = None, iterations: int = 2,
+                         root: str | None = None):
+    eng = _engine()
+    if root:
+        from jebat.harness.config import ensure_workspace
+        eng.root = ensure_workspace(root)
+        eng.ledger = eng.ledger.__class__(eng.root)
+        eng.memory = eng.memory.__class__(eng.root)
+    events: list[dict] = []
+    q = eng.bus.subscribe()
+
+    def _drain():
+        try:
+            while True:
+                events.append(q.get(timeout=0.5))
+        except Exception:
+            return
+
+    import threading as _threading
+    t = _threading.Thread(target=_drain, daemon=True)
+    t.start()
+    try:
+        result = await asyncio.to_thread(eng.run, task=task, max_iterations=max(1, int(iterations)))
+    finally:
+        t.join(timeout=1)
+        eng.bus.unsubscribe(q)
+    return {"events": events, "result": result}
+
+
+@register_tool(
     "harness_run",
     schema={"type": "object", "properties": {
         "task": {"type": "string", "description": "Mission text. Omit to use the workspace mission.md."},
