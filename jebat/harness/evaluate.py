@@ -16,11 +16,16 @@ def check_gate(gate, result_text, llm=None):
         passed = gate.get("value", "") not in result_text
         return {"name": name, "passed": passed, "reason": f"absence of '{gate.get('value')}'"}
     if kind == "llm" and llm:
-        out = llm.chat(
-            'You are a strict evaluator. Output ONLY JSON with passed (bool) and reason (str).',
-            f"Gate: {gate.get('description','')}\n\nResult:\n{result_text[:3000]}",
-            max_tokens=120,
-        )
+        try:
+            out = llm.chat(
+                'You are a strict evaluator. Output ONLY JSON with passed (bool) and reason (str).',
+                f"Gate: {gate.get('description','')}\n\nResult:\n{result_text[:3000]}",
+                max_tokens=120,
+            )
+        except Exception as exc:  # noqa: BLE001 — a judge outage fails the gate
+            # Conservative: Hakim cannot judge -> gate not passed -> the
+            # circuit breaker sees the failure. Never raise past the loop.
+            return {"name": name, "passed": False, "reason": f"judge error: {exc}"}
         m = re.search(r"\{.*\}", out["text"], re.S)
         if m:
             try:
