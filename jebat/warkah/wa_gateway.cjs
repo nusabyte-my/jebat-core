@@ -59,8 +59,16 @@ function readPair() {
 function writePair(rec) {
     const p = pairRecordPath();
     fs.mkdirSync(path.dirname(p), { recursive: true });
-    fs.writeFileSync(p, JSON.stringify(rec, null, 2));
-    log({ event: 'pair.recorded', ...rec });
+    // MERGE, never overwrite: every connection:open rewrites the pair
+    // record; a plain overwrite would wipe operator-added admins and
+    // LID mappings on each reconnect. Current wins for identity
+    // fields; lists are unioned.
+    const prev = readPair() || {};
+    const merged = { ...prev, ...rec };
+    const admins = new Set([...(prev.admins || []), ...(rec.admins || [])]);
+    merged.admins = [...admins];
+    fs.writeFileSync(p, JSON.stringify(merged, null, 2));
+    log({ event: 'pair.recorded', ...merged });
 }
 
 async function postToDaemon(pathname, body) {
@@ -159,7 +167,11 @@ async function startSock() {
             // run per reply (and each costs minutes of 7B inference).
             if (msg.key?.fromMe && text.startsWith('Warkah:')) continue;
             try {
-                await postToDaemon('/api/wa/webhook', { from, text });
+                const res = await postToDaemon('/api/wa/webhook', { from, text });
+                const body = await res.json().catch(() => ({}));
+                log({ event: 'gate', from: from.slice(0, 16),
+                      action: body.action || '?',
+                      run_id: body.run_id || null });
             } catch (e) {
                 log({ event: 'webhook.error', error: String(e).slice(0, 200) });
             }
