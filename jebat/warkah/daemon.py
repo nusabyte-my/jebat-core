@@ -47,6 +47,10 @@ class WarkahState:
         self.root = ensure_workspace(root or WORKSPACE)
         self.token = token or os.environ.get("WARKAH_TOKEN", "")
         self.engine = Engine(root=self.root, auto_confirm=auto_confirm)
+        from ..harness.compute import ComputePlane
+        from ..harness.wa_channel import WhatsAppChannel
+        self.compute = ComputePlane(self.root)
+        self.wa = WhatsAppChannel()
         self.runs: dict[str, dict[str, Any]] = {}
         self.runs_lock = threading.Lock()
         self.history: list[dict[str, Any]] = []
@@ -205,6 +209,13 @@ class WarkahHandler(BaseHTTPRequestHandler):
             from ..harness import bot_box
             self._json(HTTPStatus.OK, bot_box.self_check(self.state.root))
             return
+        if path == "/api/compute":
+            self._json(HTTPStatus.OK, self.state.compute.status())
+            return
+        if path == "/api/wa":
+            self._json(HTTPStatus.OK, self.state.wa.status())
+            return
+        # /api/wa/flush is POST-only: it mutates the outbox (see do_POST).
         if path == "/api/events":
             self._stream_events()
             return
@@ -279,6 +290,78 @@ class WarkahHandler(BaseHTTPRequestHandler):
             result["evidence_id"] = ev["id"]
             self.state._emit("box.run", box=name, rc=result["rc"], ok=result["ok"])
             self._json(HTTPStatus.OK, result)
+            return
+        if path == "/api/compute":
+            body = self._body()
+            verb = str(body.get("op", ""))
+            cp = self.state.compute
+            lease = str(body.get("lease", ""))
+            if verb == "create":
+                res = cp.sandbox_create(
+                    name=str(body.get("name") or "") or None,
+                    backend=str(body.get("backend", "local")),
+                    host=str(body.get("host", "")),
+                    user=str(body.get("user", "root")),
+                )
+            elif verb == "run":
+                res = cp.command_run(lease, str(body.get("command", "")),
+                                     timeout=min(int(body.get("timeout", 60) or 60), 600))
+            elif verb == "write":
+                res = cp.file_edit(lease, str(body.get("path", "")),
+                                   str(body.get("content", "")))
+            elif verb == "read":
+                res = cp.file_read(lease, str(body.get("path", "")))
+            elif verb == "preview":
+                res = cp.preview_create(lease, str(body.get("html", "")))
+            elif verb == "destroy":
+                res = cp.destroy(lease)
+            else:
+                self._json(HTTPStatus.BAD_REQUEST, {
+                    "error": "op required: create|run|write|read|preview|destroy"})
+                return
+            if "error" in res and res["error"].startswith("unknown lease"):
+                self._json(HTTPStatus.NOT_FOUND, res)
+                return
+            self.state.engine.ledger.record(
+                "Warkah", f"compute.{verb}", {"lease": lease},
+                {"ok": res.get("ok", False)},
+                metadata={"initiator": str(body.get("initiator", "person"))},
+            )
+            self.state._emit("compute", op=verb, lease=lease, ok=res.get("ok", False))
+            self._json(HTTPStatus.OK, res)
+            return
+        if path == "/api/wa/flush":
+            self._json(HTTPStatus.OK, self.state.wa.flush())
+            return
+        if path == "/api/wa/webhook":
+            body = self._body()
+            sender = str(body.get("from", ""))
+            text = str(body.get("text", ""))
+            gate = self.state.wa.gate_inbound(sender, text)
+            self.state.engine.ledger.record(
+                "Warkah", "wa.inbound",
+                {"from": sender[:16], "len": len(text)},
+                {"action": gate["action"]},
+                metadata={"initiator": "channel"},
+            )
+            if gate["action"] != "run":
+                # Refusals fold straight back to the sender.
+                self.state.wa.send(sender, gate["reply"])
+                self._json(HTTPStatus.OK, {"action": "refuse",
+                                           "reply": gate["reply"]})
+                return
+            try:
+                run = self.state.start_run(
+                    task=gate["task"], initiator="channel", iterations=1,
+                    confirmed=False,
+                )
+            except RuntimeError as exc:
+                self.state.wa.send(sender, f"Warkah: {exc}")
+                self._json(HTTPStatus.CONFLICT, {"error": str(exc)})
+                return
+            self.state.wa.send(sender, f"Warkah: mission {run['run_id']} started. "
+                                       "Verdict follows.")
+            self._json(HTTPStatus.ACCEPTED, {"action": "run", "run_id": run["run_id"]})
             return
         self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
