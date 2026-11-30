@@ -196,6 +196,14 @@ class WarkahHandler(BaseHTTPRequestHandler):
             ledger = Ledger(self.state.root)
             self._json(HTTPStatus.OK, {"rows": ledger.trace(run_id)})
             return
+        if path == "/api/box":
+            from ..harness import bot_box
+            self._json(HTTPStatus.OK, bot_box.status().as_dict())
+            return
+        if path == "/api/box/check":
+            from ..harness import bot_box
+            self._json(HTTPStatus.OK, bot_box.self_check(self.state.root))
+            return
         if path == "/api/events":
             self._stream_events()
             return
@@ -241,6 +249,35 @@ class WarkahHandler(BaseHTTPRequestHandler):
                 self._json(HTTPStatus.CONFLICT, {"error": str(exc)})
                 return
             self._json(HTTPStatus.ACCEPTED, run)
+            return
+        if path == "/api/box/run":
+            body = self._body()
+            from ..harness import bot_box
+            st = bot_box.status()
+            if not st.ok:
+                self._json(HTTPStatus.SERVICE_UNAVAILABLE, {
+                    "error": "bot-box off on this host",
+                    "status": st.as_dict(),
+                })
+                return
+            command = str(body.get("command", "")).strip()
+            if not command:
+                self._json(HTTPStatus.BAD_REQUEST, {"error": "command required"})
+                return
+            name = str(body.get("name") or f"box{secrets.token_hex(3)}")
+            timeout = min(int(body.get("timeout", 60) or 60), 600)
+            box = bot_box.Box(self.state.root, name)
+            result = box.shell(command, timeout=timeout)
+            # Evidence: every boxed action lands in the hash-chained ledger
+            # under the actor that asked for it.
+            ev = self.state.engine.ledger.record(
+                "Warkah", "box.run", {"command": command[:400], "box": name},
+                {"rc": result["rc"], "ok": result["ok"]},
+                metadata={"box": name, "initiator": str(body.get("initiator", "person"))},
+            )
+            result["evidence_id"] = ev["id"]
+            self.state._emit("box.run", box=name, rc=result["rc"], ok=result["ok"])
+            self._json(HTTPStatus.OK, result)
             return
         self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
