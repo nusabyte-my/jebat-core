@@ -102,6 +102,12 @@ class WhatsAppChannel:
             return False
 
     # ── inbound gate ─────────────────────────────────────────────────
+    @staticmethod
+    def _canon(number: str) -> str:
+        """Canonical phone compare: digits only (+6012 vs 6012 vs
+        012 with country handled by the paired value's shape)."""
+        return "".join(c for c in (number or "") if c.isdigit())
+
     def gate_inbound(self, sender: str, text: str) -> dict:
         """Decide what an inbound message may do.
 
@@ -109,13 +115,15 @@ class WhatsAppChannel:
         - unpaired daemon: refuse everything, tell the operator to pair
         - non-admin sender: refuse, do not disclose capabilities
         - admin: instruction; warkah turns it into a channel-initiated
-          run
+          run. Sender comparison is digits-only so +6012 / 6012 match.
+        - one mission at a time is the natural rate guard: start_run's
+          single-mission lock serializes any admin flood.
         """
         if not self.admin_number:
             return {"action": "refuse",
                     "reply": "Warkah is not paired with a number yet. "
                              "Pair via WARKAH_WA_ADMIN."}
-        if sender != self.admin_number:
+        if self._canon(sender) != self._canon(self.admin_number):
             return {"action": "refuse",
                     "reply": "Not authorized."}
         text = (text or "").strip()
