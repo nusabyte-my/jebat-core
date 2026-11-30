@@ -32,6 +32,13 @@ This file is the root memory index for the workspace.
 
 
 
+- 2026-12-01 (session 8): **Harness² Phase 1 SHIPPED + landing comparison + one-screen status** (`db7c388`):
+  1. **Mission classes** (engine.run mission_class=): 'freeform' channel chat (≤8 words, no directive verb — the daemon's _classify at both webhooks) runs with empty gates and an **ADVISORY verdict**; 'structured' keeps workspace gates. Verified live: "apa khabar" → ADVISORY in 10s (was: 6-gate FAIL burn).
+  2. **Token budgets** (token_budget=): every role call counted; overspend stops the run with an honest **BUDGET verdict** + token count in report and result. Freeform auto-gets a 6000-token ceiling.
+  3. **`jebat warkah status`** is now a one-screen operator summary (ledger chain, last run verdict+class, WA/TG pairing) — live-verified.
+  4. **Landing**: 'Warkah vs. the field' comparison table (9 rows vs OpenBot×CopilotKit/OpenMausBot/BoxCompute, live build numbers: 150 tools, 2 channels, ~60s missions, hash-chained ledger) in warkah-landing.html before Features; HTML structure-verified. NOTE: earlier landing edit duplicated the table INTO Features — fixed by git checkout + single clean insert; lesson: never PUT a large block without re-reading the displaced region.
+  5. tests/test_mission_class.py 5/5 (stub LLM); all 7 module suites green (54 tests). NEXT per plan: Phase 2 (Penyerang harness-edit on 2× gate-fail) + routines (W3-4 revenue wedge).
+
 - 2026-12-01 (session 7): **Roadmap session — strategy + harness² plan** (`f200cc3` TG, `e0e6066`, `fc2fa5b`, `d9eec3e`):
   1. **Telegram channel shipped** (`f200cc3`): tg_channel.py (pair-code deep-link, gate, flat send), tg_receiver.py (getUpdates long-poll thread, starts only with WARKAH_TG_TOKEN), daemon routes (/api/tg status+webhook+pair mint), `jebat warkah tg-pair` verb. 8/8 tests, live-proven through daemon routes — **phone round-trip awaits the user's @BotFather token** (test pairing cleared).
   2. **harness² studied** (google-research, Apache-2.0, clone in harness-workspace/repos/harness2): recursive agent harnessing — Propose-Probe-Compose task-level recursion + persistent experience library. Their bones map onto idle JEBAT surfaces (Mimpi L2 = experience reflector, ledger = behavioral contrast data, roles/gates = static components). Plan: `docs/HARNESS2-ADOPTION.md` — 4 phases: freeform-advisory + budgets, Penyerang harness-edit on 2× gate-fail (omitted-is-inherited diffs), L2 harness library (EXPERIENCE.md shape), MCP per-mission tool subsets from ledger correlation.
