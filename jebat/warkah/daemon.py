@@ -1,0 +1,284 @@
+"""Warkah daemon — the sovereign agent workstation surface (v0).
+
+The letter: send work, receive proof. A thin, two-process split over the
+Pencak engine:
+
+- Warkah owns the HTTP plane ONLY: typed JSON control + one SSE fold.
+  Every agent process and protocol stays inside the harness Engine, the
+  way OpenMausBot does it (harness server owns agents; client sends
+  commands and folds ONE event stream).
+- Initiator stamps on every run and tool call (person/routine/channel),
+  the CopilotKit lesson: unattended drift must be visible in the ledger.
+- Bearer-token auth, 127.0.0.1-only bind. Remote access goes through the
+  .65 tunnel exactly like :8000 — never a new public surface (ARTEX rule).
+
+Stdlib only: the daemon must run lean on .206 (7 GiB RAM headroom next to
+the PM2 + Docker fleet). It imports the harness package but adds no other
+dependency.
+"""
+from __future__ import annotations
+
+import argparse
+import hmac
+import json
+import os
+import secrets
+import threading
+import time
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+from ..harness.config import WORKSPACE, ensure_workspace
+from ..harness.engine import Engine
+from ..harness.ledger import Ledger
+
+DEFAULT_PORT = 8791
+VERSION = "0.1.0"
+
+
+class WarkahState:
+    """Owns the Engine, run registry, and per-run threads."""
+
+    def __init__(self, root: str | None = None, token: str | None = None,
+                 auto_confirm: bool = False) -> None:
+        self.root = ensure_workspace(root or WORKSPACE)
+        self.token = token or os.environ.get("WARKAH_TOKEN", "")
+        self.engine = Engine(root=self.root, auto_confirm=auto_confirm)
+        self.runs: dict[str, dict[str, Any]] = {}
+        self.runs_lock = threading.Lock()
+        self.history: list[dict[str, Any]] = []
+        self.history_lock = threading.Lock()
+
+    # ── runs ─────────────────────────────────────────────────────────
+    def start_run(self, task: str, initiator: str, iterations: int,
+                  confirmed: bool) -> dict[str, Any]:
+        task = (task or "").strip() or self.engine.mission()
+        initiator = initiator if initiator in ("person", "routine", "channel") else "person"
+        key = f"w{secrets.token_hex(4)}"
+        run: dict[str, Any] = {
+            "run_id": key,
+            "task": task[:200],
+            "initiator": initiator,
+            "iterations_requested": max(1, int(iterations or 1)),
+            "status": "running",
+            "started": time.time(),
+            "verdict": None,
+            "report": None,
+            "error": None,
+        }
+        with self.runs_lock:
+            if any(r.get("status") == "running" for r in self.runs.values()):
+                raise RuntimeError("a run is already active — one mission at a time")
+            self.runs[key] = run
+        self._emit("run.started", run_id=key, initiator=initiator, task=run["task"])
+
+        eng = self.engine
+        eng.auto_confirm = confirmed
+
+        def _run() -> None:
+            try:
+                out = eng.run(task=task, max_iterations=run["iterations_requested"])
+                run.update(
+                    status="done",
+                    verdict=out["verdict"],
+                    iterations=out["iterations"],
+                    gates=out["gates"],
+                    report=out["report"],
+                )
+                self._emit("run.finished", run_id=key, verdict=out["verdict"])
+            except Exception as exc:  # degrade, never crash the daemon
+                run.update(status="error", error=str(exc)[:300])
+                self._emit("run.finished", run_id=key, verdict="ERROR", error=str(exc)[:300])
+            finally:
+                run["finished"] = time.time()
+
+        threading.Thread(target=_run, daemon=True, name=f"warkah-run-{key}").start()
+        return dict(run)
+
+    def list_runs(self) -> dict[str, Any]:
+        with self.runs_lock:
+            runs = sorted(self.runs.values(), key=lambda r: r["started"], reverse=True)
+        return {"runs": [dict(r) for r in runs[:50]]}
+
+    def get_run(self, run_id: str) -> dict[str, Any] | None:
+        with self.runs_lock:
+            run = self.runs.get(run_id)
+        return dict(run) if run else None
+
+    # ── snapshot ─────────────────────────────────────────────────────
+    def snapshot(self) -> dict[str, Any]:
+        ok, idx = self.engine.ledger.verify()
+        with self.history_lock:
+            history = list(self.history[-200:])
+        return {
+            "service": "warkah",
+            "version": VERSION,
+            "workspace": str(self.root),
+            "mission": self.engine.mission(),
+            "ledger": {
+                "entries": len(self.engine.ledger.tail(9999)),
+                "chain": "OK" if ok else f"BROKEN at {idx}",
+            },
+            "memory": {"l1_bytes": len(self.engine.memory.read_l1())},
+            "history": history,
+            **self.list_runs(),
+        }
+
+    def _emit(self, event_type: str, **data: Any) -> None:
+        item = {"type": event_type, "ts": time.time(), **data}
+        self.engine.bus.emit(event_type, **data)
+        with self.history_lock:
+            self.history.append(item)
+
+
+class WarkahHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    state: WarkahState  # type: ignore[assignment]
+
+    def log_message(self, fmt: str, *args: Any) -> None:
+        print(f"[warkah] {self.address_string()} - {fmt % args}", flush=True)
+
+    def _authorized(self) -> bool:
+        if not self.state.token:
+            return True
+        header = self.headers.get("Authorization", "")
+        supplied = header[7:] if header.lower().startswith("bearer ") else ""
+        return hmac.compare_digest(supplied, self.state.token)
+
+    def _json(self, status: HTTPStatus, payload: Any) -> None:
+        body = json.dumps(payload, indent=2).encode() + b"\n"
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _body(self) -> dict[str, Any]:
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        if length <= 0:
+            return {}
+        try:
+            value = json.loads(self.rfile.read(length))
+        except json.JSONDecodeError:
+            return {}
+        return value if isinstance(value, dict) else {}
+
+    def do_GET(self) -> None:  # noqa: N802
+        path = urlparse(self.path).path
+        if path in ("/api/health", "/health"):
+            self._json(HTTPStatus.OK, {"ok": True, "service": "warkah", "version": VERSION})
+            return
+        if not self._authorized():
+            self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+            return
+        if path in ("/api/snapshot", "/"):
+            self._json(HTTPStatus.OK, self.state.snapshot())
+            return
+        if path == "/api/runs":
+            self._json(HTTPStatus.OK, self.state.list_runs())
+            return
+        if path == "/api/run":
+            run_id = urlparse(self.path).query.split("=", 1)[-1].strip()
+            run = self.state.get_run(run_id)
+            if run is None:
+                self._json(HTTPStatus.NOT_FOUND, {"error": "unknown run"})
+            else:
+                self._json(HTTPStatus.OK, run)
+            return
+        if path == "/api/trace":
+            run_id = urlparse(self.path).query.split("=", 1)[-1].strip()
+            if not run_id:
+                self._json(HTTPStatus.BAD_REQUEST, {"error": "id required"})
+                return
+            ledger = Ledger(self.state.root)
+            self._json(HTTPStatus.OK, {"rows": ledger.trace(run_id)})
+            return
+        if path == "/api/events":
+            self._stream_events()
+            return
+        self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+
+    def _stream_events(self) -> None:
+        """Long-poll the engine bus history — the SSE fold comes from the
+        harness server's event stream; warkah v0 exposes the rolling window."""
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "keep-alive")
+        self.end_headers()
+        try:
+            last = 0
+            while not self.wfile.closed:
+                with self.state.history_lock:
+                    items = self.state.history[last:]
+                    last = len(self.state.history)
+                for item in items:
+                    self.wfile.write(b"data: " + json.dumps(item, separators=(",", ":")).encode() + b"\n\n")
+                if items:
+                    self.wfile.flush()
+                time.sleep(0.5)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
+
+    def do_POST(self) -> None:  # noqa: N802
+        if not self._authorized():
+            self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+            return
+        path = urlparse(self.path).path
+        if path == "/api/run":
+            body = self._body()
+            try:
+                run = self.state.start_run(
+                    task=str(body.get("task", "")),
+                    initiator=str(body.get("initiator", "person")),
+                    iterations=int(body.get("iterations", 3) or 3),
+                    confirmed=bool(body.get("confirmed", False)),
+                )
+            except RuntimeError as exc:
+                self._json(HTTPStatus.CONFLICT, {"error": str(exc)})
+                return
+            self._json(HTTPStatus.ACCEPTED, run)
+            return
+        self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+
+
+def build_server(host: str, port: int, state: WarkahState) -> ThreadingHTTPServer:
+    class BoundHandler(WarkahHandler):
+        pass
+    BoundHandler.state = state
+    return ThreadingHTTPServer((host, port), BoundHandler)
+
+
+def serve(host: str = "127.0.0.1", port: int = DEFAULT_PORT, root: str | None = None,
+          token: str | None = None, auto_confirm: bool = False) -> None:
+    state = WarkahState(root=root, token=token, auto_confirm=auto_confirm)
+    httpd = build_server(host, port, state)
+    print(f"warkah v{VERSION}: http://{host}:{port}", flush=True)
+    print(f"workspace: {state.root}", flush=True)
+    print("initiators: person | routine | channel", flush=True)
+    if state.token:
+        print("auth: bearer token required", flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="warkah", description="Warkah — sovereign agent workstation daemon")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=DEFAULT_PORT)
+    p.add_argument("--root", default=str(WORKSPACE))
+    p.add_argument("--token", default=os.environ.get("WARKAH_TOKEN", ""))
+    p.add_argument("--confirmed", action="store_true", help="auto-confirm CONFIRM/DANGER MCP tools")
+    a = p.parse_args()
+    serve(host=a.host, port=a.port, root=a.root, token=a.token or None, auto_confirm=a.confirmed)
+
+
+if __name__ == "__main__":
+    main()
