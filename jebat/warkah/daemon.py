@@ -48,9 +48,11 @@ class WarkahState:
         self.token = token or os.environ.get("WARKAH_TOKEN", "")
         self.engine = Engine(root=self.root, auto_confirm=auto_confirm)
         from ..harness.compute import ComputePlane
+        from ..harness.tg_channel import TelegramChannel
         from ..harness.wa_channel import WhatsAppChannel
         self.compute = ComputePlane(self.root)
         self.wa = WhatsAppChannel()
+        self.tg = TelegramChannel()
         self.runs: dict[str, dict[str, Any]] = {}
         self.runs_lock = threading.Lock()
         self.history: list[dict[str, Any]] = []
@@ -84,8 +86,13 @@ class WarkahState:
 
         def _reply(message: str) -> None:
             """Fold the outcome back to the channel that asked.
-            Router down -> queued in the outbox, never raised."""
-            if reply_to:
+            tg:<chat> replies route through the Telegram Bot API;
+            anything else is a WhatsApp recipient (gateway, queued)."""
+            if not reply_to:
+                return
+            if reply_to.startswith("tg:"):
+                self.tg.send(reply_to[3:], message)
+            else:
                 self.wa.send(reply_to, message)
 
         def _run() -> None:
@@ -223,6 +230,9 @@ class WarkahHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/wa":
             self._json(HTTPStatus.OK, self.state.wa.status())
+            return
+        if path == "/api/tg":
+            self._json(HTTPStatus.OK, self.state.tg.status())
             return
         # /api/wa/flush is POST-only: it mutates the outbox (see do_POST).
         if path == "/api/events":
@@ -372,6 +382,46 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                        "Verdict follows.")
             self._json(HTTPStatus.ACCEPTED, {"action": "run", "run_id": run["run_id"]})
             return
+        if path == "/api/tg/webhook":
+            body = self._body()
+            chat_id = str(body.get("chat_id", ""))
+            text = str(body.get("text", ""))
+            gate = self.state.tg.gate_inbound(chat_id, text)
+            self.state.engine.ledger.record(
+                "Warkah", "tg.inbound",
+                {"chat": chat_id[:12], "len": len(text)},
+                {"action": gate["action"]},
+                metadata={"initiator": "channel"},
+            )
+            if gate["action"] == "paired":
+                # /start code matched: the chat is now the admin.
+                self.state.tg.send(chat_id, gate["reply"])
+                self._json(HTTPStatus.OK, {"action": "paired"})
+                return
+            if gate["action"] != "run":
+                self.state.tg.send(chat_id, gate["reply"])
+                self._json(HTTPStatus.OK, {"action": "refuse",
+                                           "reply": gate["reply"]})
+                return
+            try:
+                run = self.state.start_run(
+                    task=gate["task"], initiator="channel", iterations=1,
+                    confirmed=False, reply_to=f"tg:{chat_id}",
+                )
+            except RuntimeError as exc:
+                self.state.tg.send(chat_id, f"Warkah: {exc}")
+                self._json(HTTPStatus.CONFLICT, {"error": str(exc)})
+                return
+            self.state.tg.send(chat_id, f"Warkah: mission {run['run_id']} started. "
+                                        "Verdict follows.")
+            self._json(HTTPStatus.ACCEPTED, {"action": "run", "run_id": run["run_id"]})
+            return
+        if path == "/api/tg/pair":
+            # Mints a pairing code for the `jebat warkah tg-pair` CLI verb.
+            res = self.state.tg.mint_pair_code()
+            self.state._emit("tg.pair", code=res.get("code"))
+            self._json(HTTPStatus.OK, res)
+            return
         self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
 
@@ -386,9 +436,13 @@ def serve(host: str = "127.0.0.1", port: int = DEFAULT_PORT, root: str | None = 
           token: str | None = None, auto_confirm: bool = False) -> None:
     state = WarkahState(root=root, token=token, auto_confirm=auto_confirm)
     httpd = build_server(host, port, state)
+    from .tg_receiver import start_receiver_if_token
+    rx = start_receiver_if_token(f"http://{host}:{port}", state.token)
     print(f"warkah v{VERSION}: http://{host}:{port}", flush=True)
     print(f"workspace: {state.root}", flush=True)
     print("initiators: person | routine | channel", flush=True)
+    if rx:
+        print("telegram: receiver polling (WARKAH_TG_TOKEN set)", flush=True)
     if state.token:
         print("auth: bearer token required", flush=True)
     try:
