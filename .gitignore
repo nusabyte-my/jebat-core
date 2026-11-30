@@ -196,6 +196,7 @@ jebat-core/
 !skills/**/*.md
 
 # But keep core system files (root only)
+!/docs/*.md
 !/README.md
 !/AGENTS.md
 !/IDENTITY.md
