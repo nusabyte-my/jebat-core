@@ -417,6 +417,37 @@
             <a href="#demo" class="btn btn-outline">Lihat Demo</a>
         </div>
     </section>
+    <!-- Comparison -->
+    <section id="compare" class="section-sm" style="background: var(--snow);">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: var(--space-xl);">Warkah vs. the field</h2>
+            <p class="card-body" style="text-align:center; max-width:720px; margin: 0 auto var(--space-lg);">Live numbers from this build: 150 governed tools, WhatsApp + Telegram channels, 60-second missions on remote inference, hash-chained evidence ledger.</p>
+            <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:14px; background:#fff; border-radius:8px;">
+                <thead>
+                    <tr style="background:var(--ink); color:#fff;">
+                        <th style="padding:12px 16px; text-align:left;">Capability</th>
+                        <th style="padding:12px 16px; text-align:left;">Warkah (JEBAT)</th>
+                        <th style="padding:12px 16px; text-align:left;">OpenBot (CopilotKit)</th>
+                        <th style="padding:12px 16px; text-align:left;">OpenMausBot</th>
+                        <th style="padding:12px 16px; text-align:left;">BoxCompute</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="padding:10px 16px;"><b>License</b></td><td style="padding:10px 16px;">MIT, full stack</td><td style="padding:10px 16px;">MIT app + proprietary core</td><td style="padding:10px 16px;">Apache-2 core + enterprise carve-out</td><td style="padding:10px 16px;">Closed SaaS</td></tr>
+                    <tr style="background:#f8f9fa;"><td style="padding:10px 16px;"><b>Self-host the whole stack</b></td><td style="padding:10px 16px;">Yes — your VPS, your models</td><td style="padding:10px 16px;">No — Intelligence sidecar</td><td style="padding:10px 16px;">No — Cloud runs on Fly</td><td style="padding:10px 16px;">No — SaaS only</td></tr>
+                    <tr><td style="padding:10px 16px;"><b>Governed tool plane</b></td><td style="padding:10px 16px;">150 tools, CEL boundary, 3 tiers</td><td style="padding:10px 16px;">CEL policy, K8s-grade</td><td style="padding:10px 16px;">Bot-box sandbox</td><td style="padding:10px 16px;">Sandbox tools</td></tr>
+                    <tr style="background:#f8f9fa;"><td style="padding:10px 16px;"><b>Evidence ledger</b></td><td style="padding:10px 16px;">Hash-chained, verifiable receipts</td><td style="padding:10px 16px;">Audit log to Postgres</td><td style="padding:10px 16px;">—</td><td style="padding:10px 16px;">—</td></tr>
+                    <tr><td style="padding:10px 16px;"><b>WhatsApp channel</b></td><td style="padding:10px 16px;">QR pairing, LID + co-admins, verdict replies</td><td style="padding:10px 16px;">—</td><td style="padding:10px 16px;">Yes (bot-box)</td><td style="padding:10px 16px;">—</td></tr>
+                    <tr style="background:#f8f9fa;"><td style="padding:10px 16px;"><b>Telegram channel</b></td><td style="padding:10px 16px;">Pair-by-code, same mission loop</td><td style="padding:10px 16px;">—</td><td style="padding:10px 16px;">—</td><td style="padding:10px 16px;">—</td></tr>
+                    <tr><td style="padding:10px 16px;"><b>Self-improving harness</b></td><td style="padding:10px 16px;">In build (harness² adoption)</td><td style="padding:10px 16px;">—</td><td style="padding:10px 16px;">—</td><td style="padding:10px 16px;">—</td></tr>
+                    <tr style="background:#f8f9fa;"><td style="padding:10px 16px;"><b>Compute under the agent</b></td><td style="padding:10px 16px;">Local bwrap + BYO-VPS + burst</td><td style="padding:10px 16px;">Daytona/E2B/Modal</td><td style="padding:10px 16px;">Bot-box + BYO-VPS</td><td style="padding:10px 16px;">KubeVirt VMs (ASEAN)</td></tr>
+                    <tr><td style="padding:10px 16px;"><b>Mission latency</b></td><td style="padding:10px 16px;">~60s (remote NIM), budgeted</td><td style="padding:10px 16px;">Varies</td><td style="padding:10px 16px;">Varies</td><td style="padding:10px 16px;">~28s VM boot</td></tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </section>
 
     <!-- Features -->
     <section id="features" class="section">
