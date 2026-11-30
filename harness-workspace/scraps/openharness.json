@@ -1,0 +1,24 @@
+{
+  "repo": "openharness",
+  "file_count": 24,
+  "source_bytes": 179336,
+  "ext_breakdown": {
+    ".md": 14,
+    ".py": 10
+  },
+  "key_files": [
+    "SKILL.md",
+    "scripts/harness_boot.py",
+    "scripts/harness_cleanup.py",
+    "scripts/harness_coordinator.py",
+    "scripts/harness_dream.py",
+    "scripts/harness_eval.py",
+    "scripts/harness_heartbeat.py",
+    "scripts/harness_linter.py",
+    "scripts/harness_memory.py",
+    "scripts/harness_setup_cron.py",
+    "scripts/memory_evolution.py",
+    "templates/cron_config.md"
+  ],
+  "manifests": {}
+}

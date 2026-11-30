@@ -268,3 +268,12 @@ webui/tsconfig.tsbuildinfo
 
 # Vendored fork analysis output
 jebat-security/jebat_security_output_liblzma/
+
+# Local harness workspace materials (runtime/regenerable, pencak provenance is tracked)
+harness-workspace/digests/
+harness-workspace/logs/
+harness-workspace/memory/
+/harness-workspace/repos/
+/harness-workspace/.jebat/
+/.jebat/dreams/
+/.jebat/tui-sessions/*.json

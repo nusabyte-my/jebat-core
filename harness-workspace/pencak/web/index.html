@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JEBAT Pencak — Chat</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="brand-text">
+        <h1>JEBAT PENCAK</h1>
+        <p>chat · tools · evidence</p>
+      </div>
+    </div>
+    <div class="status-strip" id="statusStrip" role="status" aria-live="polite">
+      <span class="pill" id="streamPill"><i></i> stream</span>
+      <span class="pill" id="ledgerPill">ledger —</span>
+      <span class="pill" id="mcpPill">mcp —</span>
+      <span class="pill" id="modelPill">model —</span>
+      <button id="themeToggle" class="mini" title="toggle dark/light theme" aria-label="toggle theme"></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="side" aria-label="sidebar">
+      <section class="panel sessions-panel" aria-label="chat sessions" data-collapsible>
+        <div class="panel-head">
+          <button class="collapse-toggle" data-target="sessionsBody" aria-expanded="true">Chats</button>
+          <button id="sessionNew" class="mini" title="start a new chat">+ new</button>
+        </div>
+        <div class="collapse-body" id="sessionsBody">
+          <div id="sessionsList" class="sessions-list" role="listbox" aria-label="chat history"></div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="chat" aria-label="chat">
+      <div id="messages" class="messages" role="log" aria-live="polite"></div>
+
+      <div class="composer-wrap">
+        <div class="composer">
+          <textarea id="chatInput" rows="1" placeholder="Message JEBAT…" aria-label="message JEBAT" autofocus></textarea>
+          <button id="chatSend" class="primary" title="send (Enter)"></button>
+        </div>
+        <div class="composer-foot">
+          <span class="hint">Enter to send · Shift+Enter newline</span>
+          <button id="chatClear" class="ghost">clear chat</button>
+        </div>
+      </div>
+    </section>
+    <aside class="side right" aria-label="inspector">
+      <section class="panel tools-panel" aria-label="mcp tools" data-collapsible>
+        <div class="panel-head">
+          <button class="collapse-toggle" data-target="toolsBody" aria-expanded="true">MCP Tools</button>
+          <button id="toolsRefresh" class="mini" title="reload tool catalog"></button>
+        </div>
+        <div class="collapse-body" id="toolsBody">
+          <div class="tools-search">
+            <input id="toolsSearch" type="search" placeholder="filter tools…" aria-label="filter tools">
+            <select id="tierFilter" aria-label="filter by safety tier">
+              <option value="">all tiers</option>
+              <option value="default">default</option>
+              <option value="confirm">confirm</option>
+              <option value="dangerous">dangerous</option>
+            </select>
+          </div>
+          <div id="toolsList" class="tools-list" role="list"></div>
+        </div>
+      </section>
+
+      <section class="panel feed-panel" aria-label="activity log" data-collapsible>
+        <div class="panel-head">
+          <button class="collapse-toggle" data-target="activityBody" aria-expanded="true">Activity</button>
+          <span class="hint" id="eventCount">0</span>
+        </div>
+        <div class="collapse-body" id="activityBody">
+          <div id="feed" class="feed" role="log" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="evidence ledger">
+        <div class="panel-head">
+          <h2>Evidence</h2>
+          <button id="traceBtn" class="mini">trace run</button>
+        </div>
+        <div id="ledger" class="ledger"></div>
+      </section>
+      <section class="panel dev-panel" aria-label="developer tools">
+        <div class="panel-head">
+          <h2>Console & Settings</h2>
+        </div>
+        <div class="dev-body">
+          <div class="dev-buttons">
+            <button id="consoleToggle" class="mini" aria-expanded="false" aria-controls="consoleStrip">console ▾</button>
+            <button id="settingsToggle" class="mini" aria-expanded="false" aria-controls="settingsPanel">settings ▾</button>
+            <span class="toolbar-hint" id="modelHint"></span>
+          </div>
+          <div id="settingsPanel" class="settings-panel hidden">
+            <div class="provider-list" id="providerList" role="radiogroup" aria-label="choose provider"></div>
+            <div class="provider-form">
+              <label>endpoint <input id="providerBase" type="url" placeholder="http://127.0.0.1:11434/v1" aria-label="provider endpoint"></label>
+              <label>api key <input id="providerKey" type="password" placeholder="optional for local" aria-label="api key"></label>
+              <label>model
+                <input id="providerModel" type="text" list="modelOptions" placeholder="pick or type…" aria-label="model">
+                <datalist id="modelOptions"></datalist>
+              </label>
+              <div class="provider-actions">
+                <button id="providerTest" class="mini">test</button>
+                <button id="providerConnect" class="mini primary-mini">connect</button>
+              </div>
+              <div id="providerStatus" class="provider-status" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="tokenBar" class="token-bar hidden">
+    <label>token <input id="token" type="password" placeholder="PENCAK_UI_TOKEN"></label>
+    <button id="tokenBtn">connect</button>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

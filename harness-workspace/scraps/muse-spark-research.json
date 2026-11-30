@@ -1,0 +1,27 @@
+{
+  "repo": "muse-spark-research",
+  "file_count": 23,
+  "source_bytes": 150824,
+  "ext_breakdown": {
+    ".py": 20,
+    ".md": 2,
+    ".toml": 1
+  },
+  "key_files": [
+    ".streamlit/config.toml",
+    "agent.py",
+    "config.py",
+    "prompts.py",
+    "tests/test_agent.py",
+    "tests/test_tools.py",
+    "tools.py"
+  ],
+  "manifests": {
+    "requirements.txt": [
+      {
+        "path": "requirements.txt",
+        "head": "streamlit>=1.40\nopenai>=1.66        # official SDK, pointed at Meta's base URL (never api.openai.com)\npython-dotenv>=1.0\nhttpx>=0.27\npypdf>=5.0\npytest>=8\n"
+      }
+    ]
+  }
+}
