@@ -169,9 +169,14 @@ async function startSock() {
             try {
                 const res = await postToDaemon('/api/wa/webhook', { from, text });
                 const body = await res.json().catch(() => ({}));
+                // 409 = single-mission lock held; label it 'busy'
+                // instead of the opaque '?'.
+                const action = body.action ||
+                    (res.status === 409 ? 'busy' : 'error');
                 log({ event: 'gate', from: from.slice(0, 16),
-                      action: body.action || '?',
-                      run_id: body.run_id || null });
+                      status: res.status, action,
+                      run_id: body.run_id || null,
+                      detail: body.error ? String(body.error).slice(0, 80) : null });
             } catch (e) {
                 log({ event: 'webhook.error', error: String(e).slice(0, 200) });
             }
