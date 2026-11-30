@@ -53,6 +53,10 @@ class Engine:
         for attempt in (1, 2):
             try:
                 out = self.llm.chat(sys, user, timeout=self._role_timeout)
+                self.tokens_spent += int(out.get("tokens", 0) or 0)
+                if self.token_budget and self.tokens_spent > self.token_budget:
+                    raise RuntimeError(
+                        f"token budget exceeded: {self.tokens_spent} > {self.token_budget}")
                 break
             except Exception as exc:  # noqa: BLE001 — a role failure is evidence, not a crash
                 last_exc = exc
@@ -86,15 +90,31 @@ class Engine:
         self._record("mcp", f"tool.{tool}", args, res, parent=parent_id)
         return res
 
-    def run(self, task=None, max_iterations=3, initiator="person"):
+    def run(self, task=None, max_iterations=3, initiator="person",
+            mission_class=None, token_budget=0):
+        """mission_class: 'structured' (default — workspace criteria
+        gates judge the output) or 'freeform' (chat-shaped text: no
+        gates, advisory verdict — a greeting is not a mission failure).
+        token_budget: max total LLM tokens for the run; 0 = unlimited.
+        Overspend stops the loop and reports verdict BUDGET honestly."""
         self.run_id = str(uuid.uuid4())[:8]
         self.initiator = initiator if initiator in ("person", "routine", "channel") else "person"
         self.circuit = 0  # breaker state is per-run, never leaks into the next run
+        self.tokens_spent = 0
+        self.token_budget = int(token_budget or 0)
         mission = task or self.mission()
         crit = self.criteria()
-        gates = crit.get("gates", [])
-        breaker = crit.get("circuit_breaker", 3)
-        self._role_timeout = role_timeout(crit)
+        if mission_class == "freeform":
+            # Freeform channel chat: no gate-shaped criteria apply.
+            gates = []
+            breaker = 3
+            self._role_timeout = 300
+            self.bus.emit("gate.warning",
+                          reason="freeform mission — advisory verdict")
+        else:
+            gates = crit.get("gates", [])
+            breaker = crit.get("circuit_breaker", 3)
+            self._role_timeout = role_timeout(crit)
         max_iterations = max(1, int(max_iterations or 1))
 
         self.bus.emit("turn.started", run_id=self.run_id, task=mission[:200])
@@ -169,6 +189,17 @@ class Engine:
             "MISSION:\n" + mission + "\n\nRESULTS:\n" + "\n".join(results),
         )["text"]
         iterations_run = iteration + 1
+        # Verdict: BUDGET when the token ceiling stopped the run; PASS/
+        # FAIL as usual; freeform runs label ADVISORY (no gates).
+        budget_hit = (self.token_budget and self.tokens_spent > self.token_budget)
+        if budget_hit:
+            verdict_label = "BUDGET"
+        elif mission_class == "freeform":
+            verdict_label = "ADVISORY"
+        elif all_passed:
+            verdict_label = "PASS"
+        else:
+            verdict_label = "FAIL"
         # Deterministic gate table after the prose: machine-diffable, zero
         # tokens, survives even when Jurutulis degraded.
         gate_rows = "\n".join(
@@ -177,12 +208,15 @@ class Engine:
         ) or "| (none defined) | - | advisory verdict |"
         report_block = (
             f"{report}\n\n"
-            f"## Gates\n\n| Gate | Result | Reason |\n|---|---|---|\n{gate_rows}\n"
+            f"## Gates\n\n| Gate | Result | Reason |\n|---|---|---|\n{gate_rows}\n\n"
+            f"Tokens: {self.tokens_spent}"
+            + (f" (budget {self.token_budget})" if self.token_budget else "")
+            + "\n"
         )
         rp = self.root / "reports" / f"{self.run_id}.md"
         rp.write_text(
             f"# Pencak run {self.run_id}\n\n"
-            f"**Verdict: {'PASS' if all_passed else 'FAIL'}** "
+            f"**Verdict: {verdict_label}** "
             f"({iterations_run} iteration(s))\n\n{report_block}\n"
         )
         self._record("Jurutulis", "report", results, {"path": str(rp)}, parent=root_ev["id"])
@@ -193,12 +227,13 @@ class Engine:
             self.memory.promote("lesson", lesson, True)
             self.memory.add_l3(f"run {self.run_id} passed all gates")
 
-        self.bus.emit("turn.finished", run_id=self.run_id, verdict="PASS" if all_passed else "FAIL", report=str(rp))
+        self.bus.emit("turn.finished", run_id=self.run_id, verdict=verdict_label, report=str(rp))
         return {
             "run_id": self.run_id,
-            "verdict": "PASS" if all_passed else "FAIL",
+            "verdict": verdict_label,
             "iterations": iterations_run,
             "gates": verdicts,
+            "tokens": self.tokens_spent,
             "report": str(rp),
             "ledger": str(self.ledger.path),
         }

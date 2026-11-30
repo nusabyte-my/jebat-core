@@ -60,7 +60,9 @@ class WarkahState:
 
     # ── runs ─────────────────────────────────────────────────────────
     def start_run(self, task: str, initiator: str, iterations: int,
-                  confirmed: bool, reply_to: str = "") -> dict[str, Any]:
+                  confirmed: bool, reply_to: str = "",
+                  mission_class: str = "structured",
+                  token_budget: int = 0) -> dict[str, Any]:
         task = (task or "").strip() or self.engine.mission()
         initiator = initiator if initiator in ("person", "routine", "channel") else "person"
         key = f"w{secrets.token_hex(4)}"
@@ -68,6 +70,8 @@ class WarkahState:
             "run_id": key,
             "task": task[:200],
             "initiator": initiator,
+            "mission_class": mission_class,
+            "token_budget": token_budget,
             "iterations_requested": max(1, int(iterations or 1)),
             "status": "running",
             "started": time.time(),
@@ -98,7 +102,8 @@ class WarkahState:
         def _run() -> None:
             try:
                 out = eng.run(task=task, max_iterations=run["iterations_requested"],
-                              initiator=initiator)
+                              initiator=initiator, mission_class=mission_class,
+                              token_budget=token_budget)
                 run.update(
                     status="done",
                     verdict=out["verdict"],
@@ -169,6 +174,23 @@ class WarkahHandler(BaseHTTPRequestHandler):
         supplied = header[7:] if header.lower().startswith("bearer ") else ""
         return hmac.compare_digest(supplied, self.state.token)
 
+    def _classify(self, text: str) -> tuple[str, int]:
+        """Mission shape -> (mission_class, token_budget).
+        Freeform chat (greetings, questions, short text without a
+        directive verb) runs with empty gates and an advisory verdict —
+        a 'hey hey' is not a mission failure. Directive text
+        (verify/write/analyze/report/decide...) runs structured with
+        the workspace gates. Freeform gets a small token ceiling; the
+        budget ledger discipline applies to every channel mission.
+        """
+        t = (text or "").strip()
+        words = t.split()
+        if len(words) <= 8 and not any(
+                v in t.lower() for v in ("verify", "write", "analyze", "report",
+                                          "decide", "check", "summar", "find",
+                                          "monitor", "create", "review")):
+            return "freeform", 6000
+        return "structured", 0
     def _json(self, status: HTTPStatus, payload: Any) -> None:
         body = json.dumps(payload, indent=2).encode() + b"\n"
         self.send_response(status)
@@ -275,6 +297,8 @@ class WarkahHandler(BaseHTTPRequestHandler):
                     initiator=str(body.get("initiator", "person")),
                     iterations=int(body.get("iterations", 3) or 3),
                     confirmed=bool(body.get("confirmed", False)),
+                    mission_class=str(body.get("mission_class", "structured")),
+                    token_budget=int(body.get("token_budget", 0) or 0),
                 )
             except RuntimeError as exc:
                 self._json(HTTPStatus.CONFLICT, {"error": str(exc)})
@@ -370,9 +394,11 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                            "reply": gate["reply"]})
                 return
             try:
+                cls, budget = self._classify(gate["task"])
                 run = self.state.start_run(
                     task=gate["task"], initiator="channel", iterations=1,
                     confirmed=False, reply_to=sender,
+                    mission_class=cls, token_budget=budget,
                 )
             except RuntimeError as exc:
                 self.state.wa.send(sender, f"Warkah: {exc}")
@@ -404,9 +430,11 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                            "reply": gate["reply"]})
                 return
             try:
+                cls, budget = self._classify(gate["task"])
                 run = self.state.start_run(
                     task=gate["task"], initiator="channel", iterations=1,
                     confirmed=False, reply_to=f"tg:{chat_id}",
+                    mission_class=cls, token_budget=budget,
                 )
             except RuntimeError as exc:
                 self.state.tg.send(chat_id, f"Warkah: {exc}")

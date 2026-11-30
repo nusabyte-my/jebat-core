@@ -211,6 +211,36 @@ def run_warkah_command(args: list[str]) -> int:
             code, body = _request("GET", f"{_base(host, port)}/api/trace?id={run_id}", token)
         elif verb == "runs":
             code, body = _request("GET", f"{_base(host, port)}/api/runs", token)
+        elif verb == "status":
+            # One-screen operator summary: pairing, channels, last verdict.
+            code, snap = _request("GET", f"{_base(host, port)}/api/snapshot", token)
+            c2, wa = _request("GET", f"{_base(host, port)}/api/wa", token)
+            c3, tg = _request("GET", f"{_base(host, port)}/api/tg", token)
+            if code != 200:
+                print(f"daemon unreachable: {snap}")
+                return 1
+            print(f"warkah v{snap.get('version')} — {snap.get('service')}")
+            print(f"ledger: {snap.get('ledger', {}).get('entries')} entries, "
+                  f"chain {snap.get('ledger', {}).get('chain')}")
+            runs = snap.get("runs", [])
+            if runs:
+                last = runs[0]
+                print(f"last run: {last.get('run_id')} [{last.get('status')}] "
+                      f"verdict={last.get('verdict')} initiator={last.get('initiator')} "
+                      f"class={last.get('mission_class', 'structured')}")
+            else:
+                print("runs: none yet")
+            if c2 == 200:
+                print(f"whatsapp: {wa.get('whatsapp')} "
+                      f"({wa.get('paired_via', 'n/a')}) admin {wa.get('admin')}")
+            else:
+                print("whatsapp: no /api/wa answer")
+            if c3 == 200:
+                print(f"telegram: {tg.get('telegram')} bot={tg.get('bot')}")
+            else:
+                print("telegram: no /api/tg answer")
+            print(f"workspace: {snap.get('workspace')}")
+            return 0
         else:
             code, body = _request("GET", f"{_base(host, port)}/api/snapshot", token)
         print(json.dumps(body, indent=2))
