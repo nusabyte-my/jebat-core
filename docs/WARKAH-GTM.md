@@ -14,7 +14,7 @@
 | **ruflo** (ruvnet, MIT) | Meta-harness for Claude Code/Codex: 98 agents, swarms, hooks, MCP server, TUI Mission Control | **Governance plane**: registered/configured/reachable/healthy/authorized as separate facts; worktree leases; no self-promotion of tools/network/secrets/spend. Loop discipline: recall→inspect→route→plan→execute→test→validate→receipt→handoff |
 | **CopilotKit/OpenBot** (open.bot, MIT app + proprietary Intelligence) | Enterprise multi-agent workspace: channels, containerized computers (Chromium+terminal), CEL policy boundary, AG-UI | **CEL action boundary** intercepting every browser/file/MCP action, fail-closed; **initiator.kind** audit stamps (person/routine/responsibility/handoff) to expose unattended drift |
 | **nightly-labs/OpenBot** (openbot.run, PolyForm-NC) | Local desktop for coding-agent CLIs over ACP; CDP browser with anti-bot stealth | **Browser engineering**: QuickJS-Wasm `run_script` (multi-step JS in one turn, 60-80% token cut), CDP stealth (no `Runtime` domain, GREASE/Client-Hint spoofing), site-indexed memories, "teach a task" DOM logger |
-| **OpenMausBot** (milind-soni, Apache-2.0) | Open Grok Bot: chat-app roster of real agents, BYO CLI, bot-box bubblewrap sandbox, Composio apps, proactive routines | **Two-process topology** (local harness server owns every agent process, one SSE fold, unknown driver degrades to "unavailable") + **bot-box** (bubblewrap, per-turn mount masking, egress proxy loopback-only, sign-in relay) + **UX shape**: agents as contacts |
+| **OpenMausBot** (milind-soni, Apache-2.0 core + enterprise/ carve-out) | Open Grok Bot: chat-app roster of real agents, BYO CLI, bot-box bubblewrap sandbox, Composio apps, proactive routines | **Two-process topology** (local harness server owns every agent process, one SSE fold, unknown driver degrades to "unavailable") + **bot-box** (bubblewrap, per-turn mount masking, egress proxy loopback-only, sign-in relay) + **UX shape**: agents as contacts |
 | **BoxCompute** (SaaS, Cyberjaya MY) | KubeVirt full-VM cloud computers for agents; MCP/REST/SDK; live desktop + human takeover | **Persistent full VM** (systemd, days-long state, $0 stopped) + **ASEAN data-residency positioning** + clean MCP sandbox tools (`sandbox_create`, `command_run`, `file_edit`, `preview_create`) |
 
 ### Sandbox landscape (compute under the agent)
@@ -38,7 +38,7 @@
 > **One-liner:** A governed agent workstation that runs on your infrastructure, works like a team of contacts you message from WhatsApp or the web, does real work with real computers (browser, shell, code), and proves every action with a verifiable evidence ledger.
 
 - **Not** an Electron monolith (reject nightly), **not** a K8s cluster to evaluate (reject CopilotKit), **not** Fly-hosted SaaS (reject MausBot Cloud), **not** a closed VM meter (reject BoxCompute).
-- **Shape:** one binary/daemon (JEBAT harness server), Postgres+SQLite state, MCP tool plane (149 tools incl. 5 harness tools — already live at mcp.jebat.online), headless-first with web + WhatsApp clients. Degrade, never crash (MausBot discipline).
+- **Shape:** one binary/daemon (JEBAT harness server), Postgres+SQLite state, MCP tool plane (150 tools, tiers: 33 confirm / 113 default / 4 dangerous — live, verified via `jebat harness mcp` 2026-11-30), headless-first with web + WhatsApp clients. Degrade, never crash (MausBot discipline).
 
 ### Architecture (what we take from whom)
 
@@ -92,7 +92,7 @@ No unauthenticated UI on public interfaces; UI binds 127.0.0.1 / behind auth gat
 - **Voice:** sovereign, governed, evidence-first. No hype badges, no download-count theater (explicitly reject ruflo's inflated npm badges — the "honest copy" hallmark fix we already shipped).
 
 ### Proof narrative (GTM wedge)
-JEBAT's existing repo is the moat story: MCP bus (149 tools), RBAC, Ghost DB, Mimpi, governed harness with hash-chained ledger, WhatsApp channel, local-model fallback. Each teardown competitor lacks ≥2 of those. Say it as a comparison table, not adjectives.
+JEBAT's existing repo is the moat story: MCP bus (150 tools, tier-gated), RBAC, Ghost DB, Mimpi, governed harness with hash-chained ledger, WhatsApp channel, local-model fallback. Each teardown competitor lacks ≥2 of those. Say it as a comparison table, not adjectives. (PITCH.md's "47 tools" is stale; cite the live count.)
 
 ## 5. GTM plan (AARRR, 90-day, developer-tool motion)
 
@@ -106,7 +106,7 @@ JEBAT's existing repo is the moat story: MCP bus (149 tools), RBAC, Ghost DB, Mi
 | **Activation** | `curl -fsSL jebat.online/install | sh` → daemon up → `jebat warkah setup` → **WhatsApp QR pairing in <10 min**; first mission from WhatsApp with one governed task (e.g. "watch this repo, open PRs") → ledger link in chat = the aha. Success metric: first mission with PASS verdict within 24h. |
 | **Retention** | Routines (MausBot's "keep an eye on my day" pattern, enterprise-tuned: inbox watch, repo patrol, recon sweeps); Mimpi digests as weekly "what your agents learned" message; ledger verify as trust ritual. |
 | **Referral** | Evidence ledger = shareable receipts: every mission report is a public-proof artifact (hash-chained, verifiable) — agents' work markets itself. Operator badge: "governed by JEBAT." |
-| **Revenue** | Open core (Apache-2.0 like the repo's core) + paid: (1) **Warkah Cloud** (managed home, ASEAN region — direct BoxCompute counter, but agent-first); (2) **Warkah VPS license** (€9–25/mo per host, nightly's price ladder but permissive-licensed); (3) enterprise orchestration/audit (support, SLA, RBAC federation à la ruflo's trust tiers). |
+| **Revenue** | Open core (MIT, matching the repo's declared license) + paid: (1) **Warkah Cloud** (managed home, ASEAN region — direct BoxCompute counter, but agent-first); (2) **Warkah VPS license** (€9–25/mo per host, nightly's price ladder but permissive-licensed); (3) enterprise orchestration/audit (support, SLA, RBAC federation à la ruflo's trust tiers). |
 
 **North-star metric:** missions run end-to-end with a PASS verdict from WhatsApp, per week. Leading: pairings/week, ledger verifies/week.
 
