@@ -273,6 +273,7 @@ jebat-security/jebat_security_output_liblzma/
 harness-workspace/digests/
 harness-workspace/logs/
 harness-workspace/memory/
+!harness-workspace/*.md
 /harness-workspace/repos/
 /harness-workspace/.jebat/
 /.jebat/dreams/
