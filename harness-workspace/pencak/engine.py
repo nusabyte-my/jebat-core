@@ -1,0 +1,150 @@
+"""The Pencak loop: plan -> dispatch -> execute -> gate -> record -> iterate."""
+import json
+import time
+import uuid
+from .config import ensure_workspace
+from .ledger import Ledger
+from .bus import Bus
+from .memory import Memory
+from .llm import LLM
+from .mcp import MCPBridge
+from .roles import ROLES, ORDER
+from .evaluate import check_gate
+
+
+class Engine:
+    def __init__(self, root=None, llm=None, mcp=None, auto_confirm=False):
+        self.root = ensure_workspace(root)
+        self.llm = llm or LLM()
+        self.mcp = mcp or MCPBridge()
+        self.ledger = Ledger(self.root)
+        self.memory = Memory(self.root)
+        self.bus = Bus()
+        self.auto_confirm = auto_confirm
+        self.circuit = 0
+        self.run_id = None
+
+    def mission(self):
+        return (self.root / "mission.md").read_text()
+
+    def criteria(self):
+        return json.loads((self.root / "eval_criteria.json").read_text())
+
+    def _record(self, actor, action, inp, out, parent=None):
+        return self.ledger.record(actor, action, inp, out, parent, {"run_id": self.run_id})
+
+    def _role(self, key, task, context):
+        role = ROLES[key]
+        sys = role["system"] + "\n\nMEMORY (L1):\n" + (self.memory.read_l1() or "none")
+        user = f"TASK:\n{task}\n\nCONTEXT:\n{context[:2500]}"
+        out = self.llm.chat(sys, user)
+        return {"role": role["name"], "text": out["text"], "tokens": out["tokens"]}
+
+    def _dispatch(self, tool, args, parent_id=None):
+        """Role tool call via jebat.online MCP, tier-gated."""
+        self.bus.emit("tool.called", tool=tool, args=args)
+        res = self.mcp.call_tool(tool, args, confirmed=self.auto_confirm)
+        self.bus.emit("tool.result", tool=tool, tier=res.get("tier"), ok="error" not in res)
+        self._record("mcp", f"tool.{tool}", args, res, parent=parent_id)
+        return res
+
+    def run(self, task=None, max_iterations=3):
+        self.run_id = str(uuid.uuid4())[:8]
+        self.circuit = 0  # breaker state is per-run, never leaks into the next run
+        mission = task or self.mission()
+        crit = self.criteria()
+        gates = crit.get("gates", [])
+        breaker = crit.get("circuit_breaker", 3)
+        max_iterations = max(1, int(max_iterations or 1))
+
+        self.bus.emit("turn.started", run_id=self.run_id, task=mission[:200])
+        root_ev = self._record("pencak", "run.start", {"task": mission}, {"run_id": self.run_id})
+        if not gates:
+            self.bus.emit("gate.warning", reason="no gates defined — verdict is advisory only")
+
+        # 1. PLAN — Panglima decomposes, never executes.
+        self.bus.emit("agent.thinking", agent="Panglima", delta="planning")
+        plan = self._role("panglima", mission, "")["text"]
+        self._record("Panglima", "plan", mission, plan, parent=root_ev["id"])
+        self.bus.emit("agent.done", agent="Panglima", result=plan[:300])
+
+        tasks = [x.strip() for x in plan.splitlines() if x.strip() and x.strip()[0].isdigit()]
+        if not tasks:
+            tasks = [mission]
+
+        results = []
+        all_passed = False
+        for iteration in range(max_iterations):
+            self.bus.emit("iteration.started", n=iteration + 1, of=max_iterations)
+
+            # 2. EXECUTE — Pawang (recon) then Hulubalang (act).
+            # The mission must travel with the plan; sub-agents need the actual problem.
+            instruction = "MISSION:\n" + mission + "\n\nPLAN TASKS:\n" + "\n".join(tasks)
+            iteration_results = []  # gates judge THIS iteration, not accumulated history
+            for key in ("pawang", "hulubalang"):
+                context = "MISSION:\n" + mission + "\n---\n" + "\n---\n".join(iteration_results)
+                out = self._role(key, instruction, context)
+                iteration_results.append(f"[{out['role']}] {out['text']}")
+                self._record(out["role"], "execute", instruction, out["text"], parent=root_ev["id"])
+                self.bus.emit("agent.done", agent=out["role"], result=out["text"][:200])
+
+            results.extend(iteration_results)
+            result_text = "\n".join(iteration_results)
+
+            # 3. GATE — Hakim judges every gate.
+            verdicts = []
+            for gate in gates:
+                v = check_gate(gate, result_text, llm=self.llm if gate.get("type") == "llm" else None)
+                verdicts.append(v)
+                self._record("Hakim", "gate." + v["name"], gate, v, parent=root_ev["id"])
+                self.bus.emit("gate.evaluated", gate=v["name"], passed=v["passed"], reason=v["reason"])
+
+            # With no gates the run is advisory, not a failure.
+            all_passed = all(v["passed"] for v in verdicts)
+
+            # 4. RECORD — Bendahara records, then promote memory only on pass.
+            self._record("Bendahara", "verdict", {"iteration": iteration + 1}, {"gates": verdicts}, parent=root_ev["id"])
+            if all_passed:
+                promoted = self.memory.promote("mission", result_text[:1500], True)
+                if promoted:
+                    self.bus.emit("memory.promoted", layer="L2", path="L2/mission.md")
+                break
+
+            # 5. ITERATE — circuit breaker on repeated failure.
+            self.circuit += 1
+            self.memory.add_l3(f"iteration {iteration+1} failed gates: {[v['name'] for v in verdicts if not v['passed']]}")
+            self.bus.emit("agent.failed", iteration=iteration + 1, circuit=self.circuit, max=breaker)
+            if self.circuit >= breaker:
+                self.bus.emit("circuit.open", limit=breaker)
+                break
+
+        # 6. REPORT — Jurutulis writes the final report.
+        report = self._role(
+            "jurutulis",
+            "Write the final report for the MISSION below, using the RESULTS. State the answer clearly.",
+            "MISSION:\n" + mission + "\n\nRESULTS:\n" + "\n".join(results),
+        )["text"]
+        iterations_run = iteration + 1
+        rp = self.root / "reports" / f"{self.run_id}.md"
+        rp.write_text(
+            f"# Pencak run {self.run_id}\n\n"
+            f"**Verdict: {'PASS' if all_passed else 'FAIL'}** "
+            f"({iterations_run} iteration(s))\n\n{report}\n"
+        )
+        self._record("Jurutulis", "report", results, {"path": str(rp)}, parent=root_ev["id"])
+
+        # 7. DREAM — Mimpi consolidates on success.
+        if all_passed:
+            lesson = self._role("mimpi", "Extract one durable lesson.", result_text)["text"]
+            self.memory.promote("lesson", lesson, True)
+            self.memory.add_l3(f"run {self.run_id} passed all gates")
+
+        self.bus.emit("turn.finished", run_id=self.run_id, verdict="PASS" if all_passed else "FAIL", report=str(rp))
+        return {
+            "run_id": self.run_id,
+            "verdict": "PASS" if all_passed else "FAIL",
+            "iterations": iterations_run,
+            "gates": verdicts,
+            "report": str(rp),
+            "ledger": str(self.ledger.path),
+        }
