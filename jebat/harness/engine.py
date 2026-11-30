@@ -8,19 +8,25 @@ from .bus import Bus
 from .memory import Memory
 from .llm import LLM
 from .mcp import MCPBridge
+from .policy import tier_policy
 from .roles import ROLES, ORDER
 from .evaluate import check_gate
 
 
 class Engine:
-    def __init__(self, root=None, llm=None, mcp=None, auto_confirm=False):
+    def __init__(self, root=None, llm=None, mcp=None, auto_confirm=False,
+                 policy=None):
         self.root = ensure_workspace(root)
         self.llm = llm or LLM()
         self.mcp = mcp or MCPBridge()
+        # CEL boundary: always installed. A caller may pass its own
+        # policy; default is the shipped fail-closed one.
+        self.mcp.set_policy(policy or tier_policy())
         self.ledger = Ledger(self.root)
         self.memory = Memory(self.root)
         self.bus = Bus()
         self.auto_confirm = auto_confirm
+        self.initiator = "person"  # per-run: who asked for this work
         self.circuit = 0
         self.run_id = None
 
@@ -31,7 +37,11 @@ class Engine:
         return json.loads((self.root / "eval_criteria.json").read_text())
 
     def _record(self, actor, action, inp, out, parent=None):
-        return self.ledger.record(actor, action, inp, out, parent, {"run_id": self.run_id})
+        # Initiator stamp on every ledger row: who asked for this work.
+        # This is the CopilotKit unattended-drift marker, chained in.
+        return self.ledger.record(actor, action, inp, out, parent,
+                                  {"run_id": self.run_id,
+                                   "initiator": self.initiator})
 
     def _role(self, key, task, context):
         role = ROLES[key]
@@ -64,15 +74,21 @@ class Engine:
         return {"role": role["name"], "text": out["text"], "tokens": out["tokens"]}
 
     def _dispatch(self, tool, args, parent_id=None):
-        """Role tool call via jebat.online MCP, tier-gated."""
-        self.bus.emit("tool.called", tool=tool, args=args)
-        res = self.mcp.call_tool(tool, args, confirmed=self.auto_confirm)
-        self.bus.emit("tool.result", tool=tool, tier=res.get("tier"), ok="error" not in res)
+        """Role tool call via jebat.online MCP, tier-gated through the
+        CEL boundary; the decision is ledgered with the initiator stamp."""
+        self.bus.emit("tool.called", tool=tool, args=args,
+                      initiator=self.initiator)
+        res = self.mcp.call_tool(tool, args, confirmed=self.auto_confirm,
+                                 initiator=self.initiator, run_id=self.run_id)
+        pol = res.get("policy", {})
+        self.bus.emit("tool.result", tool=tool, tier=res.get("tier"),
+                      ok="error" not in res, policy=pol.get("action"))
         self._record("mcp", f"tool.{tool}", args, res, parent=parent_id)
         return res
 
-    def run(self, task=None, max_iterations=3):
+    def run(self, task=None, max_iterations=3, initiator="person"):
         self.run_id = str(uuid.uuid4())[:8]
+        self.initiator = initiator if initiator in ("person", "routine", "channel") else "person"
         self.circuit = 0  # breaker state is per-run, never leaks into the next run
         mission = task or self.mission()
         crit = self.criteria()
