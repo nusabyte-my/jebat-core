@@ -114,6 +114,24 @@ def test_send_unreachable_queues():
     assert not r["ok"] and r["queued"] and "error" in r
 
 
+def test_pair_file_beats_env():
+    """The shipped pairing contract: a pair file's admin wins over the
+    env/constructor admin; status reports paired_via=file."""
+    import json as _json
+    import tempfile
+    from pathlib import Path as _Path
+
+    tmp = _Path(tempfile.mkdtemp(prefix="wa-pair-test-"))
+    pair = tmp / "pair.json"
+    pair.write_text(_json.dumps({"admin": "601700000001",
+                                 "at": "2026-11-30T23:00:00"}))
+    ch = WhatsAppChannel(admin_number="+60199999999", pair_file=pair)
+    assert ch.admin_number == "601700000001", ch.admin_number
+    st = ch.status()
+    assert st["whatsapp"] == "paired" and st["paired_via"] == "file"
+    assert st["paired_at"] == "2026-11-30T23:00:00"
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):
