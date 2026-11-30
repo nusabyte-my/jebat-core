@@ -113,19 +113,39 @@ async function startSock() {
     });
 
     sock.ev.on('messages.upsert', async (m) => {
-        if (m.type !== 'notify') return;
+        // Diagnostic: every upsert is logged (type + count + jid sample)
+        // so silent-delivery failures are visible immediately.
+        log({ event: 'upsert', type: m.type,
+              n: (m.messages || []).length,
+              jid: (m.messages || [])[0]?.key?.remoteJid || '' });
+        // 'notify' = live delivery; 'append' = history-sync/late-arriving
+        // messages — baileys delivers many 1:1/self messages as append.
+        // Accept both; the fromMe/echo/g.us guards below still apply.
+        if (m.type !== 'notify' && m.type !== 'append') return;
         for (const msg of m.messages || []) {
-            if (!msg || !msg.message || msg.key?.fromMe) continue;
+            if (!msg || !msg.message) continue;
             const remoteJid = msg.key?.remoteJid || '';
             if (!remoteJid || remoteJid.includes('@g.us')) continue;
-            // From another number TO the paired account: that is the
-            // operator's own phone messaging their bot. The daemon's
-            // gate still checks the admin identity.
-            const from = (remoteJid.split('@')[0] || '').replace(/\D/g, '');
+            const from = (remoteJid.split('@')[0] || '').split(':')[0]
+                .replace(/\D/g, '');
             if (!from) continue;
+            // fromMe skip has ONE exception: the admin messaging their
+            // own linked account (note-to-self) is the documented
+            // self-botting pattern — the ONLY way the paired number
+            // can trigger a mission, since the daemon gate only runs
+            // missions for the admin. Any other fromMe message (sent
+            // BY the account to someone else) is still skipped.
+            const pair = readPair();
+            const is_admin_self = msg.key?.fromMe &&
+                pair && pair.admin && from === pair.admin;
+            if (msg.key?.fromMe && !is_admin_self) continue;
             const text = msg.message.conversation ||
                 msg.message.extendedTextMessage?.text || '';
             if (!text) continue;
+            // Echo-loop guard: our own verdict replies carry the
+            // 'Warkah:' prefix; re-ingesting them would spawn a new
+            // run per reply (and each costs minutes of 7B inference).
+            if (msg.key?.fromMe && text.startsWith('Warkah:')) continue;
             try {
                 await postToDaemon('/api/wa/webhook', { from, text });
             } catch (e) {
