@@ -58,7 +58,7 @@ class WarkahState:
 
     # ── runs ─────────────────────────────────────────────────────────
     def start_run(self, task: str, initiator: str, iterations: int,
-                  confirmed: bool) -> dict[str, Any]:
+                  confirmed: bool, reply_to: str = "") -> dict[str, Any]:
         task = (task or "").strip() or self.engine.mission()
         initiator = initiator if initiator in ("person", "routine", "channel") else "person"
         key = f"w{secrets.token_hex(4)}"
@@ -82,6 +82,12 @@ class WarkahState:
         eng = self.engine
         eng.auto_confirm = confirmed
 
+        def _reply(message: str) -> None:
+            """Fold the outcome back to the channel that asked.
+            Router down -> queued in the outbox, never raised."""
+            if reply_to:
+                self.wa.send(reply_to, message)
+
         def _run() -> None:
             try:
                 out = eng.run(task=task, max_iterations=run["iterations_requested"],
@@ -94,9 +100,12 @@ class WarkahState:
                     report=out["report"],
                 )
                 self._emit("run.finished", run_id=key, verdict=out["verdict"])
+                _reply(f"Warkah: mission {key} VERDICT {out['verdict']} "
+                       f"({out['iterations']} iter). Report: {out['report']}")
             except Exception as exc:  # degrade, never crash the daemon
                 run.update(status="error", error=str(exc)[:300])
                 self._emit("run.finished", run_id=key, verdict="ERROR", error=str(exc)[:300])
+                _reply(f"Warkah: mission {key} failed: {str(exc)[:200]}")
             finally:
                 run["finished"] = time.time()
 
@@ -353,7 +362,7 @@ class WarkahHandler(BaseHTTPRequestHandler):
             try:
                 run = self.state.start_run(
                     task=gate["task"], initiator="channel", iterations=1,
-                    confirmed=False,
+                    confirmed=False, reply_to=sender,
                 )
             except RuntimeError as exc:
                 self.state.wa.send(sender, f"Warkah: {exc}")
