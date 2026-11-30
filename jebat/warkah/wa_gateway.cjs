@@ -117,7 +117,8 @@ async function startSock() {
         // so silent-delivery failures are visible immediately.
         log({ event: 'upsert', type: m.type,
               n: (m.messages || []).length,
-              jid: (m.messages || [])[0]?.key?.remoteJid || '' });
+              jids: (m.messages || []).map(x => x?.key?.remoteJid || '?')
+                  .filter((v, i, a) => a.indexOf(v) === i).slice(0, 4) });
         // 'notify' = live delivery; 'append' = history-sync/late-arriving
         // messages — baileys delivers many 1:1/self messages as append.
         // Accept both; the fromMe/echo/g.us guards below still apply.
@@ -125,9 +126,20 @@ async function startSock() {
         for (const msg of m.messages || []) {
             if (!msg || !msg.message) continue;
             const remoteJid = msg.key?.remoteJid || '';
-            if (!remoteJid || remoteJid.includes('@g.us')) continue;
-            const from = (remoteJid.split('@')[0] || '').split(':')[0]
-                .replace(/\D/g, '');
+            if (!remoteJid) continue;
+            // Two jid shapes: '60...@s.whatsapp.net' (phone) and
+            // 'NNN@lid' (WhatsApp's new Linked-ID format — many 1:1
+            // chats now deliver as LID). Forward LID digits as-is; the
+            // daemon's admin gate decides (unknown sender -> refused,
+            // the safe failure). Groups excluded either way.
+            if (remoteJid.includes('@g.us')) continue;
+            let from;
+            if (remoteJid.endsWith('@lid')) {
+                from = (remoteJid.split('@')[0] || '').replace(/\D/g, '');
+            } else {
+                from = (remoteJid.split('@')[0] || '').split(':')[0]
+                    .replace(/\D/g, '');
+            }
             if (!from) continue;
             // fromMe skip has ONE exception: the admin messaging their
             // own linked account (note-to-self) is the documented
