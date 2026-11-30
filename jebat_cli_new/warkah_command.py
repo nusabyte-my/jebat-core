@@ -22,7 +22,8 @@ commands:
   trace     GET /api/trace?id=ID — evidence lineage for one run
   pair      start the baileys gateway, render the WhatsApp QR, wait
              for the phone scan; pairing persists across restarts
-flags:
+  tg-pair   mint a Telegram pairing code — then message your bot
+             '/start <code>'; that chat becomes the admin (persists)
   --task TEXT        mission text for run
   --initiator KIND   person | routine | channel (default person)
   --iterations N     max execute->gate cycles (default 3)
@@ -177,6 +178,18 @@ def run_warkah_command(args: list[str]) -> int:
 
     if verb == "pair":
         return _pair(token)
+
+    if verb == "tg-pair":
+        code, body = _request("POST", f"{_base(host, port)}/api/tg/pair", token)
+        if code == 200 and body.get("code"):
+            print(f"Telegram pairing code: {body['code']}")
+            print(f"1. Message your bot in Telegram:   /start {body['code']}")
+            print("2. That chat becomes the authorized admin (persisted).")
+            print("   Missions: text the bot any instruction — verdict follows.")
+            print(f"Status: GET {_base(host, port)}/api/tg  (daemon restart keeps pairing)")
+            return 0
+        print(f"error: daemon unreachable or refused: {body}")
+        return 1
 
     if verb in ("status", "runs", "run", "trace"):
         if verb == "run":
