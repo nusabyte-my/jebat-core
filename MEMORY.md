@@ -30,6 +30,13 @@ This file is the root memory index for the workspace.
 ## Session Notes
 
 
+
+- 2026-11-30 (session 3): **Bot-box shipped — build order #2** (`6e0ecbc`):
+  1. **`jebat/harness/bot_box.py`**: bubblewrap sandbox reimplemented from MausBot blueprint (Apache-2.0, studied not copied). bwrap 0.13.1 on this CachyOS host. GOTCHA: `/lib64`, `/bin`, `/lib` are REAL dirs here (not symlinks) — without `--ro-bind` of them the dynamic loader is missing and every boxed exec dies with "No such file or directory"; use `--ro-bind-try` since other distros symlink them.
+  2. **Walls**: ro /usr /etc /opt /bin /lib /lib64 + CPU topology files; own PID ns; loopback-only net ns (no route out at all in v0 — stricter than MausBot, no egress bridge yet); tmpfs /tmp /run; writable = box home + /work only; env allowlist (PATH/LANG/HOME + caller-vouched), WARKAH_TOKEN never crosses.
+  3. **Warkah wiring**: `GET /api/box` (status), `GET /api/box/check` (7-invariant self-check: no-write-etc, no-host-home, no-other-pids, no-loopback, work-writable, no-env-secret), `POST /api/box/run` → verdict-shaped record + ledger entry + bus event. Box-off host → 503 with reason.
+  4. **Verified live**: self-check 7/7; boxed whoami/id run; escape attempts BLOCKED (egress /dev/tcp, /etc ro, token clean); ledger 279 entries chain OK; trace by evidence id; SSE fold carries box.run. `tests/test_bot_box.py` 9/9 (off-state contract keeps it green on hosts without bwrap).
+  5. **Next**: #3 CEL boundary (policy engine at the MCP tool gateway + initiator stamps into ledger schema), #4 browser plane, #6 WhatsApp client. Egress gate bridge (allowlisted public destinations via host proxy) deferred — loopback-only is the honest v0 report.
 - 2026-11-30 (session 2): **Warkah daemon v0.1.0 shipped + CLI wired, live-verified** (`f2e3371`) — resumed after laptop death mid-flight (daemon.py was written 19:58 but uncommitted/unwired):
   1. **Recovered state**: GTM blueprint `1da3fe6` + scout teardowns already committed; `jebat/warkah/daemon.py` (v0.1.0, :8791, bearer auth, 127.0.0.1-only, initiator stamps person/routine/channel, one-mission-at-a-time lock, SSE fold, degrade-never-crash) was intact on disk — compiled + imported clean; cleared stale `__pycache__`.
   2. **Wired the CLI**: `jebat_cli_new/warkah_command.py` (serve/status/runs/run/trace verbs, WARKAH_TOKEN env), dispatch in `jebat.py` after `harness`, `SUBCOMMANDS` in `cli.py`, `/warkah` slash command + REPL dispatch.
