@@ -134,6 +134,14 @@ class REPL:
             if rc != 0:
                 TerminalUX.warn(f"harness exited with code {rc}")
             return True
+        if cmd.name == "warkah":
+            from jebat_cli_new.warkah_command import run_warkah_command
+
+            tokens = args.split() if args else ["status"]
+            rc = run_warkah_command(tokens)
+            if rc != 0:
+                TerminalUX.warn(f"warkah exited with code {rc}")
+            return True
 
         if cmd.name == "preset":
             key = (args or self.preset).strip()

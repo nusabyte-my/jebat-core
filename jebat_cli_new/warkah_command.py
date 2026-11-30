@@ -1,0 +1,124 @@
+"""`jebat warkah` subcommand — the sovereign agent workstation daemon.
+
+Thin pass-through to jebat.warkah.daemon: same verbs (serve/status/run/
+stream), same flags, plus `status` and `run` as one-shot clients so the
+daemon can be driven without curl. Kept separate from the shared registry
+tools so the long-lived HTTP surface never blocks tool dispatch paths.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import urllib.error
+import urllib.request
+
+USAGE = """usage: jebat warkah [command] [flags]
+
+commands:
+  serve     start the warkah daemon (127.0.0.1:8791 by default)
+  status    GET /api/snapshot from a running daemon
+  runs      GET /api/runs — run registry with verdicts
+  run       POST /api/run — start a mission (--task required)
+  trace     GET /api/trace?id=ID — evidence lineage for one run
+
+flags:
+  --task TEXT        mission text for run
+  --initiator KIND   person | routine | channel (default person)
+  --iterations N     max execute->gate cycles (default 3)
+  --confirmed        auto-confirm CONFIRM/DANGEROUS MCP tools (serve/run)
+  --host/--port      bind or target address (default 127.0.0.1:8791)
+  --root PATH        workspace root (serve only)
+  --token TOKEN      bearer token (env WARKAH_TOKEN honored)
+  --id ID            run id for trace
+
+env: WARKAH_TOKEN, JEBAT_HARNESS_WORKSPACE
+"""
+
+
+def _base(host: str, port: int) -> str:
+    return f"http://{host}:{port}"
+
+
+def _request(method: str, url: str, token: str, payload: dict | None = None) -> tuple[int, object]:
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Content-Type", "application/json")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as res:
+            return res.status, json.loads(res.read() or b"{}")
+    except urllib.error.HTTPError as exc:
+        try:
+            return exc.code, json.loads(exc.read() or b"{}")
+        except (json.JSONDecodeError, ValueError):
+            return exc.code, {"error": str(exc)}
+    except urllib.error.URLError as exc:
+        return 0, {"error": f"daemon unreachable: {exc.reason}"}
+
+
+def run_warkah_command(args: list[str]) -> int:
+    if args and args[0] in ("-h", "--help", "help"):
+        print(USAGE)
+        return 0
+
+    verb = args[0] if args else "serve"
+    rest = args[1:]
+    flags: dict[str, str] = {}
+    i = 0
+    while i < len(rest):
+        a = rest[i]
+        if a in ("--task", "--initiator", "--iterations", "--host", "--port",
+                 "--root", "--token", "--id"):
+            flags[a] = rest[i + 1] if i + 1 < len(rest) else ""
+            i += 2
+        elif a == "--confirmed":
+            flags["--confirmed"] = "1"
+            i += 1
+        else:
+            print(f"unknown flag: {a}")
+            print(USAGE)
+            return 2
+        if (i == len(rest) - 1 and rest[i] and rest[i].startswith("--")):
+            print(f"flag needs a value: {rest[i]}")
+            return 2
+
+    import os
+    token = flags.get("--token") or os.environ.get("WARKAH_TOKEN", "")
+    host = flags.get("--host", "127.0.0.1")
+    port = int(flags.get("--port", "8791") or 8791)
+
+    if verb == "serve":
+        from jebat.warkah.daemon import serve
+        serve(host=host, port=port, root=flags.get("--root"),
+              token=token or None, auto_confirm="--confirmed" in flags)
+        return 0
+
+    if verb in ("status", "runs", "run", "trace"):
+        if verb == "run":
+            task = flags.get("--task", "")
+            if not task:
+                print("error: --task is required for run")
+                return 2
+            code, body = _request("POST", f"{_base(host, port)}/api/run", token, {
+                "task": task,
+                "initiator": flags.get("--initiator", "person"),
+                "iterations": int(flags.get("--iterations", "3") or 3),
+                "confirmed": "--confirmed" in flags,
+            })
+        elif verb == "trace":
+            run_id = flags.get("--id", "")
+            if not run_id:
+                print("error: --id is required for trace")
+                return 2
+            code, body = _request("GET", f"{_base(host, port)}/api/trace?id={run_id}", token)
+        elif verb == "runs":
+            code, body = _request("GET", f"{_base(host, port)}/api/runs", token)
+        else:
+            code, body = _request("GET", f"{_base(host, port)}/api/snapshot", token)
+        print(json.dumps(body, indent=2))
+        return 0 if code == 200 else (1 if code else 1)
+
+    print(f"unknown command: {verb}")
+    print(USAGE)
+    return 2

@@ -4515,6 +4515,13 @@ def main():
 
         return run_harness_command(args[1:])
 
+    if args[0] == "warkah":
+        # Sovereign agent workstation daemon: serve/status/runs/run/trace.
+        from jebat_cli_new.warkah_command import run_warkah_command
+
+        return run_warkah_command(args[1:])
+
+
     if args[0] == "config":
         # Config import (and future config subcommands) — standalone parser
         # owns the subcommand token.
