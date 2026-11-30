@@ -1,15 +1,51 @@
-"""Bridge to jebat.online MCP. Tiers: 106 default / 31 confirm / 4 dangerous."""
+"""Bridge to jebat.online MCP. Tiers: 106 default / 31 confirm / 4 dangerous.
+
+Every call passes the CEL boundary first (jebat.harness.policy): the
+policy decides allow/confirm/deny from tool + tier + initiator before
+any network I/O happens; a denied call never leaves the process.
+"""
 import json
 import os
 import urllib.request
 from .config import MCP_URL
+from .policy import Decision
 
 
 class MCPBridge:
-    def __init__(self, url=None, key=None):
+    def __init__(self, url=None, key=None, policy=None):
         self.url = url or MCP_URL
         self.key = key or os.environ.get("JEBAT_API_KEY") or self._read_key()
         self._id = 0
+        self.policy = policy  # None = no boundary (legacy direct use); the
+        # Engine and Warkah always construct one — this default is only a
+        # compatibility path for tools that probe without a workspace.
+
+    def set_policy(self, policy):
+        self.policy = policy
+
+    def gate(self, name, args, confirmed=False, initiator="person", run_id=""):
+        """Run the CEL boundary for a tool. Returns (tier, decision)."""
+        tools = self.tools()
+        match = next((t for t in tools if t["name"] == name), None)
+        if match is None:
+            return None, Decision("deny", f"unknown MCP tool: {name}", initiator=initiator)
+        tier = match.get("_meta", {}).get("jebat/safetyTier", "default")
+        if self.policy is None:
+            # Legacy tier contract when no boundary is installed.
+            if tier == "dangerous" and not confirmed:
+                return tier, Decision("deny", "DANGEROUS tool rejected — requires --confirmed",
+                                      initiator=initiator)
+            if tier == "confirm" and not confirmed:
+                return tier, Decision("confirm", "CONFIRM tool — re-call with confirmed=True",
+                                      initiator=initiator)
+            return tier, Decision("allow", "tier contract only (no policy installed)",
+                                  initiator=initiator)
+        decision = self.policy.evaluate(name, args, tier=tier, initiator=initiator,
+                                        run_id=run_id)
+        if decision.action == "confirm" and confirmed:
+            decision = Decision("allow", f"confirmed by {decision.initiator}",
+                                decision.rule, decision.initiator)
+        return tier, decision
 
     def _read_key(self):
         p = os.path.expanduser("~/.config/jebat/providers.env")
@@ -48,17 +84,18 @@ class MCPBridge:
             raise RuntimeError(f"MCP tools/list error: {res['error']}")
         return res.get("result", {}).get("tools", [])
 
-    def call_tool(self, name, args, confirmed=False):
-        tools = self.tools()
-        match = next((t for t in tools if t["name"] == name), None)
-        if match is None:
-            return {"error": f"unknown MCP tool: {name}"}
-        tier = match.get("_meta", {}).get("jebat/safetyTier", "default")
-        if tier == "dangerous" and not confirmed:
-            return {"error": "DANGEROUS tool rejected — requires --confirmed"}
-        if tier == "confirm" and not confirmed:
-            return {"error": "CONFIRM tool — re-call with confirmed=True", "tier": tier, "args": args}
+    def call_tool(self, name, args, confirmed=False, initiator="person", run_id=""):
+        tier, decision = self.gate(name, args, confirmed=confirmed,
+                                   initiator=initiator, run_id=run_id)
+        if decision.action == "deny":
+            return {"tier": tier, "error": decision.reason,
+                    "policy": decision.as_dict()}
+        if decision.action == "confirm":
+            return {"tier": tier, "error": decision.reason, "args": args,
+                    "policy": decision.as_dict()}
         res = self._call("tools/call", {"name": name, "arguments": args})
         if "error" in res:
-            return {"tier": tier, "error": res["error"]}
-        return {"tier": tier, "result": res.get("result")}
+            return {"tier": tier, "error": res["error"],
+                    "policy": decision.as_dict()}
+        return {"tier": tier, "result": res.get("result"),
+                "policy": decision.as_dict()}
