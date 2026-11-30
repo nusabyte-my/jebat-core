@@ -211,15 +211,22 @@ const server = http.createServer((req, res) => {
                    .catch((e) => json(500, { error: String(e) }));
         return;
     }
-    if (req.method === 'POST' && req.url === '/send') {
+    // Accept BOTH /send (native) and /api/v1/send (wa-router contract —
+    // the daemon's WhatsAppChannel posts there; the alias keeps the
+    // reply path working without daemon-side branching).
+    // LID recipients: a raw LID digits string must go to @lid, not
+    // @s.whatsapp.net — WhatsApp routes them differently.
+    if (req.method === 'POST' && (req.url === '/send' || req.url === '/api/v1/send')) {
         let body = '';
         req.on('data', (c) => (body += c));
         req.on('end', async () => {
             try {
                 const { to, message } = JSON.parse(body || '{}');
                 if (!sock || !connected) return json(503, { error: 'not connected' });
-                await sock.sendMessage(`${to.replace(/\D/g, '')}@s.whatsapp.net`,
-                                       { text: String(message) });
+                const digits = String(to || '').replace(/\D/g, '');
+                const is_lid = digits.length > 0 && digits.length !== 12 && digits.length !== 11;
+                const suffix = is_lid ? '@lid' : '@s.whatsapp.net';
+                await sock.sendMessage(`${digits}${suffix}`, { text: String(message) });
                 return json(200, { success: true, backend: 'warkah-baileys' });
             } catch (e) {
                 return json(500, { success: false, error: String(e) });
