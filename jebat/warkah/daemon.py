@@ -80,7 +80,8 @@ class WarkahState:
 
         def _run() -> None:
             try:
-                out = eng.run(task=task, max_iterations=run["iterations_requested"])
+                out = eng.run(task=task, max_iterations=run["iterations_requested"],
+                              initiator=initiator)
                 run.update(
                     status="done",
                     verdict=out["verdict"],
