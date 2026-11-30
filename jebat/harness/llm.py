@@ -14,13 +14,14 @@ class LLM:
 
     # Remote inference chain (operator choice 2026-12-01: NIM primary,
     # Groq fallback, drop local). Each entry: (base, model, key_env).
-    # 9router serves NVIDIA NIM now (verified live: nemotron-3.5-lightning
-    # answered '4' — reasoning model, needs max_tokens headroom).
-    # Groq activates when GROQ_API_KEY lands in the environment.
+    # Real NIM verified live 2026-12-01 with the operator's key
+    # (nemotron-3.5-super-vl-120b-a12b answered '42' in 1.3s — the
+    # multimodal super model; Groq llama-3.3-70b as fallback).
+    # 9router's nemotron copy is retired from the chain.
     REMOTE_CHAIN = [
-        ("http://127.0.0.1:20128/v1",
-         "openrouter/nvidia/nemotron-3.5-lightning:free",
-         "NINEROUTER_API_KEY"),
+        ("https://integrate.api.nvidia.com/v1",
+         "nvidia/nemotron-3.5-super-vl-120b-a12b",
+         "NVIDIA_NIM_API_KEY"),
         ("https://api.groq.com/openai/v1",
          "llama-3.3-70b-versatile",
          "GROQ_API_KEY"),

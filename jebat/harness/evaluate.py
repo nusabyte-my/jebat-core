@@ -26,12 +26,18 @@ def check_gate(gate, result_text, llm=None):
             # Conservative: Hakim cannot judge -> gate not passed -> the
             # circuit breaker sees the failure. Never raise past the loop.
             return {"name": name, "passed": False, "reason": f"judge error: {exc}"}
-        m = re.search(r"\{.*\}", out["text"], re.S)
-        if m:
+        # Judge output parse: try each {..} object (non-greedy, last
+        # wins — judges sometimes emit prose then JSON then more prose;
+        # NIM reasoning can leak thinking around the object).
+        m = re.search(r"\{.*?\}", out["text"], re.S)
+        candidates = re.findall(r"\{.*?\}", out["text"], re.S)
+        for cand in ([m.group(0)] if m else []) + candidates:
             try:
-                d = json.loads(m.group(0))
-                return {"name": name, "passed": bool(d.get("passed")), "reason": d.get("reason", "")}
+                d = json.loads(cand)
+                if "passed" in d:
+                    return {"name": name, "passed": bool(d.get("passed")),
+                            "reason": d.get("reason", "")}
             except Exception:
-                pass
+                continue
         return {"name": name, "passed": False, "reason": "judge returned unparseable output"}
     return {"name": name, "passed": False, "reason": f"unknown gate type: {kind}"}

@@ -129,7 +129,11 @@ class Engine:
                 self.bus.emit("agent.done", agent=out["role"], result=out["text"][:200])
 
             results.extend(iteration_results)
-            result_text = "\n".join(iteration_results)
+            # Gates judge the EXECUTOR's output (the final answer),
+            # not the concatenation of every role in the iteration —
+            # the quality contract demands exactly ONE VERDICT block,
+            # which two role outputs can never satisfy together.
+            result_text = iteration_results[-1] if len(iteration_results) > 1 else "\n".join(iteration_results)
 
             # 3. GATE — Hakim judges every gate.
             verdicts = []
