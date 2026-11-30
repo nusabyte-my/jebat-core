@@ -149,9 +149,13 @@ const server = http.createServer((req, res) => {
             qr_live: !!lastQr,
         });
     }
-    if (req.method === 'GET' && req.url === '/qr') {
+    if (req.method === 'GET' && (req.url === '/qr' || req.url === '/qr?raw=1')) {
         if (!lastQr) return json(404, { error: 'no live QR — already paired or not started' });
-        return json(200, { qr: lastQr });
+        // rc14 wraps the pairing payload in a wa.me URL; ?raw=1 strips
+        // to the bare 2@... fragment for phones that reject the URL form.
+        const raw = req.url === '/qr?raw=1' && lastQr.includes('#')
+            ? lastQr.split('#').slice(1).join('#') : lastQr;
+        return json(200, { qr: raw });
     }
     if (req.method === 'POST' && req.url === '/pair') {
         startSock().then(() => json(202, { started: true }))

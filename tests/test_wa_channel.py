@@ -9,6 +9,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+# Isolation: point the default pair-file lookup at a never-written temp
+# path BEFORE import, so tests never read the operator's real pairing
+# (~/.warkah/wa-pair.json). Bare WhatsAppChannel() stays unpaired here.
+import os
+import tempfile
+
+os.environ["WARKAH_WA_PAIR_FILE"] = str(
+    Path(tempfile.mkdtemp(prefix="wa-ch-test-")) / "absent-pair.json")
+
 from jebat.harness.wa_channel import WhatsAppChannel  # noqa: E402
 
 
