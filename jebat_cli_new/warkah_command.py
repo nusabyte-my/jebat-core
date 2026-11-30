@@ -20,7 +20,8 @@ commands:
   runs      GET /api/runs — run registry with verdicts
   run       POST /api/run — start a mission (--task required)
   trace     GET /api/trace?id=ID — evidence lineage for one run
-
+  pair      start the baileys gateway, render the WhatsApp QR, wait
+             for the phone scan; pairing persists across restarts
 flags:
   --task TEXT        mission text for run
   --initiator KIND   person | routine | channel (default person)
@@ -56,6 +57,86 @@ def _request(method: str, url: str, token: str, payload: dict | None = None) -> 
     except urllib.error.URLError as exc:
         return 0, {"error": f"daemon unreachable: {exc.reason}"}
 
+
+def _pair(token: str) -> int:
+    """Run the QR pairing flow against the local baileys gateway.
+
+    Starts the gateway (node, jebat/warkah/wa_gateway.cjs) with deps
+    from ~/.warkah/wa-gateway-modules, POSTs /pair, polls /qr, renders
+    the QR in the terminal, then polls /status until connected. The
+    gateway writes the pairing record; the daemon picks it up on the
+    next request (file-backed, restart-safe).
+    """
+    import os
+    import subprocess
+    import time
+    from pathlib import Path
+
+    modules = Path.home() / ".warkah" / "wa-gateway-modules"
+    if not (modules / "node_modules" / "@whiskeysockets").exists():
+        print(f"installing baileys into {modules} (one-time)…")
+        modules.mkdir(parents=True, exist_ok=True)
+        rc = subprocess.run(
+            ["npm", "install", "--silent", "--no-audit", "--no-fund",
+             "--save-exact", "@whiskeysockets/baileys@6.7.0"],
+            cwd=modules).returncode
+        if rc != 0:
+            print("error: npm install of baileys failed; is node/npm present?")
+            return 1
+
+    gw = Path(__file__).resolve().parents[1] / "jebat" / "warkah" / "wa_gateway.cjs"
+    env = {**os.environ,
+           "WARKAH_WA_MODULES": str(modules),
+           "WARKAH_TOKEN": token,
+           "WARKAH_URL": "http://127.0.0.1:8791"}
+    proc = subprocess.Popen(["node", str(gw)], env=env,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True)
+    try:
+        # /pair kicks the socket; /qr returns the live string.
+        _request("POST", "http://127.0.0.1:8792/pair", token)
+        qr = None
+        for _ in range(30):  # QR lands within ~5-20s of socket start
+            time.sleep(1)
+            try:
+                code, body = _request("GET", "http://127.0.0.1:8792/qr", "")
+                if code == 200 and body.get("qr"):
+                    qr = body["qr"]
+                    break
+            except Exception:
+                pass
+        if not qr:
+            print("error: no QR from the gateway after 30s "
+                  "(daemon reachable? node running?)")
+            return 1
+        try:
+            import qrcode
+            qrcode.print_ascii(qr)  # pip 'qrcode' if available
+        except ImportError:
+            print(f"WhatsApp pairing QR (raw string):\n{qr}\n"
+                  "(pip install qrcode for a scannable terminal render)")
+        print("Scan with your WhatsApp phone: Settings → Linked devices → Link a device.\n"
+              "Waiting for the scan (Ctrl+C to abort)…")
+        for _ in range(180):  # up to 3 minutes for the human scan
+            time.sleep(1)
+            code, body = _request("GET", "http://127.0.0.1:8792/status", "")
+            if code == 200 and body.get("connected"):
+                print(f"\nPaired ✓  admin {body.get('admin')}")
+                print("Pairing persists across daemon restarts "
+                      "(~/.warkah/wa-pair.json).")
+                print("Gateway stays up on :8792 to relay messages; "
+                      "stop it with Ctrl+C when done.")
+                # Keep the gateway in the foreground: it relays inbound.
+                proc.wait()
+                return 0
+            if proc.poll() is not None:
+                print("gateway exited unexpectedly")
+                return 1
+        print("timeout: no scan within 3 minutes")
+        return 1
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
 
 def run_warkah_command(args: list[str]) -> int:
     if args and args[0] in ("-h", "--help", "help"):
@@ -93,6 +174,9 @@ def run_warkah_command(args: list[str]) -> int:
         serve(host=host, port=port, root=flags.get("--root"),
               token=token or None, auto_confirm="--confirmed" in flags)
         return 0
+
+    if verb == "pair":
+        return _pair(token)
 
     if verb in ("status", "runs", "run", "trace"):
         if verb == "run":
