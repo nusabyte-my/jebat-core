@@ -10,9 +10,9 @@ sovereign-style on the host's own Chrome:
   (the 60-80% token/latency cut). V0 runs plain JS in page context —
   the QuickJS-Wasm 64 MiB sandbox is the hardening step for when
   untrusted scripts arrive; the API shape (run_script) is already it.
-- Stealth discipline (nightly's list, minimal core): vanilla-Chrome UA
-  is native (we ARE Chrome), CDP Runtime domain usage is minimized to
-  explicit run_script calls, navigator.webdriver is patched out.
+- Stealth: deliberately NONE. The blueprint (WARKAH-GTM.md §5 "What we
+  explicitly skip") rejects the anti-bot arms race; vanilla CDP only,
+  compliance risk avoided. navigator.webdriver stays visible.
 - Site memories: per-domain notes under the harness memory tree,
   injected into the next run_script for that domain (nightly's
   siteMemories shape; our Memory L2 already exists, so we ride it).
@@ -36,15 +36,9 @@ from pathlib import Path
 
 RUN_SCRIPT_TEMPLATE = """(function() {{
   const __out = {{ steps: [], errors: [] }};
-  {patch}
   {script}
   return JSON.stringify(__out);
 }})()"""
-
-# navigator.webdriver + basic automation tells, patched before user JS.
-STEALTH_PATCH = """try {
-  Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
-} catch (e) { __out.errors.push('patch:' + e.message); }"""
 
 
 class _DevToolsClient:
@@ -377,17 +371,15 @@ class BrowserPlane:
         except Exception as exc:  # noqa: BLE001
             return {"error": str(exc)}
 
-    # ── run_script (the nightly token cut, v0 shape) ────────────────
+    # ── run_script (the nightly token cut) ──────────────────────────
     def run_script(self, target_id: str, script: str) -> dict:
-        """Batch multi-step DOM work into ONE evaluate call.
-
-        V0 honestly reports the WS-session limitation (see
-        _DevToolsClient.evaluate); the API shape is final.
+        """Batch multi-step DOM work into ONE Runtime.evaluate call —
+        the nightly token cut, over the real stdlib WebSocket client.
         """
         st = self.status()
         if st["browser"] == "off":
             return {"error": f"browser off: {st['reason']}"}
-        wrapped = RUN_SCRIPT_TEMPLATE.format(patch=STEALTH_PATCH, script=script)
+        wrapped = RUN_SCRIPT_TEMPLATE.format(script=script)
         client = _DevToolsClient(self.port)
         return client.evaluate(target_id, wrapped)
 
