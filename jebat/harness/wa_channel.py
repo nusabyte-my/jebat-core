@@ -69,6 +69,21 @@ class WhatsAppChannel:
             return None
 
     @property
+    def admin_numbers(self) -> list[str]:
+        """All authorized senders: primary admin + co-admins from the
+        pair file's 'admins' list. Digits-only canonical form."""
+        rec = self._read_pair()
+        nums: list[str] = []
+        if rec:
+            if rec.get("admin"):
+                nums.append(str(rec["admin"]))
+            for a in rec.get("admins", []):
+                nums.append(str(a))
+        if self._env_admin and self._env_admin not in nums:
+            nums.append(self._env_admin)
+        return [self._canon(n) for n in nums if n]
+
+    @property
     def admin_number(self) -> str:
         rec = self._read_pair()
         if rec and rec.get("admin"):
@@ -157,7 +172,7 @@ class WhatsAppChannel:
             return {"action": "refuse",
                     "reply": "Warkah is not paired with a number yet. "
                              "Pair via WARKAH_WA_ADMIN."}
-        if self._canon(sender) != self._canon(self.admin_number):
+        if self._canon(sender) not in self.admin_numbers:
             return {"action": "refuse",
                     "reply": "Not authorized."}
         text = (text or "").strip()
