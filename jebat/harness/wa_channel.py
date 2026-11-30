@@ -27,6 +27,7 @@ import json
 import os
 import time
 import urllib.error
+from pathlib import Path
 import urllib.request
 from typing import Any
 
@@ -34,22 +35,55 @@ PAIR_TIMEOUT_S = 10
 
 
 class WhatsAppChannel:
-    """Outbound fold to wa-router + inbound pairing gate."""
+    """Outbound fold + inbound pairing gate, with persistent pairing.
+
+    Pairing state lives in <workspace>/state/wa-pair.json — written by
+    the baileys gateway when the phone scans the QR (the account that
+    scans IS the admin). Falls back to env WARKAH_WA_ADMIN for the
+    pre-gateway contract; the file wins when present. The daemon
+    re-reads on every request, so a restart never loses pairing.
+    """
 
     def __init__(self, router_url: str | None = None,
-                 admin_number: str | None = None) -> None:
+                 admin_number: str | None = None,
+                 pair_file: str | Path | None = None) -> None:
         self.router_url = (router_url
-                           or os.environ.get("WARKAH_WA_ROUTER", "http://127.0.0.1:8083"))
-        self.admin_number = (admin_number
-                             or os.environ.get("WARKAH_WA_ADMIN", ""))
+                           or os.environ.get("WARKAH_WA_ROUTER", "http://127.0.0.1:8792"))
+        self._pair_file = Path(pair_file) if pair_file else None
+        self._env_admin = (admin_number
+                           or os.environ.get("WARKAH_WA_ADMIN", ""))
         self.outbox: list[dict[str, Any]] = []  # retry queue
 
+    def _pair_path(self) -> Path:
+        if self._pair_file:
+            return self._pair_file
+        env = os.environ.get("WARKAH_WA_PAIR_FILE", "")
+        if env:
+            return Path(env)
+        return Path.home() / ".warkah" / "wa-pair.json"
+
+    def _read_pair(self) -> dict | None:
+        try:
+            return json.loads(self._pair_path().read_text())
+        except (OSError, ValueError):
+            return None
+
+    @property
+    def admin_number(self) -> str:
+        rec = self._read_pair()
+        if rec and rec.get("admin"):
+            return str(rec["admin"])
+        return self._env_admin
+
     def status(self) -> dict:
+        rec = self._read_pair()
+        admin = self.admin_number
         return {
-            "whatsapp": "paired" if self.admin_number else "unpaired",
+            "whatsapp": "paired" if admin else "unpaired",
             "router": self.router_url,
-            "admin": (self.admin_number[:4] + "…" + self.admin_number[-3:])
-            if self.admin_number else "(unset)",
+            "admin": (admin[:4] + "…" + admin[-3:]) if admin else "(unset)",
+            "paired_via": "file" if rec else ("env" if self._env_admin else None),
+            "paired_at": rec.get("at") if rec else None,
             "outbox": len(self.outbox),
         }
 
