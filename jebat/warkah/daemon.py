@@ -39,16 +39,18 @@ DEFAULT_PORT = 8791
 VERSION = "0.1.0"
 
 
-def _load_persona() -> str:
-    """TG freeform voice (Hang Tuah). Data file, never code: a missing file means no voice, missions still run."""
+def _load_persona(name: str) -> str:
+    """Channel voice data files, never code: a missing file means no
+    voice layer, missions still run."""
     try:
-        p = Path(__file__).resolve().parent.parent / "harness" / "personas" / "hangtuah.md"
+        p = Path(__file__).resolve().parent.parent / "harness" / "personas" / name
         return p.read_text(encoding="utf-8")
     except OSError:
         return ""
 
 
-PERSONA_TEXT = _load_persona()
+PERSONA_TEXT = _load_persona("hangtuah.md")
+CAPABILITIES_TEXT = _load_persona("capabilities.md")
 
 
 class WarkahState:
@@ -478,8 +480,17 @@ class WarkahHandler(BaseHTTPRequestHandler):
                 # Chat fast path: one persona LLM call, no mission pipeline.
                 # The pipeline speaks ABOUT the persona; this speaks AS him.
                 try:
+                    system = PERSONA_TEXT
+                    if CAPABILITIES_TEXT:
+                        system += "\n\n" + CAPABILITIES_TEXT
+                    try:
+                        mem = self.state.engine.memory.read_l1() or ""
+                    except Exception:
+                        mem = ""
+                    if mem:
+                        system += "\n\nMEMORY (L1):\n" + mem
                     out = self.state.engine.llm.chat(
-                        PERSONA_TEXT, gate["task"],
+                        system, gate["task"],
                         temperature=0.7, max_tokens=400, timeout=120)
                     reply = (out.get("text") or "").strip()
                     if reply:
@@ -492,7 +503,10 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                 if self.state.tg.send_voice(
                                         chat_id, ogg).get("ok"):
                                     answered = "voice"
-                            except Exception:
+                            except Exception as tts_exc:
+                                print(f"warkah-tg TTS fallback: "
+                                      f"{type(tts_exc).__name__}:"
+                                      f"{str(tts_exc)[:160]}", flush=True)
                                 pass
                         if not answered:
                             self.state.tg.send(chat_id, reply)
