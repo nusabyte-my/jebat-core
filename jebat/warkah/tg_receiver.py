@@ -244,15 +244,20 @@ class TelegramReceiver(threading.Thread):
             raise RuntimeError(f"getUpdates not ok: {str(data)[:200]}")
         return data.get("result", [])
 
-    def _forward(self, chat_id, text, kind: str = "text") -> None:
+    def _forward(self, chat_id, text, kind: str = "text",
+                 update_id: str = "") -> None:
+        # Generous timeout: the daemon's decision round can exceed 30s
+        # (confer ~33s). A short timeout here IS the duplicate-delivery
+        # bug — offset never advances, Telegram redelivers, runs twice.
         payload = json.dumps({"chat_id": str(chat_id), "text": text,
-                              "kind": kind}).encode()
+                              "kind": kind,
+                              "update_id": str(update_id)}).encode()
         req = urllib.request.Request(
             self.daemon_url + "/api/tg/webhook", data=payload, method="POST",
             headers={"Content-Type": "application/json"})
         if self.daemon_token:
             req.add_header("Authorization", f"Bearer {self.daemon_token}")
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=300) as r:
             r.read()
 
     def run(self) -> None:
@@ -293,7 +298,8 @@ class TelegramReceiver(threading.Thread):
                                                 "contact", "poll")
                                    if msg.get(k) is not None), "media")
                         text = f"[telegram {kind}, no transcription yet]"
-                    self._forward(chat["id"], text, kind)
+                    self._forward(chat["id"], text, kind,
+                                  update_id=upd["update_id"])
                     if self._offset_file is not None:
                         try:
                             with open(self._offset_file, "w") as f:

@@ -485,6 +485,19 @@ class WarkahHandler(BaseHTTPRequestHandler):
             body = self._body()
             chat_id = str(body.get("chat_id", ""))
             text = str(body.get("text", ""))
+            # Idempotency: a redelivered Telegram update (retry after a
+            # slow decision round) must not run twice. Dedupe on update_id.
+            uid = str(body.get("update_id", "")).strip()
+            if uid:
+                seen = getattr(self.state, "_seen_updates", set())
+                if uid in seen:
+                    self._json(HTTPStatus.OK, {"action": "duplicate"})
+                    return
+                seen.add(uid)
+                if len(seen) > 2000:
+                    # bounded set — never grow unbounded
+                    seen.clear()
+                self.state._seen_updates = seen
             gate = self.state.tg.gate_inbound(chat_id, text)
             self.state.engine.ledger.record(
                 "Warkah", "tg.inbound",
