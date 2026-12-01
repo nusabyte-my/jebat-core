@@ -810,7 +810,18 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                    {"action": "chat-voice"
                                     if answered else "chat"})
                         return
-                except Exception:
+                except (BrokenPipeError, ConnectionResetError):
+                    # The client vanished mid-turn (receiver timeout or
+                    # probe disconnect): the work already completed or the
+                    # reply is undeliverable. End the turn — NEVER fall
+                    # through and re-run the same message as a mission.
+                    return
+                except Exception as exc:
+                    # Only genuine processing failures reach here, and they
+                    # are logged, not swallowed.
+                    print(f"warkah-tg fast-path error -> "
+                          f"{type(exc).__name__}:{str(exc)[:160]}",
+                          flush=True)
                     pass  # fall through to the mission pipeline
             try:
                 task_text = gate["task"]
