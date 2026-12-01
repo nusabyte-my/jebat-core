@@ -237,9 +237,13 @@ class TelegramReceiver(threading.Thread):
                         continue
                     try:
                         text = _extract_media_text(self.token, msg)
-                    except Exception:
+                    except Exception as exc:
                         # Transcription/vision failed or no key: mark, don't drop.
-                        # The daemon answers markers deterministically in voice.
+                        # Cause goes to the daemon log only (never the chat).
+                        keys = sorted(k for k in msg if k != "chat")
+                        print(f"warkah-tg media fallback keys={keys} "
+                            f"err={type(exc).__name__}:{str(exc)[:160]}",
+                            flush=True)
                         kind = next((k for k in ("voice", "video_note", "audio",
                                                 "photo", "video", "document",
                                                 "sticker", "location",
