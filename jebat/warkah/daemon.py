@@ -460,14 +460,20 @@ class WarkahHandler(BaseHTTPRequestHandler):
                     metadata={"initiator": "channel"})
                 self._json(HTTPStatus.OK, {"action": "chat-nomedia"})
                 return
-            cls_input = task
-            if task.startswith(("[photo: ", "[sticker: ")):  # tuple prefix test
-                # Classify on the human's caption, not the machine
-                # description: a short question about a picture is chat.
-                tail = task.split("]\n", 1)
-                cap = tail[1].strip() if len(tail) > 1 else ""
-                cls_input = cap or "describe this"
-            cls, budget = self._classify(cls_input)
+            kind = str(body.get("kind", "text"))
+            if kind == "voice":
+                # Spoken words are conversation, not assignments: the
+                # persona answers by voice, whatever the length.
+                cls, budget = "freeform", 6000
+            else:
+                cls_input = task
+                if task.startswith(("[photo: ", "[sticker: ")):  # tuple prefix test
+                    # Classify on the human's caption, not the machine
+                    # description: a short question about a picture is chat.
+                    tail = task.split("]\n", 1)
+                    cap = tail[1].strip() if len(tail) > 1 else ""
+                    cls_input = cap or "describe this"
+                cls, budget = self._classify(cls_input)
             if cls == "freeform" and PERSONA_TEXT:
                 # Chat fast path: one persona LLM call, no mission pipeline.
                 # The pipeline speaks ABOUT the persona; this speaks AS him.
