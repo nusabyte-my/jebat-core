@@ -391,5 +391,6 @@ class Engine:
             "gates": verdicts,
             "tokens": self.tokens_spent,
             "report": str(rp),
+            "report_text": report,
             "ledger": str(self.ledger.path),
         }

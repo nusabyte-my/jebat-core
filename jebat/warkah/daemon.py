@@ -39,6 +39,18 @@ DEFAULT_PORT = 8791
 VERSION = "0.1.0"
 
 
+def _load_persona() -> str:
+    """TG freeform voice (Hang Tuah). Data file, never code: a missing file means no voice, missions still run."""
+    try:
+        p = Path(__file__).resolve().parent.parent / "harness" / "personas" / "hangtuah.md"
+        return p.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+PERSONA_TEXT = _load_persona()
+
+
 class WarkahState:
     """Owns the Engine, run registry, and per-run threads."""
 
@@ -112,8 +124,12 @@ class WarkahState:
                     report=out["report"],
                 )
                 self._emit("run.finished", run_id=key, verdict=out["verdict"])
-                _reply(f"Warkah: mission {key} VERDICT {out['verdict']} "
-                       f"({out['iterations']} iter). Report: {out['report']}")
+                if mission_class == "freeform":
+                    # Chat voice: the persona IS the reply. No mission overalls.
+                    _reply(out.get("report_text") or f"Warkah: mission {key} VERDICT {out['verdict']}")
+                else:
+                    _reply(f"Warkah: mission {key} VERDICT {out['verdict']} "
+                           f"({out['iterations']} iter). Report: {out['report']}")
             except Exception as exc:  # degrade, never crash the daemon
                 run.update(status="error", error=str(exc)[:300])
                 self._emit("run.finished", run_id=key, verdict="ERROR", error=str(exc)[:300])
@@ -431,8 +447,11 @@ class WarkahHandler(BaseHTTPRequestHandler):
                 return
             try:
                 cls, budget = self._classify(gate["task"])
+                task_text = gate["task"]
+                if cls == "freeform" and PERSONA_TEXT:
+                    task_text = PERSONA_TEXT + "\n\nUser message:\n" + gate["task"]
                 run = self.state.start_run(
-                    task=gate["task"], initiator="channel", iterations=1,
+                    task=task_text, initiator="channel", iterations=1,
                     confirmed=False, reply_to=f"tg:{chat_id}",
                     mission_class=cls, token_budget=budget,
                 )

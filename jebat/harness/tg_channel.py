@@ -98,9 +98,12 @@ class TelegramChannel:
         """
         text = (text or "").strip()
         if text.startswith("/start"):
-            result = self.consume_pair_code(chat_id, text)
-            # /start with a wrong code when nothing is pending: refuse
-            return result
+            if len(text.split()) < 2:
+                # Bare /start carries no code: point at pairing, don't cry mismatch.
+                return {"action": "refuse",
+                        "reply": "Warkah is not paired. Run `jebat warkah tg-pair` "
+                               "and send the code here: /start <code>."}
+            return self.consume_pair_code(chat_id, text)
         rec = self._read_pair() or {}
         admin = rec.get("admin")
         if not admin:
