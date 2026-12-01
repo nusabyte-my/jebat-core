@@ -120,13 +120,15 @@ def _transcribe_voice(groq_key: str, blob: bytes, suffix: str) -> str:
 
 
 def _describe_image(groq_key: str, blob: bytes) -> str:
-    """Vision via the NIM VL chain (Groq second): what is in the picture,
-    two sentences, quote any text. groq_key kept for signature compat."""
+    """Vision via NIM nemotron VL: what is in the picture, two sentences,
+    quote any text. groq_key kept for signature compat (unused)."""
     import base64 as _b64
     data_uri = "data:image/jpeg;base64," + _b64.b64encode(blob).decode()
     payload = {
         "temperature": 0.2,
-        "max_tokens": 300,
+        # Reasoning models think before answering: 300 truncates to
+        # reasoning-only. Room for thought + the two sentences.
+        "max_tokens": 1200,
         "messages": [{
             "role": "user",
             "content": [
