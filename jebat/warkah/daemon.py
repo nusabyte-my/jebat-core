@@ -51,6 +51,7 @@ def _load_persona(name: str) -> str:
 
 PERSONA_TEXT = _load_persona("hangtuah.md")
 CAPABILITIES_TEXT = _load_persona("capabilities.md")
+FLEET_TEXT = _load_persona("fleet.md")
 
 
 class WarkahState:
@@ -69,6 +70,10 @@ class WarkahState:
         self.tg = TelegramChannel()
         self.runs: dict[str, dict[str, Any]] = {}
         self.runs_lock = threading.Lock()
+
+        # S3 lanes: one active mission per conversation lane (tg:<chat>,
+        # WA sender, or initiator), with a small global cap as backpressure.
+        self.active: dict[str, str] = {}
         self.history: list[dict[str, Any]] = []
         self.history_lock = threading.Lock()
 
@@ -93,10 +98,16 @@ class WarkahState:
             "report": None,
             "error": None,
         }
+        lane = reply_to or initiator
         with self.runs_lock:
-            if any(r.get("status") == "running" for r in self.runs.values()):
-                raise RuntimeError("a run is already active — one mission at a time")
+            cur = self.active.get(lane)
+            if cur and self.runs.get(cur, {}).get("status") == "running":
+                raise RuntimeError("a run is already active for this chat — one at a time")
+            running = sum(1 for r in self.runs.values() if r.get("status") == "running")
+            if running >= 3:  # global backpressure; lanes stay independent
+                raise RuntimeError("all lanes busy — try again shortly")
             self.runs[key] = run
+            self.active[lane] = key
         self._emit("run.started", run_id=key, initiator=initiator, task=run["task"])
 
         eng = self.engine
@@ -138,6 +149,9 @@ class WarkahState:
                 _reply(f"Warkah: mission {key} failed: {str(exc)[:200]}")
             finally:
                 run["finished"] = time.time()
+                with self.runs_lock:
+                    if self.active.get(lane) == key:
+                        del self.active[lane]
 
         threading.Thread(target=_run, daemon=True, name=f"warkah-run-{key}").start()
         return dict(run)
@@ -491,6 +505,8 @@ class WarkahHandler(BaseHTTPRequestHandler):
                     system = PERSONA_TEXT
                     if CAPABILITIES_TEXT:
                         system += "\n\n" + CAPABILITIES_TEXT
+                    if FLEET_TEXT:
+                        system += "\n\nFLEET (confer for counsel, dispatch for real tasking):\n" + FLEET_TEXT
                     try:
                         mem = self.state.engine.memory.read_l1() or ""
                     except Exception:
@@ -522,17 +538,58 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                    {"action": "run",
                                     "run_id": run["run_id"]})
                         return
-                    elif (dec.get("tool") in chat_tools.TOOLS
-                            and isinstance(dec.get("arg"), str)):
+                    elif ((dec.get("tool") in chat_tools.TOOLS
+                            and isinstance(dec.get("arg"), str))
+                           or (isinstance(dec.get("confer"), list)
+                               and dec["confer"])
+                           or isinstance(dec.get("dispatch"), dict)):
                         route = "fast-tool"
+                        tool_text = ""
                         try:
-                            tool_text = chat_tools.run_tool(
-                                self.state.engine, dec["tool"], dec["arg"])
+                            if (isinstance(dec.get("confer"), list)
+                                    and dec["confer"]):
+                                # Counsel: fast opinions from named hats.
+                                route = "conferred"
+                                from ..harness import orchestrate as _orc
+                                jobs = []
+                                for item in dec["confer"][:3]:
+                                    if not isinstance(item, dict):
+                                        continue
+                                    jobs.append({
+                                        "agent": str(item.get("agent",
+                                                             "specialist"))[:60],
+                                        "domain": _orc.fleet_domain(
+                                            str(item.get("agent", ""))),
+                                        "task": str(item.get("task",
+                                                             ""))[:500]})
+                                if not jobs:
+                                    raise RuntimeError(
+                                        "no valid confer assignments")
+                                subs = _orc.fanout(self.state.engine, jobs)
+                                tool_text = "\n\n".join(
+                                    f"[{s['agent']}] {s['text']}"
+                                    for s in subs)
+                            elif isinstance(dec.get("dispatch"), dict):
+                                # Command: a REAL brief on the fleet bus.
+                                route = "dispatched"
+                                from ..harness import orchestrate as _orc
+                                spec = dec["dispatch"]
+                                res = _orc.dispatch_brief(
+                                    str(spec.get("agent", "")),
+                                    str(spec.get("brief", "")),
+                                    origin=f"tg:{chat_id}")
+                                tool_text = (
+                                    f"Dispatched to {res['codename']} "
+                                    f"({res['slug']}). Task file: "
+                                    f"{res['file']}. {res['note']}")
+                            else:
+                                tool_text = chat_tools.run_tool(
+                                    self.state.engine, dec["tool"],
+                                    dec["arg"])
                         except Exception as tool_exc:
                             tool_text = (
-                                f"(tool {dec.get('tool')} failed: "
-                                f"{tool_exc}; answer from your own "
-                                "knowledge.)")
+                                f"(fleet/tool failed: {tool_exc}; answer "
+                                f"from your own knowledge.)")
                         out = self.state.engine.llm.chat(
                             system + "\n\nAnswer directly in character. "
                             "No more tool calls.",
@@ -615,7 +672,8 @@ def serve(host: str = "127.0.0.1", port: int = DEFAULT_PORT, root: str | None = 
     state = WarkahState(root=root, token=token, auto_confirm=auto_confirm)
     httpd = build_server(host, port, state)
     from .tg_receiver import start_receiver_if_token
-    rx = start_receiver_if_token(f"http://{host}:{port}", state.token)
+    rx = start_receiver_if_token(f"http://{host}:{port}", state.token,
+                                 state_dir=str(state.root / "state"))
 
     def _fire_routine(entry: dict) -> None:
         """Routine trigger -> channel run with verdict fold-back."""

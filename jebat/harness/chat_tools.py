@@ -11,16 +11,20 @@ import json
 import re
 from pathlib import Path
 
-TOOLS = ("memory_recall", "search_web", "web_extract", "skill")
+TOOLS = ("memory_recall", "search_web", "web_extract", "skill", "canon")
 
 DECISION_SUFFIX = (
     "\n\nTOOLS (use only when you genuinely lack the fact): if you need "
-    "remembered context, the live web, or a skill's instructions, reply "
-    "with ONLY one JSON line, no other text: "
-    '{"tool": "memory_recall" | "search_web" | "web_extract" | "skill", '
-    '"arg": "the query, URL, or skill name"}. '
+    "remembered context, the live web, a skill's instructions, or the Alam "
+    "Melayu canon, reply with ONLY one JSON line, no other text: "
+    '{"tool": "memory_recall" | "search_web" | "web_extract" | "skill" | "canon", '
+    '"arg": "the query, URL, skill name, or canon search words"}. '
     "If the user asks for real work (verify/build/analyze/monitor…), reply "
     'with ONLY: {"escalate": "the task in their words"}. '
+    "If quick opinions from named specialists would help, reply with ONLY: "
+    '{"confer": [{"agent": "codename", "task": "..."}]} (max 3 — counsel, fast). '
+    "If REAL agents must act (their queues, their tools, async), reply with "
+    'ONLY: {"dispatch": {"agent": "codename or slug", "brief": "the assignment"}}. '
     "Otherwise answer directly in character."
 )
 
@@ -47,6 +51,32 @@ def _result_text(res) -> str:
                 return v.strip()[:1500]
         return json.dumps(res)[:1500]
     return str(res)[:1500]
+
+
+def canon_search(arg: str) -> str:
+    """Keyword search over the bundled Alam Melayu canon (peribahasa,
+    sejarah). Keeper-supplied texts only — nothing invented."""
+    import re as _re
+    words = [w.lower() for w in _re.findall(r"[a-zA-Z']{3,}", arg or "")]
+    if not words:
+        raise RuntimeError("canon needs a query word")
+    canon_dir = Path(__file__).resolve().parent / "personas" / "canon"
+    hits: list[str] = []
+    for cand in sorted(canon_dir.glob("*.md")):
+        if cand.name in ("SOURCES.md", "README.md"):
+            continue
+        try:
+            lines = cand.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        matched = [ln.strip() for ln in lines
+                   if ln.strip() and not ln.startswith("#")
+                   and any(w in ln.lower() for w in words)]
+        if matched:
+            hits.append(cand.stem.upper() + ":\n" + "\n".join(matched[:6]))
+    if not hits:
+        raise RuntimeError(f"canon holds nothing on {arg!r:.60}")
+    return "\n\n".join(hits)[:2000]
 
 
 def run_tool(engine, name: str, arg: str) -> str:
@@ -87,4 +117,10 @@ def run_tool(engine, name: str, arg: str) -> str:
             if cand.is_file():
                 return cand.read_text(encoding="utf-8")[:3000]
         raise RuntimeError(f"unknown skill: {arg}")
+    if name == "canon":
+        out = canon_search(arg)
+        engine.ledger.record(
+            "Warkah", "chat.tool", {"tool": name, "len": len(arg)},
+            {"len": len(out)}, metadata={"initiator": "channel"})
+        return out
     raise RuntimeError(f"unknown tool: {name}")
