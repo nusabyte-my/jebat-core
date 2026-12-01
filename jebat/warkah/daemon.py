@@ -622,6 +622,9 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                 if not jobs:
                                     raise RuntimeError(
                                         "no valid confer assignments")
+                                names = ", ".join(j["agent"] for j in jobs)
+                                self.state.tg.send(
+                                    chat_id, f"Consulting {names}…")
                                 subs = _orc.fanout(self.state.engine, jobs)
                                 tool_text = "\n\n".join(
                                     f"[{s['agent']}] {s['text']}"
