@@ -111,7 +111,8 @@ def dispatch_brief(agent: str, brief: str, origin: str = "warkah") -> dict:
     inbox = _os.path.join(root, slug, "inbox")
     if not _os.path.isdir(inbox):
         raise RuntimeError(f"bus queue missing: {slug}/inbox")
-    fname = f"TASK-{_time.strftime('%Y%m%d-%H%M%S')}-warkah.md"
+    fname = (f"TASK-{_time.strftime('%Y%m%d-%H%M%S')}-"
+             f"{int((_time.time() % 1) * 1000000):06d}-warkah.md")
     body = (
         f"# {fname}\n\nTo: {proper} ({slug})\n"
         f"From: Hang Tuah (warkah orchestrator), on the keeper's behalf\n"

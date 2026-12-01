@@ -38,7 +38,9 @@ class ChatSessions:
         text = (text or "").strip()[:2000]
         if not text or role not in ("user", "assistant"):
             return
+        cutoff = time.time() - 60 * 86400
         with sqlite3.connect(self.path) as db:
+            db.execute("DELETE FROM turns WHERE ts < ?", (cutoff,))
             db.execute("INSERT INTO turns VALUES (?, ?, ?, ?)",
                        (chat, role, text, time.time()))
             db.execute(
