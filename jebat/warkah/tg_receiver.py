@@ -244,10 +244,18 @@ class TelegramReceiver(threading.Thread):
                         url = getattr(exc, "url", "") or ""
                         host = _up.urlparse(url).hostname or "?"
                         tail = _up.urlparse(url).path.rsplit("/", 1)[-1]
+                        body = ""
+                        try:
+                            fp = getattr(exc, "fp", None)
+                            if fp is not None:
+                                body = (fp.read(300) or b"").decode("utf-8",
+                                                                  "replace")
+                        except Exception:
+                            pass
                         keys = sorted(k for k in msg if k != "chat")
                         print(f"warkah-tg media fallback keys={keys} "
                             f"err={type(exc).__name__}:{str(exc)[:120]} "
-                            f"at={host}/{tail}",
+                            f"at={host}/{tail} upstream={body[:200]}",
                             flush=True)
                         kind = next((k for k in ("voice", "video_note", "audio",
                                                 "photo", "video", "document",
