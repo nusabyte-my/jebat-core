@@ -54,12 +54,18 @@ CAPABILITIES_TEXT = _load_persona("capabilities.md")
 FLEET_TEXT = _load_persona("fleet.md")
 
 
-def append_turn_row(root, row: dict) -> None:
-    """S5: queryable per-turn ops rows. Chat tail only, never content."""
+def append_turn_row(root: str | Path, row: dict) -> None:
+    """S5: queryable per-turn ops rows. Chat tail only, never content.
+    File capped at 5000 rows (rewritten, never appended to forever)."""
     try:
         p = Path(root) / "state" / "chat_turns.ndjson"
         p.parent.mkdir(parents=True, exist_ok=True)
         row = dict(row, ts=time.strftime("%Y-%m-%dT%H:%M:%S"))
+        if p.is_file():
+            with open(p, encoding="utf-8") as f:
+                if sum(1 for _ in f) >= 5000:
+                    lines = p.read_text(encoding="utf-8").splitlines()[-3000:]
+                    p.write_text("\n".join(lines) + "\n", encoding="utf-8")
         with open(p, "a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
     except OSError:
@@ -563,11 +569,15 @@ class WarkahHandler(BaseHTTPRequestHandler):
                     elif (isinstance(dec.get("escalate"), str)
                             and dec["escalate"].strip()):
                         route = "escalated"
+                        _cls2, _budget2 = self._classify(dec["escalate"])
+                        self.state.engine.memory.add_l3(
+                            "channel escalated to mission: "
+                            + dec["escalate"].strip()[:120])
                         run = self.state.start_run(
                             task=dec["escalate"].strip()[:500],
                             initiator="channel", iterations=1,
                             confirmed=False, reply_to=f"tg:{chat_id}",
-                            mission_class="structured", token_budget=0)
+                            mission_class="structured", token_budget=_budget2)
                         self.state.tg.send(
                             chat_id,
                             f"Warkah: mission {run['run_id']} started. "
