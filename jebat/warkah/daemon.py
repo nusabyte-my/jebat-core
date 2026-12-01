@@ -680,16 +680,23 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                         system + "\n\nThe user's message may "
                                         "also request an ACTION (fix/build/"
                                         "repair/deploy) by a named officer. "
-                                        "If it does, reply with ONLY the "
-                                        'dispatch JSON {"dispatch": {"agent":'
-                                        ' "...", "brief": "..."}}. If not, '
-                                        "reply with the single word: none.",
+                                        "If it does, reply with ONLY a "
+                                        "dispatch JSON using the officer's "
+                                        "EXACT codename from your FLEET "
+                                        "roster (e.g. Hang Lekir for web "
+                                        'work), like {"dispatch": {"agent":'
+                                        ' "Hang Lekir", "brief": "the fix"}}.'
+                                        " If no action is owed, reply with "
+                                        "the single word: none.",
                                         gate["task"] + "\n\nCOUNSEL:\n"
                                         + tool_text[:1500],
                                         temperature=0.3, max_tokens=200,
                                         timeout=90)
                                     act_dec = chat_tools.parse_decision(
                                         act.get("text") or "")
+                                    print(f"warkah-tg act-check raw: "
+                                          f"{(act.get('text') or '')[:120]}",
+                                          flush=True)
                                 except Exception as act_exc:
                                     act_dec = None
                                     print(f"warkah-tg act-check error: "
