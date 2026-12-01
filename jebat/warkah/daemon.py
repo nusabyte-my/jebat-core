@@ -477,13 +477,28 @@ class WarkahHandler(BaseHTTPRequestHandler):
                         temperature=0.7, max_tokens=400, timeout=120)
                     reply = (out.get("text") or "").strip()
                     if reply:
-                        self.state.tg.send(chat_id, reply)
+                        answered = ""
+                        if str(body.get("kind", "")) == "voice":
+                            # Voice in, voice out: Hang Tuah speaks.
+                            # Any TTS failure falls back to text below.
+                            try:
+                                ogg = self.state.tg.synth_voice(reply)
+                                if self.state.tg.send_voice(
+                                        chat_id, ogg).get("ok"):
+                                    answered = "voice"
+                            except Exception:
+                                pass
+                        if not answered:
+                            self.state.tg.send(chat_id, reply)
                         self.state.engine.ledger.record(
                             "Warkah", "tg.chat",
                             {"chat": chat_id[:12], "len": len(gate["task"])},
-                            {"len": len(reply)},
+                            {"len": len(reply),
+                             "voice": answered == "voice"},
                             metadata={"initiator": "channel"})
-                        self._json(HTTPStatus.OK, {"action": "chat"})
+                        self._json(HTTPStatus.OK,
+                                   {"action": "chat-voice"
+                                    if answered else "chat"})
                         return
                 except Exception:
                     pass  # fall through to the mission pipeline
