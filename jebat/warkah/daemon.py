@@ -477,9 +477,17 @@ class WarkahHandler(BaseHTTPRequestHandler):
                     cls_input = cap or "describe this"
                 cls, budget = self._classify(cls_input)
             if cls == "freeform" and PERSONA_TEXT:
-                # Chat fast path: one persona LLM call, no mission pipeline.
-                # The pipeline speaks ABOUT the persona; this speaks AS him.
+                # Chat: session history + persona + one bounded tool round.
+                # Tools never silence: any failure degrades to a direct
+                # answer, and anything unhandled falls to the pipeline.
+                import time as _time
+                from ..harness import chat_sessions, chat_tools
+                t0 = _time.time()
+                route = "fast"
                 try:
+                    sess = chat_sessions.ChatSessions(self.state.root)
+                    skey = f"tg:{chat_id}"
+                    hist = sess.history(skey)
                     system = PERSONA_TEXT
                     if CAPABILITIES_TEXT:
                         system += "\n\n" + CAPABILITIES_TEXT
@@ -490,12 +498,53 @@ class WarkahHandler(BaseHTTPRequestHandler):
                     if mem:
                         system += "\n\nMEMORY (L1):\n" + mem
                     out = self.state.engine.llm.chat(
-                        system, gate["task"],
-                        temperature=0.7, max_tokens=400, timeout=120)
-                    reply = (out.get("text") or "").strip()
+                        system + chat_tools.DECISION_SUFFIX, gate["task"],
+                        temperature=0.7, max_tokens=200, timeout=120,
+                        history=hist)
+                    first = (out.get("text") or "").strip()
+                    dec = chat_tools.parse_decision(first)
+                    reply = ""
+                    if dec is None:
+                        reply = first
+                    elif (isinstance(dec.get("escalate"), str)
+                            and dec["escalate"].strip()):
+                        route = "escalated"
+                        run = self.state.start_run(
+                            task=dec["escalate"].strip()[:500],
+                            initiator="channel", iterations=1,
+                            confirmed=False, reply_to=f"tg:{chat_id}",
+                            mission_class="structured", token_budget=0)
+                        self.state.tg.send(
+                            chat_id,
+                            f"Warkah: mission {run['run_id']} started. "
+                            "Verdict follows.")
+                        self._json(HTTPStatus.ACCEPTED,
+                                   {"action": "run",
+                                    "run_id": run["run_id"]})
+                        return
+                    elif (dec.get("tool") in chat_tools.TOOLS
+                            and isinstance(dec.get("arg"), str)):
+                        route = "fast-tool"
+                        try:
+                            tool_text = chat_tools.run_tool(
+                                self.state.engine, dec["tool"], dec["arg"])
+                        except Exception as tool_exc:
+                            tool_text = (
+                                f"(tool {dec.get('tool')} failed: "
+                                f"{tool_exc}; answer from your own "
+                                "knowledge.)")
+                        out = self.state.engine.llm.chat(
+                            system + "\n\nAnswer directly in character. "
+                            "No more tool calls.",
+                            gate["task"] + "\n\nTOOL RESULT:\n" + tool_text,
+                            temperature=0.7, max_tokens=400, timeout=120,
+                            history=hist)
+                        reply = (out.get("text") or "").strip()
+                    else:
+                        reply = first
                     if reply:
                         answered = ""
-                        if str(body.get("kind", "")) == "voice":
+                        if kind == "voice":
                             # Voice in, voice out: Hang Tuah speaks.
                             # Any TTS failure falls back to text below.
                             try:
@@ -510,12 +559,18 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                 pass
                         if not answered:
                             self.state.tg.send(chat_id, reply)
+                        sess.append(skey, "user", gate["task"])
+                        sess.append(skey, "assistant", reply)
                         self.state.engine.ledger.record(
                             "Warkah", "tg.chat",
                             {"chat": chat_id[:12], "len": len(gate["task"])},
                             {"len": len(reply),
                              "voice": answered == "voice"},
                             metadata={"initiator": "channel"})
+                        print(json.dumps(
+                            {"turn": "tg.chat", "route": route, "kind": kind,
+                             "ms": int((_time.time() - t0) * 1000),
+                             "tokens": out.get("tokens", 0)}), flush=True)
                         self._json(HTTPStatus.OK,
                                    {"action": "chat-voice"
                                     if answered else "chat"})
