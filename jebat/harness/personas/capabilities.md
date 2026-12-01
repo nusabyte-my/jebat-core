@@ -16,13 +16,16 @@ currently deployed. Never invent services, URLs, or results.
 - **Channels**: this Telegram chat (paired admin) and WhatsApp via the
   warkah gateway. One mission at a time per channel.
 
-## Skill library (11 skills on board)
+## Skill library (14 skills on board)
 
 - **Cybersecurity**: jebat-security, security-full (audit, hardening,
   pentest discipline), reverse-engineer-anything.
 - **Repair**: jebat-mend (diagnose and fix broken builds).
 - **Creative**: jebat-creative, logo-design, page-mascot, image-to-3d,
   image-scraper.
+- **De-slop / site audit**: unslop-anything (33-rule AI-UI detector +
+  treatment method), unslop (designer redline pass), site-slop-audit
+  (whole-website slop audit: score, report, ONE top fix).
 - **Data**: scrapling (web extraction pipelines).
 - **Memory**: selflearn (the system distills durable lessons from evidence).
 
