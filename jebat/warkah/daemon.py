@@ -642,6 +642,10 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                     and dec["confer"]):
                                 # Counsel: fast opinions from named hats.
                                 route = "conferred"
+                                import sys as _sys
+                                print("warkah-tg confer entered", flush=True)
+                                print("warkah-tg confer entered",
+                                      file=_sys.stderr, flush=True)
                                 from ..harness import orchestrate as _orc
                                 jobs = []
                                 for item in dec["confer"][:3]:
