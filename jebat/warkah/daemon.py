@@ -684,8 +684,14 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                         timeout=90)
                                     act_dec = chat_tools.parse_decision(
                                         act.get("text") or "")
-                                except Exception:
+                                except Exception as act_exc:
                                     act_dec = None
+                                    print(f"warkah-tg act-check error: "
+                                          f"{type(act_exc).__name__}:"
+                                          f"{str(act_exc)[:120]}", flush=True)
+                                print(f"warkah-tg act-check -> "
+                                      f"{'dispatch' if (isinstance(act_dec, dict) and isinstance(act_dec.get('dispatch'), dict)) else 'none' if act_dec is None else act_dec}",
+                                      flush=True)
                                 if (isinstance(act_dec, dict)
                                         and isinstance(
                                             act_dec.get("dispatch"), dict)):
