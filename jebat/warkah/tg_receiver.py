@@ -214,12 +214,22 @@ def _msg_kind(msg: dict) -> str:
 
 class TelegramReceiver(threading.Thread):
     def __init__(self, token: str, daemon_url: str,
-                 daemon_token: str = "") -> None:
+                 daemon_token: str = "",
+                 state_dir: str | None = None) -> None:
         super().__init__(daemon=True, name="warkah-tg-receiver")
         self.token = token
         self.daemon_url = daemon_url.rstrip("/")
         self.daemon_token = daemon_token
         self.offset = 0
+        self._offset_file: str | None = None
+        if state_dir is not None:
+            try:
+                os.makedirs(str(state_dir), exist_ok=True)
+                self._offset_file = os.path.join(str(state_dir), "tg_offset")
+                with open(self._offset_file) as f:
+                    self.offset = int((f.read() or "0").strip())
+            except (OSError, ValueError):
+                self.offset = 0
         self.stop_flag = threading.Event()
 
     def _get_updates(self) -> list[dict]:
@@ -284,15 +294,23 @@ class TelegramReceiver(threading.Thread):
                                    if msg.get(k) is not None), "media")
                         text = f"[telegram {kind}, no transcription yet]"
                     self._forward(chat["id"], text, kind)
+                    if self._offset_file is not None:
+                        try:
+                            with open(self._offset_file, "w") as f:
+                                f.write(str(self.offset))
+                        except OSError:
+                            pass
             except Exception:  # noqa: BLE001 — poll loop never dies
                 time.sleep(BACKOFF_S)
 
 
-def start_receiver_if_token(daemon_url: str, daemon_token: str) -> TelegramReceiver | None:
+def start_receiver_if_token(daemon_url: str, daemon_token: str,
+                            state_dir: str | None = None) -> TelegramReceiver | None:
     """Start the receiver thread when WARKAH_TG_TOKEN is set."""
     token = os.environ.get("WARKAH_TG_TOKEN", "")
     if not token:
         return None
-    rx = TelegramReceiver(token, daemon_url, daemon_token)
+    rx = TelegramReceiver(token, daemon_url, daemon_token,
+                           state_dir=state_dir)
     rx.start()
     return rx
