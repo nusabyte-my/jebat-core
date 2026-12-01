@@ -38,7 +38,7 @@ DECISION_SUFFIX = (
 
 def parse_decision(text: str) -> dict | None:
     """First {...} block that parses, else None (= direct answer)."""
-    m = re.search(r"\{.*\}", (text or "").strip(), re.S)
+    m = re.search(r"\{.*?\}", (text or "").strip(), re.S)
     if not m:
         return None
     try:
