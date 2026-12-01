@@ -101,8 +101,12 @@ def _multipart(field: str, filename: str, blob: bytes, mime: str,
 
 def _transcribe_voice(groq_key: str, blob: bytes, suffix: str) -> str:
     """Groq Whisper STT. Returns the speaker's plain words; raises on failure."""
-    mime = "audio/ogg" if suffix == ".oga" else "application/octet-stream"
-    body, ctype = _multipart("file", "voice" + suffix, blob, mime,
+    # Groq validates uploads by filename extension: Telegram voice arrives
+    # as .oga (Opus-in-Ogg, byte-identical to .ogg) which Groq rejects by
+    # name. Present it under an accepted extension; bytes untouched.
+    ext = ".ogg" if suffix == ".oga" else suffix
+    mime = "audio/ogg" if ext == ".ogg" else "application/octet-stream"
+    body, ctype = _multipart("file", "voice" + ext, blob, mime,
                              {"model": _stt_model()})
     req = urllib.request.Request(
         "https://api.groq.com/openai/v1/audio/transcriptions",
