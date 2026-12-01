@@ -22,6 +22,148 @@ import urllib.request
 POLL_TIMEOUT_S = 25
 BACKOFF_S = 5
 
+MEDIA_TIMEOUT_S = 30
+STT_TIMEOUT_S = 90
+VISION_TIMEOUT_S = 90
+MAX_MEDIA_BYTES = int(os.environ.get("WARKAH_MEDIA_MAX_MB", "20")) * 1024 * 1024
+
+
+def _stt_model() -> str:
+    return os.environ.get("WARKAH_STT_MODEL", "whisper-large-v3-turbo")
+
+
+def _vision_model() -> str:
+    return os.environ.get("WARKAH_VISION_MODEL",
+                          "meta-llama/llama-4-scout-17b-16e-instruct")
+
+
+def _tg_api(token: str, method: str, payload: dict | None = None,
+            timeout: int = MEDIA_TIMEOUT_S) -> dict:
+    data = json.dumps(payload or {}).encode() if payload is not None else None
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{token}/{method}",
+        data=data, method="POST",
+        headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        out = json.loads(r.read() or b"{}")
+    if not out.get("ok"):
+        raise RuntimeError(f"tg {method} not ok: {str(out)[:150]}")
+    return out["result"]
+
+
+def _download_media(token: str, file_id: str) -> tuple[bytes, str]:
+    """getFile + download, size-capped. Returns (bytes, remote suffix)."""
+    info = _tg_api(token, "getFile", {"file_id": file_id})
+    path = info.get("file_path", "")
+    if not path:
+        raise RuntimeError("getFile returned no path")
+    url = f"https://api.telegram.org/file/bot{token}/{path}"
+    with urllib.request.urlopen(url, timeout=MEDIA_TIMEOUT_S) as r:
+        blob = r.read(MAX_MEDIA_BYTES + 1)
+    if len(blob) > MAX_MEDIA_BYTES:
+        raise RuntimeError("media exceeds size cap")
+    return blob, os.path.splitext(path)[1] or ".bin"
+
+
+def _multipart(field: str, filename: str, blob: bytes, mime: str,
+               fields: dict[str, str]) -> tuple[bytes, str]:
+    import uuid as _uuid
+    boundary = "----warkah" + _uuid.uuid4().hex
+    body = bytearray()
+    for k, v in fields.items():
+        body += (f"--{boundary}\r\nContent-Disposition: form-data; "
+                 f"name=\"{k}\"\r\n\r\n{v}\r\n").encode()
+    body += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; "
+             f"filename=\"{filename}\"\r\nContent-Type: {mime}\r\n\r\n").encode()
+    body += blob + f"\r\n--{boundary}--\r\n".encode()
+    return bytes(body), f"multipart/form-data; boundary={boundary}"
+
+
+def _transcribe_voice(groq_key: str, blob: bytes, suffix: str) -> str:
+    """Groq Whisper STT. Returns the speaker's plain words; raises on failure."""
+    mime = "audio/ogg" if suffix == ".oga" else "application/octet-stream"
+    body, ctype = _multipart("file", "voice" + suffix, blob, mime,
+                             {"model": _stt_model()})
+    req = urllib.request.Request(
+        "https://api.groq.com/openai/v1/audio/transcriptions",
+        data=body, method="POST",
+        headers={"Content-Type": ctype, "Authorization": f"Bearer {groq_key}"})
+    with urllib.request.urlopen(req, timeout=STT_TIMEOUT_S) as r:
+        out = json.loads(r.read() or b"{}")
+    text = (out.get("text") or "").strip()
+    if not text:
+        raise RuntimeError("empty transcription")
+    return text
+
+
+def _describe_image(groq_key: str, blob: bytes) -> str:
+    """Groq vision: what is in the picture, two sentences, quote any text."""
+    import base64 as _b64
+    data_uri = "data:image/jpeg;base64," + _b64.b64encode(blob).decode()
+    payload = {
+        "model": _vision_model(),
+        "temperature": 0.2,
+        "max_tokens": 300,
+        "messages": [{
+            "role": "user",
+            "content": [
+                {"type": "text",
+                 "text": "Describe what is in this picture in two sentences. "
+                         "If text appears, quote it exactly."},
+                {"type": "image_url", "image_url": {"url": data_uri}},
+            ],
+        }],
+    }
+    req = urllib.request.Request(
+        "https://api.groq.com/openai/v1/chat/completions",
+        data=json.dumps(payload).encode(), method="POST",
+        headers={"Content-Type": "application/json",
+                 "Authorization": f"Bearer {groq_key}"})
+    with urllib.request.urlopen(req, timeout=VISION_TIMEOUT_S) as r:
+        out = json.loads(r.read() or b"{}")
+    try:
+        content = out["choices"][0]["message"]["content"] or ""
+    except (KeyError, IndexError, TypeError):
+        raise RuntimeError(f"vision returned no content: {str(out)[:150]}")
+    if not content.strip():
+        raise RuntimeError("empty vision description")
+    return content.strip()
+
+
+def _extract_media_text(token: str, msg: dict) -> str:
+    """User words however they arrive: text, caption, voice transcription,
+    or image description. Raises when nothing usable (caller marks it)."""
+    text = (msg.get("text") or "").strip()
+    if text:
+        return text
+    caption = (msg.get("caption") or "").strip()
+    groq_key = os.environ.get("GROQ_API_KEY", "")
+    # Voice/audio first: the keeper talks to Hang Tuah.
+    for kind in ("voice", "audio", "video_note"):
+        media = msg.get(kind)
+        if isinstance(media, dict) and media.get("file_id") and groq_key:
+            blob, suffix = _download_media(token, media["file_id"])
+            text = _transcribe_voice(groq_key, blob, suffix)
+            if kind == "audio" and caption:
+                text += "\n" + caption
+            return text
+    photo = msg.get("photo") or []
+    if isinstance(photo, list) and photo and groq_key:
+        biggest = max(photo, key=lambda p: p.get("file_size", 0))
+        if biggest.get("file_id"):
+            blob, _ = _download_media(token, biggest["file_id"])
+            desc = "[photo: " + _describe_image(groq_key, blob) + "]"
+            return desc + ("\n" + caption if caption else "")
+    sticker = msg.get("sticker")
+    if isinstance(sticker, dict) and groq_key:
+        if sticker.get("file_id") and not (sticker.get("is_video")
+                                           or sticker.get("is_animated")):
+            blob, _ = _download_media(token, sticker["file_id"])
+            return "[sticker: " + _describe_image(groq_key, blob) + "]"
+    if caption:
+        return caption
+    raise RuntimeError("no text, transcription, or describable media")
+
 
 class TelegramReceiver(threading.Thread):
     def __init__(self, token: str, daemon_url: str,
@@ -62,18 +204,20 @@ class TelegramReceiver(threading.Thread):
                     self.offset = upd["update_id"] + 1
                     msg = upd.get("message") or upd.get("edited_message") or {}
                     chat = msg.get("chat", {})
-                    text = msg.get("text") or msg.get("caption") or ""
-                    if not text:
-                        # Voice/photos/stickers carry no text: mark, don't drop.
-                        # Silence is the only forbidden reply.
-                        for kind in ("voice", "video_note", "audio", "photo",
-                                   "video", "document", "sticker", "location",
-                                   "contact", "poll"):
-                            if msg.get(kind) is not None:
-                                text = f"[telegram {kind}, no transcription yet]"
-                                break
-                    if chat.get("id") is not None and text:
-                        self._forward(chat["id"], text)
+                    if chat.get("id") is None:
+                        continue
+                    try:
+                        text = _extract_media_text(self.token, msg)
+                    except Exception:
+                        # Transcription/vision failed or no key: mark, don't drop.
+                        # The daemon answers markers deterministically in voice.
+                        kind = next((k for k in ("voice", "video_note", "audio",
+                                                "photo", "video", "document",
+                                                "sticker", "location",
+                                                "contact", "poll")
+                                   if msg.get(k) is not None), "media")
+                        text = f"[telegram {kind}, no transcription yet]"
+                    self._forward(chat["id"], text)
             except Exception:  # noqa: BLE001 — poll loop never dies
                 time.sleep(BACKOFF_S)
 
