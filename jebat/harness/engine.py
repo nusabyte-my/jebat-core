@@ -178,11 +178,32 @@ class Engine:
             breaker = crit.get("circuit_breaker", 3)
             self._role_timeout = role_timeout(crit)
         max_iterations = max(1, int(max_iterations or 1))
-
+        # Harness² harnessing-level state: the domain key (failed-gate
+        # signature) and the Penyerang edit adopted this run, if any.
+        self._harness_domain: str | None = None
+        self._adopted_edit: dict | None = None
         self.bus.emit("turn.started", run_id=self.run_id, task=mission[:200])
         root_ev = self._record("pencak", "run.start", {"task": mission}, {"run_id": self.run_id})
         if not gates:
             self.bus.emit("gate.warning", reason="no gates defined — verdict is advisory only")
+        else:
+            # Harness² retrieval-by-construction: if these EXACT gates
+            # failed before and an edit was adopted, pre-apply it. The
+            # domain key is the FULL gate-set signature on both write
+            # and read (a 2-gate criteria with 1 failure must key the
+            # same on both sides or the library is write-only).
+            from . import harness_library
+            domain = harness_library.domain_key(
+                [g.get("name", "") for g in gates])
+            prior = harness_library.retrieve(self.memory.root, domain)
+            if prior:
+                # Plan text is only used for probe task extraction;
+                # the real Panglima call happens below. Pass "" — no
+                # extra LLM spend for the same input.
+                gates, _probe = self._apply_harness_edit(prior, gates, mission, "")
+                self._adopted_edit = prior  # counts as in-run adoption
+                self._harness_domain = domain
+                self.bus.emit("harness.preapply", domain=domain)
 
         # 1. PLAN — Panglima decomposes, never executes.
         self.bus.emit("agent.thinking", agent="Panglima", delta="planning")
@@ -249,12 +270,19 @@ class Engine:
             if (self.circuit >= 2 and gates
                     and iteration + 1 < max_iterations):
                 failed_names = [v["name"] for v in verdicts if not v["passed"]]
+                # Domain key: the FULL gate-set signature, captured
+                # BEFORE the edit mutates gates — identical expression
+                # to the retrieval side (write/read symmetry).
+                full_gate_names = [g.get("name", "") for g in gates]
                 edit = self._penyerang(failed_names, mission, result_text)
                 if edit:
                     self.bus.emit("harness.edit", component=edit["component"],
                                   target=edit.get("target"))
                     gates, tasks = self._apply_harness_edit(edit, gates, mission, plan)
-
+                    # Track the adoption for the L2 library write on PASS.
+                    from . import harness_library
+                    self._harness_domain = harness_library.domain_key(full_gate_names)
+                    self._adopted_edit = edit
             if self.circuit >= breaker:
                 self.bus.emit("circuit.open", limit=breaker)
                 break
@@ -298,11 +326,21 @@ class Engine:
         )
         self._record("Jurutulis", "report", results, {"path": str(rp)}, parent=root_ev["id"])
 
-        # 7. DREAM — Mimpi consolidates on success.
+        # 7. DREAM — Mimpi consolidates on success; on a PASS that
+        # adopted a Penyerang edit, the L2 harness library records the
+        # diff + lesson for the domain (harnessing-level recursion).
         if all_passed:
             lesson = self._role("mimpi", "Extract one durable lesson.", result_text)["text"]
             self.memory.promote("lesson", lesson, True)
             self.memory.add_l3(f"run {self.run_id} passed all gates")
+            if self._adopted_edit and self._harness_domain:
+                from . import harness_library
+                rec = harness_library.record(
+                    self.memory.root, self._harness_domain,
+                    self._adopted_edit, lesson, self.run_id)
+                if rec:
+                    self.bus.emit("harness.adopted", domain=rec["domain"],
+                                  path=rec["path"])
 
         self.bus.emit("turn.finished", run_id=self.run_id, verdict=verdict_label, report=str(rp))
         return {
