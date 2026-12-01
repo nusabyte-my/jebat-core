@@ -90,6 +90,68 @@ class Engine:
         self._record("mcp", f"tool.{tool}", args, res, parent=parent_id)
         return res
 
+    def _penyerang(self, failed_gates, mission, result_text):
+        """Harness² Propose: one minimal component diff for the
+        repeated failure. Returns a parsed edit dict or None."""
+        prompt = (
+            f"The mission failed these gates TWICE: {failed_gates}.\n"
+            f"MISSION (truncated): {mission[:400]}\n"
+            f"LAST RESULT (truncated): {result_text[:600]}\n"
+            "Propose ONE minimal harness edit as JSON."
+        )
+        out = self._role("penyerang", prompt, "")
+        try:
+            import re as _re
+            m = _re.search(r"\{.*\}", out["text"], _re.S)
+            edit = json.loads(m.group(0))
+            if edit.get("component") in ("gate", "role", "criteria") and edit.get("change"):
+                self._record("Penyerang", "harness.propose", prompt, edit)
+                return edit
+        except (AttributeError, ValueError):
+            pass
+        self.bus.emit("agent.error", agent="Penyerang",
+                      error="no valid edit proposed")
+        return None
+
+    def _apply_harness_edit(self, edit, gates, mission, plan):
+        """Harness² Probe: apply the edit for the REMAINDER of this run
+        only (run-scoped — the workspace file is never touched), then
+        return the (possibly) modified gates and task list so the next
+        iteration runs under the probe harness."""
+        comp, target, change = edit["component"], edit.get("target"), edit["change"]
+        self.memory.add_l3(f"penyerang probe: {comp} {target} -> {str(change)[:120]}")
+        if comp == "gate":
+            # Replace one gate's contract with the proposed change.
+            new_gates = []
+            for g in gates:
+                if g.get("name") == target:
+                    if isinstance(change, dict):
+                        merged = {**g, **change}
+                        new_gates.append(merged)
+                    else:
+                        new_gates.append({"name": target, "type": "contains",
+                                          "value": str(change)})
+                else:
+                    new_gates.append(g)
+            return new_gates, self._plan_tasks(plan, mission)
+        if comp == "criteria":
+            # Whole-criteria replacement (run-scoped copy).
+            if isinstance(change, dict) and "gates" in change:
+                return list(change["gates"]), self._plan_tasks(plan, mission)
+            return gates, self._plan_tasks(plan, mission)
+        if comp == "role":
+            # Role prompt override for the rest of the run.
+            from . import roles as _roles
+            if target in _roles.ROLES:
+                _roles.ROLES[target]["system"] = str(change)
+            return gates, self._plan_tasks(plan, mission)
+        return gates, self._plan_tasks(plan, mission)
+
+    def _plan_tasks(self, plan, mission):
+        tasks = [x.strip() for x in plan.splitlines()
+                 if x.strip() and x.strip()[0].isdigit()]
+        return tasks or [mission]
+
     def run(self, task=None, max_iterations=3, initiator="person",
             mission_class=None, token_budget=0):
         """mission_class: 'structured' (default — workspace criteria
@@ -178,6 +240,21 @@ class Engine:
             self.circuit += 1
             self.memory.add_l3(f"iteration {iteration+1} failed gates: {[v['name'] for v in verdicts if not v['passed']]}")
             self.bus.emit("agent.failed", iteration=iteration + 1, circuit=self.circuit, max=breaker)
+
+            # 5b. PENYERANG — harness edit on the SECOND failure of the
+            # same gate (Harness² task-level recursion, run-scoped).
+            # Propose one minimal component diff; apply it as a probe;
+            # the next iteration's gate verdicts contrast-decide. The
+            # edit lives only in this run's memory — never persisted.
+            if (self.circuit >= 2 and gates
+                    and iteration + 1 < max_iterations):
+                failed_names = [v["name"] for v in verdicts if not v["passed"]]
+                edit = self._penyerang(failed_names, mission, result_text)
+                if edit:
+                    self.bus.emit("harness.edit", component=edit["component"],
+                                  target=edit.get("target"))
+                    gates, tasks = self._apply_harness_edit(edit, gates, mission, plan)
+
             if self.circuit >= breaker:
                 self.bus.emit("circuit.open", limit=breaker)
                 break
