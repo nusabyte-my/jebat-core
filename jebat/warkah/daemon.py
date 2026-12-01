@@ -89,6 +89,16 @@ class WarkahState:
         self.runs: dict[str, dict[str, Any]] = {}
         self.runs_lock = threading.Lock()
 
+        # Idempotency across restarts: Telegram updates already handled.
+        self._seen_updates: set[str] = set()
+        try:
+            p = Path(self.root) / "state" / "tg_seen.txt"
+            if p.is_file():
+                self._seen_updates = set(
+                    p.read_text(encoding="utf-8").splitlines()[-2000:])
+        except OSError:
+            pass
+
         # S3 lanes: one active mission per conversation lane (tg:<chat>,
         # WA sender, or initiator), with a small global cap as backpressure.
         self.active: dict[str, str] = {}
@@ -489,15 +499,27 @@ class WarkahHandler(BaseHTTPRequestHandler):
             # slow decision round) must not run twice. Dedupe on update_id.
             uid = str(body.get("update_id", "")).strip()
             if uid:
-                seen = getattr(self.state, "_seen_updates", set())
+                seen = self.state._seen_updates
                 if uid in seen:
                     self._json(HTTPStatus.OK, {"action": "duplicate"})
                     return
                 seen.add(uid)
-                if len(seen) > 2000:
-                    # bounded set — never grow unbounded
-                    seen.clear()
-                self.state._seen_updates = seen
+                # Persist: daemon restarts (every deploy) must not re-run a
+                # turn Telegram redelivers after a crash mid-LLM.
+                try:
+                    p = Path(self.state.root) / "state" / "tg_seen.txt"
+                    with open(p, "a", encoding="utf-8") as f:
+                        f.write(uid + "\n")
+                    if len(seen) > 4000:
+                        # keep newest 2000 (file tail, no blanket wipe)
+                        lines = p.read_text(
+                            encoding="utf-8").splitlines()
+                        p.write_text("\n".join(lines[-2000:]) + "\n",
+                                     encoding="utf-8")
+                        seen = set(lines[-2000:])
+                        self.state._seen_updates = seen
+                except OSError:
+                    pass
             gate = self.state.tg.gate_inbound(chat_id, text)
             self.state.engine.ledger.record(
                 "Warkah", "tg.inbound",
