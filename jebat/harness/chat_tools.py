@@ -21,6 +21,13 @@ DECISION_SUFFIX = (
     '"arg": "the query, URL, skill name, canon words, or agent codename"}. '
     "If the user asks for real work (verify/build/analyze/monitor…), reply "
     'with ONLY: {"escalate": "the task in their words"}. '
+    "ORCHESTRATION (standing orders): when the request names one of your "
+    "officers, or clearly belongs to one domain — security Hang Lekiu, "
+    "pentest Hang Jebat, web/SEO Walinong Sari, build/deploy Hang Lekir, "
+    "copy Cik Siti Wan Kembang, data Bentara — do NOT answer from your own "
+    "deck: confer (quick counsel, max 3) for opinions, dispatch (bus task) "
+    "for real work. Direct answers are for greetings, canon, and your own "
+    "seas only."
     "If quick opinions from named specialists would help, reply with ONLY: "
     '{"confer": [{"agent": "codename", "task": "..."}]} (max 3 — counsel, fast). '
     "If REAL agents must act (their queues, their tools, async), reply with "

@@ -620,6 +620,7 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                 route = "dispatched"
                                 from ..harness import orchestrate as _orc
                                 spec = dec["dispatch"]
+                                _since = time.time()
                                 res = _orc.dispatch_brief(
                                     str(spec.get("agent", "")),
                                     str(spec.get("brief", "")),
@@ -628,6 +629,21 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                     f"Dispatched to {res['codename']} "
                                     f"({res['slug']}). Task file: "
                                     f"{res['file']}. {res['note']}")
+                                # Auto-handshake: watch the outbox and
+                                # deliver the answer the moment it lands.
+                                # Agent answers arrive as text (reports with
+                                # filenames) — voice is for conversation.
+                                _orc.watch_outbox(
+                                    lambda text: self.state.tg.send(
+                                        chat_id, text),
+                                    lambda fname, ln: self.state.engine.ledger.record(  # noqa: E731
+                                        "Warkah", "agent.answer",
+                                        {"slug": res["slug"],
+                                         "file": fname},
+                                        {"len": ln},
+                                        metadata={"initiator": "channel"}),
+                                    res["slug"], res["codename"],
+                                    since=_since)
                             else:
                                 tool_text = chat_tools.run_tool(
                                     self.state.engine, dec["tool"],
