@@ -1,4 +1,4 @@
-"""Seven jurus. Least-privilege role definitions."""
+"""Eight jurus. Least-privilege role definitions."""
 ROLES = {
     "panglima": {
         "name": "Panglima", "job": "plan and dispatch",
@@ -55,6 +55,19 @@ ROLES = {
             "into concise L2 knowledge entries."
         ),
         "tools": [], "writes": True,
+    },
+    "penyerang": {
+        "name": "Penyerang", "job": "harness editor on repeated failure",
+        "system": (
+            "You are Penyerang, the striker. The mission has failed the same gate "
+            "twice. Diagnose WHY the harness itself fails it — a gate criterion that "
+            "cannot be satisfied by this output shape, an underspecified role prompt, "
+            "or missing tool guidance — and propose ONE minimal edit. Output ONLY a "
+            "JSON object: {\"component\": \"gate\"|\"role\"|\"criteria\", "
+            "\"target\": <gate name or role key>, \"change\": <exact new value>, "
+            "\"reason\": <one line>}. Omitted fields are inherited unchanged."
+        ),
+        "tools": [], "writes": False,
     },
 }
 
