@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warkah Cockpit — JEBAT</title>
+<style>
+:root {
+  --canvas: #101112; --surface-1: #151719; --surface-2: #1A1D1F; --surface-3: #222629;
+  --border: rgba(255,255,255,.08); --text: #EDEFEF; --text-2: #A8AEAF; --muted: #7D8486;
+  --accent: #D1FE17; --accent-ink: #141A02; --danger: #FF8D78; --success: #72D6A0; --warning: #F3C969;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--canvas); color: var(--text); font: 14px/1.55 Inter, system-ui, sans-serif; }
+header { padding: 20px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font: 600 20px 'Space Grotesk', Inter, sans-serif; }
+h1 span { color: var(--accent); }
+.sub { color: var(--text-2); font-size: 13px; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 32px 64px; display: grid; gap: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.card h2 { font: 600 13px Inter; color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+.big { font: 500 26px var(--mono); }
+.big.ok { color: var(--success); } .big.warn { color: var(--warning); } .big.bad { color: var(--danger); }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: left; color: var(--muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.04); font-family: var(--mono); vertical-align: top; }
+tr:hover td { background: var(--surface-2); }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font: 500 11px var(--mono); }
+.pill.pass { background: rgba(114,214,160,.14); color: var(--success); }
+.pill.fail { background: rgba(255,141,120,.14); color: var(--danger); }
+.pill.adv { background: rgba(243,201,105,.14); color: var(--warning); }
+.pill.budget { background: rgba(216,180,254,.14); color: #D8B4FE; }
+.pill.run { background: rgba(209,254,23,.12); color: var(--accent); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+#feed { max-height: 300px; overflow-y: auto; }
+#feed div { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.04); font-family: var(--mono); font-size: 12px; color: var(--text-2); }
+#feed b { color: var(--text); font-weight: 500; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+button { background: var(--surface-3); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font: 500 12px Inter; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+input[type=text] { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 6px 10px; font: 12.5px var(--mono); width: 100%; }
+.note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+a { color: var(--accent); text-decoration: none; }
+.err { color: var(--danger); font-family: var(--mono); font-size: 12px; }
+details summary { cursor: pointer; color: var(--text-2); font-size: 12.5px; padding: 4px 0; }
+details pre { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); white-space: pre-wrap; margin: 4px 0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Warkah <span>Cockpit</span></h1>
+  <span class="sub">sovereign agent workstation · <span id="hd-ver">—</span></span>
+  <span class="sub mono" id="hd-ledger">ledger —</span>
+</header>
+<main>
+
+  <div class="grid" id="kpis"></div>
+
+  <div class="cols">
+    <div class="card">
+      <h2>Mission feed (live)</h2>
+      <div id="feed"><div>connecting…</div></div>
+      <p class="note">SSE from the daemon: run.started, run.finished, box.run, compute, harness events.</p>
+    </div>
+    <div class="card">
+      <h2>Run a mission</h2>
+      <div class="toolbar"><input type="text" id="task" placeholder="e.g. verify the ledger chain and report VERDICT: PROCEED …"></div>
+      <div class="toolbar">
+        <button class="primary" onclick="fireRun()">Fire mission</button>
+        <button onclick="refresh()">Refresh</button>
+      </div>
+      <p class="note">Fires through the token-less webui proxy. Freeform text gets an ADVISORY verdict; structured text gets the full gate loop.</p>
+      <div class="err" id="run-err"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Runs &amp; verdicts</h2>
+    <table><thead><tr><th>run</th><th>status</th><th>verdict</th><th>class</th><th>initiator</th><th>task</th></tr></thead>
+    <tbody id="runs"></tbody></table>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h2>Bot-box walls</h2>
+      <div id="box" class="mono">—</div>
+      <div class="toolbar" style="margin-top:10px"><button onclick="boxCheck()">Run 7-invariant self-check</button></div>
+      <div id="boxcheck" class="mono"></div>
+    </div>
+    <div class="card">
+      <h2>Channels &amp; compute</h2>
+      <table><tbody id="channels"></tbody></table>
+      <p class="note">WA pairs by QR (gateway), TG by /start code. Both fold verdict replies to the chat that asked.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Harness library — the self-improvement loop</h2>
+    <table><thead><tr><th>domain</th><th>adopted edit</th><th>winning tools</th><th>last experience</th></tr></thead>
+    <tbody id="harness"><tr><td colspan="4" class="mono">—</td></tr></tbody></table>
+    <p class="note">Phase 3/4 data: Penyerang edits that passed, and the tools that correlate with passing runs. Empty until real missions fail-and-recover here.</p>
+  </div>
+
+  <div class="card">
+    <h2>MCP tool plane</h2>
+    <div id="tools" class="mono">—</div>
+    <p class="note">150 governed tools, tier-gated: default (auto) / confirm / dangerous. Curated subsets surface in executor prompts per domain (Phase 4).</p>
+  </div>
+
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+async function jget(path) {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`.slice(0, 200));
+  return r.json();
+}
+
+function pill(verdict) {
+  const cls = {PASS:'pass', FAIL:'fail', ADVISORY:'adv', BUDGET:'budget', ERROR:'fail'}[verdict] || 'adv';
+  return verdict ? `<span class="pill ${cls}">${verdict}</span>` : '<span class="pill run">running</span>';
+}
+
+async function refresh() {
+  try {
+    const o = await jget('/webui/api/warkah/overview');
+    $('hd-ver').textContent = 'v' + o.version;
+    $('hd-ledger').textContent = `ledger ${o.ledger.entries} entries · chain ${o.ledger.chain}`;
+    const lastRun = (o.runs[0] || {});
+    const kpis = [
+      ['Ledger entries', o.ledger.entries, 'ok'],
+      ['Chain', o.ledger.chain === 'OK' ? 'OK' : o.ledger.chain, o.ledger.chain === 'OK' ? 'ok' : 'bad'],
+      ['Last verdict', lastRun.verdict || '—', ''],
+      ['Bot-box', o.box.box || 'off', o.box.box === 'bwrap' ? 'ok' : 'warn'],
+    ];
+    $('kpis').innerHTML = kpis.map(([t, v, c]) =>
+      `<div class="card"><h2>${t}</h2><div class="big ${c}">${v}</div></div>`).join('');
+    $('runs').innerHTML = (o.runs || []).map(r => `<tr>
+      <td>${r.run_id}</td><td>${r.status}</td><td>${pill(r.verdict)}</td>
+      <td>${r.mission_class || 'structured'}</td><td>${r.initiator}</td>
+      <td>${(r.task || '').slice(0, 60)}</td></tr>`).join('');
+    const tg = o.telegram || {};
+    $('channels').innerHTML = `
+      <tr><td>Telegram</td><td>${tg.telegram || '—'}</td><td class="mono">${tg.bot || ''}</td></tr>
+      <tr><td>WhatsApp</td><td colspan="2" class="mono">pair via QR (gateway)</td></tr>
+      <tr><td>Compute</td><td colspan="2" class="mono">local bwrap · ssh BYO-VPS</td></tr>`;
+    $('box').textContent = JSON.stringify(o.box);
+  } catch (e) { $('kpis').innerHTML = `<div class="card err">${e}</div>`; }
+}
+
+async function boxCheck() {
+  $('boxcheck').textContent = 'running…';
+  try {
+    const r = await jget('/webui/api/warkah/box-check');
+    $('boxcheck').innerHTML = (r.checks || []).map(c =>
+      `<div>${c.passed ? '✅' : '❌'} ${c.check} <span class="note">${c.detail || ''}</span></div>`).join('')
+      + `<div class="note">${r.passed}/${r.total} passed</div>`;
+  } catch (e) { $('boxcheck').textContent = 'box check: ' + e; }
+}
+
+async function fireRun() {
+  const task = $('task').value.trim();
+  if (!task) { $('run-err').textContent = 'task required'; return; }
+  $('run-err').textContent = '';
+  const r = await fetch('/webui/api/warkah/run', { method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ path: '/api/run', body: { task, initiator: 'person', iterations: 1 } }) }).catch(e => null);
+  if (!r || !r.ok) { $('run-err').textContent = 'fire: proxy is read-mostly in v1 — use the CLI: jebat warkah run --task "…"'; return; }
+}
+
+// SSE feed through the page origin (no token in the browser)
+function connectFeed() {
+  const es = new EventSource('/webui/api/warkah/events');
+  es.onmessage = (ev) => {
+    const f = $('feed');
+    if (f.firstChild && f.firstChild.textContent === 'connecting…') f.innerHTML = '';
+    try {
+      const d = JSON.parse(ev.data);
+      const line = document.createElement('div');
+      line.innerHTML = `<b>${d.type || 'event'}</b> ${JSON.stringify({...d, type: undefined}).slice(0, 140)}`;
+      f.prepend(line);
+      while (f.children.length > 50) f.lastChild.remove();
+    } catch {}
+  };
+  es.onerror = () => { $('feed').innerHTML = '<div>feed unavailable (daemon reachable?)</div>'; };
+}
+
+refresh(); connectFeed();
+setInterval(refresh, 15000);
+</script>
+</body>
+</html>
