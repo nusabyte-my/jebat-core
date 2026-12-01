@@ -32,9 +32,26 @@ def _stt_model() -> str:
     return os.environ.get("WARKAH_STT_MODEL", "whisper-large-v3-turbo")
 
 
-def _vision_model() -> str:
-    return os.environ.get("WARKAH_VISION_MODEL",
-                          "meta-llama/llama-4-scout-17b-16e-instruct")
+def _vision_chain() -> list[tuple[str, str, str]]:
+    """(base, model, key) candidates: NIM nemotron VL primary (verified
+    live, genuinely multimodal), Groq model second. Empty when no keys."""
+    chain = []
+    nim_key = os.environ.get("NVIDIA_NIM_API_KEY", "")
+    if nim_key:
+        chain.append((
+            os.environ.get("WARKAH_VISION_BASE",
+                           "https://integrate.api.nvidia.com/v1"),
+            os.environ.get("WARKAH_VISION_MODEL",
+                           "nvidia/nemotron-3.5-super-vl-120b-a12b"),
+            nim_key))
+    groq_key = os.environ.get("GROQ_API_KEY", "")
+    if groq_key:
+        chain.append((
+            "https://api.groq.com/openai/v1",
+            os.environ.get("WARKAH_VISION_MODEL_FALLBACK",
+                           "meta-llama/llama-4-scout-17b-16e-instruct"),
+            groq_key))
+    return chain
 
 
 def _tg_api(token: str, method: str, payload: dict | None = None,
@@ -97,11 +114,11 @@ def _transcribe_voice(groq_key: str, blob: bytes, suffix: str) -> str:
 
 
 def _describe_image(groq_key: str, blob: bytes) -> str:
-    """Groq vision: what is in the picture, two sentences, quote any text."""
+    """Vision via the NIM VL chain (Groq second): what is in the picture,
+    two sentences, quote any text. groq_key kept for signature compat."""
     import base64 as _b64
     data_uri = "data:image/jpeg;base64," + _b64.b64encode(blob).decode()
     payload = {
-        "model": _vision_model(),
         "temperature": 0.2,
         "max_tokens": 300,
         "messages": [{
@@ -114,20 +131,28 @@ def _describe_image(groq_key: str, blob: bytes) -> str:
             ],
         }],
     }
-    req = urllib.request.Request(
-        "https://api.groq.com/openai/v1/chat/completions",
-        data=json.dumps(payload).encode(), method="POST",
-        headers={"Content-Type": "application/json",
-                 "Authorization": f"Bearer {groq_key}"})
-    with urllib.request.urlopen(req, timeout=VISION_TIMEOUT_S) as r:
-        out = json.loads(r.read() or b"{}")
-    try:
-        content = out["choices"][0]["message"]["content"] or ""
-    except (KeyError, IndexError, TypeError):
-        raise RuntimeError(f"vision returned no content: {str(out)[:150]}")
-    if not content.strip():
-        raise RuntimeError("empty vision description")
-    return content.strip()
+    last_error: Exception = RuntimeError("no vision endpoint configured")
+    for base, model, key in _vision_chain():
+        body = dict(payload, model=model)
+        req = urllib.request.Request(
+            base.rstrip("/") + "/chat/completions",
+            data=json.dumps(body).encode(), method="POST",
+            headers={"Content-Type": "application/json",
+                     "Authorization": f"Bearer {key}"})
+        try:
+            with urllib.request.urlopen(req, timeout=VISION_TIMEOUT_S) as r:
+                out = json.loads(r.read() or b"{}")
+        except Exception as exc:
+            last_error = exc
+            continue
+        try:
+            content = out["choices"][0]["message"]["content"] or ""
+        except (KeyError, IndexError, TypeError):
+            last_error = RuntimeError(f"vision no content: {str(out)[:150]}")
+            continue
+        if content.strip():
+            return content.strip()
+    raise last_error
 
 
 def _extract_media_text(token: str, msg: dict) -> str:
