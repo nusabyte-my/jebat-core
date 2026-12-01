@@ -53,6 +53,19 @@ PERSONA_TEXT = _load_persona("hangtuah.md")
 CAPABILITIES_TEXT = _load_persona("capabilities.md")
 FLEET_TEXT = _load_persona("fleet.md")
 
+_PLACEHOLDER_BRIEFS = ("a specific action", "the fix", "the assignment",
+                        "specific action", "do the thing", "")
+
+
+def _enrich_brief(brief: str, task: str) -> str:
+    """The model sometimes copies the prompt's example brief verbatim.
+    A placeholder brief is replaced with the user's actual request —
+    the officer should never receive 'the fix' as their marching orders."""
+    b = (brief or "").strip()
+    if b.lower() in _PLACEHOLDER_BRIEFS:
+        return (task or "").strip()[:400]
+    return b[:400]
+
 
 def append_turn_row(root: str | Path, row: dict) -> None:
     """S5: queryable per-turn ops rows. Chat tail only, never content.
@@ -722,7 +735,8 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                     _since2 = time.time()
                                     res2 = _orc.dispatch_brief(
                                         str(spec.get("agent", "")),
-                                        str(spec.get("brief", "")),
+                                        _enrich_brief(str(spec.get("brief", "")),
+                                                      gate["task"]),
                                         origin=f"tg:{chat_id}")
                                     tool_text += (
                                         f"\n\n[action] Dispatched "
@@ -750,7 +764,8 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                 _since = time.time()
                                 res = _orc.dispatch_brief(
                                     str(spec.get("agent", "")),
-                                    str(spec.get("brief", "")),
+                                    _enrich_brief(str(spec.get("brief", "")),
+                                                  gate["task"]),
                                     origin=f"tg:{chat_id}")
                                 tool_text = (
                                     f"Dispatched to {res['codename']} "
