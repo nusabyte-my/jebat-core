@@ -22,11 +22,24 @@ from __future__ import annotations
 import json
 import os
 import secrets
+import time
 import urllib.request
 from pathlib import Path
 from typing import Any
 
 PAIR_TIMEOUT_S = 10
+PAIR_EXPIRY_S = 600  # a minted pairing code dies after 10 minutes
+
+
+def _code_expired(created: str) -> bool:
+    """True when a minted code's ISO timestamp is older than PAIR_EXPIRY_S."""
+    if not created:
+        return True
+    try:
+        minted = time.mktime(time.strptime(created, "%Y-%m-%dT%H:%M:%S"))
+    except (ValueError, OverflowError):
+        return True
+    return time.time() - minted > PAIR_EXPIRY_S
 
 
 def _canon_chat(chat_id: Any) -> str:
@@ -80,6 +93,14 @@ class TelegramChannel:
         supplied = supplied.split("@")[0]  # /start CODE@bot in groups
         if not pending or supplied != str(pending).lower():
             return {"action": "refuse", "reply": "Pairing code mismatch."}
+        # Expiry: a minted code left lying is a standing invitation. A code
+        # older than PAIR_EXPIRY_S is refused and cleared.
+        if _code_expired(rec.get("created", "")):
+            rec.pop("pending_code", None)
+            self._pair_path().write_text(json.dumps(rec, indent=2))
+            return {"action": "refuse",
+                    "reply": "Pairing code expired — run `jebat warkah "
+                             "tg-pair` again."}
         canon = _canon_chat(chat_id)
         if not canon:
             return {"action": "refuse", "reply": "Unknown chat."}
