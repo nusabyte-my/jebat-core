@@ -357,7 +357,7 @@ class Engine:
         # 7. DREAM — Mimpi consolidates on success; on a PASS that
         # adopted a Penyerang edit, the L2 harness library records the
         # diff + lesson for the domain (harnessing-level recursion).
-        if all_passed or verdict_label == "ADVISORY":
+        if all_passed:
             lesson = self._role("mimpi", "Extract one durable lesson.", result_text)["text"]
             self.memory.promote("lesson", lesson, True)
             self.memory.add_l3(f"run {self.run_id} passed all gates")
