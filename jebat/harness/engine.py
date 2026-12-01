@@ -36,16 +36,26 @@ class Engine:
     def criteria(self):
         return json.loads((self.root / "eval_criteria.json").read_text())
 
-    def _record(self, actor, action, inp, out, parent=None):
+    def _record(self, actor, action, inp, out, parent=None, extra=None):
         # Initiator stamp on every ledger row: who asked for this work.
         # This is the CopilotKit unattended-drift marker, chained in.
-        return self.ledger.record(actor, action, inp, out, parent,
-                                  {"run_id": self.run_id,
-                                   "initiator": self.initiator})
+        # extra: additional metadata keys (Phase 4 domain, verdict...).
+        meta = {"run_id": self.run_id, "initiator": self.initiator}
+        if extra:
+            meta.update(extra)
+        return self.ledger.record(actor, action, inp, out, parent, meta)
 
     def _role(self, key, task, context):
         role = ROLES[key]
         sys = role["system"] + "\n\nMEMORY (L1):\n" + (self.memory.read_l1() or "none")
+        # Phase 4: executor roles get the domain's curated tool guidance
+        # (winning tools from ledger correlation) — 150 -> the ~6 that
+        # actually decided this shape.
+        if key in ("pawang", "hulubalang") and self._harness_domain:
+            from . import tool_stats
+            tip = tool_stats.guidance(self.memory.root, self._harness_domain)
+            if tip:
+                sys += "\n\n" + tip
         user = f"TASK:\n{task}\n\nCONTEXT:\n{context[:2500]}"
         last_exc: Exception | None = None
         # One retry with backoff: transient ollama hiccups must not burn an
@@ -79,7 +89,8 @@ class Engine:
 
     def _dispatch(self, tool, args, parent_id=None):
         """Role tool call via jebat.online MCP, tier-gated through the
-        CEL boundary; the decision is ledgered with the initiator stamp."""
+        CEL boundary; the decision is ledgered with the initiator stamp
+        and the run's domain (Phase 4 ledger correlation key)."""
         self.bus.emit("tool.called", tool=tool, args=args,
                       initiator=self.initiator)
         res = self.mcp.call_tool(tool, args, confirmed=self.auto_confirm,
@@ -87,8 +98,19 @@ class Engine:
         pol = res.get("policy", {})
         self.bus.emit("tool.result", tool=tool, tier=res.get("tier"),
                       ok="error" not in res, policy=pol.get("action"))
-        self._record("mcp", f"tool.{tool}", args, res, parent=parent_id)
+        self._record("mcp", f"tool.{tool}", args, res, parent=parent_id,
+                     extra={"domain": self._harness_domain or ""})
         return res
+
+    def _record_verdict(self, verdict: str, root_id=None):
+        """One Bendahara row per run carrying the FINAL verdict — the
+        Phase-4 correlation joins tool rows to this by run_id."""
+        return self._record(
+            "Bendahara", "run.verdict",
+            {"run_id": self.run_id}, {"verdict": verdict},
+            parent=root_id,
+            extra={"verdict": verdict,
+                   "domain": self._harness_domain or ""})
 
     def _penyerang(self, failed_gates, mission, result_text):
         """Harness² Propose: one minimal component diff for the
@@ -178,32 +200,35 @@ class Engine:
             breaker = crit.get("circuit_breaker", 3)
             self._role_timeout = role_timeout(crit)
         max_iterations = max(1, int(max_iterations or 1))
-        # Harness² harnessing-level state: the domain key (failed-gate
-        # signature) and the Penyerang edit adopted this run, if any.
-        self._harness_domain: str | None = None
+        # Harness² harnessing-level state: the domain key and the
+        # Penyerang edit adopted this run, if any. The domain is
+        # computed UNCONDITIONALLY (Phase 4: every tool row carries it,
+        # plain runs included) from the pre-edit gate-set signature.
         self._adopted_edit: dict | None = None
+        if gates:
+            from . import harness_library
+            self._harness_domain: str | None = harness_library.domain_key(
+                [g.get("name", "") for g in gates])
+        else:
+            self._harness_domain = None
         self.bus.emit("turn.started", run_id=self.run_id, task=mission[:200])
         root_ev = self._record("pencak", "run.start", {"task": mission}, {"run_id": self.run_id})
         if not gates:
             self.bus.emit("gate.warning", reason="no gates defined — verdict is advisory only")
         else:
-            # Harness² retrieval-by-construction: if these EXACT gates
-            # failed before and an edit was adopted, pre-apply it. The
-            # domain key is the FULL gate-set signature on both write
-            # and read (a 2-gate criteria with 1 failure must key the
-            # same on both sides or the library is write-only).
+            # Harness² retrieval-by-construction: if this domain's gates
+            # failed before and an edit was adopted, pre-apply it — the
+            # improvement harness carried into the next run of the shape.
             from . import harness_library
-            domain = harness_library.domain_key(
-                [g.get("name", "") for g in gates])
-            prior = harness_library.retrieve(self.memory.root, domain)
+            prior = harness_library.retrieve(self.memory.root,
+                                             self._harness_domain)
             if prior:
                 # Plan text is only used for probe task extraction;
                 # the real Panglima call happens below. Pass "" — no
                 # extra LLM spend for the same input.
                 gates, _probe = self._apply_harness_edit(prior, gates, mission, "")
                 self._adopted_edit = prior  # counts as in-run adoption
-                self._harness_domain = domain
-                self.bus.emit("harness.preapply", domain=domain)
+                self.bus.emit("harness.preapply", domain=self._harness_domain)
 
         # 1. PLAN — Panglima decomposes, never executes.
         self.bus.emit("agent.thinking", agent="Panglima", delta="planning")
@@ -305,6 +330,9 @@ class Engine:
             verdict_label = "PASS"
         else:
             verdict_label = "FAIL"
+        # Phase 4: one Bendahara verdict row per run — the correlation
+        # joins tool rows to this by run_id.
+        self._record_verdict(verdict_label, root_id=root_ev["id"])
         # Deterministic gate table after the prose: machine-diffable, zero
         # tokens, survives even when Jurutulis degraded.
         gate_rows = "\n".join(
@@ -329,7 +357,7 @@ class Engine:
         # 7. DREAM — Mimpi consolidates on success; on a PASS that
         # adopted a Penyerang edit, the L2 harness library records the
         # diff + lesson for the domain (harnessing-level recursion).
-        if all_passed:
+        if all_passed or verdict_label == "ADVISORY":
             lesson = self._role("mimpi", "Extract one durable lesson.", result_text)["text"]
             self.memory.promote("lesson", lesson, True)
             self.memory.add_l3(f"run {self.run_id} passed all gates")
@@ -341,6 +369,19 @@ class Engine:
                 if rec:
                     self.bus.emit("harness.adopted", domain=rec["domain"],
                                   path=rec["path"])
+            # Phase 4: promote the domain's winning tool subset from
+            # ledger correlation — the curated guidance for the next
+            # run of this shape.
+            if self._harness_domain:
+                from . import tool_stats
+                stats = tool_stats.correlate(self.ledger.path)
+                dom_stats = stats.get(self._harness_domain, {})
+                subset = tool_stats.winning_subset(dom_stats)
+                if subset:
+                    tool_stats.promote(self.memory.root, self._harness_domain,
+                                       subset, f"correlation after {self.run_id}")
+                    self.bus.emit("harness.tools", domain=self._harness_domain,
+                                  tools=subset)
 
         self.bus.emit("turn.finished", run_id=self.run_id, verdict=verdict_label, report=str(rp))
         return {
