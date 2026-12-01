@@ -76,8 +76,9 @@ class TelegramChannel:
         """Complete pairing when the admin sends /start <code>."""
         rec = self._read_pair() or {}
         pending = rec.get("pending_code") or ""
-        supplied = (text or "").strip().split()[-1] if text else ""
-        if not pending or supplied != pending:
+        supplied = (text or "").strip().split()[-1].lower() if text else ""
+        supplied = supplied.split("@")[0]  # /start CODE@bot in groups
+        if not pending or supplied != str(pending).lower():
             return {"action": "refuse", "reply": "Pairing code mismatch."}
         canon = _canon_chat(chat_id)
         if not canon:
@@ -99,6 +100,10 @@ class TelegramChannel:
         text = (text or "").strip()
         if text.startswith("/start"):
             if len(text.split()) < 2:
+                rec = self._read_pair() or {}
+                if rec.get("admin") and _canon_chat(chat_id) == str(rec.get("admin")):
+                    return {"action": "refuse",
+                            "reply": "Already paired — send a mission."}
                 # Bare /start carries no code: point at pairing, don't cry mismatch.
                 return {"action": "refuse",
                         "reply": "Warkah is not paired. Run `jebat warkah tg-pair` "
