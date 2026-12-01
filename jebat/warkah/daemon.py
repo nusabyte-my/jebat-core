@@ -466,13 +466,30 @@ def serve(host: str = "127.0.0.1", port: int = DEFAULT_PORT, root: str | None = 
     httpd = build_server(host, port, state)
     from .tg_receiver import start_receiver_if_token
     rx = start_receiver_if_token(f"http://{host}:{port}", state.token)
+
+    def _fire_routine(entry: dict) -> None:
+        """Routine trigger -> channel run with verdict fold-back."""
+        reply_to = (f"tg:{entry['target']}" if entry.get("channel") == "tg"
+                    else str(entry["target"]))
+        state.start_run(task=str(entry["task"]), initiator="routine",
+                        iterations=int(entry.get("iterations", 1) or 1),
+                        confirmed=False, reply_to=reply_to,
+                        mission_class=str(entry.get("mission_class", "structured")),
+                        token_budget=int(entry.get("token_budget", 0) or 0))
+
+    from ..harness.routines import start_runner_if_routines, load as load_routines
+    rcx = start_runner_if_routines(state.root, _fire_routine)
+    n_routines = len(load_routines(state.root))
     print(f"warkah v{VERSION}: http://{host}:{port}", flush=True)
     print(f"workspace: {state.root}", flush=True)
     print("initiators: person | routine | channel", flush=True)
     if rx:
         print("telegram: receiver polling (WARKAH_TG_TOKEN set)", flush=True)
+    if n_routines:
+        print(f"routines: {n_routines} scheduled", flush=True)
     if state.token:
         print("auth: bearer token required", flush=True)
+
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
