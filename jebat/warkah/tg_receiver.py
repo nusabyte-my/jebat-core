@@ -27,6 +27,8 @@ STT_TIMEOUT_S = 90
 VISION_TIMEOUT_S = 90
 MAX_MEDIA_BYTES = int(os.environ.get("WARKAH_MEDIA_MAX_MB", "20")) * 1024 * 1024
 
+UA = {"User-Agent": "Warkah/0.1 (Telegram channel receiver)"}
+
 
 def _stt_model() -> str:
     return os.environ.get("WARKAH_STT_MODEL", "whisper-large-v3-turbo")
@@ -60,7 +62,7 @@ def _tg_api(token: str, method: str, payload: dict | None = None,
     req = urllib.request.Request(
         f"https://api.telegram.org/bot{token}/{method}",
         data=data, method="POST",
-        headers={"Content-Type": "application/json"})
+        headers={"Content-Type": "application/json", **UA})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         out = json.loads(r.read() or b"{}")
     if not out.get("ok"):
@@ -75,7 +77,8 @@ def _download_media(token: str, file_id: str) -> tuple[bytes, str]:
     if not path:
         raise RuntimeError("getFile returned no path")
     url = f"https://api.telegram.org/file/bot{token}/{path}"
-    with urllib.request.urlopen(url, timeout=MEDIA_TIMEOUT_S) as r:
+    dreq = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(dreq, timeout=MEDIA_TIMEOUT_S) as r:
         blob = r.read(MAX_MEDIA_BYTES + 1)
     if len(blob) > MAX_MEDIA_BYTES:
         raise RuntimeError("media exceeds size cap")
@@ -104,7 +107,8 @@ def _transcribe_voice(groq_key: str, blob: bytes, suffix: str) -> str:
     req = urllib.request.Request(
         "https://api.groq.com/openai/v1/audio/transcriptions",
         data=body, method="POST",
-        headers={"Content-Type": ctype, "Authorization": f"Bearer {groq_key}"})
+        headers={"Content-Type": ctype, "Authorization": f"Bearer {groq_key}",
+                 **UA})
     with urllib.request.urlopen(req, timeout=STT_TIMEOUT_S) as r:
         out = json.loads(r.read() or b"{}")
     text = (out.get("text") or "").strip()
@@ -138,7 +142,7 @@ def _describe_image(groq_key: str, blob: bytes) -> str:
             base.rstrip("/") + "/chat/completions",
             data=json.dumps(body).encode(), method="POST",
             headers={"Content-Type": "application/json",
-                     "Authorization": f"Bearer {key}"})
+                     "Authorization": f"Bearer {key}", **UA})
         try:
             with urllib.request.urlopen(req, timeout=VISION_TIMEOUT_S) as r:
                 out = json.loads(r.read() or b"{}")
