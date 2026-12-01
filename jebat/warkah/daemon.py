@@ -665,6 +665,8 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                 self.state.tg.send(
                                     chat_id, f"Consulting {names}…")
                                 subs = _orc.fanout(self.state.engine, jobs)
+                                print(f"warkah-tg fanout done n={len(subs)}",
+                                      flush=True)
                                 tool_text = "\n\n".join(
                                     f"[{s['agent']}] {s['text']}"
                                     for s in subs)
@@ -757,6 +759,9 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                     self.state.engine, dec["tool"],
                                     dec["arg"])
                         except Exception as tool_exc:
+                            print(f"warkah-tg fast-tool error -> "
+                                  f"{type(tool_exc).__name__}:"
+                                  f"{str(tool_exc)[:160]}", flush=True)
                             tool_text = (
                                 f"(fleet/tool failed: {tool_exc}; answer "
                                 f"from your own knowledge.)")
