@@ -155,6 +155,27 @@ def test_repair_keeps_admin():
     assert rec["admin"] == "999" and rec["pending_code"] == minted["code"]
 
 
+def test_expired_code_refused_and_cleared():
+    # a minted code older than PAIR_EXPIRY_S is refused and cleared
+    _reset({"pending_code": "abc123", "created": "2000-01-01T00:00:00"})
+    ch = _ch()
+    r = ch.consume_pair_code(999, "/start abc123")
+    assert r["action"] == "refuse"
+    assert "expired" in r["reply"]
+    rec = json.loads(_PAIR.read_text())
+    assert "pending_code" not in rec
+
+
+def test_fresh_code_still_pairs():
+    _reset()
+    ch = _ch()
+    minted = ch.mint_pair_code()
+    code = minted["code"]
+    r = ch.consume_pair_code(999, f"/start {code}")
+    assert r["action"] == "paired", r
+    assert json.loads(_PAIR.read_text())["admin"] == "999"
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):
