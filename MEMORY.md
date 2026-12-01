@@ -32,6 +32,13 @@ This file is the root memory index for the workspace.
 
 
 
+- 2026-12-01 (session 9): **Harness² Phase 2 + routines SHIPPED — scheduler live-proven** (`78644d2`):
+  1. **Penyerang (8th jurus)**: on 2× same-gate-fail, the striker proposes ONE minimal harness edit (JSON {component, target, change, reason}, omitted-is-inherited); _apply_harness_edit probes it run-scoped (gate merge / criteria swap / role-prompt override) — next iteration's gates contrast-decide; workspace criteria file NEVER touched (test asserts the probe stays in-memory); malformed proposals degrade to no-op. Ledger records every harness.propose as Penyerang evidence. Test: impossible gate XXY-ZZY → Penyerang edits it to contains ANSWER: → 3rd iteration PASS.
+  2. **Routines (W3-4 wedge)**: routines.json in workspace; HH:MM daily + once-per-day guard; RoutineRunner thread ticks 60s; fires start_run(initiator='routine') with verdict fold-back to WA/TG target. **Scheduler live-proven autonomously**: routine scheduled for 13:23 fired ITSELF at 13:23 (run w736afe88 ADVISORY, last_fire stamped, no manual trigger) — the gap flagged by review, closed with evidence. Demo routine installed: daily-greeting 09:00 -> WhatsApp the admin.
+  3. Tests: penyerang 3/3, routines 5/5; 62 module tests green across 9 suites. GOTCHA: test files with bare-string ROOT resolve to the repo dir (routines.json landed in the repo root) — always Path(tempfile.mkdtemp()).
+  4. **WhatsApp session died overnight** (server-side 405, persists even on clean session dir — WhatsApp refusing the client, not creds; quarantined to wa-session-invalidated). Re-pair = one QR scan when servers cooperate; daemon/Telegram/missions unaffected.
+  5. NEXT per plan: Phase 3 (L2 harness library — Mimpi promotes adopted diffs per domain) + Phase 4 (MCP tool subsets from ledger correlation); TG still awaiting BotFather token.
+
 - 2026-12-01 (session 8): **Harness² Phase 1 SHIPPED + landing comparison + one-screen status** (`db7c388`):
   1. **Mission classes** (engine.run mission_class=): 'freeform' channel chat (≤8 words, no directive verb — the daemon's _classify at both webhooks) runs with empty gates and an **ADVISORY verdict**; 'structured' keeps workspace gates. Verified live: "apa khabar" → ADVISORY in 10s (was: 6-gate FAIL burn).
   2. **Token budgets** (token_budget=): every role call counted; overspend stops the run with an honest **BUDGET verdict** + token count in report and result. Freeform auto-gets a 6000-token ceiling.
