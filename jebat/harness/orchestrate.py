@@ -154,3 +154,49 @@ def read_outbox(agent: str, limit: int = 3) -> dict:
         except OSError:
             continue
     return {"codename": proper, "slug": slug, "answers": answers}
+
+
+def watch_outbox(deliver, record, slug: str, codename: str,
+                 timeout_min: int = 20, interval_s: int = 30,
+                 since: float | None = None) -> None:
+    """Block-until-answer (run in a thread): deliver the first outbox file
+    written at/after `since` (the dispatch moment — nothing before it
+    counts, nothing after it is missed). Silent on timeout — the keeper
+    can still ask manually. deliver() and record() are daemon-supplied."""
+    import threading as _th
+    import time as _t
+
+    t0 = since if since is not None else _t.time()
+
+    def _watch() -> None:
+        import os as _o
+        root = _o.environ.get("WARKAH_AGENT_BUS", "/srv/agent-bus/tasks")
+        outbox = _o.path.join(root, slug, "outbox")
+        deadline = t0 + max(1, timeout_min) * 60
+        while _t.time() < deadline:
+            _t.sleep(interval_s)
+            try:
+                files = _o.listdir(outbox)
+            except OSError:
+                continue
+            fresh = sorted(
+                (f for f in files
+                 if _o.path.isfile(_o.path.join(outbox, f))
+                 and _o.path.getmtime(_o.path.join(outbox, f)) >= t0),
+                key=lambda f: _o.path.getmtime(_o.path.join(outbox, f)))
+            if not fresh:
+                continue
+            try:
+                with open(_o.path.join(outbox, fresh[-1]),
+                          encoding="utf-8") as f:
+                    content = f.read()[:3000]
+            except OSError:
+                continue
+            if content.strip():
+                record(fresh[-1], len(content))
+                deliver(f"Answer from {codename}:\n\n{content}")
+                return
+        record("(timeout)", 0)
+
+    _th.Thread(target=_watch, daemon=True,
+               name=f"warkah-watch-{slug}").start()
