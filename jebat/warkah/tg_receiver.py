@@ -32,28 +32,20 @@ UA = {"User-Agent": "Warkah/0.1 (Telegram channel receiver)"}
 
 def _stt_model() -> str:
     return os.environ.get("WARKAH_STT_MODEL", "whisper-large-v3-turbo")
-
-
 def _vision_chain() -> list[tuple[str, str, str]]:
-    """(base, model, key) candidates: NIM nemotron VL primary (verified
-    live, genuinely multimodal), Groq model second. Empty when no keys."""
-    chain = []
+    """(base, model, key): NIM nemotron VL, verified live including the
+    image_url content part. Groq carries no vision model on this key
+    (scout delisted -> 404), so no second hop. Override via
+    WARKAH_VISION_BASE / WARKAH_VISION_MODEL."""
     nim_key = os.environ.get("NVIDIA_NIM_API_KEY", "")
-    if nim_key:
-        chain.append((
-            os.environ.get("WARKAH_VISION_BASE",
-                           "https://integrate.api.nvidia.com/v1"),
-            os.environ.get("WARKAH_VISION_MODEL",
-                           "nvidia/nemotron-3.5-super-vl-120b-a12b"),
-            nim_key))
-    groq_key = os.environ.get("GROQ_API_KEY", "")
-    if groq_key:
-        chain.append((
-            "https://api.groq.com/openai/v1",
-            os.environ.get("WARKAH_VISION_MODEL_FALLBACK",
-                           "meta-llama/llama-4-scout-17b-16e-instruct"),
-            groq_key))
-    return chain
+    if not nim_key:
+        return []
+    return [(
+        os.environ.get("WARKAH_VISION_BASE",
+                       "https://integrate.api.nvidia.com/v1"),
+        os.environ.get("WARKAH_VISION_MODEL",
+                       "nvidia/nemotron-3.5-super-vl-120b-a12b"),
+        nim_key)]
 
 
 def _tg_api(token: str, method: str, payload: dict | None = None,
@@ -106,8 +98,14 @@ def _transcribe_voice(groq_key: str, blob: bytes, suffix: str) -> str:
     # name. Present it under an accepted extension; bytes untouched.
     ext = ".ogg" if suffix == ".oga" else suffix
     mime = "audio/ogg" if ext == ".ogg" else "application/octet-stream"
-    body, ctype = _multipart("file", "voice" + ext, blob, mime,
-                             {"model": _stt_model()})
+    # Deterministic transcription (temperature 0 curbs Whisper's habit of
+    # inventing words on silence/short clips). Optional language hint via
+    # WARKAH_STT_LANGUAGE (e.g. ms, en) — unset means auto-detect.
+    fields = {"model": _stt_model(), "temperature": "0.0"}
+    lang = os.environ.get("WARKAH_STT_LANGUAGE", "").strip()
+    if lang:
+        fields["language"] = lang
+    body, ctype = _multipart("file", "voice" + ext, blob, mime, fields)
     req = urllib.request.Request(
         "https://api.groq.com/openai/v1/audio/transcriptions",
         data=body, method="POST",
@@ -154,7 +152,12 @@ def _describe_image(groq_key: str, blob: bytes) -> str:
             last_error = exc
             continue
         try:
-            content = out["choices"][0]["message"]["content"] or ""
+            message = out["choices"][0]["message"]
+            # Nemotron is a reasoning model: the answer often lands in
+            # reasoning_content with content null. Take either.
+            content = (message.get("content")
+                       or message.get("reasoning_content")
+                       or message.get("reasoning") or "")
         except (KeyError, IndexError, TypeError):
             last_error = RuntimeError(f"vision no content: {str(out)[:150]}")
             continue
