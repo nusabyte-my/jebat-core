@@ -445,8 +445,27 @@ class WarkahHandler(BaseHTTPRequestHandler):
                 self._json(HTTPStatus.OK, {"action": "refuse",
                                            "reply": gate["reply"]})
                 return
+            cls, budget = self._classify(gate["task"])
+            if cls == "freeform" and PERSONA_TEXT:
+                # Chat fast path: one persona LLM call, no mission pipeline.
+                # The pipeline speaks ABOUT the persona; this speaks AS him.
+                try:
+                    out = self.state.engine.llm.chat(
+                        PERSONA_TEXT, gate["task"],
+                        temperature=0.7, max_tokens=400, timeout=120)
+                    reply = (out.get("text") or "").strip()
+                    if reply:
+                        self.state.tg.send(chat_id, reply)
+                        self.state.engine.ledger.record(
+                            "Warkah", "tg.chat",
+                            {"chat": chat_id[:12], "len": len(gate["task"])},
+                            {"len": len(reply)},
+                            metadata={"initiator": "channel"})
+                        self._json(HTTPStatus.OK, {"action": "chat"})
+                        return
+                except Exception:
+                    pass  # fall through to the mission pipeline
             try:
-                cls, budget = self._classify(gate["task"])
                 task_text = gate["task"]
                 if cls == "freeform" and PERSONA_TEXT:
                     task_text = PERSONA_TEXT + "\n\nUser message:\n" + gate["task"]
