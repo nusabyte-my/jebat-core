@@ -685,7 +685,9 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                         "EXACT codename from your FLEET "
                                         "roster (e.g. Hang Lekir for web "
                                         'work), like {"dispatch": {"agent":'
-                                        ' "Hang Lekir", "brief": "the fix"}}.'
+                                        ' "Hang Lekir", "brief": "one '
+                                        "specific action from the counsel "
+                                        'above"}}.'
                                         " If no action is owed, reply with "
                                         "the single word: none.",
                                         gate["task"] + "\n\nCOUNSEL:\n"
