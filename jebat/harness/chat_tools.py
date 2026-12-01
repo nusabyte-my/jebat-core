@@ -11,13 +11,13 @@ import json
 import re
 from pathlib import Path
 
-TOOLS = ("memory_recall", "web_search", "web_extract", "skill")
+TOOLS = ("memory_recall", "search_web", "web_extract", "skill")
 
 DECISION_SUFFIX = (
     "\n\nTOOLS (use only when you genuinely lack the fact): if you need "
     "remembered context, the live web, or a skill's instructions, reply "
     "with ONLY one JSON line, no other text: "
-    '{"tool": "memory_recall" | "web_search" | "web_extract" | "skill", '
+    '{"tool": "memory_recall" | "search_web" | "web_extract" | "skill", '
     '"arg": "the query, URL, or skill name"}. '
     "If the user asks for real work (verify/build/analyze/monitor…), reply "
     'with ONLY: {"escalate": "the task in their words"}. '
@@ -53,16 +53,27 @@ def run_tool(engine, name: str, arg: str) -> str:
     """Execute one chat tool. Raises on failure (caller degrades)."""
     arg = (arg or "").strip()
     if name == "memory_recall":
+        parts = []
+        try:
+            res = engine.mcp.call_tool(
+                "memory_search", {"query": arg}, confirmed=False,
+                initiator="channel", run_id="chat")
+            sem = _result_text(res)
+            if sem and '"count":0' not in sem.replace(" ", ""):
+                parts.append("Semantic memory:\n" + sem)
+        except Exception:
+            pass  # semantic index may be empty; raw dump below covers it
         l1 = engine.memory.read_l1() or ""
         l3 = engine.memory.read_l3(tail=1500) or ""
-        out = ("MEMORY (L1 index):\n" + (l1 or "(empty)")
-               + "\n\nRecent lessons (L3):\n" + (l3 or "(none)"))
+        parts.append("MEMORY (L1 index):\n" + (l1 or "(empty)")
+                     + "\n\nRecent lessons (L3):\n" + (l3 or "(none)"))
+        out = "\n\n".join(parts)
         engine.ledger.record(
             "Warkah", "chat.tool", {"tool": name, "len": len(arg)},
             {"len": len(out)}, metadata={"initiator": "channel"})
         return out
-    if name in ("web_search", "web_extract"):
-        key = "query" if name == "web_search" else "url"
+    if name in ("search_web", "web_extract"):
+        key = "query" if name == "search_web" else "url"
         res = engine.mcp.call_tool(name, {key: arg}, confirmed=False,
                                    initiator="channel", run_id="chat")
         return _result_text(res)
