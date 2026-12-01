@@ -45,6 +45,7 @@ def fanout(engine, assignments: list[dict],
                 "Fleet", f"agent.{agent}",
                 {"task": str(job.get("task", ""))[:120]},
                 {"len": len(text)}, metadata={"initiator": "channel"})
+            return {"agent": agent, "text": text, "ok": True}
         except Exception as exc:  # noqa: BLE001 — one silent agent must not sink the fleet
             return {"agent": agent,
                     "text": f"({agent} unavailable: {exc})", "ok": False}
