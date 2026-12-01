@@ -37,15 +37,39 @@ DECISION_SUFFIX = (
 
 
 def parse_decision(text: str) -> dict | None:
-    """First {...} block that parses, else None (= direct answer)."""
-    m = re.search(r"\{.*?\}", (text or "").strip(), re.S)
-    if not m:
+    """First balanced {...} block that parses, else None (= direct answer).
+    Brace counting (string-aware) handles nested objects like dispatch —
+    a flat regex cannot, and greedy matches swallow trailing prose."""
+    s = (text or "").strip()
+    start = s.find("{")
+    if start < 0:
         return None
-    try:
-        d = json.loads(m.group(0))
-    except (ValueError, TypeError):
-        return None
-    return d if isinstance(d, dict) else None
+    depth = 0
+    in_str = False
+    esc = False
+    for i in range(start, len(s)):
+        ch = s[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                try:
+                    d = json.loads(s[start:i + 1])
+                except ValueError:
+                    return None
+                return d if isinstance(d, dict) else None
+    return None
 
 
 def _result_text(res) -> str:
