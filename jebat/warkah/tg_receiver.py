@@ -240,9 +240,14 @@ class TelegramReceiver(threading.Thread):
                     except Exception as exc:
                         # Transcription/vision failed or no key: mark, don't drop.
                         # Cause goes to the daemon log only (never the chat).
+                        import urllib.parse as _up
+                        url = getattr(exc, "url", "") or ""
+                        host = _up.urlparse(url).hostname or "?"
+                        tail = _up.urlparse(url).path.rsplit("/", 1)[-1]
                         keys = sorted(k for k in msg if k != "chat")
                         print(f"warkah-tg media fallback keys={keys} "
-                            f"err={type(exc).__name__}:{str(exc)[:160]}",
+                            f"err={type(exc).__name__}:{str(exc)[:120]} "
+                            f"at={host}/{tail}",
                             flush=True)
                         kind = next((k for k in ("voice", "video_note", "audio",
                                                 "photo", "video", "document",
