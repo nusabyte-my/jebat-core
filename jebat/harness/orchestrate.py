@@ -45,7 +45,6 @@ def fanout(engine, assignments: list[dict],
                 "Fleet", f"agent.{agent}",
                 {"task": str(job.get("task", ""))[:120]},
                 {"len": len(text)}, metadata={"initiator": "channel"})
-            return {"agent": agent, "text": text, "ok": True}
         except Exception as exc:  # noqa: BLE001 — one silent agent must not sink the fleet
             return {"agent": agent,
                     "text": f"({agent} unavailable: {exc})", "ok": False}
@@ -87,22 +86,24 @@ def fleet_domain(name: str) -> str:
     return "general specialist"
 
 
+def resolve_agent(name: str) -> tuple[str, str, str]:
+    """(proper codename, slug, domain) for a codename or slug.
+    Raises with the roster on unknown names — never invent agents."""
+    key = (name or "").strip().lower()
+    for low, (proper, slug, domain) in FLEET.items():
+        if key in (low, slug.lower()):
+            return proper, slug, domain
+    known = ", ".join(sorted(v[0] for v in FLEET.values()))
+    raise RuntimeError(f"unknown agent {name!r:.60}; I command: {known}")
+
+
 def dispatch_brief(agent: str, brief: str, origin: str = "warkah") -> dict:
     """File a REAL task brief on the fleet bus. The named agent's own
     runtime picks it up; its answer lands in the queue's outbox/.
     Raises when the agent is unknown or its queue is absent."""
     import os as _os
     import time as _time
-    key = (agent or "").strip().lower()
-    hit = None
-    for low, (proper, slug, domain) in FLEET.items():
-        if key in (low, slug.lower()):
-            hit = (proper, slug)
-            break
-    if not hit:
-        known = ", ".join(sorted(v[0] for v in FLEET.values()))
-        raise RuntimeError(f"unknown agent {agent!r:.60}; I command: {known}")
-    proper, slug = hit
+    proper, slug, _domain = resolve_agent(agent)
     brief = (brief or "").strip()
     if not brief:
         raise RuntimeError("empty brief — say what the fleet should do")
@@ -123,3 +124,33 @@ def dispatch_brief(agent: str, brief: str, origin: str = "warkah") -> dict:
     return {"codename": proper, "slug": slug, "file": fname,
             "note": f"Brief filed in {slug}/inbox. Their answer lands in "
                     f"{slug}/outbox — ask me to check it."}
+
+
+def read_outbox(agent: str, limit: int = 3) -> dict:
+    """Read an agent's answered work. Returns newest outbox files first.
+    Empty outbox is not an error — the fleet simply hasn't answered yet."""
+    import os as _os
+    proper, slug, _domain = resolve_agent(agent)
+    root = _os.environ.get("WARKAH_AGENT_BUS", "/srv/agent-bus/tasks")
+    outbox = _os.path.join(root, slug, "outbox")
+    if not _os.path.isdir(outbox):
+        raise RuntimeError(f"bus queue missing: {slug}/outbox")
+    files = sorted(
+        (f for f in _os.listdir(outbox)
+         if _os.path.isfile(_os.path.join(outbox, f))),
+        key=lambda f: _os.path.getmtime(_os.path.join(outbox, f)),
+        reverse=True)[:max(1, limit)]
+    if not files:
+        return {"codename": proper, "slug": slug, "answers": [],
+                "note": f"{proper} has not answered yet — their sails "
+                        "haven't returned."}
+    answers = []
+    for fname in files:
+        try:
+            with open(_os.path.join(outbox, fname),
+                      encoding="utf-8") as f:
+                answers.append({"file": fname,
+                                "content": f.read()[:3000]})
+        except OSError:
+            continue
+    return {"codename": proper, "slug": slug, "answers": answers}
