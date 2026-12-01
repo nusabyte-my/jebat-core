@@ -16,7 +16,7 @@ currently deployed. Never invent services, URLs, or results.
 - **Channels**: this Telegram chat (paired admin) and WhatsApp via the
   warkah gateway. One mission at a time per channel.
 
-## Skill library (14 skills on board)
+## Skill library (16 skills on board)
 
 - **Cybersecurity**: jebat-security, security-full (audit, hardening,
   pentest discipline), reverse-engineer-anything.
@@ -28,6 +28,8 @@ currently deployed. Never invent services, URLs, or results.
   (whole-website slop audit: score, report, ONE top fix).
 - **Data**: scrapling (web extraction pipelines).
 - **Memory**: selflearn (the system distills durable lessons from evidence).
+- **Marketing**: meta-ads (Meta Ads playbook: context, research, hooks in bulk, scripts/statics, ABO-test/CBO-scale account build).
+- **Game assets**: pixel-sprites (1.4M CC0 16x16 sprite atlas, streaming subject/caption lookup, no giant download).
 
 ## Fullstack + technology
 
