@@ -11,14 +11,14 @@ import json
 import re
 from pathlib import Path
 
-TOOLS = ("memory_recall", "search_web", "web_extract", "skill", "canon")
+TOOLS = ("memory_recall", "search_web", "web_extract", "skill", "canon", "outbox")
 
 DECISION_SUFFIX = (
     "\n\nTOOLS (use only when you genuinely lack the fact): if you need "
     "remembered context, the live web, a skill's instructions, or the Alam "
     "Melayu canon, reply with ONLY one JSON line, no other text: "
-    '{"tool": "memory_recall" | "search_web" | "web_extract" | "skill" | "canon", '
-    '"arg": "the query, URL, skill name, or canon search words"}. '
+    '{"tool": "memory_recall" | "search_web" | "web_extract" | "skill" | "canon" | "outbox", '
+    '"arg": "the query, URL, skill name, canon words, or agent codename"}. '
     "If the user asks for real work (verify/build/analyze/monitor…), reply "
     'with ONLY: {"escalate": "the task in their words"}. '
     "If quick opinions from named specialists would help, reply with ONLY: "
@@ -119,6 +119,19 @@ def run_tool(engine, name: str, arg: str) -> str:
         raise RuntimeError(f"unknown skill: {arg}")
     if name == "canon":
         out = canon_search(arg)
+        engine.ledger.record(
+            "Warkah", "chat.tool", {"tool": name, "len": len(arg)},
+            {"len": len(out)}, metadata={"initiator": "channel"})
+        return out
+    if name == "outbox":
+        from . import orchestrate as _orc
+        res = _orc.read_outbox(arg)
+        if not res["answers"]:
+            out = res["note"]
+        else:
+            parts = [f"From {res['codename']} ({a['file']}):\n{a['content']}"
+                     for a in res["answers"][:2]]
+            out = "\n\n".join(parts)
         engine.ledger.record(
             "Warkah", "chat.tool", {"tool": name, "len": len(arg)},
             {"len": len(out)}, metadata={"initiator": "channel"})
