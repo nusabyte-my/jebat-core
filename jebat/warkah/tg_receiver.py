@@ -62,7 +62,16 @@ class TelegramReceiver(threading.Thread):
                     self.offset = upd["update_id"] + 1
                     msg = upd.get("message") or upd.get("edited_message") or {}
                     chat = msg.get("chat", {})
-                    text = msg.get("text", "")
+                    text = msg.get("text") or msg.get("caption") or ""
+                    if not text:
+                        # Voice/photos/stickers carry no text: mark, don't drop.
+                        # Silence is the only forbidden reply.
+                        for kind in ("voice", "video_note", "audio", "photo",
+                                   "video", "document", "sticker", "location",
+                                   "contact", "poll"):
+                            if msg.get(kind) is not None:
+                                text = f"[telegram {kind}, no transcription yet]"
+                                break
                     if chat.get("id") is not None and text:
                         self._forward(chat["id"], text)
             except Exception:  # noqa: BLE001 — poll loop never dies

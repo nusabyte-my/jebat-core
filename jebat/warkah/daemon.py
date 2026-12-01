@@ -445,7 +445,22 @@ class WarkahHandler(BaseHTTPRequestHandler):
                 self._json(HTTPStatus.OK, {"action": "refuse",
                                            "reply": gate["reply"]})
                 return
-            cls, budget = self._classify(gate["task"])
+            task = gate["task"]
+            if task.startswith("[telegram "):
+                # Non-text content the receiver cannot transcribe yet: answer
+                # in voice, deterministically, no LLM spend. Never silent-drop.
+                reply = ("I have no ears for voices nor eyes for pictures in this "
+                         "incarnation — only words. Write, and I shall answer "
+                         "as Hang Tuah answers: without hesitation.")
+                self.state.tg.send(chat_id, reply)
+                self.state.engine.ledger.record(
+                    "Warkah", "tg.chat",
+                    {"chat": chat_id[:12], "len": len(task)},
+                    {"len": len(reply)},
+                    metadata={"initiator": "channel"})
+                self._json(HTTPStatus.OK, {"action": "chat-nomedia"})
+                return
+            cls, budget = self._classify(task)
             if cls == "freeform" and PERSONA_TEXT:
                 # Chat fast path: one persona LLM call, no mission pipeline.
                 # The pipeline speaks ABOUT the persona; this speaks AS him.
