@@ -712,6 +712,7 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                                       "channel"}),
                                         res2["slug"], res2["codename"],
                                         since=_since2)
+                                    route = "conferred+dispatched"
                             elif isinstance(dec.get("dispatch"), dict):
                                 # Command: a REAL brief on the fleet bus.
                                 route = "dispatched"
