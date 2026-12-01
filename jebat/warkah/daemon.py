@@ -54,6 +54,18 @@ CAPABILITIES_TEXT = _load_persona("capabilities.md")
 FLEET_TEXT = _load_persona("fleet.md")
 
 
+def append_turn_row(root, row: dict) -> None:
+    """S5: queryable per-turn ops rows. Chat tail only, never content."""
+    try:
+        p = Path(root) / "state" / "chat_turns.ndjson"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        row = dict(row, ts=time.strftime("%Y-%m-%dT%H:%M:%S"))
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+    except OSError:
+        pass
+
+
 class WarkahState:
     """Owns the Engine, run registry, and per-run threads."""
 
@@ -474,6 +486,10 @@ class WarkahHandler(BaseHTTPRequestHandler):
                     {"chat": chat_id[:12], "len": len(task)},
                     {"len": len(reply)},
                     metadata={"initiator": "channel"})
+                append_turn_row(self.state.root, {"turn": "tg.chat",
+                    "route": "nomedia",
+                    "kind": str(body.get("kind", "text")),
+                    "ms": 0, "tokens": 0, "chat": str(chat_id)[-4:]})
                 self._json(HTTPStatus.OK, {"action": "chat-nomedia"})
                 return
             kind = str(body.get("kind", "text"))
@@ -628,6 +644,11 @@ class WarkahHandler(BaseHTTPRequestHandler):
                             {"turn": "tg.chat", "route": route, "kind": kind,
                              "ms": int((_time.time() - t0) * 1000),
                              "tokens": out.get("tokens", 0)}), flush=True)
+                        append_turn_row(self.state.root, {"turn": "tg.chat",
+                            "route": route, "kind": kind,
+                            "ms": int((_time.time() - t0) * 1000),
+                            "tokens": out.get("tokens", 0),
+                            "chat": str(chat_id)[-4:]})
                         self._json(HTTPStatus.OK,
                                    {"action": "chat-voice"
                                     if answered else "chat"})
