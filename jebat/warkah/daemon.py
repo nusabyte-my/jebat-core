@@ -664,6 +664,54 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                 tool_text = "\n\n".join(
                                     f"[{s['agent']}] {s['text']}"
                                     for s in subs)
+                                # Chained action: "get X's take, THEN tell
+                                # Y to fix" — confer alone drops the second
+                                # half. One bounded act-check decides if a
+                                # dispatch is also owed; a bad parse is a
+                                # no-op (never blocks the counsel reply).
+                                try:
+                                    act = self.state.engine.llm.chat(
+                                        system + "\n\nThe user's message may "
+                                        "also request an ACTION (fix/build/"
+                                        "repair/deploy) by a named officer. "
+                                        "If it does, reply with ONLY the "
+                                        'dispatch JSON {"dispatch": {"agent":'
+                                        ' "...", "brief": "..."}}. If not, '
+                                        "reply with the single word: none.",
+                                        gate["task"] + "\n\nCOUNSEL:\n"
+                                        + tool_text[:1500],
+                                        temperature=0.3, max_tokens=200,
+                                        timeout=90)
+                                    act_dec = chat_tools.parse_decision(
+                                        act.get("text") or "")
+                                except Exception:
+                                    act_dec = None
+                                if (isinstance(act_dec, dict)
+                                        and isinstance(
+                                            act_dec.get("dispatch"), dict)):
+                                    spec = act_dec["dispatch"]
+                                    _since2 = time.time()
+                                    res2 = _orc.dispatch_brief(
+                                        str(spec.get("agent", "")),
+                                        str(spec.get("brief", "")),
+                                        origin=f"tg:{chat_id}")
+                                    tool_text += (
+                                        f"\n\n[action] Dispatched "
+                                        f"{res2['codename']} "
+                                        f"({res2['slug']}) to act — "
+                                        f"{res2['file']}.")
+                                    _orc.watch_outbox(
+                                        lambda t: self.state.tg.send(
+                                            chat_id, t),
+                                        lambda f, n: self.state.engine.ledger.record(  # noqa: E731
+                                            "Warkah", "agent.answer",
+                                            {"slug": res2["slug"],
+                                             "file": f},
+                                            {"len": n},
+                                            metadata={"initiator":
+                                                      "channel"}),
+                                        res2["slug"], res2["codename"],
+                                        since=_since2)
                             elif isinstance(dec.get("dispatch"), dict):
                                 # Command: a REAL brief on the fleet bus.
                                 route = "dispatched"
