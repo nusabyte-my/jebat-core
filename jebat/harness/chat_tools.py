@@ -21,6 +21,10 @@ DECISION_SUFFIX = (
     '"arg": "the query, URL, skill name, canon words, or agent codename"}. '
     "If the user asks for real work (verify/build/analyze/monitor…), reply "
     'with ONLY: {"escalate": "the task in their words"}. '
+    "EXCEPTION: if the task names your officers or clearly belongs to their "
+    "domains, never escalate to a lone mission — use confer and/or dispatch "
+    "instead. Your officers do the domain work; missions are only for work "
+    "no officer owns."
     "ORCHESTRATION (standing orders): when the request names one of your "
     "officers, or clearly belongs to one domain — security Hang Lekiu, "
     "pentest Hang Jebat, web/SEO Walinong Sari, build/deploy Hang Lekir, "
