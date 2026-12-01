@@ -197,6 +197,7 @@ jebat-core/
 # Channel personas are read at runtime by the warkah daemon (persona voice
 # layer), so they must survive a fresh clone + VPS pull.
 !jebat/harness/personas/*.md
+!jebat/harness/personas/canon/*.md
 
 # But keep core system files (root only)
 !/docs/*.md
