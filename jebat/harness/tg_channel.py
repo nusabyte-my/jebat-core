@@ -150,6 +150,65 @@ class TelegramChannel:
             return {"ok": True}
         return {"ok": False, "error": str(res.get("error", "send failed"))}
 
+    def send_voice(self, chat_id: Any, ogg: bytes) -> dict:
+        """Deliver a voice-note reply. Text fallback lives with the caller."""
+        if not self.token:
+            return {"ok": False, "error": "no WARKAH_TG_TOKEN set"}
+        import uuid as _uuid
+        boundary = "----warkahvoice" + _uuid.uuid4().hex
+        body = bytearray()
+        body += (f"--{boundary}\r\nContent-Disposition: form-data; "
+                 f"name=\"chat_id\"\r\n\r\n{_canon_chat(chat_id)}\r\n").encode()
+        body += (f"--{boundary}\r\nContent-Disposition: form-data; "
+                 f"name=\"voice\"; filename=\"reply.ogg\"\r\n"
+                 f"Content-Type: audio/ogg\r\n\r\n").encode()
+        body += bytes(ogg) + f"\r\n--{boundary}--\r\n".encode()
+        req = urllib.request.Request(
+            f"https://api.telegram.org/bot{self.token}/sendVoice",
+            data=bytes(body), method="POST",
+            headers={"Content-Type":
+                     f"multipart/form-data; boundary={boundary}"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                res = json.loads(r.read() or b"{}")
+        except Exception as exc:  # noqa: BLE001 — never raise to the loop
+            return {"ok": False, "error": str(exc)}
+        if res.get("ok"):
+            return {"ok": True}
+        return {"ok": False, "error": str(res.get("description",
+                                                 "sendVoice failed"))}
+
+    def synth_voice(self, text: str) -> bytes:
+        """Hang Tuah speaks: edge-tts (WARKAH_TTS_VOICE) + ffmpeg opus.
+        Raises on any failure — the caller falls back to text."""
+        import os as _os
+        import subprocess as _sp
+        import tempfile as _tf
+        voice = _os.environ.get("WARKAH_TTS_VOICE", "en-US-GuyNeural")
+        text = (text or "").strip()[:1200]
+        if not text:
+            raise RuntimeError("nothing to speak")
+        with _tf.TemporaryDirectory(prefix="warkah-tts-") as d:
+            mp3 = _os.path.join(d, "t.mp3")
+            ogg = _os.path.join(d, "t.ogg")
+            r1 = _sp.run(["edge-tts", "--voice", voice, "--text", text,
+                          "--write-media", mp3],
+                         capture_output=True, timeout=90)
+            if r1.returncode != 0:
+                raise RuntimeError(
+                    f"edge-tts failed: "
+                    f"{r1.stderr.decode(errors='replace')[:150]}")
+            r2 = _sp.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3,
+                          "-c:a", "libopus", "-b:a", "48k", ogg],
+                         capture_output=True, timeout=90)
+            if r2.returncode != 0:
+                raise RuntimeError("ffmpeg opus encode failed")
+            with open(ogg, "rb") as f:
+                blob = f.read()
+        if not blob:
+            raise RuntimeError("empty voice note")
+        return blob
+
     def get_me(self) -> dict:
         if not self.token:
             return {"ok": False, "error": "no token"}

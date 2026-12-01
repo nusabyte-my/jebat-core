@@ -203,6 +203,15 @@ def _extract_media_text(token: str, msg: dict) -> str:
     raise RuntimeError("no text, transcription, or describable media")
 
 
+def _msg_kind(msg: dict) -> str:
+    """Origin of the words: voice notes earn voice answers, all else text."""
+    for kind in ("voice", "video_note", "audio"):
+        media = msg.get(kind)
+        if isinstance(media, dict) and media.get("file_id"):
+            return "voice"
+    return "text"
+
+
 class TelegramReceiver(threading.Thread):
     def __init__(self, token: str, daemon_url: str,
                  daemon_token: str = "") -> None:
@@ -225,8 +234,9 @@ class TelegramReceiver(threading.Thread):
             raise RuntimeError(f"getUpdates not ok: {str(data)[:200]}")
         return data.get("result", [])
 
-    def _forward(self, chat_id, text) -> None:
-        payload = json.dumps({"chat_id": str(chat_id), "text": text}).encode()
+    def _forward(self, chat_id, text, kind: str = "text") -> None:
+        payload = json.dumps({"chat_id": str(chat_id), "text": text,
+                              "kind": kind}).encode()
         req = urllib.request.Request(
             self.daemon_url + "/api/tg/webhook", data=payload, method="POST",
             headers={"Content-Type": "application/json"})
@@ -246,6 +256,7 @@ class TelegramReceiver(threading.Thread):
                         continue
                     try:
                         text = _extract_media_text(self.token, msg)
+                        kind = _msg_kind(msg)
                     except Exception as exc:
                         # Transcription/vision failed or no key: mark, don't drop.
                         # Cause goes to the daemon log only (never the chat).
@@ -272,7 +283,7 @@ class TelegramReceiver(threading.Thread):
                                                 "contact", "poll")
                                    if msg.get(k) is not None), "media")
                         text = f"[telegram {kind}, no transcription yet]"
-                    self._forward(chat["id"], text)
+                    self._forward(chat["id"], text, kind)
             except Exception:  # noqa: BLE001 — poll loop never dies
                 time.sleep(BACKOFF_S)
 
