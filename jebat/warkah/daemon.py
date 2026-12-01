@@ -651,11 +651,19 @@ class WarkahHandler(BaseHTTPRequestHandler):
                                 for item in dec["confer"][:3]:
                                     if not isinstance(item, dict):
                                         continue
+                                    agent = str(item.get("agent",
+                                                         "specialist")).strip()
+                                    if (not agent
+                                            or agent.lower() in (
+                                                "codename",
+                                                "codename or slug",
+                                                "specialist", "...")):
+                                        # placeholder leak — skip, never
+                                        # counsel as a fake identity
+                                        continue
                                     jobs.append({
-                                        "agent": str(item.get("agent",
-                                                             "specialist"))[:60],
-                                        "domain": _orc.fleet_domain(
-                                            str(item.get("agent", ""))),
+                                        "agent": agent[:60],
+                                        "domain": _orc.fleet_domain(agent),
                                         "task": str(item.get("task",
                                                              ""))[:500]})
                                 if not jobs:

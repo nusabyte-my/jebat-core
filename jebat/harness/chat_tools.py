@@ -33,9 +33,10 @@ DECISION_SUFFIX = (
     "for real work. Direct answers are for greetings, canon, and your own "
     "seas only."
     "If quick opinions from named specialists would help, reply with ONLY: "
-    '{"confer": [{"agent": "codename", "task": "..."}]} (max 3 — counsel, fast). '
+    '{"confer": [{"agent": "Hang Lekiu", "task": "assess the security"}]} '
+    "(max 3 — use each officer's EXACT codename from your FLEET roster). "
     "If REAL agents must act (their queues, their tools, async), reply with "
-    'ONLY: {"dispatch": {"agent": "codename or slug", "brief": "the assignment"}}. '
+    'ONLY: {"dispatch": {"agent": "Hang Lekir", "brief": "a specific action"}}. '
     "Otherwise answer directly in character."
 )
 
