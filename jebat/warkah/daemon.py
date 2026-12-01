@@ -675,7 +675,10 @@ class WarkahHandler(BaseHTTPRequestHandler):
                         reply = (out.get("text") or "").strip()
                     else:
                         reply = first
-                    if reply and (route != "fast" or cls == "freeform"):
+                    # The persona's word is final: missions run ONLY on
+                    # explicit escalate. A duplicate/redelivered message
+                    # gets another chat answer — never a second mission.
+                    if reply:
                         answered = ""
                         if kind == "voice":
                             # Voice in, voice out: Hang Tuah speaks.
