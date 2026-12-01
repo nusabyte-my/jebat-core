@@ -267,6 +267,28 @@ class WarkahHandler(BaseHTTPRequestHandler):
         if path == "/api/runs":
             self._json(HTTPStatus.OK, self.state.list_runs())
             return
+        if path == "/api/turns":
+            n = 50
+            qs = urlparse(self.path).query
+            if qs:
+                try:
+                    n = min(max(int(qs.split("=")[-1]), 1), 500)
+                except ValueError:
+                    pass
+            rows: list = []
+            try:
+                p = Path(self.state.root) / "state" / "chat_turns.ndjson"
+                if p.is_file():
+                    lines = p.read_text(encoding="utf-8").splitlines()
+                    for ln in lines[-n:]:
+                        try:
+                            rows.append(json.loads(ln))
+                        except ValueError:
+                            continue
+            except OSError:
+                pass
+            self._json(HTTPStatus.OK, {"turns": rows})
+            return
         if path == "/api/run":
             run_id = urlparse(self.path).query.split("=", 1)[-1].strip()
             run = self.state.get_run(run_id)
@@ -550,6 +572,14 @@ class WarkahHandler(BaseHTTPRequestHandler):
                             chat_id,
                             f"Warkah: mission {run['run_id']} started. "
                             "Verdict follows.")
+                        print(json.dumps(
+                            {"turn": "tg.chat", "route": "escalated",
+                             "kind": kind, "ms": 0, "tokens": 0,
+                             "chat": str(chat_id)[-4:]}), flush=True)
+                        append_turn_row(self.state.root, {"turn": "tg.chat",
+                            "route": "escalated", "kind": kind,
+                            "ms": 0, "tokens": 0,
+                            "chat": str(chat_id)[-4:]})
                         self._json(HTTPStatus.ACCEPTED,
                                    {"action": "run",
                                     "run_id": run["run_id"]})
