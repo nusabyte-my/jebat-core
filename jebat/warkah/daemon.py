@@ -160,7 +160,8 @@ class WarkahState:
                     _reply(out.get("report_text") or f"Warkah: mission {key} VERDICT {out['verdict']}")
                 else:
                     _reply(f"Warkah: mission {key} VERDICT {out['verdict']} "
-                           f"({out['iterations']} iter). Report: {out['report']}")
+                           f"({out['iterations']} iter). "
+                           + (out.get("report_text") or "")[:300])
             except Exception as exc:  # degrade, never crash the daemon
                 run.update(status="error", error=str(exc)[:300])
                 self._emit("run.finished", run_id=key, verdict="ERROR", error=str(exc)[:300])
@@ -534,7 +535,7 @@ class WarkahHandler(BaseHTTPRequestHandler):
                     cap = tail[1].strip() if len(tail) > 1 else ""
                     cls_input = cap or "describe this"
                 cls, budget = self._classify(cls_input)
-            if cls == "freeform" and PERSONA_TEXT:
+            if PERSONA_TEXT:  # every chat meets the persona first; length decides nothing
                 # Chat: session history + persona + one bounded tool round.
                 # Tools never silence: any failure degrades to a direct
                 # answer, and anything unhandled falls to the pipeline.
@@ -559,7 +560,7 @@ class WarkahHandler(BaseHTTPRequestHandler):
                         system += "\n\nMEMORY (L1):\n" + mem
                     out = self.state.engine.llm.chat(
                         system + chat_tools.DECISION_SUFFIX, gate["task"],
-                        temperature=0.7, max_tokens=200, timeout=120,
+                        temperature=0.7, max_tokens=600, timeout=120,
                         history=hist)
                     first = (out.get("text") or "").strip()
                     dec = chat_tools.parse_decision(first)
@@ -671,7 +672,7 @@ class WarkahHandler(BaseHTTPRequestHandler):
                         reply = (out.get("text") or "").strip()
                     else:
                         reply = first
-                    if reply:
+                    if reply and (route != "fast" or cls == "freeform"):
                         answered = ""
                         if kind == "voice":
                             # Voice in, voice out: Hang Tuah speaks.
@@ -726,6 +727,9 @@ class WarkahHandler(BaseHTTPRequestHandler):
                 return
             self.state.tg.send(chat_id, f"Warkah: mission {run['run_id']} started. "
                                         "Verdict follows.")
+            append_turn_row(self.state.root, {"turn": "tg.chat",
+                "route": "mission", "kind": kind, "ms": 0, "tokens": 0,
+                "chat": str(chat_id)[-4:]})
             self._json(HTTPStatus.ACCEPTED, {"action": "run", "run_id": run["run_id"]})
             return
         if path == "/api/tg/pair":
