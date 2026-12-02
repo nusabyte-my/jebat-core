@@ -695,6 +695,25 @@ async def bot_overview():
     }
 
 
+@webui_router.post("/webui/api/bot/pair")
+async def bot_mint_pair():
+    """Mint a Telegram pairing code through the proxy (bot panel button)."""
+    import urllib.request
+
+    req = urllib.request.Request(
+        _WARKAH_URL + "/api/tg/pair", data=b"", method="POST",
+        headers={"Authorization": f"Bearer {_WARKAH_TOKEN}"} if _WARKAH_TOKEN else {},
+    )
+    loop = asyncio.get_event_loop()
+    try:
+        r = await loop.run_in_executor(None, urllib.request.urlopen, req)
+        return json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as exc:
+        raise HTTPException(status_code=exc.code, detail=exc.read().decode(errors="replace")[:200])
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=f"warkah unreachable: {exc}")
+
+
 @webui_router.get("/webui/api/warkah/overview")
 async def warkah_overview():
     """One call: snapshot + channel states + box status for the cockpit."""
