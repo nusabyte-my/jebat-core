@@ -664,6 +664,37 @@ async def get_warkah_cockpit():
     return FileResponse(STATIC_DIR / "warkah.html")
 
 
+@webui_router.get("/webui/bot", response_class=HTMLResponse)
+@webui_router.get("/webui/bot/", response_class=HTMLResponse)
+async def get_bot_panel():
+    """The Hang Tuah bot panel — bot status, fleet, capabilities, setup."""
+    return FileResponse(STATIC_DIR / "bot.html")
+
+
+@webui_router.get("/webui/api/bot/overview")
+async def bot_overview():
+    """One call: full bot state — snapshot, TG/WA pairing, box, compute."""
+    snap = await _warkah_get("/api/snapshot")
+    box = await _warkah_get("/api/box")
+    extras: dict[str, dict] = {}
+    for key in ("tg", "wa", "compute"):
+        try:
+            extras[key] = await _warkah_get(f"/api/{key}")
+        except HTTPException:
+            extras[key] = {}
+    return {
+        "version": snap.get("version"),
+        "mission": (snap.get("mission") or "")[:200],
+        "ledger": snap.get("ledger"),
+        "memory": snap.get("memory"),
+        "runs": snap.get("runs", [])[:10],
+        "box": box,
+        "telegram": extras["tg"],
+        "whatsapp": extras["wa"],
+        "compute": extras["compute"],
+    }
+
+
 @webui_router.get("/webui/api/warkah/overview")
 async def warkah_overview():
     """One call: snapshot + channel states + box status for the cockpit."""
