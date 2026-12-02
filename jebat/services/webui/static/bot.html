@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hang Tuah — Bot — JEBAT</title>
+<style>
+:root {
+  --canvas: #101112; --surface-1: #151719; --surface-2: #1A1D1F; --surface-3: #222629;
+  --border: rgba(255,255,255,.08); --text: #EDEFEF; --text-2: #A8AEAF; --muted: #7D8486;
+  --accent: #D1FE17; --accent-ink: #141A02; --danger: #FF8D78; --success: #72D6A0; --warning: #F3C969;
+  --copper: #C97A40; --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--canvas); color: var(--text); font: 14px/1.55 Inter, system-ui, sans-serif; }
+header { padding: 20px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font: 600 20px 'Space Grotesk', Inter, sans-serif; }
+h1 span { color: var(--accent); }
+.sub { color: var(--text-2); font-size: 13px; }
+nav { margin-left: auto; display: flex; gap: 14px; }
+nav a { color: var(--text-2); text-decoration: none; font-size: 13px; }
+nav a:hover { color: var(--text); }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 32px 64px; display: grid; gap: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.card h2 { font: 600 12px Inter; color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+.big { font: 500 22px var(--mono); }
+.big.ok { color: var(--success); } .big.warn { color: var(--warning); } .big.bad { color: var(--danger); } .big.copper { color: var(--copper); }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.meta { color: var(--muted); font-size: 11.5px; font-family: var(--mono); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: left; color: var(--muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.04); font-family: var(--mono); vertical-align: top; }
+tr:hover td { background: var(--surface-2); }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font: 500 11px var(--mono); }
+.pill.ok { background: rgba(114,214,160,.14); color: var(--success); }
+.pill.warn { background: rgba(243,201,105,.14); color: var(--warning); }
+.pill.bad { background: rgba(255,141,120,.14); color: var(--danger); }
+.pill.dim { background: rgba(168,174,175,.14); color: var(--text-2); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.caps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.caps .card h2 { color: var(--copper); }
+code { font-family: var(--mono); font-size: 12px; background: var(--surface-3); padding: 1px 6px; border-radius: 5px; }
+.rule { color: var(--muted); font-size: 12px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hang Tuah<span>.</span></h1>
+  <span class="sub">The orchestrator · speaks, hears, sees, dispatches 18 specialists</span>
+  <nav>
+    <a href="/webui/warkah">Warkah Cockpit</a>
+    <a href="/webui">Chat</a>
+  </nav>
+</header>
+
+<main>
+  <section class="grid" id="status">
+    <div class="card"><h2>Telegram</h2><div class="big" id="tg-state">…</div><div class="meta" id="tg-meta">—</div></div>
+    <div class="card"><h2>WhatsApp</h2><div class="big" id="wa-state">…</div><div class="meta" id="wa-meta">—</div></div>
+    <div class="card"><h2>Ledger</h2><div class="big" id="ledger-state">…</div><div class="meta" id="ledger-meta">—</div></div>
+    <div class="card"><h2>Memory</h2><div class="big" id="mem-state">…</div><div class="meta">L1 · L2 · L3 persistent layers</div></div>
+    <div class="card"><h2>Bot-box</h2><div class="big" id="box-state">…</div><div class="meta">bwrap sandbox for native tools</div></div>
+    <div class="card"><h2>Compute</h2><div class="big" id="compute-state">…</div><div class="meta" id="compute-meta">—</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Fleet — 18 specialists + Hang Tuah</h2>
+    <table>
+      <thead><tr><th>Officer</th><th>Queue</th><th>Domain</th></tr></thead>
+      <tbody id="fleet"></tbody>
+    </table>
+    <p class="rule" style="margin-top:10px">Standing orders: no destructive ops, publishes, deploys, or key rotations without the keeper's approval. Specialists are source of truth for their domain.</p>
+  </section>
+
+  <section class="caps">
+    <div class="card"><h2>Voice</h2><p>Whisper <code>large-v3-turbo</code> STT transcribes voice notes; edge-tts replies aloud. Telegram + WhatsApp.</p></div>
+    <div class="card"><h2>Vision</h2><p>NIM <code>nemotron</code> VL describes images and reads screenshots. No Groq vision — NIM only.</p></div>
+    <div class="card"><h2>Memory</h2><p>L1 session, L2 project, L3 cross-project. Context survives sessions and is inspectable.</p></div>
+    <div class="card"><h2>Model routing</h2><p>NIM primary, Groq fallback. Every model is swappable per request — no lock-in.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Setup — pairing</h2>
+    <div class="grid" style="margin-top:4px">
+      <div>
+        <div class="big" id="setup-state">…</div>
+        <div class="meta" id="setup-meta">—</div>
+      </div>
+      <div>
+        <p class="meta">Pairing is CLI-first. Mint a code, send it to the bot, done:</p>
+        <p style="margin-top:6px"><code>jebat warkah tg-pair</code> &nbsp;→&nbsp; <code>jebat warkah serve</code></p>
+        <p class="meta" style="margin-top:6px">Token via <code>WARKAH_TG_TOKEN</code>; WhatsApp via router URL + admin number.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+async function jget(path) { const r = await fetch(path); if (!r.ok) throw new Error(r.status); return r.json(); }
+
+const FLEET = [
+  ["Hang Tuah (you)", "jebat-centrix-orchestrator", "multi-domain or unclear — orchestrate"],
+  ["Hang Lekiu", "jebat-centrix-cyber", "exposure audit / hardening / defense"],
+  ["Hang Jebat", "jebat-centrix-pentest", "authorized pentest / PoC / retest"],
+  ["Datuk Maharaja Lela", "jebat-centrix-bugbounty", "bug bounty programs / disclosures"],
+  ["Hang Kasturi", "jebat-centrix-ctf", "CTF practice / writeups"],
+  ["Tun Biajid", "jebat-centrix-seo-cybersec", "SEO spam / hack recovery / site integrity"],
+  ["Tun Fatimah", "jebat-centrix-social", "posts / calendar / engagement"],
+  ["Walinong Sari", "jebat-centrix-seo", "crawl / schema / keywords / Search Console"],
+  ["Cik Siti Wan Kembang", "jebat-centrix-cmo", "offers / funnels / campaign copy"],
+  ["Megat Terawis", "jebat-centrix-framework", "MCP tools / SDK / CLI / operators"],
+  ["Tun Perak", "jebat-centrix-db", "migrations / indexes / Ghost DB / Postgres"],
+  ["Hang Lekir", "jebat-centrix-fullstack", "web features / client apps / deploys"],
+  ["Panglima Hitam", "jebat-centrix-ops", "infra ops / containers / uptime / backups"],
+  ["Puteri Saadong", "jebat-centrix-support", "inbound messages / support triage"],
+  ["Tun Seri Lanang", "jebat-centrix-docs", "runbooks / reports / BM-EN docs"],
+  ["Bentara", "jebat-centrix-analytics", "KPIs / metric rollups / dashboards"],
+  ["Nakhoda Ragam", "jebat-centrix-sales", "leads / outreach / proposals"],
+  ["Srikandi", "jebat-centrix-media", "image / video / audio assets"],
+  ["Tun Saban", "jebat-centrix-legal", "policy / ToS / PDPA / compliance"],
+];
+
+$('fleet').innerHTML = FLEET.map(([name, slug, domain]) =>
+  `<tr><td>${name}</td><td class="mono">${slug}</td><td>${domain}</td></tr>`).join('');
+
+function pillClass(v) {
+  if (v === 'paired' || v === 'OK' || v === 'bwrap') return 'ok';
+  if (v === 'pending') return 'warn';
+  if (v === 'unpaired' || v === 'off' || v === 'unknown' || /BROKEN/.test(v)) return 'bad';
+  return 'dim';
+}
+
+async function refresh() {
+  try {
+    const o = await jget('/webui/api/bot/overview');
+    // Telegram
+    const tg = o.telegram?.telegram || 'unknown';
+    $('tg-state').textContent = tg;
+    $('tg-state').className = 'big ' + pillClass(tg);
+    $('tg-meta').textContent = o.telegram?.bot ? `@${o.telegram.bot} · admin ${o.telegram.admin_chat || '—'}` : 'token probe not run';
+    // WhatsApp
+    const wa = o.whatsapp?.whatsapp || 'unknown';
+    $('wa-state').textContent = wa;
+    $('wa-state').className = 'big ' + pillClass(wa);
+    $('wa-meta').textContent = `router ${o.whatsapp?.router || '—'} · admin ${o.whatsapp?.admin || '—'}`;
+    // Ledger
+    const chain = o.ledger?.chain || 'unknown';
+    $('ledger-state').textContent = chain;
+    $('ledger-state').className = 'big ' + pillClass(chain);
+    $('ledger-meta').textContent = `${o.ledger?.entries ?? 0} entries · hash-chained`;
+    // Memory
+    const l1 = o.memory?.l1_bytes ?? 0;
+    $('mem-state').textContent = (l1 / 1024).toFixed(1) + ' KiB';
+    $('mem-state').className = 'big';
+    // Box + compute
+    const box = o.box?.box || 'off';
+    $('box-state').textContent = box;
+    $('box-state').className = 'big ' + pillClass(box);
+    const comp = o.compute?.compute || 'off';
+    $('compute-state').textContent = comp;
+    $('compute-state').className = 'big ' + pillClass(comp);
+    $('compute-meta').textContent = `${o.compute?.leases ?? 0} leases · ${(o.compute?.backends || []).join(', ')}`;
+    // Setup summary
+    $('setup-state').textContent = tg === 'paired' ? 'Telegram paired' : (tg === 'pending' ? 'Awaiting confirmation' : 'Not paired');
+    $('setup-state').className = 'big ' + (tg === 'paired' ? 'ok' : 'copper');
+    $('setup-meta').textContent = `v${o.version || '?'} · ${o.ledger?.entries ?? 0} ledger entries`;
+  } catch (e) {
+    $('tg-state').textContent = 'daemon offline';
+    $('tg-state').className = 'big bad';
+    $('tg-meta').textContent = `unreachable — ${e.message}`;
+  }
+}
+refresh();
+</script>
+</body>
+</html>
