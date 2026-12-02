@@ -6,25 +6,25 @@
     <title>JEBAT — Sovereign Agent OS | Pitch Deck</title>
     <link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=poppins">
     <style>
-        /* Home is the design core: every token aliases the shared --jc-* sheet. */
+        /* Home is the design core: light paper canvas, same as index.html. */
         :root {
-            --canvas: var(--jc-dark);
-            --surface: var(--jc-ink);
-            --card: var(--jc-dark-hover);
-            --border: var(--jc-dark-line);
-            --cyan: var(--jc-copper);
+            --canvas: var(--jc-paper);
+            --surface: var(--jc-card);
+            --card: var(--jc-card);
+            --border: var(--jc-line);
+            --cyan: var(--jc-accent-strong);
             --cyan-dim: var(--jc-copper-soft);
             --cyan-glow: var(--jc-copper-glow);
-            --purple: var(--jc-bara);
+            --purple: var(--jc-bara-ink);
             --purple-dim: var(--jc-copper-soft);
-            --amber: var(--jc-bara);
+            --amber: var(--jc-bara-ink);
             --amber-dim: var(--jc-copper-soft);
-            --green: var(--jc-pucuk);
+            --green: var(--jc-pucuk-ink);
             --green-dim: var(--jc-pucuk-soft);
             --red: var(--jc-error);
-            --text: var(--jc-on-dark);
-            --text-body: var(--jc-dark-muted);
-            --text-dim: var(--jc-dark-line);
+            --text: var(--jc-ink);
+            --text-body: var(--jc-slate);
+            --text-dim: var(--jc-slate);
             --font-display: var(--jc-display);
             --font-body: var(--jc-body);
             --font-mono: var(--jc-mono);
@@ -40,19 +40,6 @@
             font-family: var(--font-body);
             line-height: 1.5;
             overflow-x: hidden;
-        }
-
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 9999;
-            background: repeating-linear-gradient(
-                0deg,
-                transparent, transparent 2px,
-                rgba(255,255,255,0.012) 2px, rgba(255,255,255,0.012) 4px
-            );
         }
 
         /* ─── SLIDE SYSTEM ─── */
@@ -509,8 +496,6 @@
 
         /* ─── PRINT ─── */
         @media print {
-            body { background: #000; }
-            body::after { display: none; }
             .slide { min-height: auto; padding: 40px; page-break-after: always; }
             .hero-grid { display: none; }
         }
