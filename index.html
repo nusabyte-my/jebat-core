@@ -329,59 +329,59 @@ jebat learning search "AutoMimpi" --kind dream</pre></div>
       <svg viewBox="0 0 960 340" role="img" aria-label="MCP tool-call workflow" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:var(--jc-mono,ui-monospace,monospace)">
         <defs>
           <marker id="mcp-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--jc-ink)"/>
           </marker>
         </defs>
         <style>
-          .bx { fill: var(--jc-paper); stroke: var(--jc-line); stroke-width: 1.5; }
-          .bx-t { fill: var(--jc-ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
-          .bx-s { fill: var(--jc-ink); opacity: 0.62; font-size: 10.5px; text-anchor: middle; }
-          .bx-d { fill: var(--jc-paper); stroke: var(--jc-copper); stroke-width: 1.5; }
-          .bx-c { fill: var(--jc-paper); stroke: var(--jc-bara); stroke-width: 1.5; }
-          .bx-e { fill: var(--jc-paper); stroke: var(--jc-error); stroke-width: 1.5; }
-          .arw { stroke: var(--jc-ink); stroke-width: 1.4; fill: none; marker-end: url(#mcp-arr); opacity: 0.5; }
-          .arw-auto { stroke: var(--jc-pucuk); opacity: 1; }
-          .arw-conf { stroke: var(--jc-bara); opacity: 1; }
-          .arw-den { stroke: var(--jc-error); opacity: 1; }
-          .lbl { fill: var(--jc-ink); font-size: 10.5px; }
+          .mcp-bx { fill: var(--jc-paper); stroke: var(--jc-line); stroke-width: 1.5; }
+          .mcp-bx-t { fill: var(--jc-ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
+          .mcp-bx-s { fill: var(--jc-ink); opacity: 0.62; font-size: 9.5px; text-anchor: middle; }
+          .mcp-bx-d { fill: var(--jc-paper); stroke: var(--jc-copper); stroke-width: 1.5; }
+          .mcp-bx-c { fill: var(--jc-paper); stroke: var(--jc-bara); stroke-width: 1.5; }
+          .mcp-bx-e { fill: var(--jc-paper); stroke: var(--jc-error); stroke-width: 1.5; }
+          .mcp-arw { stroke: var(--jc-ink); stroke-width: 1.4; fill: none; marker-end: url(#mcp-arr); opacity: 0.5; }
+          .mcp-arw-auto { stroke: var(--jc-pucuk); opacity: 1; }
+          .mcp-arw-conf { stroke: var(--jc-bara); opacity: 1; }
+          .mcp-arw-den { stroke: var(--jc-error); opacity: 1; }
+          .mcp-lbl { fill: var(--jc-ink); font-size: 9.5px; }
         </style>
 
-        <rect class="bx" x="20" y="48" width="176" height="64" rx="8"/>
-        <text class="bx-t" x="108" y="75">Allowlist + tier</text>
-        <text class="bx-s" x="108" y="94">AUTO · CONFIRM · DANGEROUS</text>
+        <rect class="mcp-bx" x="20" y="48" width="176" height="64" rx="8"/>
+        <text class="mcp-bx-t" x="108" y="75">Allowlist + tier</text>
+        <text class="mcp-bx-s" x="108" y="94">AUTO · CONFIRM · DANGEROUS</text>
 
-        <path class="bx-d" d="M320 24 L400 80 L320 136 L240 80 Z"/>
-        <text class="bx-t" x="320" y="76">Gate</text>
-        <text class="bx-s" x="320" y="93">safety_tier</text>
+        <path class="mcp-bx-d" d="M320 24 L400 80 L320 136 L240 80 Z"/>
+        <text class="mcp-bx-t" x="320" y="76">Gate</text>
+        <text class="mcp-bx-s" x="320" y="93">safety_tier</text>
 
-        <rect class="bx" x="472" y="48" width="176" height="64" rx="8"/>
-        <text class="bx-t" x="560" y="75">tools/call</text>
-        <text class="bx-s" x="560" y="94">JSON-RPC → MCP server</text>
+        <rect class="mcp-bx" x="472" y="48" width="176" height="64" rx="8"/>
+        <text class="mcp-bx-t" x="560" y="75">tools/call</text>
+        <text class="mcp-bx-s" x="560" y="94">JSON-RPC → MCP server</text>
 
-        <rect class="bx" x="780" y="48" width="160" height="64" rx="8"/>
-        <text class="bx-t" x="860" y="75">Ledger</text>
-        <text class="bx-s" x="860" y="94">hash-chained evidence</text>
+        <rect class="mcp-bx" x="780" y="48" width="160" height="64" rx="8"/>
+        <text class="mcp-bx-t" x="860" y="75">Ledger</text>
+        <text class="mcp-bx-s" x="860" y="94">hash-chained evidence</text>
 
-        <rect class="bx-c" x="232" y="214" width="176" height="56" rx="8"/>
-        <text class="bx-t" x="320" y="237">Operator approves?</text>
-        <text class="bx-s" x="320" y="255">confirm / dangerous</text>
+        <rect class="mcp-bx-c" x="232" y="214" width="176" height="56" rx="8"/>
+        <text class="mcp-bx-t" x="320" y="237">Operator approves?</text>
+        <text class="mcp-bx-s" x="320" y="255">confirm / dangerous</text>
 
-        <rect class="bx-e" x="560" y="214" width="130" height="56" rx="8"/>
-        <text class="bx-t" x="625" y="237" style="fill:var(--jc-error)">Refused</text>
-        <text class="bx-s" x="625" y="255">not run</text>
+        <rect class="mcp-bx-e" x="560" y="214" width="130" height="56" rx="8"/>
+        <text class="mcp-bx-t" x="625" y="237" style="fill:var(--jc-error)">Refused</text>
+        <text class="mcp-bx-s" x="625" y="255">not run</text>
 
-        <path class="arw" d="M196 80 L238 80"/>
-        <path class="arw arw-auto" d="M402 80 L470 80"/>
-        <text class="lbl" x="434" y="72" text-anchor="middle" style="fill:var(--jc-pucuk)">AUTO</text>
-        <path class="arw" d="M650 80 L778 80"/>
+        <path class="mcp-arw" d="M196 80 L238 80"/>
+        <path class="mcp-arw mcp-arw-auto" d="M402 80 L470 80"/>
+        <text class="mcp-lbl" x="434" y="72" text-anchor="middle" style="fill:var(--jc-pucuk)">AUTO</text>
+        <path class="mcp-arw" d="M650 80 L778 80"/>
 
-        <path class="arw arw-conf" d="M320 136 L320 212"/>
-        <text class="lbl" x="328" y="180" style="fill:var(--jc-bara)">CONFIRM / DANGEROUS</text>
+        <path class="mcp-arw mcp-arw-conf" d="M320 136 L320 212"/>
+        <text class="mcp-lbl" x="328" y="180" style="fill:var(--jc-bara)">CONFIRM / DANGEROUS</text>
 
-        <path class="arw arw-auto" d="M408 228 C 470 228, 470 120, 520 112"/>
-        <text class="lbl" x="488" y="196" text-anchor="middle" style="fill:var(--jc-pucuk)">approve</text>
-        <path class="arw arw-den" d="M408 242 L 558 242"/>
-        <text class="lbl" x="483" y="236" text-anchor="middle" style="fill:var(--jc-error)">refuse</text>
+        <path class="mcp-arw mcp-arw-auto" d="M408 228 C 470 228, 470 120, 520 112"/>
+        <text class="mcp-lbl" x="488" y="196" text-anchor="middle" style="fill:var(--jc-pucuk)">approve</text>
+        <path class="mcp-arw mcp-arw-den" d="M408 242 L 558 242"/>
+        <text class="mcp-lbl" x="483" y="236" text-anchor="middle" style="fill:var(--jc-error)">refuse</text>
       </svg>
     </div>
     <div class="flow">
