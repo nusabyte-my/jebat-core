@@ -107,4 +107,5 @@ markers = [
     "auth: authentication tests",
     "logging: request logging tests",
     "chat: chat endpoint tests",
+    "e2e: browser end-to-end tests driven by Playwright",
 ]
