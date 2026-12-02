@@ -87,6 +87,27 @@
   .proof-case h4 { font-size: 16px; margin: 0; color: var(--jc-ink); }
   .proof-case p { font-size: 13px; color: var(--jc-slate); line-height: 1.5; margin: 0; }
   @media (max-width: 760px) { .proof-cases-grid { grid-template-columns: 1fr; } }
+  .proof-caps, .proof-harness { margin-top: 56px; }
+  .proof-caps-head h3, .proof-harness-head h3 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0 0 8px; }
+  .proof-caps-head p, .proof-harness-head p { color: var(--jc-slate); margin: 0 0 24px; max-width: 60ch; }
+  .proof-caps-head code, .proof-harness-head code { background: var(--jc-surface); border: 1px solid var(--jc-line); border-radius: 4px; padding: 1px 6px; font-size: .9em; }
+  .proof-caps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .proof-cap { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 18px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .proof-cap .cap-tag { font-family: var(--jc-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-accent); font-weight: 700; }
+  .proof-cap code { display: block; font-family: var(--jc-mono); font-size: 12px; color: var(--jc-ink); background: var(--jc-surface); border: 1px solid var(--jc-line); border-radius: 6px; padding: 8px 10px; white-space: normal; word-break: break-word; }
+  .proof-cap p { font-size: 12px; color: var(--jc-slate); line-height: 1.45; margin: 0; }
+  .proof-harness-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .harness-col { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; }
+  .harness-col .harness-tag { display: block; font-family: var(--jc-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-accent); font-weight: 700; margin-bottom: 14px; }
+  .harness-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .harness-list li { display: flex; flex-direction: column; gap: 2px; border-bottom: 1px solid var(--jc-line); padding-bottom: 10px; }
+  .harness-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .harness-list code { font-family: var(--jc-mono); font-size: 12px; color: var(--jc-ink); font-weight: 600; }
+  .harness-list strong { font-size: 13px; color: var(--jc-ink); }
+  .harness-list span { font-size: 12px; color: var(--jc-slate); line-height: 1.4; }
+  @media (max-width: 900px) { .proof-caps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .proof-harness-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .proof-caps-grid { grid-template-columns: 1fr; } }
+
 
 </style>
 </head>
@@ -298,6 +319,72 @@ JEBAT v8.5.2
         <span class="case-tag">Hang Lekir</span>
         <h4>Fullstack feature ship</h4>
         <p>Plans, builds, and deploys a feature end-to-end — with tests and a reviewable diff, not a promise.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap proof-caps">
+    <div class="proof-caps-head">
+      <h3>What the CLI can do.</h3>
+      <p>Twenty subcommands — from a one-shot prompt to a full governed mission. All output is machine-readable with <code>--mode json</code>.</p>
+    </div>
+    <div class="proof-caps-grid">
+      <div class="proof-cap">
+        <span class="cap-tag">Run</span>
+        <code>jebat repl · code · chat · think · agent</code>
+        <p>Interactive REPL, one-shot code tasks, persistent chat, deep reasoning, and autonomous agent runs.</p>
+      </div>
+      <div class="proof-cap">
+        <span class="cap-tag">Agents &amp; Workflows</span>
+        <code>jebat agentix · learning · workflow</code>
+        <p>Deploy governed Agentix solutions, record learning episodes, and run multi-step workflows with machine-verifiable gates.</p>
+      </div>
+      <div class="proof-cap">
+        <span class="cap-tag">Sessions</span>
+        <code>jebat -c · -s &lt;id&gt;</code>
+        <p>Continue the last session or resume any prior session by ID. Every session is saved automatically.</p>
+      </div>
+      <div class="proof-cap">
+        <span class="cap-tag">Config &amp; Models</span>
+        <code>jebat provider · model · config · init</code>
+        <p>Swap providers and models on the fly. Six role overrides (smol, plan, vision, task, advisor) plus profiles.</p>
+      </div>
+      <div class="proof-cap">
+        <span class="cap-tag">Tools &amp; MCP</span>
+        <code>jebat tool · tools · mcp</code>
+        <p>Inspect the tool registry, filter by skill or tier, and connect to any MCP-compatible tool server.</p>
+      </div>
+      <div class="proof-cap">
+        <span class="cap-tag">Ops</span>
+        <code>jebat status · doctor · webui · harness · warkah</code>
+        <p>Check health, diagnose issues, launch the web UI, run governed missions, and manage the Warkah evidence daemon.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap proof-harness">
+    <div class="proof-harness-head">
+      <h3>Harness: governed execution, not vibes.</h3>
+      <p>The JEBAT Harness (Pencak) is the runtime that makes agent runs auditable. Six built-in tools, four pillars.</p>
+    </div>
+    <div class="proof-harness-grid">
+      <div class="harness-col">
+        <span class="harness-tag">Tools</span>
+        <ul class="harness-list">
+          <li><code>harness_status</code><span>Full system check — ledger, MCP, sessions, memory</span></li>
+          <li><code>harness_verify</code><span>Verify the hash-chained ledger hasn't been tampered with</span></li>
+          <li><code>harness_trace(id)</code><span>Replay any recorded mission by trace ID</span></li>
+          <li><code>harness_mcp(url)</code><span>Connect to a live MCP tool bridge</span></li>
+          <li><code>harness_stream(task)</code><span>Run a task in streaming mode with live output</span></li>
+          <li><code>harness_run(task)</code><span>Execute a full governed mission with gate checks</span></li>
+        </ul>
+      </div>
+      <div class="harness-col">
+        <span class="harness-tag">Pillars</span>
+        <ul class="harness-list">
+          <li><strong>Seven jurus roles</strong><span>Least-privilege by default — each role gets only the tools it needs</span></li>
+          <li><strong>Hash-chained ledger</strong><span>Every tool call is recorded and tamper-evident</span></li>
+          <li><strong>Three-layer memory</strong><span>L1 working memory, L2 session context, L3 persistent knowledge</span></li>
+          <li><strong>Machine-verifiable gates</strong><span>Pre/post conditions checked before and after every mission step</span></li>
+        </ul>
       </div>
     </div>
   </div>
