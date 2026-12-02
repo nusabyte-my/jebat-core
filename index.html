@@ -40,9 +40,9 @@
 </script>
 <link rel="icon" type="image/png" href="assets/favicon.png" />
 <link rel="apple-touch-icon" href="assets/jebat-app-icon.png" />
-<link rel="preload" href="assets/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=8c3dacda" />
+<link rel="preload" href="assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=poppins" />
 <link rel="stylesheet" href="assets/jebat-landing.css?v=69b77b9d" />
 <link rel="stylesheet" href="assets/jebat-rehaul.css?v=20261029" />
 <link rel="stylesheet" href="assets/jebat-immersive.css?v=20261030" />
@@ -128,8 +128,20 @@
       <div class="console-topline"><span class="console-status"><i aria-hidden="true"></i> How a tool call is governed</span><canvas id="command-sticker" width="120" height="120" aria-label="Isometric orchestration token"></canvas></div>
       <div class="command-line"><span aria-hidden="true">$</span><code>jebat warkah run --task "audit the application"</code></div>
       <div class="orchestration-stage" data-stage="workers">
-        <svg class="mcp-flow" viewBox="0 0 900 260" role="img" aria-label="Animated MCP governance workflow: agent, allowlist and tier, gate, tools call, ledger, with an operator approval branch" style="width:100%;height:auto;font-family:var(--jc-mono,ui-monospace,monospace)">
+        <svg class="mcp-flow" viewBox="0 0 900 260" role="img" aria-label="Animated MCP governance workflow: agent, allowlist and tier, gate, tools call, ledger, with an operator approval branch" style="width:100%;height:auto">
           <defs>
+            <linearGradient id="mf-node-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="rgba(240,234,223,.13)"/>
+              <stop offset="1" stop-color="rgba(240,234,223,.04)"/>
+            </linearGradient>
+            <linearGradient id="mf-gate-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="rgba(225,160,111,.20)"/>
+              <stop offset="1" stop-color="rgba(225,160,111,.05)"/>
+            </linearGradient>
+            <radialGradient id="mf-token-glow">
+              <stop offset="0" stop-color="var(--jc-dark-accent)" stop-opacity=".45"/>
+              <stop offset="1" stop-color="var(--jc-dark-accent)" stop-opacity="0"/>
+            </radialGradient>
             <marker id="mf-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-dark-muted)"/></marker>
             <marker id="mf-arr-auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-success-on-dark)"/></marker>
             <marker id="mf-arr-conf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-dark-accent)"/></marker>
@@ -137,29 +149,29 @@
             <path id="mf-path" d="M84 68 L271 68 L438 68 L436 180 L521 204 L635 96 L635 68 L824 68" fill="none" stroke="none"/>
           </defs>
           <style>
-            .mcp-flow .mf-node rect { fill: var(--jc-glass-dark); stroke: var(--jc-dark-line); stroke-width: 1.2; }
-            .mcp-flow .mf-gate path { fill: var(--jc-glass-dark); stroke: var(--jc-dark-accent); stroke-width: 1.3; }
-            .mcp-flow .mf-deny rect { fill: var(--jc-glass-dark); stroke: #FF8D78; stroke-width: 1.2; }
-            .mcp-flow .mf-t { fill: var(--jc-on-dark); font-size: 14px; font-weight: 600; text-anchor: middle; }
-            .mcp-flow .mf-s { fill: var(--jc-dark-muted); font-size: 10px; text-anchor: middle; }
-            .mcp-flow .mf-arrow { stroke: var(--jc-dark-muted); stroke-width: 1.3; fill: none; marker-end: url(#mf-arr); opacity: .55; }
+            .mcp-flow .mf-node rect { fill: url(#mf-node-fill); stroke: var(--jc-dark-line); stroke-width: 1.3; }
+            .mcp-flow .mf-gate path { fill: url(#mf-gate-fill); stroke: var(--jc-dark-accent); stroke-width: 1.5; }
+            .mcp-flow .mf-deny rect { fill: url(#mf-node-fill); stroke: #FF8D78; stroke-width: 1.3; }
+            .mcp-flow .mf-t { fill: var(--jc-on-dark); font-family: var(--jc-display); font-size: 14px; font-weight: 600; text-anchor: middle; }
+            .mcp-flow .mf-s { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 10px; text-anchor: middle; }
+            .mcp-flow .mf-arrow { stroke: var(--jc-dark-muted); stroke-width: 1.4; stroke-linecap: round; fill: none; marker-end: url(#mf-arr); opacity: .55; }
             .mcp-flow .mf-arrow.mf-auto { stroke: var(--jc-success-on-dark); marker-end: url(#mf-arr-auto); opacity: 1; }
             .mcp-flow .mf-arrow.mf-conf { stroke: var(--jc-dark-accent); marker-end: url(#mf-arr-conf); opacity: 1; }
             .mcp-flow .mf-arrow.mf-den { stroke: #FF8D78; marker-end: url(#mf-arr-den); opacity: 1; }
-            .mcp-flow .mf-lbl { fill: var(--jc-dark-muted); font-size: 10px; }
+            .mcp-flow .mf-lbl { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 10px; }
             .mcp-flow .mf-auto-txt { fill: var(--jc-success-on-dark); }
             .mcp-flow .mf-conf-txt { fill: var(--jc-dark-accent); }
             .mcp-flow .mf-den-txt { fill: #FF8D78; }
           </style>
 
-          <g class="mf-node"><rect x="24" y="40" width="120" height="56" rx="8"/><text class="mf-t" x="84" y="64">Agent</text><text class="mf-s" x="84" y="82">request / channel</text></g>
-          <g class="mf-node"><rect x="196" y="40" width="156" height="56" rx="8"/><text class="mf-t" x="274" y="64">Allowlist + tier</text><text class="mf-s" x="274" y="82">AUTO · CONFIRM · DANGEROUS</text></g>
+          <g class="mf-node"><rect x="24" y="40" width="120" height="56" rx="10"/><text class="mf-t" x="84" y="64">Agent</text><text class="mf-s" x="84" y="82">request / channel</text></g>
+          <g class="mf-node"><rect x="196" y="40" width="156" height="56" rx="10"/><text class="mf-t" x="274" y="64">Allowlist + tier</text><text class="mf-s" x="274" y="82">AUTO · CONFIRM · DANGEROUS</text></g>
           <g class="mf-gate"><path d="M438 26 L508 68 L438 110 L368 68 Z"/><text class="mf-t" x="438" y="63">Gate</text><text class="mf-s" x="438" y="81">safety_tier</text></g>
-          <g class="mf-node"><rect x="560" y="40" width="150" height="56" rx="8"/><text class="mf-t" x="635" y="64">tools/call</text><text class="mf-s" x="635" y="82">JSON-RPC → MCP</text></g>
-          <g class="mf-node"><rect x="764" y="40" width="112" height="56" rx="8"/><text class="mf-t" x="820" y="64">Ledger</text><text class="mf-s" x="820" y="82">hash-chained</text></g>
+          <g class="mf-node"><rect x="560" y="40" width="150" height="56" rx="10"/><text class="mf-t" x="635" y="64">tools/call</text><text class="mf-s" x="635" y="82">JSON-RPC → MCP</text></g>
+          <g class="mf-node"><rect x="764" y="40" width="112" height="56" rx="10"/><text class="mf-t" x="820" y="64">Ledger</text><text class="mf-s" x="820" y="82">hash-chained</text></g>
 
-          <g class="mf-node"><rect x="351" y="180" width="170" height="48" rx="8"/><text class="mf-t" x="436" y="201">Operator approves?</text><text class="mf-s" x="436" y="219">confirm / dangerous</text></g>
-          <g class="mf-deny"><rect x="560" y="180" width="120" height="48" rx="8"/><text class="mf-t" x="620" y="201" style="fill:#FF8D78">Refused</text><text class="mf-s" x="620" y="219">not run</text></g>
+          <g class="mf-node"><rect x="351" y="180" width="170" height="48" rx="10"/><text class="mf-t" x="436" y="201">Operator approves?</text><text class="mf-s" x="436" y="219">confirm / dangerous</text></g>
+          <g class="mf-deny"><rect x="560" y="180" width="120" height="48" rx="10"/><text class="mf-t" x="620" y="201" style="fill:#FF8D78">Refused</text><text class="mf-s" x="620" y="219">not run</text></g>
 
           <path class="mf-arrow" d="M144 68 L194 68"/>
           <path class="mf-arrow" d="M352 68 L366 68"/>
@@ -173,10 +185,12 @@
           <path class="mf-arrow mf-den" d="M521 204 L558 204"/>
           <text class="mf-lbl mf-den-txt" x="540" y="196" text-anchor="middle">refuse</text>
 
-          <circle r="5.5" fill="var(--jc-dark-accent)">
+          <g>
             <animateMotion dur="7s" repeatCount="indefinite"><mpath href="#mf-path"/></animateMotion>
             <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;1;1;1;1;0" keyTimes="0;0.06;0.4;0.7;0.9;1"/>
-          </circle>
+            <circle r="13" fill="url(#mf-token-glow)"/>
+            <circle r="5" fill="var(--jc-dark-accent)"/>
+          </g>
         </svg>
       </div>
       <div class="run-result"><span class="result-mark" aria-hidden="true">✓</span><div><strong>Ledger appended</strong><small>hash-chained evidence · governed MCP tools · recorded run</small></div></div>
