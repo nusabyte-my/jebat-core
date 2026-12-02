@@ -6,29 +6,30 @@
     <title>Install JEBAT — Sovereign Agent OS</title>
     <meta name="description" content="Install JEBAT Agent OS in one command. CLI, MCP server, IDE integration, and local inference stack.">
     <link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=poppins">
-    <link rel="stylesheet" href="assets/jebat-theme.css?v=20260909_copper">
     <style>
+        /* Home is the design core: every token aliases the shared --jc-* sheet. */
         :root {
-            --canvas: #080a09;
-            --surface: #141816;
-            --card: #1a1f1c;
-            --border: rgba(240, 234, 223, 0.09);
-            --border-bright: rgba(201, 122, 64, 0.35);
-            --cyan: #c97a40;
-            --cyan-dim: rgba(201, 122, 64, 0.12);
-            --cyan-glow: rgba(201, 122, 64, 0.28);
-            --purple: #d58a4a;
-            --purple-dim: rgba(213, 138, 74, 0.12);
-            --green: #2f6f55;
-            --green-dim: rgba(47, 111, 85, 0.18);
-            --amber: #d58a4a;
-            --red: #c96b57;
-            --text: #f0eadf;
-            --text-body: #99a39e;
-            --text-dim: rgba(153, 163, 158, 0.45);
-            --font-display: 'Poppins', sans-serif;
-            --font-body: 'Lato', sans-serif;
-            --font-mono: 'IBM Plex Mono', monospace;
+            --canvas: var(--jc-dark);
+            --surface: var(--jc-ink);
+            --card: var(--jc-dark-hover);
+            --border: var(--jc-dark-line);
+            --border-bright: var(--jc-dark-accent);
+            --cyan: var(--jc-copper);
+            --cyan-dim: var(--jc-copper-soft);
+            --cyan-glow: var(--jc-copper-glow);
+            --purple: var(--jc-bara);
+            --purple-dim: var(--jc-copper-soft);
+            --green: var(--jc-pucuk);
+            --green-dim: var(--jc-pucuk-soft);
+            --amber: var(--jc-bara);
+            --amber-dim: var(--jc-copper-soft);
+            --red: var(--jc-error);
+            --text: var(--jc-on-dark);
+            --text-body: var(--jc-dark-muted);
+            --text-dim: var(--jc-dark-line);
+            --font-display: var(--jc-display);
+            --font-body: var(--jc-body);
+            --font-mono: var(--jc-mono);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { background: var(--canvas); color: var(--text); font-family: var(--font-body); line-height: 1.6; }

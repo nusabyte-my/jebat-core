@@ -130,6 +130,132 @@
   @media (prefers-reduced-motion: reduce) { .proof-step, .proof-case, .proof-cap, .harness-list li { transition: none; } .proof-step:hover, .proof-case:hover, .proof-cap:hover { transform: none; } }
 
 
+  /* ── nav header: glass bar, pill links, animated underline, live status ── */
+  .nav { background: color-mix(in srgb, var(--jc-paper) 86%, transparent); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--jc-line); box-shadow: 0 1px 0 rgba(20,24,22,.03); }
+  .nav.scrolled { box-shadow: 0 8px 28px -16px rgba(20,24,22,.22); }
+  .nav-in { min-height: 68px; }
+  .brand { gap: 12px; min-height: 44px; }
+  /* 44px tap targets (WCAG 2.2) — .term .jchip/.code-copy in landing.css are 36px, outspecific earlier rules */
+  .proof-intro .term .jchip { min-height: 44px; padding: 0 14px; }
+  .proof-intro .term .code-copy { min-height: 44px; }
+  .audit-example .code-wrap .code-copy, .code-wrap.wb-code .code-copy { min-height: 44px; }
+
+
+
+  .brand-logo { padding: 6px 9px; box-shadow: var(--jc-sh-ink); }
+  .brand-logo img { width: 46px; }
+  .nav-links li { display: flex; }
+  .nav-links a { position: relative; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 14px; border-radius: var(--jc-pill); border-bottom: 0; color: var(--jc-ink); font-weight: 600; transition: background-color var(--jc-dur) var(--jc-ease), color var(--jc-dur) var(--jc-ease); }
+  .nav-links a::after { content: ''; position: absolute; left: 50%; bottom: 7px; width: 0; height: 2px; border-radius: 2px; background: var(--jc-copper); transform: translateX(-50%); transition: width var(--jc-dur) var(--jc-ease); }
+  .nav-links a:hover { background: var(--jc-copper-soft); color: var(--jc-accent-strong); }
+  .nav-links a:hover::after, .nav-links a.active::after { width: 18px; }
+  .nav-links a.active { color: var(--jc-accent-strong); background: var(--jc-copper-soft); }
+  .nav-status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--jc-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--jc-pucuk-ink); background: var(--jc-pucuk-soft); border: 1px solid rgba(47,111,85,.28); border-radius: var(--jc-pill); padding: 0 12px; min-height: 28px; }
+  .nav-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--jc-pucuk); box-shadow: 0 0 0 3px rgba(47,111,85,.18); }
+  @media (max-width: 900px) { .nav-status { display: none; } }
+
+  /* ── #proof intro: same paper ground as home, copy + dark terminal ── */
+  .proof-intro { margin-bottom: 52px; }
+  .proof-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--jc-line); border-radius: var(--jc-pill); background: var(--jc-copper-soft); color: var(--jc-accent-strong); font-family: var(--jc-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 18px; }
+  .proof-copy h2 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.03em; margin: 0 0 16px; }
+  .proof-copy h2 .grad { color: var(--jc-accent); }
+  .proof-copy > p { font-size: 1.05rem; color: var(--jc-slate); line-height: 1.6; max-width: 46ch; margin: 0 0 26px; }
+  .proof-points { list-style: none; margin: 0 0 30px; padding: 0; display: grid; gap: 12px; }
+  .proof-points li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--jc-ink); line-height: 1.5; }
+  .proof-points li svg { flex-shrink: 0; width: 18px; height: 18px; color: var(--jc-pucuk); margin-top: 1px; }
+  .proof-intro .text-action { color: var(--jc-accent-strong); }
+  .proof-intro .text-action:hover { color: var(--jc-action-hover); }
+
+  /* recorded terminal — dark window with traffic lights */
+  .proof-intro .term { background: var(--jc-dark); border: 1px solid var(--jc-dark-line); border-radius: 14px; box-shadow: var(--jc-sh-ink), 0 30px 60px -30px rgba(8,10,9,.55); overflow: hidden; }
+  .proof-intro .term-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--jc-dark-line); background: rgba(240,234,223,.04); }
+  .term-dots { display: inline-flex; gap: 6px; }
+  .term-dots i { width: 10px; height: 10px; border-radius: 50%; }
+  .term-dots i:nth-child(1) { background: #B3261E; }
+  .term-dots i:nth-child(2) { background: var(--jc-copper); }
+  .term-dots i:nth-child(3) { background: var(--jc-pucuk); }
+  .proof-intro .term-title { font-family: var(--jc-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--jc-on-dark); font-weight: 600; }
+  .proof-intro .term-live { margin-left: auto; font-family: var(--jc-mono); font-size: 10px; letter-spacing: .06em; color: var(--jc-dark-muted); }
+  .proof-intro .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 4px; }
+  .proof-intro .jchip { min-height: 36px; padding: 0 14px; font-family: var(--jc-mono); font-size: 12px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); background: transparent; color: var(--jc-dark-muted); transition: border-color var(--jc-dur) var(--jc-ease), color var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease); }
+  .proof-intro .jchip:hover { border-color: var(--jc-dark-accent); color: var(--jc-on-dark); }
+  .proof-intro .jchip.on { background: var(--jc-dark-accent); border-color: var(--jc-dark-accent); color: var(--jc-dark); }
+  .proof-intro .term-body { margin: 0; padding: 18px 18px 20px; font-family: var(--jc-mono); font-size: 12.5px; line-height: 1.75; color: var(--jc-on-dark); background: transparent; border: 0; min-height: 220px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .proof-intro .term-body .t-cmd { color: var(--jc-dark-accent); }
+  .proof-intro .term-body .t-key { color: var(--jc-success-on-dark); }
+  .proof-intro .term-body .t-dim { color: var(--jc-dark-muted); }
+  .proof-intro .demo-note { margin: 0; padding: 10px 16px 14px; font-size: 11px; color: var(--jc-dark-muted); border-top: 1px solid var(--jc-dark-line); background: rgba(240,234,223,.03); display: flex; align-items: center; gap: 8px; }
+  .proof-intro .demo-note svg { flex-shrink: 0; color: var(--jc-dark-accent); }
+  @media (max-width: 900px) { .proof-intro .wrap.split { grid-template-columns: 1fr; gap: 32px; } }
+
+  /* ── project-audit: numbered playbook + copyable command ── */
+  .audit-example { background: var(--jc-soft); border-top: 1px solid var(--jc-line); border-bottom: 1px solid var(--jc-line); }
+  .audit-example .wrap.split { gap: 48px; }
+  .audit-example h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); letter-spacing: -.025em; margin: 0 0 14px; }
+  .audit-intro { color: var(--jc-slate); font-size: 1rem; line-height: 1.6; margin: 0 0 28px; max-width: 48ch; }
+  .audit-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; counter-reset: audit; }
+  .audit-steps li { position: relative; padding-left: 52px; counter-increment: audit; }
+  .audit-steps li::before { content: counter(audit); position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--jc-accent-strong); color: var(--jc-paper); font-family: var(--jc-display); font-size: 14px; font-weight: 700; display: grid; place-items: center; }
+  .audit-steps strong { display: block; font-size: 15px; color: var(--jc-ink); margin-bottom: 3px; }
+  .audit-steps p, .audit-steps li { font-size: 14px; color: var(--jc-slate); line-height: 1.55; }
+  .audit-example .code-wrap { position: relative; background: var(--jc-dark); border: 1px solid var(--jc-dark-line); border-radius: 14px; box-shadow: var(--jc-sh-ink); }
+  .audit-example .code { margin: 0; padding: 22px 20px; font-family: var(--jc-mono); font-size: 13px; line-height: 1.7; color: var(--jc-on-dark); background: transparent; border: 0; }
+  .audit-example .code-copy { position: absolute; top: 12px; right: 12px; min-height: 36px; }
+  .audit-example .copy-feedback { margin: 10px 0 0; font-size: 12px; color: var(--jc-pucuk-ink); }
+  .audit-example .learning-footnote { margin: 14px 0 22px; font-size: 12px; color: var(--jc-slate); line-height: 1.5; }
+  .audit-example .audit-link { color: var(--jc-accent-strong); }
+  @media (max-width: 900px) { .audit-example .wrap.split { grid-template-columns: 1fr; gap: 32px; } }
+  @media (prefers-reduced-motion: reduce) { .nav-links a::after, .nav-links a, .proof-intro .jchip { transition: none; } }
+
+  /* ── #mcp: animated packet-travel diagram ── */
+  .mcp-travel { margin: 0 0 52px; background: var(--jc-dark); border: 1px solid var(--jc-dark-line); border-radius: 18px; padding: 20px 22px 24px; box-shadow: var(--jc-sh-ink), 0 30px 60px -30px rgba(8,10,9,.5); }
+  .mcp-travel-topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+  .mcp-travel .console-status { display: inline-flex; align-items: center; gap: 8px; color: var(--jc-dark-muted); font: 10px var(--jc-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .mcp-travel .console-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--jc-success-on-dark); box-shadow: 0 0 0 3px rgba(47,111,85,.2); }
+  .mcp-travel-legend { font-family: var(--jc-mono); font-size: 10.5px; letter-spacing: .04em; color: var(--jc-dark-muted); text-transform: uppercase; }
+  .mcp-travel svg { display: block; }
+  @media (max-width: 700px) { .mcp-travel { padding: 14px; } .mcp-travel-legend { font-size: 9.5px; } }
+
+  /* ── #mcp case studies ── */
+  .mcp-case-head { font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin: 0 0 8px; letter-spacing: -.02em; }
+  .mcp-case-sub { color: var(--jc-slate); margin: 0 0 26px; }
+  .mcp-cases { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; }
+  .mcp-case { display: flex; flex-direction: column; gap: 10px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: var(--jc-rad); padding: 22px; transition: transform var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease); }
+  .mcp-case:hover { transform: translateY(-3px); box-shadow: var(--jc-sh-ink); }
+  .mcp-case-tag { align-self: flex-start; font-family: var(--jc-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); border-radius: var(--jc-pill); padding: 4px 10px; }
+  .mcp-case h4 { margin: 0; font-size: 1.05rem; color: var(--jc-ink); letter-spacing: -.01em; }
+  .mcp-case p { margin: 0; font-size: 13.5px; color: var(--jc-slate); line-height: 1.55; }
+  .mcp-case .text-action { margin-top: auto; color: var(--jc-accent-strong); }
+  .mcp-case .text-action:hover { color: var(--jc-action-hover); }
+  @media (max-width: 1100px) { .mcp-cases { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 600px) { .mcp-cases { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .mcp-case { transition: none; } .mcp-case:hover { transform: none; } }
+
+  /* ── #workbench: archetype cards + fleet import ── */
+  .wb-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 28px; align-items: start; }
+  .wb-h { font-size: 1.15rem; margin: 0 0 16px; letter-spacing: -.01em; }
+  .wb-arch-list { display: grid; gap: 14px; }
+  .wb-arch { display: flex; gap: 14px; align-items: flex-start; background: var(--jc-card); border: 1px solid var(--jc-line); border-left: 3px solid var(--c, var(--jc-line)); border-radius: var(--jc-rad-sm); padding: 16px 18px; transition: transform var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease); }
+  .wb-arch:hover { transform: translateY(-2px); box-shadow: var(--jc-sh-ink); }
+  .wb-arch-icon { flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .wb-arch-icon svg { width: 20px; height: 20px; }
+  .wb-arch h4 { margin: 0 0 4px; font-size: 1rem; color: var(--jc-ink); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .wb-arch h4 .mono { font-size: .95rem; color: var(--c); }
+  .wb-arch h4 em { font-style: normal; font-family: var(--jc-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--jc-slate); }
+  .wb-arch p { margin: 0; font-size: 13.5px; color: var(--jc-slate); line-height: 1.5; }
+  .wb-foot { margin: 16px 0 0; font-size: 12.5px; color: var(--jc-slate); line-height: 1.5; }
+  .wb-code .code { padding: 20px 18px; }
+  .wb-import { margin-top: 20px; background: var(--jc-copper-soft); border: 1px solid rgba(201,122,64,.3); border-radius: var(--jc-rad-sm); padding: 18px 20px; }
+  .wb-import-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .wb-import-tag { font-family: var(--jc-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--jc-accent-strong); background: var(--jc-card); border: 1px solid rgba(201,122,64,.4); border-radius: var(--jc-pill); padding: 3px 9px; }
+  .wb-import-head h3 { margin: 0; font-size: 1.05rem; color: var(--jc-ink); }
+  .wb-import p { margin: 0 0 12px; font-size: 13.5px; color: var(--jc-slate); line-height: 1.55; }
+  .wb-import-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .wb-import-points li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--jc-ink); }
+  .wb-import-points li svg { flex-shrink: 0; width: 15px; height: 15px; color: var(--jc-pucuk); margin-top: 2px; }
+  @media (max-width: 980px) { .wb-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .wb-arch { transition: none; } .wb-arch:hover { transform: none; } }
+
 </style>
 </head>
 <body>
@@ -142,14 +268,15 @@
       <span class="brand-logo"><picture><source type="image/webp" srcset="assets/Jebat-Transparent-ink.webp"><img src="assets/Jebat-Transparent-ink.png" alt="JEBAT logo" width="88" height="59"></picture></span>
       <small>v8.5.2</small>
     </a>
-    <ul class="nav-links">
-      <li><a href="#proof">Proof</a></li>
-      <li><a href="#mcp">MCP</a></li>
-      <li><a href="#learning">Learning</a></li>
-      <li><a href="#deploy">Deploy</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-    <a class="nav-cta" href="#mcp-deploy">Install JEBAT</a>
+      <ul class="nav-links">
+        <li><a href="#proof" data-nav="proof">Proof</a></li>
+        <li><a href="#mcp" data-nav="mcp">MCP</a></li>
+        <li><a href="#learning" data-nav="learning">Learning</a></li>
+        <li><a href="#deploy" data-nav="deploy">Deploy</a></li>
+        <li><a href="#faq" data-nav="faq">FAQ</a></li>
+      </ul>
+      <span class="nav-status"><i aria-hidden="true"></i>7 jurus armed</span>
+      <a class="nav-cta" href="#mcp-deploy">Install JEBAT</a>
     <button class="burger" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mnav">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
@@ -275,14 +402,19 @@
 </section>
 
 <section class="section proof-section" id="proof" aria-labelledby="proof-title">
-  <div class="wrap split">
+  <div class="wrap split proof-intro">
     <div class="proof-copy">
-      <h2 id="proof-title">See the work.<br>Not a staged demo.</h2>
+      <span class="proof-eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>Recorded evidence, not a demo</span>
+      <h2 id="proof-title">See the work.<br><span class="grad">Not a staged demo.</span></h2>
       <p>Inspect actual recorded CLI output from a disposable workspace. Switch between status, learning, workflow, and team evidence without executing anything on this page.</p>
+      <ul class="proof-points">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><span><b>Recorded output only.</b> Controls don't run commands or report production health.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><span><b>Deterministic.</b> Every mission walks the same governed path to a signed ledger entry.</span></li>
+      </ul>
       <a class="text-action" href="#workbench">Explore the Agentix workbench <span aria-hidden="true">→</span></a>
     </div>
     <div class="term">
-      <div class="term-head"><span class="term-title">RECORDED CLI OUTPUT</span><span class="term-live">LOCAL CAPTURE · 09 OCT 2026</span></div>
+      <div class="term-head"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title">RECORDED CLI OUTPUT</span><span class="term-live">LOCAL CAPTURE · 09 OCT 2026</span></div>
       <div class="chips" role="group" aria-label="Recorded command examples">
         <button class="jchip on" type="button" aria-pressed="true" data-capture="status">Status</button>
         <button class="jchip" type="button" aria-pressed="false" data-capture="learning">Learning</button>
@@ -294,7 +426,7 @@ JEBAT v8.5.2
   providers    0 configured · active: (none)
   agentix      0 deployed solutions · 0 recorded runs
   sessions     0 saved</pre>
-      <p class="demo-note">Recorded output only. These controls do not run commands or report production health.</p>
+      <p class="demo-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Recorded output only. These controls do not run commands or report production health.</p>
     </div>
   </div>
   <div class="wrap proof-workflow">
@@ -664,18 +796,47 @@ jebat learning search "AutoMimpi" --kind dream</pre></div>
 </section>
 
 <!-- 02 / WORKBENCH -->
-<section class="section" id="workbench" style="border-top:1px solid var(--jc-line)">
+<section class="section" id="workbench">
   <div class="wrap">
     <div class="sec-head">
       <span class="kicker">WORKBENCH</span>
       <h2>The CLI is the cockpit.</h2>
-      <p>Scaffold agent solutions, import your MCP fleet from omp, opencode, or Claude Code, then build, deploy, and run, all from one binary.</p>
+      <p>Scaffold agent solutions, import your MCP fleet from omp, opencode, or Claude Code, then build, deploy, and run — all from one binary.</p>
     </div>
-    <div class="split">
-      <div class="panel">
-        <h3>Agentix: solutions, not scripts</h3>
-        <p>Scaffold with <strong>reflex</strong> (ReAct loop), <strong>flow</strong> (workspace-driven), or <strong>lattice</strong> (schema-typed tools), three archetypes, one artifact format. Build into a SHA-stamped artifact. Eval it against golden tasks. Deploy against an allowlist, local registry, IDE-ready MCP config, or VPS. Run by name, resume by run-id. Or let the foundry write one: <span class="mono">jebat agentix auto "&lt;objective&gt;"</span> drafts a new doctrine through the same build gates, and <span class="mono">jebat agentix from-mcp &lt;server&gt;</span> wraps a configured MCP server into a solution that drives it via <span class="mono">mcp_describe</span> and <span class="mono">mcp_call</span>.</p>
-        <div class="code-wrap">
+
+    <div class="wb-grid">
+      <!-- archetype cards -->
+      <div class="wb-archetypes">
+        <h3 class="wb-h" id="archetype-title">Pick your archetype</h3>
+        <div class="wb-arch-list">
+          <article class="wb-arch">
+            <span class="wb-arch-icon" style="--c:var(--jc-accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M12 3v6M8 21h8M12 9a5 5 0 0 1 5 5v3H7v-3a5 5 0 0 1 5-5z"/></svg></span>
+            <div>
+              <h4><span class="mono">reflex</span> <em>ReAct loop</em></h4>
+              <p>A reasoning-heavy task with tool branching. Bounded think → act → reflect per step.</p>
+            </div>
+          </article>
+          <article class="wb-arch">
+            <span class="wb-arch-icon" style="--c:var(--jc-pucuk)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+            <div>
+              <h4><span class="mono">flow</span> <em>workspace-driven</em></h4>
+              <p>A folder of files that <em>is</em> the workflow. Agent reads and edits plan.md + workspace, zero orchestration code.</p>
+            </div>
+          </article>
+          <article class="wb-arch">
+            <span class="wb-arch-icon" style="--c:var(--jc-bara)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+            <div>
+              <h4><span class="mono">lattice</span> <em>schema-typed</em></h4>
+              <p>Typed API capabilities to expose. Every tool ships a JSON schema; the agent only orchestrates.</p>
+            </div>
+          </article>
+        </div>
+        <p class="wb-foot">Three archetypes, one SHA-stamped artifact format. <span class="mono">jebat agentix auto "&lt;objective&gt;"</span> drafts a new doctrine through the same build gates.</p>
+      </div>
+
+      <!-- command + fleet import -->
+      <div class="wb-side">
+        <div class="code-wrap wb-code">
           <button class="code-copy copy-button" type="button" onclick="copySnippet('agentix-snippet',this)" aria-label="Copy workflow commands" aria-describedby="copy-feedback-workflow" data-feedback="copy-feedback-workflow"><span class="copy-label">Copy</span></button>
           <pre class="code" id="agentix-snippet"># Inspect the workflows shipped with this checkout
 jebat workflow list
@@ -687,31 +848,18 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .
 jebat config import -s omp --dry-run</pre>
         </div>
         <p class="copy-feedback" id="copy-feedback-workflow"></p>
-      </div>
-      <div>
-        <div class="sec-head" style="margin-bottom:16px">
-          <span class="kicker">ONE IMPORT</span>
-          <h2 style="font-size:1.5rem">Your MCP fleet, one command</h2>
-        </div>
-        <p style="color:var(--jc-slate);font-size:14.5px;margin-bottom:16px"><span class="mono" style="color:var(--jc-copper)">jebat config import -s omp|opencode|claude</span> reads the other CLI's config, normalizes transports, millisecond timeouts, and env templates, then merges into <span class="mono">~/.jebat/config.yaml</span>. Collisions skip by default. Timestamped backup before any write.</p>
-        <div class="card c2" style="padding:18px 20px">
-          <span class="stripe"></span>
-          <h3 style="font-size:1rem">Preview-first, always</h3>
-          <p style="font-size:13.5px">Dry-run prints the converted YAML without touching disk. <span class="mono">--only</span> narrows to named servers, <span class="mono">--overwrite</span> replaces deliberately.</p>
+
+        <div class="wb-import">
+          <div class="wb-import-head"><span class="wb-import-tag">ONE IMPORT</span><h3>Your MCP fleet, one command</h3></div>
+          <p><span class="mono">jebat config import -s omp|opencode|claude</span> reads the other CLI's config, normalizes transports, timeouts, and env templates, then merges into <span class="mono">~/.jebat/config.yaml</span>. Collisions skip by default; timestamped backup before any write.</p>
+          <ul class="wb-import-points">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Dry-run prints converted YAML, touches nothing</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><span class="mono">--only</span> narrows to named servers</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><span class="mono">--overwrite</span> replaces deliberately</li>
+          </ul>
         </div>
       </div>
     </div>
-        <div class="matrix">
-          <h3 id="archetype-title" style="margin-bottom:16px">Pick your archetype</h3>
-          <table aria-labelledby="archetype-title">
-            <thead><tr><th>Your task looks like</th><th>Scaffold</th><th>Why it fits</th></tr></thead>
-            <tbody>
-              <tr><td>A reasoning-heavy task with tool branching</td><td class="mono cu">reflex</td><td>Bounded ReAct loop: think → act → reflect per step</td></tr>
-              <tr><td>A folder of files that IS the workflow</td><td class="mono cu">flow</td><td>Agent reads/edits plan.md + workspace, zero orchestration code</td></tr>
-              <tr><td>Typed API capabilities to expose</td><td class="mono cu">lattice</td><td>Every tool ships a JSON schema; the agent only orchestrates</td></tr>
-            </tbody>
-          </table>
-        </div>
   </div>
 </section>
 
@@ -785,27 +933,101 @@ jebat agentix runs</pre>
     <div class="sec-head">
       <span class="kicker">MCP BUS</span>
       <h2>Ask JEBAT. Watch the tools act.</h2>
-      <p>Connect through stdio or configured HTTP transports. Discover tools, request full schemas when needed, and inspect project learning advice through MCP resources. The bus also carries the agentix foundry, <span class="mono">agentix_list</span>, <span class="mono">agentix_create</span>, <span class="mono">agentix_deploy</span>, <span class="mono">agentix_from_mcp</span>, and the NusaByte fleet task bus: <span class="mono">fleet_agents</span>, <span class="mono">fleet_tasks</span>, <span class="mono">fleet_dispatch</span>. Binary analysis rides alongside as <span class="mono">jebat-security</span>, a Ghidra-backed agentic reverse engineer that recovers names, types and structs from stripped binaries. Reusable workflow prompts ship on the same bus, <span class="mono">prompts/list</span> and <span class="mono">prompts/get</span>, with optional arguments and placeholder defaults.</p>
+      <p>Connect over stdio or configured HTTP. Discover tools, pull full schemas on demand, and read project learning through MCP resources. Every call walks the same governed path below.</p>
     </div>
-    <div class="cards">
-      <div class="card c2">
-        <span class="stripe"></span>
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
-        <h3>Fast by measurement</h3>
-        <p>Terse tool listings and lazy detail keep the model's context on your task, not our schema. Full schemas on demand via tools/describe.</p>
-      </div>
-      <div class="card c1">
-        <span class="stripe"></span>
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
-        <h3>Observable health</h3>
-        <p>jebat://metrics/tools exposes per-tool call counts, error counts, and p50/p95 latency, live, to any conforming client.</p>
-      </div>
-      <div class="card c3">
-        <span class="stripe"></span>
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
-        <h3>Deadlines on everything</h3>
-        <p>Declared execution limits return structured errors when exceeded. Use process isolation where hard termination of side effects is required.</p>
-      </div>
+
+    <!-- animated packet-travel diagram: client → allowlist → gate → tools → ledger -->
+    <figure class="mcp-travel">
+      <div class="mcp-travel-topline"><span class="console-status"><i aria-hidden="true"></i>Live path of one tool call</span><span class="mcp-travel-legend">AUTO auto-runs · CONFIRM asks you · DANGEROUS can refuse</span></div>
+      <svg class="mcp-anim" viewBox="0 0 980 230" role="img" aria-labelledby="mcp-travel-cap" style="width:100%;height:auto">
+        <title id="mcp-travel-cap">One tool call travels from the client through an allowlist and a safety gate to the tool and a hash-chained ledger.</title>
+        <defs>
+          <marker id="ma-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-dark-muted)"/></marker>
+          <marker id="ma-arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-pucuk)"/></marker>
+          <marker id="ma-arr-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-bara)"/></marker>
+          <marker id="ma-arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-error)"/></marker>
+          <linearGradient id="ma-node" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(240,234,223,.10)"/><stop offset="1" stop-color="rgba(240,234,223,.03)"/></linearGradient>
+        </defs>
+        <style>
+          .mcp-anim .ma-box { fill: url(#ma-node); stroke: var(--jc-dark-line); stroke-width: 1.3; }
+          .mcp-anim .ma-t { fill: var(--jc-on-dark); font-family: var(--jc-display); font-size: 15px; font-weight: 600; text-anchor: middle; }
+          .mcp-anim .ma-s { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 11px; text-anchor: middle; }
+          .mcp-anim .ma-gate { fill: rgba(201,122,64,.14); stroke: var(--jc-dark-accent); stroke-width: 1.5; }
+          .mcp-anim .ma-arw { stroke: var(--jc-dark-muted); stroke-width: 1.4; fill: none; marker-end: url(#ma-arr); opacity: .5; }
+          .mcp-anim .ma-arw-a { stroke: var(--jc-pucuk); marker-end: url(#ma-arr-a); opacity: 1; }
+          .mcp-anim .ma-arw-c { stroke: var(--jc-bara); marker-end: url(#ma-arr-c); opacity: 1; }
+          .mcp-anim .ma-arw-d { stroke: var(--jc-error); marker-end: url(#ma-arr-d); opacity: 1; }
+          .mcp-anim .ma-lbl { font-family: var(--jc-mono); font-size: 11px; }
+          .mcp-anim .ma-track { stroke: rgba(225,160,111,.6); stroke-width: 2; fill: none; stroke-dasharray: 6 7; animation: ma-flow 1.4s linear infinite; }
+          .mcp-anim .ma-pulse { fill: var(--jc-dark-accent); }
+          .mcp-anim .ma-packet-g { animation: ma-breathe 2.8s ease-in-out infinite; }
+          @keyframes ma-flow { to { stroke-dashoffset: -13; } }
+          @keyframes ma-breathe { 0%,100% { opacity: .7; } 50% { opacity: 1; } }
+          @media (prefers-reduced-motion: reduce) { .mcp-anim .ma-track, .mcp-anim .ma-packet-g { animation: none; } .mcp-anim .ma-packet-g { opacity: 0; } }
+        </style>
+
+        <!-- main packet track -->
+        <path class="ma-track" d="M65 90 L886 90"/>
+
+        <!-- base pipeline arrows -->
+        <path class="ma-arw" d="M120 90 L184 90"/>
+        <path class="ma-arw" d="M324 90 L392 90"/>
+        <path class="ma-arw" d="M520 90 L586 90"/>
+        <path class="ma-arw" d="M746 90 L806 90"/>
+
+        <!-- gate branches -->
+        <path class="ma-arw ma-arw-a" d="M456 128 L456 176 L560 176"/>
+        <text class="ma-lbl" x="470" y="168" fill="var(--jc-pucuk)">AUTO · runs</text>
+        <path class="ma-arw ma-arw-c" d="M400 122 L340 176 L300 176"/>
+        <text class="ma-lbl" x="308" y="168" fill="var(--jc-bara)">CONFIRM · approval_required</text>
+        <path class="ma-arw ma-arw-d" d="M456 58 L456 34 L600 34"/>
+        <text class="ma-lbl" x="610" y="30" fill="var(--jc-error)">DANGEROUS · refuse</text>
+
+        <!-- nodes -->
+        <g><rect class="ma-box" x="10" y="58" width="110" height="64" rx="10"/><text class="ma-t" x="65" y="86">Client</text><text class="ma-s" x="65" y="105">IDE / CLI</text></g>
+        <g><rect class="ma-box" x="184" y="58" width="140" height="64" rx="10"/><text class="ma-t" x="254" y="86">Allowlist</text><text class="ma-s" x="254" y="105">JEBAT_MCP_TOOLS_ALLOW</text></g>
+        <g><path class="ma-gate" d="M456 50 L512 90 L456 130 L400 90 Z"/><text class="ma-t" x="456" y="86">Gate</text><text class="ma-s" x="456" y="105">safety_tier</text></g>
+        <g><rect class="ma-box" x="586" y="58" width="160" height="64" rx="10"/><text class="ma-t" x="666" y="86">tools/call</text><text class="ma-s" x="666" y="105">JSON-RPC → server</text></g>
+        <g><rect class="ma-box" x="806" y="58" width="160" height="64" rx="10"/><text class="ma-t" x="886" y="86">Ledger</text><text class="ma-s" x="886" y="105">hash-chained evidence</text></g>
+
+        <!-- branch nodes -->
+        <g><rect class="ma-box" x="180" y="150" width="120" height="52" rx="10"/><text class="ma-t" x="240" y="173">Approve</text><text class="ma-s" x="240" y="191">in CLI</text></g>
+        <g><rect class="ma-box" x="600" y="12" width="150" height="44" rx="10"/><text class="ma-t" x="675" y="40" style="fill:#FF8D78">Refused</text></g>
+
+        <!-- travelling packet -->
+        <g class="ma-packet-g"><circle class="ma-pulse" r="5"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#ma-main-track"/></animateMotion></circle></g>
+        <path id="ma-main-track" d="M65 90 L886 90" fill="none" stroke="none"/>
+      </svg>
+    </figure>
+
+    <!-- case studies: the tool catalog, grounded -->
+    <h3 class="mcp-case-head">Case studies on the bus.</h3>
+    <p class="mcp-case-sub">Each rides the same governed path above. Capabilities, not staged screenshots.</p>
+    <div class="mcp-cases">
+      <article class="mcp-case">
+        <span class="mcp-case-tag" style="--c:var(--jc-accent)">Agentix foundry</span>
+        <h4>Draft, build, deploy a solution</h4>
+        <p><span class="mono">agentix_create</span> scaffolds, <span class="mono">agentix_deploy</span> ships it against an allowlist, and <span class="mono">agentix_from_mcp</span> wraps any configured server into a driver.</p>
+        <a class="text-action" href="#workbench">Open the foundry <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="mcp-case">
+        <span class="mcp-case-tag" style="--c:var(--jc-pucuk)">Fleet task bus</span>
+        <h4>Dispatch across the fleet</h4>
+        <p><span class="mono">fleet_agents</span> lists the fleet, <span class="mono">fleet_tasks</span> reads the queue, and <span class="mono">fleet_dispatch</span> routes a task, each call recorded.</p>
+        <a class="text-action" href="#learning">See the fleet <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="mcp-case">
+        <span class="mcp-case-tag" style="--c:var(--jc-bara)">jebat-security</span>
+        <h4>Reverse engineer binaries</h4>
+        <p>A Ghidra-backed agentic RE that recovers names, types, and structs from stripped binaries, gated like every other tool.</p>
+        <a class="text-action" href="#how">How it is governed <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="mcp-case">
+        <span class="mcp-case-tag" style="--c:var(--jc-ink)">Workflow prompts</span>
+        <h4>Reusable doctrine, same bus</h4>
+        <p>Versioned prompts ship via <span class="mono">prompts/list</span> and <span class="mono">prompts/get</span> with optional arguments, printing scoped, read-only checklists.</p>
+        <a class="text-action" href="#deploy">Browse workflows <span aria-hidden="true">→</span></a>
+      </article>
     </div>
   </div>
 </section>
