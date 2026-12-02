@@ -1,7 +1,7 @@
 /* JEBAT original Malam / Tembaga / Pucuk palette; accessible action shades. */
-@font-face{font-family:'Space Grotesk';src:url('fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url('fonts/inter.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:'Geist Mono';src:url('fonts/geist-mono.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:IBM Plex Sans;src:url('fonts/inter.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/geist-mono.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 :root{
   color-scheme:light;
   --jc-paper:#F7F4EE;--jc-card:#FFFFFF;--jc-ink:#141816;--jc-slate:#5B6560;
@@ -13,7 +13,7 @@
   --jc-success-on-dark:#8FD3B8;--jc-error-on-dark:#FFAB9E;--jc-dark-accent:#E1A06F;
   --jc-glass:rgba(247,244,238,.78);--jc-glass-dark:rgba(240,234,223,.08);
   --jc-orb-copper:rgba(201,122,64,.28);--jc-orb-green:rgba(47,111,85,.18);
-  --jc-display:'Space Grotesk',sans-serif;--jc-body:'Inter',sans-serif;--jc-mono:'Geist Mono',monospace;
+  --jc-display:'IBM Plex Mono',sans-serif;--jc-body:IBM Plex Sans,sans-serif;--jc-mono:'IBM Plex Mono',monospace;
   --jc-rad:16px;--jc-rad-sm:8px;--jc-button-radius:12px;--jc-pill:999px;
   --jc-s1:8px;--jc-s2:16px;--jc-s3:24px;--jc-s4:32px;--jc-s5:48px;--jc-s6:64px;--jc-s7:96px;
   --jc-max:1160px;--jc-ease:cubic-bezier(.22,.61,.36,1);--jc-dur:140ms;
