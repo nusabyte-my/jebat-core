@@ -40,8 +40,8 @@
 </script>
 <link rel="icon" type="image/png" href="assets/favicon.png" />
 <link rel="apple-touch-icon" href="assets/jebat-app-icon.png" />
-<link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=8c3dacda" />
 <link rel="stylesheet" href="assets/jebat-landing.css?v=69b77b9d" />
 <link rel="stylesheet" href="assets/jebat-rehaul.css?v=20261029" />
@@ -57,6 +57,21 @@
   .orchestration { min-height: 0; padding: 28px; }
   .orchestration-stage { grid-template-columns: 1fr !important; }
   .orchestration .mcp-flow { display: block; width: 100%; height: auto; }
+  .news-intel { padding-top: 24px; padding-bottom: 24px; }
+  .intel-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; }
+  .intel-col { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; }
+  .intel-h { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; font-weight: 600; }
+  .intel-h.cve { color: var(--jc-error); }
+  .intel-h.ai { color: var(--jc-accent); }
+  .intel-h.cyber { color: var(--jc-pucuk); }
+  .intel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .intel-list li { font-size: 13px; line-height: 1.5; border-bottom: 1px solid var(--jc-line); padding-bottom: 12px; }
+  .intel-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .intel-list a { color: var(--jc-ink); text-decoration: none; font-weight: 500; }
+  .intel-list a:hover { color: var(--jc-accent); }
+  .intel-list .meta { font-family: var(--jc-mono); font-size: 11px; color: var(--jc-slate); display: block; margin-top: 2px; }
+  .intel-list .desc { display: block; font-size: 12px; color: var(--jc-slate); margin-top: 4px; }
+  @media (max-width: 900px) { .intel-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -71,10 +86,10 @@
     </a>
     <ul class="nav-links">
       <li><a href="#proof">Proof</a></li>
-      <li><a href="#workbench">Agentix</a></li>
-      <li><a href="http://127.0.0.1:8787/webui/#hermes">Panglima</a></li>
-      <li><a href="#learning">Learning</a></li>
       <li><a href="#mcp">MCP</a></li>
+      <li><a href="/webui/bot">Bot</a></li>
+      <li><a href="/webui/warkah">Cockpit</a></li>
+      <li><a href="#learning">Learning</a></li>
       <li><a href="#deploy">Deploy</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
@@ -84,8 +99,7 @@
     </button>
   </div>
   <div id="mnav" class="wrap">
-    <a href="#proof" class="mlink">Proof</a><a href="#workbench" class="mlink">Agentix</a><a href="http://127.0.0.1:8787/webui/#hermes" class="mlink">Panglima</a><a href="#mcp" class="mlink">MCP</a><a href="#mcp-deploy" class="mlink">MCP Deploy</a><a href="#compare" class="mlink">Compare</a><a href="#deploy" class="mlink">Deploy</a><a href="#faq" class="mlink">FAQ</a><a href="https://github.com/nusabyte-my/jebat-core" target="_blank" rel="noopener" class="mlink">GitHub ↗</a>
-    <a href="#learning" class="mlink">Learning</a>
+    <a href="#proof" class="mlink">Proof</a><a href="#mcp" class="mlink">MCP</a><a href="/webui/bot" class="mlink">Bot</a><a href="/webui/warkah" class="mlink">Cockpit</a><a href="#learning" class="mlink">Learning</a><a href="#deploy" class="mlink">Deploy</a><a href="#faq" class="mlink">FAQ</a><a href="https://github.com/nusabyte-my/jebat-core" target="_blank" rel="noopener" class="mlink">GitHub ↗</a>
   </div>
 </nav>
 
@@ -174,6 +188,20 @@
     </figure>
   </div>
 </header>
+
+<section class="section news-intel" id="intel" aria-labelledby="intel-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="intel-title">Latest intelligence.</h2>
+      <p>Actively exploited CVEs and fresh AI / security stories, refreshed on a schedule. <span class="mono" id="intel-updated"></span></p>
+    </div>
+    <div class="intel-grid">
+      <div class="intel-col"><h3 class="intel-h cve">Exploited CVEs</h3><ul class="intel-list" id="cve-list"></ul></div>
+      <div class="intel-col"><h3 class="intel-h ai">AI</h3><ul class="intel-list" id="ai-list"></ul></div>
+      <div class="intel-col"><h3 class="intel-h cyber">Cybersecurity</h3><ul class="intel-list" id="cyber-list"></ul></div>
+    </div>
+  </div>
+</section>
 
 <section class="section proof-section" id="proof" aria-labelledby="proof-title">
   <div class="wrap split">
@@ -930,5 +958,36 @@ jebat mcp ide-config</pre>
 
 <script src="assets/jebat-landing.js?v=20261030" defer></script>
 <script type="module" src="assets/jebat-hero-sticker.js"></script>
+<script>
+(function () {
+  var cveEl = document.getElementById('cve-list');
+  if (!cveEl) return;
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  fetch('assets/news.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      var u = d.updated || '';
+      document.getElementById('intel-updated').textContent = u ? 'Updated ' + u.replace('T', ' ').slice(0, 16) + ' UTC' : '';
+      cveEl.innerHTML = (d.cve || []).map(function (v) {
+        return '<li><a href="https://nvd.nist.gov/vuln/detail/' + esc(v.id) + '" target="_blank" rel="noopener">' + esc(v.id) + '</a>' +
+          '<span class="meta">' + esc(v.product) + ' · ' + esc(v.added) + '</span>' +
+          '<span class="desc">' + esc(v.desc) + '</span></li>';
+      }).join('') || '<li class="meta">no CVEs</li>';
+      document.getElementById('ai-list').innerHTML = (d.ai || []).map(function (a) {
+        return '<li><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + '</a><span class="meta">' + esc(a.date) + '</span></li>';
+      }).join('') || '<li class="meta">no stories</li>';
+      document.getElementById('cyber-list').innerHTML = (d.cyber || []).map(function (c) {
+        return '<li><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.title) + '</a><span class="meta">' + esc(c.date) + '</span></li>';
+      }).join('') || '<li class="meta">no stories</li>';
+    })
+    .catch(function (e) {
+      cveEl.innerHTML = '<li class="meta">intel feed unavailable (' + esc(e.message) + ')</li>';
+    });
+})();
+</script>
 </body>
 </html>
