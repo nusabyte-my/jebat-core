@@ -128,7 +128,7 @@
       <div class="console-topline"><span class="console-status"><i aria-hidden="true"></i> How a tool call is governed</span><canvas id="command-sticker" width="120" height="120" aria-label="Isometric orchestration token"></canvas></div>
       <div class="command-line"><span aria-hidden="true">$</span><code>jebat warkah run --task "audit the application"</code></div>
       <div class="orchestration-stage" data-stage="workers">
-        <svg class="mcp-flow" viewBox="0 0 900 260" role="img" aria-label="Animated MCP governance workflow: agent, allowlist and tier, gate, tools call, ledger, with an operator approval branch" style="width:100%;height:auto">
+        <svg class="mcp-flow" viewBox="0 0 940 290" role="img" aria-label="Animated MCP governance workflow: agent, allowlist and tier, gate, tools call, ledger, with an operator approval branch" style="width:100%;height:auto">
           <defs>
             <linearGradient id="mf-node-fill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="rgba(240,234,223,.13)"/>
@@ -146,44 +146,45 @@
             <marker id="mf-arr-auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-success-on-dark)"/></marker>
             <marker id="mf-arr-conf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-dark-accent)"/></marker>
             <marker id="mf-arr-den" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF8D78"/></marker>
-            <path id="mf-path" d="M84 68 L271 68 L438 68 L436 180 L521 204 L635 96 L635 68 L824 68" fill="none" stroke="none"/>
+            <path id="mf-path" d="M80 74 L284 74 L464 74 L464 206 L556 206 L676 104 L676 74 L869 74" fill="none" stroke="none"/>
           </defs>
           <style>
             .mcp-flow .mf-node rect { fill: url(#mf-node-fill); stroke: var(--jc-dark-line); stroke-width: 1.3; }
             .mcp-flow .mf-gate path { fill: url(#mf-gate-fill); stroke: var(--jc-dark-accent); stroke-width: 1.5; }
             .mcp-flow .mf-deny rect { fill: url(#mf-node-fill); stroke: #FF8D78; stroke-width: 1.3; }
-            .mcp-flow .mf-t { fill: var(--jc-on-dark); font-family: var(--jc-display); font-size: 14px; font-weight: 600; text-anchor: middle; }
-            .mcp-flow .mf-s { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 10px; text-anchor: middle; }
+            .mcp-flow .mf-t { fill: var(--jc-on-dark); font-family: var(--jc-display); font-size: 15px; font-weight: 600; text-anchor: middle; }
+            .mcp-flow .mf-s { fill: var(--jc-dark-muted); font-family: var(--jc-body); font-size: 12px; font-weight: 500; text-anchor: middle; }
+            .mcp-flow .mf-sc { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 12px; text-anchor: middle; }
             .mcp-flow .mf-arrow { stroke: var(--jc-dark-muted); stroke-width: 1.4; stroke-linecap: round; fill: none; marker-end: url(#mf-arr); opacity: .55; }
             .mcp-flow .mf-arrow.mf-auto { stroke: var(--jc-success-on-dark); marker-end: url(#mf-arr-auto); opacity: 1; }
             .mcp-flow .mf-arrow.mf-conf { stroke: var(--jc-dark-accent); marker-end: url(#mf-arr-conf); opacity: 1; }
             .mcp-flow .mf-arrow.mf-den { stroke: #FF8D78; marker-end: url(#mf-arr-den); opacity: 1; }
-            .mcp-flow .mf-lbl { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 10px; }
+            .mcp-flow .mf-lbl { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 11px; }
             .mcp-flow .mf-auto-txt { fill: var(--jc-success-on-dark); }
             .mcp-flow .mf-conf-txt { fill: var(--jc-dark-accent); }
             .mcp-flow .mf-den-txt { fill: #FF8D78; }
           </style>
 
-          <g class="mf-node"><rect x="24" y="40" width="120" height="56" rx="10"/><text class="mf-t" x="84" y="64">Agent</text><text class="mf-s" x="84" y="82">request / channel</text></g>
-          <g class="mf-node"><rect x="196" y="40" width="156" height="56" rx="10"/><text class="mf-t" x="274" y="64">Allowlist + tier</text><text class="mf-s" x="274" y="82">AUTO · CONFIRM · DANGEROUS</text></g>
-          <g class="mf-gate"><path d="M438 26 L508 68 L438 110 L368 68 Z"/><text class="mf-t" x="438" y="63">Gate</text><text class="mf-s" x="438" y="81">safety_tier</text></g>
-          <g class="mf-node"><rect x="560" y="40" width="150" height="56" rx="10"/><text class="mf-t" x="635" y="64">tools/call</text><text class="mf-s" x="635" y="82">JSON-RPC → MCP</text></g>
-          <g class="mf-node"><rect x="764" y="40" width="112" height="56" rx="10"/><text class="mf-t" x="820" y="64">Ledger</text><text class="mf-s" x="820" y="82">hash-chained</text></g>
+          <g class="mf-node"><rect x="20" y="44" width="120" height="60" rx="10"/><text class="mf-t" x="80" y="72">Agent</text><text class="mf-s" x="80" y="94">request / channel</text></g>
+          <g class="mf-node"><rect x="184" y="44" width="200" height="60" rx="10"/><text class="mf-t" x="284" y="72">Allowlist + tier</text><text class="mf-s" x="284" y="94">AUTO · CONFIRM · DANGEROUS</text></g>
+          <g class="mf-gate"><path d="M464 28 L526 74 L464 120 L402 74 Z"/><text class="mf-t" x="464" y="70">Gate</text><text class="mf-sc" x="464" y="90">safety_tier</text></g>
+          <g class="mf-node"><rect x="596" y="44" width="160" height="60" rx="10"/><text class="mf-t" x="676" y="72">tools/call</text><text class="mf-sc" x="676" y="94">JSON-RPC → MCP</text></g>
+          <g class="mf-node"><rect x="806" y="44" width="126" height="60" rx="10"/><text class="mf-t" x="869" y="72">Ledger</text><text class="mf-s" x="869" y="94">hash-chained</text></g>
 
-          <g class="mf-node"><rect x="351" y="180" width="170" height="48" rx="10"/><text class="mf-t" x="436" y="201">Operator approves?</text><text class="mf-s" x="436" y="219">confirm / dangerous</text></g>
-          <g class="mf-deny"><rect x="560" y="180" width="120" height="48" rx="10"/><text class="mf-t" x="620" y="201" style="fill:#FF8D78">Refused</text><text class="mf-s" x="620" y="219">not run</text></g>
+          <g class="mf-node"><rect x="372" y="180" width="184" height="52" rx="10"/><text class="mf-t" x="464" y="204">Operator approves?</text><text class="mf-s" x="464" y="222">confirm / dangerous</text></g>
+          <g class="mf-deny"><rect x="596" y="180" width="130" height="52" rx="10"/><text class="mf-t" x="661" y="204" style="fill:#FF8D78">Refused</text><text class="mf-s" x="661" y="222">not run</text></g>
 
-          <path class="mf-arrow" d="M144 68 L194 68"/>
-          <path class="mf-arrow" d="M352 68 L366 68"/>
-          <path class="mf-arrow mf-auto" d="M510 68 L558 68"/>
-          <text class="mf-lbl mf-auto-txt" x="534" y="58" text-anchor="middle">AUTO</text>
-          <path class="mf-arrow" d="M710 68 L762 68"/>
-          <path class="mf-arrow mf-conf" d="M438 110 L436 178"/>
-          <text class="mf-lbl mf-conf-txt" x="446" y="150">CONFIRM / DANGEROUS</text>
-          <path class="mf-arrow mf-auto" d="M521 200 C 555 200 555 130 600 98"/>
-          <text class="mf-lbl mf-auto-txt" x="568" y="168" text-anchor="middle">approve</text>
-          <path class="mf-arrow mf-den" d="M521 204 L558 204"/>
-          <text class="mf-lbl mf-den-txt" x="540" y="196" text-anchor="middle">refuse</text>
+          <path class="mf-arrow" d="M140 74 L182 74"/>
+          <path class="mf-arrow" d="M384 74 L400 74"/>
+          <path class="mf-arrow mf-auto" d="M528 74 L594 74"/>
+          <text class="mf-lbl mf-auto-txt" x="561" y="64" text-anchor="middle">AUTO</text>
+          <path class="mf-arrow" d="M756 74 L804 74"/>
+          <path class="mf-arrow mf-conf" d="M464 120 L464 178"/>
+          <text class="mf-lbl mf-conf-txt" x="474" y="150">CONFIRM / DANGEROUS</text>
+          <path class="mf-arrow mf-auto" d="M556 194 C 588 194 596 140 612 104"/>
+          <text class="mf-lbl mf-auto-txt" x="600" y="168" text-anchor="middle">approve</text>
+          <path class="mf-arrow mf-den" d="M556 206 L594 206"/>
+          <text class="mf-lbl mf-den-txt" x="575" y="198" text-anchor="middle">refuse</text>
 
           <g>
             <animateMotion dur="7s" repeatCount="indefinite"><mpath href="#mf-path"/></animateMotion>
