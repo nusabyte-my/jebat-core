@@ -47,6 +47,16 @@
 <link rel="stylesheet" href="assets/jebat-rehaul.css?v=20261029" />
 <link rel="stylesheet" href="assets/jebat-immersive.css?v=20261030" />
 <link rel="stylesheet" href="assets/jebat-updates.css?v=20261030" />
+<style>
+  /* hero revamp: full-width animation below the copy */
+  .hero-grid { grid-template-columns: 1fr !important; gap: 40px; }
+  .hero-copy { text-align: center; max-width: 76ch; margin: 0 auto; }
+  .hero-copy .cta-row { justify-content: center; }
+  .hero-lead { margin-left: auto; margin-right: auto; }
+  .orchestration { min-height: 0; padding: 28px; }
+  .orchestration-stage { grid-template-columns: 1fr !important; }
+  .orchestration .mcp-flow { display: block; width: 100%; height: auto; }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -117,13 +127,13 @@
             .mcp-flow .mf-node rect { fill: var(--jc-glass-dark); stroke: var(--jc-dark-line); stroke-width: 1.2; }
             .mcp-flow .mf-gate path { fill: var(--jc-glass-dark); stroke: var(--jc-dark-accent); stroke-width: 1.3; }
             .mcp-flow .mf-deny rect { fill: var(--jc-glass-dark); stroke: #FF8D78; stroke-width: 1.2; }
-            .mcp-flow .mf-t { fill: var(--jc-on-dark); font-size: 12px; font-weight: 600; text-anchor: middle; }
-            .mcp-flow .mf-s { fill: var(--jc-dark-muted); font-size: 8.5px; text-anchor: middle; }
+            .mcp-flow .mf-t { fill: var(--jc-on-dark); font-size: 14px; font-weight: 600; text-anchor: middle; }
+            .mcp-flow .mf-s { fill: var(--jc-dark-muted); font-size: 10px; text-anchor: middle; }
             .mcp-flow .mf-arrow { stroke: var(--jc-dark-muted); stroke-width: 1.3; fill: none; marker-end: url(#mf-arr); opacity: .55; }
             .mcp-flow .mf-arrow.mf-auto { stroke: var(--jc-success-on-dark); marker-end: url(#mf-arr-auto); opacity: 1; }
             .mcp-flow .mf-arrow.mf-conf { stroke: var(--jc-dark-accent); marker-end: url(#mf-arr-conf); opacity: 1; }
             .mcp-flow .mf-arrow.mf-den { stroke: #FF8D78; marker-end: url(#mf-arr-den); opacity: 1; }
-            .mcp-flow .mf-lbl { fill: var(--jc-dark-muted); font-size: 9px; }
+            .mcp-flow .mf-lbl { fill: var(--jc-dark-muted); font-size: 10px; }
             .mcp-flow .mf-auto-txt { fill: var(--jc-success-on-dark); }
             .mcp-flow .mf-conf-txt { fill: var(--jc-dark-accent); }
             .mcp-flow .mf-den-txt { fill: #FF8D78; }
