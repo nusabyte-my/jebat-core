@@ -72,6 +72,22 @@
   .intel-list .meta { font-family: var(--jc-mono); font-size: 11px; color: var(--jc-slate); display: block; margin-top: 2px; }
   .intel-list .desc { display: block; font-size: 12px; color: var(--jc-slate); margin-top: 4px; }
   @media (max-width: 900px) { .intel-grid { grid-template-columns: 1fr; } }
+  .proof-workflow, .proof-cases { margin-top: 56px; }
+  .proof-workflow-head h3, .proof-cases-head h3 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0 0 8px; }
+  .proof-workflow-head p { color: var(--jc-slate); margin: 0 0 24px; max-width: 56ch; }
+  .proof-steps { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+  .proof-step { flex: 1 1 140px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 16px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .proof-step .step-n { font-family: var(--jc-mono); font-size: 11px; color: var(--jc-accent); font-weight: 700; }
+  .proof-step .step-t { font-size: 15px; font-weight: 700; color: var(--jc-ink); }
+  .proof-step .step-d { font-size: 12px; color: var(--jc-slate); line-height: 1.4; }
+  .step-arr { align-self: center; color: var(--jc-accent); font-size: 18px; flex-shrink: 0; }
+  .proof-cases-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .proof-case { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .proof-case .case-tag { font-family: var(--jc-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--jc-accent); }
+  .proof-case h4 { font-size: 16px; margin: 0; color: var(--jc-ink); }
+  .proof-case p { font-size: 13px; color: var(--jc-slate); line-height: 1.5; margin: 0; }
+  @media (max-width: 760px) { .proof-cases-grid { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -237,6 +253,52 @@ JEBAT v8.5.2
   agentix      0 deployed solutions · 0 recorded runs
   sessions     0 saved</pre>
       <p class="demo-note">Recorded output only. These controls do not run commands or report production health.</p>
+    </div>
+  </div>
+  <div class="wrap proof-workflow">
+    <div class="proof-workflow-head">
+      <h3>How a mission runs.</h3>
+      <p>Every task walks the same governed path — from ask to signed ledger entry.</p>
+    </div>
+    <div class="proof-steps">
+      <div class="proof-step"><span class="step-n">01</span><span class="step-t">Ask</span><span class="step-d">CLI, Telegram, WhatsApp, or cockpit</span></div>
+      <span class="step-arr" aria-hidden="true">→</span>
+      <div class="proof-step"><span class="step-n">02</span><span class="step-t">Dispatch</span><span class="step-d">Router picks a specialist from the 19-officer fleet</span></div>
+      <span class="step-arr" aria-hidden="true">→</span>
+      <div class="proof-step"><span class="step-n">03</span><span class="step-t">Execute</span><span class="step-d">Governed tools run inside a sandboxed workspace</span></div>
+      <span class="step-arr" aria-hidden="true">→</span>
+      <div class="proof-step"><span class="step-n">04</span><span class="step-t">Gate</span><span class="step-d">Dangerous calls pause for your approval</span></div>
+      <span class="step-arr" aria-hidden="true">→</span>
+      <div class="proof-step"><span class="step-n">05</span><span class="step-t">Verdict</span><span class="step-d">PASS, FAIL, or ADVISORY — with evidence</span></div>
+      <span class="step-arr" aria-hidden="true">→</span>
+      <div class="proof-step"><span class="step-n">06</span><span class="step-t">Ledger</span><span class="step-d">Hash-chained entry you can inspect later</span></div>
+    </div>
+  </div>
+  <div class="wrap proof-cases">
+    <div class="proof-cases-head">
+      <h3>Where it earns its keep.</h3>
+    </div>
+    <div class="proof-cases-grid">
+      <div class="proof-case">
+        <span class="case-tag">Hang Lekiu</span>
+        <h4>Exposure audit</h4>
+        <p>Maps your external attack surface — DNS, TLS, open ports, shadow infrastructure — then hands you a prioritised hardening plan.</p>
+      </div>
+      <div class="proof-case">
+        <span class="case-tag">Hang Jebat</span>
+        <h4>Authorized pentest</h4>
+        <p>Discovers and proves vulnerabilities with reproducible steps, then retests after you ship the fix.</p>
+      </div>
+      <div class="proof-case">
+        <span class="case-tag">Walinong Sari</span>
+        <h4>SEO recovery</h4>
+        <p>Crawls your site, diagnoses ranking regressions, and ships fixes with tracked before / after evidence.</p>
+      </div>
+      <div class="proof-case">
+        <span class="case-tag">Hang Lekir</span>
+        <h4>Fullstack feature ship</h4>
+        <p>Plans, builds, and deploys a feature end-to-end — with tests and a reviewable diff, not a promise.</p>
+      </div>
     </div>
   </div>
 </section>
