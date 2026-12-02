@@ -51,8 +51,8 @@
   --text-inverse:        #080a09;
   --text-inverse:        #08090a;
 
-  --font-display:        'Space Grotesk', 'Inter', -apple-system, sans-serif;
-  --font-body:           'Inter', -apple-system, sans-serif;
+  --font-display:        'IBM Plex Mono', IBM Plex Sans, -apple-system, sans-serif;
+  --font-body:           IBM Plex Sans, -apple-system, sans-serif;
   --font-mono:           'JetBrains Mono', 'Berkeley Mono', monospace;
 
   /* ── 5. Borders & Rings ── */
