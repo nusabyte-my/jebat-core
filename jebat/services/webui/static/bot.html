@@ -42,6 +42,10 @@ tr:hover td { background: var(--surface-2); }
 .caps .card h2 { color: var(--copper); }
 code { font-family: var(--mono); font-size: 12px; background: var(--surface-3); padding: 1px 6px; border-radius: 5px; }
 .rule { color: var(--muted); font-size: 12px; }
+.btn { font: 500 12.5px var(--mono); color: var(--accent-ink); background: var(--accent); border: none; border-radius: 6px; padding: 7px 14px; cursor: pointer; }
+.btn:hover { filter: brightness(1.06); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+#pair-result { margin-top: 10px; font-family: var(--mono); font-size: 13px; color: var(--accent); }
 @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -87,6 +91,8 @@ code { font-family: var(--mono); font-size: 12px; background: var(--surface-3); 
       <div>
         <div class="big" id="setup-state">…</div>
         <div class="meta" id="setup-meta">—</div>
+        <button class="btn" id="mint" style="margin-top:12px">Mint pairing code</button>
+        <div id="pair-result"></div>
       </div>
       <div>
         <p class="meta">Pairing is CLI-first. Mint a code, message the bot, serve:</p>
@@ -174,6 +180,25 @@ async function refresh() {
   }
 }
 refresh();
+
+$('mint').addEventListener('click', async () => {
+  const btn = $('mint');
+  btn.disabled = true; btn.textContent = 'Minting…';
+  const out = $('pair-result');
+  out.style.color = 'var(--accent)';
+  try {
+    const r = await fetch('/webui/api/bot/pair', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || r.status);
+    out.textContent = `Code ${d.code} — ${d.instruction}`;
+    refresh();
+  } catch (e) {
+    out.style.color = 'var(--danger)';
+    out.textContent = `Failed: ${e.message}`;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Mint pairing code';
+  }
+});
 </script>
 </body>
 </html>
