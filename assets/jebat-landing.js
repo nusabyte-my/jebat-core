@@ -308,7 +308,7 @@ fetch('assets/agentix-specialists.json').then(response => {
 
 // Guided experience: preserve all content, reveal one task-focused view at a time.
 const experienceViews = {
-  command: ['command'],
+  command: ['command', 'intel'],
   proof: ['proof', 'project-audit'],
   capabilities: ['creative', 'platform', 'memory', 'learning', 'workbench', 'specialists', 'mcp', 'updates'],
   setup: ['mcp-deploy', 'deploy', 'faq']
@@ -347,6 +347,7 @@ const experienceRoutes = {
   command: 'command',
   proof: 'proof',
   'project-audit': 'proof',
+  intel: 'command',
   creative: 'capabilities',
   platform: 'capabilities',
   memory: 'capabilities',
@@ -365,7 +366,19 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     if (route) selectExperience(route);
   });
 });
-selectExperience('command');
+// A deep link must select its own view: /#proof has to land on the proof
+// section, not on the hero that selectExperience('command') would force.
+function experienceRouteForHash() {
+  const id = location.hash.slice(1);
+  return experienceRoutes[id] || null;
+}
+function syncExperienceToHash() {
+  const route = experienceRouteForHash();
+  if (route) selectExperience(route);
+  else selectExperience('command');
+}
+syncExperienceToHash();
+window.addEventListener('hashchange', syncExperienceToHash);
 
 const UPDATE_CONTENT = {
   parallel: {
