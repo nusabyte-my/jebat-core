@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T04:00:01+00:00",
+  "updated": "2026-12-03T10:00:01+00:00",
   "cve": [
     {
       "id": "CVE-2026-125160",
@@ -90,10 +90,10 @@
       "points": 54
     },
     {
-      "title": "Show HN: Fabric \u2013 Reports-as-Code for Cybersecurity",
-      "url": "https://blackstork.io/fabric/",
-      "date": "2024-09-04",
-      "points": 1
+      "title": "Ask HN: How to deal with a cybersecurity org that has jumped the shark?",
+      "url": "https://news.ycombinator.com/item?id=39982198",
+      "date": "2024-04-09",
+      "points": 8
     }
   ]
 }
