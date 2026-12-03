@@ -1,6 +1,13 @@
 {
-  "updated": "2026-12-03T16:00:01+00:00",
+  "updated": "2026-12-03T22:00:02+00:00",
   "cve": [
+    {
+      "id": "CVE-2026-87887",
+      "product": "Acronis Acronis Backup",
+      "name": "Acronis Acronis Backup Incorrect Authorization Vulnerability",
+      "added": "2026-12-03",
+      "desc": "Acronis Backup plugin for cPanel & WHM and Acronis Backup extension for Plesk contain an incorrect authorization vulnerability that allows for sensitive information disclosure."
+    },
     {
       "id": "CVE-2026-125160",
       "product": "TYPO3 TYPO3 CMS",
@@ -35,13 +42,6 @@
       "name": "Drupal Core Improper Check for Unusual or Exceptional Conditions Vulnerability",
       "added": "2026-11-27",
       "desc": "Drupal Core contains an improper check for unusual or exceptional conditions vulnerability that allows an unauthenticated remote attacker to take over a site via the exposed Drupal installer when the site is in one of the affected unusual o"
-    },
-    {
-      "id": "CVE-2026-103406",
-      "product": "Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router",
-      "name": "Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router OS Command Injection Vulnerability",
-      "added": "2026-11-25",
-      "desc": "Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router contain an OS command injection vulnerability that could allow a remote attacker to execute arbitrary commands as root via a specially crafted salt mi"
     }
   ],
   "ai": [
@@ -72,12 +72,6 @@
   ],
   "cyber": [
     {
-      "title": "Show HN: How to analyze your LLM output \u2013 A behavioural health monitor for LLMs",
-      "url": "https://splabs.io",
-      "date": "2026-05-19",
-      "points": 10
-    },
-    {
       "title": "Show HN: ThreatCluster \u2013 Automatically cluster cybersecurity news",
       "url": "https://threatcluster.io/trending",
       "date": "2025-07-21",
@@ -94,6 +88,12 @@
       "url": "https://github.com/tide-foundation/tidecloak-gettingstarted",
       "date": "2024-12-19",
       "points": 54
+    },
+    {
+      "title": "Show HN: Fabric \u2013 Reports-as-Code for Cybersecurity",
+      "url": "https://blackstork.io/fabric/",
+      "date": "2024-09-04",
+      "points": 1
     }
   ]
 }
