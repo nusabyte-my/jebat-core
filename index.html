@@ -43,7 +43,7 @@
 <link rel="preload" href="assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=poppins" />
-<link rel="stylesheet" href="assets/jebat-landing.css?v=20261202" />
+<link rel="stylesheet" href="assets/jebat-landing.css?v=20261203" />
 <link rel="stylesheet" href="assets/jebat-rehaul.css?v=20261029" />
 <link rel="stylesheet" href="assets/jebat-immersive.css?v=20261202" />
 <link rel="stylesheet" href="assets/jebat-updates.css?v=20261030" />
@@ -240,7 +240,7 @@
   @media (max-width: 1100px) { .mcp-cases { grid-template-columns: repeat(2, minmax(0,1fr)); } }
   @media (max-width: 600px) { .mcp-cases { grid-template-columns: 1fr; } }
   /* ── #specialists: cards + detail panel ── */
-  .specialist-view { display: grid; gap: 26px; }
+  .specialist-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .specialist-cats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 2px; }
   .cat-chip { min-height: 44px; padding: 0 14px; font-family: var(--jc-mono); font-size: 12px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); background: transparent; color: var(--jc-dark-muted); cursor: pointer; transition: border-color var(--jc-dur) var(--jc-ease), color var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease); }
   .cat-chip:hover { border-color: var(--jc-dark-accent); color: var(--jc-on-dark); }
@@ -249,7 +249,11 @@
   .specialist-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
   .scard { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: var(--jc-rad-sm); cursor: pointer; transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease); }
   .scard h4 { margin: 0; font-size: 13px; color: var(--jc-ink); font-weight: 600; letter-spacing: -.01em; }
-  .scard p { margin: 0; font-size: 11px; color: var(--jc-slate); }
+  .scard h4 { flex: none; }
+  .specialist-view > * { min-width: 0; }
+  .scard p { margin: 0; font-size: 12px; color: var(--jc-slate); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sd-empty { margin: 0; font-size: 13px; color: var(--jc-slate); }
+  .scard[aria-selected="true"] { border-color: var(--jc-dark-accent); background: color-mix(in srgb, var(--jc-dark-accent) 10%, var(--jc-card)); box-shadow: inset 3px 0 0 var(--jc-dark-accent); }
   .scard:hover { border-color: var(--jc-dark-accent); box-shadow: var(--jc-sh-ink); background: color-mix(in srgb, var(--jc-dark-accent) 6%, transparent); }
   .scard:focus-visible { outline: 2px solid var(--jc-dark-accent); outline-offset: 2px; }
   .specialist-detail { display: flex; align-items: start; gap: 12px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: var(--jc-rad); padding: 18px 22px; min-height: 56px; }
@@ -361,23 +365,6 @@
             <marker id="mf-arr-den" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF8D78"/></marker>
             <path id="mf-path" d="M80 74 L869 74" fill="none" stroke="none"/>
           </defs>
-          <style>
-            .mcp-flow .mf-node rect { fill: url(#mf-node-fill); stroke: var(--jc-dark-line); stroke-width: 1.3; }
-            .mcp-flow .mf-gate path { fill: url(#mf-gate-fill); stroke: var(--jc-dark-accent); stroke-width: 1.5; }
-            .mcp-flow .mf-deny rect { fill: url(#mf-node-fill); stroke: #FF8D78; stroke-width: 1.3; }
-            .mcp-flow .mf-t { fill: var(--jc-on-dark); font-family: var(--jc-display); font-size: 15px; font-weight: 600; text-anchor: middle; }
-            .mcp-flow .mf-s { fill: var(--jc-dark-muted); font-family: var(--jc-body); font-size: 12px; font-weight: 500; text-anchor: middle; }
-            .mcp-flow .mf-s-sm { font-size: 10.5px; }
-            .mcp-flow .mf-sc { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 12px; text-anchor: middle; }
-            .mcp-flow .mf-arrow { stroke: var(--jc-dark-muted); stroke-width: 1.4; stroke-linecap: round; fill: none; marker-end: url(#mf-arr); opacity: .55; }
-            .mcp-flow .mf-arrow.mf-auto { stroke: var(--jc-success-on-dark); marker-end: url(#mf-arr-auto); opacity: 1; }
-            .mcp-flow .mf-arrow.mf-conf { stroke: var(--jc-dark-accent); marker-end: url(#mf-arr-conf); opacity: 1; }
-            .mcp-flow .mf-arrow.mf-den { stroke: #FF8D78; marker-end: url(#mf-arr-den); opacity: 1; }
-            .mcp-flow .mf-lbl { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 11px; }
-            .mcp-flow .mf-auto-txt { fill: var(--jc-success-on-dark); }
-            .mcp-flow .mf-conf-txt { fill: var(--jc-dark-accent); }
-            .mcp-flow .mf-den-txt { fill: #FF8D78; }
-          </style>
 
           <g class="mf-node"><rect x="20" y="44" width="120" height="60" rx="10"/><text class="mf-t" x="80" y="72">Agent</text><text class="mf-s" x="80" y="94">request / channel</text></g>
           <g class="mf-node"><rect x="184" y="44" width="200" height="60" rx="10"/><text class="mf-t" x="284" y="72">Allowlist + tier</text><text class="mf-s mf-s-sm" x="284" y="94">AUTO · CONFIRM · DANGEROUS</text></g>
@@ -396,7 +383,7 @@
           <path class="mf-arrow mf-conf" d="M464 120 L464 178"/>
           <text class="mf-lbl mf-conf-txt" x="474" y="142">CONFIRM / DANGEROUS</text>
           <path class="mf-arrow mf-auto" d="M556 190 L584 190 L584 160 L676 160 L676 106"/>
-          <text class="mf-lbl mf-auto-txt" x="600" y="151">approve</text>
+          <text class="mf-lbl mf-auto-txt" x="614" y="151">approve</text>
           <path class="mf-arrow mf-den" d="M556 216 L594 216"/>
 
           <g>
@@ -760,19 +747,6 @@ jebat learning search "AutoMimpi" --kind dream</pre></div>
             <path d="M0 0 L10 5 L0 10 z" fill="var(--jc-ink)"/>
           </marker>
         </defs>
-        <style>
-          .mcp-bx { fill: var(--jc-paper); stroke: var(--jc-line); stroke-width: 1.5; }
-          .mcp-bx-t { fill: var(--jc-ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
-          .mcp-bx-s { fill: var(--jc-ink); opacity: 0.62; font-size: 9.5px; text-anchor: middle; }
-          .mcp-bx-d { fill: var(--jc-paper); stroke: var(--jc-copper); stroke-width: 1.5; }
-          .mcp-bx-c { fill: var(--jc-paper); stroke: var(--jc-bara); stroke-width: 1.5; }
-          .mcp-bx-e { fill: var(--jc-paper); stroke: var(--jc-error); stroke-width: 1.5; }
-          .mcp-arw { stroke: var(--jc-ink); stroke-width: 1.4; fill: none; marker-end: url(#mcp-arr); opacity: 0.5; }
-          .mcp-arw-auto { stroke: var(--jc-pucuk); opacity: 1; }
-          .mcp-arw-conf { stroke: var(--jc-bara); opacity: 1; }
-          .mcp-arw-den { stroke: var(--jc-error); opacity: 1; }
-          .mcp-lbl { fill: var(--jc-ink); font-size: 9.5px; }
-        </style>
 
         <rect class="mcp-bx" x="20" y="48" width="176" height="64" rx="8"/>
         <text class="mcp-bx-t" x="108" y="75">Allowlist + tier</text>
@@ -911,32 +885,7 @@ jebat config import -s omp --dry-run</pre>
       </div>
       <!-- specialist cards -->
       <div class="specialist-grid" id="specialist-grid" aria-label="Agentix specialist catalog">
-        <article class="scard" data-cat="all code"><h4>code-reviewer</h4><p>Reviews diffs, flags risk, enforces style.</p></article>
-        <article class="scard" data-cat="all code"><h4>test-writer</h4><p>Writes and maintains test coverage.</p></article>
-        <article class="scard" data-cat="all code"><h4>codebase-investigator</h4><p>Traces symbols, call paths, and history.</p></article>
-        <article class="scard" data-cat="all content"><h4>copy-writer</h4><p>Drafts copy, headlines, and messaging.</p></article>
-        <article class="scard" data-cat="all content"><h4>marketing-strategist</h4><p>Plans positioning, funnels, and campaigns.</p></article>
-        <article class="scard" data-cat="all content"><h4>seo-auditor</h4><p>Audits metadata, indexability, and structure.</p></article>
-        <article class="scard" data-cat="all content"><h4>ads-manager</h4><p>Runs paid campaigns and ROAS.</p></article>
-        <article class="scard" data-cat="all content"><h4>email-lifecycle</h4><p>Builds drip and nurture sequences.</p></article>
-        <article class="scard" data-cat="all security"><h4>security-audit</h4><p>Reviews access, controls, and exposure.</p></article>
-        <article class="scard" data-cat="all security"><h4>mcp-auditor</h4><p>Audits MCP servers, tools, and schemas.</p></article>
-        <article class="scard" data-cat="all security"><h4>osint-recon</h4><p>Open-source intelligence gathering.</p></article>
-        <article class="scard" data-cat="all security"><h4>dependency-auditor</h4><p>Scans dependencies for vulnerabilities.</p></article>
-        <article class="scard" data-cat="all security"><h4>incident-responder</h4><p>Leads incident triage and response.</p></article>
-        <article class="scard" data-cat="all ops"><h4>release-manager</h4><p>Coordinates releases and handoffs.</p></article>
-        <article class="scard" data-cat="all ops"><h4>ops-reporter</h4><p>Compiles operational reports.</p></article>
-        <article class="scard" data-cat="all ops"><h4>uptime-sentinel</h4><p>Monitors availability and alerts.</p></article>
-        <article class="scard" data-cat="all ops"><h4>support-triage</h4><p>Routes and prioritizes support.</p></article>
-        <article class="scard" data-cat="all data"><h4>data-analyst</h4><p>Queries data and surfaces insights.</p></article>
-        <article class="scard" data-cat="all data"><h4>unit-economist</h4><p>Models costs, margins, and LTV.</p></article>
-        <article class="scard" data-cat="all content"><h4>doc-writer</h4><p>Writes documentation and runbooks.</p></article>
-        <article class="scard" data-cat="all security"><h4>reverse-engineer</h4><p>Recovers names, types, structs from binaries.</p></article>
-        <article class="scard" data-cat="all ops"><h4>nusabyte-fleet</h4><p>Dispatches tasks across the fleet.</p></article>
-        <article class="scard" data-cat="all content"><h4>skill-auditor</h4><p>Audits skill definitions and behavior.</p></article>
-        <article class="scard" data-cat="all content"><h4>ui-critic</h4><p>Reviews UI/UX and visual hierarchy.</p></article>
-        <article class="scard" data-cat="all content"><h4>competitor-watch</h4><p>Tracks competitor moves and positioning.</p></article>
-        <article class="scard" data-cat="all content"><h4>contract-reviewer</h4><p>Reviews contracts and legal terms.</p></article>
+        <p class="sd-empty">Loading specialist catalog…</p>
       </div>
       <!-- detail panel -->
       <div class="specialist-detail" id="specialist-detail" aria-live="polite">
@@ -1014,32 +963,6 @@ jebat agentix runs</pre>
           <marker id="ma-arr-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-bara)"/></marker>
           <marker id="ma-arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-error)"/></marker>
         </defs>
-        <style>
-          .mcp-anim text { font-family: var(--jc-display); }
-          .mcp-anim .ma-stage { cursor: default; }
-          .mcp-anim .ma-box { fill: url(#ma-node); stroke: var(--jc-dark-line); stroke-width: 1.3; transition: stroke var(--jc-dur) var(--jc-ease), fill var(--jc-dur) var(--jc-ease); }
-          .mcp-anim .ma-t { fill: var(--jc-on-dark); font-size: 14px; font-weight: 600; text-anchor: middle; }
-          .mcp-anim .ma-s { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 11px; text-anchor: middle; }
-          .mcp-anim .ma-n { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 11px; text-anchor: middle; }
-          .mcp-anim .ma-gate { fill: rgba(201,122,64,.14); stroke: var(--jc-dark-accent); stroke-width: 1.5; transition: stroke var(--jc-dur) var(--jc-ease), fill var(--jc-dur) var(--jc-ease); }
-          .mcp-anim .ma-line { stroke: var(--jc-dark-line); stroke-width: 1.6; fill: none; }
-          .mcp-anim .ma-br { stroke-width: 1.6; fill: none; opacity: .3; transition: opacity var(--jc-dur) var(--jc-ease), stroke-width var(--jc-dur) var(--jc-ease); }
-          .mcp-anim .ma-br-a { stroke: var(--jc-pucuk); marker-end: url(#ma-arr-a); }
-          .mcp-anim .ma-br-c { stroke: var(--jc-bara); marker-end: url(#ma-arr-c); }
-          .mcp-anim .ma-br-d { stroke: var(--jc-error); marker-end: url(#ma-arr-d); }
-          .mcp-anim .ma-br.live { opacity: 1; stroke-width: 2.4; }
-          .mcp-anim .ma-lbl { font-family: var(--jc-mono); font-size: 11px; font-weight: 600; }
-          .mcp-anim .ma-out { fill: url(#ma-node); stroke: var(--jc-dark-line); stroke-width: 1.3; transition: stroke var(--jc-dur) var(--jc-ease), fill var(--jc-dur) var(--jc-ease); }
-          .mcp-anim .ma-out-t { font-size: 13px; font-weight: 600; text-anchor: middle; }
-          .mcp-anim .ma-out-s { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 11px; text-anchor: middle; }
-          .mcp-anim .ma-packet { transition: transform 1.6s var(--jc-ease); }
-          .mcp-anim .ma-pulse { fill: var(--jc-dark-accent); }
-          .mcp-anim .ma-halo { fill: var(--jc-dark-accent); opacity: .18; animation: ma-breathe 2.4s ease-in-out infinite; }
-          .mcp-anim .ma-stage[data-on] .ma-box, .mcp-anim .ma-stage[data-on] .ma-gate { stroke: var(--jc-dark-accent); fill: rgba(201,122,64,.26); }
-          .mcp-anim .ma-out[data-on] { stroke: currentColor; fill: rgba(201,122,64,.22); }
-          @keyframes ma-breathe { 0%,100% { opacity: .12; } 50% { opacity: .3; } }
-          @media (prefers-reduced-motion: reduce) { .mcp-anim .ma-packet { transition: none; } .mcp-anim .ma-halo { animation: none; } }
-        </style>
 
         <!-- stage rail: Client · Allowlist · Gate · Ledger. Gate→tools/call is the AUTO branch. -->
         <path class="ma-line" d="M170 112 L212 112 M378 112 L430 112 M760 112 L790 112"/>
@@ -1051,15 +974,15 @@ jebat agentix runs</pre>
 
         <!-- five stages -->
         <g class="ma-stage" data-stage="0"><rect class="ma-box" x="20" y="76" width="150" height="72" rx="12"/><text class="ma-n" x="95" y="68">1</text><text class="ma-t" x="95" y="107">Client</text><text class="ma-s" x="95" y="128">IDE / CLI</text></g>
-        <g class="ma-stage" data-stage="1"><rect class="ma-box" x="212" y="76" width="166" height="72" rx="12"/><text class="ma-n" x="295" y="68">2</text><text class="ma-t" x="295" y="107">Allowlist</text><text class="ma-s" x="295" y="128">JEBAT_MCP_TOOLS_ALLOW</text></g>
+        <g class="ma-stage" data-stage="1"><rect class="ma-box" x="206" y="76" width="178" height="72" rx="12"/><text class="ma-n" x="295" y="68">2</text><text class="ma-t" x="295" y="107">Allowlist</text><text class="ma-s" x="295" y="128">JEBAT_MCP_TOOLS_ALLOW</text></g>
         <g class="ma-stage" data-stage="2"><path class="ma-gate" d="M480 62 L530 112 L480 162 L430 112 Z"/><text class="ma-n" x="468" y="56" text-anchor="end">3</text><text class="ma-t" x="480" y="109">Gate</text><text class="ma-s" x="480" y="128">safety_tier</text></g>
         <g class="ma-stage" data-stage="3"><rect class="ma-box" x="590" y="76" width="170" height="72" rx="12"/><text class="ma-n" x="675" y="68">4</text><text class="ma-t" x="675" y="107">tools/call</text><text class="ma-s" x="675" y="128">JSON-RPC → server</text></g>
         <g class="ma-stage" data-stage="4"><rect class="ma-box" x="790" y="76" width="170" height="72" rx="12"/><text class="ma-n" x="875" y="68">5</text><text class="ma-t" x="875" y="107">Ledger</text><text class="ma-s" x="875" y="128">hash-chained</text></g>
 
         <!-- outcome nodes: each branch ends somewhere real -->
-        <g class="ma-out" data-out="dangerous" style="color:var(--jc-error)"><rect x="615" y="6" width="230" height="40" rx="12"/><text class="ma-out-t" x="730" y="23" fill="var(--jc-error)">DANGEROUS · Refused</text><text class="ma-out-s" x="730" y="39">nothing executes</text></g>
-        <g class="ma-out" data-out="confirm" style="color:var(--jc-bara)"><rect x="20" y="186" width="262" height="40" rx="12"/><text class="ma-out-t" x="151" y="203" fill="var(--jc-bara)">CONFIRM · Approval required</text><text class="ma-out-s" x="151" y="219">exact arguments shown · approve in CLI</text></g>
-        <g class="ma-out" data-out="auto" style="color:var(--jc-pucuk)"><rect x="600" y="148" width="160" height="40" rx="12"/><text class="ma-out-t" x="680" y="165" fill="var(--jc-pucuk)">AUTO · Runs</text><text class="ma-out-s" x="680" y="181">no prompt</text></g>
+        <g class="ma-out" data-out="dangerous" style="color:var(--jc-error)"><rect x="615" y="2" width="230" height="48" rx="12"/><text class="ma-out-t" x="730" y="21" fill="var(--jc-error)">DANGEROUS · Refused</text><text class="ma-out-s" x="730" y="39">nothing executes</text></g>
+        <g class="ma-out" data-out="confirm" style="color:var(--jc-bara)"><rect x="12" y="184" width="290" height="48" rx="12"/><text class="ma-out-t" x="157" y="203" fill="var(--jc-bara)">CONFIRM · Approval required</text><text class="ma-out-s" x="157" y="221">exact args shown · approve in CLI</text></g>
+        <g class="ma-out" data-out="auto" style="color:var(--jc-pucuk)"><rect x="600" y="146" width="164" height="48" rx="12"/><text class="ma-out-t" x="682" y="165" fill="var(--jc-pucuk)">AUTO · Runs</text><text class="ma-out-s" x="682" y="183">no prompt</text></g>
 
         <!-- travelling packet -->
         <g class="ma-packet" style="transform:translate(95px,112px)"><circle class="ma-halo" r="13"/><circle class="ma-pulse" r="6"/></g>
@@ -1428,7 +1351,7 @@ jebat mcp ide-config</pre>
   </div>
 </footer>
 
-<script src="assets/jebat-landing.js?v=20261202" defer></script>
+<script src="assets/jebat-landing.js?v=20261203" defer></script>
 <script type="module" src="assets/jebat-hero-sticker.js"></script>
 <script>
 (function () {
@@ -1466,34 +1389,13 @@ jebat mcp ide-config</pre>
     var sdName = document.getElementById('sd-name');
     var sdPurpose = document.getElementById('sd-purpose');
     var cats = document.querySelectorAll('.cat-chip');
-    var cards = grid ? grid.querySelectorAll('.scard') : [];
-    var purposes = {
-      'code-reviewer': 'Reviews diffs, flags risk, enforces style.',
-      'test-writer': 'Writes and maintains test coverage.',
-      'codebase-investigator': 'Traces symbols, call paths, and history.',
-      'copy-writer': 'Drafts copy, headlines, and messaging.',
-      'marketing-strategist': 'Plans positioning, funnels, and campaigns.',
-      'seo-auditor': 'Audits metadata, indexability, and structure.',
-      'ads-manager': 'Runs paid campaigns and ROAS.',
-      'email-lifecycle': 'Builds drip and nurture sequences.',
-      'security-audit': 'Reviews access, controls, and exposure.',
-      'mcp-auditor': 'Audits MCP servers, tools, and schemas.',
-      'osint-recon': 'Open-source intelligence gathering.',
-      'dependency-auditor': 'Scans dependencies for vulnerabilities.',
-      'incident-responder': 'Leads incident triage and response.',
-      'release-manager': 'Coordinates releases and handoffs.',
-      'ops-reporter': 'Compiles operational reports.',
-      'uptime-sentinel': 'Monitors availability and alerts.',
-      'support-triage': 'Routes and prioritizes support.',
-      'data-analyst': 'Queries data and surfaces insights.',
-      'unit-economist': 'Models costs, margins, and LTV.',
-      'doc-writer': 'Writes documentation and runbooks.',
-      'reverse-engineer': 'Recovers names, types, structs from binaries.',
-      'nusabyte-fleet': 'Dispatches tasks across the fleet.',
-      'skill-auditor': 'Audits skill definitions and behavior.',
-      'ui-critic': 'Reviews UI/UX and visual hierarchy.',
-      'competitor-watch': 'Tracks competitor moves and positioning.',
-      'contract-reviewer': 'Reviews contracts and legal terms.'
+    var cards = [];
+    var CATS = {
+      code: ['code-reviewer', 'test-writer', 'codebase-investigator'],
+      content: ['copy-writer', 'marketing-strategist', 'seo-auditor', 'ads-manager', 'email-lifecycle', 'doc-writer', 'ui-critic', 'competitor-watch', 'contract-reviewer'],
+      security: ['security-audit', 'mcp-auditor', 'osint-recon', 'dependency-auditor', 'incident-responder'],
+      ops: ['release-manager', 'ops-reporter', 'uptime-sentinel', 'support-triage', 'reverse-engineer', 'nusabyte-fleet', 'skill-auditor'],
+      data: ['data-analyst', 'unit-economist']
     };
     function setActiveCard(el) {
       cards.forEach(function (c) { c.setAttribute('aria-selected', 'false'); c.tabIndex = -1; });
@@ -1501,24 +1403,45 @@ jebat mcp ide-config</pre>
       el.setAttribute('aria-selected', 'true'); el.tabIndex = 0;
       var name = el.querySelector('h4').textContent;
       if (sdName) sdName.textContent = name;
-      if (sdPurpose) sdPurpose.textContent = purposes[name] || '';
+      if (sdPurpose) sdPurpose.textContent = el.querySelector('p').textContent;
     }
-    if (grid && cards[0]) setActiveCard(cards[0]);
-    cards.forEach(function (c) {
-      c.addEventListener('click', function () { setActiveCard(c); });
-      c.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveCard(c); }
+    fetch('assets/agentix-specialists.json')
+      .then(function (r) { if (!r.ok) throw new Error('Catalog unavailable'); return r.json(); })
+      .then(function (data) {
+        var empty = grid.querySelector('.sd-empty'); if (empty) empty.remove();
+        data.specialists.forEach(function (sp) {
+          var catsFor = Object.keys(CATS).filter(function (k) { return CATS[k].indexOf(sp.name) !== -1; });
+          var card = document.createElement('article');
+          card.className = 'scard'; card.tabIndex = -1;
+          card.setAttribute('role', 'option'); card.setAttribute('aria-selected', 'false');
+          card.setAttribute('data-cat', ['all'].concat(catsFor).join(' '));
+          card.innerHTML = '<h4></h4><p></p>';
+          card.querySelector('h4').textContent = sp.name;
+          card.querySelector('p').textContent = sp.description;
+          grid.appendChild(card); cards.push(card);
+          card.addEventListener('click', function () { setActiveCard(card); });
+          card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveCard(card); }
+          });
+        });
+        setActiveCard(cards[0]);
+      })
+      .catch(function () {
+        var empty = grid.querySelector('.sd-empty');
+        if (empty) empty.textContent = 'Specialist catalog unavailable. Run jebat agentix templates.';
       });
-    });
     cats.forEach(function (cat) {
       cat.addEventListener('click', function () {
         cats.forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
         cat.classList.add('on'); cat.setAttribute('aria-selected', 'true');
         var c = cat.getAttribute('data-cat');
+        var first = null;
         cards.forEach(function (card) {
           var show = c === 'all' || card.getAttribute('data-cat').indexOf(c) !== -1;
           card.style.display = show ? '' : 'none';
+          if (show && !first) first = card;
         });
+        if (first && first.getAttribute('aria-selected') !== 'true') setActiveCard(first);
       });
     });
   })();
@@ -1538,8 +1461,8 @@ jebat mcp ide-config</pre>
       { x: 875, name: 'Ledger',     note: 'hash-chained evidence' }
     ];
     var OUTCOMES = {
-      auto:      { x: 680, y: 168, name: 'AUTO',      note: 'runs without a prompt' },
-      confirm:   { x: 151, y: 206, name: 'CONFIRM',   note: 'approval_required, approve in the CLI, then retry' },
+      auto:      { x: 682, y: 170, name: 'AUTO',      note: 'runs without a prompt' },
+      confirm:   { x: 157, y: 208, name: 'CONFIRM',   note: 'approval_required, approve in the CLI, then retry' },
       dangerous: { x: 730, y: 26,  name: 'DANGEROUS', note: 'refused, nothing executes' }
     };
     var LOOP = ['auto', 'confirm', 'dangerous'];
@@ -1583,7 +1506,16 @@ jebat mcp ide-config</pre>
       timer = setTimeout(function () { nextStage(0, kind); }, reduce.matches ? 0 : START_DELAY);
     }
     if (reduce.matches) { move(STAGES[0].x, 112); caption(0, null, STAGES[0].name, STAGES[0].note); return; }
-    start();
+    // timers run only while the figure is on screen
+    function stop() { clearTimeout(timer); timer = null; }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { if (timer === null) start(); }
+          else stop();
+        });
+      }).observe(fig);
+    } else { start(); }
   })();
  </script>
  </body>
