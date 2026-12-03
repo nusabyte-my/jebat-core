@@ -255,6 +255,7 @@ replayButton?.addEventListener('click', async () => {
     orchestration.classList.remove('is-replaying');
     void orchestration.offsetWidth;
     orchestration.classList.add('is-replaying');
+    orchestration.dispatchEvent(new CustomEvent('jebat:replay'));
     replayButton.textContent = 'Replay recorded run';
   } catch {
     replayButton.textContent = 'Recording unavailable — retry';
