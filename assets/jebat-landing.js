@@ -279,32 +279,6 @@ inspectButton?.addEventListener('click', async () => {
   }
 });
 
-// Current specialist catalog, generated from Agentix manifests.
-const catalog = document.getElementById('specialist-catalog');
-const specialistDetail = document.getElementById('specialist-detail');
-fetch('assets/agentix-specialists.json').then(response => {
-  if (!response.ok) throw new Error('Catalog unavailable');
-  return response.json();
-}).then(data => {
-  catalog.replaceChildren();
-  data.specialists.forEach((specialist, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'jchip' + (index === 0 ? ' on' : '');
-    button.textContent = specialist.name;
-    button.setAttribute('aria-pressed', String(index === 0));
-    button.addEventListener('click', () => {
-      catalog.querySelectorAll('button').forEach(item => { item.classList.remove('on'); item.setAttribute('aria-pressed', 'false'); });
-      button.classList.add('on');
-      button.setAttribute('aria-pressed', 'true');
-      specialistDetail.replaceChildren();
-      const name = document.createElement('strong'); name.textContent = specialist.name;
-      const description = document.createElement('span'); description.textContent = specialist.description;
-      specialistDetail.append(name, description);
-    });
-    catalog.appendChild(button);
-  });
-}).catch(() => { catalog.textContent = 'Specialist catalog unavailable. Use jebat agentix templates.'; });
 
 // Guided experience: preserve all content, reveal one task-focused view at a time.
 const experienceViews = {
