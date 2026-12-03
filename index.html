@@ -960,7 +960,7 @@ jebat agentix runs</pre>
           .mcp-anim .ma-arw-c { stroke: var(--jc-bara); marker-end: url(#ma-arr-c); opacity: 1; }
           .mcp-anim .ma-arw-d { stroke: var(--jc-error); marker-end: url(#ma-arr-d); opacity: 1; }
           .mcp-anim .ma-lbl { font-family: var(--jc-mono); font-size: 11px; }
-          .mcp-anim .ma-track { stroke: rgba(225,160,111,.6); stroke-width: 2; fill: none; stroke-dasharray: 6 7; animation: ma-flow 1.4s linear infinite; }
+          .mcp-anim .ma-track { stroke: rgba(225,160,111,.6); stroke-width: 2; fill: none; stroke-dasharray: 6 7; animation: ma-flow 11s linear infinite; }
           .mcp-anim .ma-pulse { fill: var(--jc-dark-accent); }
           .mcp-anim .ma-packet-g { animation: ma-breathe 2.8s ease-in-out infinite; }
           @keyframes ma-flow { to { stroke-dashoffset: -13; } }
@@ -996,8 +996,8 @@ jebat agentix runs</pre>
         <g><rect class="ma-box" x="180" y="150" width="120" height="52" rx="10"/><text class="ma-t" x="240" y="173">Approve</text><text class="ma-s" x="240" y="191">in CLI</text></g>
         <g><rect class="ma-box" x="600" y="12" width="150" height="44" rx="10"/><text class="ma-t" x="675" y="40" style="fill:#FF8D78">Refused</text></g>
 
-        <!-- travelling packet -->
-        <g class="ma-packet-g"><circle class="ma-pulse" r="5"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#ma-main-track"/></animateMotion></circle></g>
+        <!-- travelling packet: slow crawl between stages -->
+        <g class="ma-packet-g"><circle class="ma-pulse" r="5"><animateMotion dur="11s" repeatCount="indefinite"><mpath href="#ma-main-track"/></animateMotion></circle></g>
         <path id="ma-main-track" d="M65 90 L886 90" fill="none" stroke="none"/>
       </svg>
     </figure>
