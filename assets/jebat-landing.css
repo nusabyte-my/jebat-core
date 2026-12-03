@@ -55,3 +55,57 @@ button:disabled{opacity:.4;cursor:not-allowed;pointer-events:none;transform:none
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.btn:hover,.card:hover,.jchip:active{transform:none}}
 @keyframes loading-spin{to{transform:rotate(360deg)}}
 #mcp-deploy{background:var(--jc-paper)!important}
+
+/* inline SVG diagrams (hero governance, MCP travel, MCP deploy) */
+.mcp-flow .mf-node rect { fill: url(#mf-node-fill); stroke: var(--jc-dark-line); stroke-width: 1.3; }
+.mcp-flow .mf-gate path { fill: url(#mf-gate-fill); stroke: var(--jc-dark-accent); stroke-width: 1.5; }
+.mcp-flow .mf-deny rect { fill: url(#mf-node-fill); stroke: #FF8D78; stroke-width: 1.3; }
+.mcp-flow .mf-t { fill: var(--jc-on-dark); font-family: var(--jc-display); font-size: 15px; font-weight: 600; text-anchor: middle; }
+.mcp-flow .mf-s { fill: var(--jc-dark-muted); font-family: var(--jc-body); font-size: 12px; font-weight: 500; text-anchor: middle; }
+.mcp-flow .mf-s-sm { font-size: 10.5px; }
+.mcp-flow .mf-sc { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 12px; text-anchor: middle; }
+.mcp-flow .mf-arrow { stroke: var(--jc-dark-muted); stroke-width: 1.4; stroke-linecap: round; fill: none; marker-end: url(#mf-arr); opacity: .55; }
+.mcp-flow .mf-arrow.mf-auto { stroke: var(--jc-success-on-dark); marker-end: url(#mf-arr-auto); opacity: 1; }
+.mcp-flow .mf-arrow.mf-conf { stroke: var(--jc-dark-accent); marker-end: url(#mf-arr-conf); opacity: 1; }
+.mcp-flow .mf-arrow.mf-den { stroke: #FF8D78; marker-end: url(#mf-arr-den); opacity: 1; }
+.mcp-flow .mf-lbl { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 12px; }
+.mcp-flow .mf-auto-txt { fill: var(--jc-success-on-dark); }
+.mcp-flow .mf-conf-txt { fill: var(--jc-dark-accent); }
+.mcp-flow .mf-den-txt { fill: #FF8D78; }
+
+.mcp-bx { fill: var(--jc-paper); stroke: var(--jc-line); stroke-width: 1.5; }
+.mcp-bx-t { fill: var(--jc-ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.mcp-bx-s { fill: var(--jc-ink); opacity: 0.62; font-size: 11px; text-anchor: middle; }
+.mcp-bx-d { fill: var(--jc-paper); stroke: var(--jc-copper); stroke-width: 1.5; }
+.mcp-bx-c { fill: var(--jc-paper); stroke: var(--jc-bara); stroke-width: 1.5; }
+.mcp-bx-e { fill: var(--jc-paper); stroke: var(--jc-error); stroke-width: 1.5; }
+.mcp-arw { stroke: var(--jc-ink); stroke-width: 1.4; fill: none; marker-end: url(#mcp-arr); opacity: 0.5; }
+.mcp-arw-auto { stroke: var(--jc-pucuk); opacity: 1; }
+.mcp-arw-conf { stroke: var(--jc-bara); opacity: 1; }
+.mcp-arw-den { stroke: var(--jc-error); opacity: 1; }
+.mcp-lbl { fill: var(--jc-ink); font-size: 11px; }
+
+.mcp-anim text { font-family: var(--jc-display); }
+.mcp-anim .ma-stage { cursor: default; }
+.mcp-anim .ma-box { fill: url(#ma-node); stroke: var(--jc-dark-line); stroke-width: 1.3; transition: stroke var(--jc-dur) var(--jc-ease), fill var(--jc-dur) var(--jc-ease); }
+.mcp-anim .ma-t { fill: var(--jc-on-dark); font-size: 14px; font-weight: 600; text-anchor: middle; }
+.mcp-anim .ma-s { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 12px; text-anchor: middle; }
+.mcp-anim .ma-n { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 12px; text-anchor: middle; }
+.mcp-anim .ma-gate { fill: rgba(201,122,64,.14); stroke: var(--jc-dark-accent); stroke-width: 1.5; transition: stroke var(--jc-dur) var(--jc-ease), fill var(--jc-dur) var(--jc-ease); }
+.mcp-anim .ma-line { stroke: var(--jc-dark-line); stroke-width: 1.6; fill: none; }
+.mcp-anim .ma-br { stroke-width: 1.6; fill: none; opacity: .3; transition: opacity var(--jc-dur) var(--jc-ease), stroke-width var(--jc-dur) var(--jc-ease); }
+.mcp-anim .ma-br-a { stroke: var(--jc-pucuk); marker-end: url(#ma-arr-a); }
+.mcp-anim .ma-br-c { stroke: var(--jc-bara); marker-end: url(#ma-arr-c); }
+.mcp-anim .ma-br-d { stroke: var(--jc-error); marker-end: url(#ma-arr-d); }
+.mcp-anim .ma-br.live { opacity: 1; stroke-width: 2.4; }
+.mcp-anim .ma-lbl { font-family: var(--jc-mono); font-size: 12px; font-weight: 600; }
+.mcp-anim .ma-out { fill: url(#ma-node); stroke: var(--jc-dark-line); stroke-width: 1.3; transition: stroke var(--jc-dur) var(--jc-ease), fill var(--jc-dur) var(--jc-ease); }
+.mcp-anim .ma-out-t { font-size: 13px; font-weight: 600; text-anchor: middle; }
+.mcp-anim .ma-out-s { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 12px; text-anchor: middle; }
+.mcp-anim .ma-packet { transition: transform 1.6s var(--jc-ease); }
+.mcp-anim .ma-pulse { fill: var(--jc-dark-accent); }
+.mcp-anim .ma-halo { fill: var(--jc-dark-accent); opacity: .18; animation: ma-breathe 2.4s ease-in-out infinite; }
+.mcp-anim .ma-stage[data-on] .ma-box, .mcp-anim .ma-stage[data-on] .ma-gate { stroke: var(--jc-dark-accent); fill: rgba(201,122,64,.26); }
+.mcp-anim .ma-out[data-on] { stroke: currentColor; fill: rgba(201,122,64,.22); }
+@keyframes ma-breathe { 0%,100% { opacity: .12; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .mcp-anim .ma-packet { transition: none; } .mcp-anim .ma-halo { animation: none; } }
