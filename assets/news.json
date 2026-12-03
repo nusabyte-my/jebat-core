@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T22:00:02+00:00",
+  "updated": "2026-12-03T04:00:01+00:00",
   "cve": [
     {
       "id": "CVE-2026-125160",
@@ -72,12 +72,6 @@
   ],
   "cyber": [
     {
-      "title": "Show HN: How to analyze your LLM output \u2013 A behavioural health monitor for LLMs",
-      "url": "https://splabs.io",
-      "date": "2026-05-19",
-      "points": 10
-    },
-    {
       "title": "Show HN: ThreatCluster \u2013 Automatically cluster cybersecurity news",
       "url": "https://threatcluster.io/trending",
       "date": "2025-07-21",
@@ -94,6 +88,12 @@
       "url": "https://github.com/tide-foundation/tidecloak-gettingstarted",
       "date": "2024-12-19",
       "points": 54
+    },
+    {
+      "title": "Show HN: Fabric \u2013 Reports-as-Code for Cybersecurity",
+      "url": "https://blackstork.io/fabric/",
+      "date": "2024-09-04",
+      "points": 1
     }
   ]
 }
