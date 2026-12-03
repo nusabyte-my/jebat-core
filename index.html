@@ -70,6 +70,8 @@
   .intel-list a { color: var(--jc-ink); text-decoration: none; font-weight: 500; }
   .intel-list a:hover { color: var(--jc-accent); }
   .intel-list .meta { font-family: var(--jc-mono); font-size: 11px; color: var(--jc-slate); display: block; margin-top: 2px; }
+  /* standalone block link at end of prose (not mid-paragraph inline) needs a real target */
+  .craft-section .inline-link { min-height: 44px; padding: 6px 10px; }
   .intel-list .desc { display: block; font-size: 12px; color: var(--jc-slate); margin-top: 4px; }
   @media (max-width: 900px) { .intel-grid { grid-template-columns: 1fr; } }
   .proof-workflow, .proof-cases, .proof-caps, .proof-harness { margin-top: 52px; }
