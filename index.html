@@ -57,6 +57,7 @@
   .orchestration { min-height: 0; padding: 28px; }
   .orchestration-stage { grid-template-columns: 1fr !important; }
   .orchestration .mcp-flow { display: block; width: 100%; height: auto; }
+  .run-inspector button { min-height: 44px; padding: 10px 14px; }
   .news-intel { padding-top: 24px; padding-bottom: 24px; background: linear-gradient(180deg, rgba(201,122,64,.20) 0%, rgba(201,122,64,.06) 42%, rgba(201,122,64,0) 74%); }
   .intel-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; }
   .intel-col { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; }
@@ -217,6 +218,13 @@
   .mcp-travel-legend { font-family: var(--jc-mono); font-size: 10.5px; letter-spacing: .04em; color: var(--jc-dark-muted); text-transform: uppercase; }
   .mcp-travel svg { display: block; }
   @media (max-width: 700px) { .mcp-travel { padding: 14px; } .mcp-travel-legend { font-size: 9.5px; } }
+  .mcp-travel-status { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--jc-dark-line); font-family: var(--jc-mono); font-size: 12.5px; color: var(--jc-on-dark); }
+  .mcp-travel-status .mts-step { padding: 2px 9px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); color: var(--jc-dark-muted); font-size: 11px; letter-spacing: .04em; }
+  .mcp-travel-status .mts-name { font-weight: 600; }
+  .mcp-travel-status .mts-note { color: var(--jc-dark-muted); }
+  .mcp-travel-status[data-tone="auto"] .mts-name { color: var(--jc-pucuk); }
+  .mcp-travel-status[data-tone="confirm"] .mts-name { color: var(--jc-bara); }
+  .mcp-travel-status[data-tone="dangerous"] .mts-name { color: var(--jc-error); }
 
   /* ── #mcp case studies ── */
   .mcp-case-head { font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin: 0 0 8px; letter-spacing: -.02em; }
@@ -351,7 +359,7 @@
             <marker id="mf-arr-auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-success-on-dark)"/></marker>
             <marker id="mf-arr-conf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-dark-accent)"/></marker>
             <marker id="mf-arr-den" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF8D78"/></marker>
-            <path id="mf-path" d="M80 74 L284 74 L464 74 L464 206 L556 206 L676 104 L676 74 L869 74" fill="none" stroke="none"/>
+            <path id="mf-path" d="M80 74 L869 74" fill="none" stroke="none"/>
           </defs>
           <style>
             .mcp-flow .mf-node rect { fill: url(#mf-node-fill); stroke: var(--jc-dark-line); stroke-width: 1.3; }
@@ -359,6 +367,7 @@
             .mcp-flow .mf-deny rect { fill: url(#mf-node-fill); stroke: #FF8D78; stroke-width: 1.3; }
             .mcp-flow .mf-t { fill: var(--jc-on-dark); font-family: var(--jc-display); font-size: 15px; font-weight: 600; text-anchor: middle; }
             .mcp-flow .mf-s { fill: var(--jc-dark-muted); font-family: var(--jc-body); font-size: 12px; font-weight: 500; text-anchor: middle; }
+            .mcp-flow .mf-s-sm { font-size: 10.5px; }
             .mcp-flow .mf-sc { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 12px; text-anchor: middle; }
             .mcp-flow .mf-arrow { stroke: var(--jc-dark-muted); stroke-width: 1.4; stroke-linecap: round; fill: none; marker-end: url(#mf-arr); opacity: .55; }
             .mcp-flow .mf-arrow.mf-auto { stroke: var(--jc-success-on-dark); marker-end: url(#mf-arr-auto); opacity: 1; }
@@ -371,13 +380,13 @@
           </style>
 
           <g class="mf-node"><rect x="20" y="44" width="120" height="60" rx="10"/><text class="mf-t" x="80" y="72">Agent</text><text class="mf-s" x="80" y="94">request / channel</text></g>
-          <g class="mf-node"><rect x="184" y="44" width="200" height="60" rx="10"/><text class="mf-t" x="284" y="72">Allowlist + tier</text><text class="mf-s" x="284" y="94">AUTO · CONFIRM · DANGEROUS</text></g>
+          <g class="mf-node"><rect x="184" y="44" width="200" height="60" rx="10"/><text class="mf-t" x="284" y="72">Allowlist + tier</text><text class="mf-s mf-s-sm" x="284" y="94">AUTO · CONFIRM · DANGEROUS</text></g>
           <g class="mf-gate"><path d="M464 28 L526 74 L464 120 L402 74 Z"/><text class="mf-t" x="464" y="70">Gate</text><text class="mf-sc" x="464" y="90">safety_tier</text></g>
           <g class="mf-node"><rect x="596" y="44" width="160" height="60" rx="10"/><text class="mf-t" x="676" y="72">tools/call</text><text class="mf-sc" x="676" y="94">JSON-RPC → MCP</text></g>
           <g class="mf-node"><rect x="806" y="44" width="126" height="60" rx="10"/><text class="mf-t" x="869" y="72">Ledger</text><text class="mf-s" x="869" y="94">hash-chained</text></g>
 
-          <g class="mf-node"><rect x="372" y="180" width="184" height="52" rx="10"/><text class="mf-t" x="464" y="204">Operator approves?</text><text class="mf-s" x="464" y="222">confirm / dangerous</text></g>
-          <g class="mf-deny"><rect x="596" y="180" width="130" height="52" rx="10"/><text class="mf-t" x="661" y="204" style="fill:#FF8D78">Refused</text><text class="mf-s" x="661" y="222">not run</text></g>
+          <g class="mf-node"><rect x="372" y="178" width="184" height="60" rx="10"/><text class="mf-t" x="464" y="204">Operator approves?</text><text class="mf-s" x="464" y="226">confirm / dangerous</text></g>
+          <g class="mf-deny"><rect x="596" y="178" width="140" height="60" rx="10"/><text class="mf-t" x="666" y="204" style="fill:#FF8D78">Refused</text><text class="mf-s" x="666" y="226">not run</text></g>
 
           <path class="mf-arrow" d="M140 74 L182 74"/>
           <path class="mf-arrow" d="M384 74 L400 74"/>
@@ -385,11 +394,10 @@
           <text class="mf-lbl mf-auto-txt" x="561" y="64" text-anchor="middle">AUTO</text>
           <path class="mf-arrow" d="M756 74 L804 74"/>
           <path class="mf-arrow mf-conf" d="M464 120 L464 178"/>
-          <text class="mf-lbl mf-conf-txt" x="474" y="150">CONFIRM / DANGEROUS</text>
-          <path class="mf-arrow mf-auto" d="M556 194 C 588 194 596 140 612 104"/>
-          <text class="mf-lbl mf-auto-txt" x="600" y="168" text-anchor="middle">approve</text>
-          <path class="mf-arrow mf-den" d="M556 206 L594 206"/>
-          <text class="mf-lbl mf-den-txt" x="575" y="198" text-anchor="middle">refuse</text>
+          <text class="mf-lbl mf-conf-txt" x="474" y="142">CONFIRM / DANGEROUS</text>
+          <path class="mf-arrow mf-auto" d="M556 190 L584 190 L584 160 L676 160 L676 106"/>
+          <text class="mf-lbl mf-auto-txt" x="600" y="151">approve</text>
+          <path class="mf-arrow mf-den" d="M556 216 L594 216"/>
 
           <g>
             <animateMotion dur="7s" repeatCount="indefinite"><mpath href="#mf-path"/></animateMotion>
@@ -995,67 +1003,68 @@ jebat agentix runs</pre>
     </div>
 
     <!-- animated packet-travel diagram: client → allowlist → gate → tools → ledger -->
-    <figure class="mcp-travel">
+    <!-- governed call path: stage stepper + gate decision with real outcomes -->
+    <figure class="mcp-travel" id="mcp-travel">
       <div class="mcp-travel-topline"><span class="console-status"><i aria-hidden="true"></i>Live path of one tool call</span><span class="mcp-travel-legend">AUTO auto-runs · CONFIRM asks you · DANGEROUS can refuse</span></div>
-      <svg class="mcp-anim" viewBox="0 0 980 230" role="img" aria-labelledby="mcp-travel-cap" style="width:100%;height:auto">
-        <title id="mcp-travel-cap">One tool call travels from the client through an allowlist and a safety gate to the tool and a hash-chained ledger.</title>
+      <svg class="mcp-anim" viewBox="0 0 980 240" role="img" aria-labelledby="mcp-travel-cap" style="width:100%;height:auto" focusable="false">
+        <title id="mcp-travel-cap">One tool call moves through five stages: client, allowlist, gate, tools/call, ledger. At the gate the safety tier picks one of three outcomes: auto runs, confirm waits for approval, dangerous is refused.</title>
         <defs>
-          <marker id="ma-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-dark-muted)"/></marker>
+          <linearGradient id="ma-node" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(240,234,223,.10)"/><stop offset="1" stop-color="rgba(240,234,223,.03)"/></linearGradient>
           <marker id="ma-arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-pucuk)"/></marker>
           <marker id="ma-arr-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-bara)"/></marker>
           <marker id="ma-arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-error)"/></marker>
-          <linearGradient id="ma-node" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(240,234,223,.10)"/><stop offset="1" stop-color="rgba(240,234,223,.03)"/></linearGradient>
         </defs>
         <style>
-          .mcp-anim .ma-box { fill: url(#ma-node); stroke: var(--jc-dark-line); stroke-width: 1.3; }
-          .mcp-anim .ma-t { fill: var(--jc-on-dark); font-family: var(--jc-display); font-size: 15px; font-weight: 600; text-anchor: middle; }
+          .mcp-anim text { font-family: var(--jc-display); }
+          .mcp-anim .ma-stage { cursor: default; }
+          .mcp-anim .ma-box { fill: url(#ma-node); stroke: var(--jc-dark-line); stroke-width: 1.3; transition: stroke var(--jc-dur) var(--jc-ease), fill var(--jc-dur) var(--jc-ease); }
+          .mcp-anim .ma-t { fill: var(--jc-on-dark); font-size: 14px; font-weight: 600; text-anchor: middle; }
           .mcp-anim .ma-s { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 11px; text-anchor: middle; }
-          .mcp-anim .ma-gate { fill: rgba(201,122,64,.14); stroke: var(--jc-dark-accent); stroke-width: 1.5; }
-          .mcp-anim .ma-arw { stroke: var(--jc-dark-muted); stroke-width: 1.4; fill: none; marker-end: url(#ma-arr); opacity: .5; }
-          .mcp-anim .ma-arw-a { stroke: var(--jc-pucuk); marker-end: url(#ma-arr-a); opacity: 1; }
-          .mcp-anim .ma-arw-c { stroke: var(--jc-bara); marker-end: url(#ma-arr-c); opacity: 1; }
-          .mcp-anim .ma-arw-d { stroke: var(--jc-error); marker-end: url(#ma-arr-d); opacity: 1; }
-          .mcp-anim .ma-lbl { font-family: var(--jc-mono); font-size: 11px; }
-          .mcp-anim .ma-track { stroke: rgba(225,160,111,.6); stroke-width: 2; fill: none; stroke-dasharray: 6 7; animation: ma-flow 11s linear infinite; }
+          .mcp-anim .ma-n { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 11px; text-anchor: middle; }
+          .mcp-anim .ma-gate { fill: rgba(201,122,64,.14); stroke: var(--jc-dark-accent); stroke-width: 1.5; transition: stroke var(--jc-dur) var(--jc-ease), fill var(--jc-dur) var(--jc-ease); }
+          .mcp-anim .ma-line { stroke: var(--jc-dark-line); stroke-width: 1.6; fill: none; }
+          .mcp-anim .ma-br { stroke-width: 1.6; fill: none; opacity: .3; transition: opacity var(--jc-dur) var(--jc-ease), stroke-width var(--jc-dur) var(--jc-ease); }
+          .mcp-anim .ma-br-a { stroke: var(--jc-pucuk); marker-end: url(#ma-arr-a); }
+          .mcp-anim .ma-br-c { stroke: var(--jc-bara); marker-end: url(#ma-arr-c); }
+          .mcp-anim .ma-br-d { stroke: var(--jc-error); marker-end: url(#ma-arr-d); }
+          .mcp-anim .ma-br.live { opacity: 1; stroke-width: 2.4; }
+          .mcp-anim .ma-lbl { font-family: var(--jc-mono); font-size: 11px; font-weight: 600; }
+          .mcp-anim .ma-out { fill: url(#ma-node); stroke: var(--jc-dark-line); stroke-width: 1.3; transition: stroke var(--jc-dur) var(--jc-ease), fill var(--jc-dur) var(--jc-ease); }
+          .mcp-anim .ma-out-t { font-size: 13px; font-weight: 600; text-anchor: middle; }
+          .mcp-anim .ma-out-s { fill: var(--jc-dark-muted); font-family: var(--jc-mono); font-size: 11px; text-anchor: middle; }
+          .mcp-anim .ma-packet { transition: transform 1.6s var(--jc-ease); }
           .mcp-anim .ma-pulse { fill: var(--jc-dark-accent); }
-          .mcp-anim .ma-packet-g { animation: ma-breathe 2.8s ease-in-out infinite; }
-          @keyframes ma-flow { to { stroke-dashoffset: -13; } }
-          @keyframes ma-breathe { 0%,100% { opacity: .7; } 50% { opacity: 1; } }
-          @media (prefers-reduced-motion: reduce) { .mcp-anim .ma-track, .mcp-anim .ma-packet-g { animation: none; } .mcp-anim .ma-packet-g { opacity: 0; } }
+          .mcp-anim .ma-halo { fill: var(--jc-dark-accent); opacity: .18; animation: ma-breathe 2.4s ease-in-out infinite; }
+          .mcp-anim .ma-stage[data-on] .ma-box, .mcp-anim .ma-stage[data-on] .ma-gate { stroke: var(--jc-dark-accent); fill: rgba(201,122,64,.26); }
+          .mcp-anim .ma-out[data-on] { stroke: currentColor; fill: rgba(201,122,64,.22); }
+          @keyframes ma-breathe { 0%,100% { opacity: .12; } 50% { opacity: .3; } }
+          @media (prefers-reduced-motion: reduce) { .mcp-anim .ma-packet { transition: none; } .mcp-anim .ma-halo { animation: none; } }
         </style>
 
-        <!-- main packet track -->
-        <path class="ma-track" d="M65 90 L886 90"/>
+        <!-- stage rail: Client · Allowlist · Gate · Ledger. Gate→tools/call is the AUTO branch. -->
+        <path class="ma-line" d="M170 112 L212 112 M378 112 L430 112 M760 112 L790 112"/>
 
-        <!-- base pipeline arrows -->
-        <path class="ma-arw" d="M120 90 L184 90"/>
-        <path class="ma-arw" d="M324 90 L392 90"/>
-        <path class="ma-arw" d="M520 90 L586 90"/>
-        <path class="ma-arw" d="M746 90 L806 90"/>
+        <!-- gate branches: up to Refused, down-left to Approval, straight ahead on AUTO. Tier names live in the outcome boxes, so no label sits on a line. -->
+        <path class="ma-br ma-br-d" data-br="dangerous" d="M480 62 L480 26 L615 26"/>
+        <path class="ma-br ma-br-c" data-br="confirm" d="M480 162 L480 206 L282 206"/>
+        <path class="ma-br ma-br-a" data-br="auto" d="M530 112 L600 112"/>
 
-        <!-- gate branches -->
-        <path class="ma-arw ma-arw-a" d="M456 128 L456 176 L560 176"/>
-        <text class="ma-lbl" x="470" y="168" fill="var(--jc-pucuk)">AUTO · runs</text>
-        <path class="ma-arw ma-arw-c" d="M400 122 L340 176 L300 176"/>
-        <text class="ma-lbl" x="308" y="168" fill="var(--jc-bara)">CONFIRM · approval_required</text>
-        <path class="ma-arw ma-arw-d" d="M456 58 L456 34 L600 34"/>
-        <text class="ma-lbl" x="610" y="30" fill="var(--jc-error)">DANGEROUS · refuse</text>
+        <!-- five stages -->
+        <g class="ma-stage" data-stage="0"><rect class="ma-box" x="20" y="76" width="150" height="72" rx="12"/><text class="ma-n" x="95" y="68">1</text><text class="ma-t" x="95" y="107">Client</text><text class="ma-s" x="95" y="128">IDE / CLI</text></g>
+        <g class="ma-stage" data-stage="1"><rect class="ma-box" x="212" y="76" width="166" height="72" rx="12"/><text class="ma-n" x="295" y="68">2</text><text class="ma-t" x="295" y="107">Allowlist</text><text class="ma-s" x="295" y="128">JEBAT_MCP_TOOLS_ALLOW</text></g>
+        <g class="ma-stage" data-stage="2"><path class="ma-gate" d="M480 62 L530 112 L480 162 L430 112 Z"/><text class="ma-n" x="468" y="56" text-anchor="end">3</text><text class="ma-t" x="480" y="109">Gate</text><text class="ma-s" x="480" y="128">safety_tier</text></g>
+        <g class="ma-stage" data-stage="3"><rect class="ma-box" x="590" y="76" width="170" height="72" rx="12"/><text class="ma-n" x="675" y="68">4</text><text class="ma-t" x="675" y="107">tools/call</text><text class="ma-s" x="675" y="128">JSON-RPC → server</text></g>
+        <g class="ma-stage" data-stage="4"><rect class="ma-box" x="790" y="76" width="170" height="72" rx="12"/><text class="ma-n" x="875" y="68">5</text><text class="ma-t" x="875" y="107">Ledger</text><text class="ma-s" x="875" y="128">hash-chained</text></g>
 
-        <!-- nodes -->
-        <g><rect class="ma-box" x="10" y="58" width="110" height="64" rx="10"/><text class="ma-t" x="65" y="86">Client</text><text class="ma-s" x="65" y="105">IDE / CLI</text></g>
-        <g><rect class="ma-box" x="184" y="58" width="140" height="64" rx="10"/><text class="ma-t" x="254" y="86">Allowlist</text><text class="ma-s" x="254" y="105">JEBAT_MCP_TOOLS_ALLOW</text></g>
-        <g><path class="ma-gate" d="M456 50 L512 90 L456 130 L400 90 Z"/><text class="ma-t" x="456" y="86">Gate</text><text class="ma-s" x="456" y="105">safety_tier</text></g>
-        <g><rect class="ma-box" x="586" y="58" width="160" height="64" rx="10"/><text class="ma-t" x="666" y="86">tools/call</text><text class="ma-s" x="666" y="105">JSON-RPC → server</text></g>
-        <g><rect class="ma-box" x="806" y="58" width="160" height="64" rx="10"/><text class="ma-t" x="886" y="86">Ledger</text><text class="ma-s" x="886" y="105">hash-chained evidence</text></g>
+        <!-- outcome nodes: each branch ends somewhere real -->
+        <g class="ma-out" data-out="dangerous" style="color:var(--jc-error)"><rect x="615" y="6" width="230" height="40" rx="12"/><text class="ma-out-t" x="730" y="23" fill="var(--jc-error)">DANGEROUS · Refused</text><text class="ma-out-s" x="730" y="39">nothing executes</text></g>
+        <g class="ma-out" data-out="confirm" style="color:var(--jc-bara)"><rect x="20" y="186" width="262" height="40" rx="12"/><text class="ma-out-t" x="151" y="203" fill="var(--jc-bara)">CONFIRM · Approval required</text><text class="ma-out-s" x="151" y="219">exact arguments shown · approve in CLI</text></g>
+        <g class="ma-out" data-out="auto" style="color:var(--jc-pucuk)"><rect x="600" y="148" width="160" height="40" rx="12"/><text class="ma-out-t" x="680" y="165" fill="var(--jc-pucuk)">AUTO · Runs</text><text class="ma-out-s" x="680" y="181">no prompt</text></g>
 
-        <!-- branch nodes -->
-        <g><rect class="ma-box" x="180" y="150" width="120" height="52" rx="10"/><text class="ma-t" x="240" y="173">Approve</text><text class="ma-s" x="240" y="191">in CLI</text></g>
-        <g><rect class="ma-box" x="600" y="12" width="150" height="44" rx="10"/><text class="ma-t" x="675" y="40" style="fill:#FF8D78">Refused</text></g>
-
-        <!-- travelling packet: slow crawl between stages -->
-        <g class="ma-packet-g"><circle class="ma-pulse" r="5"><animateMotion dur="11s" repeatCount="indefinite"><mpath href="#ma-main-track"/></animateMotion></circle></g>
-        <path id="ma-main-track" d="M65 90 L886 90" fill="none" stroke="none"/>
+        <!-- travelling packet -->
+        <g class="ma-packet" style="transform:translate(95px,112px)"><circle class="ma-halo" r="13"/><circle class="ma-pulse" r="6"/></g>
       </svg>
+      <p class="mcp-travel-status" id="mcp-travel-status" role="status" aria-live="off"><span class="mts-step">1 / 5</span><span class="mts-name">Client</span><span class="mts-note">IDE / CLI sends the call</span></p>
     </figure>
 
     <!-- case studies: the tool catalog, grounded -->
@@ -1512,6 +1521,69 @@ jebat mcp ide-config</pre>
         });
       });
     });
+  })();
+
+  (function () {
+    var fig = document.getElementById('mcp-travel');
+    var svg = fig && fig.querySelector('.mcp-anim');
+    var packet = fig && fig.querySelector('.ma-packet');
+    var status = document.getElementById('mcp-travel-status');
+    if (!fig || !svg || !packet || !status) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var STAGES = [
+      { x: 95,  name: 'Client',      note: 'IDE / CLI sends the call' },
+      { x: 295, name: 'Allowlist',   note: 'JEBAT_MCP_TOOLS_ALLOW filters the registry' },
+      { x: 480, name: 'Gate',        note: 'safety_tier decides the next move' },
+      { x: 675, name: 'tools/call', note: 'JSON-RPC to the server' },
+      { x: 875, name: 'Ledger',     note: 'hash-chained evidence' }
+    ];
+    var OUTCOMES = {
+      auto:      { x: 680, y: 168, name: 'AUTO',      note: 'runs without a prompt' },
+      confirm:   { x: 151, y: 206, name: 'CONFIRM',   note: 'approval_required, approve in the CLI, then retry' },
+      dangerous: { x: 730, y: 26,  name: 'DANGEROUS', note: 'refused, nothing executes' }
+    };
+    var LOOP = ['auto', 'confirm', 'dangerous'];
+    var DWELL = 2000, TRAVEL = 1600, START_DELAY = 900, OUT_DWELL = 3000, loop = 0, timer = null;
+    function caption(idx, tone, name, note) {
+      [].forEach.call(svg.querySelectorAll('[data-on]'), function (el) { el.removeAttribute('data-on'); });
+      [].forEach.call(svg.querySelectorAll('.ma-br'), function (b) { b.classList.remove('live'); });
+      var stage = svg.querySelector('.ma-stage[data-stage="' + idx + '"]');
+      if (stage) stage.setAttribute('data-on', '');
+      if (tone) status.setAttribute('data-tone', tone); else status.removeAttribute('data-tone');
+      status.querySelector('.mts-step').textContent = (idx + 1) + ' / 5';
+      status.querySelector('.mts-name').textContent = name;
+      status.querySelector('.mts-note').textContent = note;
+    }
+    function move(x, y) { packet.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+    function nextStage(i, outcome) {
+      var st = STAGES[i];
+      move(st.x, 112);
+      caption(i, null, st.name, st.note);
+      if (i < 2) { timer = setTimeout(function () { nextStage(i + 1, outcome); }, DWELL + TRAVEL); return; }
+      if (i === 2) { timer = setTimeout(function () { takeBranch(outcome); }, DWELL + TRAVEL); return; }
+      if (i === 3) { timer = setTimeout(function () { nextStage(4, outcome); }, DWELL + TRAVEL); return; }
+      timer = setTimeout(start, DWELL + TRAVEL + 600);
+    }
+    function takeBranch(kind) {
+      var o = OUTCOMES[kind];
+      var br = svg.querySelector('.ma-br[data-br="' + kind + '"]');
+      var out = svg.querySelector('.ma-out[data-out="' + kind + '"]');
+      move(o.x, o.y);
+      caption(2, kind, o.name, o.note);
+      if (br) br.classList.add('live');
+      if (out) out.setAttribute('data-on', '');
+      if (kind === 'auto') { timer = setTimeout(function () { nextStage(3, kind); }, DWELL + TRAVEL); return; }
+      timer = setTimeout(start, OUT_DWELL + TRAVEL);
+    }
+    function start() {
+      clearTimeout(timer);
+      var kind = LOOP[loop % LOOP.length];
+      loop += 1;
+      move(STAGES[0].x, 112);
+      timer = setTimeout(function () { nextStage(0, kind); }, reduce.matches ? 0 : START_DELAY);
+    }
+    if (reduce.matches) { move(STAGES[0].x, 112); caption(0, null, STAGES[0].name, STAGES[0].note); return; }
+    start();
   })();
  </script>
  </body>
