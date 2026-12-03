@@ -112,6 +112,7 @@
     },
     {
       "name": "test-gap-analyst",
+      "category": "code",
       "description": "Read-only analysis of consumer-visible behavior and missing regression coverage. Use for test-gap reviews, boundary analysis, and prioritizing deterministic tests before implementation."
     },
     {
