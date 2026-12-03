@@ -231,9 +231,27 @@
   .mcp-case .text-action:hover { color: var(--jc-action-hover); }
   @media (max-width: 1100px) { .mcp-cases { grid-template-columns: repeat(2, minmax(0,1fr)); } }
   @media (max-width: 600px) { .mcp-cases { grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: reduce) { .mcp-case { transition: none; } .mcp-case:hover { transform: none; } }
+  /* ── #specialists: cards + detail panel ── */
+  .specialist-view { display: grid; gap: 26px; }
+  .specialist-cats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 2px; }
+  .cat-chip { min-height: 44px; padding: 0 14px; font-family: var(--jc-mono); font-size: 12px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); background: transparent; color: var(--jc-dark-muted); cursor: pointer; transition: border-color var(--jc-dur) var(--jc-ease), color var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease); }
+  .cat-chip:hover { border-color: var(--jc-dark-accent); color: var(--jc-on-dark); }
+  .cat-chip.on { background: var(--jc-dark-accent); border-color: var(--jc-dark-accent); color: var(--jc-dark); }
+  .cat-chip:focus-visible { outline: 2px solid var(--jc-dark-accent); outline-offset: 2px; }
+  .specialist-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+  .scard { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: var(--jc-rad-sm); cursor: pointer; transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease); }
+  .scard h4 { margin: 0; font-size: 13px; color: var(--jc-ink); font-weight: 600; letter-spacing: -.01em; }
+  .scard p { margin: 0; font-size: 11px; color: var(--jc-slate); }
+  .scard:hover { border-color: var(--jc-dark-accent); box-shadow: var(--jc-sh-ink); background: color-mix(in srgb, var(--jc-dark-accent) 6%, transparent); }
+  .scard:focus-visible { outline: 2px solid var(--jc-dark-accent); outline-offset: 2px; }
+  .specialist-detail { display: flex; align-items: start; gap: 12px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: var(--jc-rad); padding: 18px 22px; min-height: 56px; }
+  .specialist-detail strong { font-size: 1.1rem; color: var(--jc-ink); line-height: 1.2; }
+  .specialist-detail span { color: var(--jc-slate); font-size: 13.5px; line-height: 1.5; }
+  @media (max-width: 1100px) { .specialist-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 600px) { .specialist-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .scard { transition: none; } .scard:hover { transform: none; box-shadow: none; } }
 
-  /* ── #workbench: archetype cards + fleet import ── */
+ /* ── #workbench: archetype cards + fleet import ── */
   .wb-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 28px; align-items: start; }
   .wb-h { font-size: 1.15rem; margin: 0 0 16px; letter-spacing: -.01em; }
   .wb-arch-list { display: grid; gap: 14px; }
@@ -874,17 +892,54 @@ jebat config import -s omp --dry-run</pre>
       <h2>Bring a specialist when the task needs one.</h2>
       <p>Specialist doctrines declare tools, workspace scope, and run budgets. Keep a single agent for straightforward work. Agentix solutions and teams are explicit execution choices, not a requirement for the learning advisor.</p>
     </div>
-    <div class="chips specialist-catalog" id="specialist-catalog" aria-label="Agentix specialist catalog">
-      <span class="jchip">Loading current catalog…</span>
-    </div>
-    <div class="specialist-detail" id="specialist-detail" aria-live="polite">
-      <strong>27 specialist doctrines</strong><span>Select a specialist to inspect its declared purpose.</span>
-    </div>
-    <div class="panel" style="max-width:860px;margin:0 auto var(--jc-s3)">
-      <h3>The whole loop, typed</h3>
-      <div class="code-wrap">
-        <button class="code-copy copy-button" type="button" onclick="copySnippet('specialist-snippet',this)" aria-label="Copy specialist commands" aria-describedby="copy-feedback-specialist" data-feedback="copy-feedback-specialist"><span class="copy-label">Copy</span></button>
-        <pre class="code" id="specialist-snippet"># Discover the current catalog without running a model
+    <div class="specialist-view">
+      <!-- category chips -->
+      <div class="specialist-cats" role="tablist" aria-label="Specialist categories">
+        <button class="cat-chip on" type="button" role="tab" aria-selected="true" data-cat="all">All doctrines</button>
+        <button class="cat-chip" type="button" role="tab" aria-selected="false" data-cat="code">Code &amp; quality</button>
+        <button class="cat-chip" type="button" role="tab" aria-selected="false" data-cat="content">Content &amp; go-to-market</button>
+        <button class="cat-chip" type="button" role="tab" aria-selected="false" data-cat="security">Security &amp; ops</button>
+        <button class="cat-chip" type="button" role="tab" aria-selected="false" data-cat="data">Data &amp; analytics</button>
+      </div>
+      <!-- specialist cards -->
+      <div class="specialist-grid" id="specialist-grid" aria-label="Agentix specialist catalog">
+        <article class="scard" data-cat="all code"><h4>code-reviewer</h4><p>Reviews diffs, flags risk, enforces style.</p></article>
+        <article class="scard" data-cat="all code"><h4>test-writer</h4><p>Writes and maintains test coverage.</p></article>
+        <article class="scard" data-cat="all code"><h4>codebase-investigator</h4><p>Traces symbols, call paths, and history.</p></article>
+        <article class="scard" data-cat="all content"><h4>copy-writer</h4><p>Drafts copy, headlines, and messaging.</p></article>
+        <article class="scard" data-cat="all content"><h4>marketing-strategist</h4><p>Plans positioning, funnels, and campaigns.</p></article>
+        <article class="scard" data-cat="all content"><h4>seo-auditor</h4><p>Audits metadata, indexability, and structure.</p></article>
+        <article class="scard" data-cat="all content"><h4>ads-manager</h4><p>Runs paid campaigns and ROAS.</p></article>
+        <article class="scard" data-cat="all content"><h4>email-lifecycle</h4><p>Builds drip and nurture sequences.</p></article>
+        <article class="scard" data-cat="all security"><h4>security-audit</h4><p>Reviews access, controls, and exposure.</p></article>
+        <article class="scard" data-cat="all security"><h4>mcp-auditor</h4><p>Audits MCP servers, tools, and schemas.</p></article>
+        <article class="scard" data-cat="all security"><h4>osint-recon</h4><p>Open-source intelligence gathering.</p></article>
+        <article class="scard" data-cat="all security"><h4>dependency-auditor</h4><p>Scans dependencies for vulnerabilities.</p></article>
+        <article class="scard" data-cat="all security"><h4>incident-responder</h4><p>Leads incident triage and response.</p></article>
+        <article class="scard" data-cat="all ops"><h4>release-manager</h4><p>Coordinates releases and handoffs.</p></article>
+        <article class="scard" data-cat="all ops"><h4>ops-reporter</h4><p>Compiles operational reports.</p></article>
+        <article class="scard" data-cat="all ops"><h4>uptime-sentinel</h4><p>Monitors availability and alerts.</p></article>
+        <article class="scard" data-cat="all ops"><h4>support-triage</h4><p>Routes and prioritizes support.</p></article>
+        <article class="scard" data-cat="all data"><h4>data-analyst</h4><p>Queries data and surfaces insights.</p></article>
+        <article class="scard" data-cat="all data"><h4>unit-economist</h4><p>Models costs, margins, and LTV.</p></article>
+        <article class="scard" data-cat="all content"><h4>doc-writer</h4><p>Writes documentation and runbooks.</p></article>
+        <article class="scard" data-cat="all security"><h4>reverse-engineer</h4><p>Recovers names, types, structs from binaries.</p></article>
+        <article class="scard" data-cat="all ops"><h4>nusabyte-fleet</h4><p>Dispatches tasks across the fleet.</p></article>
+        <article class="scard" data-cat="all content"><h4>skill-auditor</h4><p>Audits skill definitions and behavior.</p></article>
+        <article class="scard" data-cat="all content"><h4>ui-critic</h4><p>Reviews UI/UX and visual hierarchy.</p></article>
+        <article class="scard" data-cat="all content"><h4>competitor-watch</h4><p>Tracks competitor moves and positioning.</p></article>
+        <article class="scard" data-cat="all content"><h4>contract-reviewer</h4><p>Reviews contracts and legal terms.</p></article>
+      </div>
+      <!-- detail panel -->
+      <div class="specialist-detail" id="specialist-detail" aria-live="polite">
+        <strong id="sd-name">code-reviewer</strong>
+        <span id="sd-purpose">Reviews diffs, flags risk, enforces style.</span>
+      </div>
+      <div class="panel" style="max-width:860px;margin:0 auto var(--jc-s3)">
+        <h3>The whole loop, typed</h3>
+        <div class="code-wrap">
+          <button class="code-copy copy-button" type="button" onclick="copySnippet('specialist-snippet',this)" aria-label="Copy specialist commands" aria-describedby="copy-feedback-specialist" data-feedback="copy-feedback-specialist"><span class="copy-label">Copy</span></button>
+          <pre class="code" id="specialist-snippet"># Discover the current catalog without running a model
 jebat agentix templates
 jebat agentix teams
 
@@ -898,11 +953,11 @@ jebat agentix eval release-check
 
 # Inspect recorded runs before choosing one to resume
 jebat agentix runs</pre>
+        </div>
+        <p class="copy-feedback" id="copy-feedback-specialist"></p>
       </div>
-      <p class="copy-feedback" id="copy-feedback-specialist"></p>
-    </div>
-    <div class="flow">
-      <div class="fstep">
+      <div class="flow">
+        <div class="fstep">
           <h3 style="font-size:1rem">Bounded by construction</h3>
           <p style="font-size:13.5px">Every run declares <span class="mono">budget.tokens</span> and <span class="mono">budget.wall_clock</span>. The ReAct loop stops and summarizes when either is hit; budgets below the 64-token-per-iteration floor are refused at spawn, fail fast, not mid-task.</p>
         </div>
@@ -911,19 +966,20 @@ jebat agentix runs</pre>
           <p style="font-size:13.5px">Tool allowlists (capped at 10, enforced by <span class="mono">agentix eval</span>) and the workspace jail run in the harness before anything executes. Denied calls never touch the filesystem.</p>
         </div>
         <div class="fstep">
-          <h3>Keep a continuation record.</h3>
-        <p style="font-size:13.5px">Completed runs retain a brief, manifest snapshot, tool-call log, and conversation. Resume a recorded run by ID. This is not a guarantee that an interrupted process saved every action.</p>
+          <h3 style="font-size:1rem">Keep a continuation record.</h3>
+          <p style="font-size:13.5px">Completed runs retain a brief, manifest snapshot, tool-call log, and conversation. Resume a recorded run by ID. This is not a guarantee that an interrupted process saved every action.</p>
+        </div>
       </div>
-    </div>
-    <div class="panel" style="margin-top:var(--jc-s3)">
-      <h3>Declared teams, explicit handoffs.</h3>
-      <p>Three team manifests ship with the CLI. Legs share workspace files, declared artifact checks guard handoff, and human gates apply where configured. File existence is not a substitute for reviewing its contents.</p>
-      <div class="wt-table" style="border:1px solid var(--jc-line);border-radius:12px;overflow:hidden">
-        <table style="width:100%;border-collapse:collapse">
-          <tr style="border-bottom:1px solid var(--jc-line)"><td style="padding:10px 14px;font-weight:600">security-review</td><td style="padding:10px 14px;color:var(--jc-slate)">osint-recon → security-audit → mcp-auditor → dependency-auditor → doc-writer</td></tr>
-          <tr style="border-bottom:1px solid var(--jc-line)"><td style="padding:10px 14px;font-weight:600">go-to-market</td><td style="padding:10px 14px;color:var(--jc-slate)">marketing-strategist → copy-writer → seo-auditor → ads-manager <span class="mono" style="color:var(--jc-copper)">[gate: human]</span></td></tr>
-          <tr><td style="padding:10px 14px;font-weight:600">product-release</td><td style="padding:10px 14px;color:var(--jc-slate)">code-reviewer → test-writer → release-manager → doc-writer <span class="mono" style="color:var(--jc-copper)">[gate: human]</span></td></tr>
-        </table>
+      <div class="panel" style="margin-top:var(--jc-s3)">
+        <h3>Declared teams, explicit handoffs.</h3>
+        <p>Three team manifests ship with the CLI. Legs share workspace files, declared artifact checks guard handoff, and human gates apply where configured. File existence is not a substitute for reviewing its contents.</p>
+        <div class="wt-table" style="border:1px solid var(--jc-line);border-radius:12px;overflow:hidden">
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--jc-line)"><td style="padding:10px 14px;font-weight:600">security-review</td><td style="padding:10px 14px;color:var(--jc-slate)">osint-recon → security-audit → mcp-auditor → dependency-auditor → doc-writer</td></tr>
+            <tr style="border-bottom:1px solid var(--jc-line)"><td style="padding:10px 14px;font-weight:600">go-to-market</td><td style="padding:10px 14px;color:var(--jc-slate)">marketing-strategist → copy-writer → seo-auditor → ads-manager <span class="mono" style="color:var(--jc-copper)">[gate: human]</span></td></tr>
+            <tr><td style="padding:10px 14px;font-weight:600">product-release</td><td style="padding:10px 14px;color:var(--jc-slate)">code-reviewer → test-writer → release-manager → doc-writer <span class="mono" style="color:var(--jc-copper)">[gate: human]</span></td></tr>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -1395,6 +1451,68 @@ jebat mcp ide-config</pre>
       cveEl.innerHTML = '<li class="meta">intel feed unavailable (' + esc(e.message) + ')</li>';
     });
 })();
-</script>
-</body>
-</html>
+
+  (function () {
+    var grid = document.getElementById('specialist-grid');
+    var sdName = document.getElementById('sd-name');
+    var sdPurpose = document.getElementById('sd-purpose');
+    var cats = document.querySelectorAll('.cat-chip');
+    var cards = grid ? grid.querySelectorAll('.scard') : [];
+    var purposes = {
+      'code-reviewer': 'Reviews diffs, flags risk, enforces style.',
+      'test-writer': 'Writes and maintains test coverage.',
+      'codebase-investigator': 'Traces symbols, call paths, and history.',
+      'copy-writer': 'Drafts copy, headlines, and messaging.',
+      'marketing-strategist': 'Plans positioning, funnels, and campaigns.',
+      'seo-auditor': 'Audits metadata, indexability, and structure.',
+      'ads-manager': 'Runs paid campaigns and ROAS.',
+      'email-lifecycle': 'Builds drip and nurture sequences.',
+      'security-audit': 'Reviews access, controls, and exposure.',
+      'mcp-auditor': 'Audits MCP servers, tools, and schemas.',
+      'osint-recon': 'Open-source intelligence gathering.',
+      'dependency-auditor': 'Scans dependencies for vulnerabilities.',
+      'incident-responder': 'Leads incident triage and response.',
+      'release-manager': 'Coordinates releases and handoffs.',
+      'ops-reporter': 'Compiles operational reports.',
+      'uptime-sentinel': 'Monitors availability and alerts.',
+      'support-triage': 'Routes and prioritizes support.',
+      'data-analyst': 'Queries data and surfaces insights.',
+      'unit-economist': 'Models costs, margins, and LTV.',
+      'doc-writer': 'Writes documentation and runbooks.',
+      'reverse-engineer': 'Recovers names, types, structs from binaries.',
+      'nusabyte-fleet': 'Dispatches tasks across the fleet.',
+      'skill-auditor': 'Audits skill definitions and behavior.',
+      'ui-critic': 'Reviews UI/UX and visual hierarchy.',
+      'competitor-watch': 'Tracks competitor moves and positioning.',
+      'contract-reviewer': 'Reviews contracts and legal terms.'
+    };
+    function setActiveCard(el) {
+      cards.forEach(function (c) { c.setAttribute('aria-selected', 'false'); c.tabIndex = -1; });
+      if (!el) return;
+      el.setAttribute('aria-selected', 'true'); el.tabIndex = 0;
+      var name = el.querySelector('h4').textContent;
+      if (sdName) sdName.textContent = name;
+      if (sdPurpose) sdPurpose.textContent = purposes[name] || '';
+    }
+    if (grid && cards[0]) setActiveCard(cards[0]);
+    cards.forEach(function (c) {
+      c.addEventListener('click', function () { setActiveCard(c); });
+      c.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveCard(c); }
+      });
+    });
+    cats.forEach(function (cat) {
+      cat.addEventListener('click', function () {
+        cats.forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
+        cat.classList.add('on'); cat.setAttribute('aria-selected', 'true');
+        var c = cat.getAttribute('data-cat');
+        cards.forEach(function (card) {
+          var show = c === 'all' || card.getAttribute('data-cat').indexOf(c) !== -1;
+          card.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  })();
+ </script>
+ </body>
+ </html>
