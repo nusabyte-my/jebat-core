@@ -243,7 +243,7 @@ const evidencePanel = document.getElementById('run-evidence');
 let runEvidence;
 async function loadRunEvidence() {
   if (runEvidence) return runEvidence;
-  const response = await fetch('assets/parallel-run.json');
+  const response = await fetch('assets/parallel-run.json?v=e4ac334');
   if (!response.ok) throw new Error('Recorded run unavailable');
   runEvidence = await response.json();
   return runEvidence;
