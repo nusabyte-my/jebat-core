@@ -43,10 +43,10 @@
 <link rel="preload" href="assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=poppins" />
-<link rel="stylesheet" href="assets/jebat-landing.css?v=20261203" />
-<link rel="stylesheet" href="assets/jebat-rehaul.css?v=20261029" />
-<link rel="stylesheet" href="assets/jebat-immersive.css?v=20261202" />
-<link rel="stylesheet" href="assets/jebat-updates.css?v=20261030" />
+<link rel="stylesheet" href="assets/jebat-landing.css?v=20261203d" />
+<link rel="stylesheet" href="assets/jebat-rehaul.css?v=20261203b" />
+<link rel="stylesheet" href="assets/jebat-immersive.css?v=20261203b" />
+<link rel="stylesheet" href="assets/jebat-updates.css?v=20261203b" />
 <style>
   /* hero revamp: full-width animation below the copy */
   .hero { background: linear-gradient(180deg, rgba(201,122,64,.20) 0%, rgba(201,122,64,.06) 42%, rgba(201,122,64,0) 74%); }
@@ -70,7 +70,7 @@
   .intel-list li:last-child { border-bottom: 0; padding-bottom: 0; }
   .intel-list a { color: var(--jc-ink); text-decoration: none; font-weight: 500; }
   .intel-list a:hover { color: var(--jc-accent); }
-  .intel-list .meta { font-family: var(--jc-mono); font-size: 11px; color: var(--jc-slate); display: block; margin-top: 2px; }
+  .intel-list .meta { font-family: var(--jc-mono); font-size: 12px; color: var(--jc-slate); display: block; margin-top: 2px; }
   /* standalone block link at end of prose (not mid-paragraph inline) needs a real target */
   .craft-section .inline-link { min-height: 44px; padding: 6px 10px; }
   .intel-list .desc { display: block; font-size: 12px; color: var(--jc-slate); margin-top: 4px; }
@@ -78,15 +78,15 @@
   .proof-workflow, .proof-cases, .proof-caps, .proof-harness { margin-top: 52px; }
   .proof-workflow-head h3, .proof-cases-head h3, .proof-caps-head h3, .proof-harness-head h3 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0 0 8px; }
   .proof-workflow-head p, .proof-cases-head p, .proof-caps-head p, .proof-harness-head p { color: var(--jc-slate); margin: 0 0 24px; max-width: 60ch; }
-  .proof-caps-head code, .proof-harness-head code { background: var(--jc-dark); color: var(--jc-on-dark); border: 1px solid var(--jc-dark-line); border-radius: 4px; padding: 1px 6px; font-size: .9em; }
+  .proof-caps-head code, .proof-harness-head code { background: var(--jc-dark); color: var(--jc-on-dark); border: 1px solid var(--jc-dark-line); border-radius: 4px; padding: 1px 6px; font-size: 1em; }
 
   /* workflow — dark strip matching MCP diagram identity */
   .proof-steps { display: flex; align-items: stretch; gap: 0; background: var(--jc-dark); border-radius: 14px; padding: 20px 18px; flex-wrap: nowrap; overflow-x: auto; }
   .proof-step { flex: 1 1 0; min-width: 120px; background: var(--jc-glass-dark); border: 1px solid var(--jc-dark-line); border-radius: 10px; padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; transition: border-color var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease), transform var(--jc-dur) var(--jc-ease); }
   .proof-step:hover { border-color: var(--jc-dark-accent); background: rgba(225,160,111,.12); transform: translateY(-2px); }
-  .proof-step .step-n { font-family: var(--jc-mono); font-size: 11px; color: var(--jc-dark-accent); font-weight: 700; }
+  .proof-step .step-n { font-family: var(--jc-mono); font-size: 12px; color: var(--jc-dark-accent); font-weight: 700; }
   .proof-step .step-t { font-size: 14px; font-weight: 700; color: var(--jc-on-dark); }
-  .proof-step .step-d { font-size: 11px; color: var(--jc-dark-muted); line-height: 1.4; }
+  .proof-step .step-d { font-size: 12px; color: var(--jc-dark-muted); line-height: 1.4; }
   .step-arr { align-self: center; color: var(--jc-dark-accent); font-size: 16px; flex-shrink: 0; padding: 0 6px; opacity: .7; }
   @media (max-width: 760px) { .proof-steps { flex-wrap: wrap; gap: 8px; } .proof-step { flex: 1 1 calc(50% - 8px); } .step-arr { display: none; } }
 
@@ -95,7 +95,7 @@
   .proof-case { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px; transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease), transform var(--jc-dur) var(--jc-ease); }
   .proof-case:hover { border-color: var(--jc-accent); box-shadow: var(--jc-sh-ink); transform: translateY(-2px); }
   .proof-case:first-child { grid-column: span 2; }
-  .proof-case .case-tag { font-family: var(--jc-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .proof-case .case-tag { font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
   .proof-case .case-tag::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
   .proof-case h4 { font-size: 16px; margin: 0; color: var(--jc-ink); }
   .proof-case p { font-size: 13px; color: var(--jc-slate); line-height: 1.5; margin: 0; }
@@ -110,7 +110,7 @@
   .proof-cap { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 18px 16px; display: flex; flex-direction: column; gap: 6px; transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease), transform var(--jc-dur) var(--jc-ease); }
   .proof-cap:hover { border-color: var(--jc-accent); box-shadow: var(--jc-sh-ink); transform: translateY(-2px); }
   .proof-cap:first-child { grid-column: span 2; }
-  .proof-cap .cap-tag { font-family: var(--jc-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-accent); font-weight: 700; }
+  .proof-cap .cap-tag { font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-accent); font-weight: 700; }
   .proof-cap code { display: block; font-family: var(--jc-mono); font-size: 12px; color: var(--jc-on-dark); background: var(--jc-dark); border: 1px solid var(--jc-dark-line); border-radius: 6px; padding: 8px 10px; white-space: normal; word-break: break-word; }
   .proof-cap p { font-size: 12px; color: var(--jc-slate); line-height: 1.45; margin: 0; }
 
@@ -120,7 +120,7 @@
   .proof-harness-head p { color: var(--jc-dark-muted); }
   .proof-harness-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .harness-col { background: var(--jc-glass-dark); border: 1px solid var(--jc-dark-line); border-radius: 12px; padding: 20px; }
-  .harness-col .harness-tag { display: block; font-family: var(--jc-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-dark-accent); font-weight: 700; margin-bottom: 14px; }
+  .harness-col .harness-tag { display: block; font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-dark-accent); font-weight: 700; margin-bottom: 14px; }
   .harness-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .harness-list li { display: flex; flex-direction: column; gap: 2px; border-bottom: 1px solid var(--jc-dark-line); padding-bottom: 10px; transition: border-color var(--jc-dur) var(--jc-ease); }
   .harness-list li:hover { border-color: var(--jc-dark-accent); }
@@ -153,13 +153,13 @@
   .nav-links a:hover { background: var(--jc-copper-soft); color: var(--jc-accent-strong); }
   .nav-links a:hover::after, .nav-links a.active::after { width: 18px; }
   .nav-links a.active { color: var(--jc-accent-strong); background: var(--jc-copper-soft); }
-  .nav-status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--jc-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--jc-pucuk-ink); background: var(--jc-pucuk-soft); border: 1px solid rgba(47,111,85,.28); border-radius: var(--jc-pill); padding: 0 12px; min-height: 28px; }
+  .nav-status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--jc-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--jc-pucuk-ink); background: var(--jc-pucuk-soft); border: 1px solid rgba(47,111,85,.28); border-radius: var(--jc-pill); padding: 0 12px; min-height: 28px; }
   .nav-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--jc-pucuk); box-shadow: 0 0 0 3px rgba(47,111,85,.18); }
   @media (max-width: 900px) { .nav-status { display: none; } }
 
   /* ── #proof intro: same paper ground as home, copy + dark terminal ── */
   .proof-intro { margin-bottom: 52px; }
-  .proof-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--jc-line); border-radius: var(--jc-pill); background: var(--jc-copper-soft); color: var(--jc-accent-strong); font-family: var(--jc-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 18px; }
+  .proof-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--jc-line); border-radius: var(--jc-pill); background: var(--jc-copper-soft); color: var(--jc-accent-strong); font-family: var(--jc-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 18px; }
   .proof-copy h2 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.03em; margin: 0 0 16px; }
   .proof-copy h2 .grad { color: var(--jc-accent); }
   .proof-copy > p { font-size: 1.05rem; color: var(--jc-slate); line-height: 1.6; max-width: 46ch; margin: 0 0 26px; }
@@ -177,8 +177,8 @@
   .term-dots i:nth-child(1) { background: #B3261E; }
   .term-dots i:nth-child(2) { background: var(--jc-copper); }
   .term-dots i:nth-child(3) { background: var(--jc-pucuk); }
-  .proof-intro .term-title { font-family: var(--jc-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--jc-on-dark); font-weight: 600; }
-  .proof-intro .term-live { margin-left: auto; font-family: var(--jc-mono); font-size: 10px; letter-spacing: .06em; color: var(--jc-dark-muted); }
+  .proof-intro .term-title { font-family: var(--jc-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--jc-on-dark); font-weight: 600; }
+  .proof-intro .term-live { margin-left: auto; font-family: var(--jc-mono); font-size: 12px; letter-spacing: .06em; color: var(--jc-dark-muted); }
   .proof-intro .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 4px; }
   .proof-intro .jchip { min-height: 36px; padding: 0 14px; font-family: var(--jc-mono); font-size: 12px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); background: transparent; color: var(--jc-dark-muted); transition: border-color var(--jc-dur) var(--jc-ease), color var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease); }
   .proof-intro .jchip:hover { border-color: var(--jc-dark-accent); color: var(--jc-on-dark); }
@@ -187,7 +187,7 @@
   .proof-intro .term-body .t-cmd { color: var(--jc-dark-accent); }
   .proof-intro .term-body .t-key { color: var(--jc-success-on-dark); }
   .proof-intro .term-body .t-dim { color: var(--jc-dark-muted); }
-  .proof-intro .demo-note { margin: 0; padding: 10px 16px 14px; font-size: 11px; color: var(--jc-dark-muted); border-top: 1px solid var(--jc-dark-line); background: rgba(240,234,223,.03); display: flex; align-items: center; gap: 8px; }
+  .proof-intro .demo-note { margin: 0; padding: 10px 16px 14px; font-size: 12px; color: var(--jc-dark-muted); border-top: 1px solid var(--jc-dark-line); background: rgba(240,234,223,.03); display: flex; align-items: center; gap: 8px; }
   .proof-intro .demo-note svg { flex-shrink: 0; color: var(--jc-dark-accent); }
   @media (max-width: 900px) { .proof-intro .wrap.split { grid-template-columns: 1fr; gap: 32px; } }
 
@@ -213,13 +213,13 @@
   /* ── #mcp: animated packet-travel diagram ── */
   .mcp-travel { margin: 0 0 52px; background: var(--jc-dark); border: 1px solid var(--jc-dark-line); border-radius: 18px; padding: 20px 22px 24px; box-shadow: var(--jc-sh-ink), 0 30px 60px -30px rgba(8,10,9,.5); }
   .mcp-travel-topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
-  .mcp-travel .console-status { display: inline-flex; align-items: center; gap: 8px; color: var(--jc-dark-muted); font: 10px var(--jc-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .mcp-travel .console-status { display: inline-flex; align-items: center; gap: 8px; color: var(--jc-dark-muted); font: 12px var(--jc-mono); text-transform: uppercase; letter-spacing: .06em; }
   .mcp-travel .console-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--jc-success-on-dark); box-shadow: 0 0 0 3px rgba(47,111,85,.2); }
-  .mcp-travel-legend { font-family: var(--jc-mono); font-size: 10.5px; letter-spacing: .04em; color: var(--jc-dark-muted); text-transform: uppercase; }
+  .mcp-travel-legend { font-family: var(--jc-mono); font-size: 12px; letter-spacing: .04em; color: var(--jc-dark-muted); text-transform: uppercase; }
   .mcp-travel svg { display: block; }
-  @media (max-width: 700px) { .mcp-travel { padding: 14px; } .mcp-travel-legend { font-size: 9.5px; } }
+  @media (max-width: 700px) { .mcp-travel { padding: 14px; } .mcp-travel-legend { font-size: 12px; } }
   .mcp-travel-status { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--jc-dark-line); font-family: var(--jc-mono); font-size: 12.5px; color: var(--jc-on-dark); }
-  .mcp-travel-status .mts-step { padding: 2px 9px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); color: var(--jc-dark-muted); font-size: 11px; letter-spacing: .04em; }
+  .mcp-travel-status .mts-step { padding: 2px 9px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); color: var(--jc-dark-muted); font-size: 12px; letter-spacing: .04em; }
   .mcp-travel-status .mts-name { font-weight: 600; }
   .mcp-travel-status .mts-note { color: var(--jc-dark-muted); }
   .mcp-travel-status[data-tone="auto"] .mts-name { color: var(--jc-pucuk); }
@@ -232,7 +232,7 @@
   .mcp-cases { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; }
   .mcp-case { display: flex; flex-direction: column; gap: 10px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: var(--jc-rad); padding: 22px; transition: transform var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease); }
   .mcp-case:hover { transform: translateY(-3px); box-shadow: var(--jc-sh-ink); }
-  .mcp-case-tag { align-self: flex-start; font-family: var(--jc-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); border-radius: var(--jc-pill); padding: 4px 10px; }
+  .mcp-case-tag { align-self: flex-start; font-family: var(--jc-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); border-radius: var(--jc-pill); padding: 4px 10px; }
   .mcp-case h4 { margin: 0; font-size: 1.05rem; color: var(--jc-ink); letter-spacing: -.01em; }
   .mcp-case p { margin: 0; font-size: 13.5px; color: var(--jc-slate); line-height: 1.55; }
   .mcp-case .text-action { margin-top: auto; color: var(--jc-accent-strong); }
@@ -250,7 +250,8 @@
   .scard { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: var(--jc-rad-sm); cursor: pointer; transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease); }
   .scard h4 { margin: 0; font-size: 13px; color: var(--jc-ink); font-weight: 600; letter-spacing: -.01em; }
   .scard h4 { flex: none; }
-  .specialist-view > * { min-width: 0; }
+  .specialist-view > *, .specialist-grid > * { min-width: 0; }
+  .scard p { min-width: 0; }
   .scard p { margin: 0; font-size: 12px; color: var(--jc-slate); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sd-empty { margin: 0; font-size: 13px; color: var(--jc-slate); }
   .scard[aria-selected="true"] { border-color: var(--jc-dark-accent); background: color-mix(in srgb, var(--jc-dark-accent) 10%, var(--jc-card)); box-shadow: inset 3px 0 0 var(--jc-dark-accent); }
@@ -273,13 +274,13 @@
   .wb-arch-icon svg { width: 20px; height: 20px; }
   .wb-arch h4 { margin: 0 0 4px; font-size: 1rem; color: var(--jc-ink); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .wb-arch h4 .mono { font-size: .95rem; color: var(--c); }
-  .wb-arch h4 em { font-style: normal; font-family: var(--jc-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--jc-slate); }
+  .wb-arch h4 em { font-style: normal; font-family: var(--jc-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--jc-slate); }
   .wb-arch p { margin: 0; font-size: 13.5px; color: var(--jc-slate); line-height: 1.5; }
   .wb-foot { margin: 16px 0 0; font-size: 12.5px; color: var(--jc-slate); line-height: 1.5; }
   .wb-code .code { padding: 20px 18px; }
   .wb-import { margin-top: 20px; background: var(--jc-copper-soft); border: 1px solid rgba(201,122,64,.3); border-radius: var(--jc-rad-sm); padding: 18px 20px; }
   .wb-import-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-  .wb-import-tag { font-family: var(--jc-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--jc-accent-strong); background: var(--jc-card); border: 1px solid rgba(201,122,64,.4); border-radius: var(--jc-pill); padding: 3px 9px; }
+  .wb-import-tag { font-family: var(--jc-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--jc-accent-strong); background: var(--jc-card); border: 1px solid rgba(201,122,64,.4); border-radius: var(--jc-pill); padding: 3px 9px; }
   .wb-import-head h3 { margin: 0; font-size: 1.05rem; color: var(--jc-ink); }
   .wb-import p { margin: 0 0 12px; font-size: 13.5px; color: var(--jc-slate); line-height: 1.55; }
   .wb-import-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -363,38 +364,32 @@
             <marker id="mf-arr-auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-success-on-dark)"/></marker>
             <marker id="mf-arr-conf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-dark-accent)"/></marker>
             <marker id="mf-arr-den" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF8D78"/></marker>
-            <path id="mf-path" d="M80 74 L869 74" fill="none" stroke="none"/>
           </defs>
 
-          <g class="mf-node"><rect x="20" y="44" width="120" height="60" rx="10"/><text class="mf-t" x="80" y="72">Agent</text><text class="mf-s" x="80" y="94">request / channel</text></g>
-          <g class="mf-node"><rect x="184" y="44" width="200" height="60" rx="10"/><text class="mf-t" x="284" y="72">Allowlist + tier</text><text class="mf-s mf-s-sm" x="284" y="94">AUTO · CONFIRM · DANGEROUS</text></g>
-          <g class="mf-gate"><path d="M464 28 L526 74 L464 120 L402 74 Z"/><text class="mf-t" x="464" y="70">Gate</text><text class="mf-sc" x="464" y="90">safety_tier</text></g>
-          <g class="mf-node"><rect x="596" y="44" width="160" height="60" rx="10"/><text class="mf-t" x="676" y="72">tools/call</text><text class="mf-sc" x="676" y="94">JSON-RPC → MCP</text></g>
-          <g class="mf-node"><rect x="806" y="44" width="126" height="60" rx="10"/><text class="mf-t" x="869" y="72">Ledger</text><text class="mf-s" x="869" y="94">hash-chained</text></g>
+          <g class="mf-node" data-node="agent"><rect x="20" y="44" width="120" height="60" rx="10"/><text class="mf-t" x="80" y="72">Agent</text><text class="mf-s" x="80" y="94">request / channel</text></g>
+          <g class="mf-node" data-node="allowlist"><rect x="184" y="44" width="200" height="60" rx="10"/><text class="mf-t" x="284" y="72">Allowlist + tier</text><text class="mf-s mf-s-sm" x="284" y="94">AUTO · CONFIRM · DANGEROUS</text></g>
+          <g class="mf-gate" data-node="gate"><path d="M464 28 L526 74 L464 120 L402 74 Z"/><text class="mf-t" x="464" y="70">Gate</text><text class="mf-sc" x="464" y="90">safety_tier</text></g>
+          <g class="mf-node" data-node="tools"><rect x="596" y="44" width="160" height="60" rx="10"/><text class="mf-t" x="676" y="72">tools/call</text><text class="mf-sc" x="676" y="94">JSON-RPC → MCP</text></g>
+          <g class="mf-node" data-node="ledger"><rect x="806" y="44" width="126" height="60" rx="10"/><text class="mf-t" x="869" y="72">Ledger</text><text class="mf-s" x="869" y="94">hash-chained</text></g>
 
-          <g class="mf-node"><rect x="372" y="178" width="184" height="60" rx="10"/><text class="mf-t" x="464" y="204">Operator approves?</text><text class="mf-s" x="464" y="226">confirm / dangerous</text></g>
-          <g class="mf-deny"><rect x="596" y="178" width="140" height="60" rx="10"/><text class="mf-t" x="666" y="204" style="fill:#FF8D78">Refused</text><text class="mf-s" x="666" y="226">not run</text></g>
+          <g class="mf-node" data-node="operator"><rect x="372" y="178" width="184" height="60" rx="10"/><text class="mf-t" x="464" y="204">Operator approves?</text><text class="mf-s" x="464" y="226">confirm / dangerous</text></g>
+          <g class="mf-deny" data-node="refused"><rect x="596" y="178" width="140" height="60" rx="10"/><text class="mf-t" x="666" y="204" style="fill:#FF8D78">Refused</text><text class="mf-s" x="666" y="226">not run</text></g>
 
-          <path class="mf-arrow" d="M140 74 L182 74"/>
-          <path class="mf-arrow" d="M384 74 L400 74"/>
-          <path class="mf-arrow mf-auto" d="M528 74 L594 74"/>
+          <path class="mf-arrow" data-arrow="a1" d="M140 74 L182 74"/>
+          <path class="mf-arrow" data-arrow="a2" d="M384 74 L400 74"/>
+          <path class="mf-arrow mf-auto" data-arrow="auto" d="M528 74 L594 74"/>
           <text class="mf-lbl mf-auto-txt" x="561" y="64" text-anchor="middle">AUTO</text>
-          <path class="mf-arrow" d="M756 74 L804 74"/>
-          <path class="mf-arrow mf-conf" d="M464 120 L464 178"/>
+          <path class="mf-arrow" data-arrow="a4" d="M756 74 L804 74"/>
+          <path class="mf-arrow mf-conf" data-arrow="confirm" d="M464 120 L464 178"/>
           <text class="mf-lbl mf-conf-txt" x="474" y="142">CONFIRM / DANGEROUS</text>
-          <path class="mf-arrow mf-auto" d="M556 190 L584 190 L584 160 L676 160 L676 106"/>
-          <text class="mf-lbl mf-auto-txt" x="614" y="151">approve</text>
-          <path class="mf-arrow mf-den" d="M556 216 L594 216"/>
+          <path class="mf-arrow mf-auto" data-arrow="approve" d="M556 190 L584 190 L584 160 L676 160 L676 106"/>
+          <text class="mf-lbl mf-auto-txt" x="614" y="148">approve</text>
+          <path class="mf-arrow mf-den" data-arrow="deny" d="M556 216 L594 216"/>
 
-          <g>
-            <animateMotion dur="7s" repeatCount="indefinite"><mpath href="#mf-path"/></animateMotion>
-            <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;1;1;1;1;0" keyTimes="0;0.06;0.4;0.7;0.9;1"/>
-            <circle r="13" fill="url(#mf-token-glow)"/>
-            <circle r="5" fill="var(--jc-dark-accent)"/>
-          </g>
+          <g class="mf-packet"><circle r="13" fill="url(#mf-token-glow)"/><circle r="5" fill="var(--jc-dark-accent)"/></g>
         </svg>
       </div>
-      <div class="run-result"><span class="result-mark" aria-hidden="true">✓</span><div><strong>Ledger appended</strong><small>hash-chained evidence · governed MCP tools · recorded run</small></div></div>
+      <div class="run-result" id="mf-status" aria-live="off"><span class="result-mark" aria-hidden="true">✓</span><div><strong id="mf-status-name">Ledger appended</strong><small id="mf-status-note">hash-chained evidence · governed MCP tools · recorded run</small></div></div>
       <div class="run-inspector"><button type="button" id="replay-run">Replay recorded run</button><button type="button" id="inspect-run" aria-expanded="false">Inspect evidence</button></div>
       <pre class="run-evidence" id="run-evidence" hidden></pre>
       <figcaption id="orchestration-caption">Illustrated: a request walks allowlist → tier → gate → tools → ledger. CONFIRM and DANGEROUS calls pause for operator approval; nothing executes silently.</figcaption>
@@ -563,7 +558,7 @@ JEBAT v8.5.2
     <div>
       <h2 id="creative-title">Tools should fit the work.<br>Not the other way round.</h2>
       <p>JEBAT Creative routes product interfaces through domain-specific structures: media studios, voice timelines, evidence-led analytics, support conversations, and governed agent work.</p>
-      <a class="inline-link" href="https://github.com/nusabyte-my/jebat-core/tree/main/skills/jebat-creative">Read the creative doctrine</a>
+      <a class="inline-link inline-link-block" href="https://github.com/nusabyte-my/jebat-core/tree/main/skills/jebat-creative">Read the creative doctrine</a>
     </div>
     <div class="craft-ledger">
       <div><span>Media</span><strong>Generate → compare → inspect</strong></div>
@@ -1040,7 +1035,7 @@ jebat agentix runs</pre>
         <h3 id="update-detail-title">Split independent work. Keep one model.</h3>
         <p id="update-detail-copy">Automatically decompose an objective across up to three concurrent workers with exact provider/model inheritance and isolated tool policies.</p>
         <ul id="update-detail-facts"><li>Read-only parallel default</li><li>Recorded worker runs and consolidated results</li><li>Explicit failure without model substitution</li></ul>
-        <a class="inline-link" id="update-detail-link" href="#workbench">Explore Agentix</a>
+        <a class="inline-link inline-link-block" id="update-detail-link" href="#workbench">Explore Agentix</a>
       </article>
     </div>
   </div>
@@ -1351,7 +1346,7 @@ jebat mcp ide-config</pre>
   </div>
 </footer>
 
-<script src="assets/jebat-landing.js?v=20261203" defer></script>
+<script src="assets/jebat-landing.js?v=20261203c" defer></script>
 <script type="module" src="assets/jebat-hero-sticker.js"></script>
 <script>
 (function () {
@@ -1390,13 +1385,6 @@ jebat mcp ide-config</pre>
     var sdPurpose = document.getElementById('sd-purpose');
     var cats = document.querySelectorAll('.cat-chip');
     var cards = [];
-    var CATS = {
-      code: ['code-reviewer', 'test-writer', 'codebase-investigator'],
-      content: ['copy-writer', 'marketing-strategist', 'seo-auditor', 'ads-manager', 'email-lifecycle', 'doc-writer', 'ui-critic', 'competitor-watch', 'contract-reviewer'],
-      security: ['security-audit', 'mcp-auditor', 'osint-recon', 'dependency-auditor', 'incident-responder'],
-      ops: ['release-manager', 'ops-reporter', 'uptime-sentinel', 'support-triage', 'reverse-engineer', 'nusabyte-fleet', 'skill-auditor'],
-      data: ['data-analyst', 'unit-economist']
-    };
     function setActiveCard(el) {
       cards.forEach(function (c) { c.setAttribute('aria-selected', 'false'); c.tabIndex = -1; });
       if (!el) return;
@@ -1405,12 +1393,12 @@ jebat mcp ide-config</pre>
       if (sdName) sdName.textContent = name;
       if (sdPurpose) sdPurpose.textContent = el.querySelector('p').textContent;
     }
-    fetch('assets/agentix-specialists.json')
+    fetch('assets/agentix-specialists.json', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('Catalog unavailable'); return r.json(); })
       .then(function (data) {
         var empty = grid.querySelector('.sd-empty'); if (empty) empty.remove();
         data.specialists.forEach(function (sp) {
-          var catsFor = Object.keys(CATS).filter(function (k) { return CATS[k].indexOf(sp.name) !== -1; });
+          var catsFor = sp.category ? [sp.category] : [];
           var card = document.createElement('article');
           card.className = 'scard'; card.tabIndex = -1;
           card.setAttribute('role', 'option'); card.setAttribute('aria-selected', 'false');
@@ -1444,6 +1432,124 @@ jebat mcp ide-config</pre>
         if (first && first.getAttribute('aria-selected') !== 'true') setActiveCard(first);
       });
     });
+  })();
+
+  // Hero governance figure: the packet walks one route per tier, like #mcp.
+  (function () {
+    var fig = document.querySelector('figure.orchestration');
+    var svg = fig && fig.querySelector('.mcp-flow');
+    var packet = svg && svg.querySelector('.mf-packet');
+    var status = document.getElementById('mf-status');
+    var name = document.getElementById('mf-status-name');
+    var note = document.getElementById('mf-status-note');
+    var mark = fig && fig.querySelector('.result-mark');
+    if (!fig || !svg || !packet || !status || !name || !mark) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var DWELL = 1500, OUT_DWELL = 3200, FADE = 320, SPEED = 0.22, MIN_TRAVEL = 260, MAX_TRAVEL = 1200, loop = 0, timer = null;
+    // The packet only ever appears on a drawn arrow: it fades in at the arrow's tail,
+    // slides to the head, then fades out. It never crosses a node box.
+    var A = {
+      a1: [[146, 74], [174, 74]],          // Agent -> Allowlist
+      a2: [[388, 74], [397, 74]],          // Allowlist -> Gate
+      auto: [[531, 74], [589, 74]],        // Gate -> tools/call
+      a4: [[760, 74], [799, 74]],          // tools/call -> Ledger
+      confirm: [[464, 125], [464, 173]],   // Gate -> Operator
+      approve: [[557, 190], [584, 190], [584, 160], [676, 160], [676, 111]], // Operator -> tools/call
+      deny: [[557, 216], [589, 216]]       // Operator -> Refused
+    };
+    var TIER_NOTE = { auto: 'tool is allowlisted, tier is AUTO', confirm: 'tool is allowlisted, tier is CONFIRM', dangerous: 'tool is allowlisted, tier is DANGEROUS' };
+    var GATE_NOTE = { auto: 'safety_tier AUTO: no prompt needed', confirm: 'safety_tier CONFIRM: pause for the operator', dangerous: 'safety_tier DANGEROUS: refuse unless approved' };
+    // step: the arrow the packet rides, the node it arrives at, and the caption for that arrival
+    function step(arrow, node, title, note) { return { arrow: arrow, node: node, title: title, note: note }; }
+    function route(tier) {
+      var head = [
+        step(null, 'agent', 'Agent request', 'allowlist + tier decide the route'),
+        step('a1', 'allowlist', 'Allowlist + tier', TIER_NOTE[tier]),
+        step('a2', 'gate', 'Gate', GATE_NOTE[tier])
+      ];
+      if (tier === 'auto') return head.concat([
+        step('auto', 'tools', 'tools/call', 'AUTO runs without an operator prompt'),
+        step('a4', 'ledger', 'Ledger appended', 'hash-chained evidence, governed MCP tools')
+      ]);
+      if (tier === 'confirm') return head.concat([
+        step('confirm', 'operator', 'Operator approves?', 'exact arguments shown, operator approves'),
+        step('approve', 'tools', 'tools/call', 'approved, call runs'),
+        step('a4', 'ledger', 'Ledger appended', 'approval and outcome are both recorded')
+      ]);
+      return head.concat([
+        step('confirm', 'operator', 'Operator approves?', 'exact arguments shown, operator declines'),
+        step('deny', 'refused', 'Refused', 'nothing executes, refusal is recorded')
+      ]);
+    }
+    var LOOP = ['auto', 'confirm', 'dangerous'];
+    function place(pts, ms) {
+      packet.style.transitionDuration = ms + 'ms, ' + FADE + 'ms';
+      packet.style.transform = 'translate(' + pts[0] + 'px,' + pts[1] + 'px)';
+    }
+    function caption(title, text, glyph, tone) {
+      name.textContent = title; note.textContent = text; mark.textContent = glyph;
+      status.setAttribute('data-tone', tone);
+    }
+    function clearLit() {
+      [].forEach.call(svg.querySelectorAll('[data-on]'), function (el) { el.removeAttribute('data-on'); });
+    }
+    function lit(arrow, node) {
+      var a = arrow && svg.querySelector('[data-arrow="' + arrow + '"]');
+      var n = svg.querySelector('[data-node="' + node + '"]');
+      if (a) a.setAttribute('data-on', '');
+      if (n) n.setAttribute('data-on', '');
+    }
+    function arrive(s, last, steps, i) {
+      var tone = s.node === 'refused' ? 'refused' : (s.node === 'operator' ? 'pending' : 'run');
+      caption(s.title, s.note, tone === 'refused' ? '✕' : (tone === 'pending' ? '?' : '✓'), tone);
+      lit(s.arrow, s.node);
+      timer = setTimeout(function () { packet.style.opacity = '0'; timer = setTimeout(function () { next(steps, i, last); }, FADE); }, last ? OUT_DWELL : DWELL);
+    }
+    function next(steps, i, last) {
+      if (last) { start(); return; }
+      var s = steps[i + 1], pts = A[s.arrow];
+      // jump to the tail while invisible, then fade in and slide to the head
+      packet.style.transitionDuration = '0ms, ' + FADE + 'ms';
+      place(pts[0], 0);
+      void packet.getBoundingClientRect();
+      packet.style.opacity = '1';
+      var rest = pts.slice(1), k = 0, cur = pts[0];
+      (function leg() {
+        var pt = rest[k]; k += 1;
+        var d = Math.hypot(pt[0] - cur[0], pt[1] - cur[1]); cur = pt;
+        var ms = Math.min(MAX_TRAVEL, Math.max(MIN_TRAVEL, Math.round(d / SPEED)));
+        place(pt, ms);
+        timer = setTimeout(function () { if (k < rest.length) leg(); else arrive(s, i + 1 === steps.length - 1, steps, i + 1); }, ms + 40);
+      })();
+    }
+    function start() {
+      clearTimeout(timer); clearLit(); packet.style.opacity = '0';
+      timer = setTimeout(function () {
+        var steps = route(LOOP[loop % LOOP.length]); loop += 1;
+        var s = steps[0]; // the request starts at the agent, no arrow ridden yet
+        var pts = A.a1; packet.style.transitionDuration = '0ms, ' + FADE + 'ms'; place(pts[0], 0);
+        void packet.getBoundingClientRect(); packet.style.opacity = '1';
+        arrive(s, false, steps, 0);
+      }, FADE);
+    }
+    function showStatic() {
+      clearLit(); lit('a4', 'ledger'); packet.style.transitionDuration = '0ms, 0ms'; place(A.a4[1], 0); packet.style.opacity = '1';
+      caption('Ledger appended', 'hash-chained evidence, governed MCP tools', '✓', 'run');
+    }
+    packet.style.opacity = '0';
+    if (reduce.matches) { showStatic(); return; }
+    // timers run only while the figure is on screen
+    function stop() { clearTimeout(timer); timer = null; }
+    var onScreen = true;
+    fig.addEventListener('jebat:replay', function () { loop = 0; if (!reduce.matches && onScreen) start(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          onScreen = en.isIntersecting;
+          if (onScreen) { if (timer === null) start(); } else stop();
+        });
+      }).observe(fig);
+    } else { start(); }
   })();
 
   (function () {
