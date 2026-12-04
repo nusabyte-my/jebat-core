@@ -337,7 +337,8 @@ def summarize(items: list[dict], url: str) -> None:
     page falls back to the quoted excerpt. A failed or malformed answer leaves
     that one item blank rather than stopping the run.
     """
-    if not url or not items:
+    todo = [it for it in items if not it["summary"]]
+    if not url or not todo:
         return
     base = url.removesuffix("/api/chat")
     try:
@@ -366,11 +367,11 @@ def summarize(items: list[dict], url: str) -> None:
         print(f"  warm-up failed: {exc}", file=sys.stderr)
 
     deadline = time.monotonic() + SUMMARY_BUDGET
-    for it in items:
+    for n, it in enumerate(todo):
         body = it["text"][:900] or it["title"]
         left = deadline - time.monotonic()
         if left <= 5:
-            print(f"  summary budget spent, {len(items) - items.index(it)} left blank", file=sys.stderr)
+            print(f"  summary budget spent, {len(todo) - n} left blank", file=sys.stderr)
             break
         payload = json.dumps({
             "model": model,
@@ -470,11 +471,35 @@ def fetch_lane(lane: str, exclude: set[str]) -> list[dict]:
     return out
 
 
+def load_summaries(path) -> dict[str, str]:
+    """url -> summary from the previous run's feed.
+
+    A summary already earned for a story is never paid for again: the model
+    host is shared, so one run may only manage a few. Cards that keep their
+    summary across runs let the feed converge to full coverage. Only complete
+    sentences are reused, so anything the current rules would reject is retried.
+    """
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return {
+        it["url"]: it["summary"]
+        for lane in FEEDS for it in data.get(lane, [])
+        if it.get("summary") and it["summary"][-1] in ".!?"
+    }
+
+
 def main() -> int:
     exclude: set[str] = set()
     stories = {lane: fetch_lane(lane, exclude) for lane in FEEDS}
-    # A card with a quote can stand without a summary; one without cannot.
-    # Summarise those first so a spent budget never leaves a bare card.
+    # Reuse what earlier runs already earned; the model is asked only about
+    # cards that still have nothing. A card with a quote can stand without a
+    # summary; one without cannot, so those are summarised first.
+    known = load_summaries(OUT)
+    for items in stories.values():
+        for it in items:
+            it["summary"] = known.get(it["url"], "")
     summarize(
         sorted((it for items in stories.values() for it in items), key=lambda it: bool(it["quote"])),
         os.environ.get("LLM_SUMMARY_URL", "http://127.0.0.1:11434/api/chat"),
