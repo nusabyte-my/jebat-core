@@ -139,6 +139,13 @@
   @media (max-width: 900px) { .proof-caps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .proof-harness-grid { grid-template-columns: 1fr; } .proof-cap:first-child { grid-column: span 2; } }
   @media (max-width: 600px) { .proof-caps-grid { grid-template-columns: 1fr; } .proof-cap:first-child { grid-column: span 1; } }
   @media (prefers-reduced-motion: reduce) { .proof-step, .proof-case, .proof-cap, .harness-list li { transition: none; } .proof-step:hover, .proof-case:hover, .proof-cap:hover { transform: none; } }
+  .frontend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .frontend-col { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; }
+  .frontend-tag { display: block; font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-accent); font-weight: 700; margin-bottom: 10px; }
+  .frontend-tag a { display: inline-block; color: inherit; text-decoration: underline; text-underline-offset: 3px; padding: 12px 0; margin: -12px 0; }
+  .frontend-name { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--jc-ink); }
+  .frontend-desc { margin: 0; font-size: 12px; line-height: 1.5; color: var(--jc-slate); }
+  @media (max-width: 900px) { .frontend-grid { grid-template-columns: 1fr; } }
 
 
   /* ── nav header: glass bar, pill links, animated underline, live status ── */
@@ -1126,6 +1133,8 @@ jebat mcp ide-config</pre>
           <button class="jchip on" onclick="switchIde('cursor',this)">Cursor</button>
           <button class="jchip" onclick="switchIde('vscode',this)">VS Code</button>
           <button class="jchip" onclick="switchIde('windsurf',this)">Windsurf</button>
+          <button class="jchip" onclick="switchIde('jetbrains',this)">JetBrains</button>
+          <button class="jchip" onclick="switchIde('http',this)">Remote HTTP</button>
         </div>
         <div class="code-wrap" style="flex:1">
           <button class="code-copy copy-button" type="button" onclick="copySnippet('ide-json',this)" aria-label="Copy selected IDE configuration" aria-describedby="copy-feedback-ide" data-feedback="copy-feedback-ide"><span class="copy-label">Copy</span></button>
@@ -1160,6 +1169,23 @@ jebat mcp ide-config</pre>
 # CI, no prompts: npx @nusabyte/jebat setup --yes</pre>
       </div>
       <p class="copy-feedback" id="copy-feedback-setup"></p>
+    </div>
+    <div class="panel frontend-panel" style="margin-top:16px">
+      <h3 style="margin-bottom:6px">Use JEBAT from the agent frontends you already run</h3>
+      <p class="learning-footnote" style="margin-bottom:12px">JEBAT speaks standard MCP over stdio. A frontend that can launch a stdio MCP server can use JEBAT as a tool server. Nothing here is a native integration: the reverse direction, running JEBAT's engine inside these apps, does not exist yet.</p>
+      <div class="frontend-grid">
+        <div class="frontend-col">
+          <span class="frontend-tag">Agent frontend · MIT · <a href="https://github.com/stablyai/orca" target="_blank" rel="noopener">stablyai/orca</a></span>
+          <p class="frontend-name">Orca</p>
+          <p class="frontend-desc">Runs any CLI agent in parallel worktrees, with a mobile app and a remote runtime. Add JEBAT as a stdio MCP server and its tools are reachable from the agents you run there.</p>
+        </div>
+        <div class="frontend-col">
+          <span class="frontend-tag">Agent frontend · MIT · <a href="https://github.com/autonomous-ai/openharness" target="_blank" rel="noopener">autonomous-ai/openharness</a></span>
+          <p class="frontend-name">OpenHarness</p>
+          <p class="frontend-desc">Puts every agent and every machine in one window, each in its own tmux pane and worktree. Configure the same stdio server on any machine where you run agents, and JEBAT's tools are available there.</p>
+        </div>
+      </div>
+      <p class="learning-footnote">These are generic MCP stdio connections, not native integrations. The frontends are named because they can launch a stdio MCP server; each is bound by its own licence and privacy terms.</p>
     </div>
 
     <div class="panel" style="margin-top:16px;overflow-x:auto">
@@ -1369,7 +1395,7 @@ jebat mcp ide-config</pre>
   </div>
 </footer>
 
-<script src="assets/jebat-landing.js?v=20261203g" defer></script>
+<script src="assets/jebat-landing.js?v=20261205a" defer></script>
 <script type="module" src="assets/jebat-hero-sticker.js"></script>
 <script>
 (function () {
