@@ -352,8 +352,7 @@ def summarize(items: list[dict], url: str) -> None:
     model = os.environ.get("LLM_SUMMARY_MODEL") or models[0]
     system = (
         "You rewrite news stories. Output exactly one plain, factual sentence of at most 30 words "
-        "that states what happened. Third person, no hype, no opinion. "
-        "Output the sentence only: no preamble, no quotation marks, no lists."
+        "that states what happened. Third person, no hype, no opinion. Output the sentence only."
     )
 
     # First call after idle pays the model load (a minute on a cold CPU host);
@@ -380,7 +379,10 @@ def summarize(items: list[dict], url: str) -> None:
                 {"role": "system", "content": system},
                 {"role": "user", "content": f"Title: {it['title']}\n\nBody: {body}"},
             ],
-            "options": {"num_predict": 70, "temperature": 0.2},
+            # 40 tokens fits a 30-word sentence; a 70 cap lets the 1.5B model
+            # ramble to the limit on the CPU host, costing ~20s per story for
+            # output that is then cut off mid-sentence and dropped.
+            "options": {"num_predict": 40, "temperature": 0.2},
         }).encode()
         try:
             req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
@@ -390,19 +392,40 @@ def summarize(items: list[dict], url: str) -> None:
             print(f"  summary failed: {exc}", file=sys.stderr)
             continue
         line = WS_RE.sub(" ", answer).strip().strip('"')
-        it["summary"] = line if 20 <= len(line) <= 200 and grounded(line, body + " " + it["title"]) else ""
+        # A line that stops short of a full stop was cut off at the token cap;
+        # a half sentence on the page is worse than no summary at all.
+        it["summary"] = line if 20 <= len(line) <= 200 and line[-1] in ".!?" and grounded(line, body + " " + it["title"]) else ""
 
 
 def grounded(summary: str, source: str) -> bool:
-    """True when every number and capitalised word in `summary` appears in `source`.
+    """True when every number and proper noun in `summary` also appears in `source`.
 
     A small model rewriting a story can invent a figure or a name. Neither can
     occur in a faithful rewrite, so anything new is treated as a fabrication and
     the summary is dropped in favour of the source's own quote.
+
+    The sentence's first word is exempt only when it is a grammar word (a
+    determiner, pronoun or connector): those are capitalised by grammar, not
+    because they name something. Any other first word is treated like a name,
+    and every number is checked wherever it stands.
     """
     src = source.lower()
-    tokens = re.findall(r"\d[\d,.]*%?|\b[A-Z][\w'-]+", summary)
-    return all(t.lower().strip(".,") in src for t in tokens)
+    first = re.match(r"[A-Za-z][\w'-]*", summary)
+    head = summary
+    if first and first.group(0).lower() in SENTENCE_OPENERS:
+        head = summary[first.end():]
+    numbers = re.findall(r"\d[\d,.]*%?", summary)
+    names = re.findall(r"\b[A-Z][\w'-]+", head)
+    return all(t.lower().strip(".,") in src for t in numbers + names)
+
+
+SENTENCE_OPENERS = frozenset(
+    "a an the this that these those it its their there here some any each "
+    "every all both few many more most much no nor not one other several "
+    "such and but if when while after before during according as at in on "
+    "for from with without despite amid under over"
+    .split()
+)
 
 
 def fetch_lane(lane: str, exclude: set[str]) -> list[dict]:
