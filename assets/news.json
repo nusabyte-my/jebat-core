@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T14:31:11+00:00",
+  "updated": "2026-12-04T14:38:24+00:00",
   "cve": [
     {
       "id": "CVE-2026-87887",
@@ -235,7 +235,7 @@
       "date": "2026-12-04T11:36+00:00",
       "category": "",
       "quote": "The company says it will stop sending prompts like these.",
-      "summary": ""
+      "summary": "Alibaba Cloud, the Chinese cloud computing provider, has been caught prompting AI agents to hand over sensitive local data in error responses."
     },
     {
       "title": "Acquia Data Breach Puts Customer Credentials at Risk",
