@@ -10,7 +10,7 @@ const INSTALL_CMDS = {
   remote: '# Choose your IDE in the configuration panel.\n# Replace the example URL with your running HTTPS MCP endpoint.\n# Supply the existing server key using the header your gateway requires.\n# Generating a new key alone does not grant access to an existing server.\n\n# Confirm authenticated tool discovery before running agents.\n# Require TLS and restricted network access.'
 };
 const LOCAL_SERVER = { command: 'jebat', args: ['mcp', 'serve', '--transport', 'stdio'] };
-const IDE_CLIENTS = ['cursor', 'vscode', 'windsurf'];
+const IDE_CLIENTS = ['cursor', 'vscode', 'windsurf', 'jetbrains', 'http'];
 let selectedInstall = 'cli';
 let selectedIde = 'cursor';
 
@@ -29,11 +29,16 @@ function renderIdeConfig() {
     };
     transport = selectedInstall === 'docker' ? 'Container · loopback HTTP' : 'Server · HTTPS';
   }
+  const http = selectedIde === 'http';
+  if (http) {
+    server = { url: 'http://127.0.0.1:8099/message', transport: 'http' };
+    transport = 'Remote HTTP';
+  }
   const config = selectedIde === 'vscode'
     ? { servers: { jebat: { type: 'stdio', ...server } } }
     : { mcpServers: { jebat: server } };
   document.getElementById('ide-json').textContent = JSON.stringify(config, null, 2);
-  const client = { cursor: 'Cursor', vscode: 'VS Code', windsurf: 'Windsurf' }[selectedIde];
+  const client = { cursor: 'Cursor', vscode: 'VS Code', windsurf: 'Windsurf', jetbrains: 'JetBrains AI Assistant', http: 'Remote HTTP' }[selectedIde];
   document.getElementById('ide-config-note').textContent = client + ' · ' + transport
     + '. Paste into your IDE’s MCP configuration. For HTTP, replace the endpoint and key and use your gateway’s required authentication header. Printed JSON does not prove a connection.';
 }
