@@ -1381,7 +1381,6 @@ jebat mcp ide-config</pre>
     });
   }
   var AI_CATS = ['All', 'Research', 'Models', 'Security & safety', 'Industry', 'Products & tools'];
-  var AI_LABEL = { 'Analysis & opinion': 'Research' };
   function storyLi(s) {
     var h = '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' +
       '<span class="meta">' + esc(s.source) + ' · ' + esc(s.date).slice(0, 10) + '</span>';
@@ -1401,7 +1400,7 @@ jebat mcp ide-config</pre>
       });
     });
   }
-  fetch('assets/news.json?v=cfbcf85', { cache: 'no-store' })
+  fetch('assets/news.json?v=5162b35', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       var u = d.updated || '';
@@ -1415,7 +1414,7 @@ jebat mcp ide-config</pre>
       var lanes = { news: d.news || [], tools: d.tools || [], ideas: d.ideas || [], hands_on: d.hands_on || [] };
       var aiTabBar = document.getElementById('ai-tabs');
       var aiList = document.getElementById('ai-list');
-      var aiTag = function (s) { return AI_LABEL[s.category] || s.category; };
+      var aiTag = function (s) { return s.category; };
       var counts = {};
       ai.forEach(function (s) { counts[aiTag(s)] = (counts[aiTag(s)] || 0) + 1; });
       var pickAi = function (t) { return t.dataset.cat === 'All' ? ai : ai.filter(function (s) { return aiTag(s) === t.dataset.cat; }); };
