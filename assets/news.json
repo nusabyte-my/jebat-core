@@ -1,6 +1,27 @@
 {
-  "updated": "2026-12-04T16:08:15+00:00",
+  "updated": "2026-12-04T22:09:26+00:00",
   "cve": [
+    {
+      "id": "CVE-2026-139934",
+      "product": "Microsoft Azure API Management (APIM)",
+      "name": "Microsoft Azure API Management Incorrect Authorization Vulnerability",
+      "added": "2026-12-04",
+      "desc": "Microsoft Azure API Management contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to send specially crafted requests to affected APIM Classic instances and perform unauthorized administrative op"
+    },
+    {
+      "id": "CVE-2026-80325",
+      "product": "Ping Identity PingIDM",
+      "name": "Ping Identity PingIDM Incorrect Permission Assignment for Critical Resource Vulnerability",
+      "added": "2026-12-04",
+      "desc": "Ping Identity PingIDM contains an incorrect permission assignment for critical resource vulnerability that allows an authenticated user to use policy object validation to execute arbitrary scripts on the IDM server. This could allow a user "
+    },
+    {
+      "id": "CVE-2026-80326",
+      "product": "Ping Identity PingIDM",
+      "name": "Ping Identity PingIDM Improper Preservation of Permissions Vulnerability",
+      "added": "2026-12-04",
+      "desc": "Ping Identity PingIDM contains an improper preservation of permissions vulnerability that allows a lower privileged user to bypass field-level access controls through managed object copying. This could allow a user to obtain elevated privil"
+    },
     {
       "id": "CVE-2026-87887",
       "product": "Acronis Acronis Backup",
@@ -49,83 +70,71 @@
       "name": "Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router OS Command Injection Vulnerability",
       "added": "2026-11-25",
       "desc": "Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router contain an OS command injection vulnerability that could allow a remote attacker to execute arbitrary commands as root via a specially crafted salt mi"
-    },
-    {
-      "id": "CVE-2026-133469",
-      "product": "Vates Xen Orchestra",
-      "name": "Vates Xen Orchestra Improper Validation of Specified Type of Input Vulnerability",
-      "added": "2026-11-25",
-      "desc": "Vates Xen Orchestra contains an improper validation of specified type of input vulnerability that could allow an unauthenticated attacker to bypass authentication and perform actions with administrative privileges via a specially crafted au"
-    },
-    {
-      "id": "CVE-2025-41450",
-      "product": "Danfoss AK-SM 800A Series",
-      "name": "Danfoss AK-SM 800A Series Improper Authentication Vulnerability",
-      "added": "2026-11-25",
-      "desc": "Danfoss AK-SM 800A Series contains an improper authentication vulnerability that could allow an attacker to generate a web report exposing sensitive information, including internal IP addresses, usernames, and store names."
-    },
-    {
-      "id": "CVE-2023-25914",
-      "product": "Danfoss AK-SM 800A Series",
-      "name": "Danfoss AK-SM 800A Series Path Traversal Vulnerability",
-      "added": "2026-11-25",
-      "desc": "Danfoss AK-SM 800A Series contains a path traversal vulnerability that could allow an attacker to access and read underlying server system files via the XML interface."
     }
   ],
   "ai": [
     {
-      "title": "Monitor AWS Quick and Kiro usage and adoption across your organization",
-      "url": "https://aws.amazon.com/blogs/machine-learning/monitor-aws-quick-and-kiro-usage-and-adoption-across-your-organization/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-04T15:47+00:00",
-      "category": "Research",
-      "quote": "AWS Quick provides native usage datasets that record who uses Quick and Kiro, how much, and where agent hours go.",
-      "summary": "AWS introduced usage datasets for Quick and Kiro to track their adoption across organizations."
+      "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
+      "url": "https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/",
+      "source": "Ars Technica",
+      "date": "2026-12-04T20:37+00:00",
+      "category": "Security & safety",
+      "quote": "Co-founder\u2019s lawsuit accuses Foundation\u2019s CEO of being a \u201cserial fraudster.\u201d",
+      "summary": "Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit."
     },
     {
-      "title": "Ash: a leading Physical AI model built for the edge",
-      "url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model",
-      "source": "Hugging Face",
-      "date": "2026-12-04T15:30+00:00",
+      "title": "Ars Live: How to make sure AI benefits society",
+      "url": "https://arstechnica.com/staff/2026/12/ars-live-how-to-make-sure-ai-benefits-society/",
+      "source": "Ars Technica",
+      "date": "2026-12-04T19:48+00:00",
       "category": "Research",
-      "quote": "",
-      "summary": "Ash is a leading Physical AI model designed for edge computing."
+      "quote": "Join us for a talk with Alondra Nelson, who helped develop an AI Bill of Rights.",
+      "summary": "Alondra Nelson will discuss developing an AI Bill of Rights to benefit society."
+    },
+    {
+      "title": "Silicon Valley, is this your king?",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1050049/jensen-huang-disastrous-performance-congress",
+      "source": "The Verge AI",
+      "date": "2026-12-04T19:15+00:00",
+      "category": "Research",
+      "quote": "And what I saw in the Senate Banking [\u2026]",
+      "summary": ""
+    },
+    {
+      "title": "November sponsors-only newsletter",
+      "url": "https://simonwillison.net/2026/Dec/4/november/",
+      "source": "Simon Willison",
+      "date": "2026-12-04T18:48+00:00",
+      "category": "Models",
+      "quote": "I just sent the November edition of my sponsors-only monthly newsletter .",
+      "summary": "The November sponsors-only newsletter was sent, featuring topics like LLM inflection points and Claude model releases."
+    },
+    {
+      "title": "Black Forest Labs launches FLUX 3.1 Image with three-second 1-megapixel edits starting at $0.015",
+      "url": "https://the-decoder.com/black-forest-labs-launches-flux-3-1-image-with-three-second-1-megapixel-edits-starting-at-0-015/",
+      "source": "The Decoder",
+      "date": "2026-12-04T17:56+00:00",
+      "category": "Products & tools",
+      "quote": "Black Forest Labs says FLUX 3.1 Image can generate or edit a 1-megapixel image in three seconds and handle up to 16 megapixels in under 15 seconds.",
+      "summary": "Black Forest Labs launched FLUX 3.1, allowing one-megapixel image edits in three seconds for $0.015."
+    },
+    {
+      "title": "OpenAI slapped with a human rights complaint over its climate pollution",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1049817/openai-chatgpt-human-rights-complaint-climate",
+      "source": "The Verge AI",
+      "date": "2026-12-04T17:44+00:00",
+      "category": "Models",
+      "quote": "OpenAI is failing to prevent \"human rights harms\" brought on by the effects of energy-hungry AI data centers on climate change, a new complaint filed with the United Nations Human Rights Council alleges.",
+      "summary": "A UN Human Rights Council complaint alleges OpenAI is failing to prevent human rights harms from its AI data centers' climate impact."
     },
     {
       "title": "DoorDash systems were hacked using \u2018automated AI tools\u2019",
       "url": "https://www.theverge.com/tech/1050304/doordash-november-cyberattack-ai-tools-data-breach",
       "source": "The Verge AI",
-      "date": "2026-12-04T13:57+00:00",
+      "date": "2026-12-04T17:11+00:00",
       "category": "Products & tools",
       "quote": "DoorDash has revealed a data breach that exposed the address and contact information of its users after being hit by a cyberattack in November.",
       "summary": "DoorDash users' addresses and contact information were exposed in a data breach."
-    },
-    {
-      "title": "Google is forcing websites to upgrade their encryption by March 2027 or face full-screen Chrome warnings",
-      "url": "https://the-decoder.com/google-is-forcing-websites-to-upgrade-their-encryption-by-march-2027-or-face-full-screen-chrome-warnings/",
-      "source": "The Decoder",
-      "date": "2026-12-04T12:21+00:00",
-      "category": "Models",
-      "quote": "Starting March 15, 2027, Chrome plans to stop trusting certificate chains that use ECDSA P-256 keys in a root or intermediate certificate.",
-      "summary": "Google is forcing websites to upgrade their encryption by March 2027 or face full-screen Chrome warnings."
-    },
-    {
-      "title": "OpenAI falls nearly 20 percent short of its own revenue forecast ahead of potential IPO, report says",
-      "url": "https://the-decoder.com/openai-falls-nearly-20-percent-short-of-its-own-revenue-forecast-ahead-of-potential-ipo-report-says/",
-      "source": "The Decoder",
-      "date": "2026-12-04T11:23+00:00",
-      "category": "Models",
-      "quote": "OpenAI is missing its internal revenue forecast by nearly 20 percent.",
-      "summary": "OpenAI is missing its internal revenue forecast by nearly 20 percent, mainly due to the weak launch of GPT-6.2."
-    },
-    {
-      "title": "Creating tables and data entry in Datasette (Datasette Advent Day 3)",
-      "url": "https://simonwillison.net/2026/Dec/3/creating-tables-and-data-entry/",
-      "source": "Simon Willison",
-      "date": "2026-12-03T23:59+00:00",
-      "category": "Products & tools",
-      "quote": "",
-      "summary": "Creating tables and data entry in Datasette, including setting up foreign key and many-to-many relationships, and using the \"label column\" feature for summarization."
     },
     {
       "title": "Amazon tightens safety rules after AI toys teach kids about knives and sex",
@@ -146,15 +155,6 @@
       "summary": "Microsoft has been sued over its data center's loud noises and high-frequency sounds that affect children's health."
     },
     {
-      "title": "NVIDIA\u2019s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents",
-      "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-justin-boitano-agents-security/",
-      "source": "NVIDIA",
-      "date": "2026-12-01T22:23+00:00",
-      "category": "Security & safety",
-      "quote": "\u201cAgents are the new applications putting tokens to work.",
-      "summary": "NVIDIA\u2019s Justin Boitano discussed collaborating with partners to build secure infrastructure for agents at NVIDIA GTC Washington, D.C."
-    },
-    {
       "title": "Tidal announces ban on AI-generated music; 27 million tracks will be deleted",
       "url": "https://arstechnica.com/ai/2026/11/tidal-will-ban-fully-ai-generated-music-on-december-9/",
       "source": "Ars Technica",
@@ -165,6 +165,51 @@
     }
   ],
   "news": [
+    {
+      "title": "Millions of PLCs At Risk From 40 New CODESYS Bugs",
+      "url": "https://www.darkreading.com/ics-ot-security/millions-plcs-risk-40-codesys-bugs",
+      "source": "Dark Reading",
+      "date": "2026-12-04T20:39+00:00",
+      "category": "",
+      "quote": "Vulnerabilities in programmable logic controllers (PLCs) could expose safety-critical machinery to attacks, and patching isn't a simple solution.",
+      "summary": "Millions of PLCs are at risk from 40 new CODESYS bugs, potentially exposing safety-critical systems."
+    },
+    {
+      "title": "Chrome will stop trusting popular HTTPS certificates in March",
+      "url": "https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/",
+      "source": "Ars Technica",
+      "date": "2026-12-04T20:09+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Google plans to stop trusting certain popular HTTPS certificates in March."
+    },
+    {
+      "title": "Google, Mozilla kicking out P-256 in wake of mystery cryptographic algo weakness",
+      "url": "https://www.theregister.com/security/2026/12/04/google-mozilla-kicking-out-p-256-in-wake-of-mystery-cryptographic-algo-weakness/5314707",
+      "source": "The Register",
+      "date": "2026-12-04T17:02+00:00",
+      "category": "",
+      "quote": "Three-month deadline set to raise resilience of web infrastructure",
+      "summary": "Google and Mozilla are phasing out P-256 due to a cryptographic weakness, setting a three-month deadline."
+    },
+    {
+      "title": "November's Outages Are a Resilience Wake-up Call",
+      "url": "https://www.darkreading.com/cyber-risk/november-outages-resilience-wake-up-call",
+      "source": "Dark Reading",
+      "date": "2026-12-04T16:25+00:00",
+      "category": "",
+      "quote": "From the FAA to Microsoft, a month of major outages traces back to authorized changes gone wrong, exposing how fragile networks remain against their own upgrades.",
+      "summary": ""
+    },
+    {
+      "title": "Hackers Target Russia and Belarus With EAGERBEE Backdoor Featuring 52-Command Spy Plugin",
+      "url": "https://thehackernews.com/2026/12/hackers-target-russia-and-belarus-with.html",
+      "source": "The Hacker News",
+      "date": "2026-12-04T16:16+00:00",
+      "category": "",
+      "quote": "Cybersecurity researchers have discovered a previously undocumented plugin associated with a backdoor called EAGERBEE that has been put to use in attacks targeting Russian and Belarusian entities since 2024.",
+      "summary": "Cybersecurity researchers found a new 52-command plugin named HiveMind associated with the EAGERBEE backdoor targeting Russian and Belarusian entities."
+    },
     {
       "title": "In Other News: Exploited Veeam Bugs, AI-Assisted Linux Hacking, PLC2Shell Vulnerabilities",
       "url": "https://www.securityweek.com/in-other-news-exploited-veeam-bugs-ai-assisted-linux-hacking-plc2shell-vulnerabilities/",
@@ -193,6 +238,15 @@
       "summary": ""
     },
     {
+      "title": "Pressure Mounts for PQC Migration as AI Finds Cracks in Cryptographic Armor",
+      "url": "https://www.darkreading.com/cybersecurity-operations/us-post-quantum-encryption-warning-ai-cracks-armor",
+      "source": "Dark Reading",
+      "date": "2026-12-04T14:14+00:00",
+      "category": "",
+      "quote": "US government agencies, tech companies, and cybersecurity experts warn of new weaknesses in widespread encryption standards, though the details remain unclear.",
+      "summary": "US agencies, tech firms, and experts warn of new weaknesses in common encryption standards."
+    },
+    {
       "title": "Microsoft 365 phishers make themselves at home in hundreds of corporate networks",
       "url": "https://www.theregister.com/security/2026/12/04/microsoft-365-phishers-make-themselves-at-home-in-hundreds-of-corporate-networks/5314595",
       "source": "The Register",
@@ -200,60 +254,6 @@
       "category": "",
       "quote": "Password resets alone won't evict crooks who've registered their own devices in victims' Entra ID environments",
       "summary": "Microsoft 365 phishing attacks have compromised hundreds of corporate networks."
-    },
-    {
-      "title": "Industry Reactions to AI-Driven Encryption Warnings: Feedback Friday",
-      "url": "https://www.securityweek.com/industry-reactions-to-ai-driven-encryption-warnings-feedback-friday/",
-      "source": "SecurityWeek",
-      "date": "2026-12-04T13:18+00:00",
-      "category": "",
-      "quote": "Experts commented on the NSA\u2019s call to speed up the post-quantum transition, Anthropic\u2019s research, and crypto agility.",
-      "summary": ""
-    },
-    {
-      "title": "Eurocops crack cash-cleaning platform used by Conti, Trickbot, arrest 4",
-      "url": "https://www.theregister.com/security/2026/12/04/eurocops-crack-cash-cleaning-platform-used-by-conti-trickbot-arrest-4/5314622",
-      "source": "The Register",
-      "date": "2026-12-04T12:29+00:00",
-      "category": "",
-      "quote": "Russia-speaking SEVA service allegedly laundered billions of dollars worth of criminal transactions",
-      "summary": "Eurocops arrested four people involved in a cash-cleaning platform used by cybercriminals Conti, Trickbot, and SEVA."
-    },
-    {
-      "title": "GitHub Commit History Exposes 80,409 Espionage Commands From Chinese-Speaking Hackers",
-      "url": "https://thehackernews.com/2026/12/github-commit-history-exposes-80409.html",
-      "source": "The Hacker News",
-      "date": "2026-12-04T12:02+00:00",
-      "category": "",
-      "quote": "Operation ShadowCloud is the moniker assigned to a cyber attack cluster that has targeted government sectors in Asia and Africa using backdoors",
-      "summary": "A cyber espionage campaign dubbed Operation ShadowCloud has been active for over two years, using GitHub as a command-and-control server."
-    },
-    {
-      "title": "Detecting Police Cars Using Wi-Fi and Bluetooth",
-      "url": "https://www.schneier.com/blog/archives/2026/12/detecting-police-cars-using-wi-fi-and-bluetooth.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-04T12:02+00:00",
-      "category": "",
-      "quote": "S\u00d8PHIA is an Android app that detects undercover police cars by their electromagnetic broadcasting: More details from the dev: \u201cS\u00d8PHIA observes wireless information available to your phone.",
-      "summary": "S\u00d8PHIA, an Android app, detects undercover police cars by analyzing their electromagnetic broadcasting signals."
-    },
-    {
-      "title": "DoorDash User Information Compromised in AI-Assisted Attack",
-      "url": "https://www.securityweek.com/doordash-user-information-compromised-in-ai-assisted-attack/",
-      "source": "SecurityWeek",
-      "date": "2026-12-04T11:50+00:00",
-      "category": "",
-      "quote": "The attackers accessed names, email addresses, phone numbers, and delivery locations.",
-      "summary": "DoorDash users' information was compromised in an AI-assisted cyber attack."
-    },
-    {
-      "title": "Project Gutenberg stuck offline after vandal turns book pages into smut link farm",
-      "url": "https://www.theregister.com/security/2026/12/04/project-gutenberg-stuck-offline-after-vandal-turns-book-pages-into-smut-link-farm/5314326",
-      "source": "The Register",
-      "date": "2026-12-04T11:44+00:00",
-      "category": "",
-      "quote": "Free ebook library says it fixed the damage in three days, but is still waiting for its university host to give it the all-clear",
-      "summary": "Project Gutenberg, a free online library of books, has been offline for three days after a vandal turned its books into a porn link farm."
     }
   ],
   "tools": [
@@ -355,7 +355,7 @@
       "source": "EFF",
       "date": "2026-12-04T13:00+00:00",
       "category": "",
-      "quote": "img_3745.jpg Held in Barcelona for the second year, MozFest is a large gathering filled with exciting panel discussions, talks, and hands-on labs and workshops.",
+      "quote": "img_3745.jpg Held in Barcelona for the second year, the Mozilla Festival (known as MozFest) is a large gathering filled with exciting panel discussions, talks, and hands-on labs and workshops.",
       "summary": "EFF sent staff to MozFest 2026 in Barcelona to engage with people on what the question posed by the event means in practice."
     },
     {
@@ -401,7 +401,7 @@
       "date": "2026-12-01T20:39+00:00",
       "category": "",
       "quote": "It's already trivially easy to use copyright to censor critical speech.",
-      "summary": ""
+      "summary": "The CASE Act established a Copyright Claims Board to handle copyright disputes and impose fines without going to traditional court."
     },
     {
       "title": "Four Things a Bill Prohibiting Weaponized Police Drones and Robots Must Do",
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "Exposing a Vulnerable Keycloak Server to the Internet",
+      "url": "https://isc.sans.edu/diary/rss/33576",
+      "source": "SANS ISC",
+      "date": "2026-12-04T17:26+00:00",
+      "category": "",
+      "quote": "About two weeks ago, the \"Java4Shell\" vulnerability was announced and patched (CVE-2026-114938).",
+      "summary": "A Keycloak server was exposed to the internet, potentially making it vulnerable to the \"Java4Shell\" exploit."
+    },
+    {
       "title": "Update: search-for-compression.py Version 0.0.9",
       "url": "https://blog.didierstevens.com/2026/12/04/update-search-for-compression-py-version-0-0-9/",
       "source": "Didier Stevens",
@@ -457,7 +466,7 @@
       "date": "2026-12-03T22:54+00:00",
       "category": "",
       "quote": "Ullrich was on a call about an internship with the Internet Storm Center.",
-      "summary": ""
+      "summary": "The author met Dr. Ullrich for the first time during a call about an internship at the Internet Storm Center."
     },
     {
       "title": "[Guest Diary] Shell probes exposed a potential honeypot fingerprint",
@@ -503,15 +512,6 @@
       "category": "",
       "quote": "Johannes Ullrich will be stepping down as the director of the Internet Storm Center at the end of this year.",
       "summary": "Dr. Johannes Ullrich, director of the Internet Storm Center, will step down at the end of this year."
-    },
-    {
-      "title": "Backdoored PHP Obfuscator",
-      "url": "https://isc.sans.edu/diary/rss/33556",
-      "source": "SANS ISC",
-      "date": "2026-11-30T16:34+00:00",
-      "category": "",
-      "quote": "There are many reasons why someone would obfuscate backdoors.",
-      "summary": "A PHP obfuscator tool has been found that also includes the ability to backdoor a website."
     },
     {
       "title": "Rad Pro Random Number Generator",
