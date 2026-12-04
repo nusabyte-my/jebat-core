@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T04:00:01+00:00",
+  "updated": "2026-12-04T10:00:02+00:00",
   "cve": [
     {
       "id": "CVE-2026-87887",
@@ -72,6 +72,12 @@
   ],
   "cyber": [
     {
+      "title": "Show HN: How to analyze your LLM output \u2013 A behavioural health monitor for LLMs",
+      "url": "https://splabs.io",
+      "date": "2026-05-19",
+      "points": 10
+    },
+    {
       "title": "Show HN: ThreatCluster \u2013 Automatically cluster cybersecurity news",
       "url": "https://threatcluster.io/trending",
       "date": "2025-07-21",
@@ -88,12 +94,6 @@
       "url": "https://github.com/tide-foundation/tidecloak-gettingstarted",
       "date": "2024-12-19",
       "points": 54
-    },
-    {
-      "title": "Ask HN: How to deal with a cybersecurity org that has jumped the shark?",
-      "url": "https://news.ycombinator.com/item?id=39982198",
-      "date": "2024-04-09",
-      "points": 8
     }
   ]
 }
