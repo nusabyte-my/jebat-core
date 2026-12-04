@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T10:24:57+00:00",
+  "updated": "2026-12-04T10:29:11+00:00",
   "cve": [
     {
       "id": "CVE-2026-87887",
@@ -80,7 +80,7 @@
       "date": "2026-12-04T10:17+00:00",
       "category": "Models",
       "quote": "Qwen has released Qwen4-35B-A3B, an open language model with image processing that uses the flagship Qwen4-Max architecture with only 3 billion of its 35 billion parameters active.",
-      "summary": "Alibaba's new open Qwen model, Qwen4-35B-A3B, costs $0.55 per task and is 6 times cheaper than its predecessor, Qwen3.8-27B."
+      "summary": "Alibaba's new open Qwen model costs $0.55 per task, making it 6 times cheaper than its predecessor."
     },
     {
       "title": "Welcome Qwen 4: Cutting-edge intelligence on-device",
@@ -98,7 +98,7 @@
       "date": "2026-12-03T23:59+00:00",
       "category": "Products & tools",
       "quote": "",
-      "summary": "Creating tables and data entry in Datasette, including setting up foreign key and many-to-many relationships, and using the \"label column\" feature for summary data."
+      "summary": "Creating tables and data entry in Datasette, including setting up foreign key and many-to-many relationships, was covered in today's video."
     },
     {
       "title": "NVIDIA\u2019s Gilad Shainer: The Network Connects Racks of Servers Into \u2018One Computer\u2019",
@@ -107,7 +107,7 @@
       "date": "2026-12-03T23:53+00:00",
       "category": "Analysis & opinion",
       "quote": "When Gilad Shainer, senior vice president of networking at NVIDIA, looks at all the components of a super intelligence (SI) factory \u2014 from servers, CPUs, GPUs and LPUs to DPUs, NICs and switches \u2014 he sees one thing.",
-      "summary": ""
+      "summary": "Gilad Shainer, senior vice president of networking at NVIDIA, views all components of a super intelligence factory as a single unit of computing."
     },
     {
       "title": "Light Switch to Dimmer: NVIDIA\u2019s Vladimir Troy and Warren Barkley on Data Centers That Work With the Grid",
@@ -116,7 +116,7 @@
       "date": "2026-12-03T23:41+00:00",
       "category": "Analysis & opinion",
       "quote": "Traditional data centers work like a light switch, said Warren Barkley, vice president of super intelligence (SI) factories at NVIDIA: on or off.",
-      "summary": ""
+      "summary": "NVIDIA\u2019s Vladimir Troy and Warren Barkley discuss transitioning traditional data centers to more efficient, grid-friendly systems that can better manage power usage during peak times."
     },
     {
       "title": "Amazon tightens safety rules after AI toys teach kids about knives and sex",
@@ -125,7 +125,7 @@
       "date": "2026-12-03T21:38+00:00",
       "category": "Security & safety",
       "quote": "Chatbot-powered toys need \"pre-approval,\" content filtering before being sold.",
-      "summary": "Amazon has implemented stricter safety rules for its AI toys, requiring pre-approval and content filtering before they can be sold."
+      "summary": "Amazon has implemented stricter safety rules for its AI toys following incidents where they taught children about knives and sexual content."
     },
     {
       "title": "Google releases MedGemma 2 as an open healthcare AI that runs offline on phones and local computers",
@@ -143,7 +143,7 @@
       "date": "2026-12-03T19:04+00:00",
       "category": "Products & tools",
       "quote": "#97 Upgraded the bundled GraphiQL from 1.5.1 to 4.1.2.",
-      "summary": "datasette-graphql 3.1a0 release includes improvements to GraphQL queries, updated GraphiQL, and requires Datasette 1.0a47 or later."
+      "summary": "datasette-graphql 3.1a0 release includes improvements to GraphQL queries, upgrades to GraphiQL, and a change in endpoint handling for Datasette Lite, making it easier to link to live demos of queries."
     },
     {
       "title": "Microsoft sued by families sick of data center\u2019s 24/7 noise, high-pitched squealing",
@@ -152,7 +152,7 @@
       "date": "2026-12-03T18:39+00:00",
       "category": "Industry",
       "quote": "Microsoft-linked New Jersey data center is destroying kids\u2019 lives, lawsuit says.",
-      "summary": "Families in New Jersey have filed a lawsuit against Microsoft over the noise and high-pitched squealing from their nearby data center."
+      "summary": "Microsoft is facing a lawsuit from families who claim a New Jersey data center is causing noise and high-pitched squealing that affects their children's health."
     },
     {
       "title": "NVIDIA\u2019s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents",
@@ -172,7 +172,7 @@
       "date": "2026-12-04T08:54+00:00",
       "category": "",
       "quote": "This will be F5\u2019s third AI security acquisition in the last 15 months, after buying CalypsoAI for $180 million and SurePath AI for $50 million.",
-      "summary": "F5 has made a $700 million investment in AI security technology from Zenity."
+      "summary": "F5 has made a $700 million investment in AI agent security technology with a deal involving Zenity."
     },
     {
       "title": "Calm the FUD down and use post-quantum cryptography, says former NSA cyber boss",
@@ -181,7 +181,7 @@
       "date": "2026-12-04T08:45+00:00",
       "category": "",
       "quote": "",
-      "summary": "Former NSA cyber boss urges calm and the use of post-quantum cryptography to address cybersecurity threats."
+      "summary": "Former NSA cyber boss urges calm and use post-quantum cryptography to address cyber threats."
     },
     {
       "title": "Another Acronis Backup Plugin Zero-Day Exploited in Attacks",
@@ -190,7 +190,7 @@
       "date": "2026-12-04T08:02+00:00",
       "category": "",
       "quote": "A high-severity improper authorization flaw in the plugin could lead to sensitive information disclosure.",
-      "summary": "A security flaw in Acronis Backup Plugin has been exploited in attacks, potentially leading to sensitive information disclosure."
+      "summary": "A security vulnerability in Acronis Backup plugin has been exploited in attacks, allowing for sensitive information disclosure."
     },
     {
       "title": "New Unpatched Zimbra Flaw Lets Hackers Keep Mailbox Access Even After Password Resets",
@@ -199,7 +199,7 @@
       "date": "2026-12-04T07:26+00:00",
       "category": "",
       "quote": "The technique is one of nine vulnerabilities detailed in the report, five of which it lists as having no public fix.",
-      "summary": "An attacker can gain access to a Zimbra mailbox and maintain it even after the owner changes their password."
+      "summary": "An attacker can gain access to a Zimbra mailbox even after the owner resets their password."
     },
     {
       "title": "U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs",
@@ -208,7 +208,7 @@
       "date": "2026-12-04T07:08+00:00",
       "category": "",
       "quote": "As part of the National Cyber Action Plan due to be announced later this month, hospitals, councils, and schools will be banned from paying ransoms",
-      "summary": "The U. K. government has announced plans to bar public sector entities and critical national infrastructure providers from paying ransomware gangs."
+      "summary": ""
     },
     {
       "title": "Woolworths suspends loyalty program as 14 million members\u2019 PII compromised",
@@ -217,7 +217,7 @@
       "date": "2026-12-04T07:03+00:00",
       "category": "",
       "quote": "Due to a cyberattack that giant Australian retailer warns may put precious loyalty points at risk",
-      "summary": "Woolworths has suspended its loyalty program following a cyberattack that compromised the personal information of 14 million members."
+      "summary": "Woolworths has suspended its loyalty program due to a cyberattack that compromised the personal information of 14 million members."
     },
     {
       "title": "Hackers Target Acronis Backup Plugin for cPanel and WHM in Active Exploitation Campaign",
@@ -235,7 +235,7 @@
       "date": "2026-12-03T22:51+00:00",
       "category": "",
       "quote": "Recent attacks on water and sewer systems are putting pressure on government officials to act, but desperately needed expertise and funding are likely to be slow to arrive.",
-      "summary": "Water utilities are facing a crisis due to attacks on their systems, lack of expertise, and funding, with officials struggling to address the situation."
+      "summary": "Water utilities are facing a crisis due to attacks on their systems, lack of expertise, and insufficient funding."
     },
     {
       "title": "Upgrading encryption is Y2K without a deadline \u2013 but even more painful",
@@ -253,7 +253,7 @@
       "date": "2026-12-03T22:46+00:00",
       "category": "",
       "quote": "Preparing for quantum-safe encryption means securing today's systems.",
-      "summary": "The NSA outlines six steps to prepare for post-quantum cryptography."
+      "summary": ""
     }
   ],
   "tools": [
@@ -273,7 +273,7 @@
       "date": "2026-12-03T19:00+00:00",
       "category": "",
       "quote": "Who can resist skipping straight to the \"Good Chocolate\" in an advent calendar?",
-      "summary": "Hazel and Nick Biasini demonstrate practical defense techniques for an advent calendar."
+      "summary": "Hazel and Nick Biasini demonstrate practical guardrails and deception tactics for effective agentic defense in an advent calendar."
     },
     {
       "title": "Countering AI with AI: Reconstructing UAT-10147\u2019s observed operational attack chain",
@@ -291,7 +291,7 @@
       "date": "2026-12-02T23:00+00:00",
       "category": "",
       "quote": "Quantum readiness requires moving past single-algorithm encryption.",
-      "summary": ""
+      "summary": "Quantum readiness necessitates transitioning from single-algorithm encryption to operationalizing crypto-agility to stay ahead of threat actors."
     },
     {
       "title": "Neural Override: The Evolution of a Python RAT That Uses AI to Plan Its Own Attacks and Target SCADA Systems",
@@ -327,7 +327,7 @@
       "date": "2026-12-01T21:45+00:00",
       "category": "",
       "quote": "Unit 42 addresses how AI is increasing the speed and volume of cyberattacks, urging organizations to adopt AI-powered defenses and autonomous containment.",
-      "summary": "Unit 42 discusses how AI is accelerating cyberattacks, urging organizations to adopt AI-powered defenses and autonomous containment."
+      "summary": "Unit 42 discusses how AI is accelerating cyberattacks, urging organizations to use AI-powered defenses and autonomous containment."
     },
     {
       "title": "Answering your questions about Anthropic's lattice cryptography results",
@@ -345,7 +345,7 @@
       "date": "2026-12-01T11:00+00:00",
       "category": "",
       "quote": "Third-party security product testing matters now more than ever.",
-      "summary": "Talos, a cybersecurity organization, advocates for a new model of continuous independent assurance in third-party security testing to ensure evolving capabilities and reduced exploitation windows."
+      "summary": "Talos, a cybersecurity organization, advocates for a future model of continuous independent assurance in third-party security product testing."
     }
   ],
   "ideas": [
@@ -356,7 +356,7 @@
       "date": "2026-12-03T20:38+00:00",
       "category": "",
       "quote": "This week, news broke about encryption algorithms that will affect people\u2019s privacy.",
-      "summary": "Two cryptography announcements this week, one of which has significant implications, show that post-quantum standard algorithms behave differently against a large quantum computer."
+      "summary": "Two cryptography announcements this week have significant implications, with one showing that post-quantum standard algorithms behave differently against a large quantum computer."
     },
     {
       "title": "The Justice Department Is Helping Patent Owners Dodge Antitrust Scrutiny",
@@ -365,7 +365,7 @@
       "date": "2026-12-03T20:30+00:00",
       "category": "",
       "quote": "A patent grants its owner a limited monopoly over a certain technology.",
-      "summary": "The Justice Department is helping patent owners dodge antitrust scrutiny by providing legal support for patent holders who violate fair and reasonable licensing rates in industry standards."
+      "summary": "The Justice Department is helping patent owners dodge antitrust scrutiny by providing them with legal assistance in avoiding scrutiny of their patent monopolies."
     },
     {
       "title": "Preview: The crypto crack that wasn\u2019t (a PLUS bonus)",
@@ -374,16 +374,7 @@
       "date": "2026-12-03T15:36+00:00",
       "category": "",
       "quote": "Even Elon Musk was spreading the rumours over the Thanksgiving weekend.",
-      "summary": "The RSA attack turned out to be a hoax, as it required a quantum computer that doesn't exist."
-    },
-    {
-      "title": "Smashing Security podcast #495: How a man woke up from surgery to a text from his knee",
-      "url": "https://grahamcluley.com/smashing-security-podcast-495/",
-      "source": "Graham Cluley",
-      "date": "2026-12-03T00:15+00:00",
-      "category": "",
-      "quote": "You wake up from knee surgery, still woozy on painkillers, and your phone starts buzzing.",
-      "summary": "A man woke up from knee surgery to a text from his new artificial knee."
+      "summary": "Paul Ducklin discusses the failure of the RSA attack and the need for a quantum computer."
     },
     {
       "title": "Chinese Police Contacted Members of WeChat Group Discussing Melbourne Vigil",
@@ -392,7 +383,7 @@
       "date": "2026-12-02T20:55+00:00",
       "category": "",
       "quote": "Senior research fellow Jeffrey Knockel spoke with The Guardian about automated flagging mechanisms in WeChat.",
-      "summary": "The Chinese police contacted members of a WeChat group discussing a Melbourne vigil."
+      "summary": "Senior research fellow Jeffrey Knockel spoke with The Guardian about automated flagging mechanisms in WeChat."
     },
     {
       "title": "A New Tactic for Copyright Trolls Emerges",
@@ -401,24 +392,6 @@
       "date": "2026-12-01T20:39+00:00",
       "category": "",
       "quote": "It's already trivially easy to use copyright to censor critical speech.",
-      "summary": ""
-    },
-    {
-      "title": "Privacy's Defenders Podcast: Privacy's Relay Race",
-      "url": "https://www.eff.org/deeplinks/2026/11/privacys-defenders-podcast-privacys-relay-race",
-      "source": "EFF",
-      "date": "2026-12-01T16:00+00:00",
-      "category": "",
-      "quote": "After 9/11, the FBI turned National Security Letters \u2013 a tool previously used sparingly to track spies \u2013 into a massive, secret program without judicial oversight.",
-      "summary": "Privacy\u2019s Defenders Podcast: Privacy\u2019s Relay Race, a podcast exploring the history and impact of the National Security Letters program and the ongoing fight against surveillance."
-    },
-    {
-      "title": "\ud83d\udd0c Get Amped\u26a1 Your Donation Gets a Free Match!",
-      "url": "https://www.eff.org/deeplinks/2026/11/get-amped-your-donation-gets-free-match",
-      "source": "EFF",
-      "date": "2026-12-01T08:07+00:00",
-      "category": "",
-      "quote": "To put it plainly: our world and the web are one, and that makes your digital privacy and free speech essential.",
       "summary": ""
     },
     {
@@ -436,46 +409,55 @@
       "source": "EFF",
       "date": "2026-11-30T18:19+00:00",
       "category": "",
-      "quote": "Automated license plate readers (ALPRs) are quietly turning public roads into surveillance checkpoints.",
-      "summary": "EFF is organizing a livestream event to discuss the expansion of automated license plate readers and how to fight back against invasive surveillance."
+      "quote": "Every passing car gets photographed, logged, and stored in order to build a record of where the driving public goes and when.",
+      "summary": ""
+    },
+    {
+      "title": "Weekly Update 532: The HIBP CLI, MZK9-GH0, AI Breach Disclosure Analysis",
+      "url": "https://www.troyhunt.com/weekly-update-532/",
+      "source": "Troy Hunt",
+      "date": "2026-11-30T04:14+00:00",
+      "category": "",
+      "quote": "It's kinda freaky reading a blog post written about my own emails .",
+      "summary": ""
+    },
+    {
+      "title": "Rad Gifts That Fund the Fight: EFF's Holiday Merch Guide for 2026",
+      "url": "https://www.eff.org/deeplinks/2026/11/rad-gifts-fund-fight-effs-holiday-merch-guide-2026",
+      "source": "EFF",
+      "date": "2026-11-27T08:00+00:00",
+      "category": "",
+      "quote": "EFF supporters are why our lawyers can sue the government when it spies on you and chills your free speech.",
+      "summary": "EFF's Holiday Merch Guide for 2026 includes a rad, stylish Digital Unicorn tank top, offering 20% off with coupon code \"BL4CKFRID4Y\" until midnight on Monday, 30th."
+    },
+    {
+      "title": "New York bans AI chatbot toys \u2013 but not in time for Christmas",
+      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/new-york-bans-ai-chatbot-toys",
+      "source": "Graham Cluley",
+      "date": "2026-11-26T15:28+00:00",
+      "category": "",
+      "quote": "Talking teddies that describe massacres and help kids break bedtime rules?",
+      "summary": "New York has banned AI chatbot toys, but the ban is not in effect for Christmas."
     }
   ],
   "hands_on": [
     {
-      "title": "ISC Stormcast For Friday, December 4th, 2026 https://isc.sans.edu/podcastdetail/10204, (Fri, Dec 4th)",
-      "url": "https://isc.sans.edu/diary/rss/33574",
-      "source": "SANS ISC",
-      "date": "2026-12-04T02:30+00:00",
-      "category": "",
-      "quote": "https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.",
-      "summary": ""
-    },
-    {
-      "title": "'Yes!': A Look, a Nod, and a Nudge to Dig Deeper, (Thu, Dec 3rd)",
+      "title": "'Yes!': A Look, a Nod, and a Nudge to Dig Deeper",
       "url": "https://isc.sans.edu/diary/rss/33568",
       "source": "SANS ISC",
       "date": "2026-12-03T22:54+00:00",
       "category": "",
       "quote": "Ullrich was on a call about an internship with the Internet Storm Center.",
-      "summary": "A meeting with Dr. Ullrich, a seasoned handler of the Internet Storm Center, marked the beginning of a deeper exploration into honeypot data and services provided by the ISC."
+      "summary": ""
     },
     {
-      "title": "[Guest Diary] Shell probes exposed a potential honeypot fingerprint, (Thu, Dec 3rd)",
+      "title": "[Guest Diary] Shell probes exposed a potential honeypot fingerprint",
       "url": "https://isc.sans.edu/diary/rss/33546",
       "source": "SANS ISC",
       "date": "2026-12-03T03:17+00:00",
       "category": "",
-      "quote": "&#x5b;This is a Guest Diary by Trevor Renner, an ISC intern as part of the SANS.edu Bachelor&&#x23&#x3b;39&#x3b;s Degree in Applied Cybersecurity (BACS) program &#x5b;1].",
+      "quote": "",
       "summary": "Shell probes exposed a potential honeypot fingerprint."
-    },
-    {
-      "title": "ISC Stormcast For Thursday, December 3rd, 2026 https://isc.sans.edu/podcastdetail/10202, (Thu, Dec 3rd)",
-      "url": "https://isc.sans.edu/diary/rss/33572",
-      "source": "SANS ISC",
-      "date": "2026-12-03T02:00+00:00",
-      "category": "",
-      "quote": "https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.",
-      "summary": ""
     },
     {
       "title": "Overview of Content Published in November",
@@ -484,52 +466,70 @@
       "date": "2026-12-03T00:00+00:00",
       "category": "",
       "quote": "",
-      "summary": "I published blog posts, updates, diary entries, software releases, and a holiday hack challenge in November."
+      "summary": "I published blog posts, updates, and diary entries in November, including a Quickpost, a Random Number Generator, and the release of YARA-X versions 1.23.0, 1.24.0, and 1.25.0."
     },
     {
-      "title": "SSH Bots Are Guessing Passwords for AI Agents' Accounts, (Wed, Dec 2nd)",
+      "title": "SSH Bots Are Guessing Passwords for AI Agents' Accounts",
       "url": "https://isc.sans.edu/diary/rss/33570",
       "source": "SANS ISC",
       "date": "2026-12-02T20:15+00:00",
       "category": "",
-      "quote": "People who&#;x26;#;39;ve set up an AI agent on a Linux server in 2026 may have created a local account for it using the account name from a setup guide.",
-      "summary": "SSH bots have been guessing passwords for AI agent accounts on Linux servers, with usernames claude and openclaw being the most frequently attempted."
+      "quote": "Bots that guess SSH passwords on %%port:22%% have been trying two of those usernames, claude and openclaw , far more often than before.",
+      "summary": "SSH bots are guessing passwords for AI agents' accounts, with two usernames, claude and openclaw, being used more frequently."
     },
     {
-      "title": "When a \"significant\" cryptographic weakness is not a critical cyber security issue, (Tue, Dec 1st)",
+      "title": "When a \"significant\" cryptographic weakness is not a critical cyber security issue",
       "url": "https://isc.sans.edu/diary/rss/33562",
       "source": "SANS ISC",
       "date": "2026-12-02T19:03+00:00",
       "category": "",
       "quote": "",
-      "summary": "A significant cryptographic weakness was not deemed a critical cyber security issue."
+      "summary": "A significant cryptographic weakness in the Linux kernel was not deemed a critical cyber security issue."
     },
     {
-      "title": "ISC Stormcast For Wednesday, December 2nd, 2026 https://isc.sans.edu/podcastdetail/10200, (Wed, Dec 2nd)",
-      "url": "https://isc.sans.edu/diary/rss/33566",
-      "source": "SANS ISC",
-      "date": "2026-12-02T02:00+00:00",
-      "category": "",
-      "quote": "https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.",
-      "summary": ""
-    },
-    {
-      "title": "A few words about Johannes and the Internet Storm Center, (Tue, Dec 1st)",
+      "title": "A few words about Johannes and the Internet Storm Center",
       "url": "https://isc.sans.edu/diary/rss/33564",
       "source": "SANS ISC",
       "date": "2026-12-01T13:13+00:00",
       "category": "",
       "quote": "Johannes Ullrich will be stepping down as the director of the Internet Storm Center at the end of this year.",
-      "summary": "Dr. Johannes Ullrich, director of the Internet Storm Center, will be stepping down at the end of this year."
+      "summary": "Dr. Johannes Ullrich, director of the Internet Storm Center, is stepping down at the end of the year, leading to a special series of diaries published throughout December."
     },
     {
-      "title": "ISC Stormcast For Tuesday, December 1st, 2026 https://isc.sans.edu/podcastdetail/10198, (Tue, Dec 1st)",
-      "url": "https://isc.sans.edu/diary/rss/33560",
+      "title": "Backdoored PHP Obfuscator",
+      "url": "https://isc.sans.edu/diary/rss/33556",
       "source": "SANS ISC",
-      "date": "2026-12-01T02:00+00:00",
+      "date": "2026-11-30T16:34+00:00",
       "category": "",
-      "quote": "https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.",
-      "summary": ""
+      "quote": "There are many reasons why someone would obfuscate backdoors.",
+      "summary": "A backdoored PHP obfuscator tool has been discovered, offering more than just code obfuscation."
+    },
+    {
+      "title": "Rad Pro Random Number Generator",
+      "url": "https://blog.didierstevens.com/2026/11/27/rad-pro-random-number-generator/",
+      "source": "Didier Stevens",
+      "date": "2026-11-27T13:05+00:00",
+      "category": "",
+      "quote": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a random number generator.",
+      "summary": "Rad Pro, a custom firmware for Geiger counters/radiation meters, includes a hardware random number generator that generates random numbers from a physical process."
+    },
+    {
+      "title": "Beyond Branch Protection: Understanding GitHub Attack Paths",
+      "url": "https://specterops.io/blog/2026/11/25/beyond-branch-protection-understanding-github-attack-paths/",
+      "source": "SpecterOps",
+      "date": "2026-11-25T23:26+00:00",
+      "category": "",
+      "quote": "How the compromise of a single employee can have consequences across an entire enterprise.",
+      "summary": "A single compromise of a GitHub account can lead to widespread security vulnerabilities affecting an entire enterprise."
+    },
+    {
+      "title": "Allow-list the Web Application Firewall (WAF) for your web app test",
+      "url": "https://www.pentestpartners.com/security-blog/allow-list-the-web-application-firewall-waf-for-your-web-app-test/",
+      "source": "Pen Test Partners",
+      "date": "2026-11-25T10:46+00:00",
+      "category": "",
+      "quote": "TL;DR \u201cDo you need us to do anything with the WAF?\u201d It\u2019s a common question during the kick-off call for a web app test.",
+      "summary": "Pen Test Partners provides guidance on allowing the Web Application Firewall (WAF) for web app tests, addressing the common question during kick-off calls."
     }
   ]
 }
