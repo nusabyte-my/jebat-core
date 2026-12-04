@@ -100,7 +100,7 @@ fi
 # 404.html is deliberately absent: it exists only on the server and is not in
 # the repo, so copying the repo's root HTML must never delete or overwrite it.
 echo "[3/6] Updating site pages + assets..."
-SITE_PAGES="index.html docs.html install.html PITCH_DECK.html"
+SITE_PAGES="index.html docs.html install.html harness.html PITCH_DECK.html"
 for page in $SITE_PAGES; do
     if [ -f "$page" ]; then
         cp "$page" "$WEB_DIR/$page"
