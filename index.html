@@ -219,6 +219,9 @@
   .mcp-travel-legend { font-family: var(--jc-mono); font-size: 12px; letter-spacing: .04em; color: var(--jc-dark-muted); text-transform: uppercase; }
   .mcp-travel svg { display: block; }
   @media (max-width: 700px) { .mcp-travel { padding: 14px; } .mcp-travel-legend { font-size: 12px; } }
+  /* #deploy: landing .sec-head on paper, dark band holds the three tiers only */
+  .deploy-band { padding: 32px; border-radius: 14px; }
+  @media (max-width: 640px) { .deploy-band { padding: 20px; } }
   .mcp-travel-status { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--jc-dark-line); font-family: var(--jc-mono); font-size: 12.5px; color: var(--jc-on-dark); }
   .mcp-travel-status .mts-step { padding: 2px 9px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); color: var(--jc-dark-muted); font-size: 12px; letter-spacing: .04em; }
   .mcp-travel-status .mts-name { font-weight: 600; }
@@ -307,7 +310,7 @@
         <li><a href="#mcp" data-nav="mcp">MCP</a></li>
         <li><a href="#learning" data-nav="learning">Learning</a></li>
         <li><a href="#deploy" data-nav="deploy">Deploy</a></li>
-        <li><a href="#faq" data-nav="faq">FAQ</a></li>
+        <li><a href="#news" data-nav="news">News</a></li>
       </ul>
       <span class="nav-status"><i aria-hidden="true"></i>7 jurus armed</span>
       <a class="nav-cta" href="#mcp-deploy">Install JEBAT</a>
@@ -316,7 +319,7 @@
     </button>
   </div>
   <div id="mnav" class="wrap">
-    <a href="#proof" class="mlink">Proof</a><a href="#mcp" class="mlink">MCP</a><a href="#learning" class="mlink">Learning</a><a href="#deploy" class="mlink">Deploy</a><a href="#faq" class="mlink">FAQ</a><a href="https://github.com/nusabyte-my/jebat-core" target="_blank" rel="noopener" class="mlink">GitHub ↗</a>
+    <a href="#proof" class="mlink">Proof</a><a href="#mcp" class="mlink">MCP</a><a href="#learning" class="mlink">Learning</a><a href="#deploy" class="mlink">Deploy</a><a href="#news" class="mlink">News</a><a href="https://github.com/nusabyte-my/jebat-core" target="_blank" rel="noopener" class="mlink">GitHub ↗</a>
   </div>
 </nav>
 
@@ -522,6 +525,7 @@ JEBAT v8.5.2
     <div class="proof-harness-head">
       <h3>Harness: governed execution, not vibes.</h3>
       <p>The JEBAT Harness (Pencak) is the runtime that makes agent runs auditable. Six built-in tools, four pillars.</p>
+      <p style="margin-top: 14px;"><a class="btn btn-ghost" href="harness.html" style="min-height: 44px;">Harness guide and use cases →</a></p>
     </div>
     <div class="proof-harness-grid">
       <div class="harness-col">
@@ -1250,15 +1254,15 @@ jebat mcp ide-config</pre>
 </section>
 
 <!-- 04 / DEPLOY -->
-<section class="section" id="deploy" style="padding-top:0">
+<section class="section" id="deploy">
   <div class="wrap">
-    <div class="band">
+    <div class="sec-head">
+      <h2>Deploy where your data belongs.</h2>
+      <p>Three governed surfaces, pick the boundary that matches your threat model.</p>
+    </div>
+    <div class="band deploy-band">
       <div class="orb-c"></div><div class="orb-d"></div>
       <div class="band-in">
-        <span class="kicker" style="color:var(--jc-bara)">DEPLOY</span>
-        <h2>Deploy where your data belongs.</h2>
-        <div class="grad-bar"></div>
-        <p>Three governed surfaces, pick the boundary that matches your threat model.</p>
         <div class="tiers">
           <div class="tier t1">
             <h4>Local</h4><span class="t-sub">LAPTOP / WORKSTATION</span>
