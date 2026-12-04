@@ -9,6 +9,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Take other people's commits (deploys, feed fixes) before making our own:
+# otherwise our push is rejected and the feed silently freezes.
+git pull --rebase --autostash origin main
+
 python3 scripts/fetch_news.py
 
 if git diff --quiet -- assets/news.json; then
