@@ -125,15 +125,24 @@ def parse_date(raw: str | None) -> datetime.datetime | None:
         return None
 
 
-TAG_RE = re.compile(r"<[^>]+>")
+TITLE_SUFFIX_RE = re.compile(r",?\s*\((Mon|Tue|Wed|Thu|Fri|Sat|Sun)[^)]*\)\s*$")
+NON_STORY_RE = re.compile(r"donat|fundrais|free match|podcast", re.I)
+TAG_RE = re.compile(r"</?[A-Za-z][^>]*>|<!--.*?-->")
 WS_RE = re.compile(r"\s+")
+BROKEN_ENTITY_RE = re.compile(r"&#?\S*;?|&(?=\W)|(?<=\w)&#\S*;?")
 
 
 def clean(text: str | None) -> str:
-    """Strip HTML tags and collapse whitespace."""
+    """Strip HTML tags, decode entities and collapse whitespace.
+
+    Decoding and tag-stripping alternate: a feed may entity-encode a tag, and
+    some feeds double-encode ("&#x26;#39;" for an apostrophe), so one pass
+    leaves either markup or garbage on the page.
+    """
     if not text:
         return ""
-    text = html.unescape(TAG_RE.sub(" ", text))
+    for _ in range(3):
+        text = html.unescape(TAG_RE.sub(" ", text))
     return WS_RE.sub(" ", text).strip()
 
 
@@ -178,7 +187,7 @@ def parse_feed(body: bytes, source: str) -> list[dict]:
         if not url or title_el is None or not (title_el.text or "").strip():
             continue
         out.append({
-            "title": clean(title_el.text),
+            "title": TITLE_SUFFIX_RE.sub("", clean(title_el.text)).strip(),
             "url": url,
             "source": source,
             "date": when.isoformat(timespec="minutes") if when else "",
@@ -235,18 +244,26 @@ def spread_by_category(items: list[dict], limit: int) -> list[dict]:
     return sorted(out, key=lambda it: it["date"], reverse=True)
 
 
+
+
+BOILERPLATE_RE = re.compile(r"https?://|Creative Commons|licen[cs]e|All rights reserved", re.I)
+MALFORMED_RE = re.compile(r"&#|<[A-Za-z/]")
+
+
 def pick_quote(text: str, title: str) -> str:
     """First usable sentence of the feed's own description, verbatim.
 
-    Returns "" when the feed carries no usable text, or when the description
-    is only the headline restated.
+    Returns "" when the feed carries no usable text, when the description is
+    only the headline restated, when it is boilerplate (licence lines, links),
+    or when it still holds entity fragments the source mangled beyond repair.
+    A missing quote is always preferable to garbage on the page.
     """
     text = text.strip()
     if len(text) < 60 or text.lower().startswith(title.lower()[:40]):
         return ""
     for sentence in re.split(r"(?<=[.!?])\s+", text):
         sentence = sentence.strip()
-        if 40 <= len(sentence) <= 220:
+        if 40 <= len(sentence) <= 220 and not BOILERPLATE_RE.search(sentence) and not MALFORMED_RE.search(sentence):
             return sentence
     return ""
 
@@ -345,7 +362,7 @@ def summarize(items: list[dict], url: str) -> None:
             print(f"  summary failed: {exc}", file=sys.stderr)
             continue
         line = WS_RE.sub(" ", answer).strip().strip('"')
-        it["summary"] = line[:200] if 20 <= len(line) <= 200 and grounded(line, body + " " + it["title"]) else ""
+        it["summary"] = line if 20 <= len(line) <= 200 and grounded(line, body + " " + it["title"]) else ""
 
 
 def grounded(summary: str, source: str) -> bool:
@@ -376,7 +393,7 @@ def fetch_lane(lane: str, exclude: set[str]) -> list[dict]:
     seen: set[str] = set()
     unique: list[dict] = []
     for it in pool:
-        if it["url"] not in exclude and it["url"] not in seen:
+        if it["url"] not in exclude and it["url"] not in seen and not NON_STORY_RE.search(it["title"]):
             seen.add(it["url"])
             unique.append(it)
     exclude.update(seen)
