@@ -65,6 +65,14 @@
   .intel-h.cve { color: var(--jc-error); }
   .intel-h.ai { color: var(--jc-accent); }
   .intel-h.cyber { color: var(--jc-pucuk); }
+  .intel-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px 0 14px; }
+  .intel-tab { min-height: 44px; min-width: 44px; padding: 8px 12px; font: inherit; font-size: 12px; font-weight: 600; color: var(--jc-slate); background: transparent; border: 1px solid var(--jc-line); border-radius: 999px; cursor: pointer; }
+  .intel-tab:hover { color: var(--jc-ink); border-color: var(--jc-accent); }
+  .intel-tab.on { color: var(--jc-ink); border-color: var(--jc-accent); background: rgba(201,122,64,.14); }
+  .intel-list a { display: flex; align-items: center; min-height: 44px; }
+  .intel-tab:focus-visible { outline: 2px solid var(--jc-accent); outline-offset: 2px; }
+  .intel-list .summary { display: block; font-size: 13px; line-height: 1.5; color: var(--jc-ink); margin-top: 4px; }
+  .intel-list .quote { display: block; font-size: 12px; line-height: 1.5; color: var(--jc-slate); margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--jc-line); }
   .intel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
   .intel-list li { font-size: 13px; line-height: 1.5; border-bottom: 1px solid var(--jc-line); padding-bottom: 12px; }
   .intel-list li:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -408,9 +416,25 @@
       <p>Actively exploited CVEs and fresh AI / security stories, refreshed on a schedule. <span class="mono" id="intel-updated"></span></p>
     </div>
     <div class="intel-grid">
-      <div class="intel-col"><h3 class="intel-h cve">Exploited CVEs</h3><ul class="intel-list" id="cve-list"></ul></div>
-      <div class="intel-col"><h3 class="intel-h ai">AI</h3><ul class="intel-list" id="ai-list"></ul></div>
-      <div class="intel-col"><h3 class="intel-h cyber">Cybersecurity</h3><ul class="intel-list" id="cyber-list"></ul></div>
+      <div class="intel-col">
+        <h3 class="intel-h cve">Exploited CVEs</h3>
+        <ul class="intel-list" id="cve-list"></ul>
+      </div>
+      <div class="intel-col">
+        <h3 class="intel-h ai">AI</h3>
+        <div class="intel-tabs" role="tablist" aria-label="AI categories" id="ai-tabs"></div>
+        <ul class="intel-list" id="ai-list"></ul>
+      </div>
+      <div class="intel-col">
+        <h3 class="intel-h cyber">Cybersecurity</h3>
+        <div class="intel-tabs" role="tablist" aria-label="Cybersecurity lanes" id="cyber-tabs">
+          <button class="intel-tab on" role="tab" aria-selected="true" data-lane="news">News</button>
+          <button class="intel-tab" role="tab" aria-selected="false" data-lane="tools">Tools</button>
+          <button class="intel-tab" role="tab" aria-selected="false" data-lane="ideas">Ideas</button>
+          <button class="intel-tab" role="tab" aria-selected="false" data-lane="hands_on">Hands-on</button>
+        </div>
+        <ul class="intel-list" id="cyber-list"></ul>
+      </div>
     </div>
   </div>
 </section>
@@ -1356,7 +1380,28 @@ jebat mcp ide-config</pre>
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  fetch('assets/news.json?v=c333824', { cache: 'no-store' })
+  var AI_CATS = ['All', 'Research', 'Models', 'Security & safety', 'Industry', 'Products & tools'];
+  var AI_LABEL = { 'Analysis & opinion': 'Research' };
+  function storyLi(s) {
+    var h = '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' +
+      '<span class="meta">' + esc(s.source) + ' · ' + esc(s.date).slice(0, 10) + '</span>';
+    if (s.summary) h += '<span class="summary">' + esc(s.summary) + '</span>';
+    if (s.quote) h += '<span class="quote">“' + esc(s.quote) + '”</span>';
+    return h + '</li>';
+  }
+  function fill(listEl, items) {
+    listEl.innerHTML = items.map(storyLi).join('') || '<li class="meta">no stories</li>';
+  }
+  function wireTabs(barEl, listEl, pick) {
+    var tabs = barEl.querySelectorAll('[role="tab"]');
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (o) { o.classList.toggle('on', o === t); o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
+        fill(listEl, pick(t));
+      });
+    });
+  }
+  fetch('assets/news.json?v=b2798db', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       var u = d.updated || '';
@@ -1366,12 +1411,27 @@ jebat mcp ide-config</pre>
           '<span class="meta">' + esc(v.product) + ' · ' + esc(v.added) + '</span>' +
           '<span class="desc">' + esc(v.desc) + '</span></li>';
       }).join('') || '<li class="meta">no CVEs</li>';
-      document.getElementById('ai-list').innerHTML = (d.ai || []).map(function (a) {
-        return '<li><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + '</a><span class="meta">' + esc(a.date) + '</span></li>';
-      }).join('') || '<li class="meta">no stories</li>';
-      document.getElementById('cyber-list').innerHTML = (d.cyber || []).map(function (c) {
-        return '<li><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.title) + '</a><span class="meta">' + esc(c.date) + '</span></li>';
-      }).join('') || '<li class="meta">no stories</li>';
+      var ai = d.ai || [];
+      var lanes = { news: d.news || [], tools: d.tools || [], ideas: d.ideas || [], hands_on: d.hands_on || [] };
+      var aiTabBar = document.getElementById('ai-tabs');
+      var aiList = document.getElementById('ai-list');
+      var aiTag = function (s) { return AI_LABEL[s.category] || s.category; };
+      var counts = {};
+      ai.forEach(function (s) { counts[aiTag(s)] = (counts[aiTag(s)] || 0) + 1; });
+      var pickAi = function (t) { return t.dataset.cat === 'All' ? ai : ai.filter(function (s) { return aiTag(s) === t.dataset.cat; }); };
+      AI_CATS.forEach(function (c) {
+        var b = document.createElement('button');
+        b.className = 'intel-tab' + (c === 'All' ? ' on' : ''); b.type = 'button'; b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', c === 'All' ? 'true' : 'false'); b.dataset.cat = c;
+        b.textContent = c === 'All' ? 'All' : c + (counts[c] ? ' ' + counts[c] : '');
+        aiTabBar.appendChild(b);
+      });
+      fill(aiList, ai);
+      wireTabs(aiTabBar, aiList, pickAi);
+      var cyberBar = document.getElementById('cyber-tabs');
+      var cyberList = document.getElementById('cyber-list');
+      fill(cyberList, lanes.news);
+      wireTabs(cyberBar, cyberList, function (t) { return lanes[t.dataset.lane] || []; });
     })
     .catch(function (e) {
       cveEl.innerHTML = '<li class="meta">intel feed unavailable (' + esc(e.message) + ')</li>';

@@ -16,7 +16,11 @@ if git diff --quiet -- assets/news.json; then
   exit 0
 fi
 
-git add assets/news.json
+# Bust the browser cache for news.json without a hand-bumped ?v=: stamp
+# index.html with the content hash of news.json and ship both in one commit.
+stamp=$(sha256sum assets/news.json | cut -c1-7)
+sed -i -E "s#(assets/news\.json\?v=)[0-9a-f]{7}#\1${stamp}#" index.html
+git add assets/news.json index.html
 git commit -q -m "chore(news): refresh intel feed $(date -u +%F)"
 git push origin main
 echo "pushed refreshed news.json"

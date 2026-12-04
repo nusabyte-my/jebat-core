@@ -122,7 +122,7 @@ Environment:
 ```
 JEBAT_HARNESS_WORKSPACE   workspace root      (legacy: PENCAK_WORKSPACE)
 JEBAT_HARNESS_MODEL       model id            (legacy: PENCAK_MODEL)
-JEBAT_HARNESS_LLM_BASE    OpenAI-compatible endpoint (default 127.0.0.1:8082/v1)
+JEBAT_HARNESS_LLM_BASE    OpenAI-compatible endpoint (default http://127.0.0.1:11434/v1)
 JEBAT_MCP_URL             jebat.online MCP    (default https://mcp.jebat.online/mcp)
 JEBAT_API_KEY             jebat.online MCP key
 PENCAK_API_KEY            local LLM server key
@@ -133,7 +133,7 @@ PENCAK_API_KEY            local LLM server key
 Learned from Ruflo + NemoClaw and enforced in code:
 
 - `registered / configured / reachable / healthy / authorized` stay separate facts.
-- Tools declare `auto / confirm / dangerous`; the bridge enforces the tier.
+- Tools declare `default / confirm / dangerous`; the bridge enforces the tier.
 - No agent self-promotes permissions, network, secrets, spend, or release.
 - Gates are machine-verifiable; memory promotes **only** after gates pass.
 - Evidence ledger is append-only and hash-chained; `harness_verify` walks it.
