@@ -37,7 +37,7 @@ OUT = pathlib.Path(__file__).resolve().parents[1] / "assets" / "news.json"
 
 LIMIT = 10  # items per lane
 MAX_BYTES = 3_000_000  # skip a feed larger than this; the cron must stay fast
-SUMMARY_BUDGET = 300  # seconds for all summaries; a slow model host must not stall the cron
+SUMMARY_BUDGET = 420  # seconds for all summaries; a slow model host must not stall the cron
 
 CISA_KEV = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 HN_SEARCH = "https://hn.algolia.com/api/v1/search_by_date"
@@ -205,7 +205,7 @@ AI_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("Industry", ("funding", "acquire", "acquisition", "lawsuit", "regulat", "copyright", "ipo", "antitrust", "valuation")),
     ("Products & tools", ("launch", "release", "introduc", "announce", "plugin", "open source")),
 ]
-AI_DEFAULT = "Analysis & opinion"
+AI_DEFAULT = "Research"  # the page's tabs: uncategorised analysis reads as research
 AI_TITLE_WORDS: dict[str, tuple[str, ...]] = {
     "Research": ("research", "study", "paper", "benchmark", "reasoning"),
     "Security & safety": ("security", "safety", "safe"),
@@ -228,21 +228,33 @@ def ai_category(title: str, text: str) -> str:
     return AI_DEFAULT
 
 
-def spread_by_category(items: list[dict], limit: int) -> list[dict]:
+def spread_by_category(items: list[dict], limit: int, by_date: bool = True) -> list[dict]:
     """Pick `limit` stories so every category that has stories gets a slot.
-
     Round-robins across categories, newest first within each, so one busy
-    category cannot crowd out the others.
+    category cannot crowd out the others. That order IS the balance: a caller
+    that takes a prefix of the result must pass by_date=False, because sorting
+    by date afterwards lets whichever category published latest take the prefix
+    and drops the others.
     """
     by_cat: dict[str, list[dict]] = {}
     for it in items:
         by_cat.setdefault(it["category"], []).append(it)
+    for cards in by_cat.values():
+        cards.sort(key=lambda it: it["date"], reverse=True)
     out: list[dict] = []
-    while len(out) < limit and any(by_cat.values()):
-        for cat in by_cat:
-            if by_cat[cat] and len(out) < limit:
-                out.append(by_cat[cat].pop(0))
-    return sorted(out, key=lambda it: it["date"], reverse=True)
+    # One card per category per turn. Empty categories are removed as they run
+    # dry, so leftover slots keep rotating across the ones still holding cards.
+    live = list(by_cat)
+    while live and len(out) < limit:
+        nxt = []
+        for cat in live:
+            if len(out) >= limit:
+                break
+            out.append(by_cat[cat].pop(0))
+            if by_cat[cat]:
+                nxt.append(cat)
+        live = nxt
+    return sorted(out, key=lambda it: it["date"], reverse=True) if by_date else out
 
 
 
@@ -422,9 +434,13 @@ def fetch_lane(lane: str, exclude: set[str]) -> list[dict]:
     out = dated + [it for it in unique if not it["date"]]
     for it in out:
         it["category"] = ai_category(it["title"], it["text"]) if lane == "ai" else ""
+    # Keep spares past LIMIT: a story may end with neither quote nor summary,
+    # and main() then swaps it for the next standalone spare of its category.
+    # Round-robin order (not date order): the first LIMIT of this is the
+    # balanced set main() publishes, so the prefix must preserve the spread.
     if lane == "ai":
-        out = spread_by_category(out, LIMIT)
-    out = out[:LIMIT]
+        out = spread_by_category(out, LIMIT + 8, by_date=False)
+    out = out[:LIMIT + 8]
     for it in out:
         it["quote"] = pick_quote(it["text"], it["title"])
         it["summary"] = ""
@@ -434,10 +450,27 @@ def fetch_lane(lane: str, exclude: set[str]) -> list[dict]:
 def main() -> int:
     exclude: set[str] = set()
     stories = {lane: fetch_lane(lane, exclude) for lane in FEEDS}
+    # A card with a quote can stand without a summary; one without cannot.
+    # Summarise those first so a spent budget never leaves a bare card.
     summarize(
-        [it for items in stories.values() for it in items],
+        sorted((it for items in stories.values() for it in items), key=lambda it: bool(it["quote"])),
         os.environ.get("LLM_SUMMARY_URL", "http://127.0.0.1:11434/api/chat"),
     )
+    for lane, items in stories.items():
+        # The primaries (the first LIMIT) are already category-balanced, and a
+        # bare one gives up its slot only to the next standalone spare of the
+        # SAME category, so dropping it cannot tilt the spread. A bare primary
+        # with no such spare stays: a thin card beats an empty slot.
+        kept: list[dict] = []
+        for it in items[:LIMIT]:
+            if it["quote"] or it["summary"]:
+                kept.append(it)
+                continue
+            spare = next((s for s in items[LIMIT:] if s["category"] == it["category"]
+                          and (s["quote"] or s["summary"]) and s not in kept), None)
+            kept.append(spare or it)
+        # Round-robin order chose WHO is in the lane; the page shows them newest first.
+        stories[lane] = sorted(kept[:LIMIT], key=lambda it: it["date"], reverse=True)
     data = {
         "updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "cve": fetch_cisa_kev(),
