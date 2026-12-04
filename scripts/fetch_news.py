@@ -20,8 +20,9 @@ commit, so the CDN never serves a stale feed.
 from __future__ import annotations
 
 import datetime
-import html
 import email.utils
+import html
+import time
 import json
 import os
 import pathlib
@@ -36,6 +37,7 @@ OUT = pathlib.Path(__file__).resolve().parents[1] / "assets" / "news.json"
 
 LIMIT = 10  # items per lane
 MAX_BYTES = 3_000_000  # skip a feed larger than this; the cron must stay fast
+SUMMARY_BUDGET = 150  # seconds for all summaries; a slow model host must not stall the cron
 
 CISA_KEV = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 HN_SEARCH = "https://hn.algolia.com/api/v1/search_by_date"
@@ -342,8 +344,13 @@ def summarize(items: list[dict], url: str) -> None:
         "Output the sentence only: no preamble, no quotation marks, no lists."
     )
 
+    deadline = time.monotonic() + SUMMARY_BUDGET
     for it in items:
         body = it["text"][:900] or it["title"]
+        left = deadline - time.monotonic()
+        if left <= 5:
+            print(f"  summary budget spent, {len(items) - items.index(it)} left blank", file=sys.stderr)
+            break
         payload = json.dumps({
             "model": model,
             "stream": False,
@@ -355,7 +362,7 @@ def summarize(items: list[dict], url: str) -> None:
         }).encode()
         try:
             req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with urllib.request.urlopen(req, timeout=min(30, left)) as resp:
                 answer = json.loads(resp.read()).get("message", {}).get("content", "")
         except Exception as exc:  # noqa: BLE001 — leave this one blank, keep going
             print(f"  summary failed: {exc}", file=sys.stderr)
