@@ -129,7 +129,6 @@ TITLE_SUFFIX_RE = re.compile(r",?\s*\((Mon|Tue|Wed|Thu|Fri|Sat|Sun)[^)]*\)\s*$")
 NON_STORY_RE = re.compile(r"donat|fundrais|free match|podcast", re.I)
 TAG_RE = re.compile(r"</?[A-Za-z][^>]*>|<!--.*?-->")
 WS_RE = re.compile(r"\s+")
-BROKEN_ENTITY_RE = re.compile(r"&#?\S*;?|&(?=\W)|(?<=\w)&#\S*;?")
 
 
 def clean(text: str | None) -> str:
