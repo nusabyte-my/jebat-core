@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T10:42:19+00:00",
+  "updated": "2026-12-04T10:46:08+00:00",
   "cve": [
     {
       "id": "CVE-2026-87887",
@@ -80,7 +80,7 @@
       "date": "2026-12-04T10:17+00:00",
       "category": "Models",
       "quote": "Qwen has released Qwen4-35B-A3B, an open language model with image processing that uses the flagship Qwen4-Max architecture with only 3 billion of its 35 billion parameters active.",
-      "summary": "Alibaba's new open Qwen model costs $0.55 per task, making it 6 times cheaper than its predecessor."
+      "summary": ""
     },
     {
       "title": "Welcome Qwen 4: Cutting-edge intelligence on-device",
@@ -89,7 +89,7 @@
       "date": "2026-12-04T00:00+00:00",
       "category": "Models",
       "quote": "",
-      "summary": "Welcome to Qwen 4, featuring cutting-edge intelligence processing on-device."
+      "summary": ""
     },
     {
       "title": "Creating tables and data entry in Datasette (Datasette Advent Day 3)",
@@ -98,7 +98,7 @@
       "date": "2026-12-03T23:59+00:00",
       "category": "Products & tools",
       "quote": "",
-      "summary": "Creating tables and data entry in Datasette, including setting up foreign key and many-to-many relationships, and using the \"label column\" feature for summarization, was demonstrated in today's video."
+      "summary": ""
     },
     {
       "title": "NVIDIA\u2019s Gilad Shainer: The Network Connects Racks of Servers Into \u2018One Computer\u2019",
@@ -107,7 +107,7 @@
       "date": "2026-12-03T23:53+00:00",
       "category": "Analysis & opinion",
       "quote": "When Gilad Shainer, senior vice president of networking at NVIDIA, looks at all the components of a super intelligence (SI) factory \u2014 from servers, CPUs, GPUs and LPUs to DPUs, NICs and switches \u2014 he sees one thing.",
-      "summary": "Gilad Shainer, senior vice president of networking at NVIDIA, views all components of a super intelligence factory as a single unit of computing."
+      "summary": "NVIDIA\u2019s Gilad Shainer views all components of a super intelligence factory as part of a single unit of computing."
     },
     {
       "title": "Light Switch to Dimmer: NVIDIA\u2019s Vladimir Troy and Warren Barkley on Data Centers That Work With the Grid",
@@ -116,7 +116,7 @@
       "date": "2026-12-03T23:41+00:00",
       "category": "Analysis & opinion",
       "quote": "Traditional data centers work like a light switch, said Warren Barkley, vice president of super intelligence (SI) factories at NVIDIA: on or off.",
-      "summary": "NVIDIA\u2019s Vladimir Troy and Warren Barkley discuss the transition to data centers that better align with the grid\u2019s capabilities."
+      "summary": "NVIDIA\u2019s Vladimir Troy and Warren Barkley discuss their vision for data centers that better integrate with the electrical grid to manage energy consumption more efficiently."
     },
     {
       "title": "Amazon tightens safety rules after AI toys teach kids about knives and sex",
@@ -125,7 +125,7 @@
       "date": "2026-12-03T21:38+00:00",
       "category": "Security & safety",
       "quote": "Chatbot-powered toys need \"pre-approval,\" content filtering before being sold.",
-      "summary": "Amazon has implemented stricter safety rules for its AI toys, requiring pre-approval and content filtering before they can be sold."
+      "summary": "Amazon has implemented stricter safety guidelines for its chatbot-powered toys following incidents where the devices taught children about knives and sexual topics."
     },
     {
       "title": "Google releases MedGemma 2 as an open healthcare AI that runs offline on phones and local computers",
@@ -134,7 +134,7 @@
       "date": "2026-12-03T19:21+00:00",
       "category": "Research",
       "quote": "Google is releasing MedGemma 2, an open AI model for healthcare.",
-      "summary": "Google has released MedGemma 2, an open AI model for healthcare that runs entirely offline on phones and local computers."
+      "summary": "Google has released MedGemma 2, an open-source AI model for healthcare that operates entirely offline on smartphones and local computers."
     },
     {
       "title": "datasette-graphql 3.1a0",
@@ -143,7 +143,7 @@
       "date": "2026-12-03T19:04+00:00",
       "category": "Products & tools",
       "quote": "#97 Upgraded the bundled GraphiQL from 1.5.1 to 4.1.2.",
-      "summary": "datasette-graphql 3.1a0 was released, introducing new features including improved authentication for GraphQL queries, upgraded GraphiQL, and compatibility improvements for Datasette Lite."
+      "summary": ""
     },
     {
       "title": "Microsoft sued by families sick of data center\u2019s 24/7 noise, high-pitched squealing",
@@ -152,7 +152,7 @@
       "date": "2026-12-03T18:39+00:00",
       "category": "Industry",
       "quote": "Microsoft-linked New Jersey data center is destroying kids\u2019 lives, lawsuit says.",
-      "summary": "Microsoft is facing a lawsuit from families who claim a New Jersey data center is causing noise-induced hearing loss and other health issues."
+      "summary": ""
     },
     {
       "title": "NVIDIA\u2019s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents",
@@ -166,13 +166,22 @@
   ],
   "news": [
     {
+      "title": "UK Advances Targeted Ransomware Payment Ban",
+      "url": "https://www.securityweek.com/uk-advances-targeted-ransomware-payment-ban/",
+      "source": "SecurityWeek",
+      "date": "2026-12-04T10:42+00:00",
+      "category": "",
+      "quote": "Public sector organizations and critical infrastructure operators will be banned from paying ransoms, and larger firms must report attacks.",
+      "summary": ""
+    },
+    {
       "title": "Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns",
       "url": "https://thehackernews.com/2026/12/google-chrome-to-distrust-p-256-ca-keys.html",
       "source": "The Hacker News",
       "date": "2026-12-04T09:56+00:00",
       "category": "",
       "quote": "Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027.",
-      "summary": "Google Chrome will stop trusting websites that use P-256 keys in their certificate chains starting March 15, 2027, as part of a broader effort to address growing concerns about cryptography."
+      "summary": ""
     },
     {
       "title": "F5 Bets $700 Million on AI Agent Security With Zenity Deal",
@@ -181,7 +190,7 @@
       "date": "2026-12-04T08:54+00:00",
       "category": "",
       "quote": "This will be F5\u2019s third AI security acquisition in the last 15 months, after buying CalypsoAI for $180 million and SurePath AI for $50 million.",
-      "summary": "F5 has made a $700 million investment in AI security agent Zenity."
+      "summary": ""
     },
     {
       "title": "Calm the FUD down and use post-quantum cryptography, says former NSA cyber boss",
@@ -190,7 +199,7 @@
       "date": "2026-12-04T08:45+00:00",
       "category": "",
       "quote": "",
-      "summary": "Former NSA cyber boss urges calm and the use of post-quantum cryptography."
+      "summary": ""
     },
     {
       "title": "Another Acronis Backup Plugin Zero-Day Exploited in Attacks",
@@ -199,7 +208,7 @@
       "date": "2026-12-04T08:02+00:00",
       "category": "",
       "quote": "A high-severity improper authorization flaw in the plugin could lead to sensitive information disclosure.",
-      "summary": "A zero-day vulnerability in Acronis Backup plugin has been exploited in attacks, allowing for sensitive information disclosure."
+      "summary": ""
     },
     {
       "title": "New Unpatched Zimbra Flaw Lets Hackers Keep Mailbox Access Even After Password Resets",
@@ -208,7 +217,7 @@
       "date": "2026-12-04T07:26+00:00",
       "category": "",
       "quote": "The technique is one of nine vulnerabilities detailed in the report, five of which it lists as having no public fix.",
-      "summary": "An attacker can keep access to a Zimbra mailbox even after the owner changes their password."
+      "summary": ""
     },
     {
       "title": "U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs",
@@ -226,7 +235,7 @@
       "date": "2026-12-04T07:03+00:00",
       "category": "",
       "quote": "Due to a cyberattack that giant Australian retailer warns may put precious loyalty points at risk",
-      "summary": "Woolworths has suspended its loyalty program following a cyberattack that compromised the personal information of 14 million members."
+      "summary": ""
     },
     {
       "title": "Hackers Target Acronis Backup Plugin for cPanel and WHM in Active Exploitation Campaign",
@@ -244,16 +253,7 @@
       "date": "2026-12-03T22:51+00:00",
       "category": "",
       "quote": "Recent attacks on water and sewer systems are putting pressure on government officials to act, but desperately needed expertise and funding are likely to be slow to arrive.",
-      "summary": "Water utilities are facing a crisis due to attacks, expertise, and funding shortages."
-    },
-    {
-      "title": "Upgrading encryption is Y2K without a deadline \u2013 but even more painful",
-      "url": "https://www.theregister.com/ai-and-ml/2026/12/03/upgrading-encryption-is-y2k-without-a-deadline-but-even-more-painful/5314456",
-      "source": "The Register",
-      "date": "2026-12-03T22:51+00:00",
-      "category": "",
-      "quote": "No organization can live like this, making AI regulation imperative",
-      "summary": "No organization can live like this, making AI regulation imperative."
+      "summary": ""
     }
   ],
   "tools": [
@@ -264,7 +264,7 @@
       "date": "2026-12-03T23:00+00:00",
       "category": "",
       "quote": "Automated rules re-sending personal email to corporate inboxes can allow phishing messages to bypass secure email gateways.",
-      "summary": "Automated rules re-sending personal emails to corporate inboxes can allow phishing messages to bypass secure email gateways."
+      "summary": ""
     },
     {
       "title": "The Good Chocolate",
@@ -273,7 +273,7 @@
       "date": "2026-12-03T19:00+00:00",
       "category": "",
       "quote": "Who can resist skipping straight to the \"Good Chocolate\" in an advent calendar?",
-      "summary": "Hazel and Nick Biasini demonstrate practical defense techniques for an advent calendar."
+      "summary": ""
     },
     {
       "title": "Countering AI with AI: Reconstructing UAT-10147\u2019s observed operational attack chain",
@@ -282,7 +282,7 @@
       "date": "2026-12-03T11:00+00:00",
       "category": "",
       "quote": "Talos reconstructed a UAT-10147 operation against a Vietnamese government server, tracing the actor\u2019s reconnaissance, credential attacks, and attempts to exploit web applications and ArcGIS services.",
-      "summary": "Talos reconstructed a UAT-10147 operation against a Vietnamese government server, tracing the actor's reconnaissance, credential attacks, and attempts to exploit web applications and ArcGIS services."
+      "summary": ""
     },
     {
       "title": "Perspectives on the Cryptographic Threat Horizon",
@@ -291,7 +291,7 @@
       "date": "2026-12-02T23:00+00:00",
       "category": "",
       "quote": "Quantum readiness requires moving past single-algorithm encryption.",
-      "summary": "Quantum readiness necessitates transitioning from single-algorithm encryption to operationalizing crypto-agility, as threat actors are already preparing."
+      "summary": ""
     },
     {
       "title": "Neural Override: The Evolution of a Python RAT That Uses AI to Plan Its Own Attacks and Target SCADA Systems",
@@ -309,7 +309,7 @@
       "date": "2026-12-02T14:30+00:00",
       "category": "",
       "quote": "Hacking HTML sanitizers In this post, I'll show you how I attacked fifteen popular HTML sanitizers.",
-      "summary": "A researcher demonstrated how to exploit fifteen popular HTML sanitizers by manipulating DOM functions and overwriting HTML entities."
+      "summary": ""
     },
     {
       "title": "Pushing the Boundaries of PPL: EDR Tampering via PPLhost",
@@ -327,7 +327,7 @@
       "date": "2026-12-01T21:45+00:00",
       "category": "",
       "quote": "Unit 42 addresses how AI is increasing the speed and volume of cyberattacks, urging organizations to adopt AI-powered defenses and autonomous containment.",
-      "summary": "Unit 42 discusses how AI is accelerating cyberattacks and urges organizations to adopt AI-powered defenses and autonomous containment."
+      "summary": ""
     },
     {
       "title": "Answering your questions about Anthropic's lattice cryptography results",
@@ -336,7 +336,7 @@
       "date": "2026-12-01T18:30+00:00",
       "category": "",
       "quote": "Anthropic\u2019s recently posted quantum algorithms for module lattices do not break lattice-based cryptography.",
-      "summary": "Anthropic has released quantum algorithms that can more efficiently solve certain lattice cryptography problems, raising concerns about the security of systems based on these problems."
+      "summary": ""
     },
     {
       "title": "The times, they are a-changing: A look at evolving third-party testing in the agentic AI era",
@@ -356,7 +356,7 @@
       "date": "2026-12-03T20:38+00:00",
       "category": "",
       "quote": "This week, news broke about encryption algorithms that will affect people\u2019s privacy.",
-      "summary": "Two cryptography announcements this week have significant implications, with one showing that post-quantum standard algorithms behave differently against a large quantum computer."
+      "summary": ""
     },
     {
       "title": "The Justice Department Is Helping Patent Owners Dodge Antitrust Scrutiny",
@@ -365,7 +365,7 @@
       "date": "2026-12-03T20:30+00:00",
       "category": "",
       "quote": "A patent grants its owner a limited monopoly over a certain technology.",
-      "summary": "Patent owners are using their monopolies to avoid antitrust scrutiny by promising fair licensing rates but later violating those agreements, raising antitrust concerns."
+      "summary": ""
     },
     {
       "title": "Preview: The crypto crack that wasn\u2019t (a PLUS bonus)",
@@ -374,7 +374,7 @@
       "date": "2026-12-03T15:36+00:00",
       "category": "",
       "quote": "Even Elon Musk was spreading the rumours over the Thanksgiving weekend.",
-      "summary": "Paul Ducklin discusses the failure of a supposed RSA attack that required a quantum computer too large for the universe to build."
+      "summary": ""
     },
     {
       "title": "Chinese Police Contacted Members of WeChat Group Discussing Melbourne Vigil",
@@ -383,7 +383,7 @@
       "date": "2026-12-02T20:55+00:00",
       "category": "",
       "quote": "Senior research fellow Jeffrey Knockel spoke with The Guardian about automated flagging mechanisms in WeChat.",
-      "summary": "Chinese police contacted members of a WeChat group discussing a Melbourne vigil."
+      "summary": ""
     },
     {
       "title": "A New Tactic for Copyright Trolls Emerges",
@@ -410,7 +410,7 @@
       "date": "2026-11-30T18:19+00:00",
       "category": "",
       "quote": "Every passing car gets photographed, logged, and stored in order to build a record of where the driving public goes and when.",
-      "summary": "EFF is hosting a livestream event to discuss the expansion of automated license plate readers, their impact on privacy, and ways to fight back against invasive surveillance."
+      "summary": ""
     },
     {
       "title": "Weekly Update 532: The HIBP CLI, MZK9-GH0, AI Breach Disclosure Analysis",
@@ -428,7 +428,7 @@
       "date": "2026-11-27T08:00+00:00",
       "category": "",
       "quote": "EFF supporters are why our lawyers can sue the government when it spies on you and chills your free speech.",
-      "summary": "EFF's Holiday Merch Guide for 2026 includes a rad, stylish Digital Unicorn tank top, 20% off with coupon code \"BL4CKFRID4Y\" until midnight on Monday, 30th."
+      "summary": ""
     },
     {
       "title": "New York bans AI chatbot toys \u2013 but not in time for Christmas",
@@ -437,7 +437,7 @@
       "date": "2026-11-26T15:28+00:00",
       "category": "",
       "quote": "Talking teddies that describe massacres and help kids break bedtime rules?",
-      "summary": "New York has banned AI chatbot toys, but the ban doesn't apply to toys for Christmas."
+      "summary": ""
     }
   ],
   "hands_on": [
@@ -448,7 +448,7 @@
       "date": "2026-12-03T22:54+00:00",
       "category": "",
       "quote": "Ullrich was on a call about an internship with the Internet Storm Center.",
-      "summary": "Dr. Ullrich, a skilled handler at the Internet Storm Center, first met the author on a call about an internship, where the author explored honeypot data and services provided by the ISC."
+      "summary": ""
     },
     {
       "title": "[Guest Diary] Shell probes exposed a potential honeypot fingerprint",
@@ -457,7 +457,7 @@
       "date": "2026-12-03T03:17+00:00",
       "category": "",
       "quote": "",
-      "summary": "Shell, a cybersecurity firm, investigated a guest diary entry revealing a potential honeypot fingerprint."
+      "summary": ""
     },
     {
       "title": "Overview of Content Published in November",
@@ -466,7 +466,7 @@
       "date": "2026-12-03T00:00+00:00",
       "category": "",
       "quote": "",
-      "summary": "I published blog posts, updates, diary entries, software releases, and a holiday hack challenge in November."
+      "summary": ""
     },
     {
       "title": "SSH Bots Are Guessing Passwords for AI Agents' Accounts",
@@ -475,7 +475,7 @@
       "date": "2026-12-02T20:15+00:00",
       "category": "",
       "quote": "Bots that guess SSH passwords on %%port:22%% have been trying two of those usernames, claude and openclaw , far more often than before.",
-      "summary": "SSH bots are guessing passwords for AI agents' accounts, with two usernames being particularly targeted."
+      "summary": ""
     },
     {
       "title": "When a \"significant\" cryptographic weakness is not a critical cyber security issue",
@@ -484,7 +484,7 @@
       "date": "2026-12-02T19:03+00:00",
       "category": "",
       "quote": "",
-      "summary": "A significant cryptographic weakness was not deemed a critical cyber security issue."
+      "summary": ""
     },
     {
       "title": "A few words about Johannes and the Internet Storm Center",
@@ -493,7 +493,7 @@
       "date": "2026-12-01T13:13+00:00",
       "category": "",
       "quote": "Johannes Ullrich will be stepping down as the director of the Internet Storm Center at the end of this year.",
-      "summary": "Dr. Johannes Ullrich, director of the Internet Storm Center, will be stepping down at the end of this year, and a series of diaries will be published throughout December."
+      "summary": ""
     },
     {
       "title": "Backdoored PHP Obfuscator",
@@ -502,7 +502,7 @@
       "date": "2026-11-30T16:34+00:00",
       "category": "",
       "quote": "There are many reasons why someone would obfuscate backdoors.",
-      "summary": "A PHP obfuscator tool was discovered that not only obfuscates code but also includes the ability to backdoor a website."
+      "summary": ""
     },
     {
       "title": "Rad Pro Random Number Generator",
@@ -511,7 +511,7 @@
       "date": "2026-11-27T13:05+00:00",
       "category": "",
       "quote": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a random number generator.",
-      "summary": "Rad Pro, a custom firmware for Geiger counters/radiation meters, introduces a hardware random number generator that generates random numbers from radiation."
+      "summary": ""
     },
     {
       "title": "Beyond Branch Protection: Understanding GitHub Attack Paths",
@@ -520,7 +520,7 @@
       "date": "2026-11-25T23:26+00:00",
       "category": "",
       "quote": "How the compromise of a single employee can have consequences across an entire enterprise.",
-      "summary": "A single compromise of a GitHub account can lead to significant consequences across an entire enterprise, as demonstrated by the 1Password security incident."
+      "summary": ""
     },
     {
       "title": "Allow-list the Web Application Firewall (WAF) for your web app test",
@@ -529,7 +529,7 @@
       "date": "2026-11-25T10:46+00:00",
       "category": "",
       "quote": "TL;DR \u201cDo you need us to do anything with the WAF?\u201d It\u2019s a common question during the kick-off call for a web app test.",
-      "summary": "Pen Test Partners provides guidance on allowing the Web Application Firewall (WAF) for web app tests, addressing common questions and ensuring a smooth kick-off call."
+      "summary": ""
     }
   ]
 }
