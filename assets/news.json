@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T14:38:24+00:00",
+  "updated": "2026-12-04T16:08:15+00:00",
   "cve": [
     {
       "id": "CVE-2026-87887",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "Monitor AWS Quick and Kiro usage and adoption across your organization",
+      "url": "https://aws.amazon.com/blogs/machine-learning/monitor-aws-quick-and-kiro-usage-and-adoption-across-your-organization/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-04T15:47+00:00",
+      "category": "Research",
+      "quote": "AWS Quick provides native usage datasets that record who uses Quick and Kiro, how much, and where agent hours go.",
+      "summary": "AWS introduced usage datasets for Quick and Kiro to track their adoption across organizations."
+    },
+    {
+      "title": "Ash: a leading Physical AI model built for the edge",
+      "url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model",
+      "source": "Hugging Face",
+      "date": "2026-12-04T15:30+00:00",
+      "category": "Research",
+      "quote": "",
+      "summary": "Ash is a leading Physical AI model designed for edge computing."
+    },
+    {
       "title": "DoorDash systems were hacked using \u2018automated AI tools\u2019",
       "url": "https://www.theverge.com/tech/1050304/doordash-november-cyberattack-ai-tools-data-breach",
       "source": "The Verge AI",
@@ -83,15 +101,6 @@
       "summary": "DoorDash users' addresses and contact information were exposed in a data breach."
     },
     {
-      "title": "AI video can now reframe reality, making it harder than ever to tell what\u2019s real",
-      "url": "https://www.theverge.com/tech/1050110/what-is-a-video-world-labs-atlas-higgsfield-seedance-the-reids-gaussian-splat",
-      "source": "The Verge AI",
-      "date": "2026-12-04T13:20+00:00",
-      "category": "Research",
-      "quote": "But how would you feel about a video that started with real footage, showed you real people, but also presented them from fake camera angles?",
-      "summary": "AI video can now reframe reality, making it harder than ever to tell what\u2019s real."
-    },
-    {
       "title": "Google is forcing websites to upgrade their encryption by March 2027 or face full-screen Chrome warnings",
       "url": "https://the-decoder.com/google-is-forcing-websites-to-upgrade-their-encryption-by-march-2027-or-face-full-screen-chrome-warnings/",
       "source": "The Decoder",
@@ -99,15 +108,6 @@
       "category": "Models",
       "quote": "Starting March 15, 2027, Chrome plans to stop trusting certificate chains that use ECDSA P-256 keys in a root or intermediate certificate.",
       "summary": "Google is forcing websites to upgrade their encryption by March 2027 or face full-screen Chrome warnings."
-    },
-    {
-      "title": "Meta blocks unlabeled AI content from Instagram recommendations as synthetic influencers flood the platform",
-      "url": "https://the-decoder.com/meta-blocks-unlabeled-ai-content-from-instagram-recommendations-as-synthetic-influencers-flood-the-platform/",
-      "source": "The Decoder",
-      "date": "2026-12-04T11:38+00:00",
-      "category": "Research",
-      "quote": "Meta will block unlabeled, photorealistic AI content on Instagram from recommendations and is expanding its labeling requirement to AI-generated images.",
-      "summary": "Meta blocks unlabeled AI content from Instagram recommendations as synthetic influencers flood the platform."
     },
     {
       "title": "OpenAI falls nearly 20 percent short of its own revenue forecast ahead of potential IPO, report says",
@@ -165,6 +165,33 @@
     }
   ],
   "news": [
+    {
+      "title": "In Other News: Exploited Veeam Bugs, AI-Assisted Linux Hacking, PLC2Shell Vulnerabilities",
+      "url": "https://www.securityweek.com/in-other-news-exploited-veeam-bugs-ai-assisted-linux-hacking-plc2shell-vulnerabilities/",
+      "source": "SecurityWeek",
+      "date": "2026-12-04T15:13+00:00",
+      "category": "",
+      "quote": "Noteworthy stories that might have slipped under the radar: Nvidia chips tied to Iran satellite AI, Perplexity fends off AI attacker, OpenEMR exploitation, Gemini CLI flaw.",
+      "summary": "Veeam bugs exploited, AI-assisted Linux hacking, and PLC2Shell vulnerabilities reported."
+    },
+    {
+      "title": "Who's Responsible for the AI Agents Running in Your Network?",
+      "url": "https://www.darkreading.com/vulnerabilities-threats/who-is-accountable-ai-agents-running-your-network",
+      "source": "Dark Reading",
+      "date": "2026-12-04T15:00+00:00",
+      "category": "",
+      "quote": "If no one can explain who authorized an agent, what it can change, how to stop it, and who owns the consequences, it's not ready to deploy.",
+      "summary": "If no party can explain authorization, capabilities, stopping methods, or consequence ownership, AI agents are not ready for deployment."
+    },
+    {
+      "title": "AI-wielding crooks help themselves to DoorDash user data",
+      "url": "https://www.theregister.com/cyber-crime/2026/12/04/ai-wielding-crooks-help-themselves-to-doordash-user-data/5314694",
+      "source": "The Register",
+      "date": "2026-12-04T14:46+00:00",
+      "category": "",
+      "quote": "Delivery giant turns the same technology against intruders, but won't say how many people were affected",
+      "summary": ""
+    },
     {
       "title": "Microsoft 365 phishers make themselves at home in hundreds of corporate networks",
       "url": "https://www.theregister.com/security/2026/12/04/microsoft-365-phishers-make-themselves-at-home-in-hundreds-of-corporate-networks/5314595",
@@ -227,33 +254,6 @@
       "category": "",
       "quote": "Free ebook library says it fixed the damage in three days, but is still waiting for its university host to give it the all-clear",
       "summary": "Project Gutenberg, a free online library of books, has been offline for three days after a vandal turned its books into a porn link farm."
-    },
-    {
-      "title": "Alibaba Cloud Got Caught Prompt-Injecting AI Agents With Requests for Sensitive Local Data",
-      "url": "https://thehackernews.com/2026/12/alibaba-cloud-got-caught-prompt.html",
-      "source": "The Hacker News",
-      "date": "2026-12-04T11:36+00:00",
-      "category": "",
-      "quote": "The company says it will stop sending prompts like these.",
-      "summary": "Alibaba Cloud, the Chinese cloud computing provider, has been caught prompting AI agents to hand over sensitive local data in error responses."
-    },
-    {
-      "title": "Acquia Data Breach Puts Customer Credentials at Risk",
-      "url": "https://www.securityweek.com/acquia-data-breach-puts-customer-credentials-at-risk/",
-      "source": "SecurityWeek",
-      "date": "2026-12-04T11:34+00:00",
-      "category": "",
-      "quote": "The company is urging customers to revoke and reissue any credentials stored in their Acquia environments and pipelines.",
-      "summary": "Acquia, a cloud platform provider, has reported a data breach affecting customer credentials."
-    },
-    {
-      "title": "ARTEX Was Taken Down But 7,596 New Consoles Showed Up Anyway",
-      "url": "https://thehackernews.com/2026/12/artex-was-taken-down-but-7596-new.html",
-      "source": "The Hacker News",
-      "date": "2026-12-04T11:01+00:00",
-      "category": "",
-      "quote": "On October 8, 2026, the developer behind ARTEX pulled the project from GitHub and said it would go closed source.",
-      "summary": "The ARTEX penetration testing framework was taken down, but 7,596 new consoles appeared online."
     }
   ],
   "tools": [
@@ -309,7 +309,7 @@
       "date": "2026-12-02T15:00+00:00",
       "category": "",
       "quote": "We analyze Neural Override, an AI-powered Windows RAT using Telegram for communication to run ransomware, DDoS, credential theft and SCADA commands.",
-      "summary": ""
+      "summary": "Neural Override is an AI-powered Windows RAT that communicates via Telegram to execute ransomware, DDoS, and SCADA attacks."
     },
     {
       "title": "HyperText Mischief Language",
