@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T11:51:25+00:00",
+  "updated": "2026-12-04T14:31:11+00:00",
   "cve": [
     {
       "id": "CVE-2026-87887",
@@ -74,22 +74,40 @@
   ],
   "ai": [
     {
+      "title": "DoorDash systems were hacked using \u2018automated AI tools\u2019",
+      "url": "https://www.theverge.com/tech/1050304/doordash-november-cyberattack-ai-tools-data-breach",
+      "source": "The Verge AI",
+      "date": "2026-12-04T13:57+00:00",
+      "category": "Products & tools",
+      "quote": "DoorDash has revealed a data breach that exposed the address and contact information of its users after being hit by a cyberattack in November.",
+      "summary": "DoorDash users' addresses and contact information were exposed in a data breach."
+    },
+    {
+      "title": "AI video can now reframe reality, making it harder than ever to tell what\u2019s real",
+      "url": "https://www.theverge.com/tech/1050110/what-is-a-video-world-labs-atlas-higgsfield-seedance-the-reids-gaussian-splat",
+      "source": "The Verge AI",
+      "date": "2026-12-04T13:20+00:00",
+      "category": "Research",
+      "quote": "But how would you feel about a video that started with real footage, showed you real people, but also presented them from fake camera angles?",
+      "summary": "AI video can now reframe reality, making it harder than ever to tell what\u2019s real."
+    },
+    {
+      "title": "Google is forcing websites to upgrade their encryption by March 2027 or face full-screen Chrome warnings",
+      "url": "https://the-decoder.com/google-is-forcing-websites-to-upgrade-their-encryption-by-march-2027-or-face-full-screen-chrome-warnings/",
+      "source": "The Decoder",
+      "date": "2026-12-04T12:21+00:00",
+      "category": "Models",
+      "quote": "Starting March 15, 2027, Chrome plans to stop trusting certificate chains that use ECDSA P-256 keys in a root or intermediate certificate.",
+      "summary": "Google is forcing websites to upgrade their encryption by March 2027 or face full-screen Chrome warnings."
+    },
+    {
       "title": "Meta blocks unlabeled AI content from Instagram recommendations as synthetic influencers flood the platform",
       "url": "https://the-decoder.com/meta-blocks-unlabeled-ai-content-from-instagram-recommendations-as-synthetic-influencers-flood-the-platform/",
       "source": "The Decoder",
       "date": "2026-12-04T11:38+00:00",
       "category": "Research",
       "quote": "Meta will block unlabeled, photorealistic AI content on Instagram from recommendations and is expanding its labeling requirement to AI-generated images.",
-      "summary": ""
-    },
-    {
-      "title": "Confidential Anthropic and OpenAI research prompted the call to move to post-quantum cryptography",
-      "url": "https://the-decoder.com/confidential-anthropic-and-openai-research-prompted-the-call-to-move-to-post-quantum-cryptography/",
-      "source": "The Decoder",
-      "date": "2026-12-04T11:27+00:00",
-      "category": "Research",
-      "quote": "Unpublished research from OpenAI and Anthropic triggered the latest encryption warnings from US agencies, according to the Financial Times.",
-      "summary": "US agencies warned that AI could threaten existing cryptography standards sooner than expected."
+      "summary": "Meta blocks unlabeled AI content from Instagram recommendations as synthetic influencers flood the platform."
     },
     {
       "title": "OpenAI falls nearly 20 percent short of its own revenue forecast ahead of potential IPO, report says",
@@ -101,13 +119,13 @@
       "summary": "OpenAI is missing its internal revenue forecast by nearly 20 percent, mainly due to the weak launch of GPT-6.2."
     },
     {
-      "title": "Alibaba's new open Qwen model runs tasks for $0.55, roughly 6x cheaper than its predecessor",
-      "url": "https://the-decoder.com/alibabas-new-open-qwen-model-runs-tasks-for-0-55-roughly-6x-cheaper-than-its-predecessor/",
-      "source": "The Decoder",
-      "date": "2026-12-04T10:17+00:00",
-      "category": "Models",
-      "quote": "Qwen has released Qwen4-35B-A3B, an open language model with image processing that uses the flagship Qwen4-Max architecture with only 3 billion of its 35 billion parameters active.",
-      "summary": ""
+      "title": "Creating tables and data entry in Datasette (Datasette Advent Day 3)",
+      "url": "https://simonwillison.net/2026/Dec/3/creating-tables-and-data-entry/",
+      "source": "Simon Willison",
+      "date": "2026-12-03T23:59+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "Creating tables and data entry in Datasette, including setting up foreign key and many-to-many relationships, and using the \"label column\" feature for summarization."
     },
     {
       "title": "Amazon tightens safety rules after AI toys teach kids about knives and sex",
@@ -119,15 +137,6 @@
       "summary": "Amazon has tightened its safety rules for chatbot-powered toys, requiring pre-approval and content filtering to prevent inappropriate interactions."
     },
     {
-      "title": "datasette-graphql 3.1a0",
-      "url": "https://simonwillison.net/2026/Dec/3/datasette-graphql/",
-      "source": "Simon Willison",
-      "date": "2026-12-03T19:04+00:00",
-      "category": "Products & tools",
-      "quote": "#97 Upgraded the bundled GraphiQL from 1.5.1 to 4.1.2.",
-      "summary": ""
-    },
-    {
       "title": "Microsoft sued by families sick of data center\u2019s 24/7 noise, high-pitched squealing",
       "url": "https://arstechnica.com/tech-policy/2026/12/microsoft-sued-by-families-sick-of-data-centers-24-7-noise-high-pitched-squealing/",
       "source": "Ars Technica",
@@ -137,22 +146,13 @@
       "summary": "Microsoft has been sued over its data center's loud noises and high-frequency sounds that affect children's health."
     },
     {
-      "title": "My AI shopping agent failed me on Black Friday",
-      "url": "https://www.theverge.com/report/1049633/black-friday-cyber-monday-agentic-ai-shopping-test",
-      "source": "The Verge AI",
-      "date": "2026-12-03T17:50+00:00",
-      "category": "Products & tools",
-      "quote": "Leading up to the holiday shopping season, tech companies have introduced consumer-facing bots that can read a person's email, browse the web, and supposedly make purchases on their behalf.",
-      "summary": "A Black Friday shopping experience with an AI agent failed to deliver as expected."
-    },
-    {
       "title": "NVIDIA\u2019s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents",
       "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-justin-boitano-agents-security/",
       "source": "NVIDIA",
       "date": "2026-12-01T22:23+00:00",
       "category": "Security & safety",
       "quote": "\u201cAgents are the new applications putting tokens to work.",
-      "summary": ""
+      "summary": "NVIDIA\u2019s Justin Boitano discussed collaborating with partners to build secure infrastructure for agents at NVIDIA GTC Washington, D.C."
     },
     {
       "title": "Tidal announces ban on AI-generated music; 27 million tracks will be deleted",
@@ -166,6 +166,78 @@
   ],
   "news": [
     {
+      "title": "Microsoft 365 phishers make themselves at home in hundreds of corporate networks",
+      "url": "https://www.theregister.com/security/2026/12/04/microsoft-365-phishers-make-themselves-at-home-in-hundreds-of-corporate-networks/5314595",
+      "source": "The Register",
+      "date": "2026-12-04T14:01+00:00",
+      "category": "",
+      "quote": "Password resets alone won't evict crooks who've registered their own devices in victims' Entra ID environments",
+      "summary": "Microsoft 365 phishing attacks have compromised hundreds of corporate networks."
+    },
+    {
+      "title": "Industry Reactions to AI-Driven Encryption Warnings: Feedback Friday",
+      "url": "https://www.securityweek.com/industry-reactions-to-ai-driven-encryption-warnings-feedback-friday/",
+      "source": "SecurityWeek",
+      "date": "2026-12-04T13:18+00:00",
+      "category": "",
+      "quote": "Experts commented on the NSA\u2019s call to speed up the post-quantum transition, Anthropic\u2019s research, and crypto agility.",
+      "summary": ""
+    },
+    {
+      "title": "Eurocops crack cash-cleaning platform used by Conti, Trickbot, arrest 4",
+      "url": "https://www.theregister.com/security/2026/12/04/eurocops-crack-cash-cleaning-platform-used-by-conti-trickbot-arrest-4/5314622",
+      "source": "The Register",
+      "date": "2026-12-04T12:29+00:00",
+      "category": "",
+      "quote": "Russia-speaking SEVA service allegedly laundered billions of dollars worth of criminal transactions",
+      "summary": "Eurocops arrested four people involved in a cash-cleaning platform used by cybercriminals Conti, Trickbot, and SEVA."
+    },
+    {
+      "title": "GitHub Commit History Exposes 80,409 Espionage Commands From Chinese-Speaking Hackers",
+      "url": "https://thehackernews.com/2026/12/github-commit-history-exposes-80409.html",
+      "source": "The Hacker News",
+      "date": "2026-12-04T12:02+00:00",
+      "category": "",
+      "quote": "Operation ShadowCloud is the moniker assigned to a cyber attack cluster that has targeted government sectors in Asia and Africa using backdoors",
+      "summary": "A cyber espionage campaign dubbed Operation ShadowCloud has been active for over two years, using GitHub as a command-and-control server."
+    },
+    {
+      "title": "Detecting Police Cars Using Wi-Fi and Bluetooth",
+      "url": "https://www.schneier.com/blog/archives/2026/12/detecting-police-cars-using-wi-fi-and-bluetooth.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-04T12:02+00:00",
+      "category": "",
+      "quote": "S\u00d8PHIA is an Android app that detects undercover police cars by their electromagnetic broadcasting: More details from the dev: \u201cS\u00d8PHIA observes wireless information available to your phone.",
+      "summary": "S\u00d8PHIA, an Android app, detects undercover police cars by analyzing their electromagnetic broadcasting signals."
+    },
+    {
+      "title": "DoorDash User Information Compromised in AI-Assisted Attack",
+      "url": "https://www.securityweek.com/doordash-user-information-compromised-in-ai-assisted-attack/",
+      "source": "SecurityWeek",
+      "date": "2026-12-04T11:50+00:00",
+      "category": "",
+      "quote": "The attackers accessed names, email addresses, phone numbers, and delivery locations.",
+      "summary": "DoorDash users' information was compromised in an AI-assisted cyber attack."
+    },
+    {
+      "title": "Project Gutenberg stuck offline after vandal turns book pages into smut link farm",
+      "url": "https://www.theregister.com/security/2026/12/04/project-gutenberg-stuck-offline-after-vandal-turns-book-pages-into-smut-link-farm/5314326",
+      "source": "The Register",
+      "date": "2026-12-04T11:44+00:00",
+      "category": "",
+      "quote": "Free ebook library says it fixed the damage in three days, but is still waiting for its university host to give it the all-clear",
+      "summary": "Project Gutenberg, a free online library of books, has been offline for three days after a vandal turned its books into a porn link farm."
+    },
+    {
+      "title": "Alibaba Cloud Got Caught Prompt-Injecting AI Agents With Requests for Sensitive Local Data",
+      "url": "https://thehackernews.com/2026/12/alibaba-cloud-got-caught-prompt.html",
+      "source": "The Hacker News",
+      "date": "2026-12-04T11:36+00:00",
+      "category": "",
+      "quote": "The company says it will stop sending prompts like these.",
+      "summary": ""
+    },
+    {
       "title": "Acquia Data Breach Puts Customer Credentials at Risk",
       "url": "https://www.securityweek.com/acquia-data-breach-puts-customer-credentials-at-risk/",
       "source": "SecurityWeek",
@@ -175,88 +247,25 @@
       "summary": "Acquia, a cloud platform provider, has reported a data breach affecting customer credentials."
     },
     {
-      "title": "JetBrains TeamCity Vulnerability Exploited One Day After Disclosure",
-      "url": "https://www.securityweek.com/jetbrains-teamcity-vulnerability-exploited-one-day-after-disclosure/",
-      "source": "SecurityWeek",
-      "date": "2026-12-04T10:51+00:00",
-      "category": "",
-      "quote": "Tracked as CVE-2026-136858, the flaw allows attackers to impersonate a build agent and intercept builds assigned to it.",
-      "summary": ""
-    },
-    {
-      "title": "UK Advances Targeted Ransomware Payment Ban",
-      "url": "https://www.securityweek.com/uk-advances-targeted-ransomware-payment-ban/",
-      "source": "SecurityWeek",
-      "date": "2026-12-04T10:42+00:00",
-      "category": "",
-      "quote": "Public sector organizations and critical infrastructure operators will be banned from paying ransoms, and larger firms must report attacks.",
-      "summary": ""
-    },
-    {
-      "title": "Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns",
-      "url": "https://thehackernews.com/2026/12/google-chrome-to-distrust-p-256-ca-keys.html",
+      "title": "ARTEX Was Taken Down But 7,596 New Consoles Showed Up Anyway",
+      "url": "https://thehackernews.com/2026/12/artex-was-taken-down-but-7596-new.html",
       "source": "The Hacker News",
-      "date": "2026-12-04T09:56+00:00",
+      "date": "2026-12-04T11:01+00:00",
       "category": "",
-      "quote": "Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027.",
-      "summary": "Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256 starting March 15, 2027."
-    },
-    {
-      "title": "F5 Bets $700 Million on AI Agent Security With Zenity Deal",
-      "url": "https://www.securityweek.com/f5-bets-700-million-on-ai-agent-security-with-zenity-deal/",
-      "source": "SecurityWeek",
-      "date": "2026-12-04T08:54+00:00",
-      "category": "",
-      "quote": "This will be F5\u2019s third AI security acquisition in the last 15 months, after buying CalypsoAI for $180 million and SurePath AI for $50 million.",
-      "summary": "F5 has made a significant investment in AI security with a $700 million deal, following acquisitions of CalypsoAI and SurePath AI."
-    },
-    {
-      "title": "Calm the FUD down and use post-quantum cryptography, says former NSA cyber boss",
-      "url": "https://www.theregister.com/security/2026/12/04/calm-the-fud-down-and-use-post-quantum-cryptography-says-former-nsa-cyber-boss/5314463",
-      "source": "The Register",
-      "date": "2026-12-04T08:45+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Former NSA cyber chief warns of quantum threat and urges shift to post-quantum cryptography."
-    },
-    {
-      "title": "Another Acronis Backup Plugin Zero-Day Exploited in Attacks",
-      "url": "https://www.securityweek.com/another-acronis-backup-plugin-zero-day-exploited-in-attacks/",
-      "source": "SecurityWeek",
-      "date": "2026-12-04T08:02+00:00",
-      "category": "",
-      "quote": "A high-severity improper authorization flaw in the plugin could lead to sensitive information disclosure.",
-      "summary": "A vulnerability in an Acronis backup plugin has been exploited by attackers, potentially allowing for unauthorized access to sensitive data."
-    },
-    {
-      "title": "New Unpatched Zimbra Flaw Lets Hackers Keep Mailbox Access Even After Password Resets",
-      "url": "https://thehackernews.com/2026/12/new-unpatched-zimbra-flaw-lets-hackers.html",
-      "source": "The Hacker News",
-      "date": "2026-12-04T07:26+00:00",
-      "category": "",
-      "quote": "The technique is one of nine vulnerabilities detailed in the report, five of which it lists as having no public fix.",
-      "summary": "An attacker can retain access to a Zimbra mailbox even after changing the password."
-    },
-    {
-      "title": "U.K. to Ban Hospitals, Schools, and Critical Infrastructure From Paying Ransomware Gangs",
-      "url": "https://thehackernews.com/2026/12/uk-to-ban-hospitals-schools-and.html",
-      "source": "The Hacker News",
-      "date": "2026-12-04T07:08+00:00",
-      "category": "",
-      "quote": "As part of the National Cyber Action Plan due to be announced later this month, hospitals, councils, and schools will be banned from paying ransoms",
-      "summary": ""
-    },
-    {
-      "title": "Woolworths suspends loyalty program as 14 million members\u2019 PII compromised",
-      "url": "https://www.theregister.com/cyber-crime/2026/12/04/woolworths-suspends-loyalty-program-as-14-million-members-pii-compromised/5314540",
-      "source": "The Register",
-      "date": "2026-12-04T07:03+00:00",
-      "category": "",
-      "quote": "Due to a cyberattack that giant Australian retailer warns may put precious loyalty points at risk",
-      "summary": "Woolworths has suspended its loyalty program after a cyberattack compromises the personal information of 14 million customers."
+      "quote": "On October 8, 2026, the developer behind ARTEX pulled the project from GitHub and said it would go closed source.",
+      "summary": "The ARTEX penetration testing framework was taken down, but 7,596 new consoles appeared online."
     }
   ],
   "tools": [
+    {
+      "title": "Hidden Infostealers in Browser Extensions: A YouTube Campaign Targeting Roblox Players",
+      "url": "https://research.checkpoint.com/2026/hidden-infostealers-in-browser-extensions-a-youtube-campaign-targeting-roblox-players/",
+      "source": "Check Point Research",
+      "date": "2026-12-04T14:00+00:00",
+      "category": "",
+      "quote": "Research by: Alexey Bukhteyev Key Takeaways Introduction Roblox is one of the world\u2019s largest online gaming platforms, where users can play games and create their own.",
+      "summary": "A YouTube campaign targeting Roblox players has been found to include hidden infostealers in browser extensions, potentially compromising user data."
+    },
     {
       "title": "The Risk of Consumer-to-Corporate Re-Sent Emails",
       "url": "https://unit42.paloaltonetworks.com/resent-email-phishing-bypass/",
@@ -291,7 +300,7 @@
       "date": "2026-12-02T23:00+00:00",
       "category": "",
       "quote": "Quantum readiness requires moving past single-algorithm encryption.",
-      "summary": ""
+      "summary": "Quantum readiness requires moving past single-algorithm encryption, with threat actors already preparing, and operationalizing crypto-agility is essential."
     },
     {
       "title": "Neural Override: The Evolution of a Python RAT That Uses AI to Plan Its Own Attacks and Target SCADA Systems",
@@ -309,7 +318,7 @@
       "date": "2026-12-02T14:30+00:00",
       "category": "",
       "quote": "Hacking HTML sanitizers In this post, I'll show you how I attacked fifteen popular HTML sanitizers.",
-      "summary": ""
+      "summary": "A researcher demonstrated how to exploit fifteen popular HTML sanitizers by manipulating DOM functions and overwriting HTML entities."
     },
     {
       "title": "Pushing the Boundaries of PPL: EDR Tampering via PPLhost",
@@ -327,7 +336,7 @@
       "date": "2026-12-01T21:45+00:00",
       "category": "",
       "quote": "Unit 42 addresses how AI is increasing the speed and volume of cyberattacks, urging organizations to adopt AI-powered defenses and autonomous containment.",
-      "summary": ""
+      "summary": "Unit 42 addresses how AI is increasing the speed and volume of cyberattacks, urging organizations to adopt AI-powered defenses and autonomous containment."
     },
     {
       "title": "Answering your questions about Anthropic's lattice cryptography results",
@@ -336,19 +345,19 @@
       "date": "2026-12-01T18:30+00:00",
       "category": "",
       "quote": "Anthropic\u2019s recently posted quantum algorithms for module lattices do not break lattice-based cryptography.",
-      "summary": ""
-    },
-    {
-      "title": "The times, they are a-changing: A look at evolving third-party testing in the agentic AI era",
-      "url": "https://blog.talosintelligence.com/the-times-they-are-a-changing-a-look-at-evolving-third-party-testing-in-the-agentic-ai-era/",
-      "source": "Talos",
-      "date": "2026-12-01T11:00+00:00",
-      "category": "",
-      "quote": "Third-party security product testing matters now more than ever.",
-      "summary": "Talos suggests a new approach to continuous independent assurance of third-party security products."
+      "summary": "Anthropic has posted quantum algorithms that can more efficiently solve abstract lattice cryptography problems, raising concerns about the theoretical security of lattice-based systems."
     }
   ],
   "ideas": [
+    {
+      "title": "EFF's Reflections from MozFest 2026",
+      "url": "https://www.eff.org/deeplinks/2026/12/effs-reflections-mozfest-2026",
+      "source": "EFF",
+      "date": "2026-12-04T13:00+00:00",
+      "category": "",
+      "quote": "img_3745.jpg Held in Barcelona for the second year, MozFest is a large gathering filled with exciting panel discussions, talks, and hands-on labs and workshops.",
+      "summary": "EFF sent staff to MozFest 2026 in Barcelona to engage with people on what the question posed by the event means in practice."
+    },
     {
       "title": "What This Week's Cryptography News Means for You",
       "url": "https://www.eff.org/deeplinks/2026/12/what-weeks-cryptography-news-means-you",
@@ -365,7 +374,7 @@
       "date": "2026-12-03T20:30+00:00",
       "category": "",
       "quote": "A patent grants its owner a limited monopoly over a certain technology.",
-      "summary": ""
+      "summary": "The Justice Department is helping patent owners dodge antitrust scrutiny by allowing them to incorporate patents into industry standards without fair and reasonable licensing rates."
     },
     {
       "title": "Preview: The crypto crack that wasn\u2019t (a PLUS bonus)",
@@ -374,7 +383,7 @@
       "date": "2026-12-03T15:36+00:00",
       "category": "",
       "quote": "Even Elon Musk was spreading the rumours over the Thanksgiving weekend.",
-      "summary": ""
+      "summary": "A quantum computer attack on RSA was not as serious as initially reported."
     },
     {
       "title": "Chinese Police Contacted Members of WeChat Group Discussing Melbourne Vigil",
@@ -383,7 +392,7 @@
       "date": "2026-12-02T20:55+00:00",
       "category": "",
       "quote": "Senior research fellow Jeffrey Knockel spoke with The Guardian about automated flagging mechanisms in WeChat.",
-      "summary": ""
+      "summary": "Chinese police contacted members of a WeChat group discussing a Melbourne vigil."
     },
     {
       "title": "A New Tactic for Copyright Trolls Emerges",
@@ -401,7 +410,7 @@
       "date": "2026-11-30T18:20+00:00",
       "category": "",
       "quote": "Recently, the issue of \u201ckiller robots\u201d in warfare took center stage at the United Nations\u2019 Conference on Certain Conventional Weapons.",
-      "summary": ""
+      "summary": "The United Nations Conference on Certain Conventional Weapons was held to address the issue of autonomous weapon technology."
     },
     {
       "title": "So You\u2019ve Heard About Flock. Now What? \ud83e\udd14",
@@ -410,7 +419,7 @@
       "date": "2026-11-30T18:19+00:00",
       "category": "",
       "quote": "Every passing car gets photographed, logged, and stored in order to build a record of where the driving public goes and when.",
-      "summary": ""
+      "summary": "Automated license plate readers are quietly turning public roads into surveillance checkpoints, logging every passing car's movements and storing data for building a record of driving behavior."
     },
     {
       "title": "Weekly Update 532: The HIBP CLI, MZK9-GH0, AI Breach Disclosure Analysis",
@@ -419,7 +428,7 @@
       "date": "2026-11-30T04:14+00:00",
       "category": "",
       "quote": "It's kinda freaky reading a blog post written about my own emails .",
-      "summary": ""
+      "summary": "Claude wrote a blog post about his own emails, which is familiar yet foreign to him."
     },
     {
       "title": "Rad Gifts That Fund the Fight: EFF's Holiday Merch Guide for 2026",
@@ -428,16 +437,7 @@
       "date": "2026-11-27T08:00+00:00",
       "category": "",
       "quote": "EFF supporters are why our lawyers can sue the government when it spies on you and chills your free speech.",
-      "summary": ""
-    },
-    {
-      "title": "New York bans AI chatbot toys \u2013 but not in time for Christmas",
-      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/new-york-bans-ai-chatbot-toys",
-      "source": "Graham Cluley",
-      "date": "2026-11-26T15:28+00:00",
-      "category": "",
-      "quote": "Talking teddies that describe massacres and help kids break bedtime rules?",
-      "summary": ""
+      "summary": "EFF's Holiday Merch Guide for 2026 includes rad gifts that fund the fight for digital rights."
     }
   ],
   "hands_on": [
@@ -448,7 +448,7 @@
       "date": "2026-12-04T11:10+00:00",
       "category": "",
       "quote": "This update adds predefined YARA rules to search-for-compression.py #p#vba uses predefined rules to detect VBA source code and VBA Project DIR streams.",
-      "summary": ""
+      "summary": "A new update has been released for search-for-compression.py, adding predefined YARA rules for detecting VBA source code and VBA Project DIR streams, as well as OLE files."
     },
     {
       "title": "'Yes!': A Look, a Nod, and a Nudge to Dig Deeper",
@@ -484,7 +484,7 @@
       "date": "2026-12-02T20:15+00:00",
       "category": "",
       "quote": "Bots that guess SSH passwords on %%port:22%% have been trying two of those usernames, claude and openclaw , far more often than before.",
-      "summary": ""
+      "summary": "SSH bots are guessing passwords for AI agents' accounts."
     },
     {
       "title": "When a \"significant\" cryptographic weakness is not a critical cyber security issue",
@@ -502,7 +502,7 @@
       "date": "2026-12-01T13:13+00:00",
       "category": "",
       "quote": "Johannes Ullrich will be stepping down as the director of the Internet Storm Center at the end of this year.",
-      "summary": ""
+      "summary": "Dr. Johannes Ullrich, director of the Internet Storm Center, will step down at the end of this year."
     },
     {
       "title": "Backdoored PHP Obfuscator",
@@ -511,7 +511,7 @@
       "date": "2026-11-30T16:34+00:00",
       "category": "",
       "quote": "There are many reasons why someone would obfuscate backdoors.",
-      "summary": ""
+      "summary": "A PHP obfuscator tool has been found that also includes the ability to backdoor a website."
     },
     {
       "title": "Rad Pro Random Number Generator",
@@ -520,7 +520,7 @@
       "date": "2026-11-27T13:05+00:00",
       "category": "",
       "quote": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a random number generator.",
-      "summary": ""
+      "summary": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a hardware random number generator that generates random numbers from a physical process."
     },
     {
       "title": "Beyond Branch Protection: Understanding GitHub Attack Paths",
@@ -529,7 +529,7 @@
       "date": "2026-11-25T23:26+00:00",
       "category": "",
       "quote": "How the compromise of a single employee can have consequences across an entire enterprise.",
-      "summary": ""
+      "summary": "A single employee's compromise of GitHub led to significant consequences for an enterprise, highlighting the interconnectedness of security across different systems."
     }
   ]
 }
