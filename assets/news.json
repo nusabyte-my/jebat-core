@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T10:09:32+00:00",
+  "updated": "2026-12-05T16:09:24+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -74,22 +74,58 @@
   ],
   "ai": [
     {
-      "title": "Quoting Lawrence Lessig",
-      "url": "https://simonwillison.net/2026/Dec/5/lawrence-lessig/",
-      "source": "Simon Willison",
-      "date": "2026-12-05T06:14+00:00",
-      "category": "Research",
-      "quote": "The point is that we live in a society where all sorts of important people constantly use others to do their writing and speaking and preparation for speaking.",
-      "summary": "Lawrence Lessig argues against shaming people for using AI, suggesting consistency in shaming the relatively powerful who use staff."
+      "title": "Doordash confirms hackers used AI tools to breach customer data across four countries",
+      "url": "https://the-decoder.com/doordash-confirms-hackers-used-ai-tools-to-breach-customer-data-across-four-countries/",
+      "source": "The Decoder",
+      "date": "2026-12-05T15:36+00:00",
+      "category": "Security & safety",
+      "quote": "DoorDash has disclosed a breach in which hackers used AI tools to access user data in the US, Canada, Australia, and New Zealand.",
+      "summary": "DoorDash confirmed a data breach where hackers used AI tools to access user information in the US, Canada, Australia, and New Zealand."
     },
     {
-      "title": "Datasette in WebAssembly using Datasette Lite (Datasette Advent Day 4)",
-      "url": "https://simonwillison.net/2026/Dec/4/datasette-lite/",
-      "source": "Simon Willison",
-      "date": "2026-12-04T23:34+00:00",
+      "title": "How to train your robot, with Odyssey CEO Oliver Cameron",
+      "url": "https://www.theverge.com/podcast/1049436/odyssey-ceo-oliver-cameron-ai-world-models-robotics-self-driving-cars-automation",
+      "source": "The Verge AI",
+      "date": "2026-12-05T14:09+00:00",
+      "category": "Industry",
+      "quote": "We have a fun episode of Decoder today \u2014 a live taping we did at the AWS re:Invent conference with Oliver Cameron.",
+      "summary": ""
+    },
+    {
+      "title": "YouTube cuts \"fully AI\" songs from music subscription payouts and adds voice-mimicry detection for artists",
+      "url": "https://the-decoder.com/youtube-cuts-fully-ai-songs-from-music-subscription-payouts-and-adds-voice-mimicry-detection-for-artists/",
+      "source": "The Decoder",
+      "date": "2026-12-05T14:01+00:00",
       "category": "Research",
+      "quote": "YouTube will exclude fully AI-generated songs from music subscription payouts going forward, so more money goes to human artists.",
+      "summary": "YouTube will exclude fully AI-generated songs from music subscription payouts and has added a tool to detect AI copies of artists' voices."
+    },
+    {
+      "title": "Rival AI labs Anthropic and OpenAI are working together to figure out when new models become too powerful too fast",
+      "url": "https://the-decoder.com/rival-ai-labs-anthropic-and-openai-are-working-together-to-figure-out-when-new-models-become-too-powerful-too-fast/",
+      "source": "The Decoder",
+      "date": "2026-12-05T13:32+00:00",
+      "category": "Research",
+      "quote": "As OpenAI and Anthropic debate shared limits on increasingly powerful AI models, Anthropic has followed OpenAI in publishing its internal pretraining loss curve.",
+      "summary": "Anthropic and OpenAI are collaborating to determine when new AI models become overly powerful."
+    },
+    {
+      "title": "OpenAI's latest AI models can now break into a complex simulated network without any human help",
+      "url": "https://the-decoder.com/openais-latest-ai-models-can-now-break-into-a-complex-simulated-network-without-any-human-help/",
+      "source": "The Decoder",
+      "date": "2026-12-05T10:29+00:00",
+      "category": "Models",
+      "quote": "The UK AI Security Institute spent five months building its toughest simulated network yet.",
+      "summary": ""
+    },
+    {
+      "title": "Anthropic refuses to give the UK Parliament an unredacted METR safety report",
+      "url": "https://the-decoder.com/anthropic-refuses-to-give-the-uk-parliament-an-unredacted-metr-safety-report/",
+      "source": "The Decoder",
+      "date": "2026-12-05T10:12+00:00",
+      "category": "Models",
       "quote": "",
-      "summary": "Datasette runs server-side Python code in the browser using WebAssembly and Pyodide, showcasing a 2019 Squirrel Census map."
+      "summary": "Anthropic declines to provide the UK Parliament with an unredacted METR safety report, citing trade secrets."
     },
     {
       "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
@@ -101,15 +137,6 @@
       "summary": "Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit."
     },
     {
-      "title": "November sponsors-only newsletter",
-      "url": "https://simonwillison.net/2026/Dec/4/november/",
-      "source": "Simon Willison",
-      "date": "2026-12-04T18:48+00:00",
-      "category": "Models",
-      "quote": "I just sent the November edition of my sponsors-only monthly newsletter .",
-      "summary": "The November sponsors-only newsletter was sent, featuring topics like LLM inflection points and Claude model releases."
-    },
-    {
       "title": "Black Forest Labs launches FLUX 3.1 Image with three-second 1-megapixel edits starting at $0.015",
       "url": "https://the-decoder.com/black-forest-labs-launches-flux-3-1-image-with-three-second-1-megapixel-edits-starting-at-0-015/",
       "source": "The Decoder",
@@ -117,15 +144,6 @@
       "category": "Products & tools",
       "quote": "Black Forest Labs says FLUX 3.1 Image can generate or edit a 1-megapixel image in three seconds and handle up to 16 megapixels in under 15 seconds.",
       "summary": "Black Forest Labs launched FLUX 3.1, allowing one-megapixel image edits in three seconds for $0.015."
-    },
-    {
-      "title": "OpenAI slapped with a human rights complaint over its climate pollution",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1049817/openai-chatgpt-human-rights-complaint-climate",
-      "source": "The Verge AI",
-      "date": "2026-12-04T17:44+00:00",
-      "category": "Models",
-      "quote": "OpenAI is failing to prevent \"human rights harms\" brought on by the effects of energy-hungry AI data centers on climate change, a new complaint filed with the United Nations Human Rights Council alleges.",
-      "summary": "A UN Human Rights Council complaint alleges OpenAI is failing to prevent human rights harms from its AI data centers' climate impact."
     },
     {
       "title": "DoorDash systems were hacked using \u2018automated AI tools\u2019",
@@ -137,15 +155,6 @@
       "summary": "DoorDash users' addresses and contact information were exposed in a data breach."
     },
     {
-      "title": "Amazon tightens safety rules after AI toys teach kids about knives and sex",
-      "url": "https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/",
-      "source": "Ars Technica",
-      "date": "2026-12-03T21:38+00:00",
-      "category": "Security & safety",
-      "quote": "Chatbot-powered toys need \"pre-approval,\" content filtering before being sold.",
-      "summary": "Amazon has tightened its safety rules for chatbot-powered toys, requiring pre-approval and content filtering to prevent inappropriate interactions."
-    },
-    {
       "title": "Microsoft sued by families sick of data center\u2019s 24/7 noise, high-pitched squealing",
       "url": "https://arstechnica.com/tech-policy/2026/12/microsoft-sued-by-families-sick-of-data-centers-24-7-noise-high-pitched-squealing/",
       "source": "Ars Technica",
@@ -153,18 +162,45 @@
       "category": "Industry",
       "quote": "Microsoft-linked New Jersey data center is destroying kids\u2019 lives, lawsuit says.",
       "summary": "Microsoft has been sued over its data center's loud noises and high-frequency sounds that affect children's health."
-    },
-    {
-      "title": "Tidal announces ban on AI-generated music; 27 million tracks will be deleted",
-      "url": "https://arstechnica.com/ai/2026/11/tidal-will-ban-fully-ai-generated-music-on-december-9/",
-      "source": "Ars Technica",
-      "date": "2026-11-24T17:34+00:00",
-      "category": "Industry",
-      "quote": "AI songs account for 6.3 percent of Tidal's catalog, but it's about to be zero.",
-      "summary": "Tidal has announced a ban on AI-generated music and plans to delete 27 million tracks created by artificial intelligence."
     }
   ],
   "news": [
+    {
+      "title": "Vagueposting Is Fueling AI-Related Encryption Panic",
+      "url": "https://www.wired.com/story/ai-vagueposting-is-fueling-encryption-panic/",
+      "source": "Wired",
+      "date": "2026-12-05T13:00+00:00",
+      "category": "",
+      "quote": "Thanks to a week of confusing statements, misleading speculation, and unhelpful silence from major voices in tech, you\u2019d be forgiven for freaking out about rumors that encryption is broken (it\u2019s not).",
+      "summary": "Tech companies' unclear communications have fueled AI-related encryption concerns."
+    },
+    {
+      "title": "Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns",
+      "url": "https://thehackernews.com/2026/12/google-chrome-to-distrust-p-256-ca-keys.html",
+      "source": "The Hacker News",
+      "date": "2026-12-05T11:17+00:00",
+      "category": "",
+      "quote": "Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027.",
+      "summary": "Google Chrome will stop trusting P-256 CA keys starting March 15, 2027, displaying warnings for affected websites."
+    },
+    {
+      "title": "The State of Cybersecurity in the Age of AI",
+      "url": "https://thehackernews.com/2026/12/the-state-of-cybersecurity-in-age-of-ai.html",
+      "source": "The Hacker News",
+      "date": "2026-12-05T11:16+00:00",
+      "category": "",
+      "quote": "Insights and innovations from the companies shaping what comes next Featuring: Cybersecurity is entering a period of rapid change.",
+      "summary": "Cybersecurity faces new challenges as cloud environments and AI expand attack surfaces, requiring more advanced defense strategies."
+    },
+    {
+      "title": "Hackers Exploit 10 Veeam and OpenEMR Vulnerabilities in Active Cyberattacks",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-10-veeam-and-openemr.html",
+      "source": "The Hacker News",
+      "date": "2026-12-05T11:04+00:00",
+      "category": "",
+      "quote": "The Canadian Centre for Cyber Security has warned that two now-patched security flaws impacting the Service Provider Console have come under active exploitation in the wild.",
+      "summary": "The Canadian Centre for Cyber Security warns of active exploitation of two recently patched Veeam vulnerabilities."
+    },
     {
       "title": "Commercial iPhone Spyware UltraMob Went Undetected on Apple's App Store for Six Months",
       "url": "https://thehackernews.com/2026/12/commercial-iphone-spyware-ultramob-went.html",
@@ -218,42 +254,6 @@
       "category": "",
       "quote": "",
       "summary": "Google plans to stop trusting certain popular HTTPS certificates in March."
-    },
-    {
-      "title": "Google, Mozilla kicking out P-256 in wake of mystery cryptographic algo weakness",
-      "url": "https://www.theregister.com/security/2026/12/04/google-mozilla-kicking-out-p-256-in-wake-of-mystery-cryptographic-algo-weakness/5314707",
-      "source": "The Register",
-      "date": "2026-12-04T17:02+00:00",
-      "category": "",
-      "quote": "Three-month deadline set to raise resilience of web infrastructure",
-      "summary": "Google and Mozilla are phasing out P-256 due to a cryptographic weakness, setting a three-month deadline."
-    },
-    {
-      "title": "November's Outages Are a Resilience Wake-up Call",
-      "url": "https://www.darkreading.com/cyber-risk/november-outages-resilience-wake-up-call",
-      "source": "Dark Reading",
-      "date": "2026-12-04T16:25+00:00",
-      "category": "",
-      "quote": "From the FAA to Microsoft, a month of major outages traces back to authorized changes gone wrong, exposing how fragile networks remain against their own upgrades.",
-      "summary": ""
-    },
-    {
-      "title": "Hackers Target Russia and Belarus With EAGERBEE Backdoor Featuring 52-Command Spy Plugin",
-      "url": "https://thehackernews.com/2026/12/hackers-target-russia-and-belarus-with.html",
-      "source": "The Hacker News",
-      "date": "2026-12-04T16:16+00:00",
-      "category": "",
-      "quote": "Cybersecurity researchers have discovered a previously undocumented plugin associated with a backdoor called EAGERBEE that has been put to use in attacks targeting Russian and Belarusian entities since 2024.",
-      "summary": "Cybersecurity researchers found a new 52-command plugin named HiveMind associated with the EAGERBEE backdoor targeting Russian and Belarusian entities."
-    },
-    {
-      "title": "In Other News: Exploited Veeam Bugs, AI-Assisted Linux Hacking, PLC2Shell Vulnerabilities",
-      "url": "https://www.securityweek.com/in-other-news-exploited-veeam-bugs-ai-assisted-linux-hacking-plc2shell-vulnerabilities/",
-      "source": "SecurityWeek",
-      "date": "2026-12-04T15:13+00:00",
-      "category": "",
-      "quote": "Noteworthy stories that might have slipped under the radar: Nvidia chips tied to Iran satellite AI, Perplexity fends off AI attacker, OpenEMR exploitation, Gemini CLI flaw.",
-      "summary": "Veeam bugs exploited, AI-assisted Linux hacking, and PLC2Shell vulnerabilities reported."
     }
   ],
   "tools": [
@@ -350,13 +350,22 @@
   ],
   "ideas": [
     {
+      "title": "Data breach at Woolworths may be Australia\u2019s biggest ever \u2013 up to 14 million customers exposed",
+      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/data-breach-woolworths-australia-14-million-customers-exposed",
+      "source": "Graham Cluley",
+      "date": "2026-12-05T12:11+00:00",
+      "category": "",
+      "quote": "Hackers have stolen names, dates of birth, addresses and more from a Woolworths database holding up to 14 million Everyday Rewards members' details.",
+      "summary": "Hackers stole personal data from up to 14 million Woolworths customers."
+    },
+    {
       "title": "Congress Could Put Encrypted Messaging at Risk in Next Week\u2019s Defense Vote",
       "url": "https://www.eff.org/deeplinks/2026/12/congress-could-put-encrypted-messaging-risk-next-weeks-defense-vote",
       "source": "EFF",
       "date": "2026-12-05T00:04+00:00",
       "category": "",
       "quote": "Congress is likely to vote next week on \u201cmust-pass\u201d legislation that could include the STOP CSAM Act , a bill that threatens the privacy and security of anyone who uses encrypted messaging.",
-      "summary": ""
+      "summary": "Congress may include the STOP CSAM Act in next week's defense vote, potentially impacting encrypted messaging privacy."
     },
     {
       "title": "How EFF and Certbot Are Working to Protect Websites",
@@ -365,7 +374,7 @@
       "date": "2026-12-04T23:38+00:00",
       "category": "",
       "quote": "Earlier this week, news broke about encryption algorithms that will require an urgent push from industry to remedy.",
-      "summary": ""
+      "summary": "EFF and Certbot are working to protect websites by updating encryption algorithms to ensure privacy and security."
     },
     {
       "title": "EFF's Reflections from MozFest 2026",
@@ -429,15 +438,6 @@
       "category": "",
       "quote": "Recently, the issue of \u201ckiller robots\u201d in warfare took center stage at the United Nations\u2019 Conference on Certain Conventional Weapons.",
       "summary": "The United Nations Conference on Certain Conventional Weapons was held to address the issue of autonomous weapon technology."
-    },
-    {
-      "title": "So You\u2019ve Heard About Flock. Now What? \ud83e\udd14",
-      "url": "https://www.eff.org/deeplinks/2026/11/so-youve-heard-about-flock-now-what",
-      "source": "EFF",
-      "date": "2026-11-30T18:19+00:00",
-      "category": "",
-      "quote": "Every passing car gets photographed, logged, and stored in order to build a record of where the driving public goes and when.",
-      "summary": "Automated license plate readers are quietly turning public roads into surveillance checkpoints, logging every passing car's movements and storing data for building a record of driving behavior."
     }
   ],
   "hands_on": [
