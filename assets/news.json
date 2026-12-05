@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T16:09:24+00:00",
+  "updated": "2026-12-05T22:09:31+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -74,6 +74,42 @@
   ],
   "ai": [
     {
+      "title": "OpenAI and Anthropic confirm unreleased AI models found weak spots in internet encryption, prompting a mid-2027 upgrade",
+      "url": "https://the-decoder.com/openai-and-anthropic-confirm-unreleased-ai-models-found-weak-spots-in-internet-encryption-prompting-a-mid-2027-upgrade/",
+      "source": "The Decoder",
+      "date": "2026-12-05T20:04+00:00",
+      "category": "Models",
+      "quote": "In a joint statement, OpenAI and Anthropic have officially confirmed for the first time that their unreleased models found vulnerabilities in parts of internet encryption.",
+      "summary": "OpenAI and Anthropic confirmed their unreleased AI models found encryption vulnerabilities, leading to a planned mid-2027 upgrade."
+    },
+    {
+      "title": "The \"Bitter Lesson\" lesson now applies to the software that runs AI agents",
+      "url": "https://the-decoder.com/the-bitter-lesson-lesson-now-applies-to-the-software-that-runs-ai-agents/",
+      "source": "The Decoder",
+      "date": "2026-12-05T20:00+00:00",
+      "category": "Models",
+      "quote": "Freehand gives language models a Bash shell and lets them manage their own memory.",
+      "summary": "Freehand allowed AI models to manage their memory, outperforming developers' tools in tests at lower cost."
+    },
+    {
+      "title": "Quoting Joint statement from OpenAI and Anthropic",
+      "url": "https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/",
+      "source": "Simon Willison",
+      "date": "2026-12-05T18:13+00:00",
+      "category": "Research",
+      "quote": "In recent months, while testing unreleased models, researchers at OpenAI and Anthropic separately found weaknesses in some of the cryptography that protects the internet.",
+      "summary": "OpenAI and Anthropic found weaknesses in internet cryptography but say they aren't an immediate public threat."
+    },
+    {
+      "title": "Chinese AI developers target Google's Gemini 4 for distillation after Anthropic and OpenAI lock down their models",
+      "url": "https://the-decoder.com/chinese-ai-developers-target-googles-gemini-4-for-distillation-after-anthropic-and-openai-lock-down-their-models/",
+      "source": "The Decoder",
+      "date": "2026-12-05T16:07+00:00",
+      "category": "Research",
+      "quote": "Chinese AI developers are increasingly targeting Google\u2019s new Gemini 4 Carbon and Gemini 4 Neon models for distillation after OpenAI and Anthropic tightened safeguards on their latest models, The Information reports.",
+      "summary": "Chinese AI developers are targeting Google\u2019s Gemini 4 for distillation as OpenAI and Anthropic tightened model access."
+    },
+    {
       "title": "Doordash confirms hackers used AI tools to breach customer data across four countries",
       "url": "https://the-decoder.com/doordash-confirms-hackers-used-ai-tools-to-breach-customer-data-across-four-countries/",
       "source": "The Decoder",
@@ -89,43 +125,7 @@
       "date": "2026-12-05T14:09+00:00",
       "category": "Industry",
       "quote": "We have a fun episode of Decoder today \u2014 a live taping we did at the AWS re:Invent conference with Oliver Cameron.",
-      "summary": ""
-    },
-    {
-      "title": "YouTube cuts \"fully AI\" songs from music subscription payouts and adds voice-mimicry detection for artists",
-      "url": "https://the-decoder.com/youtube-cuts-fully-ai-songs-from-music-subscription-payouts-and-adds-voice-mimicry-detection-for-artists/",
-      "source": "The Decoder",
-      "date": "2026-12-05T14:01+00:00",
-      "category": "Research",
-      "quote": "YouTube will exclude fully AI-generated songs from music subscription payouts going forward, so more money goes to human artists.",
-      "summary": "YouTube will exclude fully AI-generated songs from music subscription payouts and has added a tool to detect AI copies of artists' voices."
-    },
-    {
-      "title": "Rival AI labs Anthropic and OpenAI are working together to figure out when new models become too powerful too fast",
-      "url": "https://the-decoder.com/rival-ai-labs-anthropic-and-openai-are-working-together-to-figure-out-when-new-models-become-too-powerful-too-fast/",
-      "source": "The Decoder",
-      "date": "2026-12-05T13:32+00:00",
-      "category": "Research",
-      "quote": "As OpenAI and Anthropic debate shared limits on increasingly powerful AI models, Anthropic has followed OpenAI in publishing its internal pretraining loss curve.",
-      "summary": "Anthropic and OpenAI are collaborating to determine when new AI models become overly powerful."
-    },
-    {
-      "title": "OpenAI's latest AI models can now break into a complex simulated network without any human help",
-      "url": "https://the-decoder.com/openais-latest-ai-models-can-now-break-into-a-complex-simulated-network-without-any-human-help/",
-      "source": "The Decoder",
-      "date": "2026-12-05T10:29+00:00",
-      "category": "Models",
-      "quote": "The UK AI Security Institute spent five months building its toughest simulated network yet.",
-      "summary": ""
-    },
-    {
-      "title": "Anthropic refuses to give the UK Parliament an unredacted METR safety report",
-      "url": "https://the-decoder.com/anthropic-refuses-to-give-the-uk-parliament-an-unredacted-metr-safety-report/",
-      "source": "The Decoder",
-      "date": "2026-12-05T10:12+00:00",
-      "category": "Models",
-      "quote": "",
-      "summary": "Anthropic declines to provide the UK Parliament with an unredacted METR safety report, citing trade secrets."
+      "summary": "Oliver Cameron, CEO of Odyssey, discussed AI and robot training at AWS re:Invent conference."
     },
     {
       "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
@@ -137,15 +137,6 @@
       "summary": "Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit."
     },
     {
-      "title": "Black Forest Labs launches FLUX 3.1 Image with three-second 1-megapixel edits starting at $0.015",
-      "url": "https://the-decoder.com/black-forest-labs-launches-flux-3-1-image-with-three-second-1-megapixel-edits-starting-at-0-015/",
-      "source": "The Decoder",
-      "date": "2026-12-04T17:56+00:00",
-      "category": "Products & tools",
-      "quote": "Black Forest Labs says FLUX 3.1 Image can generate or edit a 1-megapixel image in three seconds and handle up to 16 megapixels in under 15 seconds.",
-      "summary": "Black Forest Labs launched FLUX 3.1, allowing one-megapixel image edits in three seconds for $0.015."
-    },
-    {
       "title": "DoorDash systems were hacked using \u2018automated AI tools\u2019",
       "url": "https://www.theverge.com/tech/1050304/doordash-november-cyberattack-ai-tools-data-breach",
       "source": "The Verge AI",
@@ -153,6 +144,15 @@
       "category": "Products & tools",
       "quote": "DoorDash has revealed a data breach that exposed the address and contact information of its users after being hit by a cyberattack in November.",
       "summary": "DoorDash users' addresses and contact information were exposed in a data breach."
+    },
+    {
+      "title": "datasette-graphql 3.1a0",
+      "url": "https://simonwillison.net/2026/Dec/3/datasette-graphql/",
+      "source": "Simon Willison",
+      "date": "2026-12-03T19:04+00:00",
+      "category": "Products & tools",
+      "quote": "#97 Upgraded the bundled GraphiQL from 1.5.1 to 4.1.2.",
+      "summary": "datasette-graphql 3.1a0 released with improved authentication handling and updated GraphiQL version."
     },
     {
       "title": "Microsoft sued by families sick of data center\u2019s 24/7 noise, high-pitched squealing",
@@ -165,6 +165,33 @@
     }
   ],
   "news": [
+    {
+      "title": "British Spy Chief Warns of AI\u2019s \u2018Catastrophic Risks\u2019 and Cyber Disruption Ahead",
+      "url": "https://www.securityweek.com/british-spy-chief-warns-of-ais-catastrophic-risks-and-cyber-disruption-ahead/",
+      "source": "SecurityWeek",
+      "date": "2026-12-05T18:48+00:00",
+      "category": "",
+      "quote": "She urged developers to open their labs and technologies to testing and keep humans involved in all key decisions.",
+      "summary": "The British spy chief warned of catastrophic risks from AI, urging developers to involve humans in key decisions."
+    },
+    {
+      "title": "OpenAI and Anthropic Confirm Internet Cryptography Weaknesses Found During AI Model Testing",
+      "url": "https://thehackernews.com/2026/12/openai-and-anthropic-confirm.html",
+      "source": "The Hacker News",
+      "date": "2026-12-05T18:12+00:00",
+      "category": "",
+      "quote": "Researchers at OpenAI and Anthropic separately found the cryptography weaknesses behind this week's U.S.",
+      "summary": "OpenAI and Anthropic confirmed finding cryptography weaknesses during AI model testing, aligning with U.S. government warnings."
+    },
+    {
+      "title": "FBI Warns Hackers Are Using Autonomous AI to Attack Government and Critical Infrastructure",
+      "url": "https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html",
+      "source": "The Hacker News",
+      "date": "2026-12-05T17:28+00:00",
+      "category": "",
+      "quote": "Hackers are using autonomous artificial intelligence (AI) frameworks to attack government, law enforcement, and critical infrastructure organizations around the world, the U.S.",
+      "summary": "The FBI warns hackers are using autonomous AI to attack government and critical infrastructure organizations worldwide."
+    },
     {
       "title": "Vagueposting Is Fueling AI-Related Encryption Panic",
       "url": "https://www.wired.com/story/ai-vagueposting-is-fueling-encryption-panic/",
@@ -227,33 +254,6 @@
       "category": "",
       "quote": "As usual, you can also use this squid post to talk about the security stories in the news that I haven\u2019t covered.",
       "summary": "No giant squid sighting reported in recent news from Newfoundland."
-    },
-    {
-      "title": "Attackers batter open source medical record system a day after bugs disclosed",
-      "url": "https://www.theregister.com/security/2026/12/04/attackers-batter-open-source-medical-record-system-a-day-after-bugs-disclosed/5314810",
-      "source": "The Register",
-      "date": "2026-12-04T21:50+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Attackers exploited vulnerabilities in OpenEMR a day after bugs were disclosed."
-    },
-    {
-      "title": "Millions of PLCs At Risk From 40 New CODESYS Bugs",
-      "url": "https://www.darkreading.com/ics-ot-security/millions-plcs-risk-40-codesys-bugs",
-      "source": "Dark Reading",
-      "date": "2026-12-04T20:39+00:00",
-      "category": "",
-      "quote": "Vulnerabilities in programmable logic controllers (PLCs) could expose safety-critical machinery to attacks, and patching isn't a simple solution.",
-      "summary": "Millions of PLCs are at risk from 40 new CODESYS bugs, potentially exposing safety-critical systems."
-    },
-    {
-      "title": "Chrome will stop trusting popular HTTPS certificates in March",
-      "url": "https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/",
-      "source": "Ars Technica",
-      "date": "2026-12-04T20:09+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Google plans to stop trusting certain popular HTTPS certificates in March."
     }
   ],
   "tools": [
@@ -448,7 +448,7 @@
       "date": "2026-12-05T00:00+00:00",
       "category": "",
       "quote": "I bought a very small piece of trinitite.",
-      "summary": ""
+      "summary": "A small piece of trinitite, formed from the 1945 Trinity nuclear bomb test, was purchased."
     },
     {
       "title": "Exposing a Vulnerable Keycloak Server to the Internet",
