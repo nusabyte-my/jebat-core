@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T22:09:26+00:00",
+  "updated": "2026-12-05T04:09:31+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -74,6 +74,15 @@
   ],
   "ai": [
     {
+      "title": "Rumors of the encryption AI apocalypse keep coming",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1049852/encryption-ai-cracked-rumors",
+      "source": "The Verge AI",
+      "date": "2026-12-04T22:09+00:00",
+      "category": "Research",
+      "quote": "Do not underestimate it,\" Cloudflare CEO Matthew Prince wrote on X.",
+      "summary": "Tech companies warn of impending encryption AI threats, urging faster implementation of advanced standards."
+    },
+    {
       "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
       "url": "https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/",
       "source": "Ars Technica",
@@ -90,15 +99,6 @@
       "category": "Research",
       "quote": "Join us for a talk with Alondra Nelson, who helped develop an AI Bill of Rights.",
       "summary": "Alondra Nelson will discuss developing an AI Bill of Rights to benefit society."
-    },
-    {
-      "title": "Silicon Valley, is this your king?",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1050049/jensen-huang-disastrous-performance-congress",
-      "source": "The Verge AI",
-      "date": "2026-12-04T19:15+00:00",
-      "category": "Research",
-      "quote": "And what I saw in the Senate Banking [\u2026]",
-      "summary": ""
     },
     {
       "title": "November sponsors-only newsletter",
@@ -165,6 +165,24 @@
     }
   ],
   "news": [
+    {
+      "title": "Friday Squid Blogging: Giant Squid in Newfoundland",
+      "url": "https://www.schneier.com/blog/archives/2026/12/friday-squid-blogging-giant-squid-in-newfoundland-2.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-04T22:03+00:00",
+      "category": "",
+      "quote": "As usual, you can also use this squid post to talk about the security stories in the news that I haven\u2019t covered.",
+      "summary": "No giant squid sighting reported in recent news from Newfoundland."
+    },
+    {
+      "title": "Attackers batter open source medical record system a day after bugs disclosed",
+      "url": "https://www.theregister.com/security/2026/12/04/attackers-batter-open-source-medical-record-system-a-day-after-bugs-disclosed/5314810",
+      "source": "The Register",
+      "date": "2026-12-04T21:50+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Attackers exploited vulnerabilities in OpenEMR a day after bugs were disclosed."
+    },
     {
       "title": "Millions of PLCs At Risk From 40 New CODESYS Bugs",
       "url": "https://www.darkreading.com/ics-ot-security/millions-plcs-risk-40-codesys-bugs",
@@ -236,24 +254,6 @@
       "category": "",
       "quote": "Delivery giant turns the same technology against intruders, but won't say how many people were affected",
       "summary": ""
-    },
-    {
-      "title": "Pressure Mounts for PQC Migration as AI Finds Cracks in Cryptographic Armor",
-      "url": "https://www.darkreading.com/cybersecurity-operations/us-post-quantum-encryption-warning-ai-cracks-armor",
-      "source": "Dark Reading",
-      "date": "2026-12-04T14:14+00:00",
-      "category": "",
-      "quote": "US government agencies, tech companies, and cybersecurity experts warn of new weaknesses in widespread encryption standards, though the details remain unclear.",
-      "summary": "US agencies, tech firms, and experts warn of new weaknesses in common encryption standards."
-    },
-    {
-      "title": "Microsoft 365 phishers make themselves at home in hundreds of corporate networks",
-      "url": "https://www.theregister.com/security/2026/12/04/microsoft-365-phishers-make-themselves-at-home-in-hundreds-of-corporate-networks/5314595",
-      "source": "The Register",
-      "date": "2026-12-04T14:01+00:00",
-      "category": "",
-      "quote": "Password resets alone won't evict crooks who've registered their own devices in victims' Entra ID environments",
-      "summary": "Microsoft 365 phishing attacks have compromised hundreds of corporate networks."
     }
   ],
   "tools": [
@@ -350,6 +350,24 @@
   ],
   "ideas": [
     {
+      "title": "Congress Could Put Encrypted Messaging at Risk in Next Week\u2019s Defense Vote",
+      "url": "https://www.eff.org/deeplinks/2026/12/congress-could-put-encrypted-messaging-risk-next-weeks-defense-vote",
+      "source": "EFF",
+      "date": "2026-12-05T00:04+00:00",
+      "category": "",
+      "quote": "Congress is likely to vote next week on \u201cmust-pass\u201d legislation that could include the STOP CSAM Act , a bill that threatens the privacy and security of anyone who uses encrypted messaging.",
+      "summary": ""
+    },
+    {
+      "title": "How EFF and Certbot Are Working to Protect Websites",
+      "url": "https://www.eff.org/deeplinks/2026/12/how-eff-and-certbot-are-working-protect-websites",
+      "source": "EFF",
+      "date": "2026-12-04T23:38+00:00",
+      "category": "",
+      "quote": "Earlier this week, news broke about encryption algorithms that will require an urgent push from industry to remedy.",
+      "summary": ""
+    },
+    {
       "title": "EFF's Reflections from MozFest 2026",
       "url": "https://www.eff.org/deeplinks/2026/12/effs-reflections-mozfest-2026",
       "source": "EFF",
@@ -420,27 +438,18 @@
       "category": "",
       "quote": "Every passing car gets photographed, logged, and stored in order to build a record of where the driving public goes and when.",
       "summary": "Automated license plate readers are quietly turning public roads into surveillance checkpoints, logging every passing car's movements and storing data for building a record of driving behavior."
-    },
-    {
-      "title": "Weekly Update 532: The HIBP CLI, MZK9-GH0, AI Breach Disclosure Analysis",
-      "url": "https://www.troyhunt.com/weekly-update-532/",
-      "source": "Troy Hunt",
-      "date": "2026-11-30T04:14+00:00",
-      "category": "",
-      "quote": "It's kinda freaky reading a blog post written about my own emails .",
-      "summary": "Claude wrote a blog post about his own emails, which is familiar yet foreign to him."
-    },
-    {
-      "title": "Rad Gifts That Fund the Fight: EFF's Holiday Merch Guide for 2026",
-      "url": "https://www.eff.org/deeplinks/2026/11/rad-gifts-fund-fight-effs-holiday-merch-guide-2026",
-      "source": "EFF",
-      "date": "2026-11-27T08:00+00:00",
-      "category": "",
-      "quote": "EFF supporters are why our lawyers can sue the government when it spies on you and chills your free speech.",
-      "summary": "EFF's Holiday Merch Guide for 2026 includes rad gifts that fund the fight for digital rights."
     }
   ],
   "hands_on": [
+    {
+      "title": "Trinitite",
+      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
+      "source": "Didier Stevens",
+      "date": "2026-12-05T00:00+00:00",
+      "category": "",
+      "quote": "I bought a very small piece of trinitite.",
+      "summary": ""
+    },
     {
       "title": "Exposing a Vulnerable Keycloak Server to the Internet",
       "url": "https://isc.sans.edu/diary/rss/33576",
@@ -521,15 +530,6 @@
       "category": "",
       "quote": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a random number generator.",
       "summary": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a hardware random number generator that generates random numbers from a physical process."
-    },
-    {
-      "title": "Beyond Branch Protection: Understanding GitHub Attack Paths",
-      "url": "https://specterops.io/blog/2026/11/25/beyond-branch-protection-understanding-github-attack-paths/",
-      "source": "SpecterOps",
-      "date": "2026-11-25T23:26+00:00",
-      "category": "",
-      "quote": "How the compromise of a single employee can have consequences across an entire enterprise.",
-      "summary": "A single employee's compromise of GitHub led to significant consequences for an enterprise, highlighting the interconnectedness of security across different systems."
     }
   ]
 }
