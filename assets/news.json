@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T04:09:31+00:00",
+  "updated": "2026-12-05T10:09:32+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -74,13 +74,22 @@
   ],
   "ai": [
     {
-      "title": "Rumors of the encryption AI apocalypse keep coming",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1049852/encryption-ai-cracked-rumors",
-      "source": "The Verge AI",
-      "date": "2026-12-04T22:09+00:00",
+      "title": "Quoting Lawrence Lessig",
+      "url": "https://simonwillison.net/2026/Dec/5/lawrence-lessig/",
+      "source": "Simon Willison",
+      "date": "2026-12-05T06:14+00:00",
       "category": "Research",
-      "quote": "Do not underestimate it,\" Cloudflare CEO Matthew Prince wrote on X.",
-      "summary": "Tech companies warn of impending encryption AI threats, urging faster implementation of advanced standards."
+      "quote": "The point is that we live in a society where all sorts of important people constantly use others to do their writing and speaking and preparation for speaking.",
+      "summary": "Lawrence Lessig argues against shaming people for using AI, suggesting consistency in shaming the relatively powerful who use staff."
+    },
+    {
+      "title": "Datasette in WebAssembly using Datasette Lite (Datasette Advent Day 4)",
+      "url": "https://simonwillison.net/2026/Dec/4/datasette-lite/",
+      "source": "Simon Willison",
+      "date": "2026-12-04T23:34+00:00",
+      "category": "Research",
+      "quote": "",
+      "summary": "Datasette runs server-side Python code in the browser using WebAssembly and Pyodide, showcasing a 2019 Squirrel Census map."
     },
     {
       "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
@@ -90,15 +99,6 @@
       "category": "Security & safety",
       "quote": "Co-founder\u2019s lawsuit accuses Foundation\u2019s CEO of being a \u201cserial fraudster.\u201d",
       "summary": "Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit."
-    },
-    {
-      "title": "Ars Live: How to make sure AI benefits society",
-      "url": "https://arstechnica.com/staff/2026/12/ars-live-how-to-make-sure-ai-benefits-society/",
-      "source": "Ars Technica",
-      "date": "2026-12-04T19:48+00:00",
-      "category": "Research",
-      "quote": "Join us for a talk with Alondra Nelson, who helped develop an AI Bill of Rights.",
-      "summary": "Alondra Nelson will discuss developing an AI Bill of Rights to benefit society."
     },
     {
       "title": "November sponsors-only newsletter",
@@ -165,6 +165,24 @@
     }
   ],
   "news": [
+    {
+      "title": "Commercial iPhone Spyware UltraMob Went Undetected on Apple's App Store for Six Months",
+      "url": "https://thehackernews.com/2026/12/commercial-iphone-spyware-ultramob-went.html",
+      "source": "The Hacker News",
+      "date": "2026-12-05T05:55+00:00",
+      "category": "",
+      "quote": "The spyware, dubbed UltraMob, was available on the app marketplace under the name MySupport and targeted iPhone users in Italy.",
+      "summary": "A spyware app called UltraMob went undetected in Apple's App Store for six months before being found."
+    },
+    {
+      "title": "CISA Warns of 3 Critical PingIDM and Azure API Management Flaws Under Active Exploitation",
+      "url": "https://thehackernews.com/2026/12/cisa-warns-of-3-critical-pingidm-and.html",
+      "source": "The Hacker News",
+      "date": "2026-12-05T05:51+00:00",
+      "category": "",
+      "quote": "The vulnerabilities are listed below - CVE-2026-80325 (CVSS score: 9.3)",
+      "summary": "CISA added three critical flaws in PingIDM and Azure API Management to its KEV catalog, with agencies required to patch by December 7, 2026."
+    },
     {
       "title": "Friday Squid Blogging: Giant Squid in Newfoundland",
       "url": "https://www.schneier.com/blog/archives/2026/12/friday-squid-blogging-giant-squid-in-newfoundland-2.html",
@@ -236,24 +254,6 @@
       "category": "",
       "quote": "Noteworthy stories that might have slipped under the radar: Nvidia chips tied to Iran satellite AI, Perplexity fends off AI attacker, OpenEMR exploitation, Gemini CLI flaw.",
       "summary": "Veeam bugs exploited, AI-assisted Linux hacking, and PLC2Shell vulnerabilities reported."
-    },
-    {
-      "title": "Who's Responsible for the AI Agents Running in Your Network?",
-      "url": "https://www.darkreading.com/vulnerabilities-threats/who-is-accountable-ai-agents-running-your-network",
-      "source": "Dark Reading",
-      "date": "2026-12-04T15:00+00:00",
-      "category": "",
-      "quote": "If no one can explain who authorized an agent, what it can change, how to stop it, and who owns the consequences, it's not ready to deploy.",
-      "summary": "If no party can explain authorization, capabilities, stopping methods, or consequence ownership, AI agents are not ready for deployment."
-    },
-    {
-      "title": "AI-wielding crooks help themselves to DoorDash user data",
-      "url": "https://www.theregister.com/cyber-crime/2026/12/04/ai-wielding-crooks-help-themselves-to-doordash-user-data/5314694",
-      "source": "The Register",
-      "date": "2026-12-04T14:46+00:00",
-      "category": "",
-      "quote": "Delivery giant turns the same technology against intruders, but won't say how many people were affected",
-      "summary": ""
     }
   ],
   "tools": [
