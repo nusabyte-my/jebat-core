@@ -192,3 +192,28 @@ def test_the_agent_loop_hands_its_tenant_to_tenant_aware_tools(base, monkeypatch
     # and no tenant, no injection
     asyncio.run(AgentLoop()._execute_tool_call("terminal", {"command": "pwd"}))
     assert "tenant" not in seen["terminal"]
+
+
+def test_the_swarm_hands_its_tenant_to_the_agent_loop(base, monkeypatch) -> None:
+    import jebat.core.agents.swarm as swarm
+    import jebat.core.agent_loop as loop_mod
+
+    built = {}
+
+    class FakeLoop:
+        def __init__(self, **kwargs):
+            built.update(kwargs)
+
+        async def run(self, prompt):
+            class R:
+                final_response = "ok"
+                iterations = 1
+                tool_calls = []
+            return R()
+
+    monkeypatch.setattr(loop_mod, "AgentLoop", FakeLoop)
+    asyncio.run(swarm.dispatch_single("hulubalang", "do it", execute=True, tenant="alice"))
+    assert built["tenant"] == "alice"
+    built.clear()
+    asyncio.run(swarm.dispatch_single("hulubalang", "do it", execute=True))
+    assert built["tenant"] == ""
