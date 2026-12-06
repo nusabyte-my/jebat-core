@@ -1,0 +1,60 @@
+"""The Phaser adapter: a spec becomes a project whose logic runs and replays."""
+
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from jebat.features.game_studio.phaser import build_phaser_project, write_phaser_project
+from jebat.features.game_studio.spec import compile_spec
+
+pytestmark = pytest.mark.unit
+
+NODE = shutil.which("node")
+
+
+def test_a_project_has_the_four_files() -> None:
+    project = build_phaser_project(compile_spec("a jump platformer"))
+    assert set(project.files) == {"index.html", "logic.js", "game.js", "manifest.json"}
+    manifest = json.loads(project.files["manifest.json"])
+    assert manifest["engine"] == "phaser"
+    assert manifest["specDigest"] == project.digest
+    assert "<canvas" not in project.files["index.html"]  # Phaser makes it
+    assert "phaser.min.js" in project.files["index.html"]
+
+
+def test_a_dict_is_validated_like_a_spec() -> None:
+    spec = compile_spec("a tower defense")
+    assert build_phaser_project(spec.model_dump()).digest == spec.digest()
+    with pytest.raises(Exception):
+        build_phaser_project({**spec.model_dump(), "engine": "unity"})
+
+
+def test_write_creates_the_project_dir(tmp_path) -> None:
+    root = write_phaser_project(compile_spec("an rpg"), tmp_path / "afterhours")
+    assert (root / "logic.js").exists() and (root / "index.html").exists()
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_the_logic_boots_wins_and_replays(tmp_path) -> None:
+    spec = compile_spec("a jump platformer with coins")
+    write_phaser_project(spec, tmp_path)
+
+    script = """
+const L = require('./logic.js');
+const s = L.spawn(L.SPEC.scenes[0].id);
+let t = 0; while (t < 4000 && !s.won) { L.step(s, {right: true, jump: t % 20 === 0}); t++; }
+function replay() { const r = L.spawn(L.SPEC.scenes[0].id);
+  for (let i = 0; i < 200; i++) L.step(r, {right: i % 3 !== 0, jump: i % 20 === 0});
+  return JSON.stringify(r); }
+console.log(JSON.stringify({won: s.won, ticks: t, score: s.score, replay: replay() === replay()}));
+"""
+    out = subprocess.run(
+        [NODE, "-e", script], cwd=tmp_path, capture_output=True, text=True, timeout=60
+    )
+    assert out.returncode == 0, out.stderr
+    result = json.loads(out.stdout)
+    assert result["won"] is True
+    assert result["replay"] is True
+    assert result["score"] >= 0
