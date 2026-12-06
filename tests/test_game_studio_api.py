@@ -59,3 +59,17 @@ def test_world_endpoint_is_seeded_and_renders() -> None:
     lines = a["map"].splitlines()
     assert len(lines) == a["world"]["height"]
     assert all(len(line) == a["world"]["width"] for line in lines)
+
+
+def test_arena_sweeps_seeds() -> None:
+    r = client.post("/api/v1/game/arena", json={"prompt": "a jump platformer with coins", "seeds": [1, 2]})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["played"] == 2 and body["won"] == 2
+    assert {row["seed"] for row in body["rows"]} == {1, 2}
+    assert len({row["digest"] for row in body["rows"]}) == 2
+
+
+def test_arena_refuses_no_seeds() -> None:
+    r = client.post("/api/v1/game/arena", json={"prompt": "a platformer", "seeds": []})
+    assert r.status_code == 400

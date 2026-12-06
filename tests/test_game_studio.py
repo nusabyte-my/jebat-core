@@ -54,3 +54,14 @@ async def test_the_game_tools_are_registered_and_work(tmp_path) -> None:
 
     played = await TOOL_REGISTRY["game_playtest"].handler(out_dir=str(tmp_path / "g"))
     assert played["status"] == "ok" and played["won"] is True
+
+
+def test_playtest_sweep_varies_with_the_seed_and_all_win(tmp_path) -> None:
+    from jebat.features.game_studio.studio import playtest_sweep
+
+    rows = playtest_sweep("a jump platformer with coins", [1, 2, 3], workdir=tmp_path)
+    assert [r["seed"] for r in rows] == [1, 2, 3]
+    assert all(r["ran"] and r["won"] and r["replayable"] for r in rows), rows
+    # the seed actually moves the level: the runs are not the same run renamed
+    assert len({r["ticks"] for r in rows}) > 1
+    assert len({r["digest"] for r in rows}) == 3
