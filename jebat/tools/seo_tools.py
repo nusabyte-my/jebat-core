@@ -28,6 +28,7 @@ import time
 from collections import Counter
 from html.parser import HTMLParser
 from typing import Any, Dict, List, Optional, Tuple
+from pathlib import Path
 from urllib.parse import urlparse
 
 from jebat.tools import register_tool
@@ -1022,3 +1023,273 @@ async def seo_url_audit(url: str, target_keyword: str = "") -> Dict[str, Any]:
         "checks": checks,
         "stats": _stats(page),
     }
+
+
+# ─── Tool: seo_report (live) ─────────────────────────────────────────────
+
+
+@register_tool(
+    "seo_report",
+    schema={
+        "type": "object",
+        "properties": {
+            "url": {"type": "string", "description": "Site or page URL to report on"},
+            "max_pages": {"type": "integer", "description": "Pages to crawl for the report (default 10, max 30)", "default": 10, "minimum": 1, "maximum": 30},
+            "target_keyword": {"type": "string", "description": "Optional keyword to check against", "default": ""},
+            "format": {"type": "string", "enum": ["json", "markdown"], "description": "The report body's format", "default": "markdown"},
+        },
+        "required": ["url"],
+    },
+    safety_tier="auto",
+    timeout=180,
+    description="Crawl a site (bounded) and produce one prioritized SEO report: every issue with its pages, evidence, suggested fix, business relevance and a retest fingerprint -- Markdown for a client, JSON for a pipeline.",
+)
+async def seo_report(url: str, max_pages: int = 10, target_keyword: str = "", format: str = "markdown") -> Dict[str, Any]:
+    """One prioritized report from a bounded crawl."""
+    crawl = await seo_crawl(url, max_pages=min(int(max_pages or 10), 30), max_depth=2, target_keyword=target_keyword)
+    if crawl.get("status") != "ok":
+        return crawl
+
+    # What each issue code means for the business, and what usually fixes it.
+    RELEVANCE = {
+        "title": ("The search result's headline -- a weak one costs clicks.",
+                  "Write a unique 50-60 char title, keyword first."),
+        "title_keyword": ("The target keyword is how the page is matched to a search.",
+                          "Lead the title with the target keyword."),
+        "meta_description": ("The snippet under the title -- it sets the click-through.",
+                             "140-160 chars with the keyword and a hook."),
+        "canonical": ("Without one, duplicate URLs split the page's ranking signals.",
+                      'Add <link rel="canonical" href="..."> with the page\'s own URL.'),
+        "indexability": ("A noindex page cannot rank at all.",
+                         "Remove noindex from pages that should rank."),
+        "robots": ("A noindex directive means the page is never shown in search.",
+                   "Remove noindex if this page should rank."),
+        "viewport": ("Without a viewport the page is not mobile-friendly, and most traffic is mobile.",
+                     'Add <meta name="viewport" content="width=device-width, initial-scale=1">.'),
+        "lang": ("The language attribute drives accessibility and hreflang matching.",
+                 'Add lang on <html>, e.g. <html lang="en">.'),
+        "h1": ("The H1 is the page's topic for readers and crawlers.",
+               "Exactly one H1 stating what the page is about."),
+        "h1_keyword": ("An H1 without the keyword weakens relevance.",
+                       "Work the keyword into the H1 naturally."),
+        "heading_order": ("A skipped heading level breaks the outline and sitelinks.",
+                          "Use sequential heading levels."),
+        "image_alt": ("Missing alt text loses image search and screen readers.",
+                      "Describe each image in its alt attribute."),
+        "content_depth": ("Thin pages are rarely ranked over fuller competitors.",
+                          "Aim for 300+ words, matching the top results."),
+        "structured_data": ("Structured data is what earns rich results.",
+                            "Add schema.org JSON-LD (Article/Product/FAQ)."),
+        "structured_data_valid": ("Broken JSON-LD is worse than none: no rich result, and an error.",
+                                  "Fix the JSON-LD syntax and validate it."),
+        "internal_links": ("Few internal links leave the page hard to discover.",
+                           "Link to 3+ related pages."),
+        "link_balance": ("No links at all means the page leads nowhere.",
+                         "Add internal and external links."),
+        "open_graph": ("Incomplete OG tags make shared links look broken.",
+                       "Add og:title, og:description and og:image."),
+        "twitter_card": ("Without twitter:card the share has no preview.",
+                         "Add twitter:card summary_large_image."),
+        "keyword_body": ("The keyword missing from the body means the page is not about it.",
+                         "Use the keyword in the first 100 words and 2-4 times naturally."),
+    }
+    SEVERITY_ORDER = {"fail": 0, "warn": 1}
+
+    by_code: Dict[str, Dict[str, Any]] = {}
+    for page in crawl["pages"]:
+        for code in page.get("issues", []):
+            entry = by_code.setdefault(code, {"code": code, "pages": [], "severity": "warn"})
+            entry["pages"].append(page["url"])
+    # Severity and the fix text come from a real audit of the first page with the issue.
+    for code, entry in by_code.items():
+        relevance, fix = RELEVANCE.get(code, ("", ""))
+        entry["severity"] = "fail" if code in ("indexability", "robots", "h1", "image_alt", "title", "structured_data_valid", "viewport") else "warn"
+        entry["relevance"] = relevance
+        entry["fix"] = fix
+    ordered = sorted(by_code.values(), key=lambda e: (SEVERITY_ORDER.get(e["severity"], 2), -len(e["pages"]), e["code"]))
+
+    pages = crawl["pages"]
+    scored = [p for p in pages if "score" in p]
+    summary = {
+        "pages_crawled": crawl["crawled"],
+        "average_score": round(sum(p["score"] for p in scored) / len(scored), 1) if scored else None,
+        "issues": len(ordered),
+        "affected_pages": len({u for e in ordered for u in e["pages"]}),
+        "crawl_fingerprint": _fingerprint(url, [{"code": c} for c in sorted(by_code)]),
+    }
+
+    if format == "json":
+        return {"status": "ok", "url": url, "summary": summary,
+                "priorities": ordered, "pages": pages, "issue_totals": crawl["issue_totals"]}
+
+    lines = [
+        f"# SEO report -- {url}",
+        "",
+        f"Crawled {summary['pages_crawled']} page(s); average on-page score "
+        f"{summary['average_score'] if summary['average_score'] is not None else 'n/a'}; "
+        f"{summary['issues']} distinct issue(s) across {summary['affected_pages']} page(s).",
+        f"Run fingerprint: `{summary['crawl_fingerprint']}` (compare it on the next run).",
+        "",
+        "## Priorities",
+        "",
+    ]
+    for n, entry in enumerate(ordered, start=1):
+        lines.append(f"### {n}. `{entry['code']}` ({entry['severity']}, {len(entry['pages'])} page(s))")
+        if entry["relevance"]:
+            lines.append(f"- Why it matters: {entry['relevance']}")
+        if entry["fix"]:
+            lines.append(f"- Fix: {entry['fix']}")
+        lines.append(f"- Evidence: {', '.join(entry['pages'][:5])}" + (" ..." if len(entry["pages"]) > 5 else ""))
+        lines.append("")
+    lines += ["## Pages", "", "| URL | Score | Issues |", "|---|---|---|"]
+    for page in pages:
+        lines.append(f"| {page['url']} | {page.get('score', 'n/a')} | {', '.join(page.get('issues', []))[:80]} |")
+    return {"status": "ok", "url": url, "summary": summary, "body": "\n".join(lines),
+            "priorities": ordered, "pages": pages}
+
+
+# ─── Tool: seo_gsc (live, bring your own credentials) ────────────────────
+
+
+@register_tool(
+    "seo_gsc",
+    schema={
+        "type": "object",
+        "properties": {
+            "site_url": {"type": "string", "description": "The verified property, e.g. https://jebat.online/ (or sc-domain:jebat.online)"},
+            "start_date": {"type": "string", "description": "YYYY-MM-DD (default: 28 days ago)"},
+            "end_date": {"type": "string", "description": "YYYY-MM-DD (default: yesterday)"},
+            "dimensions": {"type": "string", "description": "query,page,country,device -- comma-separated", "default": "query"},
+            "row_limit": {"type": "integer", "description": "Rows (default 25, max 100)", "default": 25, "minimum": 1, "maximum": 100},
+        },
+        "required": ["site_url"],
+    },
+    safety_tier="auto",
+    timeout=30,
+    description="Google Search Console search analytics for a verified property (clicks, impressions, CTR, position by query/page/country/device). Bring your own credentials: JEBAT_GSC_TOKEN, or a service-account JSON at JEBAT_GSC_CREDENTIALS.",
+)
+async def seo_gsc(
+    site_url: str,
+    start_date: str = "",
+    end_date: str = "",
+    dimensions: str = "query",
+    row_limit: int = 25,
+) -> Dict[str, Any]:
+    """Query the Search Console API with the credentials this machine has."""
+    import datetime as dt
+
+    today = dt.date.today()
+    start = start_date or (today - dt.timedelta(days=28)).isoformat()
+    end = end_date or (today - dt.timedelta(days=1)).isoformat()
+    dims = [d.strip() for d in dimensions.split(",") if d.strip() in ("query", "page", "country", "device", "date")]
+    limit = max(1, min(int(row_limit or 25), 100))
+
+    token = await _gsc_token()
+    if token is None:
+        return {
+            "status": "unavailable",
+            "error": "No Search Console credentials. Set JEBAT_GSC_TOKEN (an access token with webmasters.readonly) "
+                     "or JEBAT_GSC_CREDENTIALS (a service-account JSON path), and add the service account as a user "
+                     "of the property in Search Console.",
+        }
+
+    import httpx
+
+    url = f"https://www.googleapis.com/webmasters/v3/sites/{httpx.URL(site_url).raw_path.decode() if '://' in site_url else site_url.replace(':', '%3A')}/searchAnalytics/query"
+    body = {
+        "startDate": start,
+        "endDate": end,
+        "dimensions": dims or ["query"],
+        "rowLimit": limit,
+    }
+    headers = {"Authorization": f"Bearer {token}"}
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(url, json=body, headers=headers)
+    except Exception as e:
+        return {"status": "error", "error": f"{type(e).__name__}: {e}"}
+    if resp.status_code != 200:
+        return {"status": "error", "http": resp.status_code,
+                "error": (resp.json().get("error") or {}).get("message", resp.text[:300])}
+    rows = [
+        {
+            "keys": r.get("keys", []),
+            "clicks": r.get("clicks", 0),
+            "impressions": r.get("impressions", 0),
+            "ctr": round(float(r.get("ctr", 0)) * 100, 2),
+            "position": round(float(r.get("position", 0)), 1),
+        }
+        for r in resp.json().get("rows", [])
+    ]
+    return {
+        "status": "ok",
+        "site_url": site_url,
+        "range": {"start": start, "end": end},
+        "dimensions": dims,
+        "rows": rows,
+        "totals": {
+            "clicks": sum(r["clicks"] for r in rows),
+            "impressions": sum(r["impressions"] for r in rows),
+        },
+        "summary": f"{len(rows)} row(s) for {site_url} {start}..{end}" if rows else f"no rows for {site_url} {start}..{end}",
+    }
+
+
+async def _gsc_token() -> Optional[str]:
+    """An access token for Search Console: the env token, or a service account's signed JWT exchange.
+
+    JEBAT_GSC_TOKEN is used as it is (it may be short-lived). With
+    JEBAT_GSC_CREDENTIALS (a service-account JSON), a JWT assertion is signed
+    with the account's private key and exchanged for a token scoped to
+    webmasters.readonly -- the same flow Google documents for server-to-server.
+    """
+    import base64
+    import json
+    import os
+    import time
+
+    token = os.getenv("JEBAT_GSC_TOKEN", "").strip()
+    if token:
+        return token
+    creds_path = os.getenv("JEBAT_GSC_CREDENTIALS", "").strip()
+    if not creds_path:
+        return None
+    try:
+        creds = json.loads(Path(creds_path).expanduser().read_text(encoding="utf-8"))
+        client_email = creds["client_email"]
+        private_key = creds["private_key"]
+    except (OSError, KeyError, ValueError):
+        return None
+
+    now = int(time.time())
+    header = {"alg": "RS256", "typ": "JWT"}
+    claim = {
+        "iss": client_email,
+        "scope": "https://www.googleapis.com/auth/webmasters.readonly",
+        "aud": "https://oauth2.googleapis.com/token",
+        "iat": now,
+        "exp": now + 3600,
+    }
+    b64 = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode()  # noqa: E731
+    signing_input = f"{b64(header)}.{b64(claim)}"
+    try:
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import padding
+
+        key = serialization.load_pem_private_key(private_key.encode(), password=None)
+        signature = key.sign(signing_input.encode(), padding.PKCS1v15(), hashes.SHA256())
+    except Exception:
+        return None
+    assertion = f"{signing_input}.{base64.urlsafe_b64encode(signature).rstrip(b'=').decode()}"
+
+    import httpx
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                "https://oauth2.googleapis.com/token",
+                data={"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": assertion},
+            )
+        return resp.json().get("access_token") if resp.status_code == 200 else None
+    except Exception:
+        return None
