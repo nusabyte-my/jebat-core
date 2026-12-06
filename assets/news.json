@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T04:08:47+00:00",
+  "updated": "2026-12-06T10:09:24+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "An OpenAI model could close a chapter in mathematics spanning more than a century if its claimed proof holds up",
+      "url": "https://the-decoder.com/an-openai-model-could-close-a-chapter-in-mathematics-spanning-more-than-a-century-if-its-claimed-proof-holds-up/",
+      "source": "The Decoder",
+      "date": "2026-12-06T09:57+00:00",
+      "category": "Models",
+      "quote": "An OpenAI AI model reportedly disproved the generalized Poincar\u00e9 conjecture, another Millennium Prize Problem.",
+      "summary": "An AI model reportedly disproved the generalized Poincar\u00e9 conjecture, a Millennium Prize Problem."
+    },
+    {
+      "title": "A fake mini-internet built for under $20 can train AI research tools that outperform systems trained on the live web",
+      "url": "https://the-decoder.com/a-fake-mini-internet-built-for-under-20-can-train-ai-research-tools-that-outperform-systems-trained-on-the-live-web/",
+      "source": "The Decoder",
+      "date": "2026-12-06T09:47+00:00",
+      "category": "Research",
+      "quote": "Ai2 trained its DR Tulu 2 research agent in a search environment that cost $17.52 to build instead of paying for a commercial search API.",
+      "summary": "Ai2 trained DR Tulu 2 using a $17.52 mini-internet, outperforming larger models in nine of ten tests."
+    },
+    {
       "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
       "url": "https://simonwillison.net/2026/Dec/5/datasette-agent/",
       "source": "Simon Willison",
@@ -99,24 +117,6 @@
       "category": "Research",
       "quote": "Pioneer Works, a non-profit arts venue in Red Hook, Brooklyn, is facing intense backlash and has been forced to apologize after hosting Palantir's holiday party.",
       "summary": "Pioneer Works apologized and canceled events after hosting Palantir's holiday party, facing artist backlash."
-    },
-    {
-      "title": "OpenAI and Anthropic confirm unreleased AI models found weak spots in internet encryption, prompting a mid-2027 upgrade",
-      "url": "https://the-decoder.com/openai-and-anthropic-confirm-unreleased-ai-models-found-weak-spots-in-internet-encryption-prompting-a-mid-2027-upgrade/",
-      "source": "The Decoder",
-      "date": "2026-12-05T20:04+00:00",
-      "category": "Models",
-      "quote": "In a joint statement, OpenAI and Anthropic have officially confirmed for the first time that their unreleased models found vulnerabilities in parts of internet encryption.",
-      "summary": "OpenAI and Anthropic confirmed their unreleased AI models found encryption vulnerabilities, leading to a planned mid-2027 upgrade."
-    },
-    {
-      "title": "Quoting Joint statement from OpenAI and Anthropic",
-      "url": "https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/",
-      "source": "Simon Willison",
-      "date": "2026-12-05T18:13+00:00",
-      "category": "Research",
-      "quote": "In recent months, while testing unreleased models, researchers at OpenAI and Anthropic separately found weaknesses in some of the cryptography that protects the internet.",
-      "summary": "OpenAI and Anthropic found weaknesses in internet cryptography but say they aren't an immediate public threat."
     },
     {
       "title": "Doordash confirms hackers used AI tools to breach customer data across four countries",
