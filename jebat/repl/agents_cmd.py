@@ -19,6 +19,13 @@ from .ui import command
 if TYPE_CHECKING:  # pragma: no cover
     from .repl_loop import ReplLoop
 
+# The REPL's own bounds on delegation: a goal gets ten iterations and two minutes,
+# at most three subagents run together, and one command asks for at most three.
+SUBAGENT_MAX_ITERATIONS = 10
+SUBAGENT_TIMEOUT_S = 120
+MAX_CONCURRENT = 3
+MAX_PARALLEL_AGENTS = 3
+
 
 @command("agents", "List or create subagents: /agents [goal]")
 def cmd_agents(repl: "ReplLoop", arg: str) -> None:
@@ -33,12 +40,23 @@ def cmd_agents(repl: "ReplLoop", arg: str) -> None:
         repl.say("  It can read, run tools and report back; parallel goals: /agents a; b", style="dim")
         return
     goals = [g.strip() for g in arg.split(";") if g.strip()]
+    if len(goals) > MAX_PARALLEL_AGENTS:
+        repl.say(f"  at most {MAX_PARALLEL_AGENTS} subagents at once ({len(goals)} asked).", style="yellow")
+        return
     if not repl._confirm(f"create {len(goals)} subagent(s)?"):
         repl.say("  cancelled.", style="yellow")
         return
-    args: dict = {"goal": goals[0]}
+    # Every subagent is bounded: its own iterations and wall clock, and at most
+    # MAX_CONCURRENT running together -- delegation fans out, it never forks free.
+    limits: dict = {"max_iterations": SUBAGENT_MAX_ITERATIONS, "timeout": SUBAGENT_TIMEOUT_S}
+    args: dict = {"goal": goals[0], **limits}
     if len(goals) > 1:
-        args = {"goal": goals[0], "parallel_tasks": [{"goal": g} for g in goals]}
+        args = {
+            "goal": goals[0],
+            "parallel_tasks": [{"goal": g} for g in goals],
+            "max_concurrent": MAX_CONCURRENT,
+            **limits,
+        }
     try:
         result = asyncio.run(tool["handler"](**args))
     except Exception as e:  # a subagent failure is reported, never fatal
