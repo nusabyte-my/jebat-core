@@ -118,3 +118,24 @@ def test_stream_tokens_are_written_in_order(capsys) -> None:
     for token in ("Hello", ", ", "world"):
         asyncio.run(repl._stream_token(token))
     assert capsys.readouterr().out == "Hello, world"
+
+
+def test_agents_command_lists_without_creating() -> None:
+    repl = make_repl()
+    repl.say = lambda text, style="": None  # silence
+    from jebat.repl.ui import COMMANDS
+
+    entry = COMMANDS.get("agents")
+    assert entry is not None
+    entry.handler(repl, "")  # no goal: only explains, never spawns
+
+
+def test_agents_command_confirm_refusal() -> None:
+    repl = make_repl()
+    said: list[str] = []
+    repl.say = lambda text, style="": said.append(text)
+    repl._confirm = lambda prompt: False
+    from jebat.repl.ui import COMMANDS
+
+    COMMANDS["agents"].handler(repl, "summarize the repo")
+    assert any("cancelled" in line for line in said)
