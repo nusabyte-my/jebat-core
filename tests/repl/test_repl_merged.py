@@ -83,3 +83,29 @@ def test_tool_guard_catches_tool_errors(monkeypatch) -> None:
 
 def test_parse_kv() -> None:
     assert parse_kv("a=1 b=two bare") == {"a": "1", "b": "two", "bare": ""}
+
+
+def test_session_picker_non_interactive_starts_new() -> None:
+    from jebat.repl.picker import choose
+
+    # Not a TTY under pytest: the picker never blocks, it starts a new session.
+    assert choose([{"id": "x", "title": "t", "msg_count": 1}]) == ""
+    assert choose([]) == ""
+
+
+def test_session_picker_rows() -> None:
+    from jebat.repl.picker import rows
+
+    lines = rows([{"id": "a", "title": "one", "msg_count": 2, "updated_at": 0}])
+    assert any("one" in line for line in lines)
+    assert any(line.strip().startswith("n") for line in lines)  # the new-session option
+
+
+def test_bare_start_resumes_via_picker(monkeypatch) -> None:
+    import jebat.repl.repl_loop as rl
+
+    repl = make_repl()
+    first = repl.session_id
+    monkeypatch.setattr(rl, "choose", lambda sessions: first)  # the picker picks the existing one
+    repl2 = rl.ReplLoop(db_path=repl.session._sm.db_path)
+    assert repl2.session_id == first
