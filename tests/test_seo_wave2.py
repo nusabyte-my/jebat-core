@@ -128,3 +128,77 @@ def test_crawl_is_bounded_and_robots_aware(monkeypatch) -> None:
     # With the budget left, a disallowed link is queued and then refused -- and counted.
     out = asyncio.run(seo.seo_crawl(host + "/page0", max_pages=50, max_depth=1))
     assert any(u.endswith("/private") for u in out["robots_disallowed"])
+
+
+def _fake_site(monkeypatch):
+    from tests.test_seo_wave2 import _good
+
+    class Resp:
+        def __init__(self, url, html):
+            self.status_code = 200
+            self.headers = {"content-type": "text/html"}
+            self.text = html
+            self.url = url
+
+    class Client:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+    async def fake_get(client, url, headers=None):
+        if url.endswith("/robots.txt"):
+            return Resp(url, "")
+        return Resp(url, _good())
+
+    monkeypatch.setattr("httpx.AsyncClient", lambda **k: Client())
+    monkeypatch.setattr("jebat.features.security.outbound.get_validated", fake_get)
+
+
+def test_report_markdown_and_json(monkeypatch) -> None:
+    _fake_site(monkeypatch)
+    md = asyncio.run(seo.seo_report("https://x.test/", max_pages=2, format="markdown"))
+    assert md["status"] == "ok"
+    assert md["body"].startswith("# SEO report")
+    assert md["summary"]["pages_crawled"] <= 2
+    assert md["summary"]["crawl_fingerprint"]
+    js = asyncio.run(seo.seo_report("https://x.test/", max_pages=1, format="json"))
+    assert js["status"] == "ok" and isinstance(js["priorities"], list)
+    for entry in js["priorities"]:
+        assert entry["severity"] in ("fail", "warn")
+
+
+def test_gsc_without_credentials_is_unavailable(monkeypatch) -> None:
+    monkeypatch.delenv("JEBAT_GSC_TOKEN", raising=False)
+    monkeypatch.delenv("JEBAT_GSC_CREDENTIALS", raising=False)
+    out = asyncio.run(seo.seo_gsc("https://x.test/"))
+    assert out["status"] == "unavailable"
+    assert "JEBAT_GSC_TOKEN" in out["error"]
+
+
+def test_gsc_with_token_and_fake_api(monkeypatch) -> None:
+    monkeypatch.setenv("JEBAT_GSC_TOKEN", "test-token")
+
+    class Resp:
+        status_code = 200
+
+        def json(self):
+            return {"rows": [{"keys": ["hello"], "clicks": 3, "impressions": 9, "ctr": 0.33, "position": 4.0}]}
+
+    class Client:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def post(self, url, json=None, headers=None):
+            assert headers["Authorization"] == "Bearer test-token"
+            assert json["dimensions"] == ["query"]
+            return Resp()
+
+    monkeypatch.setattr("httpx.AsyncClient", lambda **k: Client())
+    out = asyncio.run(seo.seo_gsc("https://x.test/", row_limit=5))
+    assert out["status"] == "ok"
+    assert out["rows"][0]["clicks"] == 3 and out["totals"]["impressions"] == 9
