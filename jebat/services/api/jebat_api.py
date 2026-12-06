@@ -1305,6 +1305,34 @@ async def game_duel_endpoint(request: DuelRequest):
     }
 
 
+class NpcTranscriptRequest(BaseModel):
+    """Play an NPC for a few turns against a changing world."""
+
+    prompt: str = Field(..., description="Who the NPC is")
+    seed: int = Field(0)
+    turns: int = Field(5, ge=1, le=20)
+    player_near_every: int = Field(2, ge=1, le=10, description="The player is near on every Nth turn")
+
+
+@app.post("/api/v1/game/npc/transcript", tags=["Game Studio"])
+async def game_npc_transcript_endpoint(request: NpcTranscriptRequest):
+    """An NPC's turns with the memories each one recalled and its decisions."""
+    from jebat.features.game_studio.characters import generate_npc
+    from jebat.features.game_studio.npc_runtime import NpcRuntime, World
+
+    try:
+        spec = generate_npc(request.prompt, seed=request.seed)
+        runtime = NpcRuntime(spec)
+        worlds = [
+            World(player_near=(i % request.player_near_every == 0), hour=8 + (i % 12))
+            for i in range(request.turns)
+        ]
+        turns = runtime.transcript(worlds)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"npc": spec.model_dump(), "digest": spec.digest(), "turns": turns}
+
+
 # ==================== Run Server ====================
 
 
