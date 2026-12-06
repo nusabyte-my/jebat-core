@@ -177,23 +177,97 @@ from jebat.mcp.resources import (  # noqa: E402,F401
 )
 
 
-def _allowed_tools() -> Optional[set]:
-    """Return the JEBAT_MCP_TOOLS_ALLOW allowlist, or None when unrestricted.
+# ── Tool packs: named allowlists over the registry ──────────────────────────
+#
+# One server, many audiences. A pack is a named set of tool-name prefixes: an
+# IDE that only wants SEO asks for `seo` and never sees a terminal tool. The
+# pack narrows what a client may call; JEBAT_MCP_TOOLS_ALLOW still narrows it
+# further, and the read-only filter still applies on top of both.
 
-    The env var is a comma-separated list of tool names (set it from a
-    client's mcp.json ``env`` block to trim tools/list). Whitespace around
-    names is ignored; empty or unset exposes the full registry so existing
-    IDE configs keep every tool unless they opt in. Memoized per raw env
-    value — this sits on the tools/call hot path and os.getenv + split
-    per request is wasted work when the value never changes.
-    """
-    raw = os.getenv("JEBAT_MCP_TOOLS_ALLOW", "")
+TOOL_PACKS: Dict[str, tuple] = {
+    # Everything a coding IDE needs: files, terminal, processes, browser, search.
+    "dev": ("file_", "terminal", "process_", "browser_", "search_", "web_", "vision_", "image_", "todo_", "clarify_", "execute_code", "jebat_"),
+    # Website intelligence: the six seo_* tools and their future crawl/report siblings.
+    "seo": ("seo_",),
+    # Assessment and defensive security, plus the CVE surfaces.
+    "security": ("pentest_", "cve_", "dns_", "sbom_", "secrets_", "sast_", "cybersec_", "keris_", "sentinel_"),
+    # Memory and sessions: what the person has told JEBAT before.
+    "memory": ("memory_", "mem_", "session_", "recall_", "project_", "mimpi_", "selflearn_"),
+    # Agent orchestration and the harness itself.
+    "agents": ("agent_", "delegate_", "harness_", "swarm_", "fleet_", "cron_", "goal_"),
+    # MCP management: the client and server controls.
+    "mcp": ("mcp_", "connector_", "auth_"),
+}
+# The packs a person most often wants together, so `--pack all` needs no list.
+ALL_PACKS = ("dev", "seo", "security", "memory", "agents", "mcp")
+
+
+def _memoized_allow(raw: str) -> Optional[set]:
+    """The allowlist for one raw env value, memoized (see _allowed_tools)."""
     if raw in _TOOLS_ALLOW_MEMO:
         return _TOOLS_ALLOW_MEMO[raw]
     names = {name.strip() for name in raw.split(",") if name.strip()}
     result: Optional[set] = names or None
     _TOOLS_ALLOW_MEMO[raw] = result
     return result
+
+
+def _pack_names(packs: str) -> set:
+    """Every tool prefix the named packs (comma-separated) stand for."""
+    prefixes: set = set()
+    for pack in packs.split(","):
+        pack = pack.strip().lower()
+        if not pack:
+            continue
+        for name in (ALL_PACKS if pack == "all" else (pack,)):
+            if name not in TOOL_PACKS:
+                raise ValueError(f"unknown tool pack {name!r} (have: {', '.join(TOOL_PACKS)}; or all)")
+            prefixes.update(TOOL_PACKS[name])
+    return prefixes
+
+
+def _in_pack(tool_name: str, prefixes: set) -> bool:
+    return any(tool_name.startswith(prefix) for prefix in prefixes)
+
+
+def _allowed_tools() -> Optional[set]:
+    """Return the allowlist, or None when unrestricted.
+
+    Three layers, each narrowing the last, in this order:
+    - JEBAT_MCP_TOOLS_ALLOW, a comma-separated list of exact tool names;
+    - JEBAT_MCP_TOOL_PACKS, comma-separated pack names (dev, seo, security,
+      memory, agents, mcp, or all) -- prefixes, resolved against the registry;
+    - JEBAT_MCP_READ_ONLY, handled by `exposes` (writing tools are hidden).
+    Unset everywhere exposes the full registry, so existing IDE configs keep
+    every tool unless they opt in. Memoized per raw value: this sits on the
+    tools/call hot path.
+    """
+    raw = os.getenv("JEBAT_MCP_TOOLS_ALLOW", "")
+    packs = os.getenv("JEBAT_MCP_TOOL_PACKS", "")
+    key = f"{raw}\x00{packs}"
+    if key in _TOOLS_ALLOW_MEMO:
+        return _TOOLS_ALLOW_MEMO[key]
+    result = _memoized_allow(raw)
+    if packs.strip():
+        prefixes = _pack_names(packs)
+        if result is None:
+            # A pack lists prefixes, not names: it is resolved where the registry is known.
+            result = {"__pack__"} | prefixes
+        else:
+            result = {name for name in result if _in_pack(name, prefixes)}
+    _TOOLS_ALLOW_MEMO[key] = result
+    return result
+
+
+def _in_allowlist(tool_name: str, allowed: Optional[set]) -> bool:
+    """Whether [tool_name] is in [allowed] (a pack's prefix sentinel included)."""
+    if allowed is None:
+        return True
+    if tool_name in allowed:
+        return True
+    if "__pack__" in allowed:
+        return _in_pack(tool_name, allowed - {"__pack__"})
+    return False
 
 
 _TERSE_CLIENT_NAME: str = ""
@@ -262,6 +336,34 @@ def exposes(tool_def) -> bool:
     if not read_only():
         return True
     return (getattr(tool_def, "safety_tier", None) or "auto") == "auto"
+
+
+# ── Profiles: one word for a set of the switches ───────────────────────────
+#
+# A profile is what a client means by a word, spelled out in the settings the
+# server already reads. `readonly` is the person browsing; `assessor` is an
+# authorized tester who may run the active tools, but only inside a signed
+# scope record (the security plan, Wave 4 -- the scope gate is not built yet,
+# so assessor does not lift the approval tiers on its own); `full` is no
+# narrowing at all.
+
+SERVER_PROFILES: Dict[str, Dict[str, str]] = {
+    "readonly": {"JEBAT_MCP_READ_ONLY": "1"},
+    "assessor": {"JEBAT_MCP_TOOL_PACKS": "security"},
+    "full": {},
+}
+
+
+def apply_selection(pack: str | None = None, profile: str | None = None) -> None:
+    """Set the environment for a named pack and profile (an explicit env var wins over the profile)."""
+    if profile:
+        if profile not in SERVER_PROFILES:
+            raise ValueError(f"unknown profile {profile!r} (have: {', '.join(SERVER_PROFILES)})")
+        for key, value in SERVER_PROFILES[profile].items():
+            os.environ.setdefault(key, value)
+    if pack:
+        _pack_names(pack)  # validates the name before the server starts
+        os.environ["JEBAT_MCP_TOOL_PACKS"] = pack
 
 
 # ── Data Structures ────────────────────────────────────────────────────────
@@ -383,6 +485,46 @@ def build_tool_schema(tool_def: ToolDef, terse: bool = False) -> Dict[str, Any]:
     return res
 
 
+# ── Jobs: a long tool call the IDE does not block on ─────────────────────────
+#
+# A scan or a crawl takes minutes; JSON-RPC takes one request at a time. So a
+# client can start one as a job, keep working, and collect it later:
+#
+#   jobs/start  {name, arguments}   -> {jobId}           runs in the background
+#   jobs/status {jobId}             -> {state, startedAt, endedAt?, elapsedMs}
+#   jobs/result {jobId}             -> {state, content}  the tool's own answer
+#   jobs/cancel {jobId}             -> {state}
+#
+# Bounded on purpose: at most JOBS_MAX at once, finished jobs kept for
+# JOBS_KEEP_MS, each result capped by the same _cap_result as a direct call.
+# A job runs the same tools/call path, so packs, read-only and approval tiers
+# apply to it exactly as to a direct call.
+
+JOBS_MAX = 8
+JOBS_KEEP_MS = 60 * 60 * 1000
+
+
+class Job:
+    def __init__(self, job_id: str, name: str):
+        self.id = job_id
+        self.name = name
+        self.state = "running"  # running | done | error | cancelled
+        self.started_at = time.time()
+        self.ended_at: Optional[float] = None
+        self.result: Optional[Dict] = None
+        self.task: Optional[asyncio.Task] = None
+
+    def status(self) -> Dict[str, Any]:
+        return {
+            "jobId": self.id,
+            "name": self.name,
+            "state": self.state,
+            "startedAt": self.started_at,
+            "endedAt": self.ended_at,
+            "elapsedMs": round(((self.ended_at or time.time()) - self.started_at) * 1000),
+        }
+
+
 # ── MCP Server Core ──────────────────────────────────────────────────────────
 
 class MCPServer:
@@ -428,7 +570,12 @@ class MCPServer:
             "ping": self._handle_ping,
             "logging/setLevel": self._handle_logging_set_level,
             "completion/complete": self._handle_completion,
+            "jobs/start": self._handle_jobs_start,
+            "jobs/status": self._handle_jobs_status,
+            "jobs/result": self._handle_jobs_result,
+            "jobs/cancel": self._handle_jobs_cancel,
         }
+        self._jobs: Dict[str, Job] = {}
 
     def _send_notification(self, payload: Dict[str, Any]) -> None:
         """Send a JSON-RPC notification via stdout (stdio) or queue (http)."""
@@ -706,7 +853,7 @@ class MCPServer:
 
         tool_items = [
             (name, tool) for name, tool in TOOL_REGISTRY.items()
-            if (allowed is None or name in allowed) and exposes(tool)
+            if _in_allowlist(name, allowed) and exposes(tool)
         ]
         total_tools = len(tool_items)
 
@@ -753,7 +900,7 @@ class MCPServer:
             _TOOL_CALL_COUNTS[tool_name] = _TOOL_CALL_COUNTS.get(tool_name, 0) + 1
         allowed = _allowed_tools()
         visible = tool_name in TOOL_REGISTRY and exposes(TOOL_REGISTRY[tool_name])
-        if not visible or (allowed is not None and tool_name not in allowed):
+        if not visible or not _in_allowlist(tool_name, allowed):
             _record_tool_error(tool_name, f"Tool not found: {tool_name}", arguments, kind="not_found")
             return {
                 "isError": True,
@@ -891,6 +1038,71 @@ class MCPServer:
                 }
                 self._send_notification(end_payload)
                 pm.complete(progress_token)
+
+    # ── Jobs ────────────────────────────────────────────────────────────
+
+    def _job(self, params: Dict) -> Job:
+        job = self._jobs.get(str(params.get("jobId", "")))
+        if job is None:
+            raise KeyError(f"no job {params.get('jobId')!r}")
+        return job
+
+    def _prune_jobs(self) -> None:
+        """Drop finished jobs past JOBS_KEEP_MS: the table is bounded, never a leak."""
+        cutoff = time.time() - JOBS_KEEP_MS / 1000
+        for job_id in [j.id for j in self._jobs.values() if j.ended_at and j.ended_at < cutoff]:
+            del self._jobs[job_id]
+
+    async def _run_job(self, job: Job, arguments: Dict) -> None:
+        try:
+            job.result = await self._handle_tools_call({"name": job.name, "arguments": arguments})
+            job.state = "error" if job.result.get("isError") else "done"
+        except asyncio.CancelledError:
+            job.state = "cancelled"
+            raise
+        except Exception as e:  # a job's failure is its own, never the server's
+            job.state = "error"
+            job.result = {"isError": True, "content": [{"type": "text", "text": f"{type(e).__name__}: {e}"}]}
+        finally:
+            job.ended_at = time.time()
+
+    async def _handle_jobs_start(self, params: Dict) -> Dict:
+        self._prune_jobs()
+        running = [j for j in self._jobs.values() if j.state == "running"]
+        if len(running) >= JOBS_MAX:
+            return {"error": f"too many jobs running ({JOBS_MAX} at most); wait or jobs/cancel one"}
+        name = str(params.get("name", ""))
+        arguments = params.get("arguments") or {}
+        if not isinstance(arguments, dict):
+            return {"error": "arguments must be an object"}
+        job = Job(uuid.uuid4().hex[:16], name)
+        self._jobs[job.id] = job
+        job.task = asyncio.create_task(self._run_job(job, arguments))
+        return job.status()
+
+    async def _handle_jobs_status(self, params: Dict) -> Dict:
+        try:
+            return self._job(params).status()
+        except KeyError as e:
+            return {"error": str(e)}
+
+    async def _handle_jobs_result(self, params: Dict) -> Dict:
+        try:
+            job = self._job(params)
+        except KeyError as e:
+            return {"error": str(e)}
+        if job.state == "running":
+            return {**job.status(), "content": None, "note": "still running; ask again or jobs/cancel"}
+        return {**job.status(), "content": job.result}
+
+    async def _handle_jobs_cancel(self, params: Dict) -> Dict:
+        try:
+            job = self._job(params)
+        except KeyError as e:
+            return {"error": str(e)}
+        if job.task and job.state == "running":
+            job.task.cancel()
+        return job.status()
 
     async def _handle_resources_list(self, params: Dict) -> Dict:
         """Return stable workflow, live tool-registry, and dynamic context resources."""
@@ -1051,7 +1263,7 @@ class MCPServer:
             tools = [
                 {"name": name, "safetyTier": tool.safety_tier, "timeout": tool.timeout}
                 for name, tool in sorted(TOOL_REGISTRY.items())
-                if allowed is None or name in allowed
+                if _in_allowlist(name, allowed)
             ]
             return {"contents": [{"uri": uri, "mimeType": "application/json", "text": json.dumps(tools)}]}
 
@@ -1593,9 +1805,16 @@ class MCPServer:
 
 # ── CLI Entrypoint ──────────────────────────────────────────────────────────
 
-def run_server(transport: str = "stdio", port: int = 8099, host: str = "127.0.0.1"):
-    """Start the MCP server — called from jebat mcp serve CLI command."""
+def run_server(transport: str = "stdio", port: int = 8099, host: str = "127.0.0.1",
+               pack: str | None = None, profile: str | None = None):
+    """Start the MCP server — called from jebat mcp serve CLI command.
+
+    [pack] narrows the tools to a named tool pack (see TOOL_PACKS), [profile]
+    to one of the server profiles; both set the environment the server reads,
+    so the same selection works from the CLI, an IDE config or a test.
+    """
     check_bind(host)
+    apply_selection(pack=pack, profile=profile)
     # secrets.env (TYPESAFE_API_KEY etc.) is normally loaded by the CLI init
     # path — stdio entrypoints never pass through it, so load it here before
     # the advisor or provider code checks os.environ. Idempotent.
