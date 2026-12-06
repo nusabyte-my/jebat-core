@@ -1,0 +1,527 @@
+pub mod rpc;
+pub mod sidecar;
+pub mod telegram;
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use tauri::{Emitter, Manager, State};
+use tokio::sync::Mutex;
+
+use rpc::RpcClient;
+
+pub struct Runtime(pub Arc<Mutex<Option<Arc<RpcClient>>>>);
+
+async fn client(runtime: &Runtime) -> Result<Arc<RpcClient>, String> {
+    // Clone the client out and drop the lock before awaiting the RPC call:
+    // a long call (prompt) must not block resolve_approval, which delivers
+    // the verdict the runtime is waiting on.
+    let guard = runtime.0.lock().await;
+    guard.as_ref().cloned().ok_or_else(|| "runtime not started".to_string())
+}
+
+async fn call(
+    runtime: &Runtime,
+    method: &str,
+    params: serde_json::Value,
+    timeout: Duration,
+) -> Result<serde_json::Value, String> {
+    let client = client(runtime).await?;
+    client.call(method, params, timeout).await.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn runtime_status(runtime: State<'_, Runtime>) -> Result<bool, String> {
+    Ok(runtime.0.lock().await.is_some())
+}
+
+#[tauri::command]
+async fn models(runtime: State<'_, Runtime>) -> Result<serde_json::Value, String> {
+    call(&runtime, "models", serde_json::json!({}), Duration::from_secs(30)).await
+}
+
+#[tauri::command]
+async fn tools(runtime: State<'_, Runtime>) -> Result<serde_json::Value, String> {
+    call(&runtime, "tools", serde_json::json!({}), Duration::from_secs(30)).await
+}
+
+#[tauri::command]
+async fn skills(runtime: State<'_, Runtime>) -> Result<serde_json::Value, String> {
+    call(&runtime, "skills", serde_json::json!({}), Duration::from_secs(30)).await
+}
+
+#[tauri::command]
+async fn mcp(
+    runtime: State<'_, Runtime>,
+    params: Option<serde_json::Value>,
+) -> Result<serde_json::Value, String> {
+    let p = params.unwrap_or_else(|| serde_json::json!({}));
+    call(&runtime, "mcp", p, Duration::from_secs(30)).await
+}
+
+#[tauri::command]
+async fn prompt(
+    runtime: State<'_, Runtime>,
+    text: String,
+    provider: Option<String>,
+    model: Option<String>,
+    max_tokens: Option<u32>,
+    max_iterations: Option<u32>,
+    plan_first: Option<bool>,
+) -> Result<serde_json::Value, String> {
+    // The runtime's `prompt` honours these; dropping them silently made the
+    // per-agent model picker and tool-hop/plan settings decorative.
+    let mut params = serde_json::Map::new();
+    params.insert("prompt".into(), serde_json::Value::String(text));
+    if let Some(v) = provider.filter(|v| !v.trim().is_empty()) {
+        params.insert("provider".into(), v.into());
+    }
+    if let Some(v) = max_tokens.filter(|v| *v > 0) {
+        params.insert("max_tokens".into(), v.into());
+    }
+    if let Some(v) = model.filter(|v| !v.trim().is_empty()) {
+        params.insert("model".into(), v.into());
+    }
+    if let Some(v) = max_iterations {
+        params.insert("max_iterations".into(), v.into());
+    }
+    if let Some(v) = plan_first {
+        params.insert("plan_first".into(), v.into());
+    }
+    call(
+        &runtime,
+        "prompt",
+        serde_json::Value::Object(params),
+        Duration::from_secs(600),
+    )
+    .await
+}
+
+#[tauri::command]
+async fn run_tool(
+    runtime: State<'_, Runtime>,
+    name: String,
+    args: serde_json::Value,
+    approved: Option<bool>,
+) -> Result<serde_json::Value, String> {
+    let mut params = serde_json::json!({ "name": name, "args": args });
+    if approved == Some(true) {
+        params["approved"] = serde_json::json!(true);
+    }
+    call(&runtime, "tool", params, Duration::from_secs(300)).await
+}
+
+/// Answer a server-initiated approval request (the runtime is blocked on it).
+#[tauri::command]
+async fn resolve_approval(
+    runtime: State<'_, Runtime>,
+    id: String,
+    approved: bool,
+) -> Result<(), String> {
+    let client = client(&runtime).await?;
+    client
+        .respond_approval(&id, approved)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// Write an HTML preview to a temp file and hand it to the system browser.
+/// The webview can't open blob: URLs externally, so the file is the bridge.
+#[tauri::command]
+async fn open_preview(html: String) -> Result<String, String> {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let path = std::env::temp_dir().join(format!("jebat-preview-{stamp}.html"));
+    std::fs::write(&path, html).map_err(|e| e.to_string())?;
+
+    #[cfg(target_os = "windows")]
+    let opener: (&str, Vec<&str>) = ("cmd", vec!["/C", "start", ""]);
+    #[cfg(target_os = "macos")]
+    let opener: (&str, Vec<&str>) = ("open", vec![]);
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let opener: (&str, Vec<&str>) = ("xdg-open", vec![]);
+
+    let mut cmd = std::process::Command::new(opener.0);
+    cmd.args(opener.1);
+    cmd.arg(&path);
+    cmd.spawn()
+        .map_err(|e| format!("could not open browser: {e}"))?;
+    Ok(path.display().to_string())
+}
+
+/// Read a local media file produced by an agent (sandbox, video_make) and
+/// return it as a data URL so the webview can play it inline.
+#[tauri::command]
+async fn media_data_url(path: String) -> Result<String, String> {
+    use base64::Engine;
+    let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
+    let mime = match std::path::Path::new(&path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "mp4" => "video/mp4",
+        "webm" => "video/webm",
+        "gif" => "image/gif",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "svg" => "image/svg+xml",
+        "wav" => "audio/wav",
+        "mp3" => "audio/mpeg",
+        other => return Err(format!("unsupported media type: {other}")),
+    };
+    let b64 = base64::engine::general_purpose::STANDARD.encode(bytes);
+    Ok(format!("data:{mime};base64,{b64}"))
+}
+
+/// The desktop's own version, shown in the title bar.
+#[tauri::command]
+fn app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
+// ── MCP pairing ──────────────────────────────────────────────────────────
+//
+// Pair the desktop with a remote JEBAT MCP endpoint (jebat.online) over
+// Streamable HTTP, so whatever Jack updates there reaches this app: the
+// handshake gives us the server identity and version, tools/list gives us the
+// tool catalog, and the catalog is written where the runtime already looks.
+
+const MCP_DEFAULT_URL: &str = "https://jebat.online/mcp";
+
+#[derive(serde::Serialize, serde::Deserialize, Clone, Default)]
+struct McpPairing {
+    url: String,
+    token: Option<String>,
+    paired_at: u64,
+    server_name: String,
+    server_version: String,
+    protocol_version: String,
+    tools: usize,
+}
+
+fn mcp_pairing_path() -> std::path::PathBuf {
+    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
+    std::path::PathBuf::from(home).join(".jebat").join("desktop-mcp.json")
+}
+
+fn read_pairing() -> Option<McpPairing> {
+    let raw = std::fs::read_to_string(mcp_pairing_path()).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
+fn write_pairing(p: &McpPairing) -> Result<(), String> {
+    let path = mcp_pairing_path();
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    std::fs::write(&path, serde_json::to_string_pretty(p).map_err(|e| e.to_string())?)
+        .map_err(|e| e.to_string())?;
+    // The record holds the key: owner-only permissions.
+    let _ = std::fs::set_permissions(&path, std::os::unix::fs::PermissionsExt::from_mode(0o600));
+    Ok(())
+}
+
+/// One JSON-RPC round trip; returns the session id and the parsed payload.
+async fn mcp_rpc(
+    client: &reqwest::Client,
+    url: &str,
+    token: Option<&str>,
+    session: Option<&str>,
+    body: serde_json::Value,
+) -> Result<(Option<String>, Option<serde_json::Value>), String> {
+    let mut req = client
+        .post(url)
+        .header("content-type", "application/json")
+        .header("accept", "application/json, text/event-stream")
+        .json(&body);
+    // The key goes out as a bearer token and as x-api-key: jebat.online's
+    // endpoint accepts one, the configured remote the other, and sending
+    // both costs nothing.
+    if let Some(t) = token {
+        if !t.is_empty() {
+            req = req.bearer_auth(t).header("x-api-key", t);
+        }
+    }
+    if let Some(s) = session {
+        req = req.header("mcp-session-id", s);
+    }
+    let res = req.send().await.map_err(|e| e.to_string())?;
+    let status = res.status();
+    let sid = res
+        .headers()
+        .get("mcp-session-id")
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.to_string());
+    let ctype = res
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .to_string();
+    let text = res.text().await.map_err(|e| e.to_string())?;
+    if !status.is_success() {
+        let snippet: String = text.chars().take(200).collect();
+        return Err(format!("{} {} - {}", status.as_u16(), url, snippet.trim()));
+    }
+    if text.trim().is_empty() {
+        return Ok((sid, None));
+    }
+    let payload = if ctype.contains("text/event-stream") {
+        text.lines()
+            .filter_map(|l| l.strip_prefix("data:").map(str::trim))
+            .filter_map(|d| serde_json::from_str::<serde_json::Value>(d).ok())
+            .find(|v| v.get("result").is_some() || v.get("error").is_some())
+    } else {
+        serde_json::from_str::<serde_json::Value>(&text).ok()
+    };
+    if let Some(err) = payload.as_ref().and_then(|p| p.get("error")) {
+        return Err(err.to_string());
+    }
+    Ok((sid, payload))
+}
+
+#[tauri::command]
+async fn mcp_pair(url: String, token: Option<String>) -> Result<serde_json::Value, String> {
+    let url = if url.trim().is_empty() { MCP_DEFAULT_URL.to_string() } else { url.trim().to_string() };
+    let client = reqwest::Client::builder()
+        .user_agent("jebat-desktop")
+        .timeout(std::time::Duration::from_secs(30))
+        .build()
+        .map_err(|e| e.to_string())?;
+
+    let init = serde_json::json!({
+        "jsonrpc": "2.0", "id": 1, "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": { "name": "jebat-desktop", "version": env!("CARGO_PKG_VERSION") }
+        }
+    });
+    let (sid, resp) = mcp_rpc(&client, &url, token.as_deref(), None, init).await?;
+    let result = resp
+        .as_ref()
+        .and_then(|r| r.get("result"))
+        .ok_or("the endpoint answered without an initialize result - is this an MCP server?")?;
+    let server_name = result
+        .pointer("/serverInfo/name")
+        .and_then(|v| v.as_str())
+        .unwrap_or("jebat-mcp")
+        .to_string();
+    let server_version = result
+        .pointer("/serverInfo/version")
+        .and_then(|v| v.as_str())
+        .unwrap_or("0")
+        .to_string();
+    let protocol_version = result
+        .get("protocolVersion")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+
+    // notifications/initialized has no id and expects an empty 202.
+    let _ = mcp_rpc(
+        &client,
+        &url,
+        token.as_deref(),
+        sid.as_deref(),
+        serde_json::json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }),
+    )
+    .await;
+
+    let (_, tools_resp) = mcp_rpc(
+        &client,
+        &url,
+        token.as_deref(),
+        sid.as_deref(),
+        serde_json::json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" }),
+    )
+    .await?;
+    let tools = tools_resp
+        .as_ref()
+        .and_then(|r| r.get("result"))
+        .and_then(|r| r.get("tools"))
+        .cloned()
+        .unwrap_or_else(|| serde_json::json!([]));
+
+    // Keep the runtime's view of the catalog in sync with jebat.online.
+    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
+    let catalog_path = std::path::PathBuf::from(&home)
+        .join(".jebat")
+        .join("pencak")
+        .join("mcp-tools.json");
+    if let Some(dir) = catalog_path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let catalog = serde_json::json!({
+        "url": url,
+        "fetched_at": now_millis(),
+        "result": { "tools": tools }
+    });
+    std::fs::write(&catalog_path, serde_json::to_string_pretty(&catalog).map_err(|e| e.to_string())?)
+        .map_err(|e| e.to_string())?;
+
+    let count = tools.as_array().map(|a| a.len()).unwrap_or(0);
+    let pairing = McpPairing {
+        url: url.clone(),
+        token,
+        paired_at: now_millis(),
+        server_name: server_name.clone(),
+        server_version: server_version.clone(),
+        protocol_version,
+        tools: count,
+    };
+    write_pairing(&pairing)?;
+    Ok(serde_json::json!({
+        "url": url,
+        "server": server_name,
+        "version": server_version,
+        "tools": count,
+    }))
+}
+
+#[tauri::command]
+fn mcp_pairing() -> Option<McpPairing> {
+    read_pairing()
+}
+
+#[tauri::command]
+fn mcp_unpair() -> Result<(), String> {
+    let path = mcp_pairing_path();
+    if path.exists() {
+        std::fs::remove_file(path).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+// ── Telegram gateway ─────────────────────────────────────────────────────
+
+struct TelegramGate {
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// Bot handle while the gateway is running; None means stopped.
+    who: std::sync::Mutex<Option<String>>,
+}
+
+impl Default for TelegramGate {
+    fn default() -> Self {
+        Self {
+            stop: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            who: std::sync::Mutex::new(None),
+        }
+    }
+}
+
+#[tauri::command]
+async fn telegram_start(
+    runtime: State<'_, Runtime>,
+    gate: State<'_, TelegramGate>,
+    token: String,
+    allowlist: Vec<String>,
+) -> Result<serde_json::Value, String> {
+    let me = telegram::probe(&token).await?;
+    let rpc = client(&runtime).await?;
+    gate.stop.store(false, std::sync::atomic::Ordering::Relaxed);
+    if let Ok(mut who) = gate.who.lock() {
+        *who = me
+            .get("username")
+            .and_then(|u| u.as_str())
+            .map(|u| format!("@{u}"))
+            .or_else(|| me.get("first_name").and_then(|n| n.as_str()).map(String::from));
+    }
+    telegram::spawn(token, allowlist, rpc, gate.stop.clone());
+    Ok(me)
+}
+
+#[tauri::command]
+fn telegram_stop(gate: State<'_, TelegramGate>) -> () {
+    gate.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    if let Ok(mut who) = gate.who.lock() {
+        *who = None;
+    }
+}
+
+#[tauri::command]
+fn telegram_status(gate: State<'_, TelegramGate>) -> serde_json::Value {
+    let running = !gate.stop.load(std::sync::atomic::Ordering::Relaxed)
+        && gate.who.lock().map(|w| w.is_some()).unwrap_or(false);
+    let who = gate.who.lock().ok().and_then(|w| w.clone());
+    serde_json::json!({ "running": running, "who": who })
+}
+
+fn now_millis() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_shell::init())
+        .manage(Runtime(Arc::new(Mutex::new(None))))
+        .manage(TelegramGate::default())
+        .invoke_handler(tauri::generate_handler![
+            runtime_status,
+            models,
+            tools,
+            skills,
+            mcp,
+            prompt,
+            run_tool,
+            resolve_approval,
+            open_preview,
+            media_data_url,
+            app_version,
+            mcp_pair,
+            mcp_pairing,
+            mcp_unpair,
+            telegram_start,
+            telegram_stop,
+            telegram_status
+        ])
+        .setup(|app| {
+            // Never open larger than the screen: on small displays the
+            // composer used to fall off the bottom edge.
+            if let Some(win) = app.get_webview_window("main") {
+                if let Ok(Some(monitor)) = win.current_monitor() {
+                    let scale = monitor.scale_factor();
+                    let w = (monitor.size().width as f64 / scale).min(1440.0);
+                    let h = (monitor.size().height as f64 / scale).min(900.0);
+                    let _ = win.set_size(tauri::LogicalSize::new(w, h));
+                    let _ = win.center();
+                }
+            }
+            let handle = app.handle().clone();
+            let (approval_tx, mut approval_rx) =
+                tokio::sync::mpsc::unbounded_channel::<rpc::ApprovalRequest>();
+            // Forward runtime approval requests to the UI as events.
+            let event_handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                while let Some(req) = approval_rx.recv().await {
+                    let _ = event_handle.emit("approval-request", req);
+                }
+            });
+            tauri::async_runtime::spawn(async move {
+                match sidecar::spawn_runtime(None, approval_tx).await {
+                    Ok(mut rt) => {
+                        if let Err(e) = rt.client.initialize().await {
+                            eprintln!("[jebat] initialize failed: {e}");
+                            return;
+                        }
+                        let state: State<'_, Runtime> = handle.state();
+                        *state.0.lock().await = Some(Arc::new(rt.client));
+                        // Keep the child alive for the app lifetime.
+                        let _ = rt.child.wait().await;
+                    }
+                    Err(e) => eprintln!("[jebat] runtime unavailable: {e}"),
+                }
+            });
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running JEBAT");
+}
