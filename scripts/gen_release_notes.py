@@ -55,6 +55,7 @@ def group(subjects: list[str]) -> OrderedDict[str, list[str]]:
     buckets: dict[str, list[str]] = OrderedDict((title, []) for _, (title, _) in GROUPS.items())
     buckets[OTHER[0]] = []
     for subject in subjects:
+        subject = subject.strip().rstrip('"')  # git subjects can end on a quote from a revert
         head, _, rest = subject.partition(":")
         kind = head.split("(")[0].strip().lower()
         text = rest.strip() or subject
