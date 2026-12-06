@@ -18,17 +18,20 @@ Structure, kept deliberately small:
 from __future__ import annotations
 
 import asyncio
-import signal
 import time
-from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
 from ..config import load_config
-from ..session import SessionManager
 from .commands import *  # noqa: F401,F403 -- importing the module registers its commands
 from .repl_session import ReplSession
 from .ui import COMMANDS, RICH_AVAILABLE, console, print_md, resolve
+from .input_box import close_box, prompt_text
+from .cards import detail as card_detail, header as card_header, status as card_status
+from .palette import render, suggest
+from .overlay import render as overlay_render
+from .picker import choose
+from .wordmark import splash
 
 try:  # history-aware input when available
     from prompt_toolkit import PromptSession
@@ -71,7 +74,22 @@ class ReplLoop:
         self._on_message: Callable[[str], str] | None = None
         self._prompt: Any = None
 
-        self.resume(session_id) if session_id else self.session.create_or_load()
+        self._start(session_id)
+
+    def _start(self, session_id: str | None) -> None:
+        """Resume [session_id], or -- on a bare start -- let the picker choose one, then load it."""
+        if session_id:
+            self.resume(session_id)
+            return
+        recent = self.session.list_sessions(limit=9)
+        choice = choose(recent)
+        if choice is None:
+            self.running = False
+            self.resume(self.session.create_or_load())
+        elif choice:
+            self.resume(choice)
+        else:
+            self.session.create_or_load()
 
     # ── state ─────────────────────────────────────────────────────────────────
 
@@ -106,16 +124,22 @@ class ReplLoop:
 
     # ── input ─────────────────────────────────────────────────────────────────
 
-    async def _read_line(self, prompt: str = "\n> ") -> str:
+    async def _read_line(self) -> str:
         if PROMPT_TOOLKIT_AVAILABLE and self._prompt is None:
             HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
             self._prompt = PromptSession(history=FileHistory(str(HISTORY_FILE)))
-        if self._prompt is not None:
-            try:
-                return (await self._prompt.prompt_async(prompt)).strip()
-            except (EOFError, KeyboardInterrupt):
-                raise
-        return input(prompt).strip()
+        facts = (self.provider, self.model, self.safety_mode, self.session.message_count())
+        prompt = prompt_text(*facts)
+        try:
+            if self._prompt is not None:
+                line = await self._prompt.prompt_async(prompt)
+            else:
+                line = input(prompt)
+        finally:
+            bottom = close_box(*facts)
+            if bottom:
+                print(bottom)
+        return line.strip()
 
     # ── the loop ──────────────────────────────────────────────────────────────
 
@@ -142,13 +166,15 @@ class ReplLoop:
         except ValueError:  # not in the main thread: nothing to install
             original = None
 
-        self.say(f"\n  JEBAT REPL -- session {self.session_id}", style="bold green")
-        self.say(f"  {datetime.now():%A, %d %B %Y %H:%M}", style="dim")
-        if self.ephemeral:
-            self.say("  EPHEMERAL mode -- messages not saved", style="yellow")
-        self.say(f"  Model: {self.provider}/{self.model}", style="dim")
-        self.say(f"  Safety: {self.safety_mode}", style="dim")
-        self.say("  Type /help for commands, /quit to exit\n", style="dim")
+
+        splash(
+            self.say,
+            provider=self.provider,
+            model=self.model,
+            safety=self.safety_mode,
+            session_id=self.session_id,
+            ephemeral=self.ephemeral,
+        )
 
         if not self.ephemeral:
             recent = self.session.load_history(limit=5)
@@ -183,11 +209,14 @@ class ReplLoop:
 
     async def dispatch(self, line: str) -> None:
         """Handle one typed line: a slash command, or a message to the agent."""
+        if line == "?":
+            self.say(overlay_render())
+            return
         if line.startswith("/"):
             name, _, rest = line[1:].partition(" ")
             entry = resolve(name)
             if entry is None:
-                self.say(f"  Unknown command: /{name}. Type /help.", style="yellow")
+                self.say(render(suggest(name)), style="yellow")
                 return
             entry.handler(self, rest.strip())
             return
@@ -233,15 +262,14 @@ class ReplLoop:
         elapsed = time.time() - started
 
         for step in result.tool_calls_made:
-            icon = "SKIP" if not step.approved else ("ERR" if step.error is not None else "OK")
-            style = "green" if icon == "OK" else ("yellow" if icon == "SKIP" else "red")
-            detail = "".join(
-                f" {k}={str(v)[:60]}" for k, v in list((step.params or {}).items())[:2]
+            mark = card_status(step.approved, step.error)
+            style = "green" if mark == "OK" else ("yellow" if mark == "SKIP" else "red")
+            self.say(
+                "  " + card_header(step.tool_name, step.params, step.duration_ms, step.approved, step.error),
+                style,
             )
-            line = f"  [{icon}] {step.tool_name}({detail.strip()}) -- {step.duration_ms or '?'}ms"
             if step.error:
-                line += f"  error: {step.error[:80]}"
-            self.say(line, style)
+                self.say(card_detail(step.error), style="red")
 
         stats = [f"provider: {result.provider_used}"] if result.provider_used else []
         if result.iterations_used > 1:
