@@ -14,6 +14,7 @@ import {
   Server,
   BarChart3,
   ClipboardList,
+  Gamepad2,
   ChevronLeft,
   ChevronRight,
   LogOut,
@@ -23,6 +24,7 @@ import { useAuthStore } from '@/store/auth';
 const navigation = [
   { name: 'Chat', href: '/dashboard/chat', icon: MessageSquare },
   { name: 'Missions', href: '/dashboard/missions', icon: ClipboardList },
+  { name: 'Game Studio', href: '/dashboard/game-studio', icon: Gamepad2 },
   { name: 'Memories', href: '/dashboard/memories', icon: Database },
   { name: 'Agents', href: '/dashboard/agents', icon: Bot },
   { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart3 },
