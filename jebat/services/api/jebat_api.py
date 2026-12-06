@@ -1114,6 +1114,60 @@ async def execute_swarm_task(request: SwarmTaskRequest):
         ) from exc
 
 
+
+# ==================== Game Studio ====================
+
+
+class GameCompileRequest(BaseModel):
+    """Compile a prompt into a GameSpec (and optionally audit or build it)."""
+
+    prompt: str = Field(..., description="What the game is, in words")
+    engine: str = Field("phaser", description="phaser or godot")
+    genre: str = Field("", description="Lock the genre instead of inferring it")
+
+
+class GameBuildRequest(GameCompileRequest):
+    """Build a compiled game to disk and play it headlessly."""
+
+    out_dir: str = Field(..., description="Where to write the project")
+    playtest: bool = Field(True, description="Run the headless playtest (web)")
+
+
+@app.post("/api/v1/game/compile", tags=["Game Studio"])
+async def game_compile(request: GameCompileRequest):
+    """Compile a prompt to a validated GameSpec and return the anti-slop audit."""
+    from jebat.features.game_studio.design import audit_spec
+    from jebat.features.game_studio.spec import compile_spec
+
+    try:
+        spec = compile_spec(
+            request.prompt, engine=request.engine, locks={"genre": request.genre} if request.genre else None
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {
+        "spec": spec.model_dump(),
+        "digest": spec.digest(),
+        "audit": audit_spec(spec).report(),
+    }
+
+
+@app.post("/api/v1/game/build", tags=["Game Studio"])
+async def game_build_endpoint(request: GameBuildRequest):
+    """Write a compiled game to disk and play it headlessly -- one call."""
+    import asyncio
+
+    from jebat.features.game_studio.studio import build_game
+
+    try:
+        result = await asyncio.to_thread(
+            build_game, request.prompt, request.out_dir, request.engine, 0, request.playtest
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return result.to_dict()
+
+
 # ==================== Run Server ====================
 
 
