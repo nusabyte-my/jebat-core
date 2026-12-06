@@ -133,6 +133,48 @@ def _pick(rng: random.Random, rewards: list[Reward]) -> Reward:
     return rewards[-1]
 
 
+def dps(attack: int, defense: int, crit: float = 0.1, crit_mult: float = 1.5) -> float:
+    """Expected damage per hit against [defense], with a flat crit model.
+
+    defense reduces damage by a diminishing ratio (defense / (defense + 50)),
+    so a stat point never makes a hit negative and stacking defence has
+    diminishing returns -- the plan's "balance skill trees using
+    prerequisites and opportunity costs" needs a shape, not a constant.
+    """
+    mitigation = defense / (defense + 50)
+    base = max(1.0, attack * (1 - mitigation))
+    return base * (1 + crit * (crit_mult - 1))
+
+
+def duel(
+    player: dict[str, int],
+    enemy: dict[str, int],
+    seed: int = 0,
+    max_rounds: int = 200,
+) -> dict[str, Any]:
+    """A seeded, turn-based duel between two stat blocks: who wins, and how fast.
+
+    Deterministic for a seed: the crit rolls come from it. The first to 0 HP
+    loses; a draw is a timeout, reported as such rather than as a win.
+    """
+    rng = random.Random(f"duel:{seed}:{sorted(player.items())}:{sorted(enemy.items())}")
+    hp = {"player": player.get("hp", 50), "enemy": enemy.get("hp", 50)}
+    rounds = 0
+    while hp["player"] > 0 and hp["enemy"] > 0 and rounds < max_rounds:
+        rounds += 1
+        for attacker, defender in (("player", "enemy"), ("enemy", "player")):
+            # A combatant who has fallen does not strike: the defender is
+            # checked first, and the attacker too, so a kill ends the round.
+            if hp[defender] <= 0 or hp[attacker] <= 0:
+                continue
+            crit = rng.random() < 0.1
+            attack = player.get("attack", 10) if attacker == "player" else enemy.get("attack", 10)
+            hit = max(1, round(attack * (1.5 if crit else 1)))
+            hp[defender] = max(0, hp[defender] - hit)
+    winner = "player" if hp["enemy"] <= 0 < hp["player"] else "enemy" if hp["player"] <= 0 < hp["enemy"] else "draw"
+    return {"winner": winner, "rounds": rounds, "hp": hp, "seed": seed, "timedOut": rounds >= max_rounds and min(hp.values()) > 0}
+
+
 def simulate(
     spec: ProgressionSpec,
     seed: int = 0,
