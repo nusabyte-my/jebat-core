@@ -31,6 +31,7 @@ from .input_box import close_box, prompt_text
 from .cards import detail as card_detail, header as card_header, status as card_status
 from .palette import render, suggest
 from .overlay import render as overlay_render
+from .completion import JebatCompleter
 from .picker import choose
 from .wordmark import splash
 
@@ -128,7 +129,10 @@ class ReplLoop:
     async def _read_line(self) -> str:
         if PROMPT_TOOLKIT_AVAILABLE and self._prompt is None:
             HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
-            self._prompt = PromptSession(history=FileHistory(str(HISTORY_FILE)))
+            self._prompt = PromptSession(
+                history=FileHistory(str(HISTORY_FILE)),
+                completer=JebatCompleter(),
+            )
         facts = (self.provider, self.model, self.safety_mode, self.session.message_count())
         prompt = prompt_text(*facts)
         try:
