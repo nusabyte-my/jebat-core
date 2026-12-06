@@ -25,6 +25,7 @@ from typing import Any, Callable
 
 from ..config import load_config
 from .commands import *  # noqa: F401,F403 -- importing the module registers its commands
+from .agents_cmd import *  # noqa: F401,F403 -- registers /agents
 from .repl_session import ReplSession
 from .ui import COMMANDS, RICH_AVAILABLE, console, print_md, resolve
 from .input_box import close_box, prompt_text
@@ -132,6 +133,8 @@ class ReplLoop:
             self._prompt = PromptSession(
                 history=FileHistory(str(HISTORY_FILE)),
                 completer=JebatCompleter(),
+                # Ctrl+R searches history as you type, like the shell it borrows the key from.
+                enable_history_search=True,
             )
         facts = (self.provider, self.model, self.safety_mode, self.session.message_count())
         prompt = prompt_text(*facts)
