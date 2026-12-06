@@ -123,30 +123,31 @@ def scoped_process(scope: ExecutionScope) -> Iterator[ExecutionScope]:
 
 
 async def run_scoped(scope: ExecutionScope, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
-    """Run [fn] (sync or async) with the tenant's cwd and env, restoring both afterwards."""
+    """Run [fn] (sync or async) with the tenant's cwd and env, restoring both afterwards.
+
+    The result's kind decides where it runs, not fn's declaration: calling an
+    async function returns a coroutine whether fn is ``async def`` or a lambda
+    around one, and either must be awaited under the tenant's scope.
+    """
     import asyncio
     import inspect
 
-    if inspect.iscoroutinefunction(fn):
-        # async: swap the process state around the await, restore in finally
-        old_cwd = os.getcwd()
-        env = scope.env()
-        old_env = dict(os.environ)
-        try:
-            os.chdir(scope.cwd)
-            os.environ.clear()
-            os.environ.update(env)
-            return await fn(*args, **kwargs)
-        finally:
-            os.chdir(old_cwd)
-            os.environ.clear()
-            os.environ.update(old_env)
-    return await asyncio.to_thread(lambda: _run_sync(scope, fn, args, kwargs))
-
-
-def _run_sync(scope: ExecutionScope, fn: Callable, args: tuple, kwargs: dict) -> Any:
-    with scoped_process(scope):
-        return fn(*args, **kwargs)
+    old_cwd = os.getcwd()
+    env = scope.env()
+    old_env = dict(os.environ)
+    try:
+        os.chdir(scope.cwd)
+        os.environ.clear()
+        os.environ.update(env)
+        result = fn(*args, **kwargs)
+        if inspect.isawaitable(result):
+            return await result
+        # A sync call: it has already run, inside the scope.
+        return result
+    finally:
+        os.chdir(old_cwd)
+        os.environ.clear()
+        os.environ.update(old_env)
 
 
 __all__ = [

@@ -91,3 +91,50 @@ def test_a_failing_call_still_restores(base) -> None:
     with pytest.raises(RuntimeError):
         asyncio.run(run_scoped(scope, boom))
     assert os.getcwd() == before
+
+
+def test_a_subagent_with_a_tenant_runs_scoped(base, monkeypatch) -> None:
+    import jebat.core.delegation as delegation
+
+    seen = {}
+
+    async def fake_loop(self, **kwargs):
+        seen["cwd"] = os.getcwd()
+        seen["home"] = os.environ.get("HOME")
+        seen["tenant"] = os.environ.get("JEBAT_TENANT")
+        return {"response": "done", "tool_calls": [], "tokens": {}, "iterations": 1, "success": True}
+
+    monkeypatch.setattr(delegation.DelegationManager, "_run_isolated_loop", fake_loop)
+    monkeypatch.setattr(delegation.DelegationManager, "_create_isolated_toolset", lambda self, names: {})
+    monkeypatch.setattr(delegation.DelegationManager, "_build_subagent_system_prompt", lambda self, **kw: "sys")
+    monkeypatch.setattr(delegation.execution_scope if hasattr(delegation, "execution_scope") else object, "__doc__", None, raising=False) if False else None
+    import jebat.core.execution_isolation as iso
+
+    real_scope = iso.execution_scope
+    monkeypatch.setattr(iso, "execution_scope", lambda user_id, base_dir=None: real_scope(user_id, base))
+
+    async def run():
+        manager = delegation.DelegationManager()
+        return await manager.spawn_subagent(delegation.SubagentConfig(goal="g", tenant="alice", timeout=10))
+
+    result = asyncio.run(run())
+    assert result.success
+    assert Path(seen["cwd"]) == (base / "alice").resolve()
+    assert seen["home"] == str((base / "alice").resolve())
+    assert seen["tenant"] == "alice"
+
+
+def test_a_subagent_without_a_tenant_keeps_the_process_scope(monkeypatch) -> None:
+    import jebat.core.delegation as delegation
+
+    seen = {}
+
+    async def fake_loop(self, **kwargs):
+        seen["tenant"] = os.environ.get("JEBAT_TENANT")
+        return {"response": "done", "tool_calls": [], "tokens": {}, "iterations": 1, "success": True}
+
+    monkeypatch.setattr(delegation.DelegationManager, "_run_isolated_loop", fake_loop)
+    monkeypatch.setattr(delegation.DelegationManager, "_create_isolated_toolset", lambda self, names: {})
+    monkeypatch.setattr(delegation.DelegationManager, "_build_subagent_system_prompt", lambda self, **kw: "sys")
+    asyncio.run(delegation.DelegationManager().spawn_subagent(delegation.SubagentConfig(goal="g", timeout=10)))
+    assert seen["tenant"] is None
