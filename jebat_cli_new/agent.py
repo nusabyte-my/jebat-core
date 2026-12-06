@@ -28,6 +28,9 @@ class AgentStep:
     prompt: str
     response: CompletionResponse
     tool_actions: List[str] = field(default_factory=list)
+    # One record per tool call, for hosts that show the work as it happened:
+    # what ran, for how long, whether it worked, and the start of its output.
+    tool_log: List[dict] = field(default_factory=list)
     plan: Optional[str] = None
     observation: Optional[str] = None
     steps: List[str] = field(default_factory=list)
@@ -662,6 +665,8 @@ class AgentLoop:
         self.model = model
         self.messages: List[AgentMessage] = []
         self.max_iterations = 8
+        # Output tokens per completion; a host may raise it per call.
+        self.max_output_tokens = 4096
         self.yolo = yolo
         self.auto_commit = auto_commit
         self.style = style  # "jebat" or "openmanus"
@@ -677,19 +682,20 @@ class AgentLoop:
         )
 
     def _call_provider(self, prompt: str, provider: str, model: str,
-                        temperature: float = 0.2, max_tokens: int = 4096) -> CompletionResponse:
+                        temperature: float = 0.2, max_tokens: int | None = None) -> CompletionResponse:
         """Call the provider through the registry or fallback to ollama runner."""
+        budget = max_tokens if max_tokens is not None else self.max_output_tokens
         bounded = budget_input(
             prompt,
             context_window=self.context_window,
-            max_output_tokens=max_tokens,
+            max_output_tokens=budget,
             model=model,
             provider=provider,
         )
         impl = self.registry.get(provider)
         if impl:
             req = CompletionRequest(provider=provider, model=model, prompt=bounded.prompt,
-                                    temperature=temperature, max_tokens=max_tokens)
+                                    temperature=temperature, max_tokens=budget)
             try:
                 response = impl.complete(req)
                 reported_tokens = getattr(response, "tokens_used", 0)
@@ -714,7 +720,7 @@ class AgentLoop:
         try:
             from jebat_cli_new.runner import ollama_complete
             text, latency_ms = ollama_complete(model=model, prompt=bounded.prompt,
-                                               temperature=temperature, max_tokens=max_tokens)
+                                               temperature=temperature, max_tokens=budget)
             usage = usage_from_texts(bounded.prompt, text, model=model, provider=provider)
             return CompletionResponse(text=text, model=model, provider=provider,
                                      tokens_used=usage.total_tokens, latency_ms=latency_ms)
@@ -746,6 +752,7 @@ class AgentLoop:
 
         iteration = 0
         all_tool_actions: List[str] = []
+        all_tool_log: List[dict] = []
         total_tokens = 0
         last_text = ""
         final_answer: Optional[str] = None
@@ -842,7 +849,14 @@ class AgentLoop:
                 t_start = time.time()
                 raw_result = self.tool_executor(tool_name, tool_args, yolo=self.yolo)
                 lat_ms = (time.time() - t_start) * 1000
-                is_err = raw_result.startswith("[TOOL_SCHEMA_ERROR") or "Error" in raw_result[:20]
+                is_err = raw_result.startswith(("[TOOL_SCHEMA_ERROR", "Unknown", "There is no `")) or "Error" in raw_result[:20]
+                all_tool_log.append({
+                    "tool": tool_name,
+                    "args": tool_args if isinstance(tool_args, dict) else {},
+                    "ms": int(lat_ms),
+                    "ok": not is_err,
+                    "out": raw_result[:600],
+                })
 
                 # ── Autonomous AGI Reflexion Gate ──
                 try:
@@ -938,6 +952,7 @@ class AgentLoop:
                 latency_ms=last_latency,
             ),
             tool_actions=all_tool_actions,
+            tool_log=all_tool_log,
             plan=last_text if plan else None,
             observation=final_answer,
             steps=_extract_steps(last_text) if plan else [],

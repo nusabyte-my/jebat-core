@@ -914,10 +914,11 @@ def execute_tool(name: str, args: Dict[str, Any], yolo: bool = False) -> str:
                             cprint(f"  {C.DIM}... {len(diff_lines) - 40} more lines{C.RESET}")
                         cprint(f"  {C.BORDER}{'─' * 70}{C.RESET}")
                         try:
-                            choice = input(f"  {C.NEON_AMBER}Apply?{C.RESET} [{C.GREEN}a{C.RESET}]pply / [{C.RED}r{C.RESET}]eject: ").strip().lower()
-                            if choice not in ('a', 'apply', 'y', 'yes', ''):
+                            from jebat_cli_new.safety import confirm_action
+
+                            if not confirm_action(f"Apply changes to {path}", f"+{adds} -{dels}"):
                                 return f"REJECTED: write to {path} cancelled by user"
-                        except (EOFError, KeyboardInterrupt):
+                        except Exception:
                             return f"REJECTED: write to {path} cancelled"
                 except Exception:
                     pass  # Fall through to write if diff fails
@@ -1004,7 +1005,18 @@ def execute_tool(name: str, args: Dict[str, Any], yolo: bool = False) -> str:
         elif name == "export_backup":
             return tool_export_backup(args.get("output"))
 
-        return f"Unknown tool: {name}"
+        # Not one of the built-ins above: it may live in the shared registry
+        # (feature tools such as agent_sandbox), which the module-level
+        # executor knows how to reach.
+        from jebat_cli_new.tools import execute_tool as _execute_shared
+
+        out = _execute_shared(name, args, yolo=yolo)
+        if out.startswith("Unknown shared tool") and name in ("shell", "bash", "terminal", "run_command", "exec"):
+            return (
+                f"There is no `{name}` tool. To run a command, call agent_sandbox with "
+                'agent_id="<your agent id>" and shell="<the command>".'
+            )
+        return out
 
     except Exception as e:
         return f"Error: {e}"
@@ -1978,6 +1990,8 @@ class AgentStep:
     prompt: str
     response: CompletionResponse
     tool_actions: List[str] = field(default_factory=list)
+    # One record per tool call, for hosts that show the work as it happened.
+    tool_log: List[dict] = field(default_factory=list)
     plan: Optional[str] = None
     observation: Optional[str] = None
     steps: List[str] = field(default_factory=list)
@@ -1986,6 +2000,29 @@ class AgentStep:
 
 
 def _parse_tool_calls(text: str) -> List[dict]:
+    # Fully closed `<tool_call>name<arg_key>k</arg_key><arg_value>v</arg_value>…</tool_call>`:
+    # read it strictly first, so one argument can never swallow the next.
+    strict = []
+    for m in re.finditer(
+        r"<tool_call>\s*([A-Za-z_][A-Za-z0-9_]*)\s*((?:<arg_key>.*?</arg_key>\s*<arg_value>.*?</arg_value>\s*)+)\s*</tool_call>",
+        text, re.S,
+    ):
+        pairs = re.findall(r"<arg_key>(.*?)</arg_key>\s*<arg_value>(.*?)</arg_value>", m.group(2), re.S)
+        if pairs:
+            strict.append({"tool": m.group(1), "args": {k.strip(): v.strip() for k, v in pairs}})
+    if strict:
+        return strict
+    # The agent module's parser understands every call shape the system prompt
+    # asks for, including `<tool_call>name<arg_key>k</arg_key><arg_value>v</arg_value>`.
+    # Try it first; the JSON-only reader below stays as the fallback.
+    try:
+        from jebat_cli_new.agent import _parse_tool_calls as _rich_parse
+
+        rich = [c for c in _rich_parse(text) if c.get("tool")]
+        if rich:
+            return rich
+    except Exception:
+        pass
     calls = []
     in_block = False
     lines = []
@@ -2336,7 +2373,10 @@ class Agent:
         self.iterations = 0
 
     def _estimate_context_tokens(self, messages):
-        total_chars = sum(len(m.get("content", "")) for m in messages)
+        total_chars = sum(
+            len(m.get("content", "") or "") if isinstance(m, dict) else len(getattr(m, "content", "") or "")
+            for m in messages
+        )
         return total_chars // 4
 
     def _call_llm(self, messages, provider=None, model=None):
@@ -2354,7 +2394,8 @@ class Agent:
             prompt = mode_prefix + (messages[-1]["content"] if messages else "")
             req = CompletionRequest(
                 provider=cfg.kind, model=model or cfg.model,
-                prompt=prompt, temperature=0.2, max_tokens=4096
+                prompt=prompt, temperature=0.2,
+                max_tokens=getattr(self, "max_output_tokens", 4096)
             )
             if kind == "ollama":
                 provider_impl = OllamaProviderImpl(cfg)
@@ -2418,7 +2459,7 @@ class Agent:
                 "answer_preview": answer[:300],
                 "mode": self.mode,
                 "model": self.registry.get_active().model if self.registry.get_active() else "?",
-                "tools_used": len([m for m in self.messages if m.role == "user" and "TOOL_RESULT" in m.get("content", "")]),
+                "tools_used": len([m for m in self.messages if getattr(m, "role", None) == "user" and "TOOL_RESULT" in str(m.get("content", "") if isinstance(m, dict) else getattr(m, "content", ""))]),
             }))
         # Store file context
         for m in self.messages:
@@ -2484,7 +2525,8 @@ class Agent:
                     prompt += f"Assistant: {m['content']}\n"
             req = CompletionRequest(
                 provider=cfg.kind, model=cfg.model,
-                prompt=prompt, temperature=0.2, max_tokens=4096
+                prompt=prompt, temperature=0.2,
+                max_tokens=getattr(self, "max_output_tokens", 4096)
             )
             if kind == "ollama":
                 provider_impl = OllamaProviderImpl(cfg)
@@ -2507,6 +2549,7 @@ class Agent:
         """Execute a single task with tool loop."""
         self.iterations = 0
         tool_actions = []
+        tool_log = []
         start_time = time.time()
         cfg = self.registry.get_active()
         if provider:
@@ -2561,6 +2604,14 @@ class Agent:
                 if len(_TOOL_LOG) > 50:
                     _TOOL_LOG.pop(0)
                 tool_actions.append(f"{name}({self._summarize_tool_args(name, args)})")
+                # Structured twin of the line above, for hosts that show each
+                # call as it happened.
+                tool_log.append({
+                    "tool": name, "args": args if isinstance(args, dict) else {},
+                    "ms": int(tool_ms),
+                    "ok": not (result.startswith(("[TOOL_SCHEMA_ERROR", "Unknown", "There is no `")) or result[:20].startswith("Error")),
+                    "out": result[:600],
+                })
                 messages.append({"role": "assistant", "content": text})
                 messages.append({"role": "user", "content": f"TOOL_RESULT[{name}]: {result[:2000]}"})
 
@@ -2598,6 +2649,7 @@ class Agent:
             response=CompletionResponse(text=final_answer, model=model_str, provider=cfg.kind if cfg else "",
                                        tokens_used=self.total_tokens, latency_ms=elapsed_ms),
             tool_actions=tool_actions,
+            tool_log=tool_log,
             tokens=self.total_tokens,
             latency_ms=elapsed_ms,
         )
