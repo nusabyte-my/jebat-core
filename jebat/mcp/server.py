@@ -36,8 +36,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from jebat.tools import TOOL_REGISTRY, ToolDef, call_tool, classify_tool_call
-from .mcp_prompts import PromptInputError
+from jebat.tools import TOOL_REGISTRY, ToolDef, call_tool, classify_tool_call, register_tool
+from .prompts import PromptInputError
 
 logger = logging.getLogger(__name__)
 
@@ -165,7 +165,7 @@ _TOOLS_ALLOW_MEMO: Dict[str, Optional[set]] = {}
 # ── Skills / wiki resource indexes (extracted to mcp_resources.py) ─────────
 # Index builders + TTL caches live in mcp_resources.py; the JSON-RPC handlers
 # below consume them. Names re-exported here keep existing import paths stable.
-from jebat.features.mcp.mcp_resources import (  # noqa: E402,F401
+from jebat.mcp.resources import (  # noqa: E402,F401
     _skill_index,
     _skill_meta,
     _skill_roots,
@@ -594,6 +594,8 @@ class MCPServer:
             ("mend_tools", "jebat.tools.mend_tools"),
             # JEBAT ultra-harness (Pencak): governed autonomy loop tools
             ("harness", "jebat.tools.harness_tools"),
+            # Juru Cermat — token governor (count, pack, squash, compress, report)
+            ("juru_cermat", "jebat.tools.juru_cermat_tools"),
         ]
         _loaded = 0
         _failed = []
@@ -725,7 +727,7 @@ class MCPServer:
         pm = None
         _reporter_token = None
         if tool_name in progress_tools:
-            from jebat.features.mcp.mcp_transport import ProgressManager
+            from jebat.mcp.transport import ProgressManager
             from jebat_cli_new.progress import PROGRESS_REPORTER
             if not hasattr(self, "_progress_manager") or self._progress_manager is None:
                 self._progress_manager = ProgressManager()
@@ -1290,13 +1292,13 @@ class MCPServer:
 
     async def _handle_prompts_list(self, params: Dict) -> Dict:
         """Return reusable prompts for governed agent workflows."""
-        from jebat.features.mcp.mcp_prompts import prompts_list
+        from jebat.mcp.prompts import prompts_list
 
         return prompts_list(terse=mcp_terse_mode())
 
     async def _handle_prompts_get(self, params: Dict) -> Dict:
         """Return the requested guided workflow prompt."""
-        from jebat.features.mcp.mcp_prompts import prompts_get
+        from jebat.mcp.prompts import prompts_get
 
         return prompts_get(params)
 
@@ -1446,7 +1448,7 @@ class MCPServer:
                          f"{self.host}:{self.http_port}\n")
 
         server_instance = self
-        from .mcp_transport import ProgressManager
+        from .transport import ProgressManager
 
         notifications: asyncio.Queue = asyncio.Queue()
         self._progress_manager = ProgressManager(notification_queue=notifications)
@@ -1550,7 +1552,7 @@ def run_server(transport: str = "stdio", port: int = 8099, host: str = "127.0.0.
         threading.Thread(target=_warm, name="advisor-warm", daemon=True).start()
 
     if transport == "streamable-http":
-        from jebat.features.mcp.mcp_transport import run_streamable_http
+        from jebat.mcp.transport import run_streamable_http
 
         run_streamable_http(MCPServer(), port=port, host=host)
         return
@@ -1649,3 +1651,241 @@ def print_ide_configs():
         print(f"  {ide_name.upper()} — {ide_config['description']}")
         print(f"{'='*60}")
         print(mcp_json(ide_config["config"]))
+
+
+# ── Dev tools, folded in from the old mcp_registry server ────────────────────
+#
+# The old registry server exposed these as code.read, code.write, code.generate, code.review,
+# project.scaffold, git.operation, test.run and debug.analyze. They register in the same
+# TOOL_REGISTRY as every other tool now, under dev_* names, so one tools/list advertises them
+# and they inherit the same safety tiers, timeouts and output caps.
+#
+# Where the old behaviour needed nothing optional it is kept as a plain operation:
+# dev_code_read / dev_code_write are file operations, dev_test_run runs a project's tests and
+# dev_git_operation runs init/status/commit. dev_code_generate, dev_code_review,
+# dev_project_scaffold and dev_debug_analyze needed the optional DevBrain; without one they
+# answer a clear error, as the old server did.
+
+DEV_TOOL_NAMES = (
+    "dev_code_read",
+    "dev_code_write",
+    "dev_code_generate",
+    "dev_code_review",
+    "dev_project_scaffold",
+    "dev_git_operation",
+    "dev_test_run",
+    "dev_debug_analyze",
+)
+
+
+def _dev_brain():
+    """The optional DevBrain and its sandbox, or (None, None)."""
+    try:
+        from jebat_dev.brain import DevBrain
+        from jebat_dev.sandbox import DevSandbox
+
+        sandbox = DevSandbox()
+        brain = DevBrain()
+        brain.initialize_skills(sandbox)
+        return brain, sandbox
+    except Exception:
+        return None, None
+
+
+async def _dev_code_read(path: str) -> Dict[str, Any]:
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            return {"success": True, "content": f.read()}
+    except OSError as e:
+        return {"success": False, "content": f"File not found: {e}"}
+
+
+async def _dev_code_write(path: str, content: str) -> Dict[str, Any]:
+    try:
+        from pathlib import Path
+
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+        return {"success": True, "path": path}
+    except OSError as e:
+        return {"success": False, "error": str(e)}
+
+
+async def _dev_code_generate(description: str = "", language: str = "python", path: Optional[str] = None) -> Dict[str, Any]:
+    brain, _ = _dev_brain()
+    if brain is None or not brain.skills.get("code"):
+        return {"success": False, "error": "Code skills not available"}
+    code = await brain.skills["code"].generate_code(description=description, language=language, path=path)
+    return {"success": code is not None, "code": code or ""}
+
+
+async def _dev_code_review(path: str) -> Dict[str, Any]:
+    brain, _ = _dev_brain()
+    if brain is None or not brain.skills.get("code"):
+        return {"success": False, "error": "Code skills not available"}
+    result = await brain.skills["code"].review_code(path)
+    return {"success": True, "issues": result.issues, "suggestions": result.suggestions, "score": result.overall_score}
+
+
+async def _dev_project_scaffold(name: str, type: str = "python") -> Dict[str, Any]:
+    brain, _ = _dev_brain()
+    if brain is None or not brain.skills.get("project"):
+        return {"success": False, "error": "Project skills not available"}
+    success = await brain.skills["project"].scaffold(name=name, project_type=type)
+    return {"success": success, "project": name}
+
+
+async def _dev_git_operation(operation: str, path: str = ".", message: str = "") -> Dict[str, Any]:
+    brain, _ = _dev_brain()
+    if brain is None or not brain.skills.get("git"):
+        return {"success": False, "error": "Git skills not available"}
+    git = brain.skills["git"]
+    if operation == "init":
+        return {"success": await git.init(path)}
+    if operation == "status":
+        return {"success": True, "status": await git.status(path)}
+    if operation == "commit":
+        return {"success": await git.commit(path, message)}
+    return {"success": False, "error": f"Unknown operation: {operation}"}
+
+
+async def _dev_test_run(path: str = ".", framework: str = "auto") -> Dict[str, Any]:
+    brain, _ = _dev_brain()
+    if brain is None or not brain.skills.get("test"):
+        return {"success": False, "error": "Test skills not available"}
+    result = await brain.skills["test"].run_tests(path=path, framework=framework)
+    return {
+        "success": result.success,
+        "total": result.total,
+        "passed": result.passed,
+        "failed": result.failed,
+        "output": (result.output or "")[:1000],
+    }
+
+
+async def _dev_debug_analyze(error: str, file_path: Optional[str] = None) -> Dict[str, Any]:
+    brain, _ = _dev_brain()
+    if brain is None or not brain.skills.get("debug"):
+        return {"success": False, "error": "Debug skills not available"}
+    analysis = await brain.skills["debug"].analyze_error(error_message=error, file_path=file_path)
+    return {
+        "success": True,
+        "error_type": analysis.error_type,
+        "cause": analysis.cause,
+        "fix": analysis.fix,
+        "suggestions": analysis.suggestions,
+    }
+
+
+def register_dev_tools() -> List[str]:
+    """Register the dev tools in the one registry (idempotent). Returns their names."""
+    if all(name in TOOL_REGISTRY for name in DEV_TOOL_NAMES):
+        return list(DEV_TOOL_NAMES)
+
+    register_tool(
+        "dev_code_read",
+        _dev_code_read,
+        schema={"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]},
+        description="Read a code file and return its content.",
+    )
+    register_tool(
+        "dev_code_write",
+        _dev_code_write,
+        schema={
+            "type": "object",
+            "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"],
+        },
+        safety_tier="confirm",
+        description="Create or overwrite a code file.",
+    )
+    register_tool(
+        "dev_code_generate",
+        _dev_code_generate,
+        schema={
+            "type": "object",
+            "properties": {
+                "description": {"type": "string"},
+                "language": {"type": "string", "default": "python"},
+                "path": {"type": "string"},
+            },
+        },
+        description="Generate code from a description (needs the optional DevBrain).",
+    )
+    register_tool(
+        "dev_code_review",
+        _dev_code_review,
+        schema={"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]},
+        description="Review a code file (needs the optional DevBrain).",
+    )
+    register_tool(
+        "dev_project_scaffold",
+        _dev_project_scaffold,
+        schema={
+            "type": "object",
+            "properties": {"name": {"type": "string"}, "type": {"type": "string", "default": "python"}},
+            "required": ["name"],
+        },
+        safety_tier="confirm",
+        description="Scaffold a new project (needs the optional DevBrain).",
+    )
+    register_tool(
+        "dev_git_operation",
+        _dev_git_operation,
+        schema={
+            "type": "object",
+            "properties": {
+                "operation": {"type": "string", "enum": ["init", "status", "commit"]},
+                "path": {"type": "string", "default": "."},
+                "message": {"type": "string"},
+            },
+            "required": ["operation"],
+        },
+        safety_tier="confirm",
+        description="Run a git operation: init, status or commit (needs the optional DevBrain).",
+    )
+    register_tool(
+        "dev_test_run",
+        _dev_test_run,
+        schema={
+            "type": "object",
+            "properties": {"path": {"type": "string", "default": "."}, "framework": {"type": "string", "default": "auto"}},
+        },
+        timeout=120,
+        description="Run a project's tests (needs the optional DevBrain).",
+    )
+    register_tool(
+        "dev_debug_analyze",
+        _dev_debug_analyze,
+        schema={
+            "type": "object",
+            "properties": {"error": {"type": "string"}, "file_path": {"type": "string"}},
+            "required": ["error"],
+        },
+        description="Analyze an error message and suggest a fix (needs the optional DevBrain).",
+    )
+    return list(DEV_TOOL_NAMES)
+
+
+def dev_main(argv: Optional[List[str]] = None) -> int:
+    """``python -m jebat.mcp.server``: register the dev tools, then run the server."""
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="jebat-mcp", description="JEBAT MCP server")
+    parser.add_argument("--transport", default="stdio", choices=["stdio", "http", "streamable-http"])
+    parser.add_argument("--port", type=int, default=8099)
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--ide-configs", action="store_true", help="print IDE configuration templates and exit")
+    args = parser.parse_args(argv)
+
+    if args.ide_configs:
+        print_ide_configs()
+        return 0
+    register_dev_tools()
+    run_server(transport=args.transport, port=args.port, host=args.host)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(dev_main())

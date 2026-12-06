@@ -673,12 +673,29 @@ Memory is tagged per project (`project:<name>`), so one server serves many proje
 
 ### REPL
 
+One REPL: the agent loop and the shell around it (`jebat repl`). Slash commands are a registry, so
+the table below grows by adding a command module, never by editing the loop.
+
 | Command | Purpose |
 |---------|---------|
-| `/mimpi` | Trigger auto-dream |
-| `/memory` | List stored memory |
-| `/mem+` | Store key/value in memory |
-| `/recall` | Search memory by query |
+| `/help` | List every command |
+| `/history [n]` | Recent session history |
+| `/sessions` · `/resume <id>` | List sessions · resume one by id prefix |
+| `/status` · `/context` | Session stats · context-window usage |
+| `/model [provider/]model` · `/provider <name>` | Switch model or provider mid-session |
+| `/preset <name>` · `/mode <name>` | Chat preset · reasoning mode |
+| `/safety auto\|confirm\|dangerous` | Tool approval tier |
+| `/tool <name> [key=val ...]` · `/tools` | Invoke a registered tool · list them |
+| `/sys <text>` · `/ephemeral` · `/reset` · `/save` | System prompt · toggle no-save · clear history · save |
+| `/mimpi` · `/memory` · `/mem+` · `/recall` | auto-dream · list memory · store · search |
+
+### MCP
+
+One MCP package (`jebat/mcp/`) serves both directions: the server (every registered JEBAT tool
+plus the `dev_*` tools: `dev_code_read`, `dev_code_write`, `dev_code_generate`,
+`dev_code_review`, `dev_project_scaffold`, `dev_git_operation`, `dev_test_run`,
+`dev_debug_analyze`) over stdio or stateless Streamable HTTP at `/mcp`, and the client that calls
+other MCP servers as native tools.
 
 ---
 

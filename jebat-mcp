@@ -64,7 +64,8 @@ def main():
         _print_ide_configs()
         return
 
-    from jebat.features.mcp.mcp_server import run_server
+    from jebat.mcp.server import register_dev_tools, run_server
+    register_dev_tools()
     run_server(transport=args.transport, port=args.port, host=args.host)
 
 

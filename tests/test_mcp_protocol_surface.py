@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from jebat.features.mcp import mcp_resources, mcp_server
-from jebat.features.mcp.mcp_server import MCPServer
+from jebat.mcp import resources as mcp_resources, server as mcp_server
+from jebat.mcp.server import MCPServer
 from jebat.tools import TOOL_REGISTRY, ToolDef
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

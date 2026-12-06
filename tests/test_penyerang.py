@@ -48,6 +48,10 @@ class ScriptedLLM:
 
 
 def _workspace(gates):
+    # A fresh root per test: the engine's ledger is append-only, so a shared
+    # root carried an earlier test's harness.propose into the next one.
+    global ROOT
+    ROOT = Path(tempfile.mkdtemp(prefix="phase2-test-"))
     (ROOT / "state").mkdir(parents=True, exist_ok=True)
     (ROOT / "reports").mkdir(parents=True, exist_ok=True)
     (ROOT / "memory" / "L2").mkdir(parents=True, exist_ok=True)

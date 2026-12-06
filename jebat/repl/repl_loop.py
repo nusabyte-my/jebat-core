@@ -1,140 +1,268 @@
-"""Interactive REPL loop with Rich UI.
+"""The JEBAT REPL -- one interactive loop, the agent's and the person's.
 
-Provides the core chat loop with:
-  - Input prompt (Rich-powered)
-  - Message streaming (placeholder for LLM integration)
-  - Session persistence
-  - /help, /exit, /history commands
+This is the merge of the two REPLs that used to exist (``jebat/repl`` and ``jebat/features/repl``):
+it keeps the agentic loop (AgentLoop with real tool-calling, safety modes, presets) and the
+extensible shell around it (slash commands in a registry, a pluggable message handler, a session
+that survives restarts).
+
+Structure, kept deliberately small:
+
+- ``ReplLoop`` owns state and one loop. It does no printing of its own beyond ``say``.
+- Commands live in ``commands.py``, registered on ``ui.COMMANDS``. The loop only splits
+  ``/name rest`` and dispatches.
+- The agent work is one method, ``_run_agent``, which can be replaced by ``set_handler`` for
+  tests or embedding: a handler returns the reply text for a message.
+- Tools go through ``tool_handler.handle_tool_call``, never called directly.
 """
 
-import sys
-from typing import Callable
+from __future__ import annotations
 
+import asyncio
+import signal
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable
+
+from ..config import load_config
+from ..session import SessionManager
+from .commands import *  # noqa: F401,F403 -- importing the module registers its commands
 from .repl_session import ReplSession
-from .tool_handler import handle_tool_call
+from .ui import COMMANDS, RICH_AVAILABLE, console, print_md, resolve
+
+try:  # history-aware input when available
+    from prompt_toolkit import PromptSession
+    from prompt_toolkit.history import FileHistory
+
+    PROMPT_TOOLKIT_AVAILABLE = True
+except ImportError:  # pragma: no cover
+    PROMPT_TOOLKIT_AVAILABLE = False
+
+HISTORY_FILE = Path.home() / ".jebat" / "repl_history"
+
+SAFETY = ("auto", "confirm", "dangerous")
 
 
 class ReplLoop:
-    """Main REPL loop — reads input, calls handler, persists, repeats."""
+    """The interactive REPL: reads a line, dispatches it, persists what happened."""
 
     def __init__(
         self,
         db_path: str | None = None,
-        session_name: str | None = None,
+        session_id: str | None = None,
+        ephemeral: bool = False,
+        system_prompt: str | None = None,
         readonly: bool = False,
     ) -> None:
+        self.config = load_config()
+        self.session = ReplSession(db_path)
+        self.ephemeral = ephemeral
         self._readonly = readonly
-        self._session = ReplSession(db_path=db_path)
-        self._session.create_or_load(session_name)
-        self._running = False
-        self._on_message: Callable[
-            [str], str
-        ] | None = None  # hook for LLM integration
+        self.system_prompt = system_prompt or (
+            "You are JEBAT, a pragmatic engineering assistant. "
+            "Be direct, use tools when appropriate, and keep responses actionable."
+        )
+        self.running = True
+        self.safety_mode = "auto"
+        self.provider_override: str | None = None
+        self.model_override: str | None = None
+        self.preset: str | None = None
+        self.mode: str | None = None
+        self._on_message: Callable[[str], str] | None = None
+        self._prompt: Any = None
 
-    @property
-    def session(self) -> ReplSession:
-        return self._session
+        self.resume(session_id) if session_id else self.session.create_or_load()
+
+    # ── state ─────────────────────────────────────────────────────────────────
 
     @property
     def session_id(self) -> str:
-        return self._session.session_id
+        return self.session.session_id
+
+    @property
+    def provider(self) -> str:
+        return self.provider_override or str(self.config.get("model.provider", "openai"))
+
+    @property
+    def model(self) -> str:
+        return self.model_override or str(self.config.get("model.model", "gpt-4o"))
+
+    def resume(self, session_id: str) -> None:
+        """Make [session_id] current, saying so when it is not found."""
+        try:
+            self.session.create_or_load(session_id)
+        except Exception as e:  # a bad id must not end the REPL
+            self.say(f"  Could not resume {session_id}: {e}", style="yellow")
+            self.session.create_or_load()
+
+    # ── output ────────────────────────────────────────────────────────────────
+
+    def say(self, text: str, style: str = "") -> None:
+        """Print one line, styled when Rich is available."""
+        if RICH_AVAILABLE and console() is not None:
+            console().print(text, style=style) if style else console().print(text)
+        else:
+            print(text)
+
+    # ── input ─────────────────────────────────────────────────────────────────
+
+    async def _read_line(self, prompt: str = "\n> ") -> str:
+        if PROMPT_TOOLKIT_AVAILABLE and self._prompt is None:
+            HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+            self._prompt = PromptSession(history=FileHistory(str(HISTORY_FILE)))
+        if self._prompt is not None:
+            try:
+                return (await self._prompt.prompt_async(prompt)).strip()
+            except (EOFError, KeyboardInterrupt):
+                raise
+        return input(prompt).strip()
+
+    # ── the loop ──────────────────────────────────────────────────────────────
 
     def set_handler(self, handler: Callable[[str], str]) -> None:
-        """Set the message handler (called with user input, returns response)."""
+        """Replace the agent with [handler]: input text in, reply text out (tests, embedding)."""
         self._on_message = handler
 
     def run(self) -> None:
-        """Start the interactive REPL."""
-        self._running = True
-        print(f"JEBAT REPL — session: {self._session.name}")
-        print("Type /help for commands, /exit to quit.\n")
+        """Start the interactive REPL, in or out of a running event loop."""
+        try:
+            asyncio.get_running_loop()
+            running = True
+        except RuntimeError:
+            running = False
+        if running:
+            # Called from inside an async context (an MCP host, a test): cannot block here.
+            raise RuntimeError("ReplLoop.run() is blocking; use `await run_async()` inside a loop")
+        asyncio.run(self.run_async())
 
-        while self._running:
+    async def run_async(self) -> None:
+        original = signal.getsignal(signal.SIGINT)
+        try:
+            signal.signal(signal.SIGINT, self._on_sigint)
+        except ValueError:  # not in the main thread: nothing to install
+            original = None
+
+        self.say(f"\n  JEBAT REPL -- session {self.session_id}", style="bold green")
+        self.say(f"  {datetime.now():%A, %d %B %Y %H:%M}", style="dim")
+        if self.ephemeral:
+            self.say("  EPHEMERAL mode -- messages not saved", style="yellow")
+        self.say(f"  Model: {self.provider}/{self.model}", style="dim")
+        self.say(f"  Safety: {self.safety_mode}", style="dim")
+        self.say("  Type /help for commands, /quit to exit\n", style="dim")
+
+        if not self.ephemeral:
+            recent = self.session.load_history(limit=5)
+            for m in recent[-3:]:
+                label = {"user": "You", "assistant": "JEBAT"}.get(m["role"], m["role"])
+                preview = m["content"][:80] + ("..." if len(m["content"]) > 80 else "")
+                self.say(f"  [{label}] {preview}", style="dim")
+
+        while self.running:
             try:
-                user_input = input("> ").strip()
-            except (KeyboardInterrupt, EOFError):
-                print("\nGoodbye.")
+                line = await self._read_line()
+            except (EOFError, KeyboardInterrupt):
+                self.say("\n  Bye.", style="dim")
                 break
-
-            if not user_input:
+            if not line:
                 continue
+            try:
+                await self.dispatch(line)
+            except (EOFError, KeyboardInterrupt):
+                self.say("\n  (Ctrl+C again to quit, or /quit)", style="dim")
 
-            # Handle built-in commands
-            if user_input.startswith("/"):
-                self._handle_command(user_input)
-                continue
+        if original is not None:
+            signal.signal(signal.SIGINT, original)
 
-            # Persist user message
-            if not self._readonly:
-                self._session.add_message("user", user_input)
+        # Auto-title from the first user message once there is a conversation.
+        if not self.ephemeral and self.session.message_count() >= 2:
+            first = self.session.load_history(limit=1)
+            if first and first[0]["content"]:
+                self.session.retitle(first[0]["content"][:60].strip())
 
-            # Get response
-            if self._on_message:
-                response = self._on_message(user_input)
-            else:
-                response = f"[echo] {user_input}"
+        self.say(f"\n  Session {self.session_id} saved. Bye!\n", style="dim blue")
 
-            print(response)
-
-            # Persist assistant response
-            if not self._readonly:
-                self._session.add_message("assistant", response)
-
-    def _handle_command(self, cmd: str) -> None:
-        parts = cmd.split(maxsplit=1)
-        command = parts[0].lower()
-        arg = parts[1] if len(parts) > 1 else ""
-
-        if command == "/exit" or command == "/quit":
-            self._running = False
-            print("Goodbye.")
-        elif command == "/help":
-            print("Commands:")
-            print("  /help    — show this help")
-            print("  /history — show session history")
-            print("  /clear   — clear screen")
-            print("  /tool    — invoke a registered tool (/tool name key=val ...)")
-            print("  /tools   — list registered tools")
-            print("  /exit    — quit REPL")
-        elif command == "/history":
-            msgs = self._session.load_history(limit=20)
-            for m in msgs:
-                role = m["role"]
-                content = m["content"]
-                if len(content) > 80:
-                    content = content[:77] + "..."
-                print(f"  [{role}] {content}")
-        elif command == "/clear":
-            sys.stdout.write("\033[2J\033[H")
-            sys.stdout.flush()
-        elif command == "/tool":
-            # /tool tool_name key=val key=val ...
-            self._handle_tool(arg)
-        elif command == "/tools":
-            from ..tools import TOOL_REGISTRY
-
-            names = sorted(TOOL_REGISTRY.keys())
-            print(f"Registered tools ({len(names)}):")
-            for n in names:
-                print(f"  {n}")
-        else:
-            print(f"Unknown command: {command}. Type /help for available commands.")
-
-    def _handle_tool(self, arg: str) -> None:
-        """Parse '/tool name key=val ...' and dispatch."""
-        parts = arg.strip().split()
-        if not parts:
-            print("Usage: /tool <name> [key=val ...]")
+    async def dispatch(self, line: str) -> None:
+        """Handle one typed line: a slash command, or a message to the agent."""
+        if line.startswith("/"):
+            name, _, rest = line[1:].partition(" ")
+            entry = resolve(name)
+            if entry is None:
+                self.say(f"  Unknown command: /{name}. Type /help.", style="yellow")
+                return
+            entry.handler(self, rest.strip())
             return
 
-        tool_name = parts[0]
-        args: dict[str, str] = {}
-        for kv in parts[1:]:
-            if "=" in kv:
-                k, v = kv.split("=", 1)
-                args[k] = v
-            else:
-                args[kv] = ""
+        if not self.ephemeral and not self._readonly:
+            self.session.add_message("user", line)
 
-        result = handle_tool_call(tool_name, args)
-        print(result)
+        reply = await self._respond(line)
+        print_md(reply) if RICH_AVAILABLE else self.say(reply)
+
+        if not self.ephemeral and not self._readonly:
+            self.session.add_message("assistant", reply)
+
+    async def _respond(self, line: str) -> str:
+        if self._on_message is not None:
+            return self._on_message(line)
+        return await self._run_agent(line)
+
+    # ── the agent ─────────────────────────────────────────────────────────────
+
+    async def _run_agent(self, user_input: str) -> str:
+        """Run one AgentLoop turn, showing tool calls and ending with the reply text."""
+        from ..core.agent_loop import AgentLoop, SafetyMode
+
+        history = [] if self.ephemeral else self.session.load_history(limit=20)
+        messages = [{"role": m["role"], "content": m["content"]} for m in history]
+
+        safety = {"auto": SafetyMode.AUTO, "confirm": SafetyMode.CONFIRM, "dangerous": SafetyMode.DANGEROUS}.get(
+            self.safety_mode, SafetyMode.AUTO
+        )
+        loop = AgentLoop(
+            provider_override=self.provider_override,
+            model_override=self.model_override,
+            preset=self.preset,
+            safety_mode=safety,
+            max_iterations=10,
+            interactive_confirm=self._confirm if self.safety_mode == "auto" else None,
+        )
+
+        self.say("  [thinking...]", style="dim")
+        started = time.time()
+        result = await loop.run(user_message=user_input, conversation_history=messages, mode=self.mode)
+        elapsed = time.time() - started
+
+        for step in result.tool_calls_made:
+            icon = "SKIP" if not step.approved else ("ERR" if step.error is not None else "OK")
+            style = "green" if icon == "OK" else ("yellow" if icon == "SKIP" else "red")
+            detail = "".join(
+                f" {k}={str(v)[:60]}" for k, v in list((step.params or {}).items())[:2]
+            )
+            line = f"  [{icon}] {step.tool_name}({detail.strip()}) -- {step.duration_ms or '?'}ms"
+            if step.error:
+                line += f"  error: {step.error[:80]}"
+            self.say(line, style)
+
+        stats = [f"provider: {result.provider_used}"] if result.provider_used else []
+        if result.iterations_used > 1:
+            stats.append(f"iterations: {result.iterations_used}")
+        if result.tokens_used.get("total_tokens"):
+            stats.append(f"tokens: {result.tokens_used['total_tokens']}")
+        stats.append(f"time: {elapsed:.1f}s")
+        if result.tool_calls_made:
+            stats.append(f"tools: {len(result.tool_calls_made)} calls")
+        self.say("  " + " | ".join(stats), style="dim")
+        return result.final_response
+
+    def _confirm(self, prompt_text: str) -> bool:
+        try:
+            return input(f"  {prompt_text} [Y/n] ").strip().lower() in ("", "y", "yes")
+        except (EOFError, KeyboardInterrupt):
+            return False
+
+    def _on_sigint(self, sig: int, frame: Any) -> None:  # noqa: ARG002
+        print()
+        raise KeyboardInterrupt
+
+
+__all__ = ["ReplLoop", "COMMANDS"]

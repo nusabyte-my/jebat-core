@@ -261,7 +261,7 @@ async def run_visual_critique(
     # 6. Terse mode check
     is_terse = False
     try:
-        from jebat.features.mcp.mcp_server import mcp_terse_mode
+        from jebat.mcp.server import mcp_terse_mode
         is_terse = mcp_terse_mode()
     except Exception:
         pass

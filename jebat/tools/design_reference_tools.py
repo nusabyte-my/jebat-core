@@ -69,7 +69,7 @@ async def design_reference(category: str = "", query: str = "", limit: int = 3) 
     # Terse mode check
     is_terse = False
     try:
-        from jebat.features.mcp.mcp_server import mcp_terse_mode
+        from jebat.mcp.server import mcp_terse_mode
         is_terse = mcp_terse_mode()
     except Exception:
         pass
@@ -136,7 +136,7 @@ async def design_trends(surface: str = "web") -> Dict[str, Any]:
     # Terse mode check
     is_terse = False
     try:
-        from jebat.features.mcp.mcp_server import mcp_terse_mode
+        from jebat.mcp.server import mcp_terse_mode
         is_terse = mcp_terse_mode()
     except Exception:
         pass
