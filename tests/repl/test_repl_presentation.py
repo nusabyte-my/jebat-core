@@ -118,3 +118,21 @@ def test_diff_renderer_styles_and_bounds() -> None:
     assert any("more lines" in text for _, text in lines)
     assert render_result({"diff": diff}) == styled
     assert render_result("not a dict") == []
+
+
+def test_settings_defaults_and_config() -> None:
+    from jebat.repl.settings import ReplSettings, from_config
+
+    class Cfg:
+        def __init__(self, data):
+            self.data = data
+
+        def get(self, key, default=None):
+            return self.data.get(key, default)
+
+    assert from_config(Cfg({})) == ReplSettings()
+    custom = from_config(Cfg({"repl.theme": "mono", "repl.shimmer": "false", "repl.box": "no"}))
+    assert custom.theme == "mono" and not custom.shimmer and not custom.box
+    assert from_config(Cfg({"repl.theme": "bogus"})).theme == "workshop"
+    assert from_config(Cfg({"repl.shimmer": "on"})).shimmer
+    assert from_config(Cfg({"repl.shimmer": 3})).shimmer  # not a bool or word: the default

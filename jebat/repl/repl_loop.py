@@ -35,6 +35,7 @@ from .overlay import render as overlay_render
 from .diffs import render_result as diff_lines
 from .completion import JebatCompleter
 from .picker import choose
+from .settings import from_config as repl_settings
 from .wordmark import splash
 
 try:  # history-aware input when available
@@ -77,6 +78,7 @@ class ReplLoop:
         self.mode: str | None = None
         self._on_message: Callable[[str], str] | None = None
         self._prompt: Any = None
+        self.settings = repl_settings(self.config)
 
         self._start(session_id)
 
@@ -138,14 +140,14 @@ class ReplLoop:
                 enable_history_search=True,
             )
         facts = (self.provider, self.model, self.safety_mode, self.session.message_count())
-        prompt = prompt_text(*facts)
+        prompt = prompt_text(*facts) if self.settings.box else "\n> "
         try:
             if self._prompt is not None:
                 line = await self._prompt.prompt_async(prompt)
             else:
                 line = input(prompt)
         finally:
-            bottom = close_box(*facts)
+            bottom = close_box(*facts) if self.settings.box else ""
             if bottom:
                 print(bottom)
         return line.strip()
@@ -175,15 +177,21 @@ class ReplLoop:
         except ValueError:  # not in the main thread: nothing to install
             original = None
 
+        if self.settings.shimmer:
+            splash(
+                self.say,
+                provider=self.provider,
+                model=self.model,
+                safety=self.safety_mode,
+                session_id=self.session_id,
+                ephemeral=self.ephemeral,
+            )
+        else:
+            from .wordmark import WORDMARK_LINES
 
-        splash(
-            self.say,
-            provider=self.provider,
-            model=self.model,
-            safety=self.safety_mode,
-            session_id=self.session_id,
-            ephemeral=self.ephemeral,
-        )
+            for line in WORDMARK_LINES:
+                self.say(line)
+            self.say(f"  JEBAT · session {self.session_id} · {self.provider}/{self.model}", style="dim")
 
         if not self.ephemeral:
             recent = self.session.load_history(limit=5)
