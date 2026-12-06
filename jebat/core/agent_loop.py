@@ -928,6 +928,7 @@ class AgentLoop:
             "jebat.features.pentest.pentest_tools",
             "jebat.tools.mend_tools",
             "jebat.tools.harness_tools",
+            "jebat.core.delegation",  # registers delegate_task: create a subagent
         ]
         for mod_name in _tool_modules:
             try:

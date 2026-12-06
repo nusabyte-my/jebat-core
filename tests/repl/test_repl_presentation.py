@@ -79,3 +79,24 @@ def test_tool_card_fields_are_bounded() -> None:
     long = detail("e" * 500)
     assert long is not None and len(long) < 500
     assert FIELD_MAX < 500
+
+
+def test_completion_commands_and_paths(tmp_path) -> None:
+    from jebat.repl.completion import complete, match_commands
+
+    assert "history" in match_commands("hist")
+    assert all(s.startswith("/") for s in complete("/mod"))
+    (tmp_path / "alpha.txt").write_text("x")
+    (tmp_path / "aldir").mkdir()
+    assert complete("zz-no-such-file", cursor=15) == []  # nothing matches, nothing raises
+    from jebat.repl.completion import match_paths
+
+    found = match_paths("al", root=tmp_path)
+    assert found[0].startswith("aldir") and found[0].endswith("/")  # directories first
+    assert "alpha.txt" in found
+
+
+def test_completion_never_raises_on_missing_dirs() -> None:
+    from jebat.repl.completion import match_paths
+
+    assert match_paths("nope/does-not-exist/") == []
