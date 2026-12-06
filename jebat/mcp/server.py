@@ -100,12 +100,14 @@ def _build_metrics_json() -> str:
 def _record_tool_error(tool_name: str, error: str, arguments: Dict, kind: str = "execution") -> None:
     """Append a tool error to the bounded recent-errors ring (F3)."""
     _TOOL_ERROR_COUNTS[tool_name] = _TOOL_ERROR_COUNTS.get(tool_name, 0) + 1
+    from jebat.repl.redact import redact, redact_value
+
     _RECENT_ERRORS.append({
         "tool": tool_name,
-        "error": error,
+        "error": redact(error),
         "kind": kind,
         "timestamp": time.time(),
-        "arguments": arguments,
+        "arguments": redact_value(arguments),
     })
 
 LOG_LEVEL_SEVERITY: Dict[str, int] = {
@@ -205,6 +207,62 @@ def mcp_terse_mode() -> bool:
         return True
     info = getattr(MCPServer, "_client_info_name", "") or ""
     return "terse" in str(info).lower()
+
+# ── The run gate: who may serve, and how much ────────────────────────────────
+#
+# One place decides it, for every transport:
+# - loopback is the default; another host is allowed only when asked for;
+# - if the server can be reached from off this machine (a non-loopback host),
+#   JEBAT_MCP_TOKEN must be set, and every request must carry it -- refusing to
+#   start is safer than starting open;
+# - JEBAT_MCP_READ_ONLY=1 drops every tool whose safety tier writes (confirm or
+#   dangerous) from tools/list and refuses it at tools/call.
+
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+def is_loopback(host: str) -> bool:
+    return host in LOOPBACK_HOSTS
+
+
+def mcp_token() -> str:
+    """The token this server requires, '' for none."""
+    return os.getenv("JEBAT_MCP_TOKEN", "")
+
+
+def check_bind(host: str) -> None:
+    """Refuse a bind that would serve off this machine without a token."""
+    if not is_loopback(host) and not mcp_token():
+        raise SystemExit(
+            f"refusing to bind {host} without JEBAT_MCP_TOKEN: an open MCP server hands "
+            "the tool registry to anyone who connects"
+        )
+
+
+def request_authorized(headers) -> bool:
+    """Whether a request carries the token, when one is required."""
+    expected = mcp_token()
+    if not expected:
+        return True
+    provided = headers.get("x-api-key") or ""
+    if not provided:
+        auth = headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            provided = auth[7:].strip()
+    return bool(provided) and hmac.compare_digest(provided.encode(), expected.encode())
+
+
+def read_only() -> bool:
+    """Whether this server exposes only read tools."""
+    return os.getenv("JEBAT_MCP_READ_ONLY", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def exposes(tool_def) -> bool:
+    """Whether a tool is exposed at all: always, unless read-only and it can write."""
+    if not read_only():
+        return True
+    return (getattr(tool_def, "safety_tier", None) or "auto") == "auto"
+
 
 # ── Data Structures ────────────────────────────────────────────────────────
 
@@ -648,7 +706,7 @@ class MCPServer:
 
         tool_items = [
             (name, tool) for name, tool in TOOL_REGISTRY.items()
-            if allowed is None or name in allowed
+            if (allowed is None or name in allowed) and exposes(tool)
         ]
         total_tools = len(tool_items)
 
@@ -694,7 +752,8 @@ class MCPServer:
         if tool_name:
             _TOOL_CALL_COUNTS[tool_name] = _TOOL_CALL_COUNTS.get(tool_name, 0) + 1
         allowed = _allowed_tools()
-        if tool_name not in TOOL_REGISTRY or (allowed is not None and tool_name not in allowed):
+        visible = tool_name in TOOL_REGISTRY and exposes(TOOL_REGISTRY[tool_name])
+        if not visible or (allowed is not None and tool_name not in allowed):
             _record_tool_error(tool_name, f"Tool not found: {tool_name}", arguments, kind="not_found")
             return {
                 "isError": True,
@@ -976,13 +1035,14 @@ class MCPServer:
         if uri.startswith("jebat://artifact/"):
             artifact_id = uri[len("jebat://artifact/"):]
             if artifact_id in _ARTIFACTS:
-                return {"contents": [{"uri": uri, "mimeType": "text/plain", "text": _ARTIFACTS[artifact_id]}]}
+                text_out, _ = _cap_result(_ARTIFACTS[artifact_id], "artifact")
+                return {"contents": [{"uri": uri, "mimeType": "text/plain", "text": text_out}]}
             return {"contents": [{"uri": uri, "mimeType": "text/plain", "text": f"Error: Artifact not found or expired: {artifact_id}"}]}
 
         if uri == "jebat://workflow":
             from jebat.workflows import workflow_resource
 
-            text = workflow_resource()
+            text, _ = _cap_result(workflow_resource(), "workflow")
             return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": text}]}
 
         if uri == "jebat://tools":
@@ -1300,7 +1360,12 @@ class MCPServer:
         """Return the requested guided workflow prompt."""
         from jebat.mcp.prompts import prompts_get
 
-        return prompts_get(params)
+        answer = prompts_get(params)
+        for message in (answer or {}).get("messages", []) or []:
+            content = message.get("content") if isinstance(message, dict) else None
+            if isinstance(content, dict) and isinstance(content.get("text"), str):
+                content["text"], _ = _cap_result(content["text"], "prompt")
+        return answer
 
     async def _handle_ping(self, params: Dict) -> Dict:
         """Health check ping."""
@@ -1454,6 +1519,11 @@ class MCPServer:
         self._progress_manager = ProgressManager(notification_queue=notifications)
 
         def check_auth(request) -> Optional[Response]:
+            if not request_authorized(request.headers):
+                return JSONResponse(
+                    {"error": "unauthorized", "message": "MCP token required or invalid"},
+                    status_code=401,
+                )
             expected_key = os.getenv("JEBAT_API_KEY", "")
             if not expected_key:
                 return None
@@ -1525,6 +1595,7 @@ class MCPServer:
 
 def run_server(transport: str = "stdio", port: int = 8099, host: str = "127.0.0.1"):
     """Start the MCP server — called from jebat mcp serve CLI command."""
+    check_bind(host)
     # secrets.env (TYPESAFE_API_KEY etc.) is normally loaded by the CLI init
     # path — stdio entrypoints never pass through it, so load it here before
     # the advisor or provider code checks os.environ. Idempotent.

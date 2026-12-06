@@ -17,13 +17,22 @@ _LARGE_FIELDS = ("content", "matches", "backup", "stdout", "stderr")
 
 
 def handle_tool_call(tool_name: str, args: dict[str, Any]) -> str:
-    """Look the tool up in the registry, execute it, and return one display string."""
+    """Look the tool up, execute it under its deadline, return one display string."""
     tool = get_tool(tool_name)
     if tool is None:
         return f"Unknown tool: {tool_name}"
 
+    import asyncio
+    import inspect
+
+    handler = tool["handler"]
+    timeout = float(tool.get("timeout") or 30)
     try:
-        result = tool["handler"](**args)
+        result = handler(**args)
+        if inspect.isawaitable(result):
+            result = asyncio.run(asyncio.wait_for(result, timeout=timeout))
+    except asyncio.TimeoutError:
+        return f"TIMEOUT: '{tool_name}' exceeded its {timeout:.0f}s deadline"
     except TypeError as e:
         return f"Tool argument error for '{tool_name}': {e}"
     except Exception as e:  # a tool must never take the REPL down

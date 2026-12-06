@@ -136,3 +136,78 @@ def test_settings_defaults_and_config() -> None:
     assert from_config(Cfg({"repl.theme": "bogus"})).theme == "workshop"
     assert from_config(Cfg({"repl.shimmer": "on"})).shimmer
     assert from_config(Cfg({"repl.shimmer": 3})).shimmer  # not a bool or word: the default
+
+
+def test_redaction_catches_keys() -> None:
+    from jebat.repl.redact import redact, redact_value
+
+    text = "key sk-abcdefghijklmnopqrstuvwx and ghp_abcdefghijklmnopqrstuvwxyz0123456789"
+    out = redact(text)
+    # The first few characters are kept on purpose (so a person can tell which
+    # key it was), the secret itself never survives.
+    assert "abcdefghijklmnopqrstuvwx" not in out and "abcdefghijklmnopqrstuvwxyz0123456789" not in out
+    assert out.count("…redacted") == 2
+    assert redact("no secrets here") == "no secrets here"
+    env = redact("OPENAI_API_KEY=sk-live-1234567890abcdefghij")
+    assert "OPENAI_API_KEY=<" in env and "sk-live" not in env
+    blob = redact("-----BEGIN RSA PRIVATE KEY-----\nMII\n-----END RSA PRIVATE KEY-----")
+    assert "MII" not in blob and "PRIVATE KEY" in blob
+    nested = redact_value({"args": {"token": "ghp_" + "a" * 36}, "n": 1})
+    assert "a" * 36 not in nested["args"]["token"] and nested["n"] == 1
+
+
+def test_run_gate_refuses_an_open_remote_bind(monkeypatch) -> None:
+    from jebat.mcp.server import check_bind, is_loopback, request_authorized
+
+    monkeypatch.delenv("JEBAT_MCP_TOKEN", raising=False)
+    assert is_loopback("127.0.0.1") and is_loopback("::1") and not is_loopback("0.0.0.0")
+    check_bind("127.0.0.1")  # the default never needs a token
+    with pytest.raises(SystemExit):
+        check_bind("0.0.0.0")
+    monkeypatch.setenv("JEBAT_MCP_TOKEN", "s3cret")
+    check_bind("0.0.0.0")  # a token makes the remote bind allowed
+    assert request_authorized({"authorization": "Bearer s3cret"})
+    assert not request_authorized({"authorization": "Bearer nope"})
+    assert not request_authorized({})
+
+
+def test_read_only_hides_writing_tools(monkeypatch) -> None:
+    from jebat.mcp.server import exposes
+    from jebat.tools import ToolDef
+
+    write = ToolDef(name="w", safety_tier="confirm")
+    read = ToolDef(name="r", safety_tier="auto")
+    monkeypatch.delenv("JEBAT_MCP_READ_ONLY", raising=False)
+    assert exposes(write) and exposes(read)
+    monkeypatch.setenv("JEBAT_MCP_READ_ONLY", "1")
+    assert not exposes(write)
+    assert exposes(read)
+
+
+def test_trust_file_reader_fails_closed(tmp_path) -> None:
+    from jebat.lib.trust_files import TrustFileUnreadable, read_json, read_text
+
+    assert read_json(tmp_path / "absent.json", missing_ok=True) is None
+    with pytest.raises(TrustFileUnreadable):
+        read_json(tmp_path / "absent.json")
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json")
+    with pytest.raises(TrustFileUnreadable):
+        read_json(bad)  # exists but unreadable: never a default
+    good = tmp_path / "good.json"
+    good.write_text('{"a": 1}')
+    assert read_json(good) == {"a": 1}
+    assert read_text(bad, missing_ok=True) == "{not json"
+
+
+def test_secure_history_is_private_capped_and_redacted(tmp_path, monkeypatch) -> None:
+    import stat
+
+    from jebat.repl.repl_loop import _secure_history
+
+    path = tmp_path / "history"
+    path.write_text("\n".join(["line"] * 10 + ["token ghp_" + "a" * 36]))
+    _secure_history(path, max_lines=5)
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    kept = path.read_text().splitlines()
+    assert len(kept) == 5 and "a" * 36 not in kept[-1] and "…redacted" in kept[-1]
