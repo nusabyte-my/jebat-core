@@ -105,3 +105,47 @@ def test_a_decision_validates_kind_and_status(tmp_path) -> None:
         Decision(project="p", kind="vibes", subject="s", decision="d")
     with pytest.raises(ValueError):
         Decision(project="p", kind="token", subject="s", decision="d", status="maybe")
+
+
+def test_visual_qa_adapters_report_absence_honestly(monkeypatch) -> None:
+    from jebat.features.design import qa
+
+    monkeypatch.setattr(qa, "_playwright", lambda: None)
+    monkeypatch.setattr(qa.shutil, "which", lambda name: None)
+    shot = qa.capture("https://x.test/")
+    assert shot.ran is False and "playwright not installed" in shot.note
+    axe = qa.axe_report("https://x.test/")
+    assert axe.ran is False
+    lh = qa.lighthouse_report("https://x.test/")
+    assert lh.ran is False and "lighthouse not installed" in lh.note
+
+
+def test_geometry_becomes_elements_and_audits(monkeypatch) -> None:
+    from jebat.features.design import qa
+
+    geometry = {"1440": {"viewport": [1440, 900], "elements": [
+        {"tag": "main", "selector": "main", "x": 0, "y": 0, "width": 1600, "height": 400,
+         "font_size": 16, "attrs": {}, "classes": [], "padding": [16], "margin": []},
+        {"tag": "img", "selector": "img.hero", "x": 0, "y": 0, "width": 100, "height": 50,
+         "font_size": 16, "attrs": {"src": "x.png"}, "classes": [], "padding": [], "margin": []},
+    ]}}
+    els = qa.to_elements(geometry["1440"])
+    result = audit(els, viewport=(1440, 900))
+    rules = {f.rule for f in result.findings}
+    assert "layout.overflow" in rules and "a11y.missing_alt" in rules
+
+
+def test_visual_qa_tool_without_a_browser(monkeypatch) -> None:
+    import asyncio
+
+    from jebat.features.design import qa
+    import jebat.tools.design_intel_tools as tools_mod
+
+    monkeypatch.setattr(qa, "_playwright", lambda: None)
+    monkeypatch.setattr(qa.shutil, "which", lambda name: None)
+    out = asyncio.run(tools_mod.design_visual_qa("https://x.test/", axe=False))
+    assert out["status"] == "ok"
+    assert out["screenshots"]["ran"] is False
+    assert out["audits"] == {}
+    bad = asyncio.run(tools_mod.design_visual_qa("nope"))
+    assert bad["status"] == "error"
