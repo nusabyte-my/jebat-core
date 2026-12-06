@@ -59,3 +59,25 @@ def test_shared_traces_have_no_owner_and_stay_visible() -> None:
     scope = scope_for("alice")
     assert scope.owns(shared)          # written for everyone signed in
     assert not scope.owns(owned)       # another tenant's
+
+
+def test_the_orchestrator_hands_each_task_its_tenant(monkeypatch) -> None:
+    import asyncio
+
+    from jebat.core.agents.orchestrator import AgentOrchestrator, AgentTask
+
+    orch = AgentOrchestrator()
+    seen = {}
+
+    def handler(task, agent_info, extras):
+        seen["tenant"] = extras.get("tenant")
+        return {"success": True, "result": "ok"}
+
+    orch.handlers["default"] = handler
+
+    async def run():
+        task = AgentTask(description="work", user_id="alice")
+        return await orch._run_task(None, task, 0.0)
+
+    asyncio.run(run())
+    assert seen["tenant"] == "alice"
