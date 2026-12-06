@@ -64,18 +64,20 @@ function spawn(sceneId) {
   state.entities.push(player);
   const authored = (scene.entities || []).filter((e) => e.kind === "item");
   const count = Math.max(authored.length, 5);
+  // The seed moves the level: item heights and enemy placement are drawn
+  // from it, so a seed sweep is a real sweep and not the same run renamed.
   for (let i = 0; i < count; i++) {
     state.entities.push({
       id: "item-" + i, kind: "item",
-      x: 160 + i * 130, y: GROUND - 80 - Math.floor(rng() * 2) * 60,
+      x: 160 + i * 130, y: GROUND - 80 - Math.floor(rng() * 3) * 60,
       w: 20, h: 20, collected: false,
     });
   }
-  state.entities.push({ id: "goal", kind: "goal", x: 900, y: GROUND - 60, w: 24, h: 60 });
+  state.entities.push({ id: "goal", kind: "goal", x: 900, y: GROUND - 140, w: 24, h: 140 });
   for (let i = 0; i < 3; i++) {
     state.entities.push({
-      id: "enemy-" + i, kind: "enemy", x: 300 + i * 220, y: GROUND - 32,
-      w: 28, h: 32, dir: i % 2 ? 1 : -1,
+      id: "enemy-" + i, kind: "enemy", x: 300 + i * 220 + Math.floor(rng() * 80), y: GROUND - 32,
+      w: 28, h: 32, dir: rng() < 0.5 ? 1 : -1,
     });
   }
   return state;
@@ -89,6 +91,7 @@ function step(state, input) {
   if (state.won) return state;
   input = input || {};
   state.tick += 1;
+  if (state.iframes > 0) state.iframes -= 1;
   const p = state.player;
   const speed = 4;
   if (input.left) p.x -= speed;
@@ -138,11 +141,13 @@ function step(state, input) {
       e.x += e.dir * 1.5;
       if (e.x < 120 || e.x > WIDTH - 140) e.dir *= -1;
       if (overlaps(p, e)) {
-        // A hit only costs in the action genres; a puzzle shouldn't lose its
-        // score to a wandering enemy it never chose to fight.
-        if (state.genre === "platformer" || state.genre === "shooter") {
+        // A hit only costs in the action genres, and costs once: after it the
+        // player is briefly invulnerable, or a wandering enemy could pin them
+        // forever and a seed sweep would measure luck instead of design.
+        if ((state.genre === "platformer" || state.genre === "shooter") && (state.iframes || 0) <= 0) {
           state.score = Math.max(0, state.score - 10);
           p.x = Math.max(0, p.x - 40);
+          state.iframes = 45;
         }
       }
     }

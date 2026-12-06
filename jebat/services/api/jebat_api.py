@@ -1253,6 +1253,32 @@ async def game_world_endpoint(request: WorldRequest):
     return {"world": world.model_dump(), "digest": world.digest(), "map": render_world(world)}
 
 
+class ArenaRequest(BaseModel):
+    """Sweep one game across seeds and play every run."""
+
+    prompt: str = Field(..., description="What the game is, in words")
+    seeds: List[int] = Field(default_factory=lambda: [1, 2, 3, 4], description="Which seeds to play")
+    engine: str = Field("phaser", description="phaser or godot")
+
+
+@app.post("/api/v1/game/arena", tags=["Game Studio"])
+async def game_arena_endpoint(request: ArenaRequest):
+    """Build the same game once per seed and play each headlessly -- one row per seed."""
+    import asyncio
+
+    from jebat.features.game_studio.studio import playtest_sweep
+
+    seeds = request.seeds[:20]
+    if not seeds:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="give at least one seed")
+    try:
+        rows = await asyncio.to_thread(playtest_sweep, request.prompt, seeds, request.engine)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    won = sum(1 for r in rows if r.get("won"))
+    return {"rows": rows, "won": won, "played": len(rows)}
+
+
 # ==================== Run Server ====================
 
 

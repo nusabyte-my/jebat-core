@@ -127,4 +127,41 @@ def build_game(
     return StudioResult(spec=spec, engine=engine, out_dir=root, playtest=report, files=files)
 
 
-__all__ = ["PlaytestReport", "StudioResult", "build_game", "playtest_web"]
+
+def playtest_sweep(
+    prompt: str,
+    seeds: list[int],
+    engine: str = "phaser",
+    workdir: Optional[str | Path] = None,
+) -> list[dict[str, Any]]:
+    """Build the same game once per seed and play each headlessly.
+
+    The spec is compiled once per seed (the compiler is deterministic), its
+    first scene's seed is set to the sweep's, and the project is played in
+    its own directory. Returns one row per seed -- the arena's grid data.
+    """
+    import tempfile
+
+    rows: list[dict[str, Any]] = []
+    root = Path(workdir) if workdir else None
+    for seed in seeds:
+        spec = compile_spec(prompt, engine=engine)
+        spec.scenes[0].seed = seed
+        out = (root / f"seed-{seed}") if root else Path(tempfile.mkdtemp(prefix=f"arena-{seed}-"))
+        if engine == "phaser":
+            write_phaser_project(spec, out)
+            report = playtest_web(out)
+        else:
+            from jebat.features.game_studio.godot import build_godot_project, check_project
+
+            project = build_godot_project(spec)
+            out.mkdir(parents=True, exist_ok=True)
+            for name, text in project.files.items():
+                (out / name).write_text(text, encoding="utf-8")
+            problems = check_project(project.files)
+            report = PlaytestReport(ran=False, error="; ".join(problems) if problems else "godot is not installed here")
+        rows.append({"seed": seed, "digest": spec.digest(), **report.to_dict()})
+    return rows
+
+
+__all__ = ["PlaytestReport", "StudioResult", "build_game", "playtest_sweep", "playtest_web"]
