@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T10:09:24+00:00",
+  "updated": "2026-12-06T16:09:30+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -74,13 +74,40 @@
   ],
   "ai": [
     {
-      "title": "An OpenAI model could close a chapter in mathematics spanning more than a century if its claimed proof holds up",
-      "url": "https://the-decoder.com/an-openai-model-could-close-a-chapter-in-mathematics-spanning-more-than-a-century-if-its-claimed-proof-holds-up/",
+      "title": "Less news coverage pushed Claude users to seek more voting guidance",
+      "url": "https://the-decoder.com/less-news-coverage-pushed-claude-users-to-seek-more-voting-guidance/",
       "source": "The Decoder",
-      "date": "2026-12-06T09:57+00:00",
+      "date": "2026-12-06T14:01+00:00",
       "category": "Models",
-      "quote": "An OpenAI AI model reportedly disproved the generalized Poincar\u00e9 conjecture, another Millennium Prize Problem.",
-      "summary": "An AI model reportedly disproved the generalized Poincar\u00e9 conjecture, a Millennium Prize Problem."
+      "quote": "About 10 percent of US conversations on Claude.ai touched on politics on Election Day, the highest share Anthropic had seen during a US election.",
+      "summary": "Users sought more voting guidance from Claude as news coverage of races and measures decreased."
+    },
+    {
+      "title": "Clay Mathematics Institute calls the Riemann proof \"a moment of enormous historic significance\" but won't pay until humans understand it",
+      "url": "https://the-decoder.com/clay-mathematics-institute-calls-the-riemann-proof-a-moment-of-enormous-historic-significance-but-wont-pay-until-humans-understand-it/",
+      "source": "The Decoder",
+      "date": "2026-12-06T13:00+00:00",
+      "category": "Models",
+      "quote": "The Clay Mathematics Institute calls Anthropic researcher Levent Alp\u00f6ge\u2019s formally verified proof of the Riemann hypothesis historic but is holding off on awarding the $1 million prize.",
+      "summary": ""
+    },
+    {
+      "title": "Pangram's own CEO says people trust the AI detector more than they should",
+      "url": "https://the-decoder.com/pangrams-own-ceo-says-people-trust-the-ai-detector-more-than-they-should/",
+      "source": "The Decoder",
+      "date": "2026-12-06T11:44+00:00",
+      "category": "Industry",
+      "quote": "Even Pangram CEO Max Spero says the detector isn't perfectly accurate.",
+      "summary": "Pangram CEO Max Spero warns that people overly trust the company\u2019s AI detector, especially for mixed human-AI writing."
+    },
+    {
+      "title": "AI models may be building Plato's vision of one shared factual world",
+      "url": "https://the-decoder.com/ai-models-may-be-building-platos-vision-of-one-shared-factual-world/",
+      "source": "The Decoder",
+      "date": "2026-12-06T11:10+00:00",
+      "category": "Research",
+      "quote": "Stanford researchers transferred internal signals between 12 language models from eight families without retraining them.",
+      "summary": "Stanford researchers transferred internal signals between language models, supporting the idea that they share a common knowledge space."
     },
     {
       "title": "A fake mini-internet built for under $20 can train AI research tools that outperform systems trained on the live web",
@@ -99,24 +126,6 @@
       "category": "Products & tools",
       "quote": "",
       "summary": "Datasette released an AI assistant called Datasette Agent for analyzing data in SQLite databases."
-    },
-    {
-      "title": "datasette-llm 0.2a0",
-      "url": "https://simonwillison.net/2026/Dec/5/datasette-llm/",
-      "source": "Simon Willison",
-      "date": "2026-12-05T23:12+00:00",
-      "category": "Models",
-      "quote": "Release: datasette-llm 0.2a0 Installing Datasette Agent always pulls in the datasette-llm dependency, which itself pulls in LLM .",
-      "summary": "datasette-llm 0.2a0 released, adding a Datasette sub-command for LLM commands."
-    },
-    {
-      "title": "Brooklyn art space faces backlash after hosting Palantir holiday party",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1050956/brooklyn-art-space-faces-backlash-after-hosting-palantir-holiday-party",
-      "source": "The Verge AI",
-      "date": "2026-12-05T22:49+00:00",
-      "category": "Research",
-      "quote": "Pioneer Works, a non-profit arts venue in Red Hook, Brooklyn, is facing intense backlash and has been forced to apologize after hosting Palantir's holiday party.",
-      "summary": "Pioneer Works apologized and canceled events after hosting Palantir's holiday party, facing artist backlash."
     },
     {
       "title": "Doordash confirms hackers used AI tools to breach customer data across four countries",
@@ -153,15 +162,6 @@
       "category": "Products & tools",
       "quote": "DoorDash has revealed a data breach that exposed the address and contact information of its users after being hit by a cyberattack in November.",
       "summary": "DoorDash users' addresses and contact information were exposed in a data breach."
-    },
-    {
-      "title": "Microsoft sued by families sick of data center\u2019s 24/7 noise, high-pitched squealing",
-      "url": "https://arstechnica.com/tech-policy/2026/12/microsoft-sued-by-families-sick-of-data-centers-24-7-noise-high-pitched-squealing/",
-      "source": "Ars Technica",
-      "date": "2026-12-03T18:39+00:00",
-      "category": "Industry",
-      "quote": "Microsoft-linked New Jersey data center is destroying kids\u2019 lives, lawsuit says.",
-      "summary": "Microsoft has been sued over its data center's loud noises and high-frequency sounds that affect children's health."
     }
   ],
   "news": [
