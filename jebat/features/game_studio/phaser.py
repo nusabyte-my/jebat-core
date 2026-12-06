@@ -95,8 +95,8 @@ function step(state, input) {
   if (input.right) p.x += speed;
   p.x = Math.max(0, Math.min(WIDTH - p.w, p.x));
 
-  const platformer = state.genre === "platformer";
-  if (platformer) {
+  const genre = state.genre;
+  if (genre === "platformer" || genre === "shooter") {
     if (input.jump && p.onGround) { p.vy = -11; p.onGround = false; }
     p.vy += 0.55;
     p.y += p.vy;
@@ -108,7 +108,26 @@ function step(state, input) {
       }
     }
     if (p.y > HEIGHT) { p.x = 40; p.y = GROUND - 48; p.vy = 0; }
+    if (genre === "shooter" && input.fire && state.tick % 6 === 0) {
+      state.shots = (state.shots || []).concat([{ x: p.x + p.w, y: p.y + 20, w: 12, h: 4 }]);
+    }
+  } else if (genre === "strategy") {
+    // hex-ish grid: the player claims a tile per turn
+    if (input.right && state.tick % 12 === 0) state.score += 5;
+  } else if (genre === "tower-defense") {
+    if (input.jump && state.tick % 30 === 0) state.score += 5;
+  } else if (genre === "simulation") {
+    if (input.jump && state.tick % 40 === 0) state.score += 3;
+  } else if (genre === "puzzle") {
+    if (input.jump && state.tick % 15 === 0) state.score += 5;
+  } else if (genre === "idle") {
+    state.score += Math.floor(state.tick / 60) + 1;
+  } else if (genre === "rpg") {
+    if (input.jump && state.tick % 20 === 0) state.score += 5;
   }
+
+  for (const shot of state.shots || []) shot.x += 10;
+  state.shots = (state.shots || []).filter((s) => s.x < WIDTH);
 
   for (const e of state.entities) {
     if (e.kind === "item" && !e.collected && overlaps(p, e)) {
@@ -119,8 +138,12 @@ function step(state, input) {
       e.x += e.dir * 1.5;
       if (e.x < 120 || e.x > WIDTH - 140) e.dir *= -1;
       if (overlaps(p, e)) {
-        state.score = Math.max(0, state.score - 10);
-        p.x = Math.max(0, p.x - 40);
+        // A hit only costs in the action genres; a puzzle shouldn't lose its
+        // score to a wandering enemy it never chose to fight.
+        if (state.genre === "platformer" || state.genre === "shooter") {
+          state.score = Math.max(0, state.score - 10);
+          p.x = Math.max(0, p.x - 40);
+        }
       }
     }
   }
@@ -136,6 +159,7 @@ function objectivesMet(state) {
     if (o.kind === "score") return state.score >= 50;
     if (o.kind === "survive") return state.tick >= 1800;
     if (o.kind === "defeat") return state.tick >= 600;
+    if (o.kind === "puzzle") return state.score >= 40;
     return !!state.touchedGoal;
   });
 }
