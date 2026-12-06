@@ -92,3 +92,23 @@ def test_a_guardian_reacts_to_an_intruder() -> None:
     npc = generate_npc("a guardian", seed=4)
     assert decide(npc, World(intruder_near=True)).action == "patrol"
     assert decide(npc, World()).action == "patrol"  # the wait branch
+
+
+def test_transcript_records_memories_per_turn() -> None:
+    from jebat.features.game_studio.npc_runtime import NpcRuntime, World
+
+    npc = generate_npc("a merchant", seed=1)
+    rt = NpcRuntime(npc)
+    turns = rt.transcript([World(player_near=True), World(player_near=False), World(player_near=True)])
+    assert [t["day"] for t in turns] == [0, 1, 2]
+    assert len(turns[2]["memories"]) >= len(turns[0]["memories"])  # memory accumulates
+    assert all("action" in t and "decision" in t for t in turns)
+
+
+def test_relationship_is_recorded_in_both_places() -> None:
+    from jebat.features.game_studio.npc_runtime import NpcRuntime
+
+    rt = NpcRuntime(generate_npc("a merchant", seed=1))
+    rt.relationship("alice", "trusts")
+    assert rt.spec.relationships["alice"] == "trusts"
+    assert any(m.tier == "relationship" and "alice" in m.text for m in rt.memory.recall(today=0))

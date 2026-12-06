@@ -83,3 +83,20 @@ def test_duel_endpoint_is_seeded() -> None:
     assert a["duel"]["winner"] in ("player", "enemy", "draw")
     assert all(v >= 0 for v in a["duel"]["hp"].values())
     assert a["dps"]["player"] > 0 and a["dps"]["enemy"] > 0
+
+
+def test_npc_transcript_endpoint() -> None:
+    r = client.post(
+        "/api/v1/game/npc/transcript",
+        json={"prompt": "a guard", "seed": 1, "turns": 4},
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert len(body["turns"]) == 4
+    assert [t["day"] for t in body["turns"]] == [0, 1, 2, 3]
+    assert all("memories" in t and "decision" in t for t in body["turns"])
+
+
+def test_npc_transcript_is_bounded() -> None:
+    r = client.post("/api/v1/game/npc/transcript", json={"prompt": "a guard", "turns": 99})
+    assert r.status_code == 422  # pydantic refuses out-of-range turns

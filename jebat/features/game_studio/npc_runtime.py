@@ -233,5 +233,26 @@ class NpcRuntime:
         self.last_event = event
         return event
 
+    def transcript(self, worlds: list[World]) -> list[dict[str, Any]]:
+        """Play several turns and return each one with the memories it recalled.
+
+        [day] advances per turn, so expiry and summarization actually happen
+        inside a transcript instead of only in unit tests.
+        """
+        turns: list[dict[str, Any]] = []
+        for i, world in enumerate(worlds):
+            self.day = i
+            recalled = self.memory.recall(today=self.day)
+            event = self.tick(world)
+            event["day"] = self.day
+            event["memories"] = [{"tier": m.tier, "text": m.text, "day": m.day} for m in recalled]
+            turns.append(event)
+        return turns
+
+    def relationship(self, other: str, value: str) -> None:
+        """Record how this NPC now feels about another -- the relationship tier."""
+        self.spec.relationships[other] = value[:80]
+        self.memory.remember("relationship", f"{other}: {value}", day=self.day, importance=4)
+
 
 __all__ = ["Decision", "MemoryEntry", "NpcMemory", "NpcRuntime", "World", "decide"]
