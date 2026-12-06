@@ -1279,6 +1279,32 @@ async def game_arena_endpoint(request: ArenaRequest):
     return {"rows": rows, "won": won, "played": len(rows)}
 
 
+class DuelRequest(BaseModel):
+    """A seeded duel between two stat blocks."""
+
+    player: Dict[str, int] = Field(default_factory=lambda: {"hp": 60, "attack": 40})
+    enemy: Dict[str, int] = Field(default_factory=lambda: {"hp": 60, "attack": 40})
+    seed: int = Field(0)
+
+
+@app.post("/api/v1/game/duel", tags=["Game Studio"])
+async def game_duel_endpoint(request: DuelRequest):
+    """One duel, plus the expected damage both sides deal -- the mechanics lab's numbers."""
+    from jebat.features.game_studio.progression import dps, duel
+
+    try:
+        result = duel(request.player, request.enemy, seed=request.seed)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {
+        "duel": result,
+        "dps": {
+            "player": round(dps(request.player.get("attack", 10), request.enemy.get("defense", 0)), 2),
+            "enemy": round(dps(request.enemy.get("attack", 10), request.player.get("defense", 0)), 2),
+        },
+    }
+
+
 # ==================== Run Server ====================
 
 
