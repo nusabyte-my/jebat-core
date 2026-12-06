@@ -60,3 +60,24 @@ def test_json_round_trip() -> None:
     assert progression_from_json(spec.model_dump_json()).digest() == spec.digest()
     with pytest.raises(ValueError, match="not JSON"):
         progression_from_json("{")
+
+
+def test_dps_has_diminishing_returns_and_a_floor() -> None:
+    from jebat.features.game_studio.progression import dps
+
+    assert dps(40, 0) > dps(40, 40) > dps(40, 80) > 0
+    assert dps(1, 999) >= 1.0  # never negative, never zero
+
+
+def test_duel_is_deterministic_and_fair() -> None:
+    from jebat.features.game_studio.progression import duel
+
+    a = duel({"hp": 60, "attack": 40}, {"hp": 60, "attack": 40}, seed=1)
+    assert a == duel({"hp": 60, "attack": 40}, {"hp": 60, "attack": 40}, seed=1)
+    assert all(v >= 0 for v in a["hp"].values())  # no posthumous strikes
+    assert a["winner"] in ("player", "enemy", "draw")
+    # a much stronger player always wins, whatever the seed
+    for seed in range(10):
+        assert duel({"hp": 300, "attack": 60}, {"hp": 20, "attack": 5}, seed=seed)["winner"] == "player"
+    # an endless duel is a named timeout, not a silent draw
+    assert duel({"hp": 10**6, "attack": 1}, {"hp": 10**6, "attack": 1}, seed=1, max_rounds=5)["timedOut"]
