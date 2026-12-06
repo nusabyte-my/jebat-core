@@ -784,6 +784,7 @@ class MCPServer:
             ("fleet_tools", "jebat.tools.fleet_tools"),
             # Design & UI/UX (Pawang Estetika)
             ("design_tools", "jebat.tools.design_tools"),
+            ("game_studio_tools", "jebat.tools.game_studio_tools"),
             ("design_reference", "jebat.tools.design_reference_tools"),
             ("creative_tools", "jebat.tools.creative_tools"),
             # Copywriting & Conversion (Pawang Jualan)
