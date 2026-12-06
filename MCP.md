@@ -233,6 +233,10 @@ JEBAT MCP operates as an active sovereign harness rather than a passive tool ser
 | `TYPESAFE_API_KEY` | TypeSafe Jev API key for advisor tools | - (local fallback) |
 | `TYPESAFE_BASE_URL` | TypeSafe API base URL | `https://api.typesafe.ai` |
 | `JEBAT_MCP_PORT` | Deployment-defined HTTP port | 8099 |
+| `JEBAT_MCP_TOKEN` | Required to bind a non-loopback host; every HTTP request must carry it (`Authorization: Bearer …` or `x-api-key`) | - |
+| `JEBAT_MCP_READ_ONLY` | `1` exposes only `auto`-tier tools; writing tools disappear from `tools/list` and are refused at `tools/call` | - |
+| `JEBAT_MCP_TOOLS_ALLOW` | Comma-separated tool names to expose (all when unset) | - |
+| `JEBAT_MCP_MAX_RESULT_CHARS` | Cap on one tool/resource/prompt result; the full text moves to an artifact | 12000 |
 
 ## Troubleshooting
 
