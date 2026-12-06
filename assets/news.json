@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T16:09:30+00:00",
+  "updated": "2026-12-06T22:09:29+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -74,6 +74,33 @@
   ],
   "ai": [
     {
+      "title": "Datasette Apps - build custom HTML+JS apps against your data in Datasette (Datasette Advent Day 6)",
+      "url": "https://simonwillison.net/2026/Dec/6/datasette-apps/",
+      "source": "Simon Willison",
+      "date": "2026-12-06T21:40+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "Datasette Apps allow building custom HTML+JS apps to query and display data within Datasette."
+    },
+    {
+      "title": "Apple could build an App Store for AI agents",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store",
+      "source": "The Verge AI",
+      "date": "2026-12-06T19:11+00:00",
+      "category": "Products & tools",
+      "quote": "We know Apple is racing to turn Siri into a fully agentic AI chatbot and is working to integrate it with third-party services.",
+      "summary": "Apple may create a section in the App Store for AI agent applications."
+    },
+    {
+      "title": "Why you shouldn't blindly trust AI predictions from Silicon Valley",
+      "url": "https://the-decoder.com/why-you-shouldnt-blindly-trust-ai-predictions-from-silicon-valley/",
+      "source": "The Decoder",
+      "date": "2026-12-06T17:34+00:00",
+      "category": "Research",
+      "quote": "Geoffrey Hinton based his viral 2016 prediction that AI would replace radiologists on one former PhD student who spent most of his time looking at scans and didn't talk to patients.",
+      "summary": ""
+    },
+    {
       "title": "Less news coverage pushed Claude users to seek more voting guidance",
       "url": "https://the-decoder.com/less-news-coverage-pushed-claude-users-to-seek-more-voting-guidance/",
       "source": "The Decoder",
@@ -89,7 +116,7 @@
       "date": "2026-12-06T13:00+00:00",
       "category": "Models",
       "quote": "The Clay Mathematics Institute calls Anthropic researcher Levent Alp\u00f6ge\u2019s formally verified proof of the Riemann hypothesis historic but is holding off on awarding the $1 million prize.",
-      "summary": ""
+      "summary": "The Clay Mathematics Institute recognizes a proof of the Riemann hypothesis but delays the $1 million prize."
     },
     {
       "title": "Pangram's own CEO says people trust the AI detector more than they should",
@@ -110,33 +137,6 @@
       "summary": "Stanford researchers transferred internal signals between language models, supporting the idea that they share a common knowledge space."
     },
     {
-      "title": "A fake mini-internet built for under $20 can train AI research tools that outperform systems trained on the live web",
-      "url": "https://the-decoder.com/a-fake-mini-internet-built-for-under-20-can-train-ai-research-tools-that-outperform-systems-trained-on-the-live-web/",
-      "source": "The Decoder",
-      "date": "2026-12-06T09:47+00:00",
-      "category": "Research",
-      "quote": "Ai2 trained its DR Tulu 2 research agent in a search environment that cost $17.52 to build instead of paying for a commercial search API.",
-      "summary": "Ai2 trained DR Tulu 2 using a $17.52 mini-internet, outperforming larger models in nine of ten tests."
-    },
-    {
-      "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
-      "url": "https://simonwillison.net/2026/Dec/5/datasette-agent/",
-      "source": "Simon Willison",
-      "date": "2026-12-05T23:57+00:00",
-      "category": "Products & tools",
-      "quote": "",
-      "summary": "Datasette released an AI assistant called Datasette Agent for analyzing data in SQLite databases."
-    },
-    {
-      "title": "Doordash confirms hackers used AI tools to breach customer data across four countries",
-      "url": "https://the-decoder.com/doordash-confirms-hackers-used-ai-tools-to-breach-customer-data-across-four-countries/",
-      "source": "The Decoder",
-      "date": "2026-12-05T15:36+00:00",
-      "category": "Security & safety",
-      "quote": "DoorDash has disclosed a breach in which hackers used AI tools to access user data in the US, Canada, Australia, and New Zealand.",
-      "summary": "DoorDash confirmed a data breach where hackers used AI tools to access user information in the US, Canada, Australia, and New Zealand."
-    },
-    {
       "title": "How to train your robot, with Odyssey CEO Oliver Cameron",
       "url": "https://www.theverge.com/podcast/1049436/odyssey-ceo-oliver-cameron-ai-world-models-robotics-self-driving-cars-automation",
       "source": "The Verge AI",
@@ -155,13 +155,13 @@
       "summary": "Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit."
     },
     {
-      "title": "DoorDash systems were hacked using \u2018automated AI tools\u2019",
-      "url": "https://www.theverge.com/tech/1050304/doordash-november-cyberattack-ai-tools-data-breach",
-      "source": "The Verge AI",
-      "date": "2026-12-04T17:11+00:00",
-      "category": "Products & tools",
-      "quote": "DoorDash has revealed a data breach that exposed the address and contact information of its users after being hit by a cyberattack in November.",
-      "summary": "DoorDash users' addresses and contact information were exposed in a data breach."
+      "title": "Amazon tightens safety rules after AI toys teach kids about knives and sex",
+      "url": "https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/",
+      "source": "Ars Technica",
+      "date": "2026-12-03T21:38+00:00",
+      "category": "Security & safety",
+      "quote": "Chatbot-powered toys need \"pre-approval,\" content filtering before being sold.",
+      "summary": "Amazon requires pre-approval and content filtering for chatbot toys to ensure safer content for children."
     }
   ],
   "news": [
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "Wireshark 5.0.0 Released",
+      "url": "https://isc.sans.edu/diary/rss/33578",
+      "source": "SANS ISC",
+      "date": "2026-12-06T21:21+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Wireshark 5.0.0 has been released."
+    },
+    {
       "title": "Trinitite",
       "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
       "source": "Didier Stevens",
@@ -521,15 +530,6 @@
       "category": "",
       "quote": "Johannes Ullrich will be stepping down as the director of the Internet Storm Center at the end of this year.",
       "summary": "Dr. Johannes Ullrich, director of the Internet Storm Center, will step down at the end of this year."
-    },
-    {
-      "title": "Rad Pro Random Number Generator",
-      "url": "https://blog.didierstevens.com/2026/11/27/rad-pro-random-number-generator/",
-      "source": "Didier Stevens",
-      "date": "2026-11-27T13:05+00:00",
-      "category": "",
-      "quote": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a random number generator.",
-      "summary": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a hardware random number generator that generates random numbers from a physical process."
     }
   ]
 }
