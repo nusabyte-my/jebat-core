@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import pytest
-from jebat.features.mcp.mcp_server import MCPServer
+from jebat.mcp.server import MCPServer
 from jebat.tools import TOOL_REGISTRY
 
 

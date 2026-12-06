@@ -6,7 +6,7 @@ file named by ``JEBAT_MCP_CONFIG``) into two agent-loop tools:
 - ``mcp_describe``  -> tools/list (+resources/list) for one server
 - ``mcp_call``      -> tools/call on one server (server, tool, arguments)
 
-Transports and wire protocol come from ``jebat.features.mcp.mcp_client``
+Transports and wire protocol come from ``jebat.mcp.client``
 (StdioTransport / HTTPTransport / request helpers) so the CLI speaks the same
 MCP revision as the server side. This module adds only what the CLI needs:
 config resolution with an env override, a one-shot session per operation, and
@@ -107,7 +107,7 @@ def server_requires_approval(name: str) -> bool:
 
 def _server_config(name: str):
     """Build an MCPServerConfig for `name` (env refs expanded like the canonical parser)."""
-    from jebat.features.mcp.mcp_client import MCPServerConfig, TransportType
+    from jebat.mcp.client import MCPServerConfig, TransportType
 
     servers = _load_mcp_section()
     raw = servers.get(name)
@@ -148,7 +148,7 @@ class _Session:
         self.trace_id: Optional[str] = None
 
     async def __aenter__(self) -> "_Session":
-        from jebat.features.mcp.mcp_client import (
+        from jebat.mcp.client import (
             CLIENT_NAME,
             CLIENT_VERSION,
             HTTPTransport,
@@ -189,7 +189,7 @@ class _Session:
                 pass
 
     async def request(self, method: str, params: Optional[Dict[str, Any]] = None) -> Any:
-        from jebat.features.mcp.mcp_client import _extract_result, _make_request
+        from jebat.mcp.client import _extract_result, _make_request
 
         assert self.transport is not None, "session not entered"
         response = await self.transport.send_request(_make_request(method, params))
