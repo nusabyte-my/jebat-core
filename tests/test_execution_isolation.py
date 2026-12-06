@@ -138,3 +138,28 @@ def test_a_subagent_without_a_tenant_keeps_the_process_scope(monkeypatch) -> Non
     monkeypatch.setattr(delegation.DelegationManager, "_build_subagent_system_prompt", lambda self, **kw: "sys")
     asyncio.run(delegation.DelegationManager().spawn_subagent(delegation.SubagentConfig(goal="g", timeout=10)))
     assert seen["tenant"] is None
+
+
+def test_the_terminal_tool_runs_as_a_tenant(base, monkeypatch) -> None:
+    import jebat.features.terminal.terminal_exec as term
+
+    monkeypatch.setattr(term, "prompt_confirm", lambda *a, **k: True)
+    monkeypatch.setattr(term, "classify_command", lambda command: "auto")
+    monkeypatch.setattr(term, "is_sandbox", lambda: False)
+    import jebat.core.execution_isolation as iso
+
+    real_scope = iso.execution_scope
+    monkeypatch.setattr(iso, "execution_scope", lambda user_id, base_dir=None: real_scope(user_id, base))
+
+    out = asyncio.run(term.terminal("pwd; echo HOME=$HOME; echo KEY=${OPENAI_API_KEY:-none}", tenant="alice"))
+    assert out["exit_code"] == 0
+    assert str((base / "alice").resolve()) in out["output"]
+    assert f"HOME={(base / 'alice').resolve()}" in out["output"]
+    assert "KEY=none" in out["output"]
+
+
+def test_the_terminal_tool_refuses_an_id_with_no_tenant(base) -> None:
+    import jebat.features.terminal.terminal_exec as term
+
+    with pytest.raises(IsolationError):
+        asyncio.run(term.terminal("echo hi", tenant="*"))
