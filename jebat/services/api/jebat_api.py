@@ -640,9 +640,16 @@ async def chat(request: ChatRequest):
 
         decision = classify_prompt_with_hang_nadim(request.message)
         if decision.route in {"swarm", "legendary_swarm"}:
+            # A swarm turn runs code as its tenant: no tenant, no run.
+            from jebat.core.memory.scoping import ScopeError, scope_for
+
+            try:
+                tenant = scope_for(request.user_id).user_id
+            except ScopeError as e:
+                raise HTTPException(status_code=400, detail=str(e))
             response_text, swarm_result, _orchestrator = await _run_swarm_prompt(
                 request.message,
-                user_id=request.user_id or "default",
+                user_id=tenant,
             )
             agreement = 0.0
             if isinstance(swarm_result.result, dict):
