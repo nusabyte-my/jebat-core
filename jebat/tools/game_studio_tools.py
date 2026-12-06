@@ -154,6 +154,32 @@ async def game_balance(seed: int = 0, sessions: int = 400, prompt: str = "") -> 
 
 
 @register_tool(
+    "game_design_audit",
+    schema={
+        "type": "object",
+        "properties": {
+            "prompt": {"type": "string", "description": "What the game is, in words"},
+            "engine": {"type": "string", "default": "phaser"},
+        },
+        "required": ["prompt"],
+    },
+    safety_tier="auto",
+    timeout=30,
+    description="Anti-slop audit of a game compiled from a prompt: one distinct hook, coherent mechanics, computed palette contrast, readable silhouettes, a real layout, a hard gate -- with evidence and a fix per finding, and no aesthetic score.",
+)
+async def game_design_audit(prompt: str, engine: str = "phaser") -> Dict[str, Any]:
+    from jebat.features.game_studio.design import audit_spec
+    from jebat.features.game_studio.spec import compile_spec
+
+    try:
+        spec = compile_spec(prompt, engine=engine)
+        report = audit_spec(spec).report()
+    except Exception as e:
+        return {"status": "error", "error": f"{type(e).__name__}: {e}"}
+    return {"status": "ok", "specDigest": spec.digest(), **report}
+
+
+@register_tool(
     "game_playtest",
     schema={
         "type": "object",
