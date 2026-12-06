@@ -1,0 +1,74 @@
+:root {
+  /* JEBAT Desktop tokens - canonical (bronze). Source: brand/BRAND.md */
+  --canvas: #101112;
+  --surface: #17181A;
+  --surface-2: #1D1E21;
+  --border: #26282B;
+  --text: #E8E6E1;
+  --text-muted: #9A9893;
+  --accent: #C97A40;
+  --accent-bright: #E0904F;
+  --paper: #F4F1EA;
+  --ink: #1B1A17;
+  --ok: #4E9F6E;
+  --warn: #C9A227;
+  --danger: #C24E4E;
+
+  /* Terminal-only accent - never used in app chrome */
+  --terminal-accent: #D1FE17;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-sheet: 14px;
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --canvas: var(--paper);
+    --surface: #FFFFFF;
+    --surface-2: #ECE7DB;
+    --border: #E3DED2;
+    --text: var(--ink);
+    --text-muted: #6B655B;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; }
+code, pre, kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.keris-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.keris-rule::before, .keris-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.keris-rule::middle { content: "\25C6"; }

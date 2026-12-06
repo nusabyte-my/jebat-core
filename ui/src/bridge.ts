@@ -1,0 +1,245 @@
+/**
+ * Bridge to the Rust shell.
+ *
+ * Inside the Tauri webview the commands are real
+ * (`runtime_status`, `models`, `tools`, `prompt` in src-tauri/src/lib.rs).
+ * In a plain browser (`npm run dev` without the shell) a mock keeps the UI
+ * usable so layout work never depends on the runtime being up.
+ */
+
+export interface Provider {
+  id: string;
+  kind: string;
+  model: string;
+  active: boolean;
+}
+
+export interface ModelsPayload {
+  active: string;
+  providers: Provider[];
+}
+
+export interface PromptReply {
+  text: string;
+  provider?: string;
+  model?: string;
+  tokens?: number;
+  latency_ms?: number;
+  tools?: string[];
+  /** One entry per tool call the agent really made, in order. */
+  tool_log?: { tool: string; args: Record<string, unknown>; ms: number; ok: boolean; out?: string }[];
+}
+
+const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  if (!isTauri()) return mockInvoke<T>(cmd, args);
+  const { invoke: raw } = await import("@tauri-apps/api/core");
+  return raw<T>(cmd, args);
+}
+
+export interface SkillEntry {
+  name: string;
+  source: string;
+}
+
+export const runtimeStatus = () => invoke<boolean>("runtime_status");
+export const models = () => invoke<ModelsPayload>("models");
+export const tools = () => invoke<{ tools: string[] }>("tools");
+export const skills = () => invoke<{ skills: SkillEntry[] }>("skills");
+
+export interface McpServer {
+  name: string;
+  transport: string;
+  enabled: boolean;
+  where: string;
+}
+export interface McpSource {
+  id: string;
+  path: string | null;
+}
+export interface McpPayload {
+  servers: McpServer[];
+  sources: McpSource[];
+  config: string;
+  added?: string[];
+  skipped?: string[];
+  replaced?: string[];
+}
+export const mcp = (params: Record<string, unknown> = {}) =>
+  invoke<McpPayload>("mcp", { params });
+export const sendPrompt = (
+  text: string,
+  opts?: { provider?: string; model?: string; maxIterations?: number; planFirst?: boolean; maxTokens?: number },
+) =>
+  invoke<PromptReply>("prompt", {
+    text,
+    provider: opts?.provider || undefined,
+    model: opts?.model || undefined,
+    max_iterations: opts?.maxIterations,
+    max_tokens: opts?.maxTokens,
+    plan_first: opts?.planFirst,
+  });
+export const openPreview = (html: string) => invoke<string>("open_preview", { html });
+/** Inline media produced by an agent (video_make, sandbox): path -> data URL. */
+export const mediaDataUrl = (path: string) => invoke<string>("media_data_url", { path });
+export const appVersion = () => invoke<string>("app_version");
+
+export interface McpPairing {
+  url: string;
+  token?: string | null;
+  paired_at: number;
+  server_name: string;
+  server_version: string;
+  protocol_version: string;
+  tools: number;
+}
+
+/** The remote MCP endpoint this desktop is paired with, if any. */
+export const mcpPairing = () => invoke<McpPairing | null>("mcp_pairing");
+/** Handshake with a remote MCP server and pull its tool catalog. */
+export const mcpPair = (url: string, token?: string) =>
+  invoke<{ url: string; server: string; version: string; tools: number }>("mcp_pair", {
+    url,
+    token: token || null,
+  });
+export const mcpUnpair = () => invoke<void>("mcp_unpair");
+
+/** Start the Telegram gateway: messages from allowed chats reach JEBAT. */
+export const telegramStart = (token: string, allowlist: string[]) =>
+  invoke<{ username?: string; first_name?: string }>("telegram_start", { token, allowlist });
+export const telegramStop = () => invoke<void>("telegram_stop");
+export const telegramStatus = () =>
+  invoke<{ running: boolean; who: string | null }>("telegram_status");
+export const runTool = (name: string, args: Record<string, unknown> = {}, approved = false) =>
+  invoke<{ result: string }>("run_tool", { name, args, approved });
+export const resolveApproval = (id: string, approved: boolean) =>
+  invoke<void>("resolve_approval", { id, approved });
+
+export interface ApprovalEvent {
+  id: string;
+  action: string;
+  details: string;
+}
+
+const previewApprovalSubs: ((req: ApprovalEvent) => void)[] = [];
+
+/* Browser preview only: `window.jebatPreview.approval({...})` raises a gated
+ * action so the inbox/approve path can be exercised without the Rust shell. */
+if (typeof window !== "undefined" && !isTauri()) {
+  (window as unknown as { jebatPreview?: unknown }).jebatPreview = {
+    approval: (req: ApprovalEvent) => previewApprovalSubs.forEach((cb) => cb(req)),
+  };
+}
+
+/** Subscribe to runtime approval requests. Returns an unlisten function. */
+export async function onApprovalRequest(cb: (req: ApprovalEvent) => void): Promise<() => void> {
+  if (!isTauri()) {
+    // Browser preview: let the mock (and only the mock) raise a gated action so
+    // the inbox path stays exercisable without the Rust shell.
+    previewApprovalSubs.push(cb);
+    return () => {
+      const i = previewApprovalSubs.indexOf(cb);
+      if (i >= 0) previewApprovalSubs.splice(i, 1);
+    };
+  }
+  const { listen } = await import("@tauri-apps/api/event");
+  const unlisten = await listen<ApprovalEvent>("approval-request", (e) => cb(e.payload));
+  return unlisten;
+}
+
+/* ---------- browser-only mock ---------- */
+
+const mockProviders: ModelsPayload = {
+  active: "nvidia",
+  providers: [
+    { id: "nvidia", kind: "openai-compat", model: "poolside/laguna-xs-2.1", active: true },
+    { id: "ollama-local", kind: "ollama", model: "qwen35heresy:latest", active: false },
+    { id: "agentrouter", kind: "openai-compat", model: "deepseek-v4-flash", active: false },
+  ],
+};
+
+async function mockInvoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  const log = (window as unknown as { __MOCK_CALLS__?: unknown[] }).__MOCK_CALLS__;
+  log?.push({ cmd, args });
+  switch (cmd) {
+    case "resolve_approval":
+      return null as T;
+    case "runtime_status":
+      return false as T;
+    case "app_version":
+      return "0.1.0" as T;
+    case "mcp_pairing":
+      // Preview shows the paired state; a real shell reads ~/.jebat/desktop-mcp.json.
+      return {
+        url: "https://jebat.online/mcp",
+        token: null,
+        paired_at: 0,
+        server_name: "jebat-mcp",
+        server_version: "8.5.2",
+        protocol_version: "2025-06-18",
+        tools: 134,
+      } as T;
+    case "telegram_status":
+      // Browser preview has no gateway; the rail renders the stopped state.
+      return { running: false, who: null } as T;
+    case "telegram_start":
+      return { username: "jebat_preview" } as T;
+    case "telegram_stop":
+      return null as T;
+    case "models":
+      return mockProviders as T;
+    case "tools":
+      return { tools: ["read_file", "search_files", "terminal", "apply_patch"] } as T;
+    case "skills":
+      return {
+        skills: [
+          { name: "jebat", source: "builtin" },
+          { name: "humm1ngb1rd-core", source: "builtin" },
+        ],
+      } as T;
+    case "mcp":
+      return {
+        servers: [
+          { name: "blender", transport: "stdio", enabled: true, where: "uvx blender-mcp" },
+          { name: "scrapling", transport: "stdio", enabled: false, where: "uvx scrapling-mcp" },
+        ],
+        sources: [
+          { id: "omp", path: "~/.omp/agent/mcp.json" },
+          { id: "opencode", path: null },
+          { id: "claude", path: "~/.claude.json" },
+        ],
+        config: "~/.jebat/config.yaml",
+      } as T;
+    case "run_tool": {
+      await new Promise((r) => setTimeout(r, 400));
+      const name = String(args?.name ?? "");
+      return { result: `mock ${name}: launch the Tauri shell for real tool execution` } as T;
+    }
+    case "prompt": {
+      const text = String(args?.text ?? "");
+      await new Promise((r) => setTimeout(r, 650));
+      const reply = (t: string): T =>
+        ({ text: t, provider: "mock", model: "mock", tokens: 0, latency_ms: 650, tools: [] }) as T;
+      // Deterministic orchestration loop so the handshake is testable in the
+      // browser preview: orchestrator hands off, target answers, summary closes.
+      if (text.includes("[orchestration summary]")) {
+        return reply("Lekir finished the landing page - the HTML is in your Canvas tab, ready to open or pop out.");
+      }
+      if (text.includes("[handoff]")) {
+        return reply(
+          "```html\n<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\" />\n<title>Nusabyte - Ship faster</title>\n<style>\nbody{margin:0;font-family:system-ui,sans-serif;background:#0d0d0d;color:#f2efe9}\n.hero{min-height:100vh;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 30% 20%,#2a1d0e,#0d0d0d 60%)}\nh1{font-size:56px;margin:0 0 12px;letter-spacing:-1px}\np{color:#b9b3a8;max-width:520px;margin:0 auto 28px}\na{display:inline-block;padding:12px 22px;border-radius:8px;background:#c96f2f;color:#fff;text-decoration:none;font-weight:600}\n</style>\n</head>\n<body>\n<section class=\"hero\">\n<div>\n<h1>Ship faster with Nusabyte</h1>\n<p>One command line, every agent, zero friction. Build, test and deploy without leaving your terminal.</p>\n<a href=\"#start\">Get started</a>\n</div>\n</section>\n</body>\n</html>\n```",
+        );
+      }
+      if (text.includes("[orchestration]")) {
+        if (/landing page/i.test(text)) {
+          return reply('{"handoff": {"to": "lekir", "task": "Build a simple HTML landing page"}}');
+        }
+        return reply(`mock orchestrator (browser preview): you said "${text}". Launch the Tauri shell for the real JEBAT runtime.`);
+      }
+      return reply(`mock runtime (browser preview): you said "${text}". Launch the Tauri shell for the real JEBAT runtime.`);
+    }
+    default:
+      throw new Error(`unknown command: ${cmd}`);
+  }
+}

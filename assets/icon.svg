@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="JEBAT app icon">
+  <defs>
+    <linearGradient id="jbg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1B1E"/>
+      <stop offset="1" stop-color="#101112"/>
+    </linearGradient>
+    <radialGradient id="jbr" cx="50%" cy="38%" r="68%">
+      <stop offset="0" stop-color="#C97A40" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#C97A40" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="228" fill="url(#jbg)"/>
+  <rect x="0" y="0" width="1024" height="1024" rx="228" fill="url(#jbr)"/>
+  <rect x="6" y="6" width="1012" height="1012" rx="222" fill="none" stroke="#26282B" stroke-width="4"/>
+  <g transform="translate(192 192) scale(2.5)">
+    <g fill="none" stroke="#C97A40" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="128" cy="128" r="112" opacity=".55" stroke-width="3"/>
+      <path d="M150 62c-26 0-46 18-50 42-2 12 2 20 10 26l-12 14 16 4-2 16 20 6-6 18 26 4"/>
+      <path stroke-width="3" d="M150 62c14 4 22 16 22 30 0 8-3 14-8 19"/>
+      <path stroke-width="3" d="M160 104l14-6-4 16"/>
+      <path d="M134 190c-14-10-34-12-48-2l-18 18"/>
+      <path stroke-width="3" d="M96 132c-14 6-22 18-24 32l10 24"/>
+      <path stroke-width="3" d="M82 188l-4 14"/>
+      <path d="M128 206V96c0-8-4-14-8-20 6-2 10-6 12-12 2 6 6 10 12 12-4 6-8 12-8 20"/>
+      <path stroke-width="3" d="M120 150c6-4 10-4 16 0M120 168c6-4 10-4 16 0"/>
+      <path stroke-width="3" d="M112 206h32"/>
+    </g>
+    <path fill="#C97A40" d="M128 34l7 10-7 10-7-10z"/>
+    <path fill="#C97A40" d="M124 96l8 5-8 5-8-5z"/>
+  </g>
+</svg>
