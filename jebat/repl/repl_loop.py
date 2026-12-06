@@ -48,6 +48,29 @@ except ImportError:  # pragma: no cover
 
 HISTORY_FILE = Path.home() / ".jebat" / "repl_history"
 
+
+HISTORY_MAX_LINES = 2_000
+
+
+def _secure_history(path: Path, max_lines: int = HISTORY_MAX_LINES) -> None:
+    """Keep the history file private and bounded, and redact anything secret-looking.
+
+    Called before the prompt session opens it: 0600 permissions, the last
+    [max_lines] lines only, and every line scrubbed with the redaction helper --
+    the history is a plain file on disk, so a pasted key must not stay there.
+    """
+    from .redact import redact
+
+    if not path.exists():
+        path.touch(mode=0o600)
+        return
+    path.chmod(0o600)
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    kept = [redact(line) for line in lines[-max_lines:]]
+    if kept != lines:
+        path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+
+
 SAFETY = ("auto", "confirm", "dangerous")
 
 
@@ -133,6 +156,7 @@ class ReplLoop:
     async def _read_line(self) -> str:
         if PROMPT_TOOLKIT_AVAILABLE and self._prompt is None:
             HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+            _secure_history(HISTORY_FILE)
             self._prompt = PromptSession(
                 history=FileHistory(str(HISTORY_FILE)),
                 completer=JebatCompleter(),
@@ -290,14 +314,16 @@ class ReplLoop:
         for step in result.tool_calls_made:
             mark = card_status(step.approved, step.error)
             style = "green" if mark == "OK" else ("yellow" if mark == "SKIP" else "red")
+            from .redact import redact as _redact
+
             self.say(
-                "  " + card_header(step.tool_name, step.params, step.duration_ms, step.approved, step.error),
+                "  " + _redact(card_header(step.tool_name, step.params, step.duration_ms, step.approved, step.error)),
                 style,
             )
             if step.error:
-                self.say(card_detail(step.error), style="red")
+                self.say(_redact(card_detail(step.error)), style="red")
             for style, line in diff_lines(step.result):
-                self.say("  " + line, style=style)
+                self.say("  " + _redact(line), style=style)
 
         stats = [f"provider: {result.provider_used}"] if result.provider_used else []
         if result.iterations_used > 1:
