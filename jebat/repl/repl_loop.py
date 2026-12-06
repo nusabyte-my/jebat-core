@@ -32,6 +32,7 @@ from .input_box import close_box, prompt_text
 from .cards import detail as card_detail, header as card_header, status as card_status
 from .palette import render, suggest
 from .overlay import render as overlay_render
+from .diffs import render_result as diff_lines
 from .completion import JebatCompleter
 from .picker import choose
 from .wordmark import splash
@@ -287,6 +288,8 @@ class ReplLoop:
             )
             if step.error:
                 self.say(card_detail(step.error), style="red")
+            for style, line in diff_lines(step.result):
+                self.say("  " + line, style=style)
 
         stats = [f"provider: {result.provider_used}"] if result.provider_used else []
         if result.iterations_used > 1:

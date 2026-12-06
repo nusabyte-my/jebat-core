@@ -100,3 +100,21 @@ def test_completion_never_raises_on_missing_dirs() -> None:
     from jebat.repl.completion import match_paths
 
     assert match_paths("nope/does-not-exist/") == []
+
+
+def test_diff_renderer_styles_and_bounds() -> None:
+    from jebat.repl.diffs import MAX_LINES, render, render_result
+
+    diff = "@@ -1 +1 @@\n-old line\n+new line\n context\n"
+    styled = render(diff)
+    assert ("red", "-old line") in styled
+    assert ("green", "+new line") in styled
+    assert ("dim", "@@ -1 +1 @@") in styled
+    assert render("") == [] and render("  \n") == []
+
+    big = "\n".join(f"+line {n}" for n in range(200))
+    lines = render(big)
+    assert len(lines) <= MAX_LINES + 1
+    assert any("more lines" in text for _, text in lines)
+    assert render_result({"diff": diff}) == styled
+    assert render_result("not a dict") == []
