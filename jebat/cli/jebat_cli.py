@@ -1110,6 +1110,8 @@ async def main():
     mcp_serve.add_argument("--transport", default="stdio", choices=["stdio", "http", "streamable-http"], help="Transport mode (stdio for IDEs, http for remote, streamable-http for the latest MCP revision)")
     mcp_serve.add_argument("--port", type=int, default=8099, help="HTTP port (for http transport)")
     mcp_serve.add_argument("--host", default="127.0.0.1", help="HTTP host (for http transport)")
+    mcp_serve.add_argument("--pack", help="Expose one tool pack only: dev, seo, security, memory, agents, mcp, or all")
+    mcp_serve.add_argument("--profile", choices=["readonly", "assessor", "full"], help="A named set of the switches (readonly hides writing tools)")
     mcp_ide_config = mcp_subparsers.add_parser("ide-config", help="Print IDE configuration templates for JEBAT MCP")
 
     # Search command — web search from CLI
@@ -1673,9 +1675,10 @@ async def main():
                 total_tools = len(mgr.list_discovered_tools())
                 cli.print(f"  All MCP servers started. Total tools: {total_tools}")
             elif args.mcp_command == "serve":
-                from jebat.mcp.server import MCPServer, TransportMode, register_dev_tools, run_server
+                from jebat.mcp.server import MCPServer, TransportMode, apply_selection, register_dev_tools, run_server
                 from jebat.mcp.protocol import MCP_PROTOCOL_VERSION
                 register_dev_tools()
+                apply_selection(pack=args.pack, profile=args.profile)
                 if args.transport == "streamable-http":
                     from jebat.mcp.transport import StreamableHTTPTransport
                     cli.print(f"  Starting JEBAT MCP server (Streamable HTTP, MCP {MCP_PROTOCOL_VERSION})...")
@@ -1684,7 +1687,7 @@ async def main():
                     await transport.run()
                 else:
                     cli.print(f"  Starting JEBAT MCP server ({args.transport} transport)...")
-                    run_server(transport=args.transport, port=args.port, host=args.host)
+                    run_server(transport=args.transport, port=args.port, host=args.host, pack=args.pack, profile=args.profile)
             elif args.mcp_command == "ide-config":
                 from jebat.mcp.server import print_ide_configs
                 print_ide_configs()

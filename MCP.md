@@ -159,6 +159,53 @@ python ./jebat-mcp --transport stdio
 ```
 Best for local IDE connections.
 
+### Tool packs and profiles
+
+One server, many audiences. `--pack` narrows what a client sees to a named set of tools, and
+`--profile` is one word for the common switches:
+
+```bash
+# Only SEO tools, for a website-intelligence client
+python ./jebat-mcp --pack seo
+
+# Security tools only, read-only: nothing that writes runs
+python ./jebat-mcp --pack security --profile readonly
+
+# Everything, as before
+python ./jebat-mcp --pack all --profile full
+```
+
+| Pack | Tools |
+|---|---|
+| `dev` | files, terminal, processes, browser, search, vision, image, todo, clarify, execute_code |
+| `seo` | `seo_*` |
+| `security` | `pentest_*`, `cve_*` and the security surfaces |
+| `memory` | memory, sessions, recall, project facts, mimpi, selflearn |
+| `agents` | agent, delegate, harness, swarm, fleet, cron, goal |
+| `mcp` | MCP client/server management, connectors, auth |
+| `all` | every pack |
+
+`--profile readonly` hides every writing tool (the same as `JEBAT_MCP_READ_ONLY=1`);
+`--profile assessor` selects the security pack (active testing still needs a signed scope
+record, see `JEBAT_ONLINE_UPGRADE_PLAN.md`); `--profile full` is no narrowing. An exact
+`JEBAT_MCP_TOOLS_ALLOW` list still narrows a pack further, and a pack narrows an allowlist.
+
+### Jobs: long tool calls without blocking the IDE
+
+A scan or a crawl takes minutes; JSON-RPC takes one request at a time. Start it as a job and
+collect it later:
+
+| Method | Params | Answers |
+|---|---|---|
+| `jobs/start` | `{name, arguments}` | the job (`jobId`, `state`, timings); runs the tool in the background |
+| `jobs/status` | `{jobId}` | `state` (`running`/`done`/`error`/`cancelled`), `startedAt`, `endedAt`, `elapsedMs` |
+| `jobs/result` | `{jobId}` | the status plus the tool's own answer once finished |
+| `jobs/cancel` | `{jobId}` | the status after cancelling |
+
+A job runs the same `tools/call` path, so packs, the read-only filter and approval tiers
+apply to it exactly as to a direct call. At most 8 run at once; finished jobs are kept for an
+hour.
+
 ### HTTP (SSE)
 ```bash
 python ./jebat-mcp --transport http --host 127.0.0.1 --port 8099
