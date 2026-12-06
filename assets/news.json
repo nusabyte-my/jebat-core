@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T22:09:31+00:00",
+  "updated": "2026-12-06T04:08:47+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -74,6 +74,33 @@
   ],
   "ai": [
     {
+      "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
+      "url": "https://simonwillison.net/2026/Dec/5/datasette-agent/",
+      "source": "Simon Willison",
+      "date": "2026-12-05T23:57+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "Datasette released an AI assistant called Datasette Agent for analyzing data in SQLite databases."
+    },
+    {
+      "title": "datasette-llm 0.2a0",
+      "url": "https://simonwillison.net/2026/Dec/5/datasette-llm/",
+      "source": "Simon Willison",
+      "date": "2026-12-05T23:12+00:00",
+      "category": "Models",
+      "quote": "Release: datasette-llm 0.2a0 Installing Datasette Agent always pulls in the datasette-llm dependency, which itself pulls in LLM .",
+      "summary": "datasette-llm 0.2a0 released, adding a Datasette sub-command for LLM commands."
+    },
+    {
+      "title": "Brooklyn art space faces backlash after hosting Palantir holiday party",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1050956/brooklyn-art-space-faces-backlash-after-hosting-palantir-holiday-party",
+      "source": "The Verge AI",
+      "date": "2026-12-05T22:49+00:00",
+      "category": "Research",
+      "quote": "Pioneer Works, a non-profit arts venue in Red Hook, Brooklyn, is facing intense backlash and has been forced to apologize after hosting Palantir's holiday party.",
+      "summary": "Pioneer Works apologized and canceled events after hosting Palantir's holiday party, facing artist backlash."
+    },
+    {
       "title": "OpenAI and Anthropic confirm unreleased AI models found weak spots in internet encryption, prompting a mid-2027 upgrade",
       "url": "https://the-decoder.com/openai-and-anthropic-confirm-unreleased-ai-models-found-weak-spots-in-internet-encryption-prompting-a-mid-2027-upgrade/",
       "source": "The Decoder",
@@ -83,15 +110,6 @@
       "summary": "OpenAI and Anthropic confirmed their unreleased AI models found encryption vulnerabilities, leading to a planned mid-2027 upgrade."
     },
     {
-      "title": "The \"Bitter Lesson\" lesson now applies to the software that runs AI agents",
-      "url": "https://the-decoder.com/the-bitter-lesson-lesson-now-applies-to-the-software-that-runs-ai-agents/",
-      "source": "The Decoder",
-      "date": "2026-12-05T20:00+00:00",
-      "category": "Models",
-      "quote": "Freehand gives language models a Bash shell and lets them manage their own memory.",
-      "summary": "Freehand allowed AI models to manage their memory, outperforming developers' tools in tests at lower cost."
-    },
-    {
       "title": "Quoting Joint statement from OpenAI and Anthropic",
       "url": "https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/",
       "source": "Simon Willison",
@@ -99,15 +117,6 @@
       "category": "Research",
       "quote": "In recent months, while testing unreleased models, researchers at OpenAI and Anthropic separately found weaknesses in some of the cryptography that protects the internet.",
       "summary": "OpenAI and Anthropic found weaknesses in internet cryptography but say they aren't an immediate public threat."
-    },
-    {
-      "title": "Chinese AI developers target Google's Gemini 4 for distillation after Anthropic and OpenAI lock down their models",
-      "url": "https://the-decoder.com/chinese-ai-developers-target-googles-gemini-4-for-distillation-after-anthropic-and-openai-lock-down-their-models/",
-      "source": "The Decoder",
-      "date": "2026-12-05T16:07+00:00",
-      "category": "Research",
-      "quote": "Chinese AI developers are increasingly targeting Google\u2019s new Gemini 4 Carbon and Gemini 4 Neon models for distillation after OpenAI and Anthropic tightened safeguards on their latest models, The Information reports.",
-      "summary": "Chinese AI developers are targeting Google\u2019s Gemini 4 for distillation as OpenAI and Anthropic tightened model access."
     },
     {
       "title": "Doordash confirms hackers used AI tools to breach customer data across four countries",
@@ -144,15 +153,6 @@
       "category": "Products & tools",
       "quote": "DoorDash has revealed a data breach that exposed the address and contact information of its users after being hit by a cyberattack in November.",
       "summary": "DoorDash users' addresses and contact information were exposed in a data breach."
-    },
-    {
-      "title": "datasette-graphql 3.1a0",
-      "url": "https://simonwillison.net/2026/Dec/3/datasette-graphql/",
-      "source": "Simon Willison",
-      "date": "2026-12-03T19:04+00:00",
-      "category": "Products & tools",
-      "quote": "#97 Upgraded the bundled GraphiQL from 1.5.1 to 4.1.2.",
-      "summary": "datasette-graphql 3.1a0 released with improved authentication handling and updated GraphiQL version."
     },
     {
       "title": "Microsoft sued by families sick of data center\u2019s 24/7 noise, high-pitched squealing",
