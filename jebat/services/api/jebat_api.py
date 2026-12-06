@@ -1168,6 +1168,70 @@ async def game_build_endpoint(request: GameBuildRequest):
     return result.to_dict()
 
 
+class CharacterRequest(BaseModel):
+    """Generate a seeded character."""
+
+    prompt: str = Field(..., description="Who the character is")
+    archetype: str = Field("", description="Override the inferred archetype")
+    seed: int = Field(0, description="Same prompt and seed, same person")
+
+
+class NpcRequest(BaseModel):
+    """Generate a seeded NPC and play it a few turns."""
+
+    prompt: str = Field(..., description="Who the NPC is")
+    seed: int = Field(0)
+    ticks: int = Field(3, ge=1, le=10, description="Runtime turns to play")
+
+
+class BalanceRequest(BaseModel):
+    """Simulate a seeded progression."""
+
+    seed: int = Field(0)
+    sessions: int = Field(400, ge=1, le=5000)
+    prompt: str = Field("", description="Optional label for the progression")
+
+
+@app.post("/api/v1/game/character", tags=["Game Studio"])
+async def game_character_endpoint(request: CharacterRequest):
+    """A seeded CharacterSpec: silhouette, palette, stats, skills, faction, voice."""
+    from jebat.features.game_studio.characters import generate_character
+
+    try:
+        character = generate_character(request.prompt, archetype=request.archetype, seed=request.seed)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"character": character.model_dump(), "digest": character.digest()}
+
+
+@app.post("/api/v1/game/npc", tags=["Game Studio"])
+async def game_npc_endpoint(request: NpcRequest):
+    """A seeded NPCSpec and its runtime's first decisions against a sample world."""
+    from jebat.features.game_studio.characters import generate_npc
+    from jebat.features.game_studio.npc_runtime import NpcRuntime, World
+
+    try:
+        spec = generate_npc(request.prompt, seed=request.seed)
+        runtime = NpcRuntime(spec)
+        events = [runtime.tick(World(player_near=i % 2 == 0, hour=8 + i)) for i in range(request.ticks)]
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"npc": spec.model_dump(), "digest": spec.digest(), "events": events}
+
+
+@app.post("/api/v1/game/balance", tags=["Game Studio"])
+async def game_balance_endpoint(request: BalanceRequest):
+    """A seeded progression simulation: pacing, gold range, inflation and deadlock flags."""
+    from jebat.features.game_studio.progression import generate_progression, simulate
+
+    try:
+        spec = generate_progression(prompt=request.prompt, seed=request.seed)
+        report = simulate(spec, seed=request.seed, sessions=request.sessions)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"specDigest": spec.digest(), "report": report}
+
+
 # ==================== Run Server ====================
 
 

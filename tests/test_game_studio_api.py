@@ -1,0 +1,51 @@
+"""The game studio API: compile, build, forge and balance over HTTP."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from jebat.services.api.jebat_api import app
+
+pytestmark = pytest.mark.unit
+client = TestClient(app)
+
+
+def test_compile_returns_a_spec_and_its_audit() -> None:
+    r = client.post("/api/v1/game/compile", json={"prompt": "a hex strategy game", "genre": "strategy"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["spec"]["genre"] == "strategy"
+    assert body["audit"]["hardGate"] is True
+    assert body["digest"]
+
+
+def test_compile_rejects_an_empty_prompt() -> None:
+    r = client.post("/api/v1/game/compile", json={"prompt": "   "})
+    assert r.status_code == 400
+
+
+def test_build_writes_and_plays(tmp_path) -> None:
+    r = client.post(
+        "/api/v1/game/build",
+        json={"prompt": "a platformer", "out_dir": str(tmp_path / "game")},
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["playtest"]["won"] is True
+    assert (tmp_path / "game" / "logic.js").exists()
+
+
+def test_forge_character_and_npc_are_deterministic() -> None:
+    a = client.post("/api/v1/game/character", json={"prompt": "a merchant", "seed": 3}).json()
+    b = client.post("/api/v1/game/character", json={"prompt": "a merchant", "seed": 3}).json()
+    assert a["digest"] == b["digest"]
+    assert a["character"]["archetype"] == "merchant"
+    npc = client.post("/api/v1/game/npc", json={"prompt": "a guard", "seed": 3, "ticks": 2}).json()
+    assert len(npc["events"]) == 2
+    assert npc["npc"]["behaviourTree"]
+
+
+def test_balance_is_seeded() -> None:
+    a = client.post("/api/v1/game/balance", json={"seed": 7, "sessions": 40}).json()
+    b = client.post("/api/v1/game/balance", json={"seed": 7, "sessions": 40}).json()
+    assert a == b
+    assert a["report"]["seed"] == 7
