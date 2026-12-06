@@ -58,3 +58,20 @@ console.log(JSON.stringify({won: s.won, ticks: t, score: s.score, replay: replay
     assert result["won"] is True
     assert result["replay"] is True
     assert result["score"] >= 0
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+@pytest.mark.parametrize(
+    "genre", ["platformer", "rpg", "strategy", "tower-defense", "simulation", "puzzle", "shooter", "idle"]
+)
+def test_every_genre_is_winnable_headless(tmp_path, genre) -> None:
+    write_phaser_project(compile_spec(f"a {genre} game"), tmp_path)
+    script = """
+const L = require('./logic.js');
+const s = L.spawn(L.SPEC.scenes[0].id);
+let t = 0; while (t < 6000 && !s.won) { L.step(s, {right: true, jump: true, fire: true}); t++; }
+console.log(JSON.stringify({won: s.won, score: s.score}));
+"""
+    out = subprocess.run([NODE, "-e", script], cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    assert json.loads(out.stdout)["won"] is True, genre

@@ -217,15 +217,44 @@ _TEMPLATES: dict[str, dict[str, Any]] = {
         "objectives": [{"id": "keep-balance", "description": "Keep the world balanced for 30 days", "kind": "survive", "target": "30 days"}],
         "art": {"direction": "soft diagrams, instrument panel", "palette": "paper white, ink, one warm accent"},
     },
+    "puzzle": {
+        "coreLoop": "Read the board, make one move, watch it cascade; each board is seeded and solvable.",
+        "controls": [{"action": "select", "keys": ["LeftClick"]}, {"action": "undo", "keys": ["U", "Backspace"]}],
+        "rules": ["a board is seeded and always solvable", "one move at a time, undo is free"],
+        "scenes": [{"id": "board-1", "name": "First Board", "seed": 5}],
+        "objectives": [{"id": "clear-board", "description": "Clear the board in as few moves as possible", "kind": "puzzle", "target": "board"}],
+        "art": {"direction": "quiet geometric tiles, generous spacing", "palette": "paper and ink with one accent"},
+    },
+    "shooter": {
+        "coreLoop": "Move, aim, fire; enemies come in seeded waves and each hit is one clear number.",
+        "controls": [{"action": "move", "keys": ["W", "A", "S", "D"]},
+                     {"action": "fire", "keys": ["Space", "LeftClick"]}],
+        "rules": ["every wave is seeded", "a hit removes exactly its damage value"],
+        "scenes": [{"id": "wave-1", "name": "First Contact", "seed": 13}],
+        "objectives": [{"id": "survive-waves", "description": "Survive five waves", "kind": "survive", "target": "5 waves"}],
+        "art": {"direction": "high-contrast arcade sprites, readable bullets", "palette": "black with one hot signal color"},
+    },
+    "idle": {
+        "coreLoop": "One resource grows while you watch, one decision spends it, and each upgrade compounds.",
+        "controls": [{"action": "upgrade", "keys": ["LeftClick"]}, {"action": "reset", "keys": ["R"]}],
+        "rules": ["growth is a deterministic curve, not a random draw", "every upgrade's cost rises with its level"],
+        "scenes": [{"id": "workshop", "name": "The Workshop", "seed": 2}],
+        "objectives": [{"id": "first-milestone", "description": "Reach the first milestone", "kind": "score", "target": "1000"}],
+        "art": {"direction": "warm workshop instrument panel", "palette": "brass on dark wood"},
+    },
 }
 
-# What a prompt says, and which template it picks. First match wins, longest word first.
+# What a prompt says, and which template it picks. Scored: the genre whose
+# matched words are longest wins, so "hex strategy" beats "defend".
 _GENRE_WORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("tower-defense", ("tower defense", "tower-defence", "defend", "waves")),
-    ("platformer", ("platformer", "jump", "platform")),
-    ("strategy", ("strategy", "hex", "turn-based", "tactics", "war")),
+    ("tower-defense", ("tower defense", "tower-defence", "defense", "defence", "defend", "waves", "td")),
+    ("platformer", ("platformer", "jump", "platform", "runner")),
+    ("strategy", ("strategy", "hex", "turn-based", "tactics", "war", "empire")),
     ("simulation", ("simulator", "simulation", "city", "farm", "life sim", "economy")),
     ("rpg", ("rpg", "role playing", "quest", "adventure", "dialogue", "npc")),
+    ("puzzle", ("puzzle", "match-3", "match 3", "tetris", "sudoku", "sokoban")),
+    ("shooter", ("shooter", "shoot", "bullet hell", "galaga", "twin stick")),
+    ("idle", ("idle", "clicker", "incremental", "tycoon")),
 )
 
 DEFAULT_GENRE = "platformer"
