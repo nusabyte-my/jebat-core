@@ -460,7 +460,9 @@ class CodeAgent:
         yolo: bool = False,
         stream: bool = True,
         auto_commit: bool = False,
+        tenant: str = "",
     ):
+        self.tenant = tenant
         self.project_path = project_path or os.getcwd()
         self.provider_override = provider_override
         self.model_override = model_override
@@ -675,6 +677,7 @@ class CodeAgent:
             safety_mode=safety,
             max_iterations=25,
             system_prompt=system_prompt,
+            tenant=getattr(self, "tenant", ""),
         )
 
         start_time = time.time()
