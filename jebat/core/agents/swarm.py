@@ -178,6 +178,7 @@ async def dispatch_single(
     execute: bool = False,
     model_override: str = "",
     provider_override: str = "",
+    tenant: str = "",
 ) -> dict[str, Any]:
     """Dispatch a single agent. If execute=True, actually runs via AgentLoop.
 
@@ -217,6 +218,9 @@ async def dispatch_single(
                 model_override=model_override,
                 provider_override=provider_override or None,
                 preset=profile,
+                # Whose work this is: the loop hands it to terminal/delegation,
+                # which run inside that tenant's scope.
+                tenant=tenant,
             )
             agent_result = await loop.run(prompt)
             result["response"] = agent_result.final_response
@@ -237,6 +241,7 @@ async def dispatch_swarm(
     max_agents: int = 3,
     execute: bool = False,
     model_override: str = "",
+    tenant: str = "",
 ) -> list[dict[str, Any]]:
     """Dispatch multiple agents in parallel (swarm mode).
 
@@ -245,7 +250,7 @@ async def dispatch_swarm(
     (respects max_agents cap to avoid thrashing).
     """
     limited = roles[:max_agents]
-    tasks = [dispatch_single(role, goal, profile, execute=execute, model_override=model_override) for role in limited]
+    tasks = [dispatch_single(role, goal, profile, execute=execute, model_override=model_override, tenant=tenant) for role in limited]
     return await asyncio.gather(*tasks)
 
 
@@ -256,6 +261,7 @@ async def dispatch_consensus(
     max_agents: int = 3,
     execute: bool = False,
     model_override: str = "",
+    tenant: str = "",
 ) -> dict[str, Any]:
     """Dispatch multiple agents and provide all perspectives (consensus-style).
 
@@ -298,6 +304,7 @@ async def run_orchestration(
     execute: bool = False,
     model_override: str = "",
     provider_override: str = "",
+    tenant: str = "",
 ) -> dict[str, Any]:
     """Main entry point for the orchestrate command.
 
@@ -340,23 +347,23 @@ Dict with orchestration results
     if mode == "single":
         result = await dispatch_single(classified[0], goal, profile,
                                         execute=execute, model_override=model_override,
-                                        provider_override=provider_override)
+                                        provider_override=provider_override, tenant=tenant)
     elif mode == "swarm":
         swarm = await dispatch_swarm(classified, goal, profile, max_agents,
-                                      execute=execute, model_override=model_override)
+                                      execute=execute, model_override=model_override, tenant=tenant)
         result = [r for r in swarm if r.get("status") in ("ready", "completed")]
     elif mode == "consensus":
         result = await dispatch_consensus(classified, goal, profile, max_agents,
-                                           execute=execute, model_override=model_override)
+                                           execute=execute, model_override=model_override, tenant=tenant)
     else:
         # auto: single if one role, swarm if multiple
         if len(classified) == 1:
             result = await dispatch_single(classified[0], goal, profile,
                                             execute=execute, model_override=model_override,
-provider_override=provider_override)
+provider_override=provider_override, tenant=tenant)
         else:
             swarm = await dispatch_swarm(classified, goal, profile, max_agents,
-                                          execute=execute, model_override=model_override)
+                                          execute=execute, model_override=model_override, tenant=tenant)
             result = [r for r in swarm if r.get("status") in ("ready", "completed")]
     out = {
         "goal": goal,
