@@ -499,13 +499,17 @@ async def list_memories(
         )
 
     try:
+        from jebat.core.memory.scoping import assert_scoped, scope_for
+
+        scope = scope_for(user_id)  # a missing or wildcard id is refused, never "everyone"
         if query:
-            # Search memories
+            # Search memories, inside the tenant's scope only.
             memories = jebat_components["memory_manager"].search(
                 query=query,
-                user_id=user_id,
+                user_id=scope.user_id,
                 limit=limit,
             )
+            assert_scoped(memories, scope)  # the manager filters; this is the guard that it did
         else:
             # List all memories (simplified - would need actual implementation)
             memories = []
@@ -686,9 +690,22 @@ async def chat(request: ChatRequest):
                 security_layer=security_layer,
             )
 
+        # Sensitivity decides where this prompt may run: secret content never
+        # leaves this machine, private content stays local unless the policy
+        # allows otherwise. No provider for it means a refusal, not a fallback.
+        from jebat.config import load_config
+        from jebat.llm.routing import RoutingPolicy, decide
+
+        route = decide(request.message, RoutingPolicy.from_config(load_config()))
+        if route.provider is None:
+            from fastapi import HTTPException
+
+            raise HTTPException(status_code=403, detail={"refused": route.reason, "level": route.level})
         response_text, _used_provider, active_config, generation_meta = await generate_chat_reply(
             prompt=request.message,
             mode=request.mode,
+            provider_override=route.provider.name,
+            model_override=route.model or None,
             return_metadata=True,
         )
         elapsed = time.time() - start
