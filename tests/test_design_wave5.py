@@ -149,3 +149,20 @@ def test_visual_qa_tool_without_a_browser(monkeypatch) -> None:
     assert out["audits"] == {}
     bad = asyncio.run(tools_mod.design_visual_qa("nope"))
     assert bad["status"] == "error"
+
+
+def test_skill_router_routes_real_briefs() -> None:
+    from jebat.features.design.skills import registry, route
+
+    assert route("redesign the dashboard").primary.name == "ui-ux-pro"
+    assert route("the hero animation feels janky").primary.name == "emil-design-engineering"
+    assert route("make the landing page look less ai").primary.name == "frontend-design"
+    assert route("").primary is None
+    assert route("zzz nothing here").primary is None
+    # accessibility is a constraint: routed on the rest, and said out loud
+    acc = route("accessibility audit of the login page")
+    assert acc.primary is not None
+    assert "outrank" in acc.reason
+    assert acc.to_dict()["precedence"][0] == "security"
+    rows = registry()
+    assert any(r["name"] == "antislop" and r["version"] == "unpinned" for r in rows)
