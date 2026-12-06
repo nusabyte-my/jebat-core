@@ -77,6 +77,15 @@ nav.scrolled{box-shadow:0 1px 8px rgba(20,24,22,.08);border-bottom-color:transpa
 
 /* ── LAYOUT: sidebar + content ── */
 .docs-layout{max-width:1200px;margin:0 auto;padding:var(--jc-s4) var(--jc-s3);display:grid;grid-template-columns:250px minmax(0,1fr);gap:var(--jc-s4);align-items:start}
+.toc{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow-y:auto;padding:4px 0 4px 12px;border-left:1px solid var(--jc-line);font-size:12px}
+.toc-title{font-family:var(--jc-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--jc-copper);margin-bottom:8px}
+.toc a{display:block;padding:3px 0;color:var(--jc-slate);line-height:1.35}
+.toc a:hover,.toc a.on{color:var(--jc-ink)}
+.toc a.h3{padding-left:12px;font-size:11px;opacity:.85}
+.anchor{margin-left:6px;color:var(--jc-copper);opacity:0;font-weight:400;text-decoration:none}
+h2:hover .anchor,h3:hover .anchor{opacity:1}
+.kbd{font-family:var(--jc-mono);font-size:.85em;border:1px solid var(--jc-line);border-radius:4px;padding:0 4px}
+figure.mermaid{background:var(--jc-card);border:1px solid var(--jc-line);border-radius:12px;padding:12px;overflow-x:auto;margin:12px 0}
 .sidebar{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow-y:auto;border:1px solid var(--jc-line);border-radius:14px;background:var(--jc-card);padding:var(--jc-s2);box-shadow:0 1px 3px rgba(20,24,22,.05)}
 .sidebar-group{margin-bottom:14px}
 .sidebar-group:last-child{margin-bottom:0}
@@ -87,6 +96,8 @@ nav.scrolled{box-shadow:0 1px 8px rgba(20,24,22,.08);border-bottom-color:transpa
 .content{min-width:0}
 .content section{padding:26px 0;border-bottom:1px dashed var(--jc-line)}
 .content section:last-child{border-bottom:none}
+@media(min-width:1280px){.docs-layout{grid-template-columns:250px minmax(0,1fr) 200px}}
+@media(max-width:1279px){.toc{display:none}}
 @media(max-width:920px){.docs-layout{grid-template-columns:1fr}.sidebar{position:static;max-height:none}}
 
 /* ── TYPOGRAPHY ── */
@@ -179,7 +190,7 @@ footer{border-top:1px solid var(--jc-line);padding:36px 0 28px;margin-top:var(--
   <p>Installation guides, deployment playbooks, LLM provider configuration, memory systems, agent orchestration, MCP integration, security, API reference, architecture, CLI commands, and troubleshooting for the sovereign AI platform.</p>
   <div class="search-bar">
     <i class="fa-solid fa-magnifying-glass"></i>
-    <input type="text" id="docSearch" placeholder="Search documentation..." oninput="filterDocs()" />
+    <input type="text" id="docSearch" placeholder="Search documentation...  ( / )" oninput="filterDocs()" aria-label="Search documentation" />
   </div>
 </div>
 </section>
@@ -1275,6 +1286,9 @@ Windows (adds bash to <code>PATH</code>) or run inside WSL.</p>
 </section>
 
 </main>
+
+<!-- RIGHT-RAIL TOC (filled by script) -->
+<nav class="toc" id="toc" aria-label="On this page"></nav>
 </div>
 </div>
 
@@ -1319,13 +1333,123 @@ window.addEventListener('scroll', () => {
   });
 }, { passive: true });
 
-// Search filter
+// Search filter: section AND sidebar, and it says when nothing matches.
 function filterDocs() {
-  const query = document.getElementById('docSearch').value.toLowerCase();
+  const query = document.getElementById('docSearch').value.trim().toLowerCase();
+  let shown = 0;
   document.querySelectorAll('.content section').forEach(section => {
-    if (!query) { section.style.display = ''; return; }
-    section.style.display = section.textContent.toLowerCase().includes(query) ? '' : 'none';
+    const hit = !query || section.textContent.toLowerCase().includes(query);
+    section.style.display = hit ? '' : 'none';
+    if (hit) shown++;
   });
+  document.querySelectorAll('.sidebar-link').forEach(link => {
+    const target = document.querySelector(link.getAttribute('href'));
+    const hit = !query || (target ? target.textContent : '').toLowerCase().includes(query)
+      || link.textContent.toLowerCase().includes(query);
+    link.style.display = hit ? '' : 'none';
+  });
+  let empty = document.getElementById('noResults');
+  if (!empty) {
+    empty = document.createElement('p');
+    empty.id = 'noResults';
+    empty.textContent = 'Nothing matches that search.';
+    document.querySelector('.content').prepend(empty);
+  }
+  empty.style.display = query && !shown ? '' : 'none';
+}
+
+// '/' focuses search from anywhere (unless already typing in a field).
+window.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    document.getElementById('docSearch')?.focus();
+  }
+  if (e.key === 'Escape' && document.activeElement.id === 'docSearch') {
+    document.activeElement.value = ''; filterSearchReset();
+  }
+});
+
+function filterSearchReset() {
+  document.getElementById('docSearch').value = '';
+  filterDocs();
+}
+
+// Every h2/h3 gets an anchor link, and the right rail lists them with scroll-spy.
+(function buildToc() {
+  const toc = document.getElementById('toc');
+  const content = document.querySelector('.content');
+  if (!toc || !content) return;
+  const heads = content.querySelectorAll('h2, h3');
+  if (!heads.length) { toc.remove(); return; }
+  const title = document.createElement('div');
+  title.className = 'toc-title';
+  title.textContent = 'On this page';
+  toc.appendChild(title);
+  heads.forEach((h, i) => {
+    if (!h.id) {
+      h.id = 'h-' + i + '-' + (h.textContent || '').trim().toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    }
+    const a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    if (h.tagName === 'H3') a.className = 'h3';
+    toc.appendChild(a);
+    const anchor = document.createElement('a');
+    anchor.className = 'anchor';
+    anchor.href = '#' + h.id;
+    anchor.textContent = '¶';
+    anchor.setAttribute('aria-label', 'Link to this section');
+    h.appendChild(anchor);
+  });
+  const links = toc.querySelectorAll('a');
+  const spy = () => {
+    let current = '';
+    heads.forEach(h => { if (window.scrollY >= h.offsetTop - 140) current = h.id; });
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + current));
+  };
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+
+// Copy button on every code block.
+document.querySelectorAll('pre').forEach(pre => {
+  const btn = document.createElement('button');
+  btn.textContent = 'copy';
+  btn.setAttribute('aria-label', 'Copy this code');
+  btn.style.cssText = 'position:absolute;top:6px;right:6px;font-family:var(--jc-mono);font-size:10px;padding:2px 8px;border:1px solid var(--jc-line);border-radius:6px;background:var(--jc-card);color:var(--jc-slate);cursor:pointer;opacity:0;transition:opacity .15s';
+  pre.style.position = 'relative';
+  pre.appendChild(btn);
+  pre.addEventListener('mouseenter', () => btn.style.opacity = '1');
+  pre.addEventListener('mouseleave', () => btn.style.opacity = '0');
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? pre.textContent.replace(/copy$/, ''));
+      btn.textContent = 'copied';
+    } catch { btn.textContent = 'select + copy'; }
+    setTimeout(() => btn.textContent = 'copy', 1200);
+  });
+});
+
+// Mermaid diagrams render when the library can be fetched; the source stays readable if not.
+document.querySelectorAll('pre.mermaid, figure.mermaid').forEach(el => {
+  if (!el.textContent.trim()) return;
+  el.dataset.src = el.textContent;
+});
+if (document.querySelector('[data-src]')) {
+  const script = document.createElement('script');
+  script.type = 'module';
+  script.textContent = `
+    try {
+      const m = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      m.default.initialize({ startOnLoad: false });
+      for (const el of document.querySelectorAll('[data-src]')) {
+        const { svg } = await m.default.render('m-' + Math.random().toString(36).slice(2), el.dataset.src);
+        el.innerHTML = svg;
+      }
+    } catch {}
+  `;
+  document.body.appendChild(script);
 }
 </script>
 </body>

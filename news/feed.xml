@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>JEBAT news</title>
+  <link>https://jebat.online/news/index.html</link>
+  <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
+  <lastBuildDate>Sun, 06 Dec 2026 10:09:24 +0000</lastBuildDate>
+  <item>
+    <title>An OpenAI model could close a chapter in mathematics spanning more than a century if its claimed proof holds up</title>
+    <link>https://jebat.online/news/ai/an-openai-model-could-close-a-chapter-in-mathematics-spannin.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/an-openai-model-could-close-a-chapter-in-mathematics-spannin.html</guid>
+    <category>AI</category>
+    <pubDate>Sun, 06 Dec 2026 09:57:00 +0000</pubDate>
+    <description>An AI model reportedly disproved the generalized Poincaré conjecture, a Millennium Prize Problem.</description>
+  </item>
+  <item>
+    <title>A fake mini-internet built for under $20 can train AI research tools that outperform systems trained on the live web</title>
+    <link>https://jebat.online/news/ai/a-fake-mini-internet-built-for-under-20-can-train-ai-researc.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/a-fake-mini-internet-built-for-under-20-can-train-ai-researc.html</guid>
+    <category>AI</category>
+    <pubDate>Sun, 06 Dec 2026 09:47:00 +0000</pubDate>
+    <description>Ai2 trained DR Tulu 2 using a $17.52 mini-internet, outperforming larger models in nine of ten tests.</description>
+  </item>
+  <item>
+    <title>Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)</title>
+    <link>https://jebat.online/news/ai/datasette-agent-an-ai-assistant-for-analyzing-data-in-sqlite.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/datasette-agent-an-ai-assistant-for-analyzing-data-in-sqlite.html</guid>
+    <category>AI</category>
+    <pubDate>Sat, 05 Dec 2026 23:57:00 +0000</pubDate>
+    <description>Datasette released an AI assistant called Datasette Agent for analyzing data in SQLite databases.</description>
+  </item>
+  <item>
+    <title>datasette-llm 0.2a0</title>
+    <link>https://jebat.online/news/ai/datasette-llm-0-2a0.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/datasette-llm-0-2a0.html</guid>
+    <category>AI</category>
+    <pubDate>Sat, 05 Dec 2026 23:12:00 +0000</pubDate>
+    <description>datasette-llm 0.2a0 released, adding a Datasette sub-command for LLM commands.</description>
+  </item>
+  <item>
+    <title>Brooklyn art space faces backlash after hosting Palantir holiday party</title>
+    <link>https://jebat.online/news/ai/brooklyn-art-space-faces-backlash-after-hosting-palantir-hol.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/brooklyn-art-space-faces-backlash-after-hosting-palantir-hol.html</guid>
+    <category>AI</category>
+    <pubDate>Sat, 05 Dec 2026 22:49:00 +0000</pubDate>
+    <description>Pioneer Works apologized and canceled events after hosting Palantir&#x27;s holiday party, facing artist backlash.</description>
+  </item>
+  <item>
+    <title>British Spy Chief Warns of AI’s ‘Catastrophic Risks’ and Cyber Disruption Ahead</title>
+    <link>https://jebat.online/news/news/british-spy-chief-warns-of-ai-s-catastrophic-risks-and-cyber.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/british-spy-chief-warns-of-ai-s-catastrophic-risks-and-cyber.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 05 Dec 2026 18:48:00 +0000</pubDate>
+    <description>The British spy chief warned of catastrophic risks from AI, urging developers to involve humans in key decisions.</description>
+  </item>
+  <item>
+    <title>OpenAI and Anthropic Confirm Internet Cryptography Weaknesses Found During AI Model Testing</title>
+    <link>https://jebat.online/news/news/openai-and-anthropic-confirm-internet-cryptography-weaknesse.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/openai-and-anthropic-confirm-internet-cryptography-weaknesse.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 05 Dec 2026 18:12:00 +0000</pubDate>
+    <description>OpenAI and Anthropic confirmed finding cryptography weaknesses during AI model testing, aligning with U.S. government warnings.</description>
+  </item>
+  <item>
+    <title>FBI Warns Hackers Are Using Autonomous AI to Attack Government and Critical Infrastructure</title>
+    <link>https://jebat.online/news/news/fbi-warns-hackers-are-using-autonomous-ai-to-attack-governme.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/fbi-warns-hackers-are-using-autonomous-ai-to-attack-governme.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 05 Dec 2026 17:28:00 +0000</pubDate>
+    <description>The FBI warns hackers are using autonomous AI to attack government and critical infrastructure organizations worldwide.</description>
+  </item>
+  <item>
+    <title>Doordash confirms hackers used AI tools to breach customer data across four countries</title>
+    <link>https://jebat.online/news/ai/doordash-confirms-hackers-used-ai-tools-to-breach-customer-d.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/doordash-confirms-hackers-used-ai-tools-to-breach-customer-d.html</guid>
+    <category>AI</category>
+    <pubDate>Sat, 05 Dec 2026 15:36:00 +0000</pubDate>
+    <description>DoorDash confirmed a data breach where hackers used AI tools to access user information in the US, Canada, Australia, and New Zealand.</description>
+  </item>
+  <item>
+    <title>How to train your robot, with Odyssey CEO Oliver Cameron</title>
+    <link>https://jebat.online/news/ai/how-to-train-your-robot-with-odyssey-ceo-oliver-cameron.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/how-to-train-your-robot-with-odyssey-ceo-oliver-cameron.html</guid>
+    <category>AI</category>
+    <pubDate>Sat, 05 Dec 2026 14:09:00 +0000</pubDate>
+    <description>Oliver Cameron, CEO of Odyssey, discussed AI and robot training at AWS re:Invent conference.</description>
+  </item>
+  <item>
+    <title>Vagueposting Is Fueling AI-Related Encryption Panic</title>
+    <link>https://jebat.online/news/news/vagueposting-is-fueling-ai-related-encryption-panic.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/vagueposting-is-fueling-ai-related-encryption-panic.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 05 Dec 2026 13:00:00 +0000</pubDate>
+    <description>Tech companies&#x27; unclear communications have fueled AI-related encryption concerns.</description>
+  </item>
+  <item>
+    <title>Data breach at Woolworths may be Australia’s biggest ever – up to 14 million customers exposed</title>
+    <link>https://jebat.online/news/ideas/data-breach-at-woolworths-may-be-australia-s-biggest-ever-up.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/data-breach-at-woolworths-may-be-australia-s-biggest-ever-up.html</guid>
+    <category>Ideas</category>
+    <pubDate>Sat, 05 Dec 2026 12:11:00 +0000</pubDate>
+    <description>Hackers stole personal data from up to 14 million Woolworths customers.</description>
+  </item>
+  <item>
+    <title>Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns</title>
+    <link>https://jebat.online/news/news/google-chrome-to-distrust-p-256-ca-keys-in-march-2027-amid-g.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/google-chrome-to-distrust-p-256-ca-keys-in-march-2027-amid-g.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 05 Dec 2026 11:17:00 +0000</pubDate>
+    <description>Google Chrome will stop trusting P-256 CA keys starting March 15, 2027, displaying warnings for affected websites.</description>
+  </item>
+  <item>
+    <title>The State of Cybersecurity in the Age of AI</title>
+    <link>https://jebat.online/news/news/the-state-of-cybersecurity-in-the-age-of-ai.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/the-state-of-cybersecurity-in-the-age-of-ai.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 05 Dec 2026 11:16:00 +0000</pubDate>
+    <description>Cybersecurity faces new challenges as cloud environments and AI expand attack surfaces, requiring more advanced defense strategies.</description>
+  </item>
+  <item>
+    <title>Hackers Exploit 10 Veeam and OpenEMR Vulnerabilities in Active Cyberattacks</title>
+    <link>https://jebat.online/news/news/hackers-exploit-10-veeam-and-openemr-vulnerabilities-in-acti.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/hackers-exploit-10-veeam-and-openemr-vulnerabilities-in-acti.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 05 Dec 2026 11:04:00 +0000</pubDate>
+    <description>The Canadian Centre for Cyber Security warns of active exploitation of two recently patched Veeam vulnerabilities.</description>
+  </item>
+  <item>
+    <title>Commercial iPhone Spyware UltraMob Went Undetected on Apple&#x27;s App Store for Six Months</title>
+    <link>https://jebat.online/news/news/commercial-iphone-spyware-ultramob-went-undetected-on-apple.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/commercial-iphone-spyware-ultramob-went-undetected-on-apple.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 05 Dec 2026 05:55:00 +0000</pubDate>
+    <description>A spyware app called UltraMob went undetected in Apple&#x27;s App Store for six months before being found.</description>
+  </item>
+  <item>
+    <title>CISA Warns of 3 Critical PingIDM and Azure API Management Flaws Under Active Exploitation</title>
+    <link>https://jebat.online/news/news/cisa-warns-of-3-critical-pingidm-and-azure-api-management-fl.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/cisa-warns-of-3-critical-pingidm-and-azure-api-management-fl.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 05 Dec 2026 05:51:00 +0000</pubDate>
+    <description>CISA added three critical flaws in PingIDM and Azure API Management to its KEV catalog, with agencies required to patch by December 7, 2026.</description>
+  </item>
+  <item>
+    <title>Congress Could Put Encrypted Messaging at Risk in Next Week’s Defense Vote</title>
+    <link>https://jebat.online/news/ideas/congress-could-put-encrypted-messaging-at-risk-in-next-week.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/congress-could-put-encrypted-messaging-at-risk-in-next-week.html</guid>
+    <category>Ideas</category>
+    <pubDate>Sat, 05 Dec 2026 00:04:00 +0000</pubDate>
+    <description>Congress may include the STOP CSAM Act in next week&#x27;s defense vote, potentially impacting encrypted messaging privacy.</description>
+  </item>
+  <item>
+    <title>Trinitite</title>
+    <link>https://jebat.online/news/hands_on/trinitite.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/trinitite.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Sat, 05 Dec 2026 00:00:00 +0000</pubDate>
+    <description>A small piece of trinitite, formed from the 1945 Trinity nuclear bomb test, was purchased.</description>
+  </item>
+  <item>
+    <title>How EFF and Certbot Are Working to Protect Websites</title>
+    <link>https://jebat.online/news/ideas/how-eff-and-certbot-are-working-to-protect-websites.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/how-eff-and-certbot-are-working-to-protect-websites.html</guid>
+    <category>Ideas</category>
+    <pubDate>Fri, 04 Dec 2026 23:38:00 +0000</pubDate>
+    <description>EFF and Certbot are working to protect websites by updating encryption algorithms to ensure privacy and security.</description>
+  </item>
+  <item>
+    <title>Friday Squid Blogging: Giant Squid in Newfoundland</title>
+    <link>https://jebat.online/news/news/friday-squid-blogging-giant-squid-in-newfoundland.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/friday-squid-blogging-giant-squid-in-newfoundland.html</guid>
+    <category>News</category>
+    <pubDate>Fri, 04 Dec 2026 22:03:00 +0000</pubDate>
+    <description>No giant squid sighting reported in recent news from Newfoundland.</description>
+  </item>
+  <item>
+    <title>Robo-soldier startup imploding after co-founder firing, missed payrolls</title>
+    <link>https://jebat.online/news/ai/robo-soldier-startup-imploding-after-co-founder-firing-misse.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/robo-soldier-startup-imploding-after-co-founder-firing-misse.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 04 Dec 2026 20:37:00 +0000</pubDate>
+    <description>Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit.</description>
+  </item>
+  <item>
+    <title>Exposing a Vulnerable Keycloak Server to the Internet</title>
+    <link>https://jebat.online/news/hands_on/exposing-a-vulnerable-keycloak-server-to-the-internet.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/exposing-a-vulnerable-keycloak-server-to-the-internet.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Fri, 04 Dec 2026 17:26:00 +0000</pubDate>
+    <description>A Keycloak server was exposed to the internet, potentially making it vulnerable to the &quot;Java4Shell&quot; exploit.</description>
+  </item>
+  <item>
+    <title>DoorDash systems were hacked using ‘automated AI tools’</title>
+    <link>https://jebat.online/news/ai/doordash-systems-were-hacked-using-automated-ai-tools.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/doordash-systems-were-hacked-using-automated-ai-tools.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 04 Dec 2026 17:11:00 +0000</pubDate>
+    <description>DoorDash users&#x27; addresses and contact information were exposed in a data breach.</description>
+  </item>
+  <item>
+    <title>Hidden Infostealers in Browser Extensions: A YouTube Campaign Targeting Roblox Players</title>
+    <link>https://jebat.online/news/tools/hidden-infostealers-in-browser-extensions-a-youtube-campaign.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/hidden-infostealers-in-browser-extensions-a-youtube-campaign.html</guid>
+    <category>Tools</category>
+    <pubDate>Fri, 04 Dec 2026 14:00:00 +0000</pubDate>
+    <description>A YouTube campaign targeting Roblox players has been found to include hidden infostealers in browser extensions, potentially compromising user data.</description>
+  </item>
+  <item>
+    <title>EFF&#x27;s Reflections from MozFest 2026</title>
+    <link>https://jebat.online/news/ideas/eff-s-reflections-from-mozfest-2026.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/eff-s-reflections-from-mozfest-2026.html</guid>
+    <category>Ideas</category>
+    <pubDate>Fri, 04 Dec 2026 13:00:00 +0000</pubDate>
+    <description>EFF sent staff to MozFest 2026 in Barcelona to engage with people on what the question posed by the event means in practice.</description>
+  </item>
+  <item>
+    <title>Update: search-for-compression.py Version 0.0.9</title>
+    <link>https://jebat.online/news/hands_on/update-search-for-compression-py-version-0-0-9.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/update-search-for-compression-py-version-0-0-9.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Fri, 04 Dec 2026 11:10:00 +0000</pubDate>
+    <description>A new update has been released for search-for-compression.py, adding predefined YARA rules for detecting VBA source code and VBA Project DIR streams, as well as OLE files.</description>
+  </item>
+  <item>
+    <title>The Risk of Consumer-to-Corporate Re-Sent Emails</title>
+    <link>https://jebat.online/news/tools/the-risk-of-consumer-to-corporate-re-sent-emails.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/the-risk-of-consumer-to-corporate-re-sent-emails.html</guid>
+    <category>Tools</category>
+    <pubDate>Thu, 03 Dec 2026 23:00:00 +0000</pubDate>
+    <description>Automated rules are sending consumer emails directly to corporate inboxes, potentially allowing phishing messages through security gates.</description>
+  </item>
+  <item>
+    <title>&#x27;Yes!&#x27;: A Look, a Nod, and a Nudge to Dig Deeper</title>
+    <link>https://jebat.online/news/hands_on/yes-a-look-a-nod-and-a-nudge-to-dig-deeper.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/yes-a-look-a-nod-and-a-nudge-to-dig-deeper.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Thu, 03 Dec 2026 22:54:00 +0000</pubDate>
+    <description>The author met Dr. Ullrich for the first time during a call about an internship at the Internet Storm Center.</description>
+  </item>
+  <item>
+    <title>What This Week&#x27;s Cryptography News Means for You</title>
+    <link>https://jebat.online/news/ideas/what-this-week-s-cryptography-news-means-for-you.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/what-this-week-s-cryptography-news-means-for-you.html</guid>
+    <category>Ideas</category>
+    <pubDate>Thu, 03 Dec 2026 20:38:00 +0000</pubDate>
+    <description>Two separate cryptography announcements this week revealed that post-quantum standard algorithms perform differently under certain conditions compared to expectations.</description>
+  </item>
+  <item>
+    <title>The Justice Department Is Helping Patent Owners Dodge Antitrust Scrutiny</title>
+    <link>https://jebat.online/news/ideas/the-justice-department-is-helping-patent-owners-dodge-antitr.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/the-justice-department-is-helping-patent-owners-dodge-antitr.html</guid>
+    <category>Ideas</category>
+    <pubDate>Thu, 03 Dec 2026 20:30:00 +0000</pubDate>
+    <description>The Justice Department is helping patent owners dodge antitrust scrutiny by allowing them to incorporate patents into industry standards without fair and reasonable licensing rates.</description>
+  </item>
+  <item>
+    <title>The Good Chocolate</title>
+    <link>https://jebat.online/news/tools/the-good-chocolate.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/the-good-chocolate.html</guid>
+    <category>Tools</category>
+    <pubDate>Thu, 03 Dec 2026 19:00:00 +0000</pubDate>
+    <description>Hazel and Nick Biasini demonstrate practical methods for using guardrails and deception to improve security.</description>
+  </item>
+  <item>
+    <title>Microsoft sued by families sick of data center’s 24/7 noise, high-pitched squealing</title>
+    <link>https://jebat.online/news/ai/microsoft-sued-by-families-sick-of-data-center-s-24-7-noise.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/microsoft-sued-by-families-sick-of-data-center-s-24-7-noise.html</guid>
+    <category>AI</category>
+    <pubDate>Thu, 03 Dec 2026 18:39:00 +0000</pubDate>
+    <description>Microsoft has been sued over its data center&#x27;s loud noises and high-frequency sounds that affect children&#x27;s health.</description>
+  </item>
+  <item>
+    <title>Preview: The crypto crack that wasn’t (a PLUS bonus)</title>
+    <link>https://jebat.online/news/ideas/preview-the-crypto-crack-that-wasn-t-a-plus-bonus.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/preview-the-crypto-crack-that-wasn-t-a-plus-bonus.html</guid>
+    <category>Ideas</category>
+    <pubDate>Thu, 03 Dec 2026 15:36:00 +0000</pubDate>
+    <description>A quantum computer attack on RSA was not as serious as initially reported.</description>
+  </item>
+  <item>
+    <title>Countering AI with AI: Reconstructing UAT-10147’s observed operational attack chain</title>
+    <link>https://jebat.online/news/tools/countering-ai-with-ai-reconstructing-uat-10147-s-observed-op.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/countering-ai-with-ai-reconstructing-uat-10147-s-observed-op.html</guid>
+    <category>Tools</category>
+    <pubDate>Thu, 03 Dec 2026 11:00:00 +0000</pubDate>
+    <description>Talos reconstructed an operation by an unknown actor targeting a Vietnamese government server using AI techniques.</description>
+  </item>
+  <item>
+    <title>[Guest Diary] Shell probes exposed a potential honeypot fingerprint</title>
+    <link>https://jebat.online/news/hands_on/guest-diary-shell-probes-exposed-a-potential-honeypot-finger.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/guest-diary-shell-probes-exposed-a-potential-honeypot-finger.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Thu, 03 Dec 2026 03:17:00 +0000</pubDate>
+    <description>Shell probe reveals possible presence of a honeypot fingerprint.</description>
+  </item>
+  <item>
+    <title>Overview of Content Published in November</title>
+    <link>https://jebat.online/news/hands_on/overview-of-content-published-in-november.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/overview-of-content-published-in-november.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
+    <description>I published blog posts, updates, and diary entries in November, including a random number generator tool release.</description>
+  </item>
+  <item>
+    <title>Perspectives on the Cryptographic Threat Horizon</title>
+    <link>https://jebat.online/news/tools/perspectives-on-the-cryptographic-threat-horizon.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/perspectives-on-the-cryptographic-threat-horizon.html</guid>
+    <category>Tools</category>
+    <pubDate>Wed, 02 Dec 2026 23:00:00 +0000</pubDate>
+    <description>Quantum readiness requires moving past single-algorithm encryption, with threat actors already preparing, and operationalizing crypto-agility is essential.</description>
+  </item>
+  <item>
+    <title>Chinese Police Contacted Members of WeChat Group Discussing Melbourne Vigil</title>
+    <link>https://jebat.online/news/ideas/chinese-police-contacted-members-of-wechat-group-discussing.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/chinese-police-contacted-members-of-wechat-group-discussing.html</guid>
+    <category>Ideas</category>
+    <pubDate>Wed, 02 Dec 2026 20:55:00 +0000</pubDate>
+    <description>Chinese police contacted members of a WeChat group discussing a Melbourne vigil.</description>
+  </item>
+  <item>
+    <title>SSH Bots Are Guessing Passwords for AI Agents&#x27; Accounts</title>
+    <link>https://jebat.online/news/hands_on/ssh-bots-are-guessing-passwords-for-ai-agents-accounts.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/ssh-bots-are-guessing-passwords-for-ai-agents-accounts.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Wed, 02 Dec 2026 20:15:00 +0000</pubDate>
+    <description>SSH bots are guessing passwords for AI agents&#x27; accounts.</description>
+  </item>
+</channel></rss>
