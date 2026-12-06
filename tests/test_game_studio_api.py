@@ -49,3 +49,13 @@ def test_balance_is_seeded() -> None:
     b = client.post("/api/v1/game/balance", json={"seed": 7, "sessions": 40}).json()
     assert a == b
     assert a["report"]["seed"] == 7
+
+
+def test_world_endpoint_is_seeded_and_renders() -> None:
+    a = client.post("/api/v1/game/world", json={"seed": 7, "prompt": "a swamp kingdom"}).json()
+    b = client.post("/api/v1/game/world", json={"seed": 7, "prompt": "a swamp kingdom"}).json()
+    assert a == b
+    assert a["world"]["seed"] == 7
+    lines = a["map"].splitlines()
+    assert len(lines) == a["world"]["height"]
+    assert all(len(line) == a["world"]["width"] for line in lines)
