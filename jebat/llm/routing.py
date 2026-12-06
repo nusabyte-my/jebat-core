@@ -129,6 +129,31 @@ def classify(text: str) -> tuple:
     return "public", []
 
 
+def candidates_for(level: str, policy: RoutingPolicy) -> tuple:
+    """(providers that may see this level, why) -- the whole policy, in one place."""
+    candidates = [p for p in policy.providers if p.may_see(level)]
+    if level == "secret":
+        return [p for p in candidates if p.local], "secret content never leaves this machine"
+    if level == "private":
+        # An explicitly allowed external provider may see private content, so it
+        # counts for this level even when its own max_level does not reach it --
+        # the policy's word is the exception, and it is a person's decision.
+        allowed_external = [
+            p for p in policy.providers
+            if not p.local and p.name in policy.allow_private_external
+        ]
+        local = [p for p in candidates if p.local]
+        return local + allowed_external, (
+            "private content stays local" if local else (
+                "no local provider; the policy allows an external one" if allowed_external
+                else "no provider may see private content"
+            )
+        )
+    if policy.prefer_local_public:
+        candidates = sorted(candidates, key=lambda p: (not p.local,))
+    return candidates, "public content: preferred provider"
+
+
 def decide(prompt: str, policy: RoutingPolicy, model: str = "") -> Route:
     """Route one prompt under [policy].
 
@@ -138,33 +163,9 @@ def decide(prompt: str, policy: RoutingPolicy, model: str = "") -> Route:
     that lists it (or when no provider lists any).
     """
     level, markers = classify(prompt)
-    candidates = [p for p in policy.providers if p.may_see(level)]
-
-    if level == "secret":
-        candidates = [p for p in candidates if p.local]
-        reason = "secret content never leaves this machine"
-    elif level == "private":
-        # An explicitly allowed external provider may see private content, so it
-        # counts for this level even when its own max_level does not reach it --
-        # the policy's word is the exception, and it is a person's decision.
-        allowed_external = [
-            p for p in policy.providers
-            if not p.local and p.name in policy.allow_private_external
-        ]
-        local = [p for p in candidates if p.local]
-        candidates = local + allowed_external
-        reason = "private content stays local" if local else (
-            "no local provider; the policy allows an external one" if allowed_external
-            else "no provider may see private content"
-        )
-    else:
-        if policy.prefer_local_public:
-            candidates = sorted(candidates, key=lambda p: (not p.local,))
-        reason = "public content: preferred provider"
-
+    candidates, reason = candidates_for(level, policy)
     if not candidates:
         return Route(level, None, reason=f"{reason} -- but no configured provider may see {level} content", raised_by=markers)
-
     chosen = candidates[0]
     picked = model if model and (not chosen.models or model in chosen.models) else (chosen.models[0] if chosen.models else "")
     return Route(level, chosen, model=picked, reason=reason, raised_by=markers)
