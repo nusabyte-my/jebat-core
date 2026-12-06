@@ -163,3 +163,32 @@ def test_the_terminal_tool_refuses_an_id_with_no_tenant(base) -> None:
 
     with pytest.raises(IsolationError):
         asyncio.run(term.terminal("echo hi", tenant="*"))
+
+
+def test_the_agent_loop_hands_its_tenant_to_tenant_aware_tools(base, monkeypatch) -> None:
+    from jebat.core.agent_loop import AgentLoop, TENANT_AWARE_TOOLS
+    import jebat.core.agent_loop as loop_mod
+
+    seen = {}
+
+    async def fake_call_tool(name, **params):
+        seen[name] = params
+        return "ok"
+
+    monkeypatch.setattr(loop_mod, "call_tool", fake_call_tool)
+    monkeypatch.setattr(loop_mod, "_should_approve_tool", lambda *a, **k: True)
+    monkeypatch.setattr(loop_mod, "classify_tool_call", lambda *a, **k: "auto")
+
+    loop = AgentLoop(tenant="alice")
+    assert TENANT_AWARE_TOOLS >= {"terminal", "delegate_task"}
+    asyncio.run(loop._execute_tool_call("terminal", {"command": "pwd"}))
+    assert seen["terminal"]["tenant"] == "alice"
+    # a tool that does not take a tenant is called unchanged
+    from jebat.tools import TOOL_REGISTRY
+
+    plain = next(n for n in TOOL_REGISTRY if n not in TENANT_AWARE_TOOLS)
+    asyncio.run(loop._execute_tool_call(plain, {}))
+    assert "tenant" not in seen[plain]
+    # and no tenant, no injection
+    asyncio.run(AgentLoop()._execute_tool_call("terminal", {"command": "pwd"}))
+    assert "tenant" not in seen["terminal"]

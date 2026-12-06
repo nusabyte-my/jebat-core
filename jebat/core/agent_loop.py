@@ -353,6 +353,11 @@ def _should_approve_tool(
 MAX_ITERATIONS = 10
 DEFAULT_MAX_CONTEXT_TOKENS = 80_000  # Truncate conversation history beyond this
 
+# Tools that run code or touch a workspace take a `tenant` argument: the loop hands
+# them the turn's tenant so they run inside its scope. One place, so adding a tool
+# is one line and a typo cannot silently send a command to the daemon's scope.
+TENANT_AWARE_TOOLS = frozenset({"terminal", "delegate_task"})
+
 # Token budget allocation (percentages of total budget)
 TOKEN_BUDGET = {
     "system_prompt": 0.25,      # 25% for system prompt + project context
@@ -848,6 +853,7 @@ class AgentLoop:
         interactive_confirm: Any | None = None,
         session_id: str | None = None,
         system_prompt: str | None = None,
+        tenant: str = "",
     ):
         self.config = config or resolve_llm_config(
             provider_override=provider_override,
@@ -875,6 +881,10 @@ class AgentLoop:
 
         # Lazy tool module import flag
         self._tools_imported = False
+
+        # Whose work this turn is: every tool that can run code is told it, and
+        # runs inside that tenant's scope (cwd + minimal env), not the daemon's.
+        self.tenant = tenant
 
     def _get_session_manager(self):
         """Lazily initialise the SessionManager for SQLite persistence."""
@@ -1324,10 +1334,15 @@ class AgentLoop:
                 error="User cancelled",
             )
 
-        # Execute the tool (with retry on transient errors)
+        # Execute the tool (with retry on transient errors). A tool that can run
+        # code is told whose work this is, so it runs inside that tenant's scope;
+        # one that does not take a tenant is called exactly as before.
+        scoped = dict(params)
+        if self.tenant and tool_name in TENANT_AWARE_TOOLS:
+            scoped.setdefault("tenant", self.tenant)
         try:
             result = await _retry_with_backoff(
-                lambda: call_tool(tool_name, **params),
+                lambda: call_tool(tool_name, **scoped),
                 max_retries=2,
                 base_delay=1.0,
             )
