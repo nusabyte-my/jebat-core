@@ -73,3 +73,13 @@ def test_arena_sweeps_seeds() -> None:
 def test_arena_refuses_no_seeds() -> None:
     r = client.post("/api/v1/game/arena", json={"prompt": "a platformer", "seeds": []})
     assert r.status_code == 400
+
+
+def test_duel_endpoint_is_seeded() -> None:
+    body = {"player": {"hp": 60, "attack": 40}, "enemy": {"hp": 60, "attack": 40}, "seed": 1}
+    a = client.post("/api/v1/game/duel", json=body).json()
+    b = client.post("/api/v1/game/duel", json=body).json()
+    assert a == b
+    assert a["duel"]["winner"] in ("player", "enemy", "draw")
+    assert all(v >= 0 for v in a["duel"]["hp"].values())
+    assert a["dps"]["player"] > 0 and a["dps"]["enemy"] > 0
