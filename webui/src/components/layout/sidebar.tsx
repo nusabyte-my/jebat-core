@@ -45,10 +45,11 @@ export function Sidebar() {
       <div className="flex h-16 items-center justify-between border-b px-4">
         {!collapsed && (
           <Link href="/chat" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-lg">J</span>
-            </div>
-            <span className="font-semibold text-lg">JEBAT</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-md border border-border text-primary">
+              {/* the keris diamond: the mark-only glyph (BRAND_ASSETS.md) */}
+              <span aria-hidden="true">◆</span>
+            </span>
+            <span className="font-display text-lg font-semibold tracking-tight">JEBAT</span>
           </Link>
         )}
         <Button
@@ -82,6 +83,22 @@ export function Sidebar() {
             </Link>
           );
         })}
+
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, ctrlKey: true }))}
+          className={cn(
+            'mt-2 flex w-full items-center justify-between rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground',
+            collapsed && 'justify-center'
+          )}
+          aria-label="Open the command palette"
+        >
+          {!collapsed && <span>Go to…</span>}
+          {!collapsed && (
+            <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
+          )}
+          {collapsed && <span aria-hidden="true">⌘</span>}
+        </button>
       </nav>
 
       <div className="border-t p-4">

@@ -4,49 +4,36 @@
 
 @layer base {
   :root {
-    /* Stealth-Dark Tactical Theme */
-    --background: 0 0% 1%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 180 100% 50%;
-    --primary-foreground: 0 0% 1%;
-    --secondary: 0 0% 8%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 8%;
-    --muted-foreground: 0 0% 60%;
-    --accent: 270 100% 60%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 12%;
-    --input: 0 0% 12%;
-    --ring: 180 100% 50%;
-    --radius: 0.5rem;
+    /* Workshop theme (BRAND_ASSETS.md): warm charcoal neutrals, bronze for action,
+       status colors only for status. */
+    --background: 210 6% 7%;        /* #101112 canvas */
+    --foreground: 43 13% 90%;       /* #E8E6E1 text */
+    --card: 220 6% 10%;             /* #17181A surface */
+    --card-foreground: 43 13% 90%;
+    --popover: 220 6% 10%;
+    --popover-foreground: 43 13% 90%;
+    --primary: 25 56% 52%;          /* #C97A40 bronze: the one action color */
+    --primary-foreground: 43 13% 96%;
+    --secondary: 220 4% 14%;        /* #222325 */
+    --secondary-foreground: 43 13% 90%;
+    --muted: 220 4% 14%;
+    --muted-foreground: 43 3% 59%;  /* #9A9893 */
+    --accent: 25 56% 52%;
+    --accent-foreground: 43 13% 96%;
+    --destructive: 0 49% 53%;       /* #C24E4E status only */
+    --destructive-foreground: 43 13% 96%;
+    --border: 216 6% 16%;           /* #26282B */
+    --input: 216 6% 16%;
+    --ring: 25 56% 52%;             /* focus = the action color */
+    --ok: 144 34% 46%;              /* #4E9F6E */
+    --warn: 46 68% 47%;             /* #C9A227 */
+    --radius: 0.625rem;             /* 10px: the middle of the 6/10/14 scale */
   }
 
   .dark {
-    --background: 0 0% 1%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 180 100% 50%;
-    --primary-foreground: 0 0% 1%;
-    --secondary: 0 0% 8%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 8%;
-    --muted-foreground: 0 0% 60%;
-    --accent: 270 100% 60%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 12%;
-    --input: 0 0% 12%;
-    --ring: 180 100% 50%;
+    /* The workshop palette is the dark theme: .dark only re-declares what a
+       light theme would change, so the two never drift apart. */
+    color-scheme: dark;
   }
 }
 
