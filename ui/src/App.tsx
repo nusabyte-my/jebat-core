@@ -1368,7 +1368,7 @@ const runHandshake = async (id: string, agentId: string, task: string, depth = 0
   startActivity(`handoff → ${task}`, name);
   appendEvent("handshake", `handoff → ${task}`, name);
   try {
-    const res = await sendPrompt(
+    let res = await sendPrompt(
       [
         `[handoff] You are ${name}, the ${cfg?.role ?? a.role} agent in JEBAT's crew.`,
         cfg?.description ?? "",
@@ -1393,6 +1393,24 @@ const runHandshake = async (id: string, agentId: string, task: string, depth = 0
     );
     // Whatever the agent delivered also lands on its own computer, so the file
     // exists there whether or not the model thought to write it itself.
+    // A specialist who tried a tool that does not exist often gives up saying it
+    // has no computer. It does: point it at the sandbox once and let it finish.
+    if (
+      !splitReply(res.text).blocks.some((b) => b.code.length > 200) &&
+      res.tool_log?.some((c: { tool?: string; ok?: boolean }) => c.tool !== "agent_sandbox" && c.ok === false)
+    ) {
+      startActivity(`showing ${name} its computer`, "JEBAT");
+      res = await sendPrompt(
+        [
+          "[continuation] You do have a computer. The tool you tried does not exist here.",
+          "Call the agent_sandbox tool with",
+          `agent_id="${agentId}" and shell="<your command>" (files go in /workspace), then finish the task:`,
+          task,
+          "Deliver the result in your reply as the delivery rules require.",
+        ].join("\n"),
+        { model: cfg?.model },
+      );
+    }
     let finalText = res.text;
     const delivered = splitReply(res.text).blocks.find((b) => b.lang === "html" && b.code.length > 200);
     // A reply that stops mid-page delivers half a page. Ask once for the rest.
