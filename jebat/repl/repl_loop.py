@@ -18,6 +18,7 @@ Structure, kept deliberately small:
 from __future__ import annotations
 
 import asyncio
+import sys
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -225,7 +226,11 @@ class ReplLoop:
             self.session.add_message("user", line)
 
         reply = await self._respond(line)
-        print_md(reply) if RICH_AVAILABLE else self.say(reply)
+        # The agent streams its answer as it runs; only a non-streaming handler prints here.
+        if self._on_message is not None:
+            print_md(reply) if RICH_AVAILABLE else self.say(reply)
+        else:
+            print()
 
         if not self.ephemeral and not self._readonly:
             self.session.add_message("assistant", reply)
@@ -258,7 +263,12 @@ class ReplLoop:
 
         self.say("  [thinking...]", style="dim")
         started = time.time()
-        result = await loop.run(user_message=user_input, conversation_history=messages, mode=self.mode)
+        result = await loop.run(
+            user_message=user_input,
+            conversation_history=messages,
+            mode=self.mode,
+            stream_callback=self._stream_token,
+        )
         elapsed = time.time() - started
 
         for step in result.tool_calls_made:
@@ -281,6 +291,11 @@ class ReplLoop:
             stats.append(f"tools: {len(result.tool_calls_made)} calls")
         self.say("  " + " | ".join(stats), style="dim")
         return result.final_response
+
+    async def _stream_token(self, token: str) -> None:
+        """Print one streamed token as it arrives: the answer builds itself in place."""
+        sys.stdout.write(token)
+        sys.stdout.flush()
 
     def _confirm(self, prompt_text: str) -> bool:
         try:

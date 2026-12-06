@@ -109,3 +109,12 @@ def test_bare_start_resumes_via_picker(monkeypatch) -> None:
     monkeypatch.setattr(rl, "choose", lambda sessions: first)  # the picker picks the existing one
     repl2 = rl.ReplLoop(db_path=repl.session._sm.db_path)
     assert repl2.session_id == first
+
+
+def test_stream_tokens_are_written_in_order(capsys) -> None:
+    import asyncio
+
+    repl = make_repl()
+    for token in ("Hello", ", ", "world"):
+        asyncio.run(repl._stream_token(token))
+    assert capsys.readouterr().out == "Hello, world"
