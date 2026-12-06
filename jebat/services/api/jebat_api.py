@@ -1232,6 +1232,27 @@ async def game_balance_endpoint(request: BalanceRequest):
     return {"specDigest": spec.digest(), "report": report}
 
 
+class WorldRequest(BaseModel):
+    """Generate a seeded world."""
+
+    seed: int = Field(0)
+    prompt: str = Field("", description="Optional theme for the world")
+    width: int = Field(32, ge=4, le=256)
+    height: int = Field(18, ge=4, le=128)
+
+
+@app.post("/api/v1/game/world", tags=["Game Studio"])
+async def game_world_endpoint(request: WorldRequest):
+    """A seeded WorldSpec with its regions, navigation, factions and ASCII map."""
+    from jebat.features.game_studio.world import generate_world, render_world
+
+    try:
+        world = generate_world(request.seed, request.prompt, request.width, request.height)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"world": world.model_dump(), "digest": world.digest(), "map": render_world(world)}
+
+
 # ==================== Run Server ====================
 
 
