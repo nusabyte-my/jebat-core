@@ -941,6 +941,7 @@ class AgentLoop:
             "jebat.core.delegation",  # registers delegate_task: create a subagent
             "jebat.tools.security_tools",  # registers sec_scan, sec_findings, sec_sbom
             "jebat.tools.scope_tools",  # registers sec_scope_create, sec_scope_list, sec_scope_revoke
+            "jebat.tools.game_studio_tools",  # registers game_build, game_spec, game_character, game_npc, game_balance, game_playtest
         ]
         for mod_name in _tool_modules:
             try:
