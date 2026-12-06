@@ -63,3 +63,18 @@ def test_spec_from_json_and_bad_input() -> None:
         spec_from_json("{nope")
     with pytest.raises(ValueError):
         compile_spec("   ")
+
+
+def test_every_genre_has_its_own_template() -> None:
+    from jebat.features.game_studio.spec import GENRES
+
+    for genre in GENRES:
+        spec = compile_spec(f"make a {genre} game")
+        assert spec.genre == genre, genre
+        assert spec.scenes and spec.objectives
+
+
+def test_new_genre_words_route() -> None:
+    assert infer_genre("a match-3 puzzle") == "puzzle"
+    assert infer_genre("a bullet hell shooter") == "shooter"
+    assert infer_genre("an incremental clicker") == "idle"
