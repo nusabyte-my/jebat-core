@@ -75,3 +75,21 @@ console.log(JSON.stringify({won: s.won, score: s.score}));
     out = subprocess.run([NODE, "-e", script], cwd=tmp_path, capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr
     assert json.loads(out.stdout)["won"] is True, genre
+
+
+def test_the_generated_game_carries_its_sound_kit() -> None:
+    import base64
+
+    from jebat.features.game_studio.sound import read_wav
+
+    project = build_phaser_project(compile_spec("a platformer"))
+    logic = project.files["logic.js"]
+    assert 'const SFX = {"jump"' in logic
+    # the embedded kit is real WAV, not a placeholder string
+    import json as _json
+
+    start = logic.index("const SFX = ") + len("const SFX = ")
+    end = logic.index(";", start)
+    kit = _json.loads(logic[start:end])
+    parsed = read_wav(base64.b64decode(kit["coin"]))
+    assert parsed["width"] == 2 and parsed["frames"] > 0
