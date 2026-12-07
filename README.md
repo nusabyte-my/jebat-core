@@ -49,6 +49,7 @@ The installer provisions Python, a venv and the `jebat` launcher in `~/.local` (
 | **Providers** | 16 registered backends, OpenAI-compatible, with explicit key resolution (`key` / `env` / `store`) |
 | **Safety** | Three tiers -- `auto` runs, `confirm` asks, `dangerous` refuses -- enforced at the MCP gate and the CLI |
 | **Air-gap** | Local models, self-hosted deploy (local, Docker, VPS), E2EE gateway holding the keys |
+| **Domain suites** | Game Studio (`game_build`, `game_playtest`, `game_balance`), Design (`design_antislop_check`, `design_visual_critique`) and Cybersecurity (`pentest_scan`, `sec_scan`, `sec_sbom`) as first-class tools |
 | **WebUI** | Next.js dashboard (`webui/`) across chat, missions, memories, agents, analytics, channels, settings, plus the studio pages |
 
 ## MCP
