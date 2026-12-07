@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JEBAT news -- News</title>
+<meta name="description" content="JEBAT news: AI, tools, ideas and CVEs, from the sovereign AI workstation." />
+<meta property="og:title" content="JEBAT news -- News" />
+<meta property="og:site_name" content="JEBAT" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://jebat.online/assets/Jebat-Transparent.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="../../assets/favicon.png" />
+<link rel="canonical" href="https://jebat.online/news/news/index.html" />
+<style>
+:root{--paper:#F7F4EE;--card:#FFFFFF;--ink:#141816;--slate:#5B6560;--line:rgba(20,24,22,.10);
+--copper:#C97A40;--pucuk:#2F6F55;--mono:'IBM Plex Mono',ui-monospace,monospace;
+--display:'Poppins',sans-serif;--body:'Lato',system-ui,sans-serif}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:32px 24px 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;
+border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+.brand{font-family:var(--display);font-weight:600;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand i{font-style:normal;color:var(--copper)}
+.top nav a{font-family:var(--mono);font-size:12px;color:var(--slate);text-decoration:none;margin-left:16px}
+.top nav a:hover{color:var(--ink)}
+.lanes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.lanes a{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+padding:5px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--slate);background:var(--card)}
+.lanes a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.day{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+color:var(--slate);padding:18px 0 4px;border-bottom:1px solid var(--line)}
+.cve-row a.id{color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:12px}
+.cve-row a.id:hover{color:var(--copper);text-decoration:underline}
+.entry{border-bottom:1px solid var(--line);padding:16px 0}
+.entry h2{font-family:var(--display);font-size:17px;font-weight:600;line-height:1.35}
+.entry h2 a{text-decoration:none}
+.entry h2 a:hover{color:var(--copper)}
+.meta{font-family:var(--mono);font-size:11px;color:var(--slate);margin:4px 0 6px;display:flex;gap:10px;flex-wrap:wrap}
+.meta .lane{color:var(--copper);text-transform:uppercase;letter-spacing:.08em}
+.summary{font-size:14.5px;color:var(--slate)}
+.summary a.more{color:var(--pucuk);text-decoration:none;font-family:var(--mono);font-size:12px;margin-left:4px}
+.cve-row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:baseline;
+font-family:var(--mono);font-size:12px;padding:8px 0;border-bottom:1px dotted var(--line)}
+.cve-row .id{color:var(--copper)}
+.cve-row .prod{color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cve-row time{color:var(--slate)}
+article h1{font-family:var(--display);font-size:26px;line-height:1.3;margin:8px 0 12px}
+article .meta{margin-bottom:16px}
+blockquote{border-left:3px solid var(--copper);margin:16px 0;padding:4px 0 4px 16px;color:var(--slate)}
+.source{font-family:var(--mono);font-size:12px;margin-top:24px}
+.source a{color:var(--pucuk);text-decoration:none}
+.back{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--slate);display:inline-block;margin-bottom:8px}
+.back:hover{color:var(--ink)}
+.nothing{color:var(--slate);padding:24px 0}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);
+font-family:var(--mono);font-size:11px;color:var(--slate);display:flex;justify-content:space-between}
+@media(max-width:640px){.cve-row{grid-template-columns:1fr}.top nav a{margin-left:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="../../index.html"><i>&#9670;</i> JEBAT</a>
+  <nav><a href="../../news/index.html">news</a><a href="../../docs.html">docs</a><a href="../../index.html">home</a><a href="../../news/feed.xml">rss</a></nav>
+</header>
+<main>
+<h1 style="font-family:var(--display);font-size:24px;margin-bottom:8px">Latest</h1>
+<p class="meta">updated 2026-12-07 10:09 UTC</p>
+<div class="lanes"><a href="../index.html" class="">All</a><a href="../news/index.html" class="on">News (10)</a><a href="../ai/index.html" class="">AI (10)</a><a href="../tools/index.html" class="">Tools (10)</a><a href="../ideas/index.html" class="">Ideas (10)</a><a href="../hands_on/index.html" class="">Hands-on (10)</a><a href="../cve/index.html" class="">CVE (10)</a></div>
+<h2 class="day">2026-12-07</h2>
+<article class="entry"><h2><a href="openai-anthropic-confirm-cryptographic-flaws-as-browsers-mov.html">OpenAI, Anthropic Confirm Cryptographic Flaws as Browsers Move Away From P-256</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T09:35+00:00">2026-12-07T09:35+00:00</time><span>SecurityWeek</span></div><p class="summary">OpenAI and Anthropic confirmed cryptographic flaws; browsers are moving away from P-256.<a class="more" href="openai-anthropic-confirm-cryptographic-flaws-as-browsers-mov.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="patchwork-hackers-target-123-organizations-in-espionage-camp.html">Patchwork Hackers Target 123 Organizations in Espionage Campaigns Using BADNEWS Backdoor</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T08:28+00:00">2026-12-07T08:28+00:00</time><span>The Hacker News</span></div><p class="summary">Patchwork hackers targeted 123 organizations in espionage campaigns using BADNEWS backdoor.<a class="more" href="patchwork-hackers-target-123-organizations-in-espionage-camp.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="microsoft-warns-of-exploited-exchange-zero-day.html">Microsoft Warns of Exploited Exchange Zero-Day</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T07:48+00:00">2026-12-07T07:48+00:00</time><span>SecurityWeek</span></div><p class="summary">Microsoft warns of a zero-day exploit in its Exchange server allowing unauthenticated attackers to read emails or send mail.<a class="more" href="microsoft-warns-of-exploited-exchange-zero-day.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="new-microsoft-exchange-zero-day-cve-2026-145693-under-active.html">New Microsoft Exchange Zero-Day CVE-2026-145693 Under Active Attack with No Patch Available</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T06:16+00:00">2026-12-07T06:16+00:00</time><span>The Hacker News</span></div><p class="summary">Attackers exploit unpatched vulnerability in Microsoft Exchange Server’s Outlook Web Access, running malicious code via specially crafted emails.<a class="more" href="new-microsoft-exchange-zero-day-cve-2026-145693-under-active.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="apache-warns-of-critical-9-8-rated-submarine-vulnerability-w.html">Apache Warns of Critical 9.8-Rated Submarine Vulnerability With No Patch Planned</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T05:42+00:00">2026-12-07T05:42+00:00</time><span>The Hacker News</span></div><p class="summary"><a class="more" href="apache-warns-of-critical-9-8-rated-submarine-vulnerability-w.html">read &rarr;</a></p></article>
+<h2 class="day">2026-12-05</h2>
+<article class="entry"><h2><a href="british-spy-chief-warns-of-ai-s-catastrophic-risks-and-cyber.html">British Spy Chief Warns of AI’s ‘Catastrophic Risks’ and Cyber Disruption Ahead</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-05T18:48+00:00">2026-12-05T18:48+00:00</time><span>SecurityWeek</span></div><p class="summary">The British spy chief warned of catastrophic risks from AI, urging developers to involve humans in key decisions.<a class="more" href="british-spy-chief-warns-of-ai-s-catastrophic-risks-and-cyber.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="openai-and-anthropic-confirm-internet-cryptography-weaknesse.html">OpenAI and Anthropic Confirm Internet Cryptography Weaknesses Found During AI Model Testing</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-05T18:12+00:00">2026-12-05T18:12+00:00</time><span>The Hacker News</span></div><p class="summary">OpenAI and Anthropic confirmed finding cryptography weaknesses during AI model testing, aligning with U.S. government warnings.<a class="more" href="openai-and-anthropic-confirm-internet-cryptography-weaknesse.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="fbi-warns-hackers-are-using-autonomous-ai-to-attack-governme.html">FBI Warns Hackers Are Using Autonomous AI to Attack Government and Critical Infrastructure</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-05T17:28+00:00">2026-12-05T17:28+00:00</time><span>The Hacker News</span></div><p class="summary">The FBI warns hackers are using autonomous AI to attack government and critical infrastructure organizations worldwide.<a class="more" href="fbi-warns-hackers-are-using-autonomous-ai-to-attack-governme.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="vagueposting-is-fueling-ai-related-encryption-panic.html">Vagueposting Is Fueling AI-Related Encryption Panic</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-05T13:00+00:00">2026-12-05T13:00+00:00</time><span>Wired</span></div><p class="summary">Tech companies&#x27; unclear communications have fueled AI-related encryption concerns.<a class="more" href="vagueposting-is-fueling-ai-related-encryption-panic.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="google-chrome-to-distrust-p-256-ca-keys-in-march-2027-amid-g.html">Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-05T11:17+00:00">2026-12-05T11:17+00:00</time><span>The Hacker News</span></div><p class="summary">Google Chrome will stop trusting P-256 CA keys starting March 15, 2027, displaying warnings for affected websites.<a class="more" href="google-chrome-to-distrust-p-256-ca-keys-in-march-2027-amid-g.html">read &rarr;</a></p></article>
+</main>
+<footer><span>JEBAT &middot; NusaByte</span><span>generated by scripts/gen_news.py</span></footer>
+</div>
+</body>
+</html>
