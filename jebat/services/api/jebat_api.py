@@ -1386,6 +1386,7 @@ class ArtRequest(BaseModel):
 
     prompt: str = Field(..., description="What the game is, in words")
     engine: str = Field("phaser")
+    render: str = Field("procedural", description="procedural, or diffusion when a ComfyUI server runs")
 
 
 @app.post("/api/v1/game/art", tags=["Game Studio"])
@@ -1435,6 +1436,7 @@ async def game_image_status_endpoint():
 @app.post("/api/v1/game/sprites", tags=["Game Studio"])
 async def game_sprites_endpoint(request: ArtRequest):
     """Every entity kind in the game as a real PNG (base64), drawn from its palette."""
+    import asyncio
     import base64
 
     from jebat.features.game_studio.image_gen import sprite_set
@@ -1444,9 +1446,33 @@ async def game_sprites_endpoint(request: ArtRequest):
         spec = compile_spec(request.prompt, engine=request.engine)
     except Exception as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    if request.render == "diffusion":
+        from jebat.features.game_studio.image_gen import comfyui_generate, comfyui_status
+
+        if not comfyui_status()["available"]:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="no ComfyUI server: sprites are procedural only (set COMFYUI_HOST or run one)",
+            )
+        try:
+            out = await asyncio.to_thread(
+                comfyui_generate,
+                f"{spec.artBible.get('direction', '')} game sprite sheet, {spec.genre}, {spec.coreLoop[:120]}",
+                size=256,
+                steps=8,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+        return {
+            "specDigest": spec.digest(),
+            "render": "diffusion",
+            "checkpoint": out["checkpoint"],
+            "images": {"concept": base64.b64encode(out["png"]).decode()},
+        }
     sprites = sprite_set(spec)
     return {
         "specDigest": spec.digest(),
+        "render": "procedural",
         "sprites": {kind: base64.b64encode(data).decode() for kind, data in sprites.items()},
     }
 
