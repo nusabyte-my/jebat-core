@@ -1,4 +1,4 @@
-# JEBAT v8.5.2 — Agent CLI
+# JEBAT v9.0.0 — Agent CLI
 
 [![npm version](https://img.shields.io/npm/v/@nusabyte/jebat?style=flat-square&color=10b981)](https://www.npmjs.com/package/@nusabyte/jebat)
 [![License](https://img.shields.io/npm/l/@nusabyte/jebat?style=flat-square&color=71717a)](LICENSE)
