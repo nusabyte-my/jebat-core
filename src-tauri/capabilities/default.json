@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capabilities for the Balai window",
-  "windows": ["main"],
+  "windows": ["main", "webui"],
   "permissions": [
     "core:default",
     "shell:allow-execute",
