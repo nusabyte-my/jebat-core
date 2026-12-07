@@ -273,6 +273,15 @@
   .feat .mono { font-family: var(--jc-mono); font-size: 12px; }
   @media (max-width: 980px) { .feat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
   @media (max-width: 640px) { .feat-grid { grid-template-columns: 1fr; } }
+  /* ── #pages: the sections with their own destinations ── */
+  .page-links { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  .page-link { display: flex; flex-direction: column; gap: 6px; min-height: 44px; padding: 20px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; text-decoration: none; color: var(--jc-ink); transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease), transform var(--jc-dur) var(--jc-ease); }
+  .page-link:hover { border-color: var(--jc-accent); box-shadow: var(--jc-sh-ink); transform: translateY(-2px); }
+  .page-link:focus-visible { outline: 2px solid var(--jc-accent); outline-offset: 2px; }
+  .page-link-tag { font-family: var(--jc-mono); font-size: 12px; letter-spacing: .08em; color: var(--jc-accent-strong); font-weight: 700; }
+  .page-link strong { font-size: 16px; letter-spacing: -.01em; }
+  .page-link span:last-child { font-size: 13px; line-height: 1.5; color: var(--jc-slate); }
+  @media (max-width: 760px) { .page-links { grid-template-columns: 1fr; } }
   /* ── #specialists: cards + detail panel ── */
   .specialist-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .specialist-cats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 2px; }
@@ -1416,6 +1425,33 @@ jebat mcp ide-config</pre>
           <a class="btn btn-ghost" href="https://nusabyte.my/contact">Discuss your deployment</a>
         </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04B / PAGES -- the sections that have their own destinations -->
+<section class="section" id="pages" aria-labelledby="pages-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="pages-title">Go deeper.</h2>
+      <p>Three threads continue past this page: what JEBAT learned, where it runs, and what shipped.</p>
+    </div>
+    <div class="page-links">
+      <a class="page-link" href="#learning">
+        <span class="page-link-tag">LEARNING</span>
+        <strong>What it learned from your projects</strong>
+        <span>The dream cycle, the knowledge base and the cited advisor -- on this page.</span>
+      </a>
+      <a class="page-link" href="#deploy">
+        <span class="page-link-tag">DEPLOY</span>
+        <strong>Where it runs</strong>
+        <span>Local, private VPS or managed -- and the air-gapped path below.</span>
+      </a>
+      <a class="page-link" href="news/index.html">
+        <span class="page-link-tag">NEWS</span>
+        <strong>What shipped, as it ships</strong>
+        <span>The news index: AI, tools, ideas, hands-on and CVEs, filterable by lane.</span>
+      </a>
     </div>
   </div>
 </section>
