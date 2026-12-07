@@ -283,3 +283,6 @@ harness-workspace/memory/
 /harness-workspace/.jebat/
 /.jebat/dreams/
 /.jebat/tui-sessions/*.json
+
+# Private workspace notes (identity, memory, learnings): kept locally, never shipped.
+/.workspace-private/
