@@ -109,3 +109,32 @@ def test_ideas_endpoint() -> None:
     assert len(a["ideas"]) == 3
     assert len({(i["mechanic"], i["modifier"]) for i in a["ideas"]}) == 3
     assert client.post("/api/v1/game/ideas", json={"prompt": "   "}).status_code == 400
+
+
+def test_release_endpoint(tmp_path) -> None:
+    built = client.post(
+        "/api/v1/game/build", json={"prompt": "a platformer", "out_dir": str(tmp_path / "game")}
+    ).json()
+    r = client.post(
+        "/api/v1/game/release",
+        json={
+            "prompt": "a platformer",
+            "project_dir": str(tmp_path / "game"),
+            "out_dir": str(tmp_path / "releases"),
+            "version": "1.0.0",
+        },
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["version"] == "1.0.0"
+    assert len(body["archiveSha256"]) == 64
+    assert body["manifest"]["specDigest"] == built["digest"]
+    assert "1.0.0" in body["notes"]
+
+
+def test_release_refuses_a_missing_project(tmp_path) -> None:
+    r = client.post(
+        "/api/v1/game/release",
+        json={"prompt": "a platformer", "project_dir": str(tmp_path / "nope"), "out_dir": str(tmp_path / "rel")},
+    )
+    assert r.status_code == 400
