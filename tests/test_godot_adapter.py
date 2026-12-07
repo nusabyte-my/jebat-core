@@ -38,3 +38,14 @@ def test_check_project_catches_broken_references() -> None:
 def test_write_creates_the_project(tmp_path) -> None:
     root = write_godot_project(compile_spec("a shooter"), tmp_path / "shooter-godot")
     assert (root / "project.godot").exists() and (root / "game.gd").exists()
+
+
+def test_the_game_script_embeds_and_draws_sprites() -> None:
+    project = build_godot_project(compile_spec("a jump platformer with coins"))
+    game = project.files["game.gd"]
+    assert "const SPRITE_PNGS :=" in game
+    assert "load_png_from_buffer" in game
+    # id's own texture first, the kind's second, the rect last
+    assert 'e["id"] if e["id"] in sprites else e["kind"]' in game
+    assert "draw_texture_rect" in game
+    assert check_project(project.files) == []

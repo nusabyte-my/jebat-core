@@ -20,9 +20,51 @@ from __future__ import annotations
 import os
 import struct
 import zlib
+from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from jebat.features.game_studio.spec import GameSpec
+
+
+@dataclass
+class EntitySprite:
+    """One entity's image: its name, palette colour and PNG bytes."""
+
+    entity_id: str
+    kind: str
+    name: str
+    color: str
+    png: bytes
+
+
+@dataclass
+class SpriteManifest:
+    """Every entity's sprite, in scene order -- what each runtime draws.
+
+    [by_kind] is the kind-level sheet (sprites/<kind>.png), kept for the tools
+    that only know kinds; [entities] is the per-entity set the runtimes load,
+    named sprites/<entity>.<kind>.png so two entities of one kind never collide.
+    """
+
+    entities: list[EntitySprite] = field(default_factory=list)
+    by_kind: dict[str, bytes] = field(default_factory=dict)
+    palette: list[str] = field(default_factory=list)
+
+    def files(self) -> dict[str, bytes]:
+        out = {f"sprites/{kind}.png": data for kind, data in self.by_kind.items()}
+        for e in self.entities:
+            out[e.name] = e.png
+        return out
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "palette": list(self.palette),
+            "entities": [
+                {"id": e.entity_id, "kind": e.kind, "name": e.name, "color": e.color} for e in self.entities
+            ],
+            "byKind": sorted(self.by_kind),
+        }
 
 # A 16x16 pixel glyph per kind, '#' = body, '.' = empty. Scaled up at draw time.
 _GLYPHS: dict[str, tuple[str, ...]] = {
@@ -209,22 +251,59 @@ def sprite_png(kind: str, color: str, scale: int = 4, background: tuple[int, int
     return _png(len(glyph[0]) * scale, len(glyph) * scale, rows)
 
 
-def sprite_set(spec: GameSpec, scale: int = 4) -> dict[str, bytes]:
-    """Every entity kind in the spec as a PNG, coloured from its palette.
-
-    Deterministic: the same spec gives the same bytes, kind for kind.
-    """
+def _spec_palette(spec: GameSpec) -> list[str]:
+    """The spec's own hex colours in order, or the workshop pair when it names none."""
     import re
 
-    palette = re.findall(r"#[0-9a-fA-F]{6}", " ".join(spec.artBible.values())) or ["#e8e2d8", "#c97a40"]
+    return re.findall(r"#[0-9a-fA-F]{6}", " ".join(spec.artBible.values())) or ["#e8e2d8", "#c97a40"]
+
+
+def _kinds(spec: GameSpec) -> list[str]:
+    """Every entity kind in the spec, in the order it first appears."""
     kinds: list[str] = []
     for scene in spec.scenes:
         for entity in scene.entities:
             if entity.kind not in kinds:
                 kinds.append(entity.kind)
-    if not kinds:
-        kinds = ["tile"]
-    return {kind: sprite_png(kind, palette[i % len(palette)], scale=scale) for i, kind in enumerate(kinds)}
+    return kinds or ["tile"]
+
+
+def sprite_set(spec: GameSpec, scale: int = 4) -> dict[str, bytes]:
+    """Every entity kind in the spec as a PNG, coloured from its palette.
+
+    Deterministic: the same spec gives the same bytes, kind for kind.
+    """
+    palette = _spec_palette(spec)
+    return {kind: sprite_png(kind, palette[i % len(palette)], scale=scale) for i, kind in enumerate(_kinds(spec))}
+
+
+def entity_sprites(spec: GameSpec, scale: int = 4, sprite_dir: str = "sprites") -> SpriteManifest:
+    """One PNG per entity, with a deterministic fallback when it has no art.
+
+    An entity's image is its own: ``sprite`` names it when the spec says so,
+    else ``<entity-id>.<kind>`` -- never shared, so editing one character's
+    art cannot repaint its neighbours. The bytes come from the same glyph +
+    palette draw as [sprite_set], so an entity with no authored art still
+    gets a real, repeatable image instead of a blank or a crash.
+    """
+    palette = _spec_palette(spec)
+    kinds = _kinds(spec)
+    kind_color = {kind: palette[i % len(palette)] for i, kind in enumerate(kinds)}
+    entities: list[EntitySprite] = []
+    for scene in spec.scenes:
+        for entity in scene.entities:
+            color = kind_color.get(entity.kind, palette[0])
+            stem = Path(entity.sprite).stem if entity.sprite else f"{entity.id}.{entity.kind}"
+            entities.append(
+                EntitySprite(
+                    entity_id=entity.id,
+                    kind=entity.kind,
+                    name=f"{sprite_dir}/{stem}.png",
+                    color=color,
+                    png=sprite_png(entity.kind, color, scale=scale),
+                )
+            )
+    return SpriteManifest(entities=entities, by_kind=sprite_set(spec, scale=scale), palette=palette)
 
 
 def comfyui_status(host: str | None = None) -> dict[str, Any]:
@@ -302,4 +381,4 @@ def comfyui_generate(
         raise RuntimeError(f"no ComfyUI server at {base}: {type(e).__name__}") from e
 
 
-__all__ = ["comfyui_generate", "comfyui_status", "sprite_png", "sprite_set"]
+__all__ = ["SpriteManifest", "EntitySprite", "comfyui_generate", "comfyui_status", "entity_sprites", "sprite_png", "sprite_set"]

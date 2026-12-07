@@ -93,3 +93,14 @@ def test_the_generated_game_carries_its_sound_kit() -> None:
     kit = _json.loads(logic[start:end])
     parsed = read_wav(base64.b64decode(kit["coin"]))
     assert parsed["width"] == 2 and parsed["frames"] > 0
+
+
+def test_the_logic_embeds_per_entity_sprites() -> None:
+    project = build_phaser_project(compile_spec("a jump platformer with coins"))
+    logic = project.files["logic.js"]
+    assert "const SPRITES = {" in logic
+    assert "const SPRITES_BY_KIND = {" in logic
+    assert "data:image/png;base64," in logic
+    # the scene preloads them and prefers the id's own art
+    game = project.files["game.js"]
+    assert "addBase64" in game and "SPRITES[e.id] || LOGIC.SPRITES_BY_KIND[e.kind]" in game
