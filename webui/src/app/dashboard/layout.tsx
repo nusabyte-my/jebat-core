@@ -21,11 +21,10 @@ function DashboardContent({
       <div className="min-h-screen bg-background">
         <Sidebar />
         <CommandPalette palette={palette} />
-        <main
-          className="transition-all duration-300 lg:ml-64"
-          style={{ marginLeft: '16rem' }}
-        >
-          <div className="p-6">{children}</div>
+        {/* The rail is fixed on desktop and off-canvas on mobile (see Sidebar),
+            so the content only offsets itself from the lg breakpoint up. */}
+        <main className="transition-[padding] duration-200 lg:pl-64">
+          <div className="p-4 sm:p-6">{children}</div>
         </main>
       </div>
     </ThemeProvider>
