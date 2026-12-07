@@ -291,7 +291,7 @@ const experienceViews = {
   command: ['command', 'intel'],
   proof: ['proof', 'project-audit'],
   capabilities: ['features', 'creative', 'news', 'platform', 'memory', 'learning', 'how', 'workbench', 'specialists', 'mcp', 'updates', 'routing', 'retrieval', 'compare'],
-  setup: ['mcp-deploy', 'deploy', 'faq']
+  setup: ['mcp-deploy', 'deploy', 'pages', 'faq']
 };
 const experienceTabs = [...document.querySelectorAll('[data-experience]')];
 function selectExperience(name, focus = false) {
@@ -344,6 +344,7 @@ const experienceRoutes = {
   compare: 'capabilities',
   'mcp-deploy': 'setup',
   deploy: 'setup',
+  pages: 'setup',
   faq: 'setup'
 };
 document.querySelectorAll('a[href^="#"]').forEach(link => {
