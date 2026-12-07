@@ -107,6 +107,18 @@ for page in $SITE_PAGES; do
         echo "  $page updated"
     fi
 done
+# The news feed is generated pages under news/ (index + one dir per lane), so
+# it needs the same mirror treatment as assets: without it nginx's try_files
+# fallback answers every /news/ URL with the landing page.
+if [ -d news ]; then
+    if command -v rsync &>/dev/null; then
+        rsync -a --delete "$REPO_DIR/news/" "$WEB_DIR/news/"
+    else
+        rm -rf "$WEB_DIR/news"
+        cp -a "$REPO_DIR/news" "$WEB_DIR/news"
+    fi
+    echo "  news mirrored ($(find "$WEB_DIR/news" -name '*.html' | wc -l) pages)"
+fi
 if [ -d assets ]; then
     mkdir -p "$WEB_DIR/assets"
     # --delete keeps the web root from accumulating orphaned images; scope is
