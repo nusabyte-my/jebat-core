@@ -5,7 +5,7 @@ JEBAT — safety module for dangerous operations.
 from __future__ import annotations
 
 import re
-from typing import List, Optional, Tuple
+from typing import Callable, List, Optional, Tuple
 
 
 # Dangerous command patterns
@@ -49,8 +49,16 @@ def is_dangerous_file(path: str) -> Tuple[bool, str]:
     return False, ""
 
 
+CONFIRM_HOOK: Optional[Callable[[str, str], bool]] = None
+"""Host-supplied approval gate. When set (RPC server, desktop shell), it
+replaces the stdin prompt so a non-interactive transport never consumes
+protocol input as an answer. Returning False is a denial (fail closed)."""
+
+
 def confirm_action(action: str, details: str = "") -> bool:
     """Prompt user for confirmation. Returns True if approved."""
+    if CONFIRM_HOOK is not None:
+        return bool(CONFIRM_HOOK(action, details))
     prompt = f"JEBAT: {action}"
     if details:
         prompt += f"\n  {details}"
