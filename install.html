@@ -157,6 +157,11 @@
                 <p>Interactive REPL, one-shot chat, code generation, agent execution, Ultra-Think with 7 reasoning modes.</p>
             </div>
             <div class="card">
+                <div class="card-icon"><img src="assets/jebat-desktop-avatar.png" alt="" width="40" height="40" loading="lazy" style="border-radius:8px;"></div>
+                <h3>JEBAT Desktop</h3>
+                <p>The Balai workspace as a native app (Tauri 2 + SolidJS, Linux / macOS / Windows): agents, channels, sandboxed Forge, inbox, ledger -- and a rail that opens the full WebUI dashboard in its own window.</p>
+            </div>
+            <div class="card">
                 <div class="card-icon">🔌</div>
                 <h3>MCP Server</h3>
                 <p>47 tools over stdio, HTTP (port 8206), and Streamable HTTP. Works with VS Code, Cursor, Zed, Windsurf, JetBrains.</p>
@@ -193,9 +198,23 @@
 
         <div class="tabs">
             <div class="tab active" onclick="showTab('default')">Default</div>
+            <div class="tab" onclick="showTab('desktop')">Desktop</div>
             <div class="tab" onclick="showTab('mcp')">MCP Server</div>
             <div class="tab" onclick="showTab('all')">Everything</div>
             <div class="tab" onclick="showTab('minimal')">Minimal</div>
+        </div>
+
+        <div id="tab-desktop" class="tab-content">
+            <div class="code-block">
+                <pre><span class="comment"># CLI + Desktop surface</span>
+<span class="cmd">curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash -s -- <span class="flag">--desktop</span></span></pre>
+            </div>
+            <ul class="feature-list">
+                <li>Everything in default</li>
+                <li>JEBAT Desktop launcher (Balai workspace: agents, channels, Forge, inbox, ledger)</li>
+                <li>The rail opens the full WebUI dashboard in its own window</li>
+                <li>Native on Linux, macOS and Windows (Tauri 2)</li>
+            </ul>
         </div>
 
         <div id="tab-default" class="tab-content active">

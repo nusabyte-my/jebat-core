@@ -10,7 +10,7 @@
 # Profiles:
 #   (default)      install the JEBAT CLI only
 #   --cli          CLI only (explicit)
-#   --desktop      CLI + Desktop launcher (Electron app)
+#   --desktop      CLI + Desktop surface (Tauri app)
 #   --mcp          CLI + MCP server (stdio + IDE config helper)
 #   --all          everything above
 #   --ide          detect supported IDEs and merge local JEBAT MCP config
@@ -380,7 +380,7 @@ fi
 if [ "$DO_DESKTOP" -eq 1 ]; then
   c_step "Desktop surface"
   c_ok "Desktop UI ships with the full Jebat workspace (jebat-dev) — run 'jebat desktop' once that code is installed"
-  c_warn "headless/minimal hosts: install Electron once with 'npm i -g electron' for offline desktop"
+  c_warn "the desktop app is a separate Tauri 2 build (jebat-desktop); headless hosts can skip it"
 fi
 
 # ── Unified inference stack (optional) ─────────────────────────────────
