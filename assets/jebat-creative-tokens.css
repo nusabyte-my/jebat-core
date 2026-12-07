@@ -33,4 +33,18 @@
   --jc-copper-soft:rgba(201,122,64,.10);--jc-copper-glow:rgba(201,122,64,.30);--jc-pucuk-soft:rgba(47,111,85,.10);
   --jebat-malam:var(--jc-dark);--jebat-besi:var(--jc-ink);--jebat-tulang:var(--jc-on-dark);
   --jebat-tembaga:var(--jc-copper);--jebat-bara:var(--jc-bara);--jebat-keluli:var(--jc-dark-muted);--jebat-pucuk:var(--jc-pucuk);
+  /* the keris rule: the signature mark -- a thin rule with a centered diamond */
+  --jc-keris:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 1 L9.2 6 L6 11 L2.8 6 Z' fill='%23C97A40'/%3E%3C/svg%3E");
 }
+
+/* The keris rule (BRAND_ASSETS.md): a hairline with one small centered diamond.
+   Used as a section divider, a key-item marker and the live status dot -- never
+   as decoration over content. */
+.keris-rule{display:flex;align-items:center;gap:12px;color:var(--jc-accent)}
+.keris-rule::before,.keris-rule::after{content:"";flex:1;height:1px;background:var(--jc-line)}
+.keris-rule::after{content:""}
+.keris-diamond{display:inline-block;width:10px;height:10px;flex:none;background:var(--jc-keris) center/contain no-repeat}
+.console-status i,.keris-dot{width:7px;height:7px;border-radius:0;background:var(--jc-keris) center/contain no-repeat;box-shadow:none}
+.console-status i{animation:keris-pulse 2.4s ease-in-out infinite}
+@keyframes keris-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.console-status i{animation:none;opacity:.85}}
