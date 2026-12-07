@@ -1,5 +1,5 @@
 name: jebat-mend
-version: 0.3.0
+version: 1.0.0
 description: >
   Pendekar Jebat — supervised-autonomous repair mesh of five Hang Bersaudara for owned Next.js sites and repos (Hang Jebat commands, Kasturi probes, Lekir maps, Lekiu forges, Tuah judges; Adat Pendekar directional handoffs with validated envelopes, forward-verbatim evidence, sealed Cap Mohor; rebranded TrustPatch core). Use for verify a repair, handoff envelope, map finding to file, cap mohor, scoped patch, noindex/canonical/header fix, or authorized bulk audit.
 template: reflex
@@ -13,7 +13,7 @@ llm_tools:
   - terminal
   - write_file
   - list_dir
-llm_workspace:
+llm_workspace:             # none: operates on the host repo/target
 budget:
   tokens: 150000
   wall_clock: 30m
