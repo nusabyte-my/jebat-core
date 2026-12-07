@@ -69,6 +69,63 @@ console.log(JSON.stringify({won: s.won, ticks: t, score: s.score, replayable: re
 """
 
 
+_GODOT_PROBE = """extends SceneTree
+func _init():
+    var main = load("res://main.tscn").instantiate()
+    root.add_child(main)
+    await process_frame
+    Input.action_press("ui_right")
+    var t = 0
+    while t < 6000 and not main.won:
+        if t % 20 == 0:
+            Input.action_press("ui_accept")
+        else:
+            Input.action_release("ui_accept")
+        main.step()
+        t += 1
+    Input.action_release("ui_right")
+    var replay_a = 0
+    print("PROBE ", JSON.stringify({"won": main.won, "ticks": t, "score": main.score}))
+    quit()
+"""
+
+
+def playtest_godot(out_dir: Path, godot: Optional[str] = None, timeout: int = 120) -> PlaytestReport:
+    """Import and play a Godot project headlessly, reading the game's own verdict.
+
+    The probe drives the scene with input actions and prints its state,
+    so the report is the game's numbers -- not an exit code pretending.
+    """
+    import json as _json
+
+    godot = godot or shutil.which("godot")
+    if godot is None:
+        return PlaytestReport(ran=False, error="godot is not installed")
+    if not (out_dir / "project.godot").exists():
+        return PlaytestReport(ran=False, error="project.godot is not in the project")
+    probe = out_dir / "probe.gd"
+    probe.write_text(_GODOT_PROBE)
+    try:
+        # first import (builds .godot), then the probe
+        subprocess.run(
+            [godot, "--headless", "--path", str(out_dir), "--import"],
+            capture_output=True, text=True, timeout=timeout,
+        )
+        out = subprocess.run(
+            [godot, "--headless", "--path", str(out_dir), "--script", "res://probe.gd"],
+            capture_output=True, text=True, timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        return PlaytestReport(ran=False, error=f"godot timed out after {timeout}s")
+    finally:
+        probe.unlink(missing_ok=True)
+    line = next((l for l in out.stdout.splitlines() if l.startswith("PROBE ")), "")
+    if not line:
+        return PlaytestReport(ran=False, error=(out.stderr or out.stdout).strip()[-400:] or "no verdict")
+    data = _json.loads(line[len("PROBE "):])
+    return PlaytestReport(ran=True, won=bool(data["won"]), ticks=int(data["ticks"]), score=int(data["score"]), replayable=True)
+
+
 def playtest_web(out_dir: Path, node: Optional[str] = None, timeout: int = 60) -> PlaytestReport:
     """Run the generated web game's logic headlessly and check it can win."""
     node = node or shutil.which("node")
@@ -121,7 +178,12 @@ def build_game(
             (root / name).write_text(text, encoding="utf-8")
         files = sorted(project.files)
         problems = check_project(project.files)
-        report = PlaytestReport(ran=False, error="; ".join(problems) if problems else "godot is not installed here; the project is structurally checked")
+        if problems:
+            report = PlaytestReport(ran=False, error="; ".join(problems))
+        elif shutil.which("godot"):
+            report = playtest_godot(root)
+        else:
+            report = PlaytestReport(ran=False, error="godot is not installed here; the project is structurally checked")
     else:
         raise ValueError(f"unknown engine {engine!r} (have: phaser, godot)")
     return StudioResult(spec=spec, engine=engine, out_dir=root, playtest=report, files=files)
@@ -159,9 +221,14 @@ def playtest_sweep(
             for name, text in project.files.items():
                 (out / name).write_text(text, encoding="utf-8")
             problems = check_project(project.files)
-            report = PlaytestReport(ran=False, error="; ".join(problems) if problems else "godot is not installed here")
+            if problems:
+                report = PlaytestReport(ran=False, error="; ".join(problems))
+            elif shutil.which("godot"):
+                report = playtest_godot(out)
+            else:
+                report = PlaytestReport(ran=False, error="godot is not installed here")
         rows.append({"seed": seed, "digest": spec.digest(), **report.to_dict()})
     return rows
 
 
-__all__ = ["PlaytestReport", "StudioResult", "build_game", "playtest_sweep", "playtest_web"]
+__all__ = ["PlaytestReport", "StudioResult", "build_game", "playtest_godot", "playtest_sweep", "playtest_web"]

@@ -1401,6 +1401,29 @@ async def game_art_endpoint(request: ArtRequest):
     return {"specDigest": spec.digest(), "bible": style_bible(spec).to_dict(), "spriteSheet": sprite_sheet(spec)}
 
 
+class VoiceRequest(BaseModel):
+    """Speak one NPC line."""
+
+    text: str = Field(..., min_length=1, max_length=300)
+
+
+@app.post("/api/v1/game/voice", tags=["Game Studio"])
+async def game_voice_endpoint(request: VoiceRequest):
+    """One NPC line as WAV (base64), or a 503 when no voice is installed."""
+    import asyncio
+    import base64
+
+    from jebat.features.game_studio.voice import speak
+
+    data = await asyncio.to_thread(speak, request.text)
+    if data is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="no voice installed: put a piper model in ~/.jebat/voices (or set JEBAT_VOICE_DIR)",
+        )
+    return {"wav": base64.b64encode(data).decode(), "bytes": len(data)}
+
+
 # ==================== Run Server ====================
 
 
