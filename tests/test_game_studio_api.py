@@ -138,3 +138,12 @@ def test_release_refuses_a_missing_project(tmp_path) -> None:
         json={"prompt": "a platformer", "project_dir": str(tmp_path / "nope"), "out_dir": str(tmp_path / "rel")},
     )
     assert r.status_code == 400
+
+
+def test_art_endpoint() -> None:
+    r = client.post("/api/v1/game/art", json={"prompt": "a jump platformer with coins"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["bible"]["palette"] and body["bible"]["contrast"]
+    assert body["spriteSheet"].startswith("<svg")
+    assert client.post("/api/v1/game/art", json={"prompt": "   "}).status_code == 400
