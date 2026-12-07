@@ -1353,6 +1353,34 @@ async def game_ideas_endpoint(request: IdeationRequest):
     return {"ideas": [i.to_dict() for i in out]}
 
 
+class ReleaseRequest(BaseModel):
+    """Export a built project as a release."""
+
+    prompt: str = Field(..., description="The game's prompt, as built")
+    project_dir: str = Field(..., description="The built project's directory")
+    out_dir: str = Field(..., description="Where the archive goes")
+    version: str = Field("0.1.0")
+    engine: str = Field("phaser")
+
+
+@app.post("/api/v1/game/release", tags=["Game Studio"])
+async def game_release_endpoint(request: ReleaseRequest):
+    """Audit a project's assets, write its notes, and pack it into a release archive."""
+    import asyncio
+
+    from jebat.features.game_studio.export import export_project
+    from jebat.features.game_studio.spec import compile_spec
+
+    try:
+        spec = compile_spec(request.prompt, engine=request.engine)
+        release = await asyncio.to_thread(
+            export_project, spec, request.project_dir, request.out_dir, request.version
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return release.to_dict()
+
+
 # ==================== Run Server ====================
 
 
