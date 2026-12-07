@@ -3,46 +3,110 @@
   <title>JEBAT news</title>
   <link>https://jebat.online/news/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Sun, 06 Dec 2026 10:09:24 +0000</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 10:09:34 +0000</lastBuildDate>
   <item>
-    <title>An OpenAI model could close a chapter in mathematics spanning more than a century if its claimed proof holds up</title>
-    <link>https://jebat.online/news/ai/an-openai-model-could-close-a-chapter-in-mathematics-spannin.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/an-openai-model-could-close-a-chapter-in-mathematics-spannin.html</guid>
+    <title>US intelligence wants new limits on AI research that could one day help crack the internet&#x27;s encryption</title>
+    <link>https://jebat.online/news/ai/us-intelligence-wants-new-limits-on-ai-research-that-could-o.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/us-intelligence-wants-new-limits-on-ai-research-that-could-o.html</guid>
     <category>AI</category>
-    <pubDate>Sun, 06 Dec 2026 09:57:00 +0000</pubDate>
-    <description>An AI model reportedly disproved the generalized Poincaré conjecture, a Millennium Prize Problem.</description>
+    <pubDate>Mon, 07 Dec 2026 09:37:00 +0000</pubDate>
+    <description>US intelligence considers limiting AI research after rapid progress in cryptography methods.</description>
   </item>
   <item>
-    <title>A fake mini-internet built for under $20 can train AI research tools that outperform systems trained on the live web</title>
-    <link>https://jebat.online/news/ai/a-fake-mini-internet-built-for-under-20-can-train-ai-researc.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/a-fake-mini-internet-built-for-under-20-can-train-ai-researc.html</guid>
-    <category>AI</category>
-    <pubDate>Sun, 06 Dec 2026 09:47:00 +0000</pubDate>
-    <description>Ai2 trained DR Tulu 2 using a $17.52 mini-internet, outperforming larger models in nine of ten tests.</description>
+    <title>OpenAI, Anthropic Confirm Cryptographic Flaws as Browsers Move Away From P-256</title>
+    <link>https://jebat.online/news/news/openai-anthropic-confirm-cryptographic-flaws-as-browsers-mov.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/openai-anthropic-confirm-cryptographic-flaws-as-browsers-mov.html</guid>
+    <category>News</category>
+    <pubDate>Mon, 07 Dec 2026 09:35:00 +0000</pubDate>
+    <description>OpenAI and Anthropic confirmed cryptographic flaws; browsers are moving away from P-256.</description>
   </item>
   <item>
-    <title>Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)</title>
-    <link>https://jebat.online/news/ai/datasette-agent-an-ai-assistant-for-analyzing-data-in-sqlite.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/datasette-agent-an-ai-assistant-for-analyzing-data-in-sqlite.html</guid>
-    <category>AI</category>
-    <pubDate>Sat, 05 Dec 2026 23:57:00 +0000</pubDate>
-    <description>Datasette released an AI assistant called Datasette Agent for analyzing data in SQLite databases.</description>
+    <title>Patchwork Hackers Target 123 Organizations in Espionage Campaigns Using BADNEWS Backdoor</title>
+    <link>https://jebat.online/news/news/patchwork-hackers-target-123-organizations-in-espionage-camp.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/patchwork-hackers-target-123-organizations-in-espionage-camp.html</guid>
+    <category>News</category>
+    <pubDate>Mon, 07 Dec 2026 08:28:00 +0000</pubDate>
+    <description>Patchwork hackers targeted 123 organizations in espionage campaigns using BADNEWS backdoor.</description>
   </item>
   <item>
-    <title>datasette-llm 0.2a0</title>
-    <link>https://jebat.online/news/ai/datasette-llm-0-2a0.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/datasette-llm-0-2a0.html</guid>
-    <category>AI</category>
-    <pubDate>Sat, 05 Dec 2026 23:12:00 +0000</pubDate>
-    <description>datasette-llm 0.2a0 released, adding a Datasette sub-command for LLM commands.</description>
+    <title>Microsoft Warns of Exploited Exchange Zero-Day</title>
+    <link>https://jebat.online/news/news/microsoft-warns-of-exploited-exchange-zero-day.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/microsoft-warns-of-exploited-exchange-zero-day.html</guid>
+    <category>News</category>
+    <pubDate>Mon, 07 Dec 2026 07:48:00 +0000</pubDate>
+    <description>Microsoft warns of a zero-day exploit in its Exchange server allowing unauthenticated attackers to read emails or send mail.</description>
   </item>
   <item>
-    <title>Brooklyn art space faces backlash after hosting Palantir holiday party</title>
-    <link>https://jebat.online/news/ai/brooklyn-art-space-faces-backlash-after-hosting-palantir-hol.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/brooklyn-art-space-faces-backlash-after-hosting-palantir-hol.html</guid>
+    <title>New Microsoft Exchange Zero-Day CVE-2026-145693 Under Active Attack with No Patch Available</title>
+    <link>https://jebat.online/news/news/new-microsoft-exchange-zero-day-cve-2026-145693-under-active.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/new-microsoft-exchange-zero-day-cve-2026-145693-under-active.html</guid>
+    <category>News</category>
+    <pubDate>Mon, 07 Dec 2026 06:16:00 +0000</pubDate>
+    <description>Attackers exploit unpatched vulnerability in Microsoft Exchange Server’s Outlook Web Access, running malicious code via specially crafted emails.</description>
+  </item>
+  <item>
+    <title>Apache Warns of Critical 9.8-Rated Submarine Vulnerability With No Patch Planned</title>
+    <link>https://jebat.online/news/news/apache-warns-of-critical-9-8-rated-submarine-vulnerability-w.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/apache-warns-of-critical-9-8-rated-submarine-vulnerability-w.html</guid>
+    <category>News</category>
+    <pubDate>Mon, 07 Dec 2026 05:42:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>LLM UI Smells &amp; How to Avoid Them</title>
+    <link>https://jebat.online/news/ai/llm-ui-smells-how-to-avoid-them.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/llm-ui-smells-how-to-avoid-them.html</guid>
     <category>AI</category>
-    <pubDate>Sat, 05 Dec 2026 22:49:00 +0000</pubDate>
-    <description>Pioneer Works apologized and canceled events after hosting Palantir&#x27;s holiday party, facing artist backlash.</description>
+    <pubDate>Mon, 07 Dec 2026 05:33:00 +0000</pubDate>
+    <description>LLM UI Smells identified include monospace eyebrows, context leakage, and fingernail cards.</description>
+  </item>
+  <item>
+    <title>Datasette Apps - build custom HTML+JS apps against your data in Datasette (Datasette Advent Day 6)</title>
+    <link>https://jebat.online/news/ai/datasette-apps-build-custom-html-js-apps-against-your-data-i.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/datasette-apps-build-custom-html-js-apps-against-your-data-i.html</guid>
+    <category>AI</category>
+    <pubDate>Sun, 06 Dec 2026 21:40:00 +0000</pubDate>
+    <description>Datasette Apps allow building custom HTML+JS apps to query and display data within Datasette.</description>
+  </item>
+  <item>
+    <title>Wireshark 5.0.0 Released</title>
+    <link>https://jebat.online/news/hands_on/wireshark-5-0-0-released.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-5-0-0-released.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Sun, 06 Dec 2026 21:21:00 +0000</pubDate>
+    <description>Wireshark 5.0.0 has been released.</description>
+  </item>
+  <item>
+    <title>Apple could build an App Store for AI agents</title>
+    <link>https://jebat.online/news/ai/apple-could-build-an-app-store-for-ai-agents.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/apple-could-build-an-app-store-for-ai-agents.html</guid>
+    <category>AI</category>
+    <pubDate>Sun, 06 Dec 2026 19:11:00 +0000</pubDate>
+    <description>Apple may create a section in the App Store for AI agent applications.</description>
+  </item>
+  <item>
+    <title>Why you shouldn&#x27;t blindly trust AI predictions from Silicon Valley</title>
+    <link>https://jebat.online/news/ai/why-you-shouldn-t-blindly-trust-ai-predictions-from-silicon.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/why-you-shouldn-t-blindly-trust-ai-predictions-from-silicon.html</guid>
+    <category>AI</category>
+    <pubDate>Sun, 06 Dec 2026 17:34:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Less news coverage pushed Claude users to seek more voting guidance</title>
+    <link>https://jebat.online/news/ai/less-news-coverage-pushed-claude-users-to-seek-more-voting-g.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/less-news-coverage-pushed-claude-users-to-seek-more-voting-g.html</guid>
+    <category>AI</category>
+    <pubDate>Sun, 06 Dec 2026 14:01:00 +0000</pubDate>
+    <description>Users sought more voting guidance from Claude as news coverage of races and measures decreased.</description>
+  </item>
+  <item>
+    <title>Pangram&#x27;s own CEO says people trust the AI detector more than they should</title>
+    <link>https://jebat.online/news/ai/pangram-s-own-ceo-says-people-trust-the-ai-detector-more-tha.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/pangram-s-own-ceo-says-people-trust-the-ai-detector-more-tha.html</guid>
+    <category>AI</category>
+    <pubDate>Sun, 06 Dec 2026 11:44:00 +0000</pubDate>
+    <description>Pangram CEO Max Spero warns that people overly trust the company’s AI detector, especially for mixed human-AI writing.</description>
   </item>
   <item>
     <title>British Spy Chief Warns of AI’s ‘Catastrophic Risks’ and Cyber Disruption Ahead</title>
@@ -67,14 +131,6 @@
     <category>News</category>
     <pubDate>Sat, 05 Dec 2026 17:28:00 +0000</pubDate>
     <description>The FBI warns hackers are using autonomous AI to attack government and critical infrastructure organizations worldwide.</description>
-  </item>
-  <item>
-    <title>Doordash confirms hackers used AI tools to breach customer data across four countries</title>
-    <link>https://jebat.online/news/ai/doordash-confirms-hackers-used-ai-tools-to-breach-customer-d.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/doordash-confirms-hackers-used-ai-tools-to-breach-customer-d.html</guid>
-    <category>AI</category>
-    <pubDate>Sat, 05 Dec 2026 15:36:00 +0000</pubDate>
-    <description>DoorDash confirmed a data breach where hackers used AI tools to access user information in the US, Canada, Australia, and New Zealand.</description>
   </item>
   <item>
     <title>How to train your robot, with Odyssey CEO Oliver Cameron</title>
@@ -109,38 +165,6 @@
     <description>Google Chrome will stop trusting P-256 CA keys starting March 15, 2027, displaying warnings for affected websites.</description>
   </item>
   <item>
-    <title>The State of Cybersecurity in the Age of AI</title>
-    <link>https://jebat.online/news/news/the-state-of-cybersecurity-in-the-age-of-ai.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/the-state-of-cybersecurity-in-the-age-of-ai.html</guid>
-    <category>News</category>
-    <pubDate>Sat, 05 Dec 2026 11:16:00 +0000</pubDate>
-    <description>Cybersecurity faces new challenges as cloud environments and AI expand attack surfaces, requiring more advanced defense strategies.</description>
-  </item>
-  <item>
-    <title>Hackers Exploit 10 Veeam and OpenEMR Vulnerabilities in Active Cyberattacks</title>
-    <link>https://jebat.online/news/news/hackers-exploit-10-veeam-and-openemr-vulnerabilities-in-acti.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/hackers-exploit-10-veeam-and-openemr-vulnerabilities-in-acti.html</guid>
-    <category>News</category>
-    <pubDate>Sat, 05 Dec 2026 11:04:00 +0000</pubDate>
-    <description>The Canadian Centre for Cyber Security warns of active exploitation of two recently patched Veeam vulnerabilities.</description>
-  </item>
-  <item>
-    <title>Commercial iPhone Spyware UltraMob Went Undetected on Apple&#x27;s App Store for Six Months</title>
-    <link>https://jebat.online/news/news/commercial-iphone-spyware-ultramob-went-undetected-on-apple.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/commercial-iphone-spyware-ultramob-went-undetected-on-apple.html</guid>
-    <category>News</category>
-    <pubDate>Sat, 05 Dec 2026 05:55:00 +0000</pubDate>
-    <description>A spyware app called UltraMob went undetected in Apple&#x27;s App Store for six months before being found.</description>
-  </item>
-  <item>
-    <title>CISA Warns of 3 Critical PingIDM and Azure API Management Flaws Under Active Exploitation</title>
-    <link>https://jebat.online/news/news/cisa-warns-of-3-critical-pingidm-and-azure-api-management-fl.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/cisa-warns-of-3-critical-pingidm-and-azure-api-management-fl.html</guid>
-    <category>News</category>
-    <pubDate>Sat, 05 Dec 2026 05:51:00 +0000</pubDate>
-    <description>CISA added three critical flaws in PingIDM and Azure API Management to its KEV catalog, with agencies required to patch by December 7, 2026.</description>
-  </item>
-  <item>
     <title>Congress Could Put Encrypted Messaging at Risk in Next Week’s Defense Vote</title>
     <link>https://jebat.online/news/ideas/congress-could-put-encrypted-messaging-at-risk-in-next-week.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/congress-could-put-encrypted-messaging-at-risk-in-next-week.html</guid>
@@ -165,14 +189,6 @@
     <description>EFF and Certbot are working to protect websites by updating encryption algorithms to ensure privacy and security.</description>
   </item>
   <item>
-    <title>Friday Squid Blogging: Giant Squid in Newfoundland</title>
-    <link>https://jebat.online/news/news/friday-squid-blogging-giant-squid-in-newfoundland.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/friday-squid-blogging-giant-squid-in-newfoundland.html</guid>
-    <category>News</category>
-    <pubDate>Fri, 04 Dec 2026 22:03:00 +0000</pubDate>
-    <description>No giant squid sighting reported in recent news from Newfoundland.</description>
-  </item>
-  <item>
     <title>Robo-soldier startup imploding after co-founder firing, missed payrolls</title>
     <link>https://jebat.online/news/ai/robo-soldier-startup-imploding-after-co-founder-firing-misse.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ai/robo-soldier-startup-imploding-after-co-founder-firing-misse.html</guid>
@@ -187,14 +203,6 @@
     <category>Hands-on</category>
     <pubDate>Fri, 04 Dec 2026 17:26:00 +0000</pubDate>
     <description>A Keycloak server was exposed to the internet, potentially making it vulnerable to the &quot;Java4Shell&quot; exploit.</description>
-  </item>
-  <item>
-    <title>DoorDash systems were hacked using ‘automated AI tools’</title>
-    <link>https://jebat.online/news/ai/doordash-systems-were-hacked-using-automated-ai-tools.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/doordash-systems-were-hacked-using-automated-ai-tools.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 04 Dec 2026 17:11:00 +0000</pubDate>
-    <description>DoorDash users&#x27; addresses and contact information were exposed in a data breach.</description>
   </item>
   <item>
     <title>Hidden Infostealers in Browser Extensions: A YouTube Campaign Targeting Roblox Players</title>
@@ -237,6 +245,14 @@
     <description>The author met Dr. Ullrich for the first time during a call about an internship at the Internet Storm Center.</description>
   </item>
   <item>
+    <title>Amazon tightens safety rules after AI toys teach kids about knives and sex</title>
+    <link>https://jebat.online/news/ai/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about.html</guid>
+    <category>AI</category>
+    <pubDate>Thu, 03 Dec 2026 21:38:00 +0000</pubDate>
+    <description>Amazon requires pre-approval and content filtering for chatbot toys to ensure safer content for children.</description>
+  </item>
+  <item>
     <title>What This Week&#x27;s Cryptography News Means for You</title>
     <link>https://jebat.online/news/ideas/what-this-week-s-cryptography-news-means-for-you.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/what-this-week-s-cryptography-news-means-for-you.html</guid>
@@ -259,14 +275,6 @@
     <category>Tools</category>
     <pubDate>Thu, 03 Dec 2026 19:00:00 +0000</pubDate>
     <description>Hazel and Nick Biasini demonstrate practical methods for using guardrails and deception to improve security.</description>
-  </item>
-  <item>
-    <title>Microsoft sued by families sick of data center’s 24/7 noise, high-pitched squealing</title>
-    <link>https://jebat.online/news/ai/microsoft-sued-by-families-sick-of-data-center-s-24-7-noise.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/microsoft-sued-by-families-sick-of-data-center-s-24-7-noise.html</guid>
-    <category>AI</category>
-    <pubDate>Thu, 03 Dec 2026 18:39:00 +0000</pubDate>
-    <description>Microsoft has been sued over its data center&#x27;s loud noises and high-frequency sounds that affect children&#x27;s health.</description>
   </item>
   <item>
     <title>Preview: The crypto crack that wasn’t (a PLUS bonus)</title>
@@ -315,13 +323,5 @@
     <category>Ideas</category>
     <pubDate>Wed, 02 Dec 2026 20:55:00 +0000</pubDate>
     <description>Chinese police contacted members of a WeChat group discussing a Melbourne vigil.</description>
-  </item>
-  <item>
-    <title>SSH Bots Are Guessing Passwords for AI Agents&#x27; Accounts</title>
-    <link>https://jebat.online/news/hands_on/ssh-bots-are-guessing-passwords-for-ai-agents-accounts.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/ssh-bots-are-guessing-passwords-for-ai-agents-accounts.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Wed, 02 Dec 2026 20:15:00 +0000</pubDate>
-    <description>SSH bots are guessing passwords for AI agents&#x27; accounts.</description>
   </item>
 </channel></rss>

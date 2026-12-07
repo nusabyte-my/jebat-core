@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JEBAT news -- Ideas</title>
+<meta name="description" content="JEBAT news: AI, tools, ideas and CVEs, from the sovereign AI workstation." />
+<meta property="og:title" content="JEBAT news -- Ideas" />
+<meta property="og:site_name" content="JEBAT" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://jebat.online/assets/Jebat-Transparent.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="../../assets/favicon.png" />
+<link rel="canonical" href="https://jebat.online/news/ideas/index.html" />
+<style>
+:root{--paper:#F7F4EE;--card:#FFFFFF;--ink:#141816;--slate:#5B6560;--line:rgba(20,24,22,.10);
+--copper:#C97A40;--pucuk:#2F6F55;--mono:'IBM Plex Mono',ui-monospace,monospace;
+--display:'Poppins',sans-serif;--body:'Lato',system-ui,sans-serif}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:32px 24px 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;
+border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+.brand{font-family:var(--display);font-weight:600;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand i{font-style:normal;color:var(--copper)}
+.top nav a{font-family:var(--mono);font-size:12px;color:var(--slate);text-decoration:none;margin-left:16px}
+.top nav a:hover{color:var(--ink)}
+.lanes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.lanes a{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+padding:5px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--slate);background:var(--card)}
+.lanes a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.day{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+color:var(--slate);padding:18px 0 4px;border-bottom:1px solid var(--line)}
+.cve-row a.id{color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:12px}
+.cve-row a.id:hover{color:var(--copper);text-decoration:underline}
+.entry{border-bottom:1px solid var(--line);padding:16px 0}
+.entry h2{font-family:var(--display);font-size:17px;font-weight:600;line-height:1.35}
+.entry h2 a{text-decoration:none}
+.entry h2 a:hover{color:var(--copper)}
+.meta{font-family:var(--mono);font-size:11px;color:var(--slate);margin:4px 0 6px;display:flex;gap:10px;flex-wrap:wrap}
+.meta .lane{color:var(--copper);text-transform:uppercase;letter-spacing:.08em}
+.summary{font-size:14.5px;color:var(--slate)}
+.summary a.more{color:var(--pucuk);text-decoration:none;font-family:var(--mono);font-size:12px;margin-left:4px}
+.cve-row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:baseline;
+font-family:var(--mono);font-size:12px;padding:8px 0;border-bottom:1px dotted var(--line)}
+.cve-row .id{color:var(--copper)}
+.cve-row .prod{color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cve-row time{color:var(--slate)}
+article h1{font-family:var(--display);font-size:26px;line-height:1.3;margin:8px 0 12px}
+article .meta{margin-bottom:16px}
+blockquote{border-left:3px solid var(--copper);margin:16px 0;padding:4px 0 4px 16px;color:var(--slate)}
+.source{font-family:var(--mono);font-size:12px;margin-top:24px}
+.source a{color:var(--pucuk);text-decoration:none}
+.back{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--slate);display:inline-block;margin-bottom:8px}
+.back:hover{color:var(--ink)}
+.nothing{color:var(--slate);padding:24px 0}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);
+font-family:var(--mono);font-size:11px;color:var(--slate);display:flex;justify-content:space-between}
+@media(max-width:640px){.cve-row{grid-template-columns:1fr}.top nav a{margin-left:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="../../index.html"><i>&#9670;</i> JEBAT</a>
+  <nav><a href="../../news/index.html">news</a><a href="../../docs.html">docs</a><a href="../../index.html">home</a><a href="../../news/feed.xml">rss</a></nav>
+</header>
+<main>
+<h1 style="font-family:var(--display);font-size:24px;margin-bottom:8px">Latest</h1>
+<p class="meta">updated 2026-12-07 10:09 UTC</p>
+<div class="lanes"><a href="../index.html" class="">All</a><a href="../news/index.html" class="">News (10)</a><a href="../ai/index.html" class="">AI (10)</a><a href="../tools/index.html" class="">Tools (10)</a><a href="../ideas/index.html" class="on">Ideas (10)</a><a href="../hands_on/index.html" class="">Hands-on (10)</a><a href="../cve/index.html" class="">CVE (10)</a></div>
+<h2 class="day">2026-12-05</h2>
+<article class="entry"><h2><a href="data-breach-at-woolworths-may-be-australia-s-biggest-ever-up.html">Data breach at Woolworths may be Australia’s biggest ever – up to 14 million customers exposed</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-05T12:11+00:00">2026-12-05T12:11+00:00</time><span>Graham Cluley</span></div><p class="summary">Hackers stole personal data from up to 14 million Woolworths customers.<a class="more" href="data-breach-at-woolworths-may-be-australia-s-biggest-ever-up.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="congress-could-put-encrypted-messaging-at-risk-in-next-week.html">Congress Could Put Encrypted Messaging at Risk in Next Week’s Defense Vote</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-05T00:04+00:00">2026-12-05T00:04+00:00</time><span>EFF</span></div><p class="summary">Congress may include the STOP CSAM Act in next week&#x27;s defense vote, potentially impacting encrypted messaging privacy.<a class="more" href="congress-could-put-encrypted-messaging-at-risk-in-next-week.html">read &rarr;</a></p></article>
+<h2 class="day">2026-12-04</h2>
+<article class="entry"><h2><a href="how-eff-and-certbot-are-working-to-protect-websites.html">How EFF and Certbot Are Working to Protect Websites</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-04T23:38+00:00">2026-12-04T23:38+00:00</time><span>EFF</span></div><p class="summary">EFF and Certbot are working to protect websites by updating encryption algorithms to ensure privacy and security.<a class="more" href="how-eff-and-certbot-are-working-to-protect-websites.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="eff-s-reflections-from-mozfest-2026.html">EFF&#x27;s Reflections from MozFest 2026</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-04T13:00+00:00">2026-12-04T13:00+00:00</time><span>EFF</span></div><p class="summary">EFF sent staff to MozFest 2026 in Barcelona to engage with people on what the question posed by the event means in practice.<a class="more" href="eff-s-reflections-from-mozfest-2026.html">read &rarr;</a></p></article>
+<h2 class="day">2026-12-03</h2>
+<article class="entry"><h2><a href="what-this-week-s-cryptography-news-means-for-you.html">What This Week&#x27;s Cryptography News Means for You</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-03T20:38+00:00">2026-12-03T20:38+00:00</time><span>EFF</span></div><p class="summary">Two separate cryptography announcements this week revealed that post-quantum standard algorithms perform differently under certain conditions compared to expectations.<a class="more" href="what-this-week-s-cryptography-news-means-for-you.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="the-justice-department-is-helping-patent-owners-dodge-antitr.html">The Justice Department Is Helping Patent Owners Dodge Antitrust Scrutiny</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-03T20:30+00:00">2026-12-03T20:30+00:00</time><span>EFF</span></div><p class="summary">The Justice Department is helping patent owners dodge antitrust scrutiny by allowing them to incorporate patents into industry standards without fair and reasonable licensing rates.<a class="more" href="the-justice-department-is-helping-patent-owners-dodge-antitr.html">read &rarr;</a></p></article>
+<article class="entry"><h2><a href="preview-the-crypto-crack-that-wasn-t-a-plus-bonus.html">Preview: The crypto crack that wasn’t (a PLUS bonus)</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-03T15:36+00:00">2026-12-03T15:36+00:00</time><span>Graham Cluley</span></div><p class="summary">A quantum computer attack on RSA was not as serious as initially reported.<a class="more" href="preview-the-crypto-crack-that-wasn-t-a-plus-bonus.html">read &rarr;</a></p></article>
+<h2 class="day">2026-12-02</h2>
+<article class="entry"><h2><a href="chinese-police-contacted-members-of-wechat-group-discussing.html">Chinese Police Contacted Members of WeChat Group Discussing Melbourne Vigil</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-02T20:55+00:00">2026-12-02T20:55+00:00</time><span>The Citizen Lab</span></div><p class="summary">Chinese police contacted members of a WeChat group discussing a Melbourne vigil.<a class="more" href="chinese-police-contacted-members-of-wechat-group-discussing.html">read &rarr;</a></p></article>
+<h2 class="day">2026-12-01</h2>
+<article class="entry"><h2><a href="a-new-tactic-for-copyright-trolls-emerges.html">A New Tactic for Copyright Trolls Emerges</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-01T20:39+00:00">2026-12-01T20:39+00:00</time><span>EFF</span></div><p class="summary">The CASE Act established a Copyright Claims Board to handle copyright disputes and impose fines without going to traditional court.<a class="more" href="a-new-tactic-for-copyright-trolls-emerges.html">read &rarr;</a></p></article>
+<h2 class="day">2026-11-30</h2>
+<article class="entry"><h2><a href="four-things-a-bill-prohibiting-weaponized-police-drones-and.html">Four Things a Bill Prohibiting Weaponized Police Drones and Robots Must Do</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-11-30T18:20+00:00">2026-11-30T18:20+00:00</time><span>EFF</span></div><p class="summary">The United Nations Conference on Certain Conventional Weapons was held to address the issue of autonomous weapon technology.<a class="more" href="four-things-a-bill-prohibiting-weaponized-police-drones-and.html">read &rarr;</a></p></article>
+</main>
+<footer><span>JEBAT &middot; NusaByte</span><span>generated by scripts/gen_news.py</span></footer>
+</div>
+</body>
+</html>
