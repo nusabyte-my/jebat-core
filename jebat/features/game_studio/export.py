@@ -148,6 +148,11 @@ def release_notes(spec: GameSpec, version: str, engine: str) -> str:
         "",
         *[f"- {t.check} [{t.runner}]" for t in spec.acceptanceTests],
         "",
+        "## Art",
+        "",
+        "`sprites/` holds one PNG per entity kind, drawn procedurally from the spec's palette"
+        " (rebuilt by exporting again -- the bytes are deterministic).",
+        "",
         "## Remix",
         "",
         "`spec.json` is included in this archive: edit it and rebuild with the Jebat game studio.",
@@ -181,6 +186,8 @@ def export_project(
         license_file = project / "LICENSES.json"
         licenses = json.loads(license_file.read_text()) if license_file.exists() else {}
 
+    from jebat.features.game_studio.image_gen import sprite_set
+
     findings = audit_assets(spec, licenses, project)
     notes = release_notes(spec, version, spec.engine)
 
@@ -188,6 +195,9 @@ def export_project(
     for path in source_files:
         data = path.read_bytes()
         files.append({"name": path.name, "sha256": _sha256(data), "bytes": len(data)})
+    sprites = sprite_set(spec)
+    for kind, data in sprites.items():
+        files.append({"name": f"sprites/{kind}.png", "sha256": _sha256(data), "bytes": len(data)})
     spec_json = spec.to_json().encode()
     notes_bytes = notes.encode()
     files.append({"name": "spec.json", "sha256": _sha256(spec_json), "bytes": len(spec_json)})
@@ -215,6 +225,8 @@ def export_project(
 
         for path in source_files:
             put(path.name, path.read_bytes())
+        for kind, data in sprites.items():
+            put(f"sprites/{kind}.png", data)
         put("spec.json", spec_json)
         put("RELEASE.md", notes_bytes)
         put("RELEASE-MANIFEST.json", manifest_bytes)

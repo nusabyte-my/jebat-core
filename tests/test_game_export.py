@@ -66,3 +66,14 @@ def test_empty_or_missing_project_is_refused(tmp_path) -> None:
     (tmp_path / "empty").mkdir()
     with pytest.raises(ValueError, match="empty"):
         export_project(spec, tmp_path / "empty", tmp_path / "rel")
+
+
+def test_a_release_carries_its_sprites(tmp_path) -> None:
+    spec, project = _project(tmp_path)
+    r = export_project(spec, project, tmp_path / "rel")
+    names = zipfile.ZipFile(r.archive).namelist()
+    sprite_names = {n for n in names if n.startswith("sprites/")}
+    assert sprite_names  # the art travels with the release
+    assert all(n in {f["name"] for f in r.manifest["files"]} for n in sprite_names)
+    # and the notes say where the art came from
+    assert "sprites/" in r.notes
