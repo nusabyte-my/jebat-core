@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readRegistry, runPython, readMission } from '@/lib/missions-server';
+import { readRegistry, runPython, readMission, SOL_ROOT } from '@/lib/missions-server';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -59,7 +59,9 @@ export async function POST(request: Request) {
     }
     args.push('--scenario', body.scenario);
   }
-  if (body.path) args.push('--path', body.path);
+  // Intake requires a real directory: an empty field means the workspace root,
+  // not a path of '' (which intake rejects with "not a directory").
+  args.push('--path', body.path || process.env.PENDEKAR_ROOT || SOL_ROOT);
   if (body.recommended) args.push('--recommended');
   else if (body.objective) args.push('--objective', body.objective);
   if (body.targetType) args.push('--target-type', body.targetType);
