@@ -1424,6 +1424,33 @@ async def game_voice_endpoint(request: VoiceRequest):
     return {"wav": base64.b64encode(data).decode(), "bytes": len(data)}
 
 
+@app.get("/api/v1/game/image-status", tags=["Game Studio"])
+async def game_image_status_endpoint():
+    """Whether a ComfyUI server is reachable; sprites are procedural either way."""
+    from jebat.features.game_studio.image_gen import comfyui_status
+
+    return comfyui_status()
+
+
+@app.post("/api/v1/game/sprites", tags=["Game Studio"])
+async def game_sprites_endpoint(request: ArtRequest):
+    """Every entity kind in the game as a real PNG (base64), drawn from its palette."""
+    import base64
+
+    from jebat.features.game_studio.image_gen import sprite_set
+    from jebat.features.game_studio.spec import compile_spec
+
+    try:
+        spec = compile_spec(request.prompt, engine=request.engine)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    sprites = sprite_set(spec)
+    return {
+        "specDigest": spec.digest(),
+        "sprites": {kind: base64.b64encode(data).decode() for kind, data in sprites.items()},
+    }
+
+
 # ==================== Run Server ====================
 
 

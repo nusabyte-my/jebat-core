@@ -35,11 +35,17 @@ type Bible = {
 
 type Art = { specDigest: string; bible: Bible; spriteSheet: string };
 
+type Sprites = { specDigest: string; sprites: Record<string, string> };
+
+type ImageStatus = { available: boolean; host: string; error?: string };
+
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
 
 export default function ArtStudioPage() {
   const [prompt, setPrompt] = React.useState('a jump platformer with coins');
   const [art, setArt] = React.useState<Art | null>(null);
+  const [sprites, setSprites] = React.useState<Sprites | null>(null);
+  const [status, setStatus] = React.useState<ImageStatus | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
 
@@ -57,6 +63,16 @@ export default function ArtStudioPage() {
         throw new Error(typeof data.detail === 'string' ? data.detail : 'request failed');
       }
       setArt(data);
+      const [spriteRes, statusRes] = await Promise.all([
+        fetch(`${API}/api/v1/game/sprites`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt }),
+        }),
+        fetch(`${API}/api/v1/game/image-status`),
+      ]);
+      if (spriteRes.ok) setSprites(await spriteRes.json());
+      if (statusRes.ok) setStatus(await statusRes.json());
     } catch (e) {
       setError(e instanceof Error ? e.message : 'art failed');
     } finally {
@@ -183,6 +199,35 @@ export default function ArtStudioPage() {
                 One silhouette per entity kind, in the spec&apos;s palette. Judge the shapes in grey
                 first -- colour is the last argument, not the first.
               </p>
+              {sprites && (
+                <div className="mt-3 space-y-2">
+                  <p className="text-sm font-medium">Sprite PNGs</p>
+                  <div className="flex flex-wrap items-end gap-3">
+                    {Object.entries(sprites.sprites).map(([kind, b64]) => (
+                      <figure key={kind} className="space-y-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={`data:image/png;base64,${b64}`}
+                          alt={`${kind} sprite`}
+                          width={64}
+                          height={64}
+                          className="rounded border bg-muted/40 p-1 [image-rendering:pixelated]"
+                        />
+                        <figcaption className="text-center font-mono text-xs text-muted-foreground">
+                          {kind}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                  {status && (
+                    <p className="text-xs text-muted-foreground">
+                      {status.available
+                        ? `ComfyUI reachable at ${status.host}`
+                        : `No image model: ${status.error ?? 'ComfyUI unreachable'} -- these sprites are drawn procedurally`}
+                    </p>
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
