@@ -56,7 +56,7 @@ interface MissionDetail {
 
 export default function MissionsPage() {
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const [scenarios, setScenarios] = React.useState<Scenario[]>([]);
   const [runs, setRuns] = React.useState<RunSummary[]>([]);
   const [selected, setSelected] = React.useState<MissionDetail | null>(null);
@@ -67,7 +67,7 @@ export default function MissionsPage() {
   const [copied, setCopied] = React.useState(false);
 
   const [scenarioId, setScenarioId] = React.useState('custom');
-  const [path, setPath] = React.useState('D:/Jebat');
+  const [path, setPath] = React.useState('');
   const [objective, setObjective] = React.useState('');
   const [recommended, setRecommended] = React.useState(true);
   const [targetType, setTargetType] = React.useState<'website' | 'github'>('website');
@@ -76,8 +76,10 @@ export default function MissionsPage() {
   const [dryRun, setDryRun] = React.useState(false);
 
   React.useEffect(() => {
-    if (!isAuthenticated) router.replace('/login');
-  }, [isAuthenticated, router]);
+    // The store hydrates from localStorage after the first render: redirecting
+    // before that bounces every logged-in visit to /login.
+    if (!isLoading && !isAuthenticated) router.replace('/login');
+  }, [isAuthenticated, isLoading, router]);
 
   const refresh = React.useCallback(async () => {
     try {
@@ -237,7 +239,7 @@ export default function MissionsPage() {
             </div>
             <div className="space-y-2">
               <Label>Project path</Label>
-              <Input value={path} onChange={(e) => setPath(e.target.value)} />
+              <Input placeholder="Leave empty for the workspace root" value={path} onChange={(e) => setPath(e.target.value)} />
             </div>
             {scenarioId === 'custom' && (
               <div className="space-y-2">
