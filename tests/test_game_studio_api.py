@@ -147,3 +147,17 @@ def test_art_endpoint() -> None:
     assert body["bible"]["palette"] and body["bible"]["contrast"]
     assert body["spriteSheet"].startswith("<svg")
     assert client.post("/api/v1/game/art", json={"prompt": "   "}).status_code == 400
+
+
+def test_voice_endpoint_speaks_or_says_why_not() -> None:
+    from jebat.features.game_studio.voice import available
+
+    r = client.post("/api/v1/game/voice", json={"text": "Welcome, traveler."})
+    if available():
+        assert r.status_code == 200, r.text
+        import base64
+
+        assert base64.b64decode(r.json()["wav"])[:4] == b"RIFF"
+    else:
+        assert r.status_code == 503
+        assert "no voice installed" in r.json()["detail"]
