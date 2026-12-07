@@ -246,4 +246,60 @@ def comfyui_status(host: str | None = None) -> dict[str, Any]:
         }
 
 
-__all__ = ["comfyui_status", "sprite_png", "sprite_set"]
+def comfyui_generate(
+    prompt: str,
+    host: str | None = None,
+    steps: int = 8,
+    size: int = 256,
+    seed: int = 0,
+    timeout: float = 600.0,
+) -> dict[str, Any]:
+    """Generate one image through a reachable ComfyUI, returning its PNG bytes.
+
+    The graph is the smallest useful SD1.5 one (checkpoint, two prompts, an
+    empty latent, a sampler, a decode, a save). It polls the server's own
+    history for the result, so the answer is the server's -- not a guess.
+    Raises RuntimeError with the reason when no server or no checkpoint.
+    """
+    import json
+    import time
+
+    import httpx
+
+    base = (host or os.environ.get("COMFYUI_HOST", "http://127.0.0.1:8188")).rstrip("/")
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            info = client.get(base + "/object_info/CheckpointLoaderSimple").json()
+            checkpoints = info["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
+            if not checkpoints:
+                raise RuntimeError("ComfyUI is running but has no checkpoint in models/checkpoints")
+            graph = {
+                "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": checkpoints[0]}},
+                "2": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["1", 1]}},
+                "3": {"class_type": "CLIPTextEncode", "inputs": {"text": "blurry, photo, text, watermark", "clip": ["1", 1]}},
+                "4": {"class_type": "EmptyLatentImage", "inputs": {"width": size, "height": size, "batch_size": 1}},
+                "5": {"class_type": "KSampler", "inputs": {
+                    "model": ["1", 0], "positive": ["2", 0], "negative": ["3", 0], "latent_image": ["4", 0],
+                    "seed": seed, "steps": steps, "cfg": 7.0, "sampler_name": "euler",
+                    "scheduler": "normal", "denoise": 1.0}},
+                "6": {"class_type": "VAEDecode", "inputs": {"samples": ["5", 0], "vae": ["1", 2]}},
+                "7": {"class_type": "SaveImage", "inputs": {"images": ["6", 0], "filename_prefix": "jebat-sprite"}},
+            }
+            prompt_id = client.post(base + "/prompt", json={"prompt": graph}).json()["prompt_id"]
+            start = time.monotonic()
+            while time.monotonic() - start < timeout:
+                history = client.get(f"{base}/history/{prompt_id}").json()
+                if prompt_id in history:
+                    images = history[prompt_id]["outputs"]["7"]["images"]
+                    image = client.get(
+                        base + "/view",
+                        params={"filename": images[0]["filename"], "subfolder": images[0].get("subfolder", ""), "type": "output"},
+                    )
+                    return {"png": image.content, "filename": images[0]["filename"], "checkpoint": checkpoints[0]}
+                time.sleep(1.0)
+            raise RuntimeError(f"ComfyUI did not finish within {timeout}s")
+    except httpx.HTTPError as e:
+        raise RuntimeError(f"no ComfyUI server at {base}: {type(e).__name__}") from e
+
+
+__all__ = ["comfyui_generate", "comfyui_status", "sprite_png", "sprite_set"]
