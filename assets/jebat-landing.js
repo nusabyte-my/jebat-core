@@ -361,8 +361,11 @@ function experienceRouteForHash() {
 }
 function syncExperienceToHash() {
   const route = experienceRouteForHash();
+  // A deep link narrows to its view; a bare visit opens the full page, so
+  // every section (features, learning, deploy, news) is visible by default
+  // and the dock is how you narrow, not how you get here at all.
   if (route) selectExperience(route);
-  else selectExperience('command');
+  else document.body.classList.remove('experience-active');
 }
 syncExperienceToHash();
 window.addEventListener('hashchange', syncExperienceToHash);
