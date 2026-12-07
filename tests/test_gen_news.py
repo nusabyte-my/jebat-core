@@ -38,7 +38,9 @@ def test_generates_index_entries_and_feed(gen) -> None:
     text = entry.read_text()
     assert "A story" in text and 'rel="canonical"' in text
     index = (out / "index.html").read_text()
-    assert "CVE-2026-1" in index and "?lane=cve" in index
+    # The lane chips are real pages now, not ?lane=x links a static page ignores.
+    assert "CVE-2026-1" in index and 'href="cve/index.html"' in index
+    assert (out / "cve" / "index.html").exists()
     rss = (out / "feed.xml").read_text()
     assert rss.startswith("<?xml") and "<item>" in rss and "CVE-2026-1" not in rss  # CVEs stay off the feed
 
