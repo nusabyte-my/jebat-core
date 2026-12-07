@@ -161,3 +161,23 @@ def test_voice_endpoint_speaks_or_says_why_not() -> None:
     else:
         assert r.status_code == 503
         assert "no voice installed" in r.json()["detail"]
+
+
+def test_sprites_endpoint_returns_real_pngs() -> None:
+    import base64
+
+    r = client.post("/api/v1/game/sprites", json={"prompt": "a jump platformer"})
+    assert r.status_code == 200, r.text
+    sprites = r.json()["sprites"]
+    assert sprites
+    for b64 in sprites.values():
+        assert base64.b64decode(b64)[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_image_status_endpoint_is_honest() -> None:
+    r = client.get("/api/v1/game/image-status")
+    assert r.status_code == 200
+    body = r.json()
+    assert "available" in body and "host" in body
+    if not body["available"]:
+        assert body["error"]
