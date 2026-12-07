@@ -862,7 +862,7 @@ async def example_usage():
         port=5432,
         database="jebat_db",
         username="jebat",
-        password="jebat_secure_password",
+        password="REPLACE_WITH_A_REAL_PASSWORD",  # never a default in real code
         pool_size=10,
         max_overflow=10,
     )
