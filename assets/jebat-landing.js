@@ -290,7 +290,7 @@ inspectButton?.addEventListener('click', async () => {
 const experienceViews = {
   command: ['command', 'intel'],
   proof: ['proof', 'project-audit'],
-  capabilities: ['creative', 'news', 'platform', 'memory', 'learning', 'how', 'workbench', 'specialists', 'mcp', 'updates', 'routing', 'retrieval', 'compare'],
+  capabilities: ['features', 'creative', 'news', 'platform', 'memory', 'learning', 'how', 'workbench', 'specialists', 'mcp', 'updates', 'routing', 'retrieval', 'compare'],
   setup: ['mcp-deploy', 'deploy', 'faq']
 };
 const experienceTabs = [...document.querySelectorAll('[data-experience]')];
@@ -328,6 +328,7 @@ const experienceRoutes = {
   proof: 'proof',
   'project-audit': 'proof',
   intel: 'command',
+  features: 'capabilities',
   creative: 'capabilities',
   platform: 'capabilities',
   memory: 'capabilities',
