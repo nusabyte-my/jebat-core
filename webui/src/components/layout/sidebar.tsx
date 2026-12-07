@@ -259,6 +259,11 @@ function Account({ collapsed }: { collapsed: boolean }) {
         <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
         {!collapsed && <span>Sign Out</span>}
       </Button>
+      {!collapsed && (
+        <p className="mt-2 text-center text-[10px] text-muted-foreground" title="JEBAT runtime version">
+          JEBAT v{process.env.NEXT_PUBLIC_JEBAT_VERSION ?? '9.0.0'}
+        </p>
+      )}
     </div>
   );
 }
