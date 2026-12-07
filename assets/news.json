@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T04:09:19+00:00",
+  "updated": "2026-12-07T10:09:34+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "US intelligence wants new limits on AI research that could one day help crack the internet's encryption",
+      "url": "https://the-decoder.com/us-intelligence-wants-new-limits-on-ai-research-that-could-one-day-help-crack-the-internets-encryption/",
+      "source": "The Decoder",
+      "date": "2026-12-07T09:37+00:00",
+      "category": "Research",
+      "quote": "The NSA is considering restrictions on AI-assisted cryptography research after Anthropic, OpenAI, and Google reported unexpectedly rapid progress on mathematical methods that could break encryption.",
+      "summary": "US intelligence considers limiting AI research after rapid progress in cryptography methods."
+    },
+    {
+      "title": "LLM UI Smells & How to Avoid Them",
+      "url": "https://simonwillison.net/2026/Dec/7/llm-ui-smells/",
+      "source": "Simon Willison",
+      "date": "2026-12-07T05:33+00:00",
+      "category": "Models",
+      "quote": "",
+      "summary": "LLM UI Smells identified include monospace eyebrows, context leakage, and fingernail cards."
+    },
+    {
       "title": "Datasette Apps - build custom HTML+JS apps against your data in Datasette (Datasette Advent Day 6)",
       "url": "https://simonwillison.net/2026/Dec/6/datasette-apps/",
       "source": "Simon Willison",
@@ -110,15 +128,6 @@
       "summary": "Users sought more voting guidance from Claude as news coverage of races and measures decreased."
     },
     {
-      "title": "Clay Mathematics Institute calls the Riemann proof \"a moment of enormous historic significance\" but won't pay until humans understand it",
-      "url": "https://the-decoder.com/clay-mathematics-institute-calls-the-riemann-proof-a-moment-of-enormous-historic-significance-but-wont-pay-until-humans-understand-it/",
-      "source": "The Decoder",
-      "date": "2026-12-06T13:00+00:00",
-      "category": "Models",
-      "quote": "The Clay Mathematics Institute calls Anthropic researcher Levent Alp\u00f6ge\u2019s formally verified proof of the Riemann hypothesis historic but is holding off on awarding the $1 million prize.",
-      "summary": "The Clay Mathematics Institute recognizes a proof of the Riemann hypothesis but delays the $1 million prize."
-    },
-    {
       "title": "Pangram's own CEO says people trust the AI detector more than they should",
       "url": "https://the-decoder.com/pangrams-own-ceo-says-people-trust-the-ai-detector-more-than-they-should/",
       "source": "The Decoder",
@@ -126,15 +135,6 @@
       "category": "Industry",
       "quote": "Even Pangram CEO Max Spero says the detector isn't perfectly accurate.",
       "summary": "Pangram CEO Max Spero warns that people overly trust the company\u2019s AI detector, especially for mixed human-AI writing."
-    },
-    {
-      "title": "AI models may be building Plato's vision of one shared factual world",
-      "url": "https://the-decoder.com/ai-models-may-be-building-platos-vision-of-one-shared-factual-world/",
-      "source": "The Decoder",
-      "date": "2026-12-06T11:10+00:00",
-      "category": "Research",
-      "quote": "Stanford researchers transferred internal signals between 12 language models from eight families without retraining them.",
-      "summary": "Stanford researchers transferred internal signals between language models, supporting the idea that they share a common knowledge space."
     },
     {
       "title": "How to train your robot, with Odyssey CEO Oliver Cameron",
@@ -165,6 +165,51 @@
     }
   ],
   "news": [
+    {
+      "title": "OpenAI, Anthropic Confirm Cryptographic Flaws as Browsers Move Away From P-256",
+      "url": "https://www.securityweek.com/openai-anthropic-confirm-cryptographic-flaws-as-browsers-move-away-from-p-256/",
+      "source": "SecurityWeek",
+      "date": "2026-12-07T09:35+00:00",
+      "category": "",
+      "quote": "Anthropic and OpenAI say AI models uncovered flaws in the math behind existing cryptography as browser makers prepare to drop P-256.",
+      "summary": "OpenAI and Anthropic confirmed cryptographic flaws; browsers are moving away from P-256."
+    },
+    {
+      "title": "Patchwork Hackers Target 123 Organizations in Espionage Campaigns Using BADNEWS Backdoor",
+      "url": "https://thehackernews.com/2026/12/patchwork-hackers-target-123.html",
+      "source": "The Hacker News",
+      "date": "2026-12-07T08:28+00:00",
+      "category": "",
+      "quote": "Targets of the spear-phishing attacks primarily include government entities, telecommunications",
+      "summary": "Patchwork hackers targeted 123 organizations in espionage campaigns using BADNEWS backdoor."
+    },
+    {
+      "title": "Microsoft Warns of Exploited Exchange Zero-Day",
+      "url": "https://www.securityweek.com/microsoft-warns-of-exploited-exchange-zero-day/",
+      "source": "SecurityWeek",
+      "date": "2026-12-07T07:48+00:00",
+      "category": "",
+      "quote": "The flaw allows an unauthenticated attacker to read a recipient\u2019s emails or send mail on their behalf.",
+      "summary": "Microsoft warns of a zero-day exploit in its Exchange server allowing unauthenticated attackers to read emails or send mail."
+    },
+    {
+      "title": "New Microsoft Exchange Zero-Day CVE-2026-145693 Under Active Attack with No Patch Available",
+      "url": "https://thehackernews.com/2026/12/new-microsoft-exchange-zero-day-cve.html",
+      "source": "The Hacker News",
+      "date": "2026-12-07T06:16+00:00",
+      "category": "",
+      "quote": "Attackers are exploiting a previously unknown vulnerability in Outlook Web Access, the webmail interface of on-premises Microsoft Exchange Server, Microsoft said on Sunday.",
+      "summary": "Attackers exploit unpatched vulnerability in Microsoft Exchange Server\u2019s Outlook Web Access, running malicious code via specially crafted emails."
+    },
+    {
+      "title": "Apache Warns of Critical 9.8-Rated Submarine Vulnerability With No Patch Planned",
+      "url": "https://thehackernews.com/2026/12/apache-warns-of-critical-98-rated.html",
+      "source": "The Hacker News",
+      "date": "2026-12-07T05:42+00:00",
+      "category": "",
+      "quote": "Apache has disclosed details of a critical unpatched flaw in Submarine, an end-to-end machine learning platform, that could be exploited to sidestep API access restrictions.",
+      "summary": ""
+    },
     {
       "title": "British Spy Chief Warns of AI\u2019s \u2018Catastrophic Risks\u2019 and Cyber Disruption Ahead",
       "url": "https://www.securityweek.com/british-spy-chief-warns-of-ais-catastrophic-risks-and-cyber-disruption-ahead/",
@@ -209,51 +254,6 @@
       "category": "",
       "quote": "Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027.",
       "summary": "Google Chrome will stop trusting P-256 CA keys starting March 15, 2027, displaying warnings for affected websites."
-    },
-    {
-      "title": "The State of Cybersecurity in the Age of AI",
-      "url": "https://thehackernews.com/2026/12/the-state-of-cybersecurity-in-age-of-ai.html",
-      "source": "The Hacker News",
-      "date": "2026-12-05T11:16+00:00",
-      "category": "",
-      "quote": "Insights and innovations from the companies shaping what comes next Featuring: Cybersecurity is entering a period of rapid change.",
-      "summary": "Cybersecurity faces new challenges as cloud environments and AI expand attack surfaces, requiring more advanced defense strategies."
-    },
-    {
-      "title": "Hackers Exploit 10 Veeam and OpenEMR Vulnerabilities in Active Cyberattacks",
-      "url": "https://thehackernews.com/2026/12/hackers-exploit-10-veeam-and-openemr.html",
-      "source": "The Hacker News",
-      "date": "2026-12-05T11:04+00:00",
-      "category": "",
-      "quote": "The Canadian Centre for Cyber Security has warned that two now-patched security flaws impacting the Service Provider Console have come under active exploitation in the wild.",
-      "summary": "The Canadian Centre for Cyber Security warns of active exploitation of two recently patched Veeam vulnerabilities."
-    },
-    {
-      "title": "Commercial iPhone Spyware UltraMob Went Undetected on Apple's App Store for Six Months",
-      "url": "https://thehackernews.com/2026/12/commercial-iphone-spyware-ultramob-went.html",
-      "source": "The Hacker News",
-      "date": "2026-12-05T05:55+00:00",
-      "category": "",
-      "quote": "The spyware, dubbed UltraMob, was available on the app marketplace under the name MySupport and targeted iPhone users in Italy.",
-      "summary": "A spyware app called UltraMob went undetected in Apple's App Store for six months before being found."
-    },
-    {
-      "title": "CISA Warns of 3 Critical PingIDM and Azure API Management Flaws Under Active Exploitation",
-      "url": "https://thehackernews.com/2026/12/cisa-warns-of-3-critical-pingidm-and.html",
-      "source": "The Hacker News",
-      "date": "2026-12-05T05:51+00:00",
-      "category": "",
-      "quote": "The vulnerabilities are listed below - CVE-2026-80325 (CVSS score: 9.3)",
-      "summary": "CISA added three critical flaws in PingIDM and Azure API Management to its KEV catalog, with agencies required to patch by December 7, 2026."
-    },
-    {
-      "title": "Friday Squid Blogging: Giant Squid in Newfoundland",
-      "url": "https://www.schneier.com/blog/archives/2026/12/friday-squid-blogging-giant-squid-in-newfoundland-2.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-04T22:03+00:00",
-      "category": "",
-      "quote": "As usual, you can also use this squid post to talk about the security stories in the news that I haven\u2019t covered.",
-      "summary": "No giant squid sighting reported in recent news from Newfoundland."
     }
   ],
   "tools": [
