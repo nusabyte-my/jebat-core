@@ -1333,6 +1333,26 @@ async def game_npc_transcript_endpoint(request: NpcTranscriptRequest):
     return {"npc": spec.model_dump(), "digest": spec.digest(), "turns": turns}
 
 
+class IdeationRequest(BaseModel):
+    """Several directions for one prompt."""
+
+    prompt: str = Field(..., description="What the game is, in words")
+    n: int = Field(3, ge=1, le=10)
+    seed: int = Field(0)
+
+
+@app.post("/api/v1/game/ideas", tags=["Game Studio"])
+async def game_ideas_endpoint(request: IdeationRequest):
+    """Distinct game directions for a prompt: genre, hook, mechanic remix, scope."""
+    from jebat.features.game_studio.ideation import ideas
+
+    try:
+        out = ideas(request.prompt, n=request.n, seed=request.seed)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"ideas": [i.to_dict() for i in out]}
+
+
 # ==================== Run Server ====================
 
 

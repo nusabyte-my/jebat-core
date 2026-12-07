@@ -100,3 +100,12 @@ def test_npc_transcript_endpoint() -> None:
 def test_npc_transcript_is_bounded() -> None:
     r = client.post("/api/v1/game/npc/transcript", json={"prompt": "a guard", "turns": 99})
     assert r.status_code == 422  # pydantic refuses out-of-range turns
+
+
+def test_ideas_endpoint() -> None:
+    a = client.post("/api/v1/game/ideas", json={"prompt": "a cozy farming game", "n": 3, "seed": 1}).json()
+    b = client.post("/api/v1/game/ideas", json={"prompt": "a cozy farming game", "n": 3, "seed": 1}).json()
+    assert a == b
+    assert len(a["ideas"]) == 3
+    assert len({(i["mechanic"], i["modifier"]) for i in a["ideas"]}) == 3
+    assert client.post("/api/v1/game/ideas", json={"prompt": "   "}).status_code == 400
