@@ -371,29 +371,29 @@ syncExperienceToHash();
 window.addEventListener('hashchange', syncExperienceToHash);
 
 const UPDATE_CONTENT = {
-  parallel: {
-    tag: 'Agentix', title: 'Split independent work. Keep one model.',
-    copy: 'Automatically decompose an objective across up to three concurrent workers with exact provider/model inheritance and isolated tool policies.',
-    facts: ['Read-only parallel default', 'Recorded worker runs and consolidated results', 'Explicit failure without model substitution'],
-    link: '#workbench', label: 'Explore Agentix'
+  mcp: {
+    tag: 'MCP', title: 'One bus for every tool, in both directions.',
+    copy: 'JEBAT 9.0.0 speaks MCP 2024-11-05 through 2026-07-28 (stateless by default): its server exposes every registered tool and the client calls other MCP servers as native tools. Game Studio, Design and Cybersecurity ride the same governed path.',
+    facts: ['165 tools registered, 161 callable at the default tiers', 'Allowlist and safety gate before anything runs', 'Every call recorded in the hash-chained ledger'],
+    link: '#mcp', label: 'See the governed path'
   },
-  comfy: {
-    tag: 'Local GPU', title: 'Generate on your GPU. Call from the VPS.',
-    copy: 'ComfyUI runs locally with Juggernaut XL Ragnarok FP8 while an authenticated asynchronous bridge lets JEBAT CLI and MCP on the VPS submit jobs and receive image files.',
-    facts: ['RTX 3060 low-VRAM execution verified', 'VPS → tunnel → workstation generation in 14.4 seconds', 'No public ComfyUI port or router forwarding'],
-    link: 'https://github.com/nusabyte-my/jebat-core/blob/main/docs/COMFYUI_LOCAL_GPU.md', label: 'Read the bridge setup'
+  studio: {
+    tag: 'Game Studio', title: 'A prompt in. A playable game out.',
+    copy: 'Compile a prompt into a Phaser or Godot 4 project, play it headless to prove it wins, sweep seeds for balance, and export a release with its spec, notes and per-entity sprite art.',
+    facts: ['game_build, game_playtest, game_balance as real tools', 'Per-entity sprites with a deterministic fallback', 'Release archive is byte-reproducible'],
+    link: '#features', label: 'See the studio in the feature list'
   },
-  security: {
-    tag: 'Security', title: 'Audit the agent layer, not just the app.',
-    copy: 'Security-full combines the complete agent-skills security catalog with a workflow for skill provenance, MCP permissions, prompt injection, memory, and multi-agent trust boundaries.',
-    facts: ['Full upstream catalog preserved', 'Evidence and verification boundaries required', 'No unreviewed scanner or proof-of-concept execution'],
-    link: 'https://github.com/nusabyte-my/jebat-core/tree/main/skills/security-full', label: 'Inspect Security-full'
+  design: {
+    tag: 'Design', title: 'The taste layer an agent usually lacks.',
+    copy: 'Reference and trend corpora, an anti-slop audit with a hard gate, UI and visual critique, and the DESIGN.md registry -- so a generated interface is judged before it ships.',
+    facts: ['design_antislop_check gates a page', 'design_visual_critique reviews what renders', 'DESIGNmd registry: search, get, download, sync'],
+    link: '#creative', label: 'Read the design doctrine'
   },
-  creative: {
-    tag: 'Creative', title: 'Design for the artifact, then make it real.',
-    copy: 'JEBAT Creative supplies domain-specific interface grammar while image-to-3D turns a source image into a reviewed, normalized textured asset for Blender and game workflows.',
-    facts: ['Nine product-domain references', 'Anti-template and accessibility gates', 'Scale, origin, materials, and GLB review'],
-    link: 'https://github.com/nusabyte-my/jebat-core/tree/main/skills/jebat-creative', label: 'Explore the creative system'
+  webui: {
+    tag: 'WebUI', title: 'The dashboard now shows your data.',
+    copy: 'Missions contracts real runs, Memories reads and writes the memory store, Channels drives the Nexus engine, Analytics counts the runs you actually made, and Settings edits your real config. No sample rows left.',
+    facts: ['Every screen has loading, error and empty states', 'Reads the same stores the CLI does', 'Keys are never shown, only whether one is set'],
+    link: '#features', label: 'See the full feature list'
   }
 };
 const updateButtons = [...document.querySelectorAll('[data-update]')];

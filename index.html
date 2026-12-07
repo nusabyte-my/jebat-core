@@ -1144,17 +1144,17 @@ JEBAT_MCP_TOOLS_ALLOW=game_build,design_antislop_check,sec_scan jebat mcp serve 
     </div>
     <div class="updates-layout">
       <div class="update-list" role="tablist" aria-label="Latest JEBAT updates">
-        <button class="update-item on" role="tab" aria-selected="true" data-update="parallel"><span>Agentix</span><strong>Parallel orchestration</strong><small>2–3 workers · same model</small></button>
-        <button class="update-item" role="tab" aria-selected="false" data-update="comfy"><span>Local GPU</span><strong>ComfyUI bridge</strong><small>Workstation → VPS MCP</small></button>
-        <button class="update-item" role="tab" aria-selected="false" data-update="security"><span>Security</span><strong>Security-full</strong><small>Agent + MCP threat coverage</small></button>
-        <button class="update-item" role="tab" aria-selected="false" data-update="creative"><span>Creative</span><strong>Design + image-to-3D</strong><small>Domain-specific production</small></button>
+        <button class="update-item on" role="tab" aria-selected="true" data-update="mcp"><span>MCP</span><strong>The bus, in both directions</strong><small>5 revisions · 165 tools</small></button>
+        <button class="update-item" role="tab" aria-selected="false" data-update="studio"><span>Game Studio</span><strong>Prompt to playable</strong><small>Compile · playtest · release</small></button>
+        <button class="update-item" role="tab" aria-selected="false" data-update="design"><span>Design</span><strong>Critique before you ship</strong><small>Anti-slop gate · visual QA</small></button>
+        <button class="update-item" role="tab" aria-selected="false" data-update="webui"><span>WebUI</span><strong>The dashboard, wired</strong><small>Missions · memories · channels</small></button>
       </div>
       <article class="update-detail" id="update-detail" aria-live="polite">
-        <span class="update-detail-tag" id="update-detail-tag">Agentix</span>
-        <h3 id="update-detail-title">Split independent work. Keep one model.</h3>
-        <p id="update-detail-copy">Automatically decompose an objective across up to three concurrent workers with exact provider/model inheritance and isolated tool policies.</p>
-        <ul id="update-detail-facts"><li>Read-only parallel default</li><li>Recorded worker runs and consolidated results</li><li>Explicit failure without model substitution</li></ul>
-        <a class="inline-link inline-link-block" id="update-detail-link" href="#workbench">Explore Agentix</a>
+        <span class="update-detail-tag" id="update-detail-tag">MCP</span>
+        <h3 id="update-detail-title">One bus for every tool, in both directions.</h3>
+        <p id="update-detail-copy">JEBAT 9.0.0 speaks MCP 2024-11-05 through 2026-07-28 (stateless by default): its server exposes every registered tool and the client calls other MCP servers as native tools. Game Studio, Design and Cybersecurity ride the same governed path.</p>
+        <ul id="update-detail-facts"><li>165 tools registered, 161 callable at the default tiers</li><li>Allowlist and safety gate before anything runs</li><li>Every call recorded in the hash-chained ledger</li></ul>
+        <a class="inline-link inline-link-block" id="update-detail-link" href="#mcp">See the governed path</a>
       </article>
     </div>
   </div>
