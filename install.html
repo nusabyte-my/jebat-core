@@ -72,7 +72,8 @@
         .code-block .string { color: var(--green); }
 
         /* Table */
-        table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+        .table-wrap { overflow-x: auto; margin: 16px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 0; min-width: 480px; }
         th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
         th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); }
 
@@ -89,10 +90,11 @@
         .feature-list li::before { content: '✓'; color: var(--green); font-weight: 600; flex-shrink: 0; }
 
         /* Tabs */
-        .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
-        .tab { padding: 12px 20px; font-size: 14px; font-weight: 500; color: var(--text-dim); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; scrollbar-width: thin; }
+        .tab { padding: 12px 20px; font-size: 14px; font-weight: 500; color: var(--text-dim); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; flex: none; }
         .tab:hover { color: var(--text); }
         .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+        .code-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
@@ -138,7 +140,7 @@
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
             <span class="badge badge-green">MIT Licensed</span>
             <span class="badge badge-cyan">Air-Gapped</span>
-            <span class="badge badge-purple">47 MCP Tools</span>
+            <span class="badge badge-purple">165 MCP Tools</span>
             <span class="badge badge-amber">17 LLM Providers</span>
         </div>
     </div>
@@ -164,7 +166,7 @@
             <div class="card">
                 <div class="card-icon">🔌</div>
                 <h3>MCP Server</h3>
-                <p>47 tools over stdio, HTTP (port 8206), and Streamable HTTP. Works with VS Code, Cursor, Zed, Windsurf, JetBrains.</p>
+                <p>165 tools over stdio, HTTP (port 8206), and Streamable HTTP. Works with VS Code, Cursor, Zed, Windsurf, JetBrains.</p>
             </div>
             <div class="card">
                 <div class="card-icon">🧠</div>
@@ -227,7 +229,7 @@
                 <li>17 LLM providers with auto-failover</li>
                 <li>Local inference stack (Ollama + llama.cpp)</li>
                 <li>6-type memory system</li>
-                <li>47 MCP tools (stdio mode)</li>
+                <li>165 MCP tools (stdio mode)</li>
             </ul>
         </div>
 
@@ -392,7 +394,7 @@
 <section class="section">
     <div class="container">
         <h2 class="section-title">Skills & Tools</h2>
-        <p class="section-desc">47 MCP tools across 12 categories. Everything exposed via MCP protocol.</p>
+        <p class="section-desc">165 MCP tools across 12 categories. Everything exposed via MCP protocol.</p>
 
         <table>
             <thead>
@@ -457,6 +459,7 @@ function showTab(name) {
     event.target.classList.add('active');
     document.getElementById('tab-' + name).classList.add('active');
 }
+document.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'table-wrap'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
 </script>
 
 </body>
