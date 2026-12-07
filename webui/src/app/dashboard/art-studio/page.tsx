@@ -35,7 +35,13 @@ type Bible = {
 
 type Art = { specDigest: string; bible: Bible; spriteSheet: string };
 
-type Sprites = { specDigest: string; sprites: Record<string, string> };
+type Sprites = {
+  specDigest: string;
+  render: 'procedural' | 'diffusion';
+  sprites?: Record<string, string>;
+  images?: Record<string, string>;
+  checkpoint?: string;
+};
 
 type ImageStatus = { available: boolean; host: string; error?: string };
 
@@ -46,6 +52,8 @@ export default function ArtStudioPage() {
   const [art, setArt] = React.useState<Art | null>(null);
   const [sprites, setSprites] = React.useState<Sprites | null>(null);
   const [status, setStatus] = React.useState<ImageStatus | null>(null);
+  // "diffusion" asks the server for a generated concept image instead of the drawn sheet.
+  const [render, setRender] = React.useState<'procedural' | 'diffusion'>('procedural');
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
 
@@ -67,7 +75,7 @@ export default function ArtStudioPage() {
         fetch(`${API}/api/v1/game/sprites`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt }),
+          body: JSON.stringify({ prompt, render }),
         }),
         fetch(`${API}/api/v1/game/image-status`),
       ]);
@@ -101,6 +109,13 @@ export default function ArtStudioPage() {
               placeholder="a jump platformer with coins"
             />
           </div>
+          <Button
+            variant={render === 'diffusion' ? 'default' : 'outline'}
+            onClick={() => setRender(render === 'diffusion' ? 'procedural' : 'diffusion')}
+            title={status?.available ? 'Render with the local SD model' : 'No ComfyUI server: procedural only'}
+          >
+            {render === 'diffusion' ? 'Diffusion' : 'Procedural'}
+          </Button>
           <Button onClick={generate} disabled={busy || !prompt.trim()}>
             Generate
           </Button>
@@ -203,7 +218,7 @@ export default function ArtStudioPage() {
                 <div className="mt-3 space-y-2">
                   <p className="text-sm font-medium">Sprite PNGs</p>
                   <div className="flex flex-wrap items-end gap-3">
-                    {Object.entries(sprites.sprites).map(([kind, b64]) => (
+                    {Object.entries(sprites.sprites ?? {}).map(([kind, b64]) => (
                       <figure key={kind} className="space-y-1">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -215,6 +230,21 @@ export default function ArtStudioPage() {
                         />
                         <figcaption className="text-center font-mono text-xs text-muted-foreground">
                           {kind}
+                        </figcaption>
+                      </figure>
+                    ))}
+                    {Object.entries(sprites.images ?? {}).map(([kind, b64]) => (
+                      <figure key={kind} className="space-y-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={`data:image/png;base64,${b64}`}
+                          alt={`${kind} concept image`}
+                          width={192}
+                          height={192}
+                          className="rounded border bg-muted/40 p-1"
+                        />
+                        <figcaption className="text-center font-mono text-xs text-muted-foreground">
+                          {kind} -- {sprites.checkpoint ?? 'diffusion'}
                         </figcaption>
                       </figure>
                     ))}
