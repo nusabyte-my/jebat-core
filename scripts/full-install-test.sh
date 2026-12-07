@@ -27,22 +27,33 @@ echo "Test 1: Verifying CLI package bundle files"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 CLI_DIR="$(cd "$(dirname "$0")/.." && pwd)/packages/cli"
-REQUIRED_FILES=("AGENTS.md" "SOUL.md" "IDENTITY.md" "MEMORY.md" "ORCHESTRA.md" "TOOLS.md" "USER.md")
-ALL_PRESENT=true
+REQUIRED_FILES=("AGENTS.md")
+# The private workspace notes (SOUL, IDENTITY, MEMORY, USER, TOOLS, ORCHESTRA) are
+# not shipped in a fresh clone: they live in the local .workspace-private/ and are
+# copied into the CLI bundle only when a person has them. Their absence is fine.
+OPTIONAL_FILES=("SOUL.md" "IDENTITY.md" "MEMORY.md" "ORCHESTRA.md" "TOOLS.md" "USER.md")
+MISSING=0
 
 for file in "${REQUIRED_FILES[@]}"; do
   if [ -f "$CLI_DIR/$file" ]; then
     echo "  ✅ $file ($(wc -l < "$CLI_DIR/$file") lines)"
   else
     echo "  ❌ $file MISSING"
-    ALL_PRESENT=false
+    MISSING=$((MISSING + 1))
+  fi
+done
+for file in "${OPTIONAL_FILES[@]}"; do
+  if [ -f "$CLI_DIR/$file" ]; then
+    echo "  ✅ $file ($(wc -l < "$CLI_DIR/$file") lines)"
+  else
+    echo "  ○ $file not bundled (optional identity file)"
   fi
 done
 
-if [ "$ALL_PRESENT" = true ]; then
-  echo "✅ All 7 identity files present in CLI package"
+if [ "$MISSING" -eq 0 ]; then
+  echo "✅ Required bundle files present in CLI package"
 else
-  echo "❌ Some identity files missing!"
+  echo "❌ Required bundle files missing!"
   exit 1
 fi
 echo ""
