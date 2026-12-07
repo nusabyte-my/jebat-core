@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T10:09:34+00:00",
+  "updated": "2026-12-07T16:09:33+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -74,6 +74,60 @@
   ],
   "ai": [
     {
+      "title": "Policy documents to reliable logic with Amazon Bedrock Automated Reasoning checks",
+      "url": "https://aws.amazon.com/blogs/machine-learning/policy-documents-to-reliable-logic-with-amazon-bedrock-automated-reasoning-checks/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-07T15:57+00:00",
+      "category": "Research",
+      "quote": "Amazon Payroll turned payroll policy documents into verified, deployable rules using Automated Reasoning checks in Amazon Bedrock.",
+      "summary": "Amazon Payroll used Automated Reasoning checks in Amazon Bedrock to transform policy documents into deployable rules."
+    },
+    {
+      "title": "Burj Khalifa builder bets on AI agents and warns labs they'll face lawsuits if they can't keep their models in check",
+      "url": "https://the-decoder.com/burj-khalifa-builder-bets-on-ai-agents-and-warns-labs-theyll-face-lawsuits-if-they-cant-keep-their-models-in-check/",
+      "source": "The Decoder",
+      "date": "2026-12-07T15:37+00:00",
+      "category": "Industry",
+      "quote": "The article Burj Khalifa builder bets on AI agents and warns labs they'll face lawsuits if they can't keep their models in check appeared first on The Decoder .",
+      "summary": ""
+    },
+    {
+      "title": "Tidal is getting rid of 29 million AI songs nobody asked for",
+      "url": "https://arstechnica.com/gadgets/2026/12/tidal-is-kicking-ai-music-off-its-streaming-service/",
+      "source": "Ars Technica",
+      "date": "2026-12-07T14:27+00:00",
+      "category": "Industry",
+      "quote": "About 85,000 AI songs hit Tidal daily, and 96% never get a single listen.",
+      "summary": ""
+    },
+    {
+      "title": "G42 CEO Peng Xiao warns global AI rules will arrive too late to stop a major cybersecurity or biotech incident",
+      "url": "https://the-decoder.com/g42-ceo-peng-xiao-warns-global-ai-rules-will-arrive-too-late-to-stop-a-major-cybersecurity-or-biotech-incident/",
+      "source": "The Decoder",
+      "date": "2026-12-07T12:04+00:00",
+      "category": "Security & safety",
+      "quote": "G42 CEO Peng Xiao says there's no reliable way to contain a new generation of autonomous AI systems and warns that a serious incident in cybersecurity or biotechnology is only a matter of time.",
+      "summary": "G42 CEO Peng Xiao warns that global AI regulations may be too late to prevent serious incidents in cybersecurity or biotechnology."
+    },
+    {
+      "title": "Investor Marc Ganzi blasts Germany's 50 percent renewable rule for data centers while warning the US grid is tapped out",
+      "url": "https://the-decoder.com/investor-marc-ganzi-blasts-germanys-50-percent-renewable-rule-for-data-centers-while-warning-the-us-grid-is-tapped-out/",
+      "source": "The Decoder",
+      "date": "2026-12-07T11:30+00:00",
+      "category": "Products & tools",
+      "quote": "DigitalBridge CEO Marc Ganzi puts the global AI infrastructure market at $42 trillion and warns that the U.S.",
+      "summary": ""
+    },
+    {
+      "title": "OpenAI\u2019s chief scientist: \u201cWe must establish a stopping point\u201d",
+      "url": "https://www.technologyreview.com/2026/12/07/1151253/openais-chief-scientist-we-must-establish-a-stopping-point/",
+      "source": "MIT Technology Review",
+      "date": "2026-12-07T11:21+00:00",
+      "category": "Models",
+      "quote": "Each time I speak to OpenAI\u2019s chief scientist, Jakub Pachocki, he sounds more worried about the future than he did the time before.",
+      "summary": ""
+    },
+    {
       "title": "US intelligence wants new limits on AI research that could one day help crack the internet's encryption",
       "url": "https://the-decoder.com/us-intelligence-wants-new-limits-on-ai-research-that-could-one-day-help-crack-the-internets-encryption/",
       "source": "The Decoder",
@@ -101,51 +155,6 @@
       "summary": "Datasette Apps allow building custom HTML+JS apps to query and display data within Datasette."
     },
     {
-      "title": "Apple could build an App Store for AI agents",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store",
-      "source": "The Verge AI",
-      "date": "2026-12-06T19:11+00:00",
-      "category": "Products & tools",
-      "quote": "We know Apple is racing to turn Siri into a fully agentic AI chatbot and is working to integrate it with third-party services.",
-      "summary": "Apple may create a section in the App Store for AI agent applications."
-    },
-    {
-      "title": "Why you shouldn't blindly trust AI predictions from Silicon Valley",
-      "url": "https://the-decoder.com/why-you-shouldnt-blindly-trust-ai-predictions-from-silicon-valley/",
-      "source": "The Decoder",
-      "date": "2026-12-06T17:34+00:00",
-      "category": "Research",
-      "quote": "Geoffrey Hinton based his viral 2016 prediction that AI would replace radiologists on one former PhD student who spent most of his time looking at scans and didn't talk to patients.",
-      "summary": ""
-    },
-    {
-      "title": "Less news coverage pushed Claude users to seek more voting guidance",
-      "url": "https://the-decoder.com/less-news-coverage-pushed-claude-users-to-seek-more-voting-guidance/",
-      "source": "The Decoder",
-      "date": "2026-12-06T14:01+00:00",
-      "category": "Models",
-      "quote": "About 10 percent of US conversations on Claude.ai touched on politics on Election Day, the highest share Anthropic had seen during a US election.",
-      "summary": "Users sought more voting guidance from Claude as news coverage of races and measures decreased."
-    },
-    {
-      "title": "Pangram's own CEO says people trust the AI detector more than they should",
-      "url": "https://the-decoder.com/pangrams-own-ceo-says-people-trust-the-ai-detector-more-than-they-should/",
-      "source": "The Decoder",
-      "date": "2026-12-06T11:44+00:00",
-      "category": "Industry",
-      "quote": "Even Pangram CEO Max Spero says the detector isn't perfectly accurate.",
-      "summary": "Pangram CEO Max Spero warns that people overly trust the company\u2019s AI detector, especially for mixed human-AI writing."
-    },
-    {
-      "title": "How to train your robot, with Odyssey CEO Oliver Cameron",
-      "url": "https://www.theverge.com/podcast/1049436/odyssey-ceo-oliver-cameron-ai-world-models-robotics-self-driving-cars-automation",
-      "source": "The Verge AI",
-      "date": "2026-12-05T14:09+00:00",
-      "category": "Industry",
-      "quote": "We have a fun episode of Decoder today \u2014 a live taping we did at the AWS re:Invent conference with Oliver Cameron.",
-      "summary": "Oliver Cameron, CEO of Odyssey, discussed AI and robot training at AWS re:Invent conference."
-    },
-    {
       "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
       "url": "https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/",
       "source": "Ars Technica",
@@ -153,110 +162,119 @@
       "category": "Security & safety",
       "quote": "Co-founder\u2019s lawsuit accuses Foundation\u2019s CEO of being a \u201cserial fraudster.\u201d",
       "summary": "Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit."
-    },
-    {
-      "title": "Amazon tightens safety rules after AI toys teach kids about knives and sex",
-      "url": "https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/",
-      "source": "Ars Technica",
-      "date": "2026-12-03T21:38+00:00",
-      "category": "Security & safety",
-      "quote": "Chatbot-powered toys need \"pre-approval,\" content filtering before being sold.",
-      "summary": "Amazon requires pre-approval and content filtering for chatbot toys to ensure safer content for children."
     }
   ],
   "news": [
     {
-      "title": "OpenAI, Anthropic Confirm Cryptographic Flaws as Browsers Move Away From P-256",
-      "url": "https://www.securityweek.com/openai-anthropic-confirm-cryptographic-flaws-as-browsers-move-away-from-p-256/",
-      "source": "SecurityWeek",
-      "date": "2026-12-07T09:35+00:00",
+      "title": "HashiCorp's keys to the kingdom allegedly nicked in GitHub raid",
+      "url": "https://www.theregister.com/security/2026/12/07/hashicorps-keys-to-the-kingdom-allegedly-nicked-in-github-raid/5314969",
+      "source": "The Register",
+      "date": "2026-12-07T14:45+00:00",
       "category": "",
-      "quote": "Anthropic and OpenAI say AI models uncovered flaws in the math behind existing cryptography as browser makers prepare to drop P-256.",
-      "summary": "OpenAI and Anthropic confirmed cryptographic flaws; browsers are moving away from P-256."
-    },
-    {
-      "title": "Patchwork Hackers Target 123 Organizations in Espionage Campaigns Using BADNEWS Backdoor",
-      "url": "https://thehackernews.com/2026/12/patchwork-hackers-target-123.html",
-      "source": "The Hacker News",
-      "date": "2026-12-07T08:28+00:00",
-      "category": "",
-      "quote": "Targets of the spear-phishing attacks primarily include government entities, telecommunications",
-      "summary": "Patchwork hackers targeted 123 organizations in espionage campaigns using BADNEWS backdoor."
-    },
-    {
-      "title": "Microsoft Warns of Exploited Exchange Zero-Day",
-      "url": "https://www.securityweek.com/microsoft-warns-of-exploited-exchange-zero-day/",
-      "source": "SecurityWeek",
-      "date": "2026-12-07T07:48+00:00",
-      "category": "",
-      "quote": "The flaw allows an unauthenticated attacker to read a recipient\u2019s emails or send mail on their behalf.",
-      "summary": "Microsoft warns of a zero-day exploit in its Exchange server allowing unauthenticated attackers to read emails or send mail."
-    },
-    {
-      "title": "New Microsoft Exchange Zero-Day CVE-2026-145693 Under Active Attack with No Patch Available",
-      "url": "https://thehackernews.com/2026/12/new-microsoft-exchange-zero-day-cve.html",
-      "source": "The Hacker News",
-      "date": "2026-12-07T06:16+00:00",
-      "category": "",
-      "quote": "Attackers are exploiting a previously unknown vulnerability in Outlook Web Access, the webmail interface of on-premises Microsoft Exchange Server, Microsoft said on Sunday.",
-      "summary": "Attackers exploit unpatched vulnerability in Microsoft Exchange Server\u2019s Outlook Web Access, running malicious code via specially crafted emails."
-    },
-    {
-      "title": "Apache Warns of Critical 9.8-Rated Submarine Vulnerability With No Patch Planned",
-      "url": "https://thehackernews.com/2026/12/apache-warns-of-critical-98-rated.html",
-      "source": "The Hacker News",
-      "date": "2026-12-07T05:42+00:00",
-      "category": "",
-      "quote": "Apache has disclosed details of a critical unpatched flaw in Submarine, an end-to-end machine learning platform, that could be exploited to sidestep API access restrictions.",
+      "quote": "Researchers urge Terraform and Vault users to put upgrades on ice amid software supply chain fears",
       "summary": ""
     },
     {
-      "title": "British Spy Chief Warns of AI\u2019s \u2018Catastrophic Risks\u2019 and Cyber Disruption Ahead",
-      "url": "https://www.securityweek.com/british-spy-chief-warns-of-ais-catastrophic-risks-and-cyber-disruption-ahead/",
+      "title": "Method Security Hits $1.4 Billion Valuation With $140 Million Series B",
+      "url": "https://www.securityweek.com/method-security-hits-1-4-billion-valuation-with-140-million-series-b/",
       "source": "SecurityWeek",
-      "date": "2026-12-05T18:48+00:00",
+      "date": "2026-12-07T14:26+00:00",
       "category": "",
-      "quote": "She urged developers to open their labs and technologies to testing and keep humans involved in all key decisions.",
-      "summary": "The British spy chief warned of catastrophic risks from AI, urging developers to involve humans in key decisions."
+      "quote": "The company will expand its engineering and deployment teams to reach more finance and national security organizations in the US.",
+      "summary": ""
     },
     {
-      "title": "OpenAI and Anthropic Confirm Internet Cryptography Weaknesses Found During AI Model Testing",
-      "url": "https://thehackernews.com/2026/12/openai-and-anthropic-confirm.html",
+      "title": "The Detection Gap AI-driven Attackers Are Exploiting\u2014And How to Close It",
+      "url": "https://thehackernews.com/2026/12/the-detection-gap-ai-driven-attackers.html",
       "source": "The Hacker News",
-      "date": "2026-12-05T18:12+00:00",
+      "date": "2026-12-07T13:44+00:00",
       "category": "",
-      "quote": "Researchers at OpenAI and Anthropic separately found the cryptography weaknesses behind this week's U.S.",
-      "summary": "OpenAI and Anthropic confirmed finding cryptography weaknesses during AI model testing, aligning with U.S. government warnings."
+      "quote": "Attackers using AI only have to change one thing to beat a single-stage detection.",
+      "summary": ""
     },
     {
-      "title": "FBI Warns Hackers Are Using Autonomous AI to Attack Government and Critical Infrastructure",
-      "url": "https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html",
+      "title": "DOJ Outlines How Prosecutors Will Assess Corporate AI Safeguards",
+      "url": "https://www.securityweek.com/doj-outlines-how-prosecutors-will-assess-corporate-ai-safeguards/",
+      "source": "SecurityWeek",
+      "date": "2026-12-07T13:25+00:00",
+      "category": "",
+      "quote": "Prosecutors will weigh AI access controls, third-party risk, record retention and security testing when judging compliance programs.",
+      "summary": ""
+    },
+    {
+      "title": "LG battery biz pulls plug on factories worldwide after cyberattack",
+      "url": "https://www.theregister.com/cyber-crime/2026/12/07/lg-battery-biz-pulls-plug-on-factories-worldwide-after-cyberattack/5314932",
+      "source": "The Register",
+      "date": "2026-12-07T13:15+00:00",
+      "category": "",
+      "quote": "Tesla and GM supplier scrambles to restore production as wider LG Group investigates suspected intrusion",
+      "summary": ""
+    },
+    {
+      "title": "TeamViewer Warns of Critical CVSS 10.0 Flaw That Could Allow Remote Code Execution",
+      "url": "https://thehackernews.com/2026/12/teamviewer-warns-of-critical-cvss-100.html",
       "source": "The Hacker News",
-      "date": "2026-12-05T17:28+00:00",
+      "date": "2026-12-07T12:56+00:00",
       "category": "",
-      "quote": "Hackers are using autonomous artificial intelligence (AI) frameworks to attack government, law enforcement, and critical infrastructure organizations around the world, the U.S.",
-      "summary": "The FBI warns hackers are using autonomous AI to attack government and critical infrastructure organizations worldwide."
+      "quote": "TeamViewer on Monday released security updates for all supported platforms, including a fix for a critical vulnerability chain that could allow an attacker to execute code over a network.",
+      "summary": ""
     },
     {
-      "title": "Vagueposting Is Fueling AI-Related Encryption Panic",
-      "url": "https://www.wired.com/story/ai-vagueposting-is-fueling-encryption-panic/",
-      "source": "Wired",
-      "date": "2026-12-05T13:00+00:00",
+      "title": "US Power Giant NRG Reveals Customer Data Theft",
+      "url": "https://www.securityweek.com/us-power-giant-nrg-reveals-customer-data-theft/",
+      "source": "SecurityWeek",
+      "date": "2026-12-07T12:49+00:00",
       "category": "",
-      "quote": "Thanks to a week of confusing statements, misleading speculation, and unhelpful silence from major voices in tech, you\u2019d be forgiven for freaking out about rumors that encryption is broken (it\u2019s not).",
-      "summary": "Tech companies' unclear communications have fueled AI-related encryption concerns."
+      "quote": "The LockBit ransomware group claimed it hacked the systems of NRG subsidiary Direct Energy just days earlier.",
+      "summary": ""
     },
     {
-      "title": "Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns",
-      "url": "https://thehackernews.com/2026/12/google-chrome-to-distrust-p-256-ca-keys.html",
-      "source": "The Hacker News",
-      "date": "2026-12-05T11:17+00:00",
+      "title": "Privacy Violations in LLMs",
+      "url": "https://www.schneier.com/blog/archives/2026/12/privacy-violations-in-llms.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-07T12:03+00:00",
       "category": "",
-      "quote": "Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027.",
-      "summary": "Google Chrome will stop trusting P-256 CA keys starting March 15, 2027, displaying warnings for affected websites."
+      "quote": "Turns out LLMs regularly violate privacy : We sent nearly two million AI prompts containing unique, trackable secrets to AI providers, then watched where those secrets surfaced.",
+      "summary": ""
+    },
+    {
+      "title": "Mixpanel Resets Credentials in Response to Cyberattack",
+      "url": "https://www.securityweek.com/mixpanel-resets-credentials-in-response-to-cyberattack/",
+      "source": "SecurityWeek",
+      "date": "2026-12-07T12:00+00:00",
+      "category": "",
+      "quote": "Hackers exploited a vulnerability in third-party, open source software to access its systems.",
+      "summary": ""
+    },
+    {
+      "title": "Remember that week when the sky was falling because encryption was almost broken, only except it wasn't at all?",
+      "url": "https://www.theregister.com/security/2026/12/07/remember-that-week-when-the-sky-was-falling-because-encryption-was-almost-broken-only-except-it-wasnt-at-all/5314769",
+      "source": "The Register",
+      "date": "2026-12-07T11:45+00:00",
+      "category": "",
+      "quote": "But, hey, it's never too early to start moving to better encryption",
+      "summary": ""
     }
   ],
   "tools": [
+    {
+      "title": "7th December\u2013 Threat Intelligence Report",
+      "url": "https://research.checkpoint.com/2026/7th-december-threat-intelligence-report/",
+      "source": "Check Point Research",
+      "date": "2026-12-07T15:08+00:00",
+      "category": "",
+      "quote": "For the latest discoveries in cyber research for the week of 7th December, please download our Threat Intelligence Bulletin.",
+      "summary": ""
+    },
+    {
+      "title": "Age of Entitlement: Securing Entra's access packages",
+      "url": "https://securitylabs.datadoghq.com/articles/entra-access-packages-part-3-security/",
+      "source": "Datadog Security Labs",
+      "date": "2026-12-07T00:00+00:00",
+      "category": "",
+      "quote": "This post concludes our series on Entra's ID Governance access packages by outlining the steps a team can take in their Entra tenant to reduce the likelihood of privilege escalation through access packages.",
+      "summary": ""
+    },
     {
       "title": "Hidden Infostealers in Browser Extensions: A YouTube Campaign Targeting Roblox Players",
       "url": "https://research.checkpoint.com/2026/hidden-infostealers-in-browser-extensions-a-youtube-campaign-targeting-roblox-players/",
@@ -328,24 +346,6 @@
       "category": "",
       "quote": "We made PPLhost as a PoC for BYOVSDLL and Custom Service Routine, allowing bypass of Windows Protected Process Light after admin compromise.",
       "summary": "PPLhost was used to create a PoC for BYOVSDLL and Custom Service Routine, enabling bypass of Windows Protected Process Light through an admin compromise."
-    },
-    {
-      "title": "Incident Response at a Tipping Point: Why Agentic Attacks Demand Faster Decisions",
-      "url": "https://unit42.paloaltonetworks.com/incident-response-tipping-point/",
-      "source": "Unit 42",
-      "date": "2026-12-01T21:45+00:00",
-      "category": "",
-      "quote": "Unit 42 addresses how AI is increasing the speed and volume of cyberattacks, urging organizations to adopt AI-powered defenses and autonomous containment.",
-      "summary": "Unit 42 addresses how AI is increasing the speed and volume of cyberattacks, urging organizations to adopt AI-powered defenses and autonomous containment."
-    },
-    {
-      "title": "Answering your questions about Anthropic's lattice cryptography results",
-      "url": "https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/",
-      "source": "Trail of Bits",
-      "date": "2026-12-01T18:30+00:00",
-      "category": "",
-      "quote": "Anthropic\u2019s recently posted quantum algorithms for module lattices do not break lattice-based cryptography.",
-      "summary": "Anthropic has posted quantum algorithms that can more efficiently solve abstract lattice cryptography problems, raising concerns about the theoretical security of lattice-based systems."
     }
   ],
   "ideas": [
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
+      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
+      "source": "SpecterOps",
+      "date": "2026-12-07T13:00+00:00",
+      "category": "",
+      "quote": "The AWS extension is now generally available on the BloodHound platform.",
+      "summary": ""
+    },
+    {
       "title": "Wireshark 5.0.0 Released",
       "url": "https://isc.sans.edu/diary/rss/33578",
       "source": "SANS ISC",
@@ -521,15 +530,6 @@
       "category": "",
       "quote": "",
       "summary": "A significant cryptographic weakness was found in a Linux kernel version."
-    },
-    {
-      "title": "Rad Pro Random Number Generator",
-      "url": "https://blog.didierstevens.com/2026/11/27/rad-pro-random-number-generator/",
-      "source": "Didier Stevens",
-      "date": "2026-11-27T13:05+00:00",
-      "category": "",
-      "quote": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a random number generator.",
-      "summary": ""
     }
   ]
 }
