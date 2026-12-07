@@ -73,7 +73,7 @@ need_cmd() { command -v "$1" >/dev/null 2>&1 || { c_fail "required: $1"; exit 1;
 print_mcp_config() {
   local client="${1:-generic}"
   local py="${2:-python3}"
-  local stdio='"jebat": { "command": "'"$py"'", "args": ["-m", "jebat.mcp.server"], "env": { "JEBAT_MCP_TRANSPORT": "stdio" } }'
+  local stdio='"jebat": { "command": "'"$py"'", "args": ["-m", "jebat.mcp.server", "--transport", "stdio"] }'
   local http='"jebat-online": { "url": "https://mcp.jebat.online/mcp" }'
   local body
   body=$(cat <<JSON
@@ -169,7 +169,8 @@ fi
 
 # When only emitting MCP config, skip the rest of the install.
 if [ "$MCP_ONLY" -eq 1 ]; then
-  c_ok "MCP config written to $INSTALL_DIR/mcp.ide.json"
+  # Nothing is installed in this mode: print the config, do not claim a file.
+  print_mcp_config "generic" "${JEBAT_PYTHON:-python3}"
   exit 0
 fi
 
@@ -361,8 +362,7 @@ if [ "$DO_MCP" -eq 1 ]; then
   "mcpServers": {
     "jebat": {
       "command": "$PYTHON_BIN",
-      "args": ["-m", "jebat.mcp.server"],
-      "env": {"JEBAT_MCP_TRANSPORT": "stdio"}
+      "args": ["-m", "jebat.mcp.server", "--transport", "stdio"]
     },
     "jebat-online": {
       "url": "https://mcp.jebat.online/mcp"
@@ -409,8 +409,8 @@ echo "    ✓ Working memory persistence across sessions"
 echo "    ✓ Cost tracking per LLM iteration"
 echo "    ✓ Ultra-Loop (perception/cognition/memory/action/learning)"
 echo "    ✓ Self-learning with UCB1 strategy selection"
-echo "    ✓ 17 LLM providers with auto-failover"
-echo "    ✓ 47 MCP tools (stdio/HTTP/streamable-http)"
+echo "    ✓ 16 LLM providers with auto-failover"
+echo "    ✓ 165 MCP tools registered (161 callable at the default tiers)"
 echo "    ✓ 6 Grafana dashboards (context budget, LLM health, etc.)"
 echo
 c_step "verify:"
