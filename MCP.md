@@ -4,7 +4,7 @@ JEBAT can act as a local Model Context Protocol (MCP) server from a full workspa
 
 The supported entry point is `python ./jebat-mcp`. The npm launcher is for the CLI and does not itself host MCP. Remote MCP deployments must be self-hosted and protected by authentication.
 
-The server negotiates MCP protocol versions `2024-11-05`, `2025-03-26`, `2025-06-18`, and `2026-07-28` (stateless). The v2026-07-28 stateless architecture eliminates session bindings — each request is self-contained, enabling horizontal scaling behind standard load balancers. In addition to tools, it exposes workflow resources and governed prompts so an IDE can recover context before acting.
+The server negotiates MCP protocol versions `2024-11-05`, `2025-03-26`, `2025-06-18`, `2025-11-25`, and `2026-07-28` (stateless). The v2026-07-28 stateless architecture eliminates session bindings — each request is self-contained, enabling horizontal scaling behind standard load balancers. In addition to tools, it exposes workflow resources and governed prompts so an IDE can recover context before acting.
 
 ## Quick Setup
 

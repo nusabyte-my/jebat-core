@@ -28,7 +28,7 @@
       "name": "JEBAT",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Linux, Windows, macOS",
-      "softwareVersion": "8.5.2",
+      "softwareVersion": "9.0.0",
       "description": "Sovereign AI command layer for model orchestration, persistent memory, MCP tool integration, and enterprise governance.",
       "url": "https://jebat.online",
       "license": "https://opensource.org/licenses/MIT",
@@ -333,7 +333,7 @@
   <div class="wrap nav-in">
     <a class="brand" href="#command">
       <span class="brand-logo"><picture><source type="image/webp" srcset="assets/Jebat-Transparent-ink.webp"><img src="assets/Jebat-Transparent-ink.png" alt="JEBAT logo" width="88" height="59"></picture></span>
-      <small>v8.5.2</small>
+      <small>v9.0.0</small>
     </a>
       <ul class="nav-links">
         <li><a href="#proof" data-nav="proof">Proof</a></li>
@@ -482,7 +482,7 @@
         <button class="jchip" type="button" aria-pressed="false" data-capture="teams">Teams</button>
       </div>
       <pre class="term-body" id="hero-cli-output" aria-live="polite">$ jebat status
-JEBAT v8.5.2
+JEBAT v9.0.0
   providers    0 configured · active: (none)
   agentix      0 deployed solutions · 0 recorded runs
   sessions     0 saved</pre>
@@ -720,7 +720,7 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .</pre>
     <div class="feat-grid">
       <div class="feat"><h3>Agent workstation</h3><p>One REPL, one daemon across linked machines, agents living outside it -- close the app and they keep working. Streaming answers, session resume and fork, slash-command palette, tool-call cards.</p></div>
       <div class="feat"><h3>Agentix</h3><p>Solution lifecycle -- create, build, eval, deploy, run -- from reflex, flow or lattice archetypes, with 30 shipped specialist doctrines, team pipelines, parallel runs and a run registry that records every conversation.</p></div>
-      <div class="feat"><h3>MCP, both directions</h3><p>The server exposes every registered tool over stdio or stateless Streamable HTTP (revisions 2024-11-05 through 2026-07-28); the client calls other MCP servers as native tools. Tool packs, profiles, allowlists, 14 workflow prompts and live resources.</p></div>
+      <div class="feat"><h3>MCP, both directions</h3><p>The server exposes every registered tool over stdio or stateless Streamable HTTP (revisions 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25 and 2026-07-28); the client calls other MCP servers as native tools. Tool packs, profiles, allowlists, 14 workflow prompts and live resources.</p></div>
       <div class="feat"><h3>Sovereign memory</h3><p>Six memory types (working, episodic, semantic, procedural, emotional, prospective) in your own SQLite, with optional vector retrieval through Ghost DB -- an embedded, offline vector database built on sqlite-vec.</p></div>
       <div class="feat"><h3>Learning loop</h3><p>autoMimpi dream-cycle consolidation of session traces, SelfLearn per-project adaptation, and a cited learning advisor with a persistent knowledge base -- all scoped per project and inspectable.</p></div>
       <div class="feat"><h3>Governed by default</h3><p>Every tool declares AUTO, CONFIRM or DANGEROUS; the gate enforces it in the CLI and over MCP, and the hash-chained ledger records the call. Sandboxed execution, path containment, SSRF validation.</p></div>
@@ -1019,9 +1019,9 @@ jebat agentix runs</pre>
 <section class="section" id="mcp">
   <div class="wrap">
     <div class="sec-head">
-      <span class="kicker">MCP BUS</span>
-      <h2>Ask JEBAT. Watch the tools act.</h2>
-      <p>Connect over stdio or configured HTTP. Discover tools, pull full schemas on demand, and read project learning through MCP resources. Every call walks the same governed path below.</p>
+      <span class="kicker">MCP BUS · JEBAT 9.0.0</span>
+      <h2>One bus. Every tool. Three domains deep.</h2>
+      <p>JEBAT 9.0.0 speaks MCP in both directions over stdio or stateless HTTP (revisions 2024-11-05 through 2026-07-28), with Game Studio, Design and Cybersecurity as first-class tool suites. Discover tools, pull schemas on demand, and read project learning through resources. Every call walks the same governed path below.</p>
     </div>
 
     <!-- animated packet-travel diagram: client → allowlist → gate → tools → ledger -->
@@ -1068,46 +1068,49 @@ jebat agentix runs</pre>
     <p class="mcp-case-sub">Each rides the same governed path above. Capabilities, not staged screenshots.</p>
     <div class="mcp-cases">
       <article class="mcp-case">
-        <span class="mcp-case-tag" style="--c:var(--jc-accent)">Agentix foundry</span>
-        <h4>Draft, build, deploy a solution</h4>
-        <p><span class="mono">agentix_create</span> scaffolds, <span class="mono">agentix_deploy</span> ships it against an allowlist, and <span class="mono">agentix_from_mcp</span> wraps any configured server into a driver.</p>
-        <a class="text-action" href="#workbench">Open the foundry <span aria-hidden="true">→</span></a>
+        <span class="mcp-case-tag" style="--c:var(--jc-accent)">Game Studio</span>
+        <h4>Prompt to playable, then played</h4>
+        <p><span class="mono">game_build</span> compiles a spec into a Phaser or Godot project, <span class="mono">game_playtest</span> plays it headless, and <span class="mono">game_balance</span> sweeps seeds. Per-entity sprite art ships with the release.</p>
+        <span class="text-action" style="color:var(--jc-slate)">The studio UI lives in the WebUI dashboard</span>
       </article>
       <article class="mcp-case">
-        <span class="mcp-case-tag" style="--c:var(--jc-pucuk)">Fleet task bus</span>
-        <h4>Dispatch across the fleet</h4>
-        <p><span class="mono">fleet_agents</span> lists the fleet, <span class="mono">fleet_tasks</span> reads the queue, and <span class="mono">fleet_dispatch</span> routes a task, each call recorded.</p>
-        <a class="text-action" href="#learning">See the fleet <span aria-hidden="true">→</span></a>
+        <span class="mcp-case-tag" style="--c:var(--jc-bara)">Design</span>
+        <h4>Critique before you ship</h4>
+        <p><span class="mono">design_antislop_check</span> holds a page to the anti-slop gate, <span class="mono">design_visual_critique</span> reviews what it renders, and <span class="mono">design_reference</span> pulls the pattern it should have used.</p>
+        <a class="text-action" href="#creative">Read the design doctrine <span aria-hidden="true">→</span></a>
       </article>
       <article class="mcp-case">
-        <span class="mcp-case-tag" style="--c:var(--jc-bara)">jebat-security</span>
-        <h4>Reverse engineer binaries</h4>
-        <p>A Ghidra-backed agentic RE that recovers names, types, and structs from stripped binaries, gated like every other tool.</p>
+        <span class="mcp-case-tag" style="--c:var(--jc-pucuk)">Cybersecurity</span>
+        <h4>Scoped, then evidenced</h4>
+        <p><span class="mono">pentest_scan</span> runs an authorized assessment, <span class="mono">sec_scan</span> and <span class="mono">sec_sbom</span> audit dependencies and artifacts, and <span class="mono">sec_findings</span> keeps the findings you can act on.</p>
         <a class="text-action" href="#how">How it is governed <span aria-hidden="true">→</span></a>
       </article>
       <article class="mcp-case">
-        <span class="mcp-case-tag" style="--c:var(--jc-ink)">Workflow prompts</span>
-        <h4>Reusable doctrine, same bus</h4>
-        <p>Versioned prompts ship via <span class="mono">prompts/list</span> and <span class="mono">prompts/get</span> with optional arguments, printing scoped, read-only checklists.</p>
-        <a class="text-action" href="#deploy">Browse workflows <span aria-hidden="true">→</span></a>
+        <span class="mcp-case-tag" style="--c:var(--jc-ink)">Agentix foundry</span>
+        <h4>Draft, build, deploy a solution</h4>
+        <p><span class="mono">agentix_create</span> scaffolds, <span class="mono">agentix_deploy</span> ships it against an allowlist, and <span class="mono">agentix_from_mcp</span> wraps any configured server into a driver.</p>
+        <a class="text-action" href="#workbench">Open the foundry <span aria-hidden="true">→</span></a>
       </article>
     </div>
 
     <div class="mcp-commands">
       <div class="mcp-commands-head">
         <h3>Run it yourself.</h3>
-        <p>Every line is a real CLI surface: the first two need no server, and the allowlist and gate are the ones the diagram above draws.</p>
+        <p>Every line is a real CLI surface, checked against this build: no server needed for the first four, and the allowlist and gate are the ones the diagram above draws.</p>
       </div>
       <div class="code-wrap">
         <button class="code-copy copy-button" type="button" onclick="copySnippet('mcp-commands',this)" aria-label="Copy MCP commands" aria-describedby="copy-feedback-mcp" data-feedback="copy-feedback-mcp"><span class="copy-label">Copy</span></button>
-        <pre class="code" id="mcp-commands"># print the IDE config templates (does not connect it for you)
+        <pre class="code" id="mcp-commands"># every shared tool this checkout exposes, with what it does
+jebat tool list
+
+# the IDE config templates (prints them; does not connect anything)
 jebat mcp ide-config
 
 # detect installed IDEs and merge the JEBAT server in
 jebat mcp pair
 
-# serve over stdio for an IDE, narrowing what it may call
-JEBAT_MCP_TOOLS_ALLOW=file_read,grep jebat mcp serve --transport stdio</pre>
+# serve over stdio, narrowing what may be called
+JEBAT_MCP_TOOLS_ALLOW=game_build,design_antislop_check,sec_scan jebat mcp serve --transport stdio</pre>
       </div>
       <p class="copy-feedback" id="copy-feedback-mcp"></p>
     </div>
@@ -1117,7 +1120,7 @@ JEBAT_MCP_TOOLS_ALLOW=file_read,grep jebat mcp serve --transport stdio</pre>
 <section class="section updates-section" id="updates" aria-labelledby="updates-title">
   <div class="wrap">
     <div class="updates-heading">
-      <div><span class="release-version">JEBAT 8.5.2</span><h2 id="updates-title">Latest updates</h2></div>
+      <div><span class="release-version">JEBAT 9.0.0</span><h2 id="updates-title">Latest updates</h2></div>
       <p>New capabilities, with the implementation and verification behind them.</p>
     </div>
     <div class="updates-layout">
@@ -1142,7 +1145,7 @@ JEBAT_MCP_TOOLS_ALLOW=file_read,grep jebat mcp serve --transport stdio</pre>
 <section class="section" id="mcp-deploy" style="border-top:1px solid var(--jc-line)">
   <div class="wrap">
     <div class="sec-head">
-      <span class="kicker">MCP DEPLOY</span>
+      <span class="kicker">MCP DEPLOY · JEBAT 9.0.0</span>
       <h2>Connect your IDE. Keep your workflow.</h2>
       <p>Use a local stdio process, a container, the npm launcher, or your authenticated HTTP endpoint. Tool availability depends on the installed capabilities and allowlist.</p>
       <p><a class="inline-link" href="docs/JEBAT_MCP_KIRO_GUIDE.pdf" target="_blank" rel="noopener">Download the Kiro IDE automatic pairing guide (PDF)</a>, detect installed IDEs, merge MCP settings safely, and use JEBAT from Kiro Chat.</p>
