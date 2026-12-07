@@ -100,7 +100,7 @@ function step(state, input) {
 
   const genre = state.genre;
   if (genre === "platformer" || genre === "shooter") {
-    if (input.jump && p.onGround) { p.vy = -11; p.onGround = false; }
+    if (input.jump && p.onGround) { p.vy = -11; p.onGround = false; play("jump"); }
     p.vy += 0.55;
     p.y += p.vy;
     p.onGround = false;
@@ -134,7 +134,7 @@ function step(state, input) {
 
   for (const e of state.entities) {
     if (e.kind === "item" && !e.collected && overlaps(p, e)) {
-      e.collected = true; state.score += 10;
+      e.collected = true; state.score += 10; play("coin");
     } else if (e.kind === "goal" && overlaps(p, e)) {
       state.touchedGoal = true;
     } else if (e.kind === "enemy") {
@@ -148,11 +148,12 @@ function step(state, input) {
           state.score = Math.max(0, state.score - 10);
           p.x = Math.max(0, p.x - 40);
           state.iframes = 45;
+          play("hit");
         }
       }
     }
   }
-  if (objectivesMet(state)) state.won = true;
+  if (objectivesMet(state) && !state.won) { state.won = true; play("win"); }
   return state;
 }
 
@@ -169,7 +170,23 @@ function objectivesMet(state) {
   });
 }
 
-const api = { SPEC, WIDTH, HEIGHT, spawn, step, objectivesMet };
+const SFX = __SFX__;
+let audioCtx = null;
+function play(name) {
+  if (typeof window === "undefined" || !SFX[name]) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const bytes = Uint8Array.from(atob(SFX[name]), (c) => c.charCodeAt(0));
+    audioCtx.decodeAudioData(bytes.buffer.slice(0)).then((buffer) => {
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(audioCtx.destination);
+      src.start();
+    }).catch(() => {});
+  } catch (e) { /* sound is feedback, never a failure */ }
+}
+
+const api = { SPEC, WIDTH, HEIGHT, spawn, step, objectivesMet, play, SFX };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (typeof window !== "undefined") window.JebatLogic = api;
 """
@@ -280,7 +297,10 @@ def build_phaser_project(spec: GameSpec | dict[str, Any], phaser_url: str = DEFA
     paper, ink, _accent = _palette(spec)
     spec_json = json.dumps(spec.model_dump(), indent=None)
 
-    logic = _LOGic_JS.replace("__SPEC__", spec_json)
+    from jebat.features.game_studio.sound import sfx_kit
+
+    kit = {name: __import__("base64").b64encode(data).decode() for name, data in sfx_kit().items()}
+    logic = _LOGic_JS.replace("__SPEC__", spec_json).replace("__SFX__", json.dumps(kit))
     game = _GAME_JS.replace("__INK__", ink).replace("__PAPER__", paper)
     title = spec.title or spec.id
     index = (
