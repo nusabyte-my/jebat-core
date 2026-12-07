@@ -56,20 +56,6 @@ const navigation: ReadonlyArray<{
     ],
   },
   {
-    group: 'Studio',
-    items: [
-      { name: 'Game Studio', href: '/dashboard/game-studio', icon: Gamepad2 },
-      { name: 'Forge', href: '/dashboard/forge', icon: UserRound },
-      { name: 'World Builder', href: '/dashboard/world-builder', icon: Globe },
-      { name: 'Arena', href: '/dashboard/arena', icon: Swords },
-      { name: 'Mechanics Lab', href: '/dashboard/mechanics-lab', icon: FlaskConical },
-      { name: 'NPC Intelligence', href: '/dashboard/npc-intelligence', icon: Brain },
-      { name: 'Ideation Lab', href: '/dashboard/ideation-lab', icon: Lightbulb },
-      { name: 'Build & Publish', href: '/dashboard/build-publish', icon: Package },
-      { name: 'Art Studio', href: '/dashboard/art-studio', icon: Palette },
-    ],
-  },
-  {
     group: 'Operations',
     items: [
       { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart3 },
@@ -78,6 +64,21 @@ const navigation: ReadonlyArray<{
     ],
   },
 ];
+
+// The Studio's nine pages, shown behind one disclosure (see NavBody) so the
+// rail stays a map instead of a wall of rows.
+const STUDIO_ITEMS: ReadonlyArray<{ name: string; href: string; icon: typeof MessageSquare }> = [
+  { name: 'Game Studio', href: '/dashboard/game-studio', icon: Gamepad2 },
+  { name: 'Forge', href: '/dashboard/forge', icon: UserRound },
+  { name: 'World Builder', href: '/dashboard/world-builder', icon: Globe },
+  { name: 'Arena', href: '/dashboard/arena', icon: Swords },
+  { name: 'Mechanics Lab', href: '/dashboard/mechanics-lab', icon: FlaskConical },
+  { name: 'NPC Intelligence', href: '/dashboard/npc-intelligence', icon: Brain },
+  { name: 'Ideation Lab', href: '/dashboard/ideation-lab', icon: Lightbulb },
+  { name: 'Build & Publish', href: '/dashboard/build-publish', icon: Package },
+  { name: 'Art Studio', href: '/dashboard/art-studio', icon: Palette },
+];
+const STUDIO_HREFS = STUDIO_ITEMS.map((item) => item.href);
 
 function NavBody({
   pathname,
@@ -88,6 +89,20 @@ function NavBody({
   collapsed: boolean;
   onNavigate?: () => void;
 }) {
+  // The Studio group is a disclosure, not nine more rows: it opens by
+  // default only when the current page lives inside it, and remembers
+  // what you chose after that. Collapsed, it is a single icon.
+  const inStudio = pathname.startsWith('/dashboard/') &&
+    STUDIO_HREFS.some((href) => pathname === href || pathname.startsWith(href + '/'));
+  const [studioOpen, setStudioOpen] = React.useState(inStudio);
+  const [wasInStudio, setWasInStudio] = React.useState(inStudio);
+  if (inStudio && !wasInStudio) {
+    setWasInStudio(true);
+    setStudioOpen(true);
+  } else if (!inStudio && wasInStudio) {
+    setWasInStudio(false);
+  }
+  const studioPanelId = 'studio-nav-panel';
   return (
     <nav className="flex-1 space-y-4 overflow-y-auto p-3" aria-label="Dashboard">
       {navigation.map((section) => (
@@ -130,6 +145,73 @@ function NavBody({
           </div>
         </div>
       ))}
+        {/* Studio: nine pages behind one disclosure */}
+        <div>
+          {!collapsed && (
+            <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground/70">
+              Studio
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => setStudioOpen((open) => !open)}
+            aria-expanded={studioOpen}
+            aria-controls={studioPanelId}
+            className={cn(
+              'relative flex min-h-[44px] w-full items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground',
+              inStudio && 'font-medium text-foreground',
+              collapsed && 'justify-center px-0'
+            )}
+          >
+            <Gamepad2 className="h-[18px] w-[18px] flex-shrink-0" aria-hidden="true" />
+            {collapsed ? (
+              <span className="sr-only">Studio</span>
+            ) : (
+              <>
+                <span className="flex-1 text-left">Studio</span>
+                <ChevronRight
+                  aria-hidden="true"
+                  className={cn('h-4 w-4 transition-transform', studioOpen && 'rotate-90')}
+                />
+              </>
+            )}
+          </button>
+          <div
+            id={studioPanelId}
+            hidden={!studioOpen}
+            className={cn('space-y-0.5', !collapsed && 'ml-3 border-l border-border pl-2')}
+          >
+            {STUDIO_ITEMS.map((item) => {
+              const isActive =
+                pathname === item.href || pathname.startsWith(item.href + '/');
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'relative flex min-h-[44px] items-center gap-3 rounded-md px-3 text-sm transition-colors',
+                    isActive
+                      ? 'bg-secondary font-medium text-foreground'
+                      : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground',
+                    collapsed && 'justify-center px-0'
+                  )}
+                  title={collapsed ? item.name : undefined}
+                >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-primary"
+                    />
+                  )}
+                  <item.icon className="h-[18px] w-[18px] flex-shrink-0" aria-hidden="true" />
+                  {collapsed ? <span className="sr-only">{item.name}</span> : <span>{item.name}</span>}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
 
       <button
         type="button"
