@@ -59,3 +59,15 @@ def test_comfyui_is_checked_not_promised() -> None:
     status = comfyui_status("http://127.0.0.1:9")  # nothing listens there
     assert status["available"] is False
     assert "ComfyUI" in status["error"] or "HTTP" in status["error"] or "Connect" in status["error"]
+
+
+def test_diffusion_sprites_come_from_a_real_server_when_one_runs() -> None:
+    """The ComfyUI path, when a server is actually reachable on this machine."""
+    from jebat.features.game_studio.image_gen import comfyui_generate, comfyui_status
+
+    status = comfyui_status()
+    if not status["available"]:
+        pytest.skip("no ComfyUI server running")
+    out = comfyui_generate("a bronze game icon, flat pixel art", steps=2, size=128, seed=1, timeout=300)
+    assert out["png"][:8] == b"\x89PNG\r\n\x1a\n"
+    assert out["checkpoint"]
