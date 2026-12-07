@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T22:09:29+00:00",
+  "updated": "2026-12-07T04:09:19+00:00",
   "cve": [
     {
       "id": "CVE-2026-139934",
@@ -523,13 +523,13 @@
       "summary": "A significant cryptographic weakness was found in a Linux kernel version."
     },
     {
-      "title": "A few words about Johannes and the Internet Storm Center",
-      "url": "https://isc.sans.edu/diary/rss/33564",
-      "source": "SANS ISC",
-      "date": "2026-12-01T13:13+00:00",
+      "title": "Rad Pro Random Number Generator",
+      "url": "https://blog.didierstevens.com/2026/11/27/rad-pro-random-number-generator/",
+      "source": "Didier Stevens",
+      "date": "2026-11-27T13:05+00:00",
       "category": "",
-      "quote": "Johannes Ullrich will be stepping down as the director of the Internet Storm Center at the end of this year.",
-      "summary": "Dr. Johannes Ullrich, director of the Internet Storm Center, will step down at the end of this year."
+      "quote": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a random number generator.",
+      "summary": ""
     }
   ]
 }
