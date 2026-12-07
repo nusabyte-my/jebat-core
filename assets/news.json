@@ -1,6 +1,13 @@
 {
-  "updated": "2026-12-07T16:09:33+00:00",
+  "updated": "2026-12-07T22:09:36+00:00",
   "cve": [
+    {
+      "id": "CVE-2026-145693",
+      "product": "Microsoft Exchange Server",
+      "name": "Microsoft Exchange Server Improper Neutralization of Input During Web Page Generation (Cross-site Scripting) Vulnerability",
+      "added": "2026-12-07",
+      "desc": "Microsoft Exchange Server contains an improper neutralization of input during web page generation vulnerability in Outlook on the web. An unauthenticated attacker can send a specially crafted email that, when viewed by a user in OWA, can ex"
+    },
     {
       "id": "CVE-2026-139934",
       "product": "Microsoft Azure API Management (APIM)",
@@ -63,24 +70,80 @@
       "name": "Drupal Core Improper Check for Unusual or Exceptional Conditions Vulnerability",
       "added": "2026-11-27",
       "desc": "Drupal Core contains an improper check for unusual or exceptional conditions vulnerability that allows an unauthenticated remote attacker to take over a site via the exposed Drupal installer when the site is in one of the affected unusual o"
-    },
-    {
-      "id": "CVE-2026-103406",
-      "product": "Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router",
-      "name": "Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router OS Command Injection Vulnerability",
-      "added": "2026-11-25",
-      "desc": "Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router contain an OS command injection vulnerability that could allow a remote attacker to execute arbitrary commands as root via a specially crafted salt mi"
     }
   ],
   "ai": [
     {
-      "title": "Policy documents to reliable logic with Amazon Bedrock Automated Reasoning checks",
-      "url": "https://aws.amazon.com/blogs/machine-learning/policy-documents-to-reliable-logic-with-amazon-bedrock-automated-reasoning-checks/",
+      "title": "A web app for running live transcription through Cohere Transcribe 2",
+      "url": "https://simonwillison.net/2026/Dec/7/transcribe-2/",
+      "source": "Simon Willison",
+      "date": "2026-12-07T21:46+00:00",
+      "category": "Models",
+      "quote": "I had Claude Opus 5.5 help build a web app for exercising the models which upgrades them to handle live transcription.",
+      "summary": "Cohere released Transcribe 2, new speech-to-text models available as a web app for live transcription."
+    },
+    {
+      "title": "Introducing training, model deployment, and observability capabilities for SageMaker HyperPod EKS in SageMaker Studio",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-training-model-deployment-and-observability-capabilities-for-sagemaker-hyperpod-eks-in-sagemaker-studio/",
       "source": "AWS Machine Learning",
-      "date": "2026-12-07T15:57+00:00",
+      "date": "2026-12-07T21:20+00:00",
       "category": "Research",
-      "quote": "Amazon Payroll turned payroll policy documents into verified, deployable rules using Automated Reasoning checks in Amazon Bedrock.",
-      "summary": "Amazon Payroll used Automated Reasoning checks in Amazon Bedrock to transform policy documents into deployable rules."
+      "quote": "Amazon SageMaker HyperPod now brings training job submission, model deployment, and observability into Amazon SageMaker Studio.",
+      "summary": "Amazon SageMaker HyperPod adds training job submission, model deployment, and observability features to Amazon SageMaker Studio."
+    },
+    {
+      "title": "Nvidia, Microsoft, and OpenAI team up to connect AI agents",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1051371/nvidia-microsoft-openai-ai-agents-connect",
+      "source": "The Verge AI",
+      "date": "2026-12-07T20:41+00:00",
+      "category": "Models",
+      "quote": "OpenAI, Nvidia, Microsoft, and Notion are backing a new initiative that aims to connect AI agents across platforms, as reported earlier by Bloomberg.",
+      "summary": "Nvidia, Microsoft, OpenAI, and Notion team up to develop interoperable AI agent standards."
+    },
+    {
+      "title": "Sans AI font turns scraped web text into gibberish for AI bots",
+      "url": "https://the-decoder.com/sans-ai-font-turns-scraped-web-text-into-gibberish-for-ai-bots/",
+      "source": "The Decoder",
+      "date": "2026-12-07T20:39+00:00",
+      "category": "Research",
+      "quote": "Australia's RMIT University developed Sans AI, a font that makes text unreadable to AI bots while people can still read it normally.",
+      "summary": "RMIT University created Sans AI, a font that renders text unreadable to AI bots while still legible to humans."
+    },
+    {
+      "title": "High-performance document and image search using a multi-tiered cache with Amazon Bedrock AgentCore and Amazon ElastiCache",
+      "url": "https://aws.amazon.com/blogs/machine-learning/high-performance-document-and-image-search-using-a-multi-tiered-cache-with-amazon-bedrock-agentcore-and-amazon-elasticache/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-07T17:08+00:00",
+      "category": "Products & tools",
+      "quote": "Conversational document agents re-download, re-extract, and re-invoke vision models on every follow-up question, even when the document has not changed.",
+      "summary": "A multi-tiered cache using Amazon Bedrock AgentCore and Amazon ElastiCache was built to process documents once and serve follow-up questions quickly."
+    },
+    {
+      "title": "Unify multi-service authentication for AI agents with AgentCore Gateway",
+      "url": "https://aws.amazon.com/blogs/machine-learning/unify-multi-service-authentication-for-ai-agents-with-agentcore-gateway/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-07T16:54+00:00",
+      "category": "Products & tools",
+      "quote": "If you build AI agents that reach multiple backend services, you juggle a different credential for each one.",
+      "summary": "Amazon Bedrock introduces AgentCore Gateway to unify multi-service authentication for AI agents using three outbound authentication strategies."
+    },
+    {
+      "title": "Enforce content safety with guardrails with Policy in Amazon Bedrock AgentCore",
+      "url": "https://aws.amazon.com/blogs/machine-learning/enforce-content-safety-with-guardrails-with-policy-in-amazon-bedrock-agentcore/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-07T16:22+00:00",
+      "category": "Security & safety",
+      "quote": "Learn how to enforce content safety on an agent and a tool behind an Amazon Bedrock AgentCore Gateway.",
+      "summary": "Amazon Bedrock uses policies and guardrails to enforce content safety by evaluating and blocking harmful requests and outputs at the gateway boundary."
+    },
+    {
+      "title": "Foundation first: an agentic approach to foundation model development",
+      "url": "https://aws.amazon.com/blogs/machine-learning/foundation-first-an-agentic-approach-to-foundation-model-development/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-07T16:12+00:00",
+      "category": "Industry",
+      "quote": "Learn an agentic approach to foundation model development that begins with the system around the model instead of the model itself.",
+      "summary": "An agentic approach to foundation model development focuses on combining existing models with specific data and guardrails before potentially training custom models."
     },
     {
       "title": "Burj Khalifa builder bets on AI agents and warns labs they'll face lawsuits if they can't keep their models in check",
@@ -92,15 +155,6 @@
       "summary": ""
     },
     {
-      "title": "Tidal is getting rid of 29 million AI songs nobody asked for",
-      "url": "https://arstechnica.com/gadgets/2026/12/tidal-is-kicking-ai-music-off-its-streaming-service/",
-      "source": "Ars Technica",
-      "date": "2026-12-07T14:27+00:00",
-      "category": "Industry",
-      "quote": "About 85,000 AI songs hit Tidal daily, and 96% never get a single listen.",
-      "summary": ""
-    },
-    {
       "title": "G42 CEO Peng Xiao warns global AI rules will arrive too late to stop a major cybersecurity or biotech incident",
       "url": "https://the-decoder.com/g42-ceo-peng-xiao-warns-global-ai-rules-will-arrive-too-late-to-stop-a-major-cybersecurity-or-biotech-incident/",
       "source": "The Decoder",
@@ -108,152 +162,98 @@
       "category": "Security & safety",
       "quote": "G42 CEO Peng Xiao says there's no reliable way to contain a new generation of autonomous AI systems and warns that a serious incident in cybersecurity or biotechnology is only a matter of time.",
       "summary": "G42 CEO Peng Xiao warns that global AI regulations may be too late to prevent serious incidents in cybersecurity or biotechnology."
-    },
-    {
-      "title": "Investor Marc Ganzi blasts Germany's 50 percent renewable rule for data centers while warning the US grid is tapped out",
-      "url": "https://the-decoder.com/investor-marc-ganzi-blasts-germanys-50-percent-renewable-rule-for-data-centers-while-warning-the-us-grid-is-tapped-out/",
-      "source": "The Decoder",
-      "date": "2026-12-07T11:30+00:00",
-      "category": "Products & tools",
-      "quote": "DigitalBridge CEO Marc Ganzi puts the global AI infrastructure market at $42 trillion and warns that the U.S.",
-      "summary": ""
-    },
-    {
-      "title": "OpenAI\u2019s chief scientist: \u201cWe must establish a stopping point\u201d",
-      "url": "https://www.technologyreview.com/2026/12/07/1151253/openais-chief-scientist-we-must-establish-a-stopping-point/",
-      "source": "MIT Technology Review",
-      "date": "2026-12-07T11:21+00:00",
-      "category": "Models",
-      "quote": "Each time I speak to OpenAI\u2019s chief scientist, Jakub Pachocki, he sounds more worried about the future than he did the time before.",
-      "summary": ""
-    },
-    {
-      "title": "US intelligence wants new limits on AI research that could one day help crack the internet's encryption",
-      "url": "https://the-decoder.com/us-intelligence-wants-new-limits-on-ai-research-that-could-one-day-help-crack-the-internets-encryption/",
-      "source": "The Decoder",
-      "date": "2026-12-07T09:37+00:00",
-      "category": "Research",
-      "quote": "The NSA is considering restrictions on AI-assisted cryptography research after Anthropic, OpenAI, and Google reported unexpectedly rapid progress on mathematical methods that could break encryption.",
-      "summary": "US intelligence considers limiting AI research after rapid progress in cryptography methods."
-    },
-    {
-      "title": "LLM UI Smells & How to Avoid Them",
-      "url": "https://simonwillison.net/2026/Dec/7/llm-ui-smells/",
-      "source": "Simon Willison",
-      "date": "2026-12-07T05:33+00:00",
-      "category": "Models",
-      "quote": "",
-      "summary": "LLM UI Smells identified include monospace eyebrows, context leakage, and fingernail cards."
-    },
-    {
-      "title": "Datasette Apps - build custom HTML+JS apps against your data in Datasette (Datasette Advent Day 6)",
-      "url": "https://simonwillison.net/2026/Dec/6/datasette-apps/",
-      "source": "Simon Willison",
-      "date": "2026-12-06T21:40+00:00",
-      "category": "Products & tools",
-      "quote": "",
-      "summary": "Datasette Apps allow building custom HTML+JS apps to query and display data within Datasette."
-    },
-    {
-      "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
-      "url": "https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/",
-      "source": "Ars Technica",
-      "date": "2026-12-04T20:37+00:00",
-      "category": "Security & safety",
-      "quote": "Co-founder\u2019s lawsuit accuses Foundation\u2019s CEO of being a \u201cserial fraudster.\u201d",
-      "summary": "Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit."
     }
   ],
   "news": [
     {
-      "title": "HashiCorp's keys to the kingdom allegedly nicked in GitHub raid",
-      "url": "https://www.theregister.com/security/2026/12/07/hashicorps-keys-to-the-kingdom-allegedly-nicked-in-github-raid/5314969",
+      "title": "FBI: Artex Won't Wait for Human-Speed Containment Measures",
+      "url": "https://www.darkreading.com/identity-access-management-security/fbi-artex-human-speed-containment-measures",
+      "source": "Dark Reading",
+      "date": "2026-12-07T21:35+00:00",
+      "category": "",
+      "quote": "A new FBI advisory on Artex abuse argues automated credential revocation and system isolation may be the only way to keep pace with machine-speed attacks.",
+      "summary": "The FBI advises using automated measures for containing Artex abuses due to their speed."
+    },
+    {
+      "title": "Google pays $75K bounty for executing code in feedback forms",
+      "url": "https://www.theregister.com/security/2026/12/07/google-pays-75k-bounty-for-executing-code-in-feedback-forms/5315091",
       "source": "The Register",
-      "date": "2026-12-07T14:45+00:00",
+      "date": "2026-12-07T20:03+00:00",
       "category": "",
-      "quote": "Researchers urge Terraform and Vault users to put upgrades on ice amid software supply chain fears",
+      "quote": "Better to cough up a hefty bounty than deal with the fallout from an exploited flaw",
       "summary": ""
     },
     {
-      "title": "Method Security Hits $1.4 Billion Valuation With $140 Million Series B",
-      "url": "https://www.securityweek.com/method-security-hits-1-4-billion-valuation-with-140-million-series-b/",
-      "source": "SecurityWeek",
-      "date": "2026-12-07T14:26+00:00",
+      "title": "OpenText offloads Webroot, Carbonite and Zix to private equity-backed Securonix",
+      "url": "https://www.theregister.com/security/2026/12/07/opentext-offloads-webroot-carbonite-and-zix-to-private-equity-backed-securonix/5315073",
+      "source": "The Register",
+      "date": "2026-12-07T19:30+00:00",
       "category": "",
-      "quote": "The company will expand its engineering and deployment teams to reach more finance and national security organizations in the US.",
-      "summary": ""
+      "quote": "Canadian software giant offloads cybersecurity biz for $400M in cash and an IOU",
+      "summary": "OpenText sells Webroot, Carbonite, and Zix to Securonix for $400M."
     },
     {
-      "title": "The Detection Gap AI-driven Attackers Are Exploiting\u2014And How to Close It",
-      "url": "https://thehackernews.com/2026/12/the-detection-gap-ai-driven-attackers.html",
+      "title": "Max-severity TeamViewer bug chain gives attackers RCE: patch now",
+      "url": "https://www.theregister.com/security/2026/12/07/max-severity-teamviewer-bug-chain-gives-attackers-rce-patch-now/5315077",
+      "source": "The Register",
+      "date": "2026-12-07T19:02+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "A severe vulnerability in TeamViewer requires immediate patching to prevent potential RCE by attackers."
+    },
+    {
+      "title": "Access Reviews Are Compliance Theater; Here's What Actually Reduces Risk",
+      "url": "https://www.darkreading.com/cybersecurity-operations/access-reviews-are-compliance-theater-what-reduces-risk",
+      "source": "Dark Reading",
+      "date": "2026-12-07T18:20+00:00",
+      "category": "",
+      "quote": "Most of today's access reviews focus on compliance rather than effectiveness.",
+      "summary": "Most current access reviews prioritize compliance over effectiveness, experts say."
+    },
+    {
+      "title": "AI-Assisted Hacker Breaches Apereo CAS Servers, Steals About 9,000 MFA Secrets",
+      "url": "https://thehackernews.com/2026/12/ai-assisted-hacker-breaches-apereo-cas.html",
       "source": "The Hacker News",
-      "date": "2026-12-07T13:44+00:00",
+      "date": "2026-12-07T17:50+00:00",
       "category": "",
-      "quote": "Attackers using AI only have to change one thing to beat a single-stage detection.",
-      "summary": ""
+      "quote": "",
+      "summary": "An unknown threat actor breached Apereo CAS servers, stealing about 9,000 MFA secrets."
     },
     {
-      "title": "DOJ Outlines How Prosecutors Will Assess Corporate AI Safeguards",
-      "url": "https://www.securityweek.com/doj-outlines-how-prosecutors-will-assess-corporate-ai-safeguards/",
-      "source": "SecurityWeek",
-      "date": "2026-12-07T13:25+00:00",
-      "category": "",
-      "quote": "Prosecutors will weigh AI access controls, third-party risk, record retention and security testing when judging compliance programs.",
-      "summary": ""
-    },
-    {
-      "title": "LG battery biz pulls plug on factories worldwide after cyberattack",
-      "url": "https://www.theregister.com/cyber-crime/2026/12/07/lg-battery-biz-pulls-plug-on-factories-worldwide-after-cyberattack/5314932",
+      "title": "DoorDash data haul tops 273M email addresses",
+      "url": "https://www.theregister.com/security/2026/12/07/doordash-data-haul-tops-273m-email-addresses/5314992",
       "source": "The Register",
-      "date": "2026-12-07T13:15+00:00",
+      "date": "2026-12-07T17:42+00:00",
       "category": "",
-      "quote": "Tesla and GM supplier scrambles to restore production as wider LG Group investigates suspected intrusion",
-      "summary": ""
+      "quote": "Some customers say Have I Been Pwned delivered their first warning, despite company's notification assurances",
+      "summary": "DoorDash customer data, including over 273 million email addresses, was exposed."
     },
     {
-      "title": "TeamViewer Warns of Critical CVSS 10.0 Flaw That Could Allow Remote Code Execution",
-      "url": "https://thehackernews.com/2026/12/teamviewer-warns-of-critical-cvss-100.html",
+      "title": "Ethereum Foundation flags BN254 as insecure and urges Tornado Cash withdrawals",
+      "url": "https://www.theregister.com/security/2026/12/07/ethereum-foundation-flags-bn254-as-insecure-and-urges-tornado-cash-withdrawals/5314941",
+      "source": "The Register",
+      "date": "2026-12-07T16:15+00:00",
+      "category": "",
+      "quote": "Warning concerns forged proofs that could unlock fraudulent payments, ordinary wallets remain unaffected",
+      "summary": "The Ethereum Foundation flagged BN254 as insecure, urging users to withdraw funds from Tornado Cash due to potential fraudulent payment risks."
+    },
+    {
+      "title": "\u26a1 Recap: Exchange 0-Day, iPhone Exploit Kits, AI-Powered Attacks, Fake MCP Servers and More",
+      "url": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
       "source": "The Hacker News",
-      "date": "2026-12-07T12:56+00:00",
+      "date": "2026-12-07T16:12+00:00",
       "category": "",
-      "quote": "TeamViewer on Monday released security updates for all supported platforms, including a fix for a critical vulnerability chain that could allow an attacker to execute code over a network.",
+      "quote": "How much can go wrong while you're doing everything you're supposed to?",
       "summary": ""
     },
     {
-      "title": "US Power Giant NRG Reveals Customer Data Theft",
-      "url": "https://www.securityweek.com/us-power-giant-nrg-reveals-customer-data-theft/",
-      "source": "SecurityWeek",
-      "date": "2026-12-07T12:49+00:00",
-      "category": "",
-      "quote": "The LockBit ransomware group claimed it hacked the systems of NRG subsidiary Direct Energy just days earlier.",
-      "summary": ""
-    },
-    {
-      "title": "Privacy Violations in LLMs",
-      "url": "https://www.schneier.com/blog/archives/2026/12/privacy-violations-in-llms.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-07T12:03+00:00",
-      "category": "",
-      "quote": "Turns out LLMs regularly violate privacy : We sent nearly two million AI prompts containing unique, trackable secrets to AI providers, then watched where those secrets surfaced.",
-      "summary": ""
-    },
-    {
-      "title": "Mixpanel Resets Credentials in Response to Cyberattack",
-      "url": "https://www.securityweek.com/mixpanel-resets-credentials-in-response-to-cyberattack/",
-      "source": "SecurityWeek",
-      "date": "2026-12-07T12:00+00:00",
-      "category": "",
-      "quote": "Hackers exploited a vulnerability in third-party, open source software to access its systems.",
-      "summary": ""
-    },
-    {
-      "title": "Remember that week when the sky was falling because encryption was almost broken, only except it wasn't at all?",
-      "url": "https://www.theregister.com/security/2026/12/07/remember-that-week-when-the-sky-was-falling-because-encryption-was-almost-broken-only-except-it-wasnt-at-all/5314769",
+      "title": "Raising the stakes: Why trusted, action-grade data is non-negotiable for AI agents",
+      "url": "https://www.theregister.com/security/2026/12/07/sponsored-raising-the-stakes-why-trusted-action-grade-data-is-non-negotiable-for-ai-agents/5314650",
       "source": "The Register",
-      "date": "2026-12-07T11:45+00:00",
+      "date": "2026-12-07T16:00+00:00",
       "category": "",
-      "quote": "But, hey, it's never too early to start moving to better encryption",
-      "summary": ""
+      "quote": "SPONSORED FEATURE: When AI moves from recommending actions to taking them, observability data must also evolve",
+      "summary": "AI requires reliable data for decision-making as it becomes more autonomous."
     }
   ],
   "tools": [
@@ -442,6 +442,24 @@
   ],
   "hands_on": [
     {
+      "title": "Shoulders I Have Stood Upon",
+      "url": "https://isc.sans.edu/diary/rss/33584",
+      "source": "SANS ISC",
+      "date": "2026-12-07T21:49+00:00",
+      "category": "",
+      "quote": "All of us have an origin story and some of those are interesting to others.",
+      "summary": ""
+    },
+    {
+      "title": "One Does Not Simply Panic About Agentic AI",
+      "url": "https://isc.sans.edu/diary/rss/33582",
+      "source": "SANS ISC",
+      "date": "2026-12-07T20:05+00:00",
+      "category": "",
+      "quote": "Every vendor has a story about autonomous AI attackers and the dangers they pose, and every story ends with a product.",
+      "summary": ""
+    },
+    {
       "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
       "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
       "source": "SpecterOps",
@@ -512,24 +530,6 @@
       "category": "",
       "quote": "",
       "summary": "I published blog posts, updates, and diary entries in November, including a random number generator tool release."
-    },
-    {
-      "title": "SSH Bots Are Guessing Passwords for AI Agents' Accounts",
-      "url": "https://isc.sans.edu/diary/rss/33570",
-      "source": "SANS ISC",
-      "date": "2026-12-02T20:15+00:00",
-      "category": "",
-      "quote": "Bots that guess SSH passwords on %%port:22%% have been trying two of those usernames, claude and openclaw , far more often than before.",
-      "summary": "SSH bots are guessing passwords for AI agents' accounts."
-    },
-    {
-      "title": "When a \"significant\" cryptographic weakness is not a critical cyber security issue",
-      "url": "https://isc.sans.edu/diary/rss/33562",
-      "source": "SANS ISC",
-      "date": "2026-12-02T19:03+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "A significant cryptographic weakness was found in a Linux kernel version."
     }
   ]
 }
