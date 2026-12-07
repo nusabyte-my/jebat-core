@@ -2,14 +2,19 @@ pub mod rpc;
 pub mod sidecar;
 pub mod telegram;
 
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use tauri::{Emitter, Manager, State};
+use tauri::{Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 use tokio::sync::Mutex;
+
 
 use rpc::RpcClient;
 
+
+// The WebUI server's port while this app runs it: 0 means "not started by us".
+static WEBUI_PORT: AtomicU16 = AtomicU16::new(0);
 pub struct Runtime(pub Arc<Mutex<Option<Arc<RpcClient>>>>);
 
 async fn client(runtime: &Runtime) -> Result<Arc<RpcClient>, String> {
@@ -452,6 +457,58 @@ fn telegram_status(gate: State<'_, TelegramGate>) -> serde_json::Value {
     serde_json::json!({ "running": running, "who": who })
 }
 
+/// Open (or focus) the WebUI window: the full dashboard, as a second window.
+///
+/// The WebUI server (FastAPI, port 8787 by default) is started here when it is
+/// not already answering, so one click gives the desktop both the agent
+/// workspace and the WebUI. If the server is already running (for example
+/// `jebat webui` was started separately) this only opens the window.
+#[tauri::command]
+async fn open_webui(app: tauri::AppHandle, port: u16) -> Result<serde_json::Value, String> {
+    let base = format!("http://127.0.0.1:{port}/webui/");
+
+    if app.get_webview_window("webui").is_none() {
+        // Start the WebUI server only if nothing answers on the port.
+        let running = tauri::async_runtime::spawn_blocking(move || {
+            std::net::TcpStream::connect_timeout(
+                &format!("127.0.0.1:{port}").parse().expect("a valid socket address"),
+                std::time::Duration::from_millis(300),
+            )
+            .is_ok()
+        })
+        .await
+        .unwrap_or(false);
+
+        if !running {
+            let python = std::env::var("JEBAT_PYTHON").unwrap_or_else(|_| "python3".to_string());
+            let child = tokio::process::Command::new(python)
+                .args(["-m", "jebat.services.webui.launch", "--host", "127.0.0.1", "--port", &port.to_string()])
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .kill_on_drop(false)
+                .spawn()
+                .map_err(|e| format!("could not start the WebUI server: {e}"))?;
+            WEBUI_PORT.store(port, Ordering::Relaxed);
+            // Keep the child: dropping it would leave it orphaned but unkillable on exit.
+            std::mem::forget(child);
+            // Give uvicorn a moment to bind before the window navigates.
+            tokio::time::sleep(Duration::from_millis(1500)).await;
+        }
+
+        WebviewWindowBuilder::new(&app, "webui", WebviewUrl::External(
+            base.parse().map_err(|e| format!("bad WebUI url: {e}"))?,
+        ))
+        .title("JEBAT WebUI")
+        .inner_size(1440.0, 900.0)
+        .min_inner_size(720.0, 480.0)
+        .build()
+        .map_err(|e| format!("could not open the WebUI window: {e}"))?;
+    } else if let Some(win) = app.get_webview_window("webui") {
+        let _ = win.set_focus();
+    }
+    Ok(serde_json::json!({ "url": base, "started": WEBUI_PORT.load(Ordering::Relaxed) == port }))
+}
+
 fn now_millis() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -481,7 +538,8 @@ pub fn run() {
             mcp_unpair,
             telegram_start,
             telegram_stop,
-            telegram_status
+            telegram_status,
+            open_webui
         ])
         .setup(|app| {
             // Never open larger than the screen: on small displays the
