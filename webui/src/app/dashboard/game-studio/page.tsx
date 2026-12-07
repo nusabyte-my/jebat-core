@@ -76,7 +76,9 @@ type BuildResult = {
   playtest: Playtest;
 };
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
+// Relative by default: the Next server rewrites /api/* to the JEBAT API
+// (next.config.js), so the studio works from any device that reaches the WebUI.
+const API = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 export default function GameStudioPage() {
   const [prompt, setPrompt] = React.useState('a hex strategy game defending a kampung');
