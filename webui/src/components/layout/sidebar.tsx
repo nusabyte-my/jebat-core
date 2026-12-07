@@ -263,9 +263,26 @@ function Account({ collapsed }: { collapsed: boolean }) {
   );
 }
 
+
+// The rail's collapsed state, shared with the layout: the content's left
+// offset must follow the rail's width, or collapsing it reclaims nothing.
+const RailContext = React.createContext<{ collapsed: boolean; setCollapsed: (v: boolean) => void }>({
+  collapsed: false,
+  setCollapsed: () => {},
+});
+
+export function useRail() {
+  return React.useContext(RailContext);
+}
+
+export function RailProvider({ children }: { children: React.ReactNode }) {
+  const [collapsed, setCollapsed] = React.useState(false);
+  const value = React.useMemo(() => ({ collapsed, setCollapsed }), [collapsed]);
+  return <RailContext.Provider value={value}>{children}</RailContext.Provider>;
+}
 export function Sidebar() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = React.useState(false);
+  const { collapsed, setCollapsed } = useRail();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const closeRef = React.useRef<HTMLButtonElement>(null);
 
