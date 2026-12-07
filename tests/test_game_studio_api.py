@@ -181,3 +181,18 @@ def test_image_status_endpoint_is_honest() -> None:
     assert "available" in body and "host" in body
     if not body["available"]:
         assert body["error"]
+
+
+def test_sprites_can_render_by_diffusion_when_a_server_runs() -> None:
+    from jebat.features.game_studio.image_gen import comfyui_status
+
+    r = client.post("/api/v1/game/sprites", json={"prompt": "a platformer", "render": "diffusion"})
+    if comfyui_status()["available"]:
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["render"] == "diffusion" and body["images"]["concept"]
+        import base64
+
+        assert base64.b64decode(body["images"]["concept"])[:8] == b"\x89PNG\r\n\x1a\n"
+    else:
+        assert r.status_code == 503
