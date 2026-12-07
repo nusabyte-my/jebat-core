@@ -73,8 +73,14 @@ def estimate_tokens(text: str, *, model: str = "", provider: str = "") -> int:
 
 
 def input_token_budget(context_window: int, max_output_tokens: int) -> int:
-    """Return the input capacity after reserving the requested completion."""
-    return max(0, int(context_window) - max(0, int(max_output_tokens)))
+    """Return the input capacity after reserving the requested completion.
+
+    The completion reserve is capped at half the window: a host that asks for
+    a 16k completion on a 16k window would otherwise leave the input a sliver
+    and the prompt would be truncated to nothing useful.
+    """
+    window = max(0, int(context_window))
+    return max(0, window - min(max(0, int(max_output_tokens)), window // 2))
 
 
 def budget_input(
@@ -110,20 +116,32 @@ def budget_input(
         prompt = truncate_to_token_budget(prompt, max(0, remaining - (total - budget)), model=model, provider=provider)
         total = count(_join_input(system, prompt))
     while prompt and total > budget:
-        prompt = prompt[:-1]
+        prompt = _chop_middle(prompt)
         total = count(_join_input(system, prompt))
     if total > budget:
         system = truncate_to_token_budget(system, budget, model=model, provider=provider)
         total = count(_join_input(system, prompt))
     while prompt and total > budget:
-        prompt = prompt[:-1]
+        prompt = _chop_middle(prompt)
         total = count(_join_input(system, prompt))
     while system and total > budget:
-        system = system[:-1]
+        system = _chop_middle(system)
         total = count(_join_input(system, prompt))
     return BudgetedInput(prompt, system, budget, total, True)
 
 
+def _chop_middle(text: str, amount: int = 8) -> str:
+    """Drop a few characters from the middle, keeping the head and the tail.
+
+    The tail is the latest context -- the user's task -- so a budget trim must
+    never cut it first; the old history in the middle is what can go.
+    """
+    if len(text) <= 2:
+        return text[:-1]
+    mid = len(text) // 2
+    start = max(1, mid - amount // 2)
+    end = min(len(text) - 1, start + amount)
+    return text[:start] + text[end:]
 def truncate_to_token_budget(text: str, budget: int, *, model: str = "", provider: str = "") -> str:
     """Truncate text by tokenizer estimate, preserving the beginning and latest context."""
     if budget <= 0:
