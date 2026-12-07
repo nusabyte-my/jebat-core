@@ -69,9 +69,22 @@ class OpenAIProviderImpl:
         t0 = time.perf_counter()
 
         collected_tokens: list[str] = []
+        stalls = 0
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
-                for raw_line in resp:
+                while True:
+                    try:
+                        raw_line = resp.readline()
+                    except TimeoutError:
+                        # A slow model pausing mid-stream is not a dead stream:
+                        # keep reading, give up only after several silent stalls.
+                        stalls += 1
+                        if stalls > 3:
+                            raise
+                        continue
+                    if not raw_line:
+                        break
+                    stalls = 0
                     line = raw_line.decode("utf-8").strip()
                     if not line or not line.startswith("data:"):
                         continue

@@ -666,7 +666,7 @@ class AgentLoop:
         self.messages: List[AgentMessage] = []
         self.max_iterations = 8
         # Output tokens per completion; a host may raise it per call.
-        self.max_output_tokens = 4096
+        self.max_output_tokens = 16000
         self.yolo = yolo
         self.auto_commit = auto_commit
         self.style = style  # "jebat" or "openmanus"
@@ -681,9 +681,46 @@ class AgentLoop:
             [f"{m.role.upper()}: {m.content}" for m in self.messages[-limit:]]
         )
 
+    def _complete_once(self, provider: str, model: str, prompt: str,
+                       temperature: float, budget: int,
+                       on_token=None) -> CompletionResponse:
+        impl = self.registry.get(provider)
+        if impl is None:
+            raise RuntimeError(f"unknown provider: {provider}")
+        req = CompletionRequest(provider=provider, model=model, prompt=prompt,
+                                temperature=temperature, max_tokens=budget)
+        # Stream when the host asked for live text and the provider can.
+        stream_fn = getattr(impl, "complete_stream", None)
+        if on_token is not None and stream_fn is not None:
+            response = stream_fn(req, on_token=on_token)
+        else:
+            response = impl.complete(req)
+        reported_tokens = getattr(response, "tokens_used", 0)
+        usage = usage_from_texts(
+            prompt,
+            response.text,
+            model=model,
+            provider=provider,
+            raw_usage={"total_tokens": reported_tokens} if reported_tokens else None,
+        )
+        return CompletionResponse(
+            text=response.text,
+            model=response.model,
+            provider=response.provider,
+            tokens_used=usage.total_tokens,
+            latency_ms=response.latency_ms,
+        )
+
     def _call_provider(self, prompt: str, provider: str, model: str,
-                        temperature: float = 0.2, max_tokens: int | None = None) -> CompletionResponse:
-        """Call the provider through the registry or fallback to ollama runner."""
+                        temperature: float = 0.2, max_tokens: int | None = None,
+                        fallback: Optional[dict] = None,
+                        on_token=None) -> CompletionResponse:
+        """Call the provider through the registry or fallback to ollama runner.
+
+        `fallback` is `{provider?, model}`: a second model to try when the
+        first call raises - a provider outage or a dead key should degrade,
+        not end the turn.
+        """
         budget = max_tokens if max_tokens is not None else self.max_output_tokens
         bounded = budget_input(
             prompt,
@@ -694,26 +731,20 @@ class AgentLoop:
         )
         impl = self.registry.get(provider)
         if impl:
-            req = CompletionRequest(provider=provider, model=model, prompt=bounded.prompt,
-                                    temperature=temperature, max_tokens=budget)
             try:
-                response = impl.complete(req)
-                reported_tokens = getattr(response, "tokens_used", 0)
-                usage = usage_from_texts(
-                    bounded.prompt,
-                    response.text,
-                    model=model,
-                    provider=provider,
-                    raw_usage={"total_tokens": reported_tokens} if reported_tokens else None,
-                )
-                return CompletionResponse(
-                    text=response.text,
-                    model=response.model,
-                    provider=response.provider,
-                    tokens_used=usage.total_tokens,
-                    latency_ms=response.latency_ms,
-                )
+                return self._complete_once(provider, model, bounded.prompt, temperature, budget, on_token=on_token)
             except Exception as exc:
+                fb_provider = str((fallback or {}).get("provider") or provider).strip()
+                fb_model = str((fallback or {}).get("model") or "").strip()
+                if fb_model and (fb_provider != provider or fb_model != model) \
+                        and self.registry.get(fb_provider):
+                    try:
+                        return self._complete_once(fb_provider, fb_model, bounded.prompt, temperature, budget, on_token=on_token)
+                    except Exception as fb_exc:
+                        return CompletionResponse(
+                            text=f"[JEBAT provider error: {exc}; fallback {fb_provider}/{fb_model} failed: {fb_exc}]",
+                            model=model, provider=provider,
+                        )
                 return CompletionResponse(text=f"[JEBAT provider error: {exc}]",
                                         model=model, provider=provider)
         # Fallback to ollama runner directly
@@ -729,7 +760,8 @@ class AgentLoop:
                                     model=model, provider=provider)
 
     def step(self, prompt: str, provider: Optional[str] = None,
-              model: Optional[str] = None, plan: bool = False) -> AgentStep:
+              model: Optional[str] = None, plan: bool = False,
+              fallback: Optional[dict] = None, on_token=None) -> AgentStep:
         provider_name = provider or self.default_provider
         model_name = model or self.model
 
@@ -795,6 +827,8 @@ class AgentLoop:
                 provider_name,
                 model_name,
                 temperature=0.2 if not plan else 0.4,
+                fallback=fallback,
+                on_token=on_token,
             )
             total_tokens += resp.tokens_used
             last_text = resp.text
@@ -901,7 +935,7 @@ class AgentLoop:
                 "citing only what you verified, and state explicitly what you could "
                 "not check."
             )
-            wrap_resp = self._call_provider(wrap_prompt, provider_name, model_name, temperature=0.2)
+            wrap_resp = self._call_provider(wrap_prompt, provider_name, model_name, temperature=0.2, fallback=fallback, on_token=on_token)
             total_tokens += wrap_resp.tokens_used
             last_text = wrap_resp.text
             if "FINAL_ANSWER:" in last_text:
@@ -916,7 +950,7 @@ class AgentLoop:
                 f"{working_conversation}\n\n"
                 "You have reached the maximum step limit. Summarize your findings and provide your FINAL_ANSWER:"
             )
-            wrap_resp = self._call_provider(wrap_prompt, provider_name, model_name, temperature=0.2)
+            wrap_resp = self._call_provider(wrap_prompt, provider_name, model_name, temperature=0.2, fallback=fallback, on_token=on_token)
             total_tokens += wrap_resp.tokens_used
             last_text = wrap_resp.text
             if "FINAL_ANSWER:" in last_text:

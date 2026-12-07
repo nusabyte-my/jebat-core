@@ -387,3 +387,201 @@ register_tool(
         "required": [],
     },
 )
+
+# ── Per-agent persistent sandbox ─────────────────────────────────────────
+#
+# One small Docker "VM" per agent: a long-lived container named
+# jebat-agent-<id>. Packages the agent installs survive between calls, so
+# each agent keeps its own toolset. Reset recreates it from the image.
+
+def agent_sandbox_exec(
+    agent_id: str,
+    code: str | None = None,
+    shell: str | None = None,
+    image: str = DEFAULT_DOCKER_IMAGE,
+    network: bool = False,
+    memory: str = DEFAULT_MEMORY_LIMIT,
+    cpu: float = DEFAULT_CPU_LIMIT,
+    timeout: int = DEFAULT_TIMEOUT,
+    reset: bool = False,
+    snapshot: bool = False,
+) -> SandboxResult:
+    """Run code or a shell command in this agent's own persistent container.
+
+    snapshot=True keeps the container's state as an image after the run, so a
+    recreated container starts with everything the agent installed before.
+    """
+    name = f"jebat-agent-{agent_id}"
+    snap_image = f"jebat-agent-{agent_id}:snap"
+    if not check_docker_available():
+        return SandboxResult(stderr="Docker not available.", exit_code=-1)
+
+    if reset:
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=30)
+
+    running = subprocess.run(
+        ["docker", "inspect", "-f", "{{.State.Running}}", name],
+        capture_output=True, text=True, timeout=20,
+    ).stdout.strip()
+    if running != "true":
+        # A stopped leftover container would block `docker run --name`.
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=30)
+        # Resume from the last snapshot when one exists.
+        has_snap = subprocess.run(
+            ["docker", "image", "inspect", snap_image],
+            capture_output=True, timeout=20,
+        ).returncode == 0
+        cmd = [
+            "docker", "run", "-d", "--name", name,
+            f"--memory={memory}", f"--cpus={cpu}", "--label", "jebat-sandbox",
+        ]
+        if not network:
+            cmd.append("--network=none")
+        cmd.extend([snap_image if has_snap else image, "sleep", "infinity"])
+        created = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        if created.returncode != 0:
+            return SandboxResult(stderr=created.stderr.strip() or "docker run failed", exit_code=created.returncode)
+
+    if code:
+        with tempfile.NamedTemporaryFile("w", suffix=".py", prefix="jebat_agent_", delete=False) as f:
+            f.write(code)
+            path = f.name
+        try:
+            subprocess.run(["docker", "cp", path, f"{name}:/tmp/agent_task.py"], capture_output=True, timeout=30)
+        finally:
+            os.unlink(path)
+        cmd = ["docker", "exec", name, "python", "/tmp/agent_task.py"]
+    elif shell:
+        cmd = ["docker", "exec", name, "sh", "-lc", shell]
+    else:
+        cmd = ["docker", "exec", name, "sh", "-lc", "uname -a && python --version && pip list 2>/dev/null | head -20"]
+
+    start_time = time.time()
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        if snapshot:
+            subprocess.run(["docker", "commit", name, snap_image], capture_output=True, timeout=120)
+        return SandboxResult(
+            stdout=result.stdout,
+            stderr=result.stderr,
+            exit_code=result.returncode,
+            timed_out=False,
+            container_id=name,
+            duration_ms=int((time.time() - start_time) * 1000),
+        )
+    except subprocess.TimeoutExpired:
+        return SandboxResult(
+            stderr=f"timed out after {timeout}s",
+            exit_code=-1,
+            timed_out=True,
+            container_id=name,
+            duration_ms=int((time.time() - start_time) * 1000),
+        )
+
+
+def _agent_sandbox_tool(**kwargs: Any) -> str:
+    """Tool-facing wrapper: readable output instead of a dataclass repr."""
+    result = agent_sandbox_exec(**kwargs)
+    if result.exit_code == 0:
+        return result.stdout or "(no output)"
+    parts = [f"exit {result.exit_code}"]
+    if result.stdout:
+        parts.append(result.stdout)
+    if result.stderr:
+        parts.append(result.stderr)
+    return "\n".join(parts)
+
+
+register_tool(
+    "agent_sandbox",
+    handler=_agent_sandbox_tool,
+    description="Run Python code or a shell command inside this agent's own persistent Docker sandbox (one container per agent, keeps installed packages between calls)",
+    schema={
+        "type": "object",
+        "properties": {
+            "agent_id": {"type": "string", "description": "Agent id (jebat, lekir, lekiu, sari)"},
+            "code": {"type": "string", "description": "Python code to run"},
+            "shell": {"type": "string", "description": "Shell command to run instead of code"},
+            "image": {"type": "string", "description": "Docker image", "default": "python:3.11-slim"},
+            "network": {"type": "boolean", "description": "Allow network access", "default": False},
+            "memory": {"type": "string", "description": "Memory limit", "default": "512m"},
+            "cpu": {"type": "number", "description": "CPU limit", "default": 1.0},
+            "timeout": {"type": "integer", "description": "Max run time in seconds", "default": 60},
+            "reset": {"type": "boolean", "description": "Recreate the container from the image", "default": False},
+        },
+        "required": ["agent_id"],
+    },
+)
+
+
+# ── Video creation ───────────────────────────────────────────────────────
+#
+# Turns a list of frame images into an mp4 on the host with ffmpeg, so an
+# agent can "create a video" from anything that can render frames (PIL,
+# matplotlib, canvas screenshots...). The desktop app plays the returned
+# path through media_data_url.
+
+def video_make(
+    frames: list[str],
+    fps: int = 10,
+    out_path: str | None = None,
+    loop_last: int = 0,
+) -> str:
+    """Encode base64 frames (png/jpg, raw or data URL) into an mp4. Returns the path."""
+    import base64
+    import shutil
+
+    if shutil.which("ffmpeg") is None:
+        raise RuntimeError("ffmpeg is not installed")
+    if not frames:
+        raise ValueError("frames is empty")
+    fps = max(1, min(60, int(fps)))
+
+    workdir = tempfile.mkdtemp(prefix="jebat_video_")
+    try:
+        for i, frame in enumerate(frames):
+            data = frame.split(",", 1)[1] if frame.startswith("data:") else frame
+            raw = base64.b64decode(data)
+            # One extension for every frame: ffmpeg probes the content, and a
+            # mixed set breaks the %05d sequence input.
+            with open(os.path.join(workdir, f"frame_{i:05d}.png"), "wb") as f:
+                f.write(raw)
+        if loop_last:
+            last = sorted(os.listdir(workdir))[-1]
+            for j in range(int(loop_last)):
+                shutil.copy(os.path.join(workdir, last), os.path.join(workdir, f"frame_{len(frames) + j:05d}.png"))
+        out = out_path or os.path.join(tempfile.gettempdir(), f"jebat_video_{int(time.time())}.mp4")
+        cmd = [
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-framerate", str(fps), "-start_number", "0",
+            "-i", os.path.join(workdir, "frame_%05d.png"),
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+            out,
+        ]
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip() or "ffmpeg failed")
+        return out
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+register_tool(
+    "video_make",
+    handler=video_make,
+    description="Create an mp4 video from a list of frame images (base64 png/jpg). Returns the file path; the desktop app can play it inline",
+    schema={
+        "type": "object",
+        "properties": {
+            "frames": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Frame images as base64 (raw or data URL), in order",
+            },
+            "fps": {"type": "integer", "description": "Frames per second", "default": 10},
+            "out_path": {"type": "string", "description": "Optional output path"},
+            "loop_last": {"type": "integer", "description": "Extra repeats of the last frame", "default": 0},
+        },
+        "required": ["frames"],
+    },
+)

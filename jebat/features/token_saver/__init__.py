@@ -1,19 +1,22 @@
-"""JEBAT Token Saver — RTK-style cache-aware cost governor.
+"""Juru Cermat — JEBAT's token governor (the Savings Clerk).
 
-Caveman-simple approach: track what's cached, don't re-count it,
-and bill the user honestly. No fluff, no stochastic parsing.
+Counts every token honestly and spends as few as possible. No fluff, no
+stochastic parsing, no invented savings: what it reports is what it measured.
 
-Three levers:
-  1. Cache tracking — log cache_creation + cache_read tokens separately
-  2. Tokenizer-based counting — use tiktoken when available, fallback conservatively
-  3. Rolling conversation compression — RTK-style: "we had a 30-turn convo, here's 3 lines"
+Five levers, each exposed over MCP as a ``juru_cermat_*`` tool:
+  1. Cache tracking   — log cache_creation + cache_read tokens separately
+  2. Token counting   — tiktoken when available, conservative 5-chars fallback
+  3. Pack             — repo files into one budgeted block, signatures only
+  4. Squash           — collapse verbose command/tool output before it hits context
+  5. Compression      — rolling conversation compression: "30-turn convo, 3 lines"
 
-This is the Juru Cermat (Savings Clerk) — watches every token.
+The compression and packing are lossy by design and say so in their output.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -219,10 +222,10 @@ def compress_conversation(
     # Keep the last N turns verbatim
     recent_turns = messages[-max_recent_turns:] if len(messages) > 1 else []
     recent_tokens = sum(msg_tokens(m) for m in recent_turns)
-    
+
     # Everything between first message and recent turns gets summarized
     middle = messages[1:-max_recent_turns] if len(messages) > max_recent_turns + 1 else []
-    
+
     # Summarize middle messages into one terse line
     if middle:
         roles_seen: set[str] = set()
@@ -235,31 +238,39 @@ def compress_conversation(
                     summary_parts.append(f"[{role}]")
                     roles_seen.add(role)
                 summary_parts.append(short[:60])
-        
+
         if summary_parts:
             summary_line = f"[Conversation compressed — {len(middle)} turns] " + " | ".join(summary_parts[:5])
             if len(summary_line) > summary_chars:
                 summary_line = summary_line[:summary_chars - 3] + "..."
-            
+
             compressed_tokens = count_tokens(summary_line)
             if compressed_tokens + recent_tokens <= remaining:
                 result.append({"role": "system", "content": summary_line})
                 remaining -= compressed_tokens
-    
-    # Add recent turns (newest first to fit budget)
+
+    # Add recent turns in chronological order. When the budget runs short the
+    # newest turns win, but older recent turns are still kept if they fit: an
+    # oversize message is truncated to a fair share of what is left rather
+    # than consuming the whole budget and starving the turns before it.
+    kept: list[dict[str, str]] = []
     for msg in reversed(recent_turns):
+        pending = len(recent_turns) - len(kept)
         t = msg_tokens(msg)
         if t <= remaining:
-            result.append(msg)
+            kept.append(msg)
             remaining -= t
-        else:
-            # Truncate the content of the last message to fit
-            content = msg.get("content", "")
-            if content:
-                content = content[:max(80, remaining * 5)]
-                result.append({**msg, "content": content})
-            break
-    
+            continue
+        # Truncate this message to its share of the remaining budget so every
+        # turn older than it still has room; drop it only if nothing is left.
+        share = remaining // pending if pending > 0 else 0
+        content = msg.get("content", "")
+        if content and share > 0:
+            kept.append({**msg, "content": content[:share * 5]})
+            remaining -= share
+    kept.reverse()
+    result.extend(kept)
+
     return result
 
 # ── Cost-aware model selection ──────────────────────────────────────────────
@@ -348,3 +359,125 @@ def format_live_summary() -> str:
         pass
 
     return "\n".join(lines)
+
+
+# ── Pack: repo files into one budgeted block ───────────────────────────────
+
+_SIGNATURE_RE = re.compile(
+    r"^\s*(?:@\w[\w.]*\s*$|"                       # bare decorator line
+    r"(?:from\s+[\w.]+\s+import|import)\s.+|"       # imports
+    r"(?:(?:async\s+)?def\s+\w+\s*\([^)]*\)\s*(?:->\s*[^:]+)?\s*:|class\s+\w+[^:]*:)\s*$|"  # def / class headers
+    r"#\s*.{0,80})",                               # comments, bounded
+    re.MULTILINE,
+)
+
+
+def pack_files(
+    paths: list[str],
+    *,
+    max_tokens: int = 4000,
+    signatures_only: bool = False,
+) -> dict[str, Any]:
+    """Pack files into one block under a token budget (Repomix/Aider style).
+
+    ``signatures_only`` keeps imports, decorators, def/class headers and
+    comments, dropping bodies. Loss is reported, never hidden: the result
+    states which files were skipped and whether each was thinned or cut.
+    """
+    blocks: list[str] = []
+    used = 0
+    packed: list[str] = []
+    thinned: list[str] = []
+    cut: list[str] = []
+    skipped: list[str] = []
+    for raw in paths:
+        p = Path(raw).expanduser()
+        try:
+            if not p.is_file():
+                skipped.append(raw)
+                continue
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            skipped.append(raw)
+            continue
+        full_tokens = count_tokens(text)
+        if signatures_only:
+            kept_lines = [m.group(0).rstrip() for m in _SIGNATURE_RE.finditer(text)]
+            body = "\n".join(kept_lines)
+            mode = "signatures"
+        else:
+            body = text
+            mode = "full"
+        body_tokens = count_tokens(body)
+        header = f"### {raw} ({mode}, {full_tokens} tokens)"
+        cost = count_tokens(header) + body_tokens + 2
+        if used + cost > max_tokens:
+            (cut if mode == "full" else thinned).append(raw)
+            continue
+        blocks.append(f"{header}\n{body}\n")
+        used += cost
+        packed.append(raw)
+    return {
+        "content": "".join(blocks),
+        "tokens": used,
+        "packed": packed,
+        "cut": cut,
+        "thinned": thinned,
+        "skipped": skipped,
+        "lossy": bool(cut or thinned or skipped or signatures_only),
+    }
+
+
+def squash_output(text: str, *, max_lines: int = 200, max_line_chars: int = 400) -> dict[str, Any]:
+    """Collapse verbose command/tool output before it reaches context.
+
+    Deterministic, no model call: bound every line, run-length repeated
+    lines, squeeze blank runs, then keep head and tail with an explicit
+    elision marker. The marker always states how many lines were dropped so
+    the caller never mistakes a squashed result for the full one.
+    """
+    if not text:
+        return {"content": "", "lines_in": 0, "lines_out": 0, "elided": 0, "lossy": False}
+    lines_in = text.splitlines()
+    trailing_newline = text.endswith("\n")
+    worked: list[str] = []
+    prev: str | None = None
+    run = 0
+    for line in lines_in:
+        if len(line) > max_line_chars:
+            line = line[:max_line_chars] + f" …(+{len(line) - max_line_chars} chars)"
+        if line == prev:
+            run += 1
+            continue
+        if run >= 3:
+            worked.append(f"  … repeated {run} more time{'s' if run != 1 else ''}")
+        worked.append(line)
+        prev = line
+        run = 0
+    if run >= 3:
+        worked.append(f"  … repeated {run} more time{'s' if run != 1 else ''}")
+
+    # squeeze runs of 2+ blank lines down to one
+    squeezed: list[str] = []
+    for line in worked:
+        if line.strip() == "" and squeezed and squeezed[-1].strip() == "":
+            continue
+        squeezed.append(line)
+    worked = squeezed
+
+    if len(worked) <= max_lines:
+        out = worked
+        elided = 0
+    else:
+        head = max_lines // 2
+        tail = max_lines - head
+        elided = len(worked) - max_lines
+        out = worked[:head] + [f"… {elided} lines elided ({len(worked)} total) …"] + worked[-tail:]
+    content = "\n".join(out) + ("\n" if trailing_newline and elided == 0 else "")
+    return {
+        "content": content,
+        "lines_in": len(lines_in),
+        "lines_out": len(out),
+        "elided": elided,
+        "lossy": content != text,
+    }
