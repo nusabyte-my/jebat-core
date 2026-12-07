@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JEBAT news -- CVE</title>
+<meta name="description" content="JEBAT news: AI, tools, ideas and CVEs, from the sovereign AI workstation." />
+<meta property="og:title" content="JEBAT news -- CVE" />
+<meta property="og:site_name" content="JEBAT" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://jebat.online/assets/Jebat-Transparent.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="../../assets/favicon.png" />
+<link rel="canonical" href="https://jebat.online/news/cve/index.html" />
+<style>
+:root{--paper:#F7F4EE;--card:#FFFFFF;--ink:#141816;--slate:#5B6560;--line:rgba(20,24,22,.10);
+--copper:#C97A40;--pucuk:#2F6F55;--mono:'IBM Plex Mono',ui-monospace,monospace;
+--display:'Poppins',sans-serif;--body:'Lato',system-ui,sans-serif}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:32px 24px 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;
+border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+.brand{font-family:var(--display);font-weight:600;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand i{font-style:normal;color:var(--copper)}
+.top nav a{font-family:var(--mono);font-size:12px;color:var(--slate);text-decoration:none;margin-left:16px}
+.top nav a:hover{color:var(--ink)}
+.lanes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.lanes a{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+padding:5px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--slate);background:var(--card)}
+.lanes a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.day{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+color:var(--slate);padding:18px 0 4px;border-bottom:1px solid var(--line)}
+.cve-row a.id{color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:12px}
+.cve-row a.id:hover{color:var(--copper);text-decoration:underline}
+.entry{border-bottom:1px solid var(--line);padding:16px 0}
+.entry h2{font-family:var(--display);font-size:17px;font-weight:600;line-height:1.35}
+.entry h2 a{text-decoration:none}
+.entry h2 a:hover{color:var(--copper)}
+.meta{font-family:var(--mono);font-size:11px;color:var(--slate);margin:4px 0 6px;display:flex;gap:10px;flex-wrap:wrap}
+.meta .lane{color:var(--copper);text-transform:uppercase;letter-spacing:.08em}
+.summary{font-size:14.5px;color:var(--slate)}
+.summary a.more{color:var(--pucuk);text-decoration:none;font-family:var(--mono);font-size:12px;margin-left:4px}
+.cve-row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:baseline;
+font-family:var(--mono);font-size:12px;padding:8px 0;border-bottom:1px dotted var(--line)}
+.cve-row .id{color:var(--copper)}
+.cve-row .prod{color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cve-row time{color:var(--slate)}
+article h1{font-family:var(--display);font-size:26px;line-height:1.3;margin:8px 0 12px}
+article .meta{margin-bottom:16px}
+blockquote{border-left:3px solid var(--copper);margin:16px 0;padding:4px 0 4px 16px;color:var(--slate)}
+.source{font-family:var(--mono);font-size:12px;margin-top:24px}
+.source a{color:var(--pucuk);text-decoration:none}
+.back{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--slate);display:inline-block;margin-bottom:8px}
+.back:hover{color:var(--ink)}
+.nothing{color:var(--slate);padding:24px 0}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);
+font-family:var(--mono);font-size:11px;color:var(--slate);display:flex;justify-content:space-between}
+@media(max-width:640px){.cve-row{grid-template-columns:1fr}.top nav a{margin-left:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="../../index.html"><i>&#9670;</i> JEBAT</a>
+  <nav><a href="../../news/index.html">news</a><a href="../../docs.html">docs</a><a href="../../index.html">home</a><a href="../../news/feed.xml">rss</a></nav>
+</header>
+<main>
+<h1 style="font-family:var(--display);font-size:24px;margin-bottom:8px">Latest</h1>
+<p class="meta">updated 2026-12-07 10:09 UTC</p>
+<div class="lanes"><a href="../index.html" class="">All</a><a href="../news/index.html" class="">News (10)</a><a href="../ai/index.html" class="">AI (10)</a><a href="../tools/index.html" class="">Tools (10)</a><a href="../ideas/index.html" class="">Ideas (10)</a><a href="../hands_on/index.html" class="">Hands-on (10)</a><a href="../cve/index.html" class="on">CVE (10)</a></div>
+<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-139934" target="_blank" rel="noopener">CVE-2026-139934</a><span class="prod" title="Microsoft Azure API Management contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to send specially crafted requests to affected APIM Classic instances and perform unauthorized administrative op">Microsoft Azure API Management (APIM)</span><time datetime="2026-12-04">2026-12-04</time></div>
+<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-80325" target="_blank" rel="noopener">CVE-2026-80325</a><span class="prod" title="Ping Identity PingIDM contains an incorrect permission assignment for critical resource vulnerability that allows an authenticated user to use policy object validation to execute arbitrary scripts on the IDM server. This could allow a user ">Ping Identity PingIDM</span><time datetime="2026-12-04">2026-12-04</time></div>
+<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-80326" target="_blank" rel="noopener">CVE-2026-80326</a><span class="prod" title="Ping Identity PingIDM contains an improper preservation of permissions vulnerability that allows a lower privileged user to bypass field-level access controls through managed object copying. This could allow a user to obtain elevated privil">Ping Identity PingIDM</span><time datetime="2026-12-04">2026-12-04</time></div>
+<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-87887" target="_blank" rel="noopener">CVE-2026-87887</a><span class="prod" title="Acronis Backup plugin for cPanel &amp; WHM and Acronis Backup extension for Plesk contain an incorrect authorization vulnerability that allows for sensitive information disclosure.">Acronis Acronis Backup</span><time datetime="2026-12-03">2026-12-03</time></div>
+<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-125160" target="_blank" rel="noopener">CVE-2026-125160</a><span class="prod" title="TYPO3 CMS contains a generation of error message containing sensitive information vulnerability that could allow an unauthenticated remote attacker to disclose upload storage paths and determine the public URL of attacker-uploaded files, po">TYPO3 TYPO3 CMS</span><time datetime="2026-11-30">2026-11-30</time></div>
+<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-61500" target="_blank" rel="noopener">CVE-2026-61500</a><span class="prod" title="Rejetto HTTP File Server (HFS) contains a use of cryptographically weak pseudo-random number generator vulnerability that allows an unauthenticated remote attacker to recover the session-cookie signing key from predictable values in login r">Rejetto HTTP File Server (HFS)</span><time datetime="2026-11-30">2026-11-30</time></div>
+<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-120705" target="_blank" rel="noopener">CVE-2026-120705</a><span class="prod" title="OsGeo GeoServer contains an XML injection vulnerability that allows an unauthenticated remote attacker to cause the server to read local text files accessible to the GeoServer process or fetch attacker-specified HTTP or HTTPS URLs via a cra">OSGeo GeoServer</span><time datetime="2026-11-27">2026-11-27</time></div>
+<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-129243" target="_blank" rel="noopener">CVE-2026-129243</a><span class="prod" title="GeoServer contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to bypass service-level role checks and invoke operations protected solely by those checks via a request with a prefixed service para">OSGeo GeoServer</span><time datetime="2026-11-27">2026-11-27</time></div>
+<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-136716" target="_blank" rel="noopener">CVE-2026-136716</a><span class="prod" title="Drupal Core contains an improper check for unusual or exceptional conditions vulnerability that allows an unauthenticated remote attacker to take over a site via the exposed Drupal installer when the site is in one of the affected unusual o">Drupal Core</span><time datetime="2026-11-27">2026-11-27</time></div>
+<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-103406" target="_blank" rel="noopener">CVE-2026-103406</a><span class="prod" title="Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router contain an OS command injection vulnerability that could allow a remote attacker to execute arbitrary commands as root via a specially crafted salt mi">Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router</span><time datetime="2026-11-25">2026-11-25</time></div>
+</main>
+<footer><span>JEBAT &middot; NusaByte</span><span>generated by scripts/gen_news.py</span></footer>
+</div>
+</body>
+</html>
