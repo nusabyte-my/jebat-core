@@ -276,6 +276,9 @@
   .feat:hover { border-color: var(--jc-accent); box-shadow: var(--jc-sh-ink); }
   .feat h3 { margin: 0; font-size: 15px; letter-spacing: -.01em; color: var(--jc-ink); display: flex; align-items: center; gap: 8px; }
   .feat h3::before { content: ""; width: 8px; height: 8px; flex: none; background: var(--jc-keris) center/contain no-repeat; }
+  .feat-desktop-body { display: flex; align-items: flex-start; gap: 12px; }
+  .feat-desktop-body img { width: 48px; height: 48px; flex: none; border-radius: 10px; background: var(--jc-dark); }
+  .feat-desktop-body p { margin: 0; }
   .feat p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--jc-slate); }
   .feat .mono { font-family: var(--jc-mono); font-size: 12px; }
   @media (max-width: 980px) { .feat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
@@ -738,6 +741,7 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .</pre>
     </div>
     <div class="feat-grid">
       <div class="feat"><h3>Agent workstation</h3><p>One REPL, one daemon across linked machines, agents living outside it -- close the app and they keep working. Streaming answers, session resume and fork, slash-command palette, tool-call cards.</p></div>
+      <div class="feat feat-desktop"><h3>JEBAT Desktop</h3><div class="feat-desktop-body"><img src="assets/jebat-desktop-avatar.png" alt="" width="64" height="64" loading="lazy"><p>The same workstation as a native app (Tauri, Linux / macOS / Windows): the Balai workspace with your agents, channels, autonomy dial, sandboxed Forge, inbox and ledger. Its rail opens the full WebUI dashboard in its own window -- one app, both interfaces.</p></div></div>
       <div class="feat"><h3>Agentix</h3><p>Solution lifecycle -- create, build, eval, deploy, run -- from reflex, flow or lattice archetypes, with 30 shipped specialist doctrines, team pipelines, parallel runs and a run registry that records every conversation.</p></div>
       <div class="feat"><h3>MCP, both directions</h3><p>The server exposes every registered tool over stdio or stateless Streamable HTTP (revisions 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25 and 2026-07-28); the client calls other MCP servers as native tools. Tool packs, profiles, allowlists, 14 workflow prompts and live resources.</p></div>
       <div class="feat"><h3>Sovereign memory</h3><p>Six memory types (working, episodic, semantic, procedural, emotional, prospective) in your own SQLite, with optional vector retrieval through Ghost DB -- an embedded, offline vector database built on sqlite-vec.</p></div>
