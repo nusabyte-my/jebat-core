@@ -16,11 +16,19 @@ def test_build_game_web_end_to_end(tmp_path) -> None:
     assert data["digest"] == result.spec.digest()
 
 
-def test_build_game_godot_is_structural(tmp_path) -> None:
+def test_build_game_godot_plays_when_the_engine_is_here(tmp_path) -> None:
+    import shutil
+
     result = build_game("a tower defense", tmp_path / "godot", engine="godot")
-    assert result.engine == "godot" and result.playtest.ran is False
-    assert "structurally checked" in result.playtest.error
+    assert result.engine == "godot"
     assert (tmp_path / "godot" / "project.godot").exists()
+    if shutil.which("godot"):
+        # the engine is installed: the project is really played
+        assert result.playtest.ran is True
+        assert result.playtest.won is True
+    else:
+        assert result.playtest.ran is False
+        assert "structurally checked" in result.playtest.error
 
 
 def test_playtest_reports_a_broken_project(tmp_path) -> None:
