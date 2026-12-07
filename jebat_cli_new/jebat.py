@@ -2379,7 +2379,38 @@ class Agent:
         )
         return total_chars // 4
 
-    def _call_llm(self, messages, provider=None, model=None):
+    def _provider_impl(self, cfg) -> Any:
+        """The implementation class for a provider config's kind."""
+        kind = cfg.kind.lower()
+        if kind == "ollama":
+            return OllamaProviderImpl(cfg)
+        if kind == "openai":
+            return OpenAIProviderImpl(cfg)
+        if kind == "anthropic":
+            return AnthropicProviderImpl(cfg)
+        if kind == "gemini":
+            return GeminiProviderImpl(cfg)
+        if kind == "github":
+            return GitHubModelsProviderImpl(cfg)
+        if kind in CUSTOM_PROVIDER_IDS or kind in OPENAI_COMPAT_KINDS:
+            return OpenAIProviderImpl(cfg)
+        return OllamaProviderImpl(cfg)
+
+    def _complete_with(self, cfg, prompt, model, on_token=None) -> CompletionResponse:
+        req = CompletionRequest(
+            provider=cfg.kind, model=model or cfg.model,
+            prompt=prompt, temperature=0.2,
+            max_tokens=getattr(self, "max_output_tokens", 16000)
+        )
+        impl = self._provider_impl(cfg)
+        # Providers that can stream do so when a host asked for live text;
+        # everyone else keeps the one-shot path.
+        stream_fn = getattr(impl, "complete_stream", None)
+        if on_token is not None and stream_fn is not None:
+            return stream_fn(req, on_token=on_token)
+        return impl.complete(req)
+
+    def _call_llm(self, messages, provider=None, model=None, fallback=None, on_token=None) -> CompletionResponse:
         cfg = self.registry.get_active()
         if provider:
             cfg = self.registry.configs.get(provider)
@@ -2387,36 +2418,29 @@ class Agent:
             return CompletionResponse(text="Error: no provider configured.", model="", provider="")
         self.spinner.start("JEBAT thinking")
         try:
-            kind = cfg.kind.lower()
             # Prepend mode system prompt
             mode_info = MODES.get(self.mode, MODES["code"])
             mode_prefix = mode_info.get("system", "") + "\n\n" if self.mode != "code" else ""
             prompt = mode_prefix + (messages[-1]["content"] if messages else "")
-            req = CompletionRequest(
-                provider=cfg.kind, model=model or cfg.model,
-                prompt=prompt, temperature=0.2,
-                max_tokens=getattr(self, "max_output_tokens", 4096)
-            )
-            if kind == "ollama":
-                provider_impl = OllamaProviderImpl(cfg)
-            elif kind == "openai":
-                provider_impl = OpenAIProviderImpl(cfg)
-            elif kind == "anthropic":
-                provider_impl = AnthropicProviderImpl(cfg)
-            elif kind == "gemini":
-                provider_impl = GeminiProviderImpl(cfg)
-            elif kind == "github":
-                provider_impl = GitHubModelsProviderImpl(cfg)
-            elif kind in CUSTOM_PROVIDER_IDS or kind in OPENAI_COMPAT_KINDS:
-                provider_impl = OpenAIProviderImpl(cfg)
-            else:
-                provider_impl = OllamaProviderImpl(cfg)
-            resp = provider_impl.complete(req)
-        except Exception as e:
+            try:
+                return self._complete_with(cfg, prompt, model, on_token=on_token)
+            except Exception as primary_exc:
+                # A provider outage or dead key should degrade to the configured
+                # fallback model, not end the turn.
+                fb = fallback if isinstance(fallback, dict) else {}
+                fb_model = str(fb.get("model") or "").strip()
+                fb_cfg = self.registry.configs.get(str(fb.get("provider") or "")) if fb.get("provider") else cfg
+                if not (fb_model and fb_cfg and (fb_cfg.id != cfg.id or fb_model != (model or cfg.model))):
+                    raise ProviderError(f"{type(primary_exc).__name__}: {primary_exc}") from primary_exc
+                try:
+                    return self._complete_with(fb_cfg, prompt, fb_model, on_token=on_token)
+                except Exception as fb_exc:
+                    raise ProviderError(
+                        f"{type(primary_exc).__name__}: {primary_exc}; "
+                        f"fallback {fb_cfg.id}/{fb_model} failed: {fb_exc}"
+                    ) from fb_exc
+        finally:
             self.spinner.stop()
-            raise ProviderError(f"{type(e).__name__}: {e}") from e
-        self.spinner.stop()
-        return resp
 
     def _get_relevant_memory(self, task):
         """Context memory loop — retrieve relevant memories before each task."""
@@ -2526,7 +2550,7 @@ class Agent:
             req = CompletionRequest(
                 provider=cfg.kind, model=cfg.model,
                 prompt=prompt, temperature=0.2,
-                max_tokens=getattr(self, "max_output_tokens", 4096)
+                max_tokens=getattr(self, "max_output_tokens", 16000)
             )
             if kind == "ollama":
                 provider_impl = OllamaProviderImpl(cfg)
@@ -2545,7 +2569,7 @@ class Agent:
         self.spinner.stop()
         return resp
 
-    def step(self, task: str, provider=None, model=None) -> AgentStep:
+    def step(self, task: str, provider=None, model=None, fallback=None, on_token=None) -> AgentStep:
         """Execute a single task with tool loop."""
         self.iterations = 0
         tool_actions = []
@@ -2574,7 +2598,9 @@ class Agent:
 
         while self.iterations < 10:
             self.iterations += 1
-            resp = self._call_llm(messages, provider=provider, model=model)
+            resp = self._call_llm(messages, provider=provider, model=model, fallback=fallback, on_token=on_token)
+            # A fallback call answers under its own model id; report what ran.
+            model_str = resp.model or model_str
             text = resp.text
             self.total_tokens += resp.tokens_used
             self.total_latency += resp.latency_ms
