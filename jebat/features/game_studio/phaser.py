@@ -38,6 +38,11 @@ _LOGic_JS = r"""// Jebat game logic -- pure, deterministic, no Phaser.
 // Generated from a GameSpec; edit the spec, not this file.
 const SPEC = __SPEC__;
 
+// entity id -> its own sprite (data URI), from image_gen.entity_sprites; a kind
+// whose entities are not listed falls back to SPRITES_BY_KIND, then to the drawn rect.
+const SPRITES = __SPRITES__;
+const SPRITES_BY_KIND = __SPRITES_BY_KIND__;
+
 function mulberry32(a) {
   return function () {
     a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -186,7 +191,7 @@ function play(name) {
   } catch (e) { /* sound is feedback, never a failure */ }
 }
 
-const api = { SPEC, WIDTH, HEIGHT, spawn, step, objectivesMet, play, SFX };
+const api = { SPEC, SPRITES, SPRITES_BY_KIND, WIDTH, HEIGHT, spawn, step, objectivesMet, play, SFX };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (typeof window !== "undefined") window.JebatLogic = api;
 """
@@ -203,6 +208,10 @@ class MainScene extends Phaser.Scene {
     this.hud = this.add.text(16, 16, "", {
       fontFamily: "monospace", fontSize: "16px", color: "__INK__",
     });
+    // One texture per entity (and per kind, for the unlisted ones), loaded from
+    // the data-URI sprites embedded in logic.js -- no asset server, no fetch.
+    const urls = { ...LOGIC.SPRITES_BY_KIND, ...LOGIC.SPRITES };
+    for (const [key, url] of Object.entries(urls)) this.textures.addBase64(key, url);
     this.cursors = this.input.keyboard.createCursorKeys();
     this.keys = this.input.keyboard.addKeys("W,A,S,D,SPACE");
   }
@@ -219,8 +228,15 @@ class MainScene extends Phaser.Scene {
     const s = this.state, g = this.g;
     g.clear();
     for (const e of s.entities) {
+      if (e.kind === "item" && e.collected) continue;
+      const key = LOGIC.SPRITES[e.id] || LOGIC.SPRITES_BY_KIND[e.kind];
+      // id's own sprite first, then the kind's, then the drawn rectangle.
+      if (key && this.textures.exists(key)) {
+        this.add.image(e.x + e.w / 2, e.y + e.h / 2, key).setDisplaySize(e.w, e.h).setDepth(1);
+        continue;
+      }
       if (e.kind === "tile") g.fillStyle(0x3b342c, 1);
-      else if (e.kind === "item") { if (e.collected) continue; g.fillStyle(0xd9a441, 1); }
+      else if (e.kind === "item") g.fillStyle(0xd9a441, 1);
       else if (e.kind === "enemy") g.fillStyle(0xb8453f, 1);
       else if (e.kind === "goal") g.fillStyle(0x6fa86f, 1);
       else if (e.kind === "player") g.fillStyle(0xe8e2d8, 1);
@@ -290,6 +306,13 @@ def _palette(spec: GameSpec) -> tuple[str, str, str]:
     return paper, ink, accent
 
 
+def _data_uri(png: bytes) -> str:
+    """A PNG as a data URI, so a generated game needs no asset server."""
+    import base64
+
+    return "data:image/png;base64," + base64.b64encode(png).decode()
+
+
 def build_phaser_project(spec: GameSpec | dict[str, Any], phaser_url: str = DEFAULT_PHASER_URL) -> GeneratedProject:
     """Compile a spec into a playable Phaser project (no build step)."""
     if not isinstance(spec, GameSpec):
@@ -297,10 +320,22 @@ def build_phaser_project(spec: GameSpec | dict[str, Any], phaser_url: str = DEFA
     paper, ink, _accent = _palette(spec)
     spec_json = json.dumps(spec.model_dump(), indent=None)
 
+
+    import base64
+
+    from jebat.features.game_studio.image_gen import entity_sprites
     from jebat.features.game_studio.sound import sfx_kit
 
-    kit = {name: __import__("base64").b64encode(data).decode() for name, data in sfx_kit().items()}
-    logic = _LOGic_JS.replace("__SPEC__", spec_json).replace("__SFX__", json.dumps(kit))
+    kit = {name: base64.b64encode(data).decode() for name, data in sfx_kit().items()}
+    art = entity_sprites(spec)
+    sprites = {e.entity_id: _data_uri(e.png) for e in art.entities}
+    sprites_by_kind = {kind: _data_uri(data) for kind, data in art.by_kind.items()}
+    logic = (
+        _LOGic_JS.replace("__SPEC__", spec_json)
+        .replace("__SFX__", json.dumps(kit))
+        .replace("__SPRITES__", json.dumps(sprites))
+        .replace("__SPRITES_BY_KIND__", json.dumps(sprites_by_kind))
+    )
     game = _GAME_JS.replace("__INK__", ink).replace("__PAPER__", paper)
     title = spec.title or spec.id
     index = (

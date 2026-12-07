@@ -66,6 +66,8 @@ _GAME_GD = r"""extends Node2D
 
 const SPEC := __SPEC__
 
+
+const SPRITE_PNGS := __SPRITE_PNGS__
 const WIDTH := 960.0
 const HEIGHT := 540.0
 const GROUND := 440.0
@@ -75,11 +77,29 @@ var score := 0
 var won := false
 var entities: Array = []
 var player: Dictionary = {}
+# entity id -> its own texture, and kind -> the kind's; both loaded from the
+# embedded PNGs, so an entity with no art falls back to its kind's, then a rect.
+var sprites: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
     var scene: Dictionary = SPEC["scenes"][0]
     rng.seed = int(scene.get("seed", 1))
+    _load_sprites()
+    for i in 12:
+        entities.append({"id": "tile-%d" % i, "kind": "tile", "x": i * 80.0, "y": GROUND, "w": 80.0, "h": 100.0})
+    player = {"id": "player", "kind": "player", "x": 40.0, "y": GROUND - 48.0, "w": 32.0, "h": 48.0, "vy": 0.0, "on_ground": true}
+    entities.append(player)
+    for i in 5:
+        entities.append({"id": "item-%d" % i, "kind": "item", "x": 160.0 + i * 130.0, "y": GROUND - 80.0 - (i % 2) * 60.0, "w": 20.0, "h": 20.0, "collected": false})
+    entities.append({"id": "goal", "kind": "goal", "x": 900.0, "y": GROUND - 60.0, "w": 24.0, "h": 60.0})
+
+
+func _load_sprites() -> void:
+    for entry in SPRITE_PNGS:
+        var image := Image.new()
+        if image.load_png_from_buffer(Marshalls.base64_to_raw(SPRITE_PNGS[entry])) == OK:
+            sprites[entry] = ImageTexture.create_from_image(image)
     for i in 12:
         entities.append({"id": "tile-%d" % i, "kind": "tile", "x": i * 80.0, "y": GROUND, "w": 80.0, "h": 100.0})
     player = {"id": "player", "kind": "player", "x": 40.0, "y": GROUND - 48.0, "w": 32.0, "h": 48.0, "vy": 0.0, "on_ground": true}
@@ -132,10 +152,15 @@ func step() -> void:
 
 func _draw() -> void:
     for e in entities:
+        if e["kind"] == "item" and e.get("collected", false):
+            continue
+        # id's own sprite first, then the kind's, then the drawn rectangle.
+        var key: String = e["id"] if e["id"] in sprites else e["kind"]
+        if key in sprites and sprites[key] != null:
+            draw_texture_rect(sprites[key], Rect2(e["x"], e["y"], e["w"], e["h"]), false)
+            continue
         var color := Color(0.23, 0.2, 0.17)
         if e["kind"] == "item":
-            if e.get("collected", false):
-                continue
             color = Color(0.85, 0.64, 0.25)
         elif e["kind"] == "enemy":
             color = Color(0.72, 0.27, 0.25)
@@ -169,7 +194,15 @@ def build_godot_project(spec: GameSpec | dict[str, Any]) -> GeneratedProject:
     if not isinstance(spec, GameSpec):
         spec = validate_spec(spec)
     title = (spec.title or spec.id).replace('"', "'")
-    game = _GAME_GD.replace("__SPEC__", _gd_value(spec.model_dump()))
+
+    import base64
+
+    from jebat.features.game_studio.image_gen import entity_sprites
+
+    art = entity_sprites(spec)
+    pngs = {e.entity_id: base64.b64encode(e.png).decode() for e in art.entities}
+    pngs.update({kind: base64.b64encode(data).decode() for kind, data in art.by_kind.items()})
+    game = _GAME_GD.replace("__SPEC__", _gd_value(spec.model_dump())).replace("__SPRITE_PNGS__", _gd_value(pngs))
     manifest = json.dumps(
         {
             "engine": "godot",

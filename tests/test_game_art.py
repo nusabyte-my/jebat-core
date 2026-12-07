@@ -41,3 +41,33 @@ def test_kinds_appear_once_in_order() -> None:
     labels = [t for t in ("spawn", "goal", "item") if f">{t}</text>" in svg]
     assert labels == ["spawn", "goal", "item"]
     assert svg.count(">item</text>") == 1
+
+
+def test_every_entity_gets_its_own_sprite() -> None:
+    from jebat.features.game_studio.image_gen import entity_sprites
+
+    spec = compile_spec("a jump platformer with coins")
+    art = entity_sprites(spec)
+    names = [e.name for e in art.entities]
+    assert len(names) == len(set(names))  # two coins never share one file
+    assert all(e.png[:8] == b"\x89PNG\r\n\x1a\n" for e in art.entities)
+    assert art.files() == entity_sprites(spec).files()  # deterministic bytes
+
+
+def test_an_entity_with_no_art_falls_back_to_its_kind() -> None:
+    from jebat.features.game_studio.image_gen import entity_sprites
+
+    spec = compile_spec("a jump platformer with coins")
+    spec.scenes[0].entities[0].sprite = ""  # no authored art
+    art = entity_sprites(spec)
+    first = art.entities[0]
+    assert first.name.startswith("sprites/") and first.kind in first.name
+    assert first.png == art.by_kind[first.kind]  # the kind's glyph, same palette colour
+
+
+def test_a_named_sprite_wins_over_the_fallback() -> None:
+    from jebat.features.game_studio.image_gen import entity_sprites
+
+    spec = compile_spec("a jump platformer")
+    spec.scenes[0].entities[0].sprite = "hero.png"
+    assert entity_sprites(spec).entities[0].name == "sprites/hero.png"
