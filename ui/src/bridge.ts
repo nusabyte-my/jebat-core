@@ -111,6 +111,10 @@ export const telegramStart = (token: string, allowlist: string[]) =>
 export const telegramStop = () => invoke<void>("telegram_stop");
 export const telegramStatus = () =>
   invoke<{ running: boolean; who: string | null }>("telegram_status");
+
+/** Open the full WebUI dashboard as a second window (starts its server if needed). */
+export const openWebui = (port = 8787) =>
+  invoke<{ url: string; started: boolean }>("open_webui", { port });
 export const runTool = (name: string, args: Record<string, unknown> = {}, approved = false) =>
   invoke<{ result: string }>("run_tool", { name, args, approved });
 export const resolveApproval = (id: string, approved: boolean) =>
