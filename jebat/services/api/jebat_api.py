@@ -1381,6 +1381,26 @@ async def game_release_endpoint(request: ReleaseRequest):
     return release.to_dict()
 
 
+class ArtRequest(BaseModel):
+    """A style bible and a sprite sheet for a prompt's game."""
+
+    prompt: str = Field(..., description="What the game is, in words")
+    engine: str = Field("phaser")
+
+
+@app.post("/api/v1/game/art", tags=["Game Studio"])
+async def game_art_endpoint(request: ArtRequest):
+    """The style bible (palette, computed contrast, typography, dos/donts) and the sprite sheet."""
+    from jebat.features.game_studio.art import sprite_sheet, style_bible
+    from jebat.features.game_studio.spec import compile_spec
+
+    try:
+        spec = compile_spec(request.prompt, engine=request.engine)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"specDigest": spec.digest(), "bible": style_bible(spec).to_dict(), "spriteSheet": sprite_sheet(spec)}
+
+
 # ==================== Run Server ====================
 
 
