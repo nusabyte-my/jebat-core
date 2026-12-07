@@ -257,7 +257,38 @@ def _rfc822(stamp: str) -> str:
             dt = dt.replace(tzinfo=timezone.utc)
     except ValueError:
         dt = datetime.now(timezone.utc)
-    return dt.strftime("%a, %d %b %Y %H:%M:%S %z")
+
+
+def news_sitemap(feed: dict) -> str:
+    """A sitemap for the news tree: index, lane indexes and every entry page.
+
+    The main sitemap.xml is hand-kept and never listed news/, so the search
+    engines only saw the landing. Generated here, the dates stay real.
+    """
+    def lastmod(item: dict | None) -> str:
+        raw = (item or {}).get("date") or (item or {}).get("published") or ""
+        try:
+            return datetime.fromisoformat(str(raw).replace("Z", "+00:00")).date().isoformat()
+        except ValueError:
+            return datetime.now(timezone.utc).date().isoformat()
+
+    today = datetime.now(timezone.utc).date().isoformat()
+    urls = [("https://jebat.online/news/index.html", today)]
+    for key, _label in LANES:
+        urls.append((f"https://jebat.online/news/{key}/index.html", today))
+        if key == "cve":
+            continue
+        for n, item in enumerate(feed.get(key) or [], 1):
+            urls.append((f"https://jebat.online/news/{key}/{item_slug(key, item, n)}.html", lastmod(item)))
+    entries = "\n".join(
+        f"  <url><loc>{html.escape(loc)}</loc><lastmod>{mod}</lastmod></url>" for loc, mod in urls
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{entries}\n"
+        "</urlset>\n"
+    )
 
 
 def main() -> int:
@@ -280,6 +311,7 @@ def main() -> int:
     for key, _label in LANES:
         (OUT / key / "index.html").write_text(index_page(feed, lane_filter=key), encoding="utf-8")
     (OUT / "feed.xml").write_text(rss(feed), encoding="utf-8")
+    (OUT / "sitemap.xml").write_text(news_sitemap(feed), encoding="utf-8")
     print(f"wrote news/index.html, six lane indexes, news/feed.xml and {written} entry page(s) under {OUT}")
     return 0
 

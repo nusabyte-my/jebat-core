@@ -3,69 +3,181 @@
   <title>JEBAT news</title>
   <link>https://jebat.online/news/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Mon, 07 Dec 2026 10:09:34 +0000</lastBuildDate>
+  <lastBuildDate>None</lastBuildDate>
+  <item>
+    <title>Policy documents to reliable logic with Amazon Bedrock Automated Reasoning checks</title>
+    <link>https://jebat.online/news/ai/policy-documents-to-reliable-logic-with-amazon-bedrock-autom.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/policy-documents-to-reliable-logic-with-amazon-bedrock-autom.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description>Amazon Payroll used Automated Reasoning checks in Amazon Bedrock to transform policy documents into deployable rules.</description>
+  </item>
+  <item>
+    <title>Burj Khalifa builder bets on AI agents and warns labs they&#x27;ll face lawsuits if they can&#x27;t keep their models in check</title>
+    <link>https://jebat.online/news/ai/burj-khalifa-builder-bets-on-ai-agents-and-warns-labs-they-l.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/burj-khalifa-builder-bets-on-ai-agents-and-warns-labs-they-l.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>7th December– Threat Intelligence Report</title>
+    <link>https://jebat.online/news/tools/7th-december-threat-intelligence-report.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/7th-december-threat-intelligence-report.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>HashiCorp&#x27;s keys to the kingdom allegedly nicked in GitHub raid</title>
+    <link>https://jebat.online/news/news/hashicorp-s-keys-to-the-kingdom-allegedly-nicked-in-github-r.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/hashicorp-s-keys-to-the-kingdom-allegedly-nicked-in-github-r.html</guid>
+    <category>News</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Tidal is getting rid of 29 million AI songs nobody asked for</title>
+    <link>https://jebat.online/news/ai/tidal-is-getting-rid-of-29-million-ai-songs-nobody-asked-for.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/tidal-is-getting-rid-of-29-million-ai-songs-nobody-asked-for.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Method Security Hits $1.4 Billion Valuation With $140 Million Series B</title>
+    <link>https://jebat.online/news/news/method-security-hits-1-4-billion-valuation-with-140-million.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/method-security-hits-1-4-billion-valuation-with-140-million.html</guid>
+    <category>News</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>The Detection Gap AI-driven Attackers Are Exploiting—And How to Close It</title>
+    <link>https://jebat.online/news/news/the-detection-gap-ai-driven-attackers-are-exploiting-and-how.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/the-detection-gap-ai-driven-attackers-are-exploiting-and-how.html</guid>
+    <category>News</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>DOJ Outlines How Prosecutors Will Assess Corporate AI Safeguards</title>
+    <link>https://jebat.online/news/news/doj-outlines-how-prosecutors-will-assess-corporate-ai-safegu.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/doj-outlines-how-prosecutors-will-assess-corporate-ai-safegu.html</guid>
+    <category>News</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>LG battery biz pulls plug on factories worldwide after cyberattack</title>
+    <link>https://jebat.online/news/news/lg-battery-biz-pulls-plug-on-factories-worldwide-after-cyber.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/lg-battery-biz-pulls-plug-on-factories-worldwide-after-cyber.html</guid>
+    <category>News</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight</title>
+    <link>https://jebat.online/news/hands_on/what-aws-beta-customers-found-complicated-permissions-and-at.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/what-aws-beta-customers-found-complicated-permissions-and-at.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>TeamViewer Warns of Critical CVSS 10.0 Flaw That Could Allow Remote Code Execution</title>
+    <link>https://jebat.online/news/news/teamviewer-warns-of-critical-cvss-10-0-flaw-that-could-allow.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/teamviewer-warns-of-critical-cvss-10-0-flaw-that-could-allow.html</guid>
+    <category>News</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>US Power Giant NRG Reveals Customer Data Theft</title>
+    <link>https://jebat.online/news/news/us-power-giant-nrg-reveals-customer-data-theft.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/us-power-giant-nrg-reveals-customer-data-theft.html</guid>
+    <category>News</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>G42 CEO Peng Xiao warns global AI rules will arrive too late to stop a major cybersecurity or biotech incident</title>
+    <link>https://jebat.online/news/ai/g42-ceo-peng-xiao-warns-global-ai-rules-will-arrive-too-late.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/g42-ceo-peng-xiao-warns-global-ai-rules-will-arrive-too-late.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description>G42 CEO Peng Xiao warns that global AI regulations may be too late to prevent serious incidents in cybersecurity or biotechnology.</description>
+  </item>
+  <item>
+    <title>Privacy Violations in LLMs</title>
+    <link>https://jebat.online/news/news/privacy-violations-in-llms.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/privacy-violations-in-llms.html</guid>
+    <category>News</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Mixpanel Resets Credentials in Response to Cyberattack</title>
+    <link>https://jebat.online/news/news/mixpanel-resets-credentials-in-response-to-cyberattack.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/mixpanel-resets-credentials-in-response-to-cyberattack.html</guid>
+    <category>News</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Remember that week when the sky was falling because encryption was almost broken, only except it wasn&#x27;t at all?</title>
+    <link>https://jebat.online/news/news/remember-that-week-when-the-sky-was-falling-because-encrypti.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/remember-that-week-when-the-sky-was-falling-because-encrypti.html</guid>
+    <category>News</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Investor Marc Ganzi blasts Germany&#x27;s 50 percent renewable rule for data centers while warning the US grid is tapped out</title>
+    <link>https://jebat.online/news/ai/investor-marc-ganzi-blasts-germany-s-50-percent-renewable-ru.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/investor-marc-ganzi-blasts-germany-s-50-percent-renewable-ru.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>OpenAI’s chief scientist: “We must establish a stopping point”</title>
+    <link>https://jebat.online/news/ai/openai-s-chief-scientist-we-must-establish-a-stopping-point.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/openai-s-chief-scientist-we-must-establish-a-stopping-point.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
   <item>
     <title>US intelligence wants new limits on AI research that could one day help crack the internet&#x27;s encryption</title>
     <link>https://jebat.online/news/ai/us-intelligence-wants-new-limits-on-ai-research-that-could-o.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ai/us-intelligence-wants-new-limits-on-ai-research-that-could-o.html</guid>
     <category>AI</category>
-    <pubDate>Mon, 07 Dec 2026 09:37:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>US intelligence considers limiting AI research after rapid progress in cryptography methods.</description>
-  </item>
-  <item>
-    <title>OpenAI, Anthropic Confirm Cryptographic Flaws as Browsers Move Away From P-256</title>
-    <link>https://jebat.online/news/news/openai-anthropic-confirm-cryptographic-flaws-as-browsers-mov.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/openai-anthropic-confirm-cryptographic-flaws-as-browsers-mov.html</guid>
-    <category>News</category>
-    <pubDate>Mon, 07 Dec 2026 09:35:00 +0000</pubDate>
-    <description>OpenAI and Anthropic confirmed cryptographic flaws; browsers are moving away from P-256.</description>
-  </item>
-  <item>
-    <title>Patchwork Hackers Target 123 Organizations in Espionage Campaigns Using BADNEWS Backdoor</title>
-    <link>https://jebat.online/news/news/patchwork-hackers-target-123-organizations-in-espionage-camp.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/patchwork-hackers-target-123-organizations-in-espionage-camp.html</guid>
-    <category>News</category>
-    <pubDate>Mon, 07 Dec 2026 08:28:00 +0000</pubDate>
-    <description>Patchwork hackers targeted 123 organizations in espionage campaigns using BADNEWS backdoor.</description>
-  </item>
-  <item>
-    <title>Microsoft Warns of Exploited Exchange Zero-Day</title>
-    <link>https://jebat.online/news/news/microsoft-warns-of-exploited-exchange-zero-day.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/microsoft-warns-of-exploited-exchange-zero-day.html</guid>
-    <category>News</category>
-    <pubDate>Mon, 07 Dec 2026 07:48:00 +0000</pubDate>
-    <description>Microsoft warns of a zero-day exploit in its Exchange server allowing unauthenticated attackers to read emails or send mail.</description>
-  </item>
-  <item>
-    <title>New Microsoft Exchange Zero-Day CVE-2026-145693 Under Active Attack with No Patch Available</title>
-    <link>https://jebat.online/news/news/new-microsoft-exchange-zero-day-cve-2026-145693-under-active.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/new-microsoft-exchange-zero-day-cve-2026-145693-under-active.html</guid>
-    <category>News</category>
-    <pubDate>Mon, 07 Dec 2026 06:16:00 +0000</pubDate>
-    <description>Attackers exploit unpatched vulnerability in Microsoft Exchange Server’s Outlook Web Access, running malicious code via specially crafted emails.</description>
-  </item>
-  <item>
-    <title>Apache Warns of Critical 9.8-Rated Submarine Vulnerability With No Patch Planned</title>
-    <link>https://jebat.online/news/news/apache-warns-of-critical-9-8-rated-submarine-vulnerability-w.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/apache-warns-of-critical-9-8-rated-submarine-vulnerability-w.html</guid>
-    <category>News</category>
-    <pubDate>Mon, 07 Dec 2026 05:42:00 +0000</pubDate>
-    <description></description>
   </item>
   <item>
     <title>LLM UI Smells &amp; How to Avoid Them</title>
     <link>https://jebat.online/news/ai/llm-ui-smells-how-to-avoid-them.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ai/llm-ui-smells-how-to-avoid-them.html</guid>
     <category>AI</category>
-    <pubDate>Mon, 07 Dec 2026 05:33:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>LLM UI Smells identified include monospace eyebrows, context leakage, and fingernail cards.</description>
+  </item>
+  <item>
+    <title>Age of Entitlement: Securing Entra&#x27;s access packages</title>
+    <link>https://jebat.online/news/tools/age-of-entitlement-securing-entra-s-access-packages.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/age-of-entitlement-securing-entra-s-access-packages.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
   </item>
   <item>
     <title>Datasette Apps - build custom HTML+JS apps against your data in Datasette (Datasette Advent Day 6)</title>
     <link>https://jebat.online/news/ai/datasette-apps-build-custom-html-js-apps-against-your-data-i.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ai/datasette-apps-build-custom-html-js-apps-against-your-data-i.html</guid>
     <category>AI</category>
-    <pubDate>Sun, 06 Dec 2026 21:40:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>Datasette Apps allow building custom HTML+JS apps to query and display data within Datasette.</description>
   </item>
   <item>
@@ -73,103 +185,23 @@
     <link>https://jebat.online/news/hands_on/wireshark-5-0-0-released.html</link>
     <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-5-0-0-released.html</guid>
     <category>Hands-on</category>
-    <pubDate>Sun, 06 Dec 2026 21:21:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>Wireshark 5.0.0 has been released.</description>
-  </item>
-  <item>
-    <title>Apple could build an App Store for AI agents</title>
-    <link>https://jebat.online/news/ai/apple-could-build-an-app-store-for-ai-agents.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/apple-could-build-an-app-store-for-ai-agents.html</guid>
-    <category>AI</category>
-    <pubDate>Sun, 06 Dec 2026 19:11:00 +0000</pubDate>
-    <description>Apple may create a section in the App Store for AI agent applications.</description>
-  </item>
-  <item>
-    <title>Why you shouldn&#x27;t blindly trust AI predictions from Silicon Valley</title>
-    <link>https://jebat.online/news/ai/why-you-shouldn-t-blindly-trust-ai-predictions-from-silicon.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/why-you-shouldn-t-blindly-trust-ai-predictions-from-silicon.html</guid>
-    <category>AI</category>
-    <pubDate>Sun, 06 Dec 2026 17:34:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Less news coverage pushed Claude users to seek more voting guidance</title>
-    <link>https://jebat.online/news/ai/less-news-coverage-pushed-claude-users-to-seek-more-voting-g.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/less-news-coverage-pushed-claude-users-to-seek-more-voting-g.html</guid>
-    <category>AI</category>
-    <pubDate>Sun, 06 Dec 2026 14:01:00 +0000</pubDate>
-    <description>Users sought more voting guidance from Claude as news coverage of races and measures decreased.</description>
-  </item>
-  <item>
-    <title>Pangram&#x27;s own CEO says people trust the AI detector more than they should</title>
-    <link>https://jebat.online/news/ai/pangram-s-own-ceo-says-people-trust-the-ai-detector-more-tha.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/pangram-s-own-ceo-says-people-trust-the-ai-detector-more-tha.html</guid>
-    <category>AI</category>
-    <pubDate>Sun, 06 Dec 2026 11:44:00 +0000</pubDate>
-    <description>Pangram CEO Max Spero warns that people overly trust the company’s AI detector, especially for mixed human-AI writing.</description>
-  </item>
-  <item>
-    <title>British Spy Chief Warns of AI’s ‘Catastrophic Risks’ and Cyber Disruption Ahead</title>
-    <link>https://jebat.online/news/news/british-spy-chief-warns-of-ai-s-catastrophic-risks-and-cyber.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/british-spy-chief-warns-of-ai-s-catastrophic-risks-and-cyber.html</guid>
-    <category>News</category>
-    <pubDate>Sat, 05 Dec 2026 18:48:00 +0000</pubDate>
-    <description>The British spy chief warned of catastrophic risks from AI, urging developers to involve humans in key decisions.</description>
-  </item>
-  <item>
-    <title>OpenAI and Anthropic Confirm Internet Cryptography Weaknesses Found During AI Model Testing</title>
-    <link>https://jebat.online/news/news/openai-and-anthropic-confirm-internet-cryptography-weaknesse.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/openai-and-anthropic-confirm-internet-cryptography-weaknesse.html</guid>
-    <category>News</category>
-    <pubDate>Sat, 05 Dec 2026 18:12:00 +0000</pubDate>
-    <description>OpenAI and Anthropic confirmed finding cryptography weaknesses during AI model testing, aligning with U.S. government warnings.</description>
-  </item>
-  <item>
-    <title>FBI Warns Hackers Are Using Autonomous AI to Attack Government and Critical Infrastructure</title>
-    <link>https://jebat.online/news/news/fbi-warns-hackers-are-using-autonomous-ai-to-attack-governme.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/fbi-warns-hackers-are-using-autonomous-ai-to-attack-governme.html</guid>
-    <category>News</category>
-    <pubDate>Sat, 05 Dec 2026 17:28:00 +0000</pubDate>
-    <description>The FBI warns hackers are using autonomous AI to attack government and critical infrastructure organizations worldwide.</description>
-  </item>
-  <item>
-    <title>How to train your robot, with Odyssey CEO Oliver Cameron</title>
-    <link>https://jebat.online/news/ai/how-to-train-your-robot-with-odyssey-ceo-oliver-cameron.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/how-to-train-your-robot-with-odyssey-ceo-oliver-cameron.html</guid>
-    <category>AI</category>
-    <pubDate>Sat, 05 Dec 2026 14:09:00 +0000</pubDate>
-    <description>Oliver Cameron, CEO of Odyssey, discussed AI and robot training at AWS re:Invent conference.</description>
-  </item>
-  <item>
-    <title>Vagueposting Is Fueling AI-Related Encryption Panic</title>
-    <link>https://jebat.online/news/news/vagueposting-is-fueling-ai-related-encryption-panic.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/vagueposting-is-fueling-ai-related-encryption-panic.html</guid>
-    <category>News</category>
-    <pubDate>Sat, 05 Dec 2026 13:00:00 +0000</pubDate>
-    <description>Tech companies&#x27; unclear communications have fueled AI-related encryption concerns.</description>
   </item>
   <item>
     <title>Data breach at Woolworths may be Australia’s biggest ever – up to 14 million customers exposed</title>
     <link>https://jebat.online/news/ideas/data-breach-at-woolworths-may-be-australia-s-biggest-ever-up.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/data-breach-at-woolworths-may-be-australia-s-biggest-ever-up.html</guid>
     <category>Ideas</category>
-    <pubDate>Sat, 05 Dec 2026 12:11:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>Hackers stole personal data from up to 14 million Woolworths customers.</description>
-  </item>
-  <item>
-    <title>Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns</title>
-    <link>https://jebat.online/news/news/google-chrome-to-distrust-p-256-ca-keys-in-march-2027-amid-g.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/google-chrome-to-distrust-p-256-ca-keys-in-march-2027-amid-g.html</guid>
-    <category>News</category>
-    <pubDate>Sat, 05 Dec 2026 11:17:00 +0000</pubDate>
-    <description>Google Chrome will stop trusting P-256 CA keys starting March 15, 2027, displaying warnings for affected websites.</description>
   </item>
   <item>
     <title>Congress Could Put Encrypted Messaging at Risk in Next Week’s Defense Vote</title>
     <link>https://jebat.online/news/ideas/congress-could-put-encrypted-messaging-at-risk-in-next-week.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/congress-could-put-encrypted-messaging-at-risk-in-next-week.html</guid>
     <category>Ideas</category>
-    <pubDate>Sat, 05 Dec 2026 00:04:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>Congress may include the STOP CSAM Act in next week&#x27;s defense vote, potentially impacting encrypted messaging privacy.</description>
   </item>
   <item>
@@ -177,7 +209,7 @@
     <link>https://jebat.online/news/hands_on/trinitite.html</link>
     <guid isPermaLink="true">https://jebat.online/news/hands_on/trinitite.html</guid>
     <category>Hands-on</category>
-    <pubDate>Sat, 05 Dec 2026 00:00:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>A small piece of trinitite, formed from the 1945 Trinity nuclear bomb test, was purchased.</description>
   </item>
   <item>
@@ -185,7 +217,7 @@
     <link>https://jebat.online/news/ideas/how-eff-and-certbot-are-working-to-protect-websites.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/how-eff-and-certbot-are-working-to-protect-websites.html</guid>
     <category>Ideas</category>
-    <pubDate>Fri, 04 Dec 2026 23:38:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>EFF and Certbot are working to protect websites by updating encryption algorithms to ensure privacy and security.</description>
   </item>
   <item>
@@ -193,7 +225,7 @@
     <link>https://jebat.online/news/ai/robo-soldier-startup-imploding-after-co-founder-firing-misse.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ai/robo-soldier-startup-imploding-after-co-founder-firing-misse.html</guid>
     <category>AI</category>
-    <pubDate>Fri, 04 Dec 2026 20:37:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit.</description>
   </item>
   <item>
@@ -201,7 +233,7 @@
     <link>https://jebat.online/news/hands_on/exposing-a-vulnerable-keycloak-server-to-the-internet.html</link>
     <guid isPermaLink="true">https://jebat.online/news/hands_on/exposing-a-vulnerable-keycloak-server-to-the-internet.html</guid>
     <category>Hands-on</category>
-    <pubDate>Fri, 04 Dec 2026 17:26:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>A Keycloak server was exposed to the internet, potentially making it vulnerable to the &quot;Java4Shell&quot; exploit.</description>
   </item>
   <item>
@@ -209,7 +241,7 @@
     <link>https://jebat.online/news/tools/hidden-infostealers-in-browser-extensions-a-youtube-campaign.html</link>
     <guid isPermaLink="true">https://jebat.online/news/tools/hidden-infostealers-in-browser-extensions-a-youtube-campaign.html</guid>
     <category>Tools</category>
-    <pubDate>Fri, 04 Dec 2026 14:00:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>A YouTube campaign targeting Roblox players has been found to include hidden infostealers in browser extensions, potentially compromising user data.</description>
   </item>
   <item>
@@ -217,7 +249,7 @@
     <link>https://jebat.online/news/ideas/eff-s-reflections-from-mozfest-2026.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/eff-s-reflections-from-mozfest-2026.html</guid>
     <category>Ideas</category>
-    <pubDate>Fri, 04 Dec 2026 13:00:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>EFF sent staff to MozFest 2026 in Barcelona to engage with people on what the question posed by the event means in practice.</description>
   </item>
   <item>
@@ -225,7 +257,7 @@
     <link>https://jebat.online/news/hands_on/update-search-for-compression-py-version-0-0-9.html</link>
     <guid isPermaLink="true">https://jebat.online/news/hands_on/update-search-for-compression-py-version-0-0-9.html</guid>
     <category>Hands-on</category>
-    <pubDate>Fri, 04 Dec 2026 11:10:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>A new update has been released for search-for-compression.py, adding predefined YARA rules for detecting VBA source code and VBA Project DIR streams, as well as OLE files.</description>
   </item>
   <item>
@@ -233,7 +265,7 @@
     <link>https://jebat.online/news/tools/the-risk-of-consumer-to-corporate-re-sent-emails.html</link>
     <guid isPermaLink="true">https://jebat.online/news/tools/the-risk-of-consumer-to-corporate-re-sent-emails.html</guid>
     <category>Tools</category>
-    <pubDate>Thu, 03 Dec 2026 23:00:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>Automated rules are sending consumer emails directly to corporate inboxes, potentially allowing phishing messages through security gates.</description>
   </item>
   <item>
@@ -241,23 +273,15 @@
     <link>https://jebat.online/news/hands_on/yes-a-look-a-nod-and-a-nudge-to-dig-deeper.html</link>
     <guid isPermaLink="true">https://jebat.online/news/hands_on/yes-a-look-a-nod-and-a-nudge-to-dig-deeper.html</guid>
     <category>Hands-on</category>
-    <pubDate>Thu, 03 Dec 2026 22:54:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>The author met Dr. Ullrich for the first time during a call about an internship at the Internet Storm Center.</description>
-  </item>
-  <item>
-    <title>Amazon tightens safety rules after AI toys teach kids about knives and sex</title>
-    <link>https://jebat.online/news/ai/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about.html</guid>
-    <category>AI</category>
-    <pubDate>Thu, 03 Dec 2026 21:38:00 +0000</pubDate>
-    <description>Amazon requires pre-approval and content filtering for chatbot toys to ensure safer content for children.</description>
   </item>
   <item>
     <title>What This Week&#x27;s Cryptography News Means for You</title>
     <link>https://jebat.online/news/ideas/what-this-week-s-cryptography-news-means-for-you.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/what-this-week-s-cryptography-news-means-for-you.html</guid>
     <category>Ideas</category>
-    <pubDate>Thu, 03 Dec 2026 20:38:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>Two separate cryptography announcements this week revealed that post-quantum standard algorithms perform differently under certain conditions compared to expectations.</description>
   </item>
   <item>
@@ -265,7 +289,7 @@
     <link>https://jebat.online/news/ideas/the-justice-department-is-helping-patent-owners-dodge-antitr.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/the-justice-department-is-helping-patent-owners-dodge-antitr.html</guid>
     <category>Ideas</category>
-    <pubDate>Thu, 03 Dec 2026 20:30:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>The Justice Department is helping patent owners dodge antitrust scrutiny by allowing them to incorporate patents into industry standards without fair and reasonable licensing rates.</description>
   </item>
   <item>
@@ -273,7 +297,7 @@
     <link>https://jebat.online/news/tools/the-good-chocolate.html</link>
     <guid isPermaLink="true">https://jebat.online/news/tools/the-good-chocolate.html</guid>
     <category>Tools</category>
-    <pubDate>Thu, 03 Dec 2026 19:00:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>Hazel and Nick Biasini demonstrate practical methods for using guardrails and deception to improve security.</description>
   </item>
   <item>
@@ -281,7 +305,7 @@
     <link>https://jebat.online/news/ideas/preview-the-crypto-crack-that-wasn-t-a-plus-bonus.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/preview-the-crypto-crack-that-wasn-t-a-plus-bonus.html</guid>
     <category>Ideas</category>
-    <pubDate>Thu, 03 Dec 2026 15:36:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>A quantum computer attack on RSA was not as serious as initially reported.</description>
   </item>
   <item>
@@ -289,7 +313,7 @@
     <link>https://jebat.online/news/tools/countering-ai-with-ai-reconstructing-uat-10147-s-observed-op.html</link>
     <guid isPermaLink="true">https://jebat.online/news/tools/countering-ai-with-ai-reconstructing-uat-10147-s-observed-op.html</guid>
     <category>Tools</category>
-    <pubDate>Thu, 03 Dec 2026 11:00:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>Talos reconstructed an operation by an unknown actor targeting a Vietnamese government server using AI techniques.</description>
   </item>
   <item>
@@ -297,31 +321,7 @@
     <link>https://jebat.online/news/hands_on/guest-diary-shell-probes-exposed-a-potential-honeypot-finger.html</link>
     <guid isPermaLink="true">https://jebat.online/news/hands_on/guest-diary-shell-probes-exposed-a-potential-honeypot-finger.html</guid>
     <category>Hands-on</category>
-    <pubDate>Thu, 03 Dec 2026 03:17:00 +0000</pubDate>
+    <pubDate>None</pubDate>
     <description>Shell probe reveals possible presence of a honeypot fingerprint.</description>
-  </item>
-  <item>
-    <title>Overview of Content Published in November</title>
-    <link>https://jebat.online/news/hands_on/overview-of-content-published-in-november.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/overview-of-content-published-in-november.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
-    <description>I published blog posts, updates, and diary entries in November, including a random number generator tool release.</description>
-  </item>
-  <item>
-    <title>Perspectives on the Cryptographic Threat Horizon</title>
-    <link>https://jebat.online/news/tools/perspectives-on-the-cryptographic-threat-horizon.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/tools/perspectives-on-the-cryptographic-threat-horizon.html</guid>
-    <category>Tools</category>
-    <pubDate>Wed, 02 Dec 2026 23:00:00 +0000</pubDate>
-    <description>Quantum readiness requires moving past single-algorithm encryption, with threat actors already preparing, and operationalizing crypto-agility is essential.</description>
-  </item>
-  <item>
-    <title>Chinese Police Contacted Members of WeChat Group Discussing Melbourne Vigil</title>
-    <link>https://jebat.online/news/ideas/chinese-police-contacted-members-of-wechat-group-discussing.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ideas/chinese-police-contacted-members-of-wechat-group-discussing.html</guid>
-    <category>Ideas</category>
-    <pubDate>Wed, 02 Dec 2026 20:55:00 +0000</pubDate>
-    <description>Chinese police contacted members of a WeChat group discussing a Melbourne vigil.</description>
   </item>
 </channel></rss>
