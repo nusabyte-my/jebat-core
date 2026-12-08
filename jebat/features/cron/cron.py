@@ -685,14 +685,25 @@ def _run_watchdog(job: dict[str, Any]) -> str:
         raise ValueError("Watchdog job has no script_path")
 
     workdir = job.get("workdir", "") or None
+    argv = [script]
+    try:
+        with open(script, "rb") as fh:
+            has_shebang = fh.read(2) == b"#!"
+    except OSError:
+        has_shebang = True  # let the exec below report the real error
+    if not has_shebang:
+        # The kernel needs a shebang to exec a script; with no shell we pick
+        # the interpreter ourselves instead of handing the line to /bin/sh -c.
+        argv = ["/bin/sh", script]
     try:
         result = subprocess.run(
-            [script],
+            argv,
             capture_output=True,
             text=True,
             timeout=300,
             cwd=workdir,
-            shell=True,
+            # No shell: with shell=True a list's first element is handed to
+            # /bin/sh -c, so a stored path containing ';' ran extra commands.
         )
     except subprocess.TimeoutExpired:
         raise RuntimeError(f"Script timed out after 300s: {script}")

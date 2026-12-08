@@ -639,7 +639,7 @@ def list_shell_tools() -> list[dict[str, str]]:
 
 # ── Register with JEBAT tool system ────────────────────────────────────────
 from jebat.tools import register_tool  # noqa: E402
-register_tool("shell_exec", handler=terminal_exec, description="Run a shell command with optional timeout and working directory.", schema={"command": {"type": "string"}, "timeout": {"type": "integer", "description": "Max seconds, default 60"}, "workdir": {"type": "string", "description": "Working directory"}})
+register_tool("shell_exec", handler=terminal_exec, safety_tier="confirm", description="Run a shell command with optional timeout and working directory.", schema={"command": {"type": "string"}, "timeout": {"type": "integer", "description": "Max seconds, default 60"}, "workdir": {"type": "string", "description": "Working directory"}})
 register_tool("shell_read", handler=file_read, description="Read a file with line numbers and optional offset/limit.", schema={"path": {"type": "string"}, "offset": {"type": "integer", "default": 1}, "limit": {"type": "integer", "default": 500}})
 register_tool("shell_write", handler=file_write, description="Write content to a file (overwrites).", schema={"path": {"type": "string"}, "content": {"type": "string"}})
 register_tool("shell_patch", handler=file_patch, description="Apply find-and-replace patch to a file.", schema={"path": {"type": "string"}, "old_string": {"type": "string"}, "new_string": {"type": "string"}})
