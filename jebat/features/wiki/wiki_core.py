@@ -28,6 +28,13 @@ WIKI_DIR = Path.home() / ".jebat" / "wiki"
 PAGES_DIR = WIKI_DIR / "pages"
 DB_PATH = WIKI_DIR / "index.db"
 
+
+# `learning_records.kind` is a closed set enforced by a SQLite CHECK. A new
+# kind must be added HERE, in the CHECK below, and in `_migrate_learning_kinds`
+# (an existing DB keeps the CHECK it was created with — SQLite cannot ALTER a
+# CHECK in place, so the table is rebuilt when its CHECK is the old shape).
+LEARNING_RECORD_KINDS = ("dream", "advice", "session_report")
+LEARNING_KIND_CHECK_SQL = "kind TEXT NOT NULL CHECK(kind IN (" + ", ".join(f"'{k}'" for k in LEARNING_RECORD_KINDS) + "))"
 # Regex for [[wikilinks]]
 WIKILINK_RE = re.compile(r"\[\[([^]]+)\]\]")
 
@@ -113,7 +120,7 @@ class WikiStore:
                 id INTEGER PRIMARY KEY,
                 record_id TEXT NOT NULL UNIQUE,
                 project_root TEXT NOT NULL,
-                kind TEXT NOT NULL CHECK(kind IN ('dream', 'advice')),
+                %s,
                 source_id TEXT NOT NULL,
                 title TEXT NOT NULL,
                 content TEXT NOT NULL,
@@ -146,9 +153,69 @@ class WikiStore:
                 evidence TEXT NOT NULL,
                 updated_at REAL NOT NULL
             );
-        """)
+        """ % LEARNING_KIND_CHECK_SQL)
         conn.commit()
         conn.close()
+        self._migrate_learning_kinds()
+
+    def _migrate_learning_kinds(self) -> None:
+        """Rebuild `learning_records` when its CHECK predates the current kind set.
+
+        `CREATE TABLE IF NOT EXISTS` never touches an existing table, so a DB
+        created before `session_report` existed keeps `CHECK(kind IN
+        ('dream','advice'))` forever and rejects the new kind at INSERT. SQLite
+        cannot alter a CHECK; the standard rebuild applies: rename, create fresh,
+        copy, drop, restore index, rebuild FTS. Idempotent — a DB already on the
+        current shape is left untouched.
+        """
+        conn = self._get_conn()
+        try:
+            row = conn.execute(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND name='learning_records'"
+            ).fetchone()
+            if row is None or all(f"'{kind}'" in row[0] for kind in LEARNING_RECORD_KINDS):
+                return
+            # legacy_alter_table=ON stops SQLite from retargeting the
+            # learning_feedback FK at the renamed table during ALTER … RENAME.
+            # Without it the FK follows to learning_records_old and dangles once
+            # that is dropped (foreign_keys=OFF only suspends enforcement, not
+            # reference rewriting).
+            conn.executescript("PRAGMA foreign_keys=OFF; PRAGMA legacy_alter_table=ON;")
+            conn.executescript(
+                """
+                ALTER TABLE learning_records RENAME TO learning_records_old;
+                CREATE TABLE learning_records (
+                    id INTEGER PRIMARY KEY,
+                    record_id TEXT NOT NULL UNIQUE,
+                    project_root TEXT NOT NULL,
+                    %s,
+                    source_id TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    evidence_json TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    updated_at REAL NOT NULL,
+                    UNIQUE(project_root, kind, source_id)
+                );
+                INSERT INTO learning_records SELECT * FROM learning_records_old;
+                DROP TABLE learning_records_old;
+                CREATE INDEX learning_records_scope
+                    ON learning_records(project_root, kind, updated_at DESC);
+                """
+                % LEARNING_KIND_CHECK_SQL
+            )
+            # FTS is external-content keyed on rowid; copied rows kept their ids,
+            # so one rebuild restores every entry with no gaps.
+            conn.execute("INSERT INTO learning_fts(learning_fts) VALUES('rebuild')")
+            conn.executescript("PRAGMA legacy_alter_table=OFF; PRAGMA foreign_keys=ON;")
+            conn.commit()
+            print(
+                "Wiki index migration: learning_records rebuilt for the current kind set.",
+                file=sys.stderr,
+            )
+        finally:
+            conn.close()
 
     def _get_conn(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self._db_path))
@@ -556,8 +623,8 @@ class WikiStore:
                         title: str, content: str, payload: dict, evidence_ids: list[str]) -> str:
         """Idempotent evidence write, including its full-text index, in one transaction."""
         root = self._learning_root(project_root)
-        if kind not in {"dream", "advice"}:
-            raise ValueError("Unknown learning record kind")
+        if kind not in LEARNING_RECORD_KINDS:
+            raise ValueError(f"Unknown learning record kind (expected one of {', '.join(LEARNING_RECORD_KINDS)})")
         if not all(isinstance(value, str) and value.strip() for value in (source_id, title, content)):
             raise ValueError("Learning source, title, and content must be non-empty strings")
         if not isinstance(payload, dict) or not isinstance(evidence_ids, list) or not all(isinstance(value, str) for value in evidence_ids):
@@ -596,7 +663,7 @@ class WikiStore:
         makes a project's accumulated knowledge reachable from one command.
         """
         root = self._learning_root(project_root)
-        if not isinstance(query, str) or len(query) > 2000 or kind not in {"", "dream", "advice", "page"}:
+        if not isinstance(query, str) or len(query) > 2000 or kind not in {"", "page", *LEARNING_RECORD_KINDS}:
             raise ValueError("Invalid learning search query or kind")
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 50:
             raise ValueError("limit must be an integer from 1 to 50")
@@ -606,7 +673,7 @@ class WikiStore:
 
         # A `page` kind is served entirely by the wiki index.
         want_pages = include_pages and kind in {"", "page"}
-        want_learning = kind in {"", "dream", "advice"}
+        want_learning = kind in {"", *LEARNING_RECORD_KINDS}
 
         records: list[dict[str, Any]] = []
 

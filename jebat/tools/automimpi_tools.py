@@ -32,6 +32,7 @@ from jebat.features.memory import (
 )
 from jebat.features.memory.automimpi import project_traces
 from jebat.features.memory.learning_advisor import LearningAdvisor, redact_learning_text
+from jebat.features.wiki.wiki_core import LEARNING_RECORD_KINDS
 
 MEMORY_BASE_DIR = Path.home() / ".jebat" / "memory"
 
@@ -689,7 +690,7 @@ async def learning_feedback(record_id: str, outcome: str, evidence: str, project
     description="Search persisted AutoMimpi reports and learning advice in the active project's KB database using literal full-text terms.",
     schema={"type": "object", "properties": {
         "query": {"type": "string", "maxLength": 2000},
-        "kind": {"type": "string", "enum": ["", "dream", "advice", "page"], "default": ""},
+        "kind": {"type": "string", "enum": ["", "page", *LEARNING_RECORD_KINDS], "default": ""},
         "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
         "project_root": {"type": "string", "description": "Absolute workspace path; recommended for HTTP clients."},
     }}, safety_tier="auto", timeout=15,
