@@ -665,8 +665,8 @@ function Rail(props: {
           </span>
         </button>
       </div>
-      <div class="rail-foot">
-        <span class={`dot ${props.runtimeUp ? "dot-live" : ""}`} />
+      <div class={`rail-foot ${props.runtimeUp ? "" : "is-off"}`}>
+        <span class={`dot ${props.runtimeUp ? "dot-live" : "dot-warn"}`} />
         <span class="rail-sub">{props.runtimeUp ? "runtime connected" : "runtime offline"}</span>
         <label class="rail-model-picker">
           <span class="rail-label">Model</span>
@@ -679,7 +679,7 @@ function Rail(props: {
             <For each={props.modelOptions}>{(model) => <option value={model.value} selected={model.value === props.modelValue}>{model.label}</option>}</For>
           </select>
         </label>
-        <button class="btn btn-quiet rail-settings" title="Settings" onClick={props.onSettings}>
+        <button class="btn btn-quiet rail-settings" title="Settings" aria-label="Settings" onClick={props.onSettings}>
           ⚙
         </button>
       </div>
@@ -687,7 +687,6 @@ function Rail(props: {
   );
 }
 
-/** One real tool call -> a card: what ran, how long, whether it worked, its output. */
 /** Send a block to the canvas; on narrow windows bring the canvas into view too. */
 function sendToCanvas(b: CodeBlock, agentId: string) {
   pushBlock(b, agentId);
@@ -2818,6 +2817,7 @@ function Conversation(props: {
                 <button
                   class="tab-x"
                   title="close"
+                  aria-label={`close ${t.title || "this"} tab`}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (!busy()) closeTab(t.id);
@@ -2829,7 +2829,7 @@ function Conversation(props: {
             </div>
           )}
         </For>
-        <button class="tab-add" title="new conversation" onClick={() => !busy() && addTab()}>
+        <button class="tab-add" title="new conversation" aria-label="new conversation" onClick={() => !busy() && addTab()}>
           +
         </button>
       </div>
@@ -3554,7 +3554,8 @@ function InboxPanel() {
                 <code class="inbox-detail">{item.detail}</code>
               </Show>
               <div class="inbox-foot">
-                <Show when={item.agent}>
+                {/* A handshake title already names the recipient: no second label. */}
+                <Show when={item.agent && item.kind !== "handshake"}>
                   <span class="muted small">{item.agent}</span>
                 </Show>
                 <Show when={item.approvalId}>
@@ -3861,7 +3862,7 @@ function ContextPanel(props: {
             <span class="tab-count">{artifacts().length}</span>
           </Show>
         </button>
-        <button class="tab-x canvas-close" title="close" onClick={props.onClose}>
+        <button class="tab-x canvas-close" title="close" aria-label="close canvas" onClick={props.onClose}>
           ×
         </button>
       </div>
@@ -4107,7 +4108,12 @@ function PanelOverlay(props: { runtimeUp: boolean; onClose: () => void }) {
       >
         <div class="canvas-popup-card panel-overlay is-panel">
           <header class="modal-head">
-            <h2>{panel()}</h2>
+            <h2>
+              {panel()}
+              <Show when={panel() === "inbox" && needsYou() > 0}>
+                <span class="panel-count">{needsYou()} need{needsYou() === 1 ? "s" : ""} you</span>
+              </Show>
+            </h2>
             <button class="btn btn-quiet" onClick={props.onClose}>close ✕</button>
           </header>
           <Show when={panel() === "inbox"}><InboxPanel /></Show>
@@ -4126,7 +4132,7 @@ function PanelOverlay(props: { runtimeUp: boolean; onClose: () => void }) {
 const SPINNER = ["(-_-)", "(o_o)", "(O_o)", "(o_O)", "(O_O)", "(o_o)", "(^_^)"];
 const DOTS = ["·  ", "·· ", "···"];
 
-function StatusBar(props: { activeModel: string; runtimeUp: boolean; working: () => string[] }) {
+function StatusBar(props: { runtimeUp: boolean; working: () => string[] }) {
   const [tick, setTick] = createSignal(0);
   onMount(() => {
     const t = setInterval(() => setTick((n) => n + 1), 350);
@@ -4201,13 +4207,26 @@ function StatusBar(props: { activeModel: string; runtimeUp: boolean; working: ()
           </Show>
         </span>
         <span class="statusbar-meta">
-          <span class={`dot ${props.runtimeUp ? "dot-live" : ""}`} />
-          <span class="muted small">{props.activeModel}</span>
-          <span class="status-sep">|</span>
-          <span class="status-cost">${cost()}</span>
-          <span class="muted small">◈ {tokens()}</span>
-          <span class="muted small">x{usage().calls}</span>
-          <span class={`status-pct ${pct() >= 80 ? "is-hot" : pct() >= 50 ? "is-warm" : ""}`}>{pct()}%</span>
+          <span
+            class={props.runtimeUp ? "dot dot-live" : "dot dot-warn"}
+            title={props.runtimeUp ? "runtime connected" : "runtime offline"}
+          />
+          <span class="status-cost" title="spend this session">${cost()}</span>
+          <span class="status-sep">·</span>
+          <span class="muted small" title="tokens in and out this session">
+            ◈ {tokens()} tok
+          </span>
+          <span class="status-sep">·</span>
+          <span class="muted small" title="model calls this session">
+            {usage().calls} calls
+          </span>
+          <span class="status-sep">·</span>
+          <span
+            class={`status-pct ${pct() >= 80 ? "is-hot" : pct() >= 50 ? "is-warm" : ""}`}
+            title="context window used"
+          >
+            {pct()}% ctx
+          </span>
         </span>
       </div>
       <div class="statusbar-gauge">
@@ -4426,7 +4445,6 @@ export default function App() {
       />
       <PanelOverlay runtimeUp={runtimeUp()} onClose={() => setOverlayPanel(null)} />
       <StatusBar
-        activeModel={activeModel()}
         runtimeUp={runtimeUp()}
         working={() => thread().filter((m) => m.handshake?.status === "working").map((m) => m.handshake!.to)}
       />
