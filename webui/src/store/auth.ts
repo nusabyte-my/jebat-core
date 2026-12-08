@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 
 export interface User {
   id: string;
@@ -33,12 +33,38 @@ export interface AuthState {
  * Next export does not have; this is the honest client-side bound.
  */
 export const REMEMBER_KEY = 'jebat-remember';
-export const authStorage = createJSONStorage(() =>
-  typeof window !== 'undefined' &&
-  (localStorage.getItem(REMEMBER_KEY) === '1' || sessionStorage.getItem(REMEMBER_KEY) === '1')
+
+function backingStore(): Storage {
+  return typeof window !== 'undefined' && localStorage.getItem(REMEMBER_KEY) === '1'
     ? localStorage
-    : sessionStorage
-);
+    : sessionStorage;
+}
+
+/**
+ * Read/write through the current backing store.
+ *
+ * The choice is made per operation: `createJSONStorage(() => ...)` would
+ * evaluate its getter once at module load, before the login checkbox could
+ * ever set the flag -- "remember me" then silently persisted nowhere.
+ */
+export const authStorage = {
+  getItem: (name: string) => {
+    const raw = backingStore().getItem(name);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as { state: AuthState; version?: number };
+    } catch {
+      return null;
+    }
+  },
+  setItem: (name: string, value: unknown) => backingStore().setItem(name, JSON.stringify(value)),
+  removeItem: (name: string) => {
+    // Clear both: the record may have been written under either choice.
+    sessionStorage.removeItem(name);
+    localStorage.removeItem(name);
+  },
+};
+
 export function setRemember(remember: boolean): void {
   localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0');
 }
