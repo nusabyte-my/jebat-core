@@ -41,6 +41,15 @@ async fn runtime_status(runtime: State<'_, Runtime>) -> Result<bool, String> {
 }
 
 #[tauri::command]
+async fn sandbox(
+    runtime: State<'_, Runtime>,
+    params: Option<serde_json::Value>,
+) -> Result<serde_json::Value, String> {
+    let p = params.unwrap_or_else(|| serde_json::json!({}));
+    call(&runtime, "sandbox", p, Duration::from_secs(180)).await
+}
+
+#[tauri::command]
 async fn models(runtime: State<'_, Runtime>) -> Result<serde_json::Value, String> {
     call(&runtime, "models", serde_json::json!({}), Duration::from_secs(30)).await
 }
@@ -73,6 +82,9 @@ async fn prompt(
     max_tokens: Option<u32>,
     max_iterations: Option<u32>,
     plan_first: Option<bool>,
+    fallback: Option<serde_json::Value>,
+    stream: Option<bool>,
+    client_id: Option<String>,
 ) -> Result<serde_json::Value, String> {
     // The runtime's `prompt` honours these; dropping them silently made the
     // per-agent model picker and tool-hop/plan settings decorative.
@@ -93,6 +105,17 @@ async fn prompt(
     if let Some(v) = plan_first {
         params.insert("plan_first".into(), v.into());
     }
+    if let Some(v) = fallback.filter(|v| !v.is_null()) {
+        params.insert("fallback".into(), v);
+    }
+    // Without these the UI could never turn streaming on: the runtime streams
+    // only when asked, and deltas are routed back by client id.
+    if stream == Some(true) {
+        params.insert("stream".into(), true.into());
+    }
+    if let Some(v) = client_id.filter(|v| !v.trim().is_empty()) {
+        params.insert("client_id".into(), v.into());
+    }
     call(
         &runtime,
         "prompt",
@@ -100,6 +123,16 @@ async fn prompt(
         Duration::from_secs(600),
     )
     .await
+}
+
+/// Stop the prompt the runtime is running; its reply comes back cancelled.
+#[tauri::command]
+async fn cancel_prompt(runtime: State<'_, Runtime>, client_id: Option<String>) -> Result<(), String> {
+    let client = client(&runtime).await?;
+    client
+        .notify("prompt/cancel", serde_json::json!({ "client_id": client_id }))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -154,6 +187,53 @@ async fn open_preview(html: String) -> Result<String, String> {
     cmd.spawn()
         .map_err(|e| format!("could not open browser: {e}"))?;
     Ok(path.display().to_string())
+}
+
+/// Canonical path of an existing file - the shared gate for open and read.
+fn resolve_file(path: &str) -> Result<std::path::PathBuf, String> {
+    let p = std::fs::canonicalize(path).map_err(|e| format!("no such file {path}: {e}"))?;
+    if !p.is_file() {
+        return Err(format!("not a file: {path}"));
+    }
+    Ok(p)
+}
+
+const TEXT_CAP: u64 = 512 * 1024;
+
+/// UTF-8 text of a file, capped so a huge log can never stall the webview.
+fn read_text_capped(path: &str) -> Result<String, String> {
+    let p = resolve_file(path)?;
+    let meta = std::fs::metadata(&p).map_err(|e| e.to_string())?;
+    if meta.len() > TEXT_CAP {
+        return Err(format!("{path} is larger than 512 KiB"));
+    }
+    let bytes = std::fs::read(&p).map_err(|e| e.to_string())?;
+    String::from_utf8(bytes).map_err(|_| format!("{path} is not utf-8 text"))
+}
+
+/// Hand a file the agent named to the system opener, so a path in a reply is
+/// one click from being read. Refuses anything that is not an existing file.
+#[tauri::command]
+async fn open_path(path: String) -> Result<(), String> {
+    let p = resolve_file(&path)?;
+    #[cfg(target_os = "windows")]
+    let opener: (&str, Vec<&str>) = ("cmd", vec!["/C", "start", ""]);
+    #[cfg(target_os = "macos")]
+    let opener: (&str, Vec<&str>) = ("open", vec![]);
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let opener: (&str, Vec<&str>) = ("xdg-open", vec![]);
+
+    let mut cmd = std::process::Command::new(opener.0);
+    cmd.args(opener.1);
+    cmd.arg(&p);
+    cmd.spawn().map_err(|e| format!("could not open {path}: {e}"))?;
+    Ok(())
+}
+
+/// Text of a local file, for showing what changed against a block.
+#[tauri::command]
+async fn read_text_file(path: String) -> Result<String, String> {
+    read_text_capped(&path)
 }
 
 /// Read a local media file produced by an agent (sandbox, video_make) and
@@ -224,10 +304,18 @@ fn write_pairing(p: &McpPairing) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
-    std::fs::write(&path, serde_json::to_string_pretty(p).map_err(|e| e.to_string())?)
-        .map_err(|e| e.to_string())?;
-    // The record holds the key: owner-only permissions.
-    let _ = std::fs::set_permissions(&path, std::os::unix::fs::PermissionsExt::from_mode(0o600));
+    // The record holds the key: create it owner-only from the first byte
+    // (write-then-chmod leaves a window where it is world-readable), and
+    // guard the unix API -- std::os::unix does not exist on Windows.
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let file = options.open(&path).map_err(|e| e.to_string())?;
+    serde_json::to_writer_pretty(file, p).map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -277,10 +365,21 @@ async fn mcp_rpc(
         return Ok((sid, None));
     }
     let payload = if ctype.contains("text/event-stream") {
-        text.lines()
+        let events: Vec<&str> = text
+            .lines()
             .filter_map(|l| l.strip_prefix("data:").map(str::trim))
+            .collect();
+        let parsed = events
+            .iter()
             .filter_map(|d| serde_json::from_str::<serde_json::Value>(d).ok())
-            .find(|v| v.get("result").is_some() || v.get("error").is_some())
+            .find(|v| v.get("result").is_some() || v.get("error").is_some());
+        if parsed.is_none() && !events.is_empty() {
+            // Every SSE event was unparseable: name the real cause instead of
+            // letting the caller report a missing initialize result.
+            let sample: String = events.join(" | ").chars().take(200).collect();
+            return Err(format!("unparseable SSE from {url}: {sample}"));
+        }
+        parsed
     } else {
         serde_json::from_str::<serde_json::Value>(&text).ok()
     };
@@ -407,14 +506,18 @@ fn mcp_unpair() -> Result<(), String> {
 
 struct TelegramGate {
     stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// Ends the poller's long-poll at once; telegram_stop flips it.
+    shutdown: std::sync::Mutex<tokio::sync::watch::Sender<bool>>,
     /// Bot handle while the gateway is running; None means stopped.
     who: std::sync::Mutex<Option<String>>,
 }
 
 impl Default for TelegramGate {
     fn default() -> Self {
+        let (shutdown, _) = tokio::sync::watch::channel(false);
         Self {
             stop: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            shutdown: std::sync::Mutex::new(shutdown),
             who: std::sync::Mutex::new(None),
         }
     }
@@ -430,6 +533,16 @@ async fn telegram_start(
     let me = telegram::probe(&token).await?;
     let rpc = client(&runtime).await?;
     gate.stop.store(false, std::sync::atomic::Ordering::Relaxed);
+    // A fresh receiver per start, and a false reset, so a stop from the
+    // previous session never ends this one's poll.
+    let shutdown = gate
+        .shutdown
+        .lock()
+        .map(|tx| {
+            let _ = tx.send(false);
+            tx.subscribe()
+        })
+        .map_err(|_| "telegram gate poisoned".to_string())?;
     if let Ok(mut who) = gate.who.lock() {
         *who = me
             .get("username")
@@ -437,13 +550,16 @@ async fn telegram_start(
             .map(|u| format!("@{u}"))
             .or_else(|| me.get("first_name").and_then(|n| n.as_str()).map(String::from));
     }
-    telegram::spawn(token, allowlist, rpc, gate.stop.clone());
+    telegram::spawn(token, allowlist, rpc, gate.stop.clone(), shutdown);
     Ok(me)
 }
 
 #[tauri::command]
 fn telegram_stop(gate: State<'_, TelegramGate>) -> () {
     gate.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    if let Ok(tx) = gate.shutdown.lock() {
+        let _ = tx.send(true);
+    }
     if let Ok(mut who) = gate.who.lock() {
         *who = None;
     }
@@ -527,11 +643,15 @@ pub fn run() {
             tools,
             skills,
             mcp,
+            sandbox,
             prompt,
+            cancel_prompt,
             run_tool,
             resolve_approval,
             open_preview,
             media_data_url,
+            open_path,
+            read_text_file,
             app_version,
             mcp_pair,
             mcp_pairing,
@@ -563,8 +683,17 @@ pub fn run() {
                     let _ = event_handle.emit("approval-request", req);
                 }
             });
+            let (stream_tx, mut stream_rx) =
+                tokio::sync::mpsc::unbounded_channel::<rpc::StreamDelta>();
+            // Forward streamed reply slices to the UI as `prompt-delta` events.
+            let stream_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
-                match sidecar::spawn_runtime(None, approval_tx).await {
+                while let Some(delta) = stream_rx.recv().await {
+                    let _ = stream_handle.emit("prompt-delta", delta);
+                }
+            });
+            tauri::async_runtime::spawn(async move {
+                match sidecar::spawn_runtime(None, approval_tx, stream_tx).await {
                     Ok(mut rt) => {
                         if let Err(e) = rt.client.initialize().await {
                             eprintln!("[jebat] initialize failed: {e}");
@@ -572,8 +701,9 @@ pub fn run() {
                         }
                         let state: State<'_, Runtime> = handle.state();
                         *state.0.lock().await = Some(Arc::new(rt.client));
-                        // Keep the child alive for the app lifetime.
-                        let _ = rt.child.wait().await;
+                        // Keep the child alive for the app lifetime; the
+                        // guard kills it when this task is dropped at exit.
+                        let _ = rt.child.0.wait().await;
                     }
                     Err(e) => eprintln!("[jebat] runtime unavailable: {e}"),
                 }
@@ -582,4 +712,35 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("error while running JEBAT");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp(name: &str, body: &[u8]) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("jebat-lib-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join(name);
+        std::fs::write(&p, body).unwrap();
+        p
+    }
+
+    #[test]
+    fn reads_text_and_rejects_the_rest() {
+        let ok = temp("ok.txt", b"hello\nworld");
+        assert_eq!(read_text_capped(ok.to_str().unwrap()).unwrap(), "hello\nworld");
+
+        let bad = temp("bad.bin", &[0xff, 0xfe, 0x00]);
+        assert!(read_text_capped(bad.to_str().unwrap()).is_err(), "non-utf8 must fail");
+
+        assert!(read_text_capped("/definitely/not/here.txt").is_err(), "missing must fail");
+        assert!(
+            read_text_capped(std::env::temp_dir().to_str().unwrap()).is_err(),
+            "a directory is not a file"
+        );
+
+        let big = temp("big.txt", &vec![b'a'; (TEXT_CAP + 1) as usize]);
+        assert!(read_text_capped(big.to_str().unwrap()).is_err(), "over the cap must fail");
+    }
 }

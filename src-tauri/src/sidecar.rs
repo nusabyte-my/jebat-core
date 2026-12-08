@@ -14,7 +14,7 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, Command};
 use tokio::sync::mpsc;
 
-use crate::rpc::{ApprovalRequest, RpcClient};
+use crate::rpc::{ApprovalRequest, RpcClient, StreamDelta};
 
 #[derive(Debug, thiserror::Error)]
 pub enum SupervisorError {
@@ -26,8 +26,23 @@ pub enum SupervisorError {
     ExitedEarly,
 }
 
+/// Owns the runtime child: killing on drop is what makes the app own the
+/// process's lifetime. Kept separate from the client so the client can still
+/// move into the app state while the guard lives on in the supervising task.
+pub struct ChildGuard(pub Child);
+
+impl Drop for ChildGuard {
+    /// App exit, a failed initialize, a window close: the child is killed,
+    /// not orphaned. Without this a `jebat --mode rpc` process (and any tool
+    /// it was running) survived the desktop exit, because the handle lived
+    /// in a detached task that exit never drops.
+    fn drop(&mut self) {
+        let _ = self.0.start_kill();
+    }
+}
+
 pub struct RuntimeHandle {
-    pub child: Child,
+    pub child: ChildGuard,
     pub client: RpcClient,
 }
 
@@ -53,6 +68,7 @@ pub fn resolve_runtime() -> PathBuf {
 pub async fn spawn_runtime(
     cwd: Option<PathBuf>,
     approvals: mpsc::UnboundedSender<ApprovalRequest>,
+    streams: mpsc::UnboundedSender<StreamDelta>,
 ) -> Result<RuntimeHandle, SupervisorError> {
     let bin = resolve_runtime();
     if bin.components().count() > 1 && !bin.exists() {
@@ -84,8 +100,8 @@ pub async fn spawn_runtime(
         });
     }
 
-    let client = RpcClient::new(stdin, stdout, approvals);
-    Ok(RuntimeHandle { child, client })
+    let client = RpcClient::new(stdin, stdout, approvals, streams);
+    Ok(RuntimeHandle { child: ChildGuard(child), client })
 }
 
 /// Backoff sequence for restarts: 500ms, 1s, 2s, 4s, capped at 30s, with jitter.

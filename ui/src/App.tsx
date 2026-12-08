@@ -5,24 +5,43 @@ import { agents, ledger } from "./mock";
 import { pairingInfo, versionLine, refreshVersion } from "./version";
 import {
   models,
+  type Provider,
   onApprovalRequest,
+  onPromptDelta,
+  cancelPrompt,
   mediaDataUrl,
+  openWebui,
   openPreview,
+  openPath,
+  readTextFile,
   resolveApproval,
   runTool,
   runtimeStatus,
+  sandbox,
   sendPrompt,
   skills,
   telegramStatus,
   tools,
+  type PromptReply,
 } from "./bridge";
 import { SettingsModal, type Tab } from "./Settings";
-import { addAgent, removeAgent, setAgent, setApp, settings, type AgentRoutine } from "./settings";
+import { suggestChips, unclosedFence } from "./suggest";
+import {
+  addAgent,
+  loadAlwaysApproved,
+  removeAgent,
+  saveAlwaysApproved,
+  setAgent,
+  setApp,
+  settings,
+  type AgentRoutine,
+} from "./settings";
 import {
   activeArtifact,
   artifacts,
   popup,
   pushArtifacts,
+  lineDiff,
   pushBlock,
   setActiveId,
   setPopup,
@@ -40,14 +59,17 @@ type ApprovalRequest = {
   id: string;
   tool: string;
   details: string;
+  /** Which agent asked - the runtime echoes the id the prompt was sent with. */
+  agent?: string;
 };
 
-const alwaysApproved = new Set<string>();
 const [approvals, setApprovals] = createSignal<ApprovalRequest[]>([]);
 
 /* Overlay panels live in the left rail; the right side is canvas only. */
 type OverlayPanel = "inbox" | "routines" | "forge" | "memory" | "ledger";
 const [overlayPanel, setOverlayPanel] = createSignal<OverlayPanel | null>(null);
+/* Narrow windows hide the canvas column; this toggle slides it back over the chat. */
+const [canvasOpen, setCanvasOpen] = createSignal(false);
 const PANELS: { id: OverlayPanel; label: string; icon: string }[] = [
   { id: "inbox", label: "Inbox", icon: "◉" },
   { id: "routines", label: "Routines", icon: "↻" },
@@ -217,7 +239,7 @@ function memoryPreamble(limit = 8): string {
 function settleApproval(id: string, approved: boolean, always = false) {
   const item = approvals().find((a) => a.id === id);
   if (!item) return;
-  if (always) alwaysApproved.add(item.tool);
+  if (always) saveAlwaysApproved([...new Set([...loadAlwaysApproved(), item.tool])]);
   setApprovals((prev) => prev.filter((a) => a.id !== id));
   appendEvent("approval", `${approved ? "approved" : "denied"} · ${item.tool}`);
   void resolveApproval(id, approved);
@@ -268,13 +290,13 @@ async function listenForApprovals() {
   await onApprovalRequest((req) => {
     // A specialist's own computer is a sealed container (no network, capped
     // memory and CPU), so work inside it never needs to interrupt Jack.
-    if (alwaysApproved.has(req.action) || req.action === "agent_sandbox" || settings.app.approvalMode === "yolo") {
+    if (loadAlwaysApproved().includes(req.action) || req.action === "agent_sandbox" || settings.app.approvalMode === "yolo") {
       appendEvent("approval", `auto-approved · ${req.action}`);
       void resolveApproval(req.id, true);
       return;
     }
     appendEvent("approval", `asked · ${req.action}`);
-    setApprovals((prev) => [...prev, { id: req.id, tool: req.action, details: req.details }]);
+    setApprovals((prev) => [...prev, { id: req.id, tool: req.action, details: req.details, agent: req.agent }]);
   });
 }
 
@@ -350,6 +372,7 @@ function inboxItems(): InboxItem[] {
     kind: "approval",
     title: a.tool,
     detail: a.details.slice(0, 200),
+    agent: a.agent ? agentLabel(a.agent) : undefined,
     at: Date.now(),
     approvalId: a.id,
   }));
@@ -406,11 +429,19 @@ function startTelegramPolling() {
 }
 
 function Rail(props: {
+  models: Provider[];
   activeModel: string;
+  modelValue: string;
+  modelOptions: { value: string; label: string }[];
+  onModelChange: (model: string) => void;
   runtimeUp: boolean;
   onSettings: () => void;
   onAgentSettings: (id: string) => void;
+  width: number;
+  onWidth: (w: number) => void;
+  onCommit: (w: number) => void;
 }) {
+  let nav: HTMLElement | undefined;
   const [adding, setAdding] = createSignal(false);
   const [name, setName] = createSignal("");
   const [role, setRole] = createSignal("");
@@ -473,7 +504,18 @@ function Rail(props: {
   };
 
   return (
-    <nav class="rail" aria-label="Workspace">
+    <nav class="rail" aria-label="Workspace" ref={nav}>
+      <ResizeHandle
+        class="rail-resize"
+        label="Resize sidebar"
+        min={200}
+        max={420}
+        reset={260}
+        width={props.width}
+        widthAt={(x) => x - (nav?.getBoundingClientRect().left ?? 0)}
+        onWidth={props.onWidth}
+        onCommit={props.onCommit}
+      />
       <div class="rail-section">
         <div class="rail-head">
           <span class="rail-label">Agents</span>
@@ -534,6 +576,20 @@ function Rail(props: {
                   <Show when={cfg()?.autonomy}>
                     <span class="autonomy-badge">{cfg()?.autonomy}</span>
                   </Show>
+                  <Show when={cfg()?.trusted}>
+                    <span
+                      class="trust-badge"
+                      role="button"
+                      tabindex="0"
+                      title="trusted - handoffs run without asking; click to ask again"
+                      onClick={() => setAgent(a.id, { trusted: false })}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") setAgent(a.id, { trusted: false });
+                      }}
+                    >
+                      trust
+                    </span>
+                  </Show>
                 </button>
                 <button
                   class="rail-gear"
@@ -592,10 +648,32 @@ function Rail(props: {
             </button>
           )}
         </For>
+        <button
+          class="rail-item"
+          onClick={() => void openWebui()}
+          title="Open the full WebUI dashboard in its own window"
+        >
+          <span class="rail-icon" aria-hidden="true">▦</span>
+          <span class="rail-text">
+            <span class="rail-name">WebUI</span>
+            <span class="rail-sub">the full dashboard</span>
+          </span>
+        </button>
       </div>
       <div class="rail-foot">
         <span class={`dot ${props.runtimeUp ? "dot-live" : ""}`} />
         <span class="rail-sub">{props.runtimeUp ? "runtime connected" : "runtime offline"}</span>
+        <label class="rail-model-picker">
+          <span class="rail-label">Model</span>
+          <select
+            aria-label="Select model"
+            onChange={(e) => props.onModelChange(e.currentTarget.value)}
+            disabled={!props.runtimeUp || !props.modelOptions.length}
+          >
+            <option value="" selected={!props.modelValue}>Runtime default{props.models.find((m) => m.active) ? ` · ${props.models.find((m) => m.active)!.model}` : ""}</option>
+            <For each={props.modelOptions}>{(model) => <option value={model.value} selected={model.value === props.modelValue}>{model.label}</option>}</For>
+          </select>
+        </label>
         <button class="btn btn-quiet rail-settings" title="Settings" onClick={props.onSettings}>
           ⚙
         </button>
@@ -606,12 +684,30 @@ function Rail(props: {
 }
 
 /** One real tool call -> a card: what ran, how long, whether it worked, its output. */
-function ToolCard(props: { tool: NonNullable<Message["tools"]>[number] }) {
+/** Send a block to the canvas; on narrow windows bring the canvas into view too. */
+function sendToCanvas(b: CodeBlock, agentId: string) {
+  pushBlock(b, agentId);
+  if (window.matchMedia("(max-width: 1100px)").matches) setCanvasOpen(true);
+}
+
+/** One real tool call -> a card: what ran, how long, whether it worked, its output. */
+function ToolCard(props: { tool: NonNullable<Message["tools"]>[number]; agentId: string }) {
   const t = props.tool;
+  // Tool arguments and output are model text too: a JSON command envelope
+  // becomes structured blocks (shell + the file it writes), an HTML payload
+  // gets its preview instead of a wall of escape sequences.
+  const out = () => (t.out ? splitReply(t.out) : { prose: "", blocks: [] });
+  const arg = () => splitReply(t.arg ?? "");
+  // One line of the argument in the head - the full thing lives in the blocks below.
+  const argLine = () => arg().prose.split("\n")[0]?.trim() ?? "";
   return (
     <div class={`tool-card verdict-${t.verdict.toLowerCase()}`}>
       <code class="tool-name">{t.tool}</code>
-      <span class="tool-arg">{t.arg}</span>
+      <Show when={argLine()}>
+        <span class="tool-arg" title={t.arg}>
+          {argLine().length > 120 ? `${argLine().slice(0, 120)}…` : argLine()}
+        </span>
+      </Show>
       <span class="tool-meta">
         <span class={`sandbox-badge sandbox-${t.sandbox}`}>{t.sandbox}</span>
         <span class="tool-ms">
@@ -619,11 +715,38 @@ function ToolCard(props: { tool: NonNullable<Message["tools"]>[number] }) {
         </span>
         <span class="verdict">{t.verdict}</span>
       </span>
+      <For each={arg().blocks}>
+        {(b) => (
+          <CodeBlockView
+            block={b}
+            agentId={props.agentId}
+            onCanvas={() => {
+              sendToCanvas(b, props.agentId);
+            }}
+          />
+        )}
+      </For>
       <Show when={t.out}>
-        {(out) => (
-          <details class="tool-out">
+        {(raw) => (
+          <details class="tool-out" open={out().blocks.length > 0}>
             <summary>output</summary>
-            <pre>{out()}</pre>
+            <Show when={out().prose}>
+              <pre>{out().prose}</pre>
+            </Show>
+            <For each={out().blocks}>
+              {(b) => (
+                <CodeBlockView
+                  block={b}
+                  agentId={props.agentId}
+                  onCanvas={() => {
+                    sendToCanvas(b, props.agentId);
+                  }}
+                />
+              )}
+            </For>
+            <Show when={!out().prose && !out().blocks.length}>
+              <pre>{raw()}</pre>
+            </Show>
           </details>
         )}
       </Show>
@@ -631,7 +754,49 @@ function ToolCard(props: { tool: NonNullable<Message["tools"]>[number] }) {
   );
 }
 
-/* ---------- message body: prose + code blocks with code/preview/canvas ---------- */
+/* ---------- prose with live paths ---------- */
+
+/** Path-looking tokens: at least one slash and a file extension (optionally :line). */
+const PATH_RE = /(?:[~\w.@+-]*\/)+[\w.@+-]+\.[a-z0-9]{1,6}(?::\d+)?/gi;
+
+/** Plain prose, except paths: those become chips that open the file. */
+function Prose(props: { text: string }) {
+  const pieces = () => {
+    const out: { text: string; path?: string }[] = [];
+    let last = 0;
+    for (const m of props.text.matchAll(PATH_RE)) {
+      const at = m.index ?? 0;
+      // A URL is not a file, even when it ends in .html.
+      const isUrl = props.text.slice(Math.max(0, at - 3), at).endsWith("://");
+      if (at > last) out.push({ text: props.text.slice(last, at) });
+      out.push(isUrl ? { text: m[0] } : { text: m[0], path: m[0] });
+      last = at + m[0].length;
+    }
+    if (last < props.text.length) out.push({ text: props.text.slice(last) });
+    return out;
+  };
+  const open = (p: string) => {
+    const file = p.replace(/:\d+$/, "");
+    openPath(file).catch(() => void navigator.clipboard.writeText(file));
+  };
+  return (
+    <p class="msg-prose">
+      <For each={pieces()}>
+        {(piece) =>
+          piece.path ? (
+            <button class="path-chip" title={`open ${piece.path}`} onClick={() => open(piece.path!)}>
+              {piece.text}
+            </button>
+          ) : (
+            piece.text
+          )
+        }
+      </For>
+    </p>
+  );
+}
+
+
 
 /** UTF-8 text as base64, safe for characters outside Latin-1. */
 function toBase64(text: string): string {
@@ -671,8 +836,13 @@ function toolCards(names: unknown, log?: unknown): ToolCall[] | undefined {
   }));
 }
 
-/* Composer slash commands - the desktop's half of the CLI's `/` surface. */
-const SLASH_COMMANDS: { cmd: string; hint: string }[] = [
+/** Long or many-file tasks plan before acting - the toggle can only add to this, never undo it. */
+const wantsPlan = (text: string) =>
+  text.length > 240 || (text.match(/[\w./-]+\.[a-z0-9]{1,6}\b/gi)?.length ?? 0) > 2;
+
+
+type SlashEntry = { cmd: string; hint: string; skill?: boolean };
+const SLASH_COMMANDS: SlashEntry[] = [
   { cmd: "/help", hint: "all commands" },
   { cmd: "/new", hint: "archive this chat and start empty" },
   { cmd: "/clear", hint: "same as /new" },
@@ -682,6 +852,7 @@ const SLASH_COMMANDS: { cmd: string; hint: string }[] = [
   { cmd: "/routines", hint: "scheduled tasks" },
   { cmd: "/ledger", hint: "event log" },
   { cmd: "/forge", hint: "run code in a sandbox" },
+  { cmd: "/vm", hint: "sandbox lease: /vm · new · ssh <host> · run · stop" },
   { cmd: "/tools", hint: "list runtime tools" },
   { cmd: "/skills", hint: "list bundled skills" },
   { cmd: "/status", hint: "model, usage, crew" },
@@ -725,17 +896,81 @@ function VideoPlayer(props: { src: string }) {
   );
 }
 
+/** Copy-to-clipboard with a short confirmation; used by code blocks and replies. */
+function CopyButton(props: { text: string; label?: string; class?: string }) {
+  const [copied, setCopied] = createSignal(false);
+  let timer: number | undefined;
+  onCleanup(() => window.clearTimeout(timer));
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(props.text);
+      setCopied(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setCopied(false), 1400);
+    } catch {
+      /* clipboard unavailable - nothing to show */
+    }
+  };
+  return (
+    <button class={props.class ?? "codeblock-tab"} title="copy" onClick={() => void copy()}>
+      {copied() ? "copied ✓" : props.label ?? "copy"}
+    </button>
+  );
+}
+
+const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
+
+/** Read a reply aloud; a second click stops it. */
+const speak = (text: string) => {
+  if (!canSpeak()) return;
+  const synth = window.speechSynthesis;
+  if (synth.speaking) {
+    synth.cancel();
+    return;
+  }
+  synth.speak(new SpeechSynthesisUtterance(text.slice(0, 4000)));
+};
+
+const hasMarkup = (code: string) => /<(!doctype|html|head|body|svg|style)\b/i.test(code);
+
 function CodeBlockView(props: { block: CodeBlock; agentId: string; onCanvas: () => void }) {
   const video = () => isVideo(props.block.lang, props.block.code);
-  const [view, setView] = createSignal<"preview" | "code">(
+  const [view, setView] = createSignal<"preview" | "code" | "diff">(
     video() || isMarkup(props.block.lang, props.block.code) ? "preview" : "code",
   );
   const [zoom, setZoom] = createSignal(false);
-  const previewable = () => video() || isMarkup(props.block.lang, props.block.code);
-  const srcdoc = () =>
-    props.block.lang === "svg"
-      ? `<!doctype html><html><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#0d0d0d">${props.block.code}</body></html>`
-      : props.block.code;
+  const [fileText, setFileText] = createSignal<string | null>(null);
+  const openDiff = async () => {
+    if (fileText() === null && props.block.file) {
+      try {
+        setFileText(await readTextFile(props.block.file));
+      } catch {
+        setFileText("");
+      }
+    }
+    setView("diff");
+  };
+  const diffLines = () => lineDiff(fileText() ?? "", props.block.code).slice(0, 400);
+  // Any block that can render - markup, a video, or code that embeds a document
+  // (a JSON payload around an HTML page) - offers the html view too.
+  const previewable = () => video() || isMarkup(props.block.lang, props.block.code) || hasMarkup(props.block.code);
+  const srcdoc = () => {
+    if (props.block.lang === "svg")
+      return `<!doctype html><html><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#0d0d0d">${props.block.code}</body></html>`;
+    if (isMarkup(props.block.lang, props.block.code)) return props.block.code;
+    // Wrapper code: preview the document inside it, not the shell around it.
+    const m = props.block.code.match(/<(!doctype|html|head|body|svg|style)\b/i);
+    return m?.index !== undefined ? props.block.code.slice(m.index) : props.block.code;
+  };
+  /** Download the block as a file - the language becomes the extension. */
+  const saveBlock = () => {
+    const ext = props.block.lang === "bash" ? "sh" : props.block.lang === "text" ? "txt" : props.block.lang;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([props.block.code], { type: "text/plain" }));
+    a.download = `jebat-block.${ext}`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
   /** Real browser tab: the shell writes a temp file and opens the system
    *  browser; the plain-browser preview falls back to a blob URL. */
   const openInBrowser = async () => {
@@ -760,6 +995,11 @@ function CodeBlockView(props: { block: CodeBlock; agentId: string; onCanvas: () 
           <button class={`codeblock-tab ${view() === "code" ? "is-active" : ""}`} onClick={() => setView("code")}>
             code
           </button>
+          <Show when={props.block.file}>
+            <button class={`codeblock-tab ${view() === "diff" ? "is-active" : ""}`} title={`against ${props.block.file}`} onClick={() => void openDiff()}>
+              diff
+            </button>
+          </Show>
           <Show when={previewable()}>
             <button class="codeblock-tab" onClick={() => setZoom(true)}>
               popup
@@ -771,23 +1011,44 @@ function CodeBlockView(props: { block: CodeBlock; agentId: string; onCanvas: () 
           <button class="codeblock-tab codeblock-canvas" onClick={props.onCanvas}>
             canvas ↗
           </button>
+          <button class="codeblock-tab" title="download this block as a file" onClick={saveBlock}>
+            save
+          </button>
+          <CopyButton text={props.block.code} />
         </div>
         <Show
-          when={view() === "preview" && previewable()}
-          fallback={<pre class="codeblock-code">{props.block.code}</pre>}
+          when={view() === "diff"}
+          fallback={
+            <Show
+              when={view() === "preview" && previewable()}
+              fallback={<pre class="codeblock-code">{props.block.code}</pre>}
+            >
+              <Show
+                when={video()}
+                fallback={
+                  <iframe
+                    class="codeblock-frame"
+                    sandbox="allow-scripts"
+                    title="inline preview"
+                    srcdoc={srcdoc()}
+                  />
+                }
+              >
+                <VideoPlayer src={props.block.code} />
+              </Show>
+            </Show>
+          }
         >
-          <Show
-            when={video()}
-            fallback={
-              <iframe
-                class="codeblock-frame"
-                sandbox="allow-scripts"
-                title="inline preview"
-                srcdoc={srcdoc()}
-              />
-            }
-          >
-            <VideoPlayer src={props.block.code} />
+          <Show when={fileText()} fallback={<p class="muted small">could not read {props.block.file}</p>}>
+            <pre class="codeblock-code">
+              <For each={diffLines()}>
+                {(l) => (
+                  <span class={`diff-line ${l.sign === "+" ? "diff-add" : l.sign === "-" ? "diff-del" : ""}`}>
+                    {l.sign} {l.text}{"\n"}
+                  </span>
+                )}
+              </For>
+            </pre>
           </Show>
         </Show>
       </div>
@@ -946,20 +1207,37 @@ function ToolCallCard(props: { call: TextToolCall; agentId: string }) {
   );
 }
 
-function MessageBody(props: { m: Message; onCanvas: (block: CodeBlock) => void }) {
-  const parts = () => splitReply(props.m.text);
+const STREAM_ERROR = /\[Stream Error: ([^\]]+)\]/;
+
+function MessageBody(props: { m: Message; onCanvas: (block: CodeBlock) => void; onRetry?: () => void }) {
+  // A dead stream is not prose: split the marker out of the answer and show it
+  // as an error strip with the recovery action, keeping whatever arrived.
+  const streamError = () => (props.m.role === "agent" ? props.m.text.match(STREAM_ERROR)?.[1] : undefined);
+  const bodyText = () =>
+    streamError() ? props.m.text.replace(/\n?\[Stream Error: [^\]]+\]/, "").trim() : props.m.text;
+  const parts = () => splitReply(bodyText());
   const parsed = () => parseToolCalls(parts().prose);
   return (
     <>
       <Show when={parsed().prose}>
-        <p class="msg-prose">{parsed().prose}</p>
+        <Prose text={parsed().prose} />
       </Show>
       <For each={parsed().calls}>
         {(c) => <ToolCallCard call={c} agentId={props.m.agentId} />}
       </For>
       <Show when={props.m.tools?.length}>
         <div class="tools">
-          <For each={props.m.tools}>{(t) => <ToolCard tool={t} />}</For>
+          {/* Long runs: everything but the newest calls folds away, so the
+              thread shows what just ran without burying the reply. */}
+          <Show when={(props.m.tools?.length ?? 0) > 4}>
+            <details class="tools-group">
+              <summary>{props.m.tools!.length - 2} earlier calls</summary>
+              <For each={props.m.tools!.slice(0, -2)}>{(t) => <ToolCard tool={t} agentId={props.m.agentId} />}</For>
+            </details>
+          </Show>
+          <For each={(props.m.tools ?? []).slice((props.m.tools?.length ?? 0) > 4 ? -2 : 0)}>
+            {(t) => <ToolCard tool={t} agentId={props.m.agentId} />}
+          </For>
         </div>
       </Show>
       <For each={parts().blocks}>
@@ -967,6 +1245,19 @@ function MessageBody(props: { m: Message; onCanvas: (block: CodeBlock) => void }
           <CodeBlockView block={b} agentId={props.m.agentId} onCanvas={() => props.onCanvas(b)} />
         )}
       </For>
+      <Show when={streamError()}>
+        {(err) => (
+          <div class="stream-error" role="alert">
+            <span class="stream-error-ico" aria-hidden="true">⚠</span>
+            <span class="stream-error-text">stream stopped · {err()}</span>
+            <Show when={props.onRetry}>
+              <button class="btn btn-primary stream-error-retry" onClick={() => props.onRetry!()}>
+                Retry
+              </button>
+            </Show>
+          </div>
+        )}
+      </Show>
     </>
   );
 }
@@ -1069,6 +1360,34 @@ function directiveJson(text: string): Record<string, unknown> | null {
   }
   return null;
 }
+/** The reply with its JSON directive cut out: prose only, never raw code. */
+function withoutDirective(text: string): string {
+  const cleaned = text.replace(/[\u27ea\u27eb]/g, "");
+  const start = cleaned.search(/\{\s*"(handoffs?|create_agent)"/);
+  if (start < 0) return cleaned.replace(/```(?:json)?\s*```/g, "").trim();
+  let depth = 0;
+  let inStr = false;
+  let esc = false;
+  let end = -1;
+  for (let i = start; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === "\\") esc = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') inStr = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) {
+      end = i + 1;
+      break;
+    }
+  }
+  const rest = end > 0 ? `${cleaned.slice(0, start)}${cleaned.slice(end)}` : cleaned;
+  return rest.replace(/```(?:json)?\s*```/g, "").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 const DELIVERY_RULES = [
   "Delivery rules:",
   "- Work for a client keeps the client's identity: never name a client's business, page or product after JEBAT, an agent, or Nusabyte. Use a name that fits the client's trade and city, unless Jack gave one.",
@@ -1214,23 +1533,14 @@ function orchestratorPrompt(text: string, prior: Message[] = []): string {
   ].filter(Boolean).join("\n");
 }
 
-function HandshakeCard(props: { h: Handshake; onAccept: () => void; onDecline: () => void }) {
+function HandshakeCard(props: { h: Handshake; onAccept: () => void; onAlways: () => void; onDecline: () => void; onStop: () => void }) {
   const cfg = () => settings.agents[props.h.to];
   const role = () => cfg()?.role ?? agentById(props.h.to)?.role ?? "";
   // While the specialist works, the footer shows a rotating line of crew
   // banter instead of a status word: same information, less noise.
   const busy = () => props.h.status === "working" || props.h.status === "accepted";
-  // The plain status always comes first; the banter is only decoration.
-  const STATUS_TEXT: Record<string, string> = {
-    requested: "sent",
-    pending: "waiting for you",
-    accepted: "queued",
-    working: "working",
-    done: "done",
-    declined: "declined",
-    error: "failed",
-  };
-  const statusText = () => STATUS_TEXT[props.h.status] ?? props.h.status;
+  /** Long silence on the stream: the provider is retrying, say so instead of hanging. */
+  const stalled = () => busy() && now() - (props.h.liveAt ?? props.h.since ?? now()) > 20_000;
   const [now, setNow] = createSignal(Date.now());
   onMount(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -1260,26 +1570,49 @@ function HandshakeCard(props: { h: Handshake; onAccept: () => void; onDecline: (
         <span class="hs-arrow">⇄</span>
         <span class="hs-to">{agentLabel(props.h.to)}</span>
         <span class="hs-role">{role()}</span>
-        <span class="hs-status">{props.h.status}</span>
+        <span class="hs-status">
+          {props.h.status}
+          <Show when={elapsed()}>
+            <span class="hs-status-time"> · {elapsed()}</span>
+          </Show>
+          <Show when={stalled()}>
+            <span class="hs-status-time"> · retrying…</span>
+          </Show>
+        </span>
       </div>
-      <p class="hs-task">{props.h.task}</p>
-      <div class="hs-foot">
-        <span class="hs-ico" title="handshake">⑂</span>
-        <span class={`hs-state is-${props.h.status}`}>{statusText()}</span>
-        <Show when={elapsed()}>
-          <span class="muted small">· {elapsed()}</span>
-        </Show>
-        <Show when={props.h.status === "pending"}>
-          <button class="btn btn-primary" onClick={props.onAccept}>Accept</button>
-          <button class="btn" onClick={props.onDecline}>Decline</button>
-        </Show>
-        <Show when={busy()}>
-          <span class="hs-shimmer small">{quip()}</span>
-        </Show>
-        <Show when={props.h.note}>
-          <span class="muted small">{props.h.note}</span>
-        </Show>
-      </div>
+      <p class="hs-task" title={props.h.task}>
+        {props.h.task}
+      </p>
+      <Show when={props.h.live}>
+        <pre class="hs-live" aria-label="live output">{props.h.live!.slice(-800)}</pre>
+      </Show>
+      <Show when={busy() || props.h.note || props.h.status === "pending"}>
+        <div class="hs-foot">
+          <Show when={busy()}>
+            <span class="hs-shimmer small">{quip()}</span>
+          </Show>
+          <Show when={props.h.note}>
+            <span class="muted small">{props.h.note}</span>
+          </Show>
+          <Show when={props.h.status === "pending"}>
+            <span class="hs-actions">
+              <button class="btn" onClick={props.onDecline}>
+                Decline
+              </button>
+              <button
+                class="btn"
+                title={`trust ${agentLabel(props.h.to)} — accept this and every later handoff without asking`}
+                onClick={props.onAlways}
+              >
+                Always allow
+              </button>
+              <button class="btn btn-primary" onClick={props.onAccept}>
+                Accept
+              </button>
+            </span>
+          </Show>
+        </div>
+      </Show>
     </div>
   );
 }
@@ -1307,6 +1640,8 @@ const WORK_QUIPS = [
 ];
 
 const THREAD_KEY = "jebat.thread.v1";
+const TABS_KEY = "jebat.tabs.v1";
+const ACTIVE_TAB_KEY = "jebat.tab.active.v1";
 const HISTORY_KEY = "jebat.history.v1";
 
 function loadThread(): Message[] {
@@ -1315,7 +1650,14 @@ function loadThread(): Message[] {
     // The sample conversation is for the browser preview only; the real app
   // starts with an empty chat rather than someone else's refund refactor.
   if (raw === null) return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window ? [] : initialThread;
-    return JSON.parse(raw) as Message[];
+    // A job still marked working after a restart is stale: nothing is running
+    // yet. Age guards it, so a live job during a dev hot-reload is left alone.
+    const STALE_MS = 5 * 60_000;
+    return (JSON.parse(raw) as Message[]).map((m) =>
+      m.handshake?.status === "working" && Date.now() - (m.handshake.since ?? 0) > STALE_MS
+        ? { ...m, handshake: { ...m.handshake, status: "error", note: m.handshake.note ?? "stale · app restarted" } }
+        : m,
+    );
   } catch {
     return initialThread;
   }
@@ -1339,14 +1681,150 @@ function loadHistory(): HistoryEntry[] {
 }
 
 const [history, setHistory] = createSignal<HistoryEntry[]>(loadHistory());
-const [thread, setThread] = createSignal<Message[]>(loadThread());
+
+/* Several conversations at once. `thread`/`setThread` stay the only API the
+ * rest of the file uses - they just address the active tab - so every send
+ * path keeps working unchanged while tabs are added underneath. */
+type ThreadTab = { id: string; title: string; messages: Message[] };
+
+function loadTabs(): ThreadTab[] {
+  try {
+    const raw = localStorage.getItem(TABS_KEY);
+    const saved = raw ? (JSON.parse(raw) as ThreadTab[]) : [];
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch {
+    /* corrupted storage - fall back to the single legacy thread */
+  }
+  return [{ id: "t0", title: "main", messages: loadThread() }];
+}
+
+const [tabs, setTabs] = createSignal<ThreadTab[]>(loadTabs());
+const [activeTab, setActiveTab] = createSignal<string>(
+  localStorage.getItem(ACTIVE_TAB_KEY) ?? tabs()[0]?.id ?? "t0",
+);
+const activeTabData = () => tabs().find((t) => t.id === activeTab()) ?? tabs()[0];
+const thread = (): Message[] => activeTabData()?.messages ?? [];
+const setThread = (next: Message[] | ((prev: Message[]) => Message[])) =>
+  setTabs((ts) =>
+    ts.map((t) => {
+      if (t.id !== activeTab()) return t;
+      const messages = typeof next === "function" ? next(t.messages) : next;
+      // The label follows the first thing Jack said in the tab.
+      const first = messages.find((m) => m.role === "user")?.text;
+      const raw = first?.replace(/\s+/g, " ").trim();
+      const title = raw ? (raw.length > 24 ? `${raw.slice(0, 23).trimEnd()}…` : raw) : t.title;
+      return { ...t, messages, title };
+    }),
+  );
+const addTab = () => {
+  const id = `t${Date.now().toString(36)}`;
+  setTabs((ts) => [...ts, { id, title: "new", messages: [] }]);
+  setActiveTab(id);
+};
+const closeTab = (id: string) => {
+  setTabs((ts) => {
+    const rest = ts.filter((t) => t.id !== id);
+    const kept = rest.length ? rest : [{ id: "t0", title: "main", messages: [] as Message[] }];
+    if (id === activeTab()) setActiveTab(kept[kept.length - 1].id);
+    return kept;
+  });
+};
 
 /* Handshake actions live at module scope so the inbox can settle an ask
  * without reaching into the conversation component. */
 const newMsgId = () => `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
+/* Live reply text from the runtime, routed by client id: one sink per prompt
+ * in flight, so two agents streaming at once never share a bubble. */
+const deltaSinks = new Map<string, (text: string) => void>();
+let deltaSeq = 0;
+const newClientId = () => `s${Date.now().toString(36)}${deltaSeq++}`;
+
+/* How many prompts are in flight; >0 means the runtime has work to stop. */
+const [inflightPrompts, setInflightPrompts] = createSignal(0);
+
+/** Stop whatever prompt the runtime is running (it runs them one at a time). */
+const stopPrompt = async () => {
+  try {
+    await cancelPrompt();
+    appendEvent("system", "stop requested", "JEBAT");
+  } catch (e) {
+    appendEvent("system", `stop failed · ${String(e)}`, "JEBAT");
+  }
+};
+
+/**
+ * Send a prompt with live text: a draft bubble grows as `prompt/delta`
+ * notifications arrive, and the draft is removed when the call settles -
+ * the caller still posts the final message from the reply as before.
+ */
+async function streamedPrompt(
+  agentId: string,
+  text: string,
+  opts?: Parameters<typeof sendPrompt>[1] & { noDraft?: boolean },
+  onDelta?: (delta: string) => void,
+): Promise<PromptReply> {
+  const { noDraft, ...rpcOpts } = opts ?? {};
+  const clientId = newClientId();
+  const draftId = newMsgId();
+  let buffered = "";
+  let frame = 0;
+  const flush = () => {
+    frame = 0;
+    const shown = buffered;
+    setThread((t) => t.map((m) => (m.id === draftId ? { ...m, text: shown } : m)));
+  };
+  deltaSinks.set(clientId, (delta) => {
+    buffered += delta;
+    onDelta?.(delta);
+    // One state update per frame: markdown is not re-parsed per token.
+    if (!frame) frame = requestAnimationFrame(flush);
+  });
+  // noDraft: the caller already shows the stream somewhere else (a handshake
+  // card), so a second bubble with the same text would just be a duplicate.
+  if (!noDraft) setThread((t) => [...t, { id: draftId, agentId, role: "agent", text: "", streaming: true }]);
+  setInflightPrompts((n) => n + 1);
+  let kept = false;
+  try {
+    const reply = await sendPrompt(text, { ...opts, stream: true, clientId });
+    if (reply.cancelled) {
+      // Stopped by Jack: what arrived stays as the reply, marked stopped.
+      kept = true;
+      setThread((t) =>
+        t.map((m) =>
+          m.id === draftId
+            ? { ...m, streaming: false, text: `${m.text || reply.text || ""}\n\n*stopped*`.trim() }
+            : m,
+        ),
+      );
+    }
+    return reply;
+  } finally {
+    deltaSinks.delete(clientId);
+    if (frame) cancelAnimationFrame(frame);
+    if (!kept) setThread((t) => t.filter((m) => m.id !== draftId));
+    setInflightPrompts((n) => n - 1);
+  }
+}
+
 const patchHandshake = (id: string, patch: Partial<Handshake>) =>
   setThread((t) => t.map((m) => (m.id === id ? { ...m, handshake: { ...m.handshake!, ...patch } } : m)));
+
+/** Append streamed output to a handshake card, keeping only the tail. */
+const appendHandshakeLive = (id: string, delta: string) =>
+  setThread((t) =>
+    t.map((m) =>
+      m.id === id && m.handshake
+        ? { ...m, handshake: { ...m.handshake, live: ((m.handshake.live ?? "") + delta).slice(-2000), liveAt: Date.now() } }
+        : m,
+    ),
+  );
+
+/** Stop a job from its card: mark it stopped, and abort the running prompt. */
+const stopJob = (id: string) => {
+  patchHandshake(id, { status: "error", note: "stopped by Jack", doneAt: Date.now() });
+  void stopPrompt();
+};
 
 /** Run the target agent's half of an accepted handshake, then report back. */
 /* Set by the conversation view, so a handoff that leads to more work can
@@ -1368,7 +1846,8 @@ const runHandshake = async (id: string, agentId: string, task: string, depth = 0
   startActivity(`handoff → ${task}`, name);
   appendEvent("handshake", `handoff → ${task}`, name);
   try {
-    let res = await sendPrompt(
+    let res = await streamedPrompt(
+      agentId,
       [
         `[handoff] You are ${name}, the ${cfg?.role ?? a.role} agent in JEBAT's crew.`,
         cfg?.description ?? "",
@@ -1389,8 +1868,18 @@ const runHandshake = async (id: string, agentId: string, task: string, depth = 0
       ]
         .filter(Boolean)
         .join("\n"),
-      { model: cfg?.model, maxIterations: cfg?.maxIterations, planFirst: cfg?.planFirst, maxTokens: 16000 },
+      { model: cfg?.model || settings.app.model, provider: cfg?.model ? undefined : settings.app.provider || undefined, maxIterations: cfg?.maxIterations, planFirst: cfg?.planFirst || wantsPlan(task), maxTokens: cfg?.maxTokens ?? 16000, fallback: fallbackSpec(), noDraft: true, agent: agentId },
+      (d) => appendHandshakeLive(id, d),
     );
+    if (res.cancelled) {
+      finishActivity(false);
+      patchHandshake(id, { status: "error", note: "stopped by Jack", doneAt: Date.now() });
+      pushOutcome("error", `${name}'s handoff was stopped`, task, name);
+      return;
+    }
+    // Whatever the specialist made belongs on the canvas, with or without a
+    // handoff summary: the idea should always be loaded when code arrives.
+    pushArtifacts(res.text, agentId);
     // Whatever the agent delivered also lands on its own computer, so the file
     // exists there whether or not the model thought to write it itself.
     // A specialist who tried a tool that does not exist often gives up saying it
@@ -1408,7 +1897,7 @@ const runHandshake = async (id: string, agentId: string, task: string, depth = 0
           task,
           "Deliver the result in your reply as the delivery rules require.",
         ].join("\n"),
-        { model: cfg?.model },
+        { model: cfg?.model || settings.app.model, provider: cfg?.model ? undefined : settings.app.provider || undefined, fallback: fallbackSpec() },
       );
     }
     let finalText = res.text;
@@ -1423,7 +1912,7 @@ const runHandshake = async (id: string, agentId: string, task: string, depth = 0
           finalText.slice(-1500),
           "Reply with ONLY the missing remainder of the page: continue from exactly where it stopped, up to and including </html>, in one ```html block. No introduction, no repetition of what you already wrote.",
         ].join("\n"),
-        { model: cfg?.model },
+        { model: cfg?.model || settings.app.model, provider: cfg?.model ? undefined : settings.app.provider || undefined, fallback: fallbackSpec() },
       );
       const tail = rest.text.replace(/^[\s\S]*?```(?:html)?\s*/i, "").replace(/\s*```[\s\S]*$/, "");
       if (tail.includes("</html>")) {
@@ -1464,11 +1953,13 @@ const runHandshake = async (id: string, agentId: string, task: string, depth = 0
         role: "agent",
         text: finalText,
         tools: toolCards(res.tools, res.tool_log),
+        model: res.model,
+        provider: res.provider,
       },
     ]);
     pushArtifacts(finalText, agentId);
     recordUsage(res.tokens ?? 0, res.latency_ms ?? 0);
-    patchHandshake(id, { status: "done", doneAt: Date.now() });
+    patchHandshake(id, { status: "done", doneAt: Date.now(), live: undefined });
     pushOutcome("done", `${name} finished the handoff`, task, name);
     startActivity(`summary → ${task}`, "JEBAT");
     // Not just a summary: JEBAT checks whether Jack's request is actually
@@ -1490,20 +1981,42 @@ const runHandshake = async (id: string, agentId: string, task: string, depth = 0
         ].join("\n"),
         thread(),
       ),
-      { model: settings.agents.jebat?.model, planFirst: settings.agents.jebat?.planFirst },
+      { model: settings.agents.jebat?.model || settings.app.model, provider: settings.agents.jebat?.model ? undefined : settings.app.provider || undefined, planFirst: settings.agents.jebat?.planFirst, fallback: fallbackSpec() },
     );
     const again = parseHandoffs(summary.text) ?? (() => { const one = parseHandoff(summary.text); return one ? [one] : null; })();
-    if (again && depth < 2) {
+    // Depth is per agent: a coordinator may be allowed to keep the chain going.
+    const depthCap = Math.min(Math.max(settings.agents[agentId]?.maxDepth ?? 2, 0), 8);
+    if (again && depth < depthCap) {
       // More work to do: JEBAT's reply is a new handoff, not a chat message.
       for (const h of again) continueWith?.(h.to, h.task, depth + 1);
+    } else if (again?.length) {
+      // At the depth limit the next hop becomes an ask Jack can take himself,
+      // shown as a card - the raw directive JSON is never posted as prose.
+      const h = again[0];
+      const prose = withoutDirective(summary.text);
+      if (prose) {
+        setThread((t) => [...t, { id: newMsgId(), agentId: "jebat", role: "agent", text: prose }]);
+        pushArtifacts(prose, "jebat");
+      }
+      const target = resolveAgent(h.to);
+      if (target) {
+        setThread((t) => [
+          ...t,
+          {
+            id: newMsgId(),
+            agentId: "jebat",
+            role: "agent",
+            text: "",
+            handshake: { from: "jebat", to: target.id, task: h.task, status: "pending" },
+          },
+        ]);
+        appendEvent("handshake", `asked → ${h.task}`, agentLabel(target.id));
+      } else if (!prose) {
+        setThread((t) => [...t, { id: newMsgId(), agentId: "jebat", role: "agent", text: `Still open: ${h.task}` }]);
+      }
     } else {
-      // At the depth limit a further handoff is reported, not posted as raw JSON.
-      const owed = again?.map((h) => h.task).join("; ") ?? "";
-      const text = owed
-        ? `${summary.text.replace(/[\u27ea\u27eb]/g, "").trim()}\n\nStill open: ${owed}`
-        : summary.text;
-      setThread((t) => [...t, { id: newMsgId(), agentId: "jebat", role: "agent", text, tools: toolCards(summary.tools, summary.tool_log) }]);
-      pushArtifacts(text, "jebat");
+      setThread((t) => [...t, { id: newMsgId(), agentId: "jebat", role: "agent", text: summary.text, tools: toolCards(summary.tools, summary.tool_log) }]);
+      pushArtifacts(summary.text, "jebat");
     }
     recordUsage(summary.tokens ?? 0, summary.latency_ms ?? 0);
     finishActivity(true);
@@ -1516,10 +2029,19 @@ const runHandshake = async (id: string, agentId: string, task: string, depth = 0
   }
 };
 
-const acceptHandshake = (id: string) => {
+const acceptHandshake = (id: string, always = false) => {
   const m = thread().find((x) => x.id === id);
   if (!m?.handshake || m.handshake.status !== "pending") return;
-  patchHandshake(id, { status: "accepted" });
+  if (always) {
+    // Trust is per agent and persists: the next handoff to them runs unasked.
+    setAgent(m.handshake.to, { trusted: true });
+    patchHandshake(id, {
+      status: "accepted",
+      note: `trusted · ${agentLabel(m.handshake.to)} won't ask again`,
+    });
+  } else {
+    patchHandshake(id, { status: "accepted" });
+  }
   void runHandshake(id, m.handshake.to, m.handshake.task);
 };
 
@@ -1531,6 +2053,14 @@ const declineHandshake = (id: string) => patchHandshake(id, { status: "declined"
  */
 
 const routineRunning = new Set<string>();
+
+const globalModelOptions = () => settings.app.model ? { provider: settings.app.provider || undefined, model: settings.app.model } : {};
+
+/** The fallback picker stores provider + model; the runtime takes both. */
+const fallbackSpec = () =>
+  settings.app.fallbackModel
+    ? { provider: settings.app.fallbackProvider || undefined, model: settings.app.fallbackModel }
+    : undefined;
 
 async function runRoutine(agentId: string) {
   const cfg = settings.agents[agentId];
@@ -1546,7 +2076,8 @@ async function runRoutine(agentId: string) {
   startActivity(`routine → ${task}`, name);
   appendEvent("system", `routine → ${task}`, name);
   try {
-    const res = await sendPrompt(
+    const res = await streamedPrompt(
+      agentId,
       [
         `[routine] You are ${name}, the ${cfg.role} agent in JEBAT's crew.`,
         cfg.description,
@@ -1557,11 +2088,16 @@ async function runRoutine(agentId: string) {
       ]
         .filter(Boolean)
         .join("\n"),
-      { model: cfg.model, maxIterations: cfg.maxIterations, planFirst: cfg.planFirst },
+      { model: cfg.model || settings.app.model, provider: cfg.model ? undefined : settings.app.provider || undefined, maxIterations: cfg.maxIterations, planFirst: cfg.planFirst, maxTokens: cfg.maxTokens, fallback: fallbackSpec(), agent: agentId },
     );
+    if (res.cancelled) {
+      finishActivity(false);
+      pushOutcome("error", `${name} routine stopped`, task, name);
+      return;
+    }
     setThread((t) => [
       ...t,
-      { id: newMsgId(), agentId, role: "agent", text: res.text, tools: toolCards(res.tools, res.tool_log) },
+      { id: newMsgId(), agentId, role: "agent", text: res.text, tools: toolCards(res.tools, res.tool_log), model: res.model, provider: res.provider },
     ]);
     pushArtifacts(res.text, agentId);
     recordUsage(res.tokens ?? 0, res.latency_ms ?? 0);
@@ -1686,17 +2222,37 @@ function Conversation(props: {
   avatarState: AgentState;
   activeModel: string;
   onSettings: (tab?: Tab) => void;
+  onCanvas: () => void;
+  canvasCount: number;
 }) {
-  const [draft, setDraft] = createSignal("");
+  // A draft per tab: switching conversations never carries text across, never loses it.
+  const [drafts, setDrafts] = createSignal<Record<string, string>>({});
+  const draft = () => drafts()[activeTab()] ?? "";
+  const setDraft = (next: string | ((prev: string) => string)) =>
+    setDrafts((d) => {
+      const id = activeTab();
+      const prev = d[id] ?? "";
+      return { ...d, [id]: typeof next === "function" ? next(prev) : next };
+    });
   const [busy, setBusy] = createSignal(false);
   let nextId = 100 + thread().length;
   let threadEl: HTMLDivElement | undefined;
   let inputEl: HTMLInputElement | undefined;
+  // The chip row is one line; when it overflows, a chevron scrolls it.
+  let chipRow: HTMLDivElement | undefined;
+  const [chipsOverflow, setChipsOverflow] = createSignal(false);
 
-  // History survives restarts: every change is written back.
+  // History survives restarts: every change is written back. A streaming
+  // draft is skipped - it is display-only and must never reload half-written.
   createEffect(() => {
+    const all = tabs();
+    if (all.some((t) => t.messages.some((m) => m.streaming))) return;
     try {
-      localStorage.setItem(THREAD_KEY, JSON.stringify(thread().slice(-200)));
+      localStorage.setItem(
+        TABS_KEY,
+        JSON.stringify(all.map((t) => ({ ...t, messages: t.messages.slice(-200) }))),
+      );
+      localStorage.setItem(ACTIVE_TAB_KEY, activeTab());
     } catch {
       /* storage unavailable - history stays in-session */
     }
@@ -1821,14 +2377,27 @@ function Conversation(props: {
     queueMicrotask(() => inputEl?.setSelectionRange(list[i].length, list[i].length));
   };
 
+  /* Runtime skills, offered as slash entries: picking one writes a prompt
+     line instead of running a command - they are context, not CLI verbs. */
+  const [skillList, setSkillList] = createSignal<{ name: string; source: string }[]>([]);
+  onMount(() => {
+    skills()
+      .then((r) => setSkillList(r.skills))
+      .catch(() => {});
+  });
   const slashQuery = () => {
     const d = draft();
     if (!d.startsWith("/") || d.includes(" ")) return null;
     return d.slice(1).toLowerCase();
   };
-  const slashMatches = () => {
+  const slashMatches = (): SlashEntry[] => {
     const q = slashQuery();
-    return q === null ? [] : SLASH_COMMANDS.filter((s) => s.cmd.slice(1).startsWith(q));
+    if (q === null) return [];
+    const all: SlashEntry[] = [
+      ...SLASH_COMMANDS,
+      ...skillList().map((s) => ({ cmd: `/${s.name}`, hint: `skill · ${s.source}`, skill: true })),
+    ];
+    return all.filter((s) => s.cmd.slice(1).startsWith(q)).slice(0, 12);
   };
   const mentionQuery = () => {
     const m = draft().match(/(?:^|\s)@([\w-]*)$/);
@@ -1853,7 +2422,8 @@ function Conversation(props: {
       if (next) void startHandoff(next, t, d);
     };
     const level = settings.agents[target.id]?.autonomy ?? "L2";
-    const auto = level !== "L0" && level !== "L1";
+    // Trusted once means trusted from then on; otherwise autonomy decides.
+    const auto = settings.agents[target.id]?.trusted === true || (level !== "L0" && level !== "L1");
     const hsId = `h${nextId++}`;
     setThread((t) => [
       ...t,
@@ -1868,6 +2438,29 @@ function Conversation(props: {
     if (auto) return runHandshake(hsId, target.id, task, depth);
     appendEvent("handshake", `asked → ${task}`, agentLabel(target.id));
     return undefined;
+  };
+
+  /** Files dropped or pasted into the composer become text in the draft:
+   *  the runtime only takes text, so read them here instead of losing them. */
+  const attachFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    const parts: string[] = [];
+    for (const f of Array.from(files)) {
+      if (f.size > 2_000_000) {
+        parts.push(`[file: ${f.name} - skipped, ${Math.round(f.size / 1024)}kB is too large]`);
+        continue;
+      }
+      try {
+        const text = await f.text();
+        const ext = f.name.includes(".") ? f.name.split(".").pop() : "";
+        parts.push(`[file: ${f.name}]\n\`\`\`${ext ?? ""}\n${text}\n\`\`\``);
+      } catch {
+        parts.push(`[file: ${f.name} - could not be read]`);
+      }
+    }
+    if (!parts.length) return;
+    setDraft((d) => [d, ...parts].filter(Boolean).join("\n\n"));
+    inputEl?.focus();
   };
 
   const exportMarkdown = async () => {
@@ -1894,7 +2487,14 @@ function Conversation(props: {
     switch (cmd) {
       case "/help":
         say(
-          ["commands:", ...SLASH_COMMANDS.map((s) => `${s.cmd} — ${s.hint}`), "@<agent> <task> — hand work straight to an agent"].join("\n"),
+          [
+            "commands:",
+            ...SLASH_COMMANDS.map((s) => `${s.cmd} — ${s.hint}`),
+            skillList().length
+              ? `skills: ${skillList().map((s) => `/${s.name}`).join(" ")} (picking one writes a prompt line)`
+              : "skills: none loaded from the runtime",
+            "@<agent> <task> — hand work straight to an agent",
+          ].join("\n"),
         );
         break;
       case "/new":
@@ -1930,6 +2530,27 @@ function Conversation(props: {
       case "/forge":
         setOverlayPanel("forge");
         break;
+      case "/vm": {
+        // /vm                      -> status
+        // /vm new [name]           -> local box
+        // /vm ssh <host> [name]    -> lease a real VM over ssh
+        // /vm run <lease> <cmd>    -> run a command in a lease
+        // /vm stop <lease>         -> destroy it
+        const [sub, ...rest] = line.trim().split(/\s+/).slice(1);
+        let params: Record<string, unknown> = { action: "status" };
+        if (sub === "new" || sub === "spin") params = { action: "create", name: rest[0] || undefined };
+        else if (sub === "ssh") params = { action: "create", backend: "ssh", host: rest[0], name: rest[1] || undefined };
+        else if (sub === "run" && rest.length >= 2) params = { action: "run", lease: rest[0], command: rest.slice(1).join(" ") };
+        else if (sub === "stop" && rest.length) params = { action: "stop", lease: rest[0] };
+        else if (sub) params = { action: "run", lease: sub, command: rest.join(" ") };
+        try {
+          const out = await sandbox(params);
+          say(`vm · ${String(params.action)}\n\`\`\`json\n${JSON.stringify(out, null, 2)}\n\`\`\``);
+        } catch (e) {
+          say(`vm failed · ${String(e)}`);
+        }
+        break;
+      }
       case "/plan": {
         const on = settings.agents.jebat?.planFirst ?? false;
         setAgent("jebat", { planFirst: !on });
@@ -1988,6 +2609,11 @@ function Conversation(props: {
     const slashes = slashMatches();
     if (slashes.length) {
       const c = slashes[Math.min(menuIndex(), slashes.length - 1)];
+      if (c.skill) {
+        setDraft(`use the ${c.cmd.slice(1)} skill: `);
+        inputEl?.focus();
+        return;
+      }
       if (completeOnly) {
         setDraft(`${c.cmd} `);
       } else {
@@ -2044,11 +2670,37 @@ function Conversation(props: {
         finishActivity(true);
         return;
       }
-      const reply = await sendPrompt(orchestratorPrompt(text, thread().slice(0, -1)), {
-        model: settings.agents.jebat?.model,
+      let reply = await streamedPrompt("jebat", orchestratorPrompt(text, thread().slice(0, -1)), {
+        provider: settings.agents.jebat?.model ? undefined : settings.app.provider || undefined,
+        model: settings.agents.jebat?.model || settings.app.model,
         maxIterations: settings.agents.jebat?.maxIterations,
-        planFirst: settings.agents.jebat?.planFirst,
+        planFirst: settings.agents.jebat?.planFirst || wantsPlan(text),
+        maxTokens: settings.agents.jebat?.maxTokens,
+        agent: "jebat",
+        fallback: fallbackSpec(),
       });
+      if (reply.cancelled) {
+        finishActivity(false);
+        return;
+      }
+      // A reply cut mid-block continues itself (twice at most): making Jack
+      // click "continue" for a page we both know isn't finished is just friction.
+      for (let round = 0; round < 2 && !reply.cancelled && unclosedFence(reply.text); round++) {
+        startActivity(`continuing a cut-off reply (${round + 1}/2)`, "JEBAT");
+        const more = await streamedPrompt("jebat", "Continue exactly where you stopped. No commentary, no repetition.", {
+          provider: settings.agents.jebat?.model ? undefined : settings.app.provider || undefined,
+          model: settings.agents.jebat?.model || settings.app.model,
+          maxIterations: settings.agents.jebat?.maxIterations,
+          fallback: fallbackSpec(),
+        });
+        if (more.cancelled || !more.text.trim()) break;
+        reply = {
+          ...reply,
+          text: `${reply.text}\n${more.text}`,
+          tokens: (reply.tokens ?? 0) + (more.tokens ?? 0),
+          latency_ms: (reply.latency_ms ?? 0) + (more.latency_ms ?? 0),
+        };
+      }
       recordUsage(reply.tokens ?? 0, reply.latency_ms ?? 0);
       appendEvent("prompt", text, "JEBAT");
       const spec = parseCreateAgent(reply.text);
@@ -2107,17 +2759,23 @@ function Conversation(props: {
       const handoff = parseHandoff(reply.text);
       const target = handoff ? resolveAgent(handoff.to) : undefined;
       if (!handoff || !target || target.id === "jebat") {
+        // A directive that names nobody we know is still not prose: show the
+        // words around it, and say plainly what could not be routed.
+        const prose = withoutDirective(reply.text);
+        const text = prose || `I could not route this to a known agent: ${handoff?.to ?? "unnamed"}`;
         setThread((t) => [
           ...t,
           {
             id: `a${nextId++}`,
             agentId: "jebat",
             role: "agent",
-            text: reply.text,
+            text,
             tools: toolCards(reply.tools, reply.tool_log),
+            model: reply.model,
+            provider: reply.provider,
           },
         ]);
-        pushArtifacts(reply.text, "jebat");
+        pushArtifacts(text, "jebat");
         finishActivity(true);
         return;
       }
@@ -2138,8 +2796,68 @@ function Conversation(props: {
     }
   };
 
+  /** Re-run the prompt a reply belongs to: retry after an error, or regenerate. */
+  const retryMessage = (m: Message) => {
+    if (busy()) return;
+    const t = thread();
+    const i = t.findIndex((x) => x.id === m.id);
+    const prevUser = [...t.slice(0, i)].reverse().find((x) => x.role === "user");
+    if (!prevUser) return;
+    setDraft(prevUser.text);
+    queueMicrotask(() => void submit());
+  };
+
+  /** Next-step chips, derived from the last reply - no extra model call. */
+  const suggestions = () => {
+    const t = thread();
+    const last = t[t.length - 1];
+    if (!last || busy() || last.role !== "agent" || last.streaming) return [] as string[];
+    const prior = [...t.slice(0, -1)].reverse().find((m) => m.role === "user");
+    return suggestChips({
+      text: last.text,
+      task: last.handshake?.task,
+      prior: prior?.text,
+      tools: Boolean(last.tools?.length),
+      handshakeStatus: last.handshake?.status,
+    });
+  };
+
   return (
     <section class="canvas" aria-label="Conversation">
+      <div class="tabs" role="tablist" aria-label="Conversations">
+        <For each={tabs()}>
+          {(t) => (
+            <div
+              class={`tab${t.id === activeTab() ? " on" : ""}${busy() && t.id !== activeTab() ? " locked" : ""}`}
+              role="tab"
+              aria-selected={t.id === activeTab()}
+              title={busy() ? "wait for the running reply" : t.title}
+              onClick={() => {
+                // One prompt runs at a time and its deltas land in the active
+                // tab - switching mid-reply would write them into the wrong one.
+                if (!busy()) setActiveTab(t.id);
+              }}
+            >
+              <span class="tab-title">{t.title || "new"}</span>
+              <Show when={tabs().length > 1}>
+                <button
+                  class="tab-x"
+                  title="close"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!busy()) closeTab(t.id);
+                  }}
+                >
+                  ×
+                </button>
+              </Show>
+            </div>
+          )}
+        </For>
+        <button class="tab-add" title="new conversation" onClick={() => !busy() && addTab()}>
+          +
+        </button>
+      </div>
       <header class="canvas-head">
         <div class="canvas-title">
           <Avatar state={props.avatarState} size={36} />
@@ -2164,12 +2882,40 @@ function Conversation(props: {
           </div>
           <span class="meter-value">{usage().tokens >= 1000 ? `${(usage().tokens / 1000).toFixed(1)}K` : `${usage().tokens}`}</span>
         </div>
+        {/* Narrow windows hide the canvas column: this is its way back in. */}
+        <button class="btn btn-quiet canvas-toggle" title="show the canvas" onClick={props.onCanvas}>
+          canvas
+          <Show when={props.canvasCount > 0}>
+            <span class="tab-count">{props.canvasCount}</span>
+          </Show>
+        </button>
       </header>
 
       <div class="thread" ref={threadEl}>
+        <Show when={thread().length === 0}>
+          <div class="thread-empty">
+            <p class="thread-empty-title">what are we making?</p>
+            <p class="muted small">a page, a script, a tool, a vm - ask, or drop a file in.</p>
+            <div class="thread-empty-chips">
+              <For each={["build me a landing page", "read this code and tell me what breaks", "spin a vm and poke around"]}>
+                {(s) => (
+                  <button
+                    class="suggestion"
+                    onClick={() => {
+                      setDraft(s);
+                      inputEl?.focus();
+                    }}
+                  >
+                    {s}
+                  </button>
+                )}
+              </For>
+            </div>
+          </div>
+        </Show>
         <For each={thread()}>
           {(m) => (
-            <article class={`msg msg-${m.role}`}>
+            <article class={`msg msg-${m.role} ${m.streaming ? "is-streaming" : ""}`}>
               <Show when={m.role === "agent"}>
                 <Avatar state="acting" size={26} />
               </Show>
@@ -2177,28 +2923,66 @@ function Conversation(props: {
                 <Show when={m.role === "agent" && m.agentId !== "jebat"}>
                   <span class="msg-from">{agentLabel(m.agentId)}</span>
                 </Show>
-                <Show when={m.handshake} fallback={<MessageBody m={m} onCanvas={(b) => { pushBlock(b, m.agentId); }} />}>
+                <Show when={m.streaming}>
+                  <Show
+                    when={!m.text}
+                    fallback={<span class="pending-dot" title="writing" aria-label="writing" />}
+                  >
+                    <span class="hs-shimmer msg-shimmer">thinking…</span>
+                  </Show>
+                </Show>
+                <Show when={m.handshake} fallback={<MessageBody m={m} onRetry={() => retryMessage(m)} onCanvas={(b) => { sendToCanvas(b, m.agentId); }} />}>
                   {(hs) => (
                     <HandshakeCard
                       h={hs()}
-                      onAccept={() => {
-                        setHandshake(m.id, { status: "accepted" });
-                        void runHandshake(m.id, hs().to, hs().task);
-                      }}
+                      onAccept={() => acceptHandshake(m.id)}
+                      onAlways={() => acceptHandshake(m.id, true)}
                       onDecline={() => declineHandshake(m.id)}
+                      onStop={() => stopJob(m.id)}
                     />
                   )}
                 </Show>
                 <Show when={m.tools}>
                   <div class="tools">
-                    <For each={m.tools}>{(t) => <ToolCard tool={t} />}</For>
+                    <For each={m.tools}>{(t) => <ToolCard tool={t} agentId={m.agentId} />}</For>
+                  </div>
+                </Show>
+                <Show when={m.role === "agent" && !m.streaming}>
+                  <div class="msg-actions">
+                    <Show when={m.text}>
+                      <CopyButton text={m.text} class="msg-action" label="copy" />
+                      <Show when={canSpeak()}>
+                        <button class="msg-action" onClick={() => speak(m.text)}>
+                          speak
+                        </button>
+                      </Show>
+                      <Show when={m.role === "agent" && !m.streaming && m.text.length > 200}>
+                        <button
+                          class="msg-action"
+                          title="turn this answer into a skill"
+                          onClick={() => {
+                            setDraft(
+                              "save what you just did as a skill: use skill_manage to write it - a description in the \"Use when …\" form, the steps, and the pitfalls you hit",
+                            );
+                            inputEl?.focus();
+                          }}
+                        >
+                          → skill
+                        </button>
+                      </Show>
+                    </Show>
+                    <Show when={m.text.startsWith("error:") || thread()[thread().length - 1]?.id === m.id}>
+                      <button class="msg-action" onClick={() => retryMessage(m)}>
+                        retry
+                      </button>
+                    </Show>
                   </div>
                 </Show>
               </div>
             </article>
           )}
         </For>
-        <Show when={busy()}>
+        <Show when={busy() && !thread().some((m) => m.streaming)}>
           <article class="msg msg-agent">
             <Avatar state="thinking" size={26} />
             <div class="msg-body msg-pending">
@@ -2265,9 +3049,62 @@ function Conversation(props: {
                 void submit();
               }
             }}
-            placeholder="Message JEBAT · / for commands · @ for an agent"
+            placeholder="Message JEBAT"
             disabled={busy()}
+            onPaste={(e) => {
+              const files = e.clipboardData?.files;
+              if (files?.length) {
+                e.preventDefault();
+                void attachFiles(files);
+              }
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              void attachFiles(e.dataTransfer?.files ?? null);
+            }}
+            onDragOver={(e) => e.preventDefault()}
           />
+          <Show when={!draft() && suggestions().length > 0}>
+            <div class="suggestions-wrap">
+              <div
+                class="suggestions"
+                ref={(el) => {
+                  chipRow = el;
+                  const ro = new ResizeObserver(() =>
+                    setChipsOverflow(el.scrollWidth - el.clientWidth > 4),
+                  );
+                  ro.observe(el);
+                  onCleanup(() => ro.disconnect());
+                }}
+              >
+                <span class="suggestions-label">next</span>
+                <For each={suggestions()}>
+                  {(s) => (
+                    <button
+                      class="suggestion"
+                      title="fills the composer - Enter to send"
+                      onClick={() => {
+                        setDraft(s);
+                        inputEl?.focus();
+                      }}
+                    >
+                      {s}
+                    </button>
+                  )}
+                </For>
+              </div>
+              <Show when={chipsOverflow()}>
+                <button
+                  class="suggestions-more"
+                  aria-label="more suggestions"
+                  title="more suggestions"
+                  onClick={() => chipRow?.scrollBy({ left: 180, behavior: "smooth" })}
+                >
+                  ›
+                </button>
+              </Show>
+            </div>
+          </Show>
           <Show when={slashMatches().length > 0}>
             <div class="composer-menu">
               <For each={slashMatches()}>
@@ -2277,6 +3114,11 @@ function Conversation(props: {
                     onMouseEnter={() => setMenuIndex(i())}
                     onMouseDown={(e) => {
                       e.preventDefault();
+                      if (c.skill) {
+                        setDraft(`use the ${c.cmd.slice(1)} skill: `);
+                        inputEl?.focus();
+                        return;
+                      }
                       setDraft("");
                       void runSlash(c.cmd);
                     }}
@@ -2316,7 +3158,11 @@ function Conversation(props: {
             </div>
           </Show>
         </div>
-        <span class="composer-hint">⌘K · @ · ⇧⏎</span>
+        <Show when={inflightPrompts() > 0} fallback={<span class="composer-hint">⌘K · @ · ⇧⏎</span>}>
+          <button class="btn btn-quiet composer-stop" title="stop the running prompt" onClick={() => void stopPrompt()}>
+            ■ stop
+          </button>
+        </Show>
         <Show when={speechCtor()}>
           <button
             class={`btn btn-quiet composer-mic ${listening() ? "is-live" : ""}`}
@@ -2603,7 +3449,7 @@ function CanvasPanel() {
               <div class="cv-row">
                 <span class="cv-spin" />
                 <span class="cv-strong">JEBAT</span>
-                <span class="muted small">{a().label}</span>
+                <span class="hs-shimmer small">{a().label}</span>
               </div>
             )}
           </Show>
@@ -2628,7 +3474,7 @@ function CanvasPanel() {
             {(s) => (
               <div class="cv-step">
                 <span class="muted small">{resolveAgent(s.agentId)?.name ?? s.agentId}</span>
-                <ToolCard tool={s.tool} />
+                <ToolCard tool={s.tool} agentId={s.agentId} />
               </div>
             )}
           </For>
@@ -2748,6 +3594,13 @@ function InboxPanel() {
                       Accept
                     </button>
                     <button class="btn" onClick={() => declineHandshake(item.handshakeId!)}>Decline</button>
+                    <button
+                      class="btn"
+                      title="trust this agent — accept and stop asking"
+                      onClick={() => acceptHandshake(item.handshakeId!, true)}
+                    >
+                      Always allow
+                    </button>
                   </span>
                 </Show>
                 <Show when={item.kind === "done" || item.kind === "error"}>
@@ -2934,16 +3787,98 @@ function LedgerPanel() {
   );
 }
 
-/* Right side is canvas only: anything an agent produces lands here. */
-function ContextPanel() {
+/** The drag strip shared by the rail and the canvas: pointer drag, arrow keys,
+ *  double-click to reset. The host positions it and maps pointer x to width. */
+function ResizeHandle(props: {
+  label: string;
+  class: string;
+  min: number;
+  max: number;
+  reset: number;
+  width: number;
+  widthAt: (clientX: number) => number;
+  onWidth: (w: number) => void;
+  onCommit: (w: number) => void;
+}) {
+  let dragging = false;
+  const clamp = (w: number) => Math.min(props.max, Math.max(props.min, Math.round(w)));
+  const start = (e: PointerEvent) => {
+    dragging = true;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    document.body.classList.add("is-resizing");
+  };
+  const move = (e: PointerEvent) => {
+    if (dragging) props.onWidth(clamp(props.widthAt(e.clientX)));
+  };
+  const end = (e: PointerEvent) => {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove("is-resizing");
+    props.onCommit(clamp(props.widthAt(e.clientX)));
+  };
   return (
-    <aside class="context" aria-label="Canvas">
+    <div
+      class={props.class}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={props.label}
+      aria-valuemin={props.min}
+      aria-valuemax={props.max}
+      aria-valuenow={props.width}
+      tabindex="0"
+      onPointerDown={start}
+      onPointerMove={move}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onDblClick={() => props.onCommit(props.reset)}
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        const next = clamp(props.width + (e.key === "ArrowLeft" ? 24 : -24));
+        props.onWidth(next);
+        props.onCommit(next);
+      }}
+    />
+  );
+}
+
+/* Right side is canvas only: anything an agent produces lands here. */
+function ContextPanel(props: {
+  width: number;
+  /** Narrow windows: the canvas slides in over the chat instead of hiding. */
+  open: boolean;
+  onClose: () => void;
+  /** Live width while dragging (not persisted). */
+  onWidth: (w: number) => void;
+  /** Final width, persisted. */
+  onCommit: (w: number) => void;
+}) {
+  let panel: HTMLElement | undefined;
+  return (
+    <aside class={`context ${props.open ? "is-open" : ""}`} aria-label="Canvas" ref={panel}>
+      <ResizeHandle
+        class="context-resize"
+        label="Resize canvas"
+        min={240}
+        max={760}
+        reset={340}
+        width={props.width}
+        // Measured from the panel's own right edge, so the pointer lands
+        // exactly on the column boundary whatever the window size.
+        widthAt={(x) => (panel?.getBoundingClientRect().right ?? window.innerWidth) - x}
+        onWidth={props.onWidth}
+        onCommit={props.onCommit}
+      />
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected class="tab is-active">
           canvas
           <Show when={artifacts().length > 0}>
             <span class="tab-count">{artifacts().length}</span>
           </Show>
+        </button>
+        <button class="tab-x canvas-close" title="close" onClick={props.onClose}>
+          ×
         </button>
       </div>
       <CanvasPanel />
@@ -3313,7 +4248,50 @@ function StatusBar(props: { activeModel: string; runtimeUp: boolean; working: ()
 
 export default function App() {
   const [runtimeUp, setRuntimeUp] = createSignal(false);
-  const [activeModel, setActiveModel] = createSignal("connecting…");
+  const [modelCatalog, setModelCatalog] = createSignal<Provider[]>([]);
+  // Canvas width: the saved setting is the truth, a drag overrides it until
+  // released (so localStorage is written once per drag, not per pixel).
+  const [dragWidth, setDragWidth] = createSignal<number | null>(null);
+  const canvasWidth = () => dragWidth() ?? settings.app.canvasWidth;
+  const [dragRail, setDragRail] = createSignal<number | null>(null);
+  const railWidth = () => dragRail() ?? settings.app.railWidth;
+  // What the next prompt will actually use: the saved pick wins, the runtime's
+  // active provider is only the default when nothing is saved. Derived - so a
+  // change made anywhere (Settings card, dropdown) shows everywhere at once.
+  const activeModel = () => {
+    if (settings.app.provider && settings.app.model) {
+      return `${settings.app.provider} · ${settings.app.model}`;
+    }
+    const active = modelCatalog().find((p) => p.active) ?? modelCatalog()[0];
+    return active ? `${active.id} · ${active.model}` : "runtime default";
+  };
+  const modelOptions = () => {
+    const options = modelCatalog().map((p) => ({
+      value: `${p.id}:${p.model}`,
+      label: `${p.id} · ${p.model}`,
+    }));
+    const currentKey = settings.app.provider && settings.app.model
+      ? `${settings.app.provider}:${settings.app.model}`
+      : "";
+    if (currentKey && !options.some((option) => option.value === currentKey)) {
+      options.unshift({ value: currentKey, label: `${settings.app.provider} · ${settings.app.model}` });
+    }
+    return options;
+  };
+  const modelValue = () => settings.app.provider && settings.app.model
+    ? `${settings.app.provider}:${settings.app.model}`
+    : "";
+  const chooseModel = (key: string) => {
+    const selected = modelCatalog().find((p) => `${p.id}:${p.model}` === key);
+    if (!selected) {
+      setApp("model", "");
+      setApp("provider", "");
+      return;
+    }
+    setApp("model", selected.model);
+    setApp("provider", selected.id);
+  };
+
   const [showSettings, setShowSettings] = createSignal(false);
   const [settingsAgent, setSettingsAgent] = createSignal<string | undefined>();
   const [settingsTab, setSettingsTab] = createSignal<Tab | undefined>();
@@ -3344,6 +4322,22 @@ export default function App() {
       if (mod && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPaletteOpen((o) => !o);
+      } else if (mod && e.key.toLowerCase() === "t") {
+        // New conversation tab.
+        e.preventDefault();
+        if (inflightPrompts() === 0) addTab();
+      } else if (mod && e.key.toLowerCase() === "w") {
+        // Close the active tab - never the last one, never mid-reply.
+        e.preventDefault();
+        if (tabs().length > 1 && inflightPrompts() === 0) closeTab(activeTab());
+      } else if (mod && e.key === "Tab") {
+        // Cycle conversations; blocked while a reply streams into the active tab.
+        e.preventDefault();
+        if (inflightPrompts() === 0) {
+          const all = tabs();
+          const i = all.findIndex((t) => t.id === activeTab());
+          setActiveTab(all[(i + 1) % all.length].id);
+        }
       } else if (mod && e.key === ",") {
         e.preventDefault();
         openSettings();
@@ -3358,6 +4352,17 @@ export default function App() {
     onCleanup(stop);
   });
 
+  onMount(() => {
+    // Route streamed reply text to the prompt that asked for it.
+    let stop: (() => void) | undefined;
+    void onPromptDelta((d) => {
+      if (d.client_id) deltaSinks.get(d.client_id)?.(d.text);
+    }).then((un) => {
+      stop = un;
+    });
+    onCleanup(() => stop?.());
+  });
+
   onMount(async () => {
     void listenForApprovals();
     // Version strip: the build itself and whatever MCP endpoint is paired.
@@ -3369,8 +4374,7 @@ export default function App() {
         if (up) {
           setRuntimeUp(true);
           const m = await models();
-          const active = m.providers.find((p) => p.active) ?? m.providers[0];
-          setActiveModel(active ? `${active.id} · ${active.model}` : "no provider");
+          setModelCatalog(m.providers);
           return;
         }
       } catch {
@@ -3379,7 +4383,6 @@ export default function App() {
       await new Promise((r) => setTimeout(r, 700));
     }
     setRuntimeUp(false);
-    setActiveModel("runtime offline");
   });
 
   const avatarState = (): AgentState => (runtimeUp() ? "acting" : "idle");
@@ -3393,6 +4396,7 @@ export default function App() {
       if (showSettings()) setShowSettings(false);
       else if (overlayPanel()) setOverlayPanel(null);
       else if (popup()) setPopup(false);
+      else if (canvasOpen()) setCanvasOpen(false);
     };
     window.addEventListener("keydown", onKey);
     onCleanup(() => window.removeEventListener("keydown", onKey));
@@ -3400,19 +4404,43 @@ export default function App() {
   });
 
   return (
-    <div class={`balai ${settings.app.density === "compact" ? "is-compact" : ""}`}>
+    <div
+      class={`balai ${settings.app.density === "compact" ? "is-compact" : ""}`}
+      style={{ "--canvas-w": `${canvasWidth()}px`, "--rail-w": `${railWidth()}px` }}
+    >
       <Rail
+        models={modelCatalog()}
         activeModel={activeModel()}
+        modelValue={modelValue()}
+        modelOptions={modelOptions()}
+        onModelChange={chooseModel}
         runtimeUp={runtimeUp()}
         onSettings={() => openSettings()}
         onAgentSettings={(id) => openSettings(id, "agents")}
+        width={railWidth()}
+        onWidth={(w) => setDragRail(w)}
+        onCommit={(w) => {
+          setApp("railWidth", w);
+          setDragRail(null);
+        }}
       />
       <Conversation
         avatarState={avatarState()}
         activeModel={activeModel()}
         onSettings={(tab) => openSettings(undefined, tab)}
+        onCanvas={() => setCanvasOpen((v) => !v)}
+        canvasCount={artifacts().length}
       />
-      <ContextPanel />
+      <ContextPanel
+        width={canvasWidth()}
+        open={canvasOpen()}
+        onClose={() => setCanvasOpen(false)}
+        onWidth={(w) => setDragWidth(w)}
+        onCommit={(w) => {
+          setApp("canvasWidth", w);
+          setDragWidth(null);
+        }}
+      />
       <PanelOverlay runtimeUp={runtimeUp()} onClose={() => setOverlayPanel(null)} />
       <StatusBar
         activeModel={activeModel()}
