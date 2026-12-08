@@ -633,7 +633,10 @@ class MCPServer:
                 try:
                     await handler(params)
                 except Exception as e:
+                    # No reply exists for a notification, but silence hides
+                    # the failure: report it over the logging channel.
                     logger.warning(f"Notification handler error: {e}")
+                    self._log("error", f"{method} failed: {type(e).__name__}: {e}")
             return None
 
         # Validate required fields
@@ -878,7 +881,7 @@ class MCPServer:
         self._ensure_tools_loaded()
         tool_name = params.get("name", "")
         allowed = _allowed_tools()
-        if tool_name not in TOOL_REGISTRY or (allowed is not None and tool_name not in allowed):
+        if tool_name not in TOOL_REGISTRY or not _in_allowlist(tool_name, allowed):
             return {
                 "error": f"Tool not found: {tool_name}",
             }
@@ -1649,22 +1652,28 @@ class MCPServer:
 
         def reader_thread() -> None:
             data = b""
+
+            def put(line: bytes) -> None:
+                # Not put_nowait: a burst bigger than the queue must wait for
+                # the consumer, never raise QueueFull and kill the reader.
+                asyncio.run_coroutine_threadsafe(line_queue.put(line), loop).result()
+
             try:
                 while True:
                     chunk = os.read(infd, 1)
                     if chunk == b"":
                         if data:
-                            loop.call_soon_threadsafe(line_queue.put_nowait, data)
-                        loop.call_soon_threadsafe(line_queue.put_nowait, b"")
+                            put(data)
+                        put(b"")
                         return
                     data += chunk
                     if chunk == b"\n":
-                        loop.call_soon_threadsafe(line_queue.put_nowait, data)
+                        put(data)
                         data = b""
             except OSError:
                 if data:
-                    loop.call_soon_threadsafe(line_queue.put_nowait, data)
-                loop.call_soon_threadsafe(line_queue.put_nowait, b"")
+                    put(data)
+                put(b"")
 
         async def read_line() -> Optional[bytes]:
             raw = await line_queue.get()
@@ -1676,6 +1685,23 @@ class MCPServer:
 
         def write_line(payload: bytes) -> None:
             os.write(outfd, payload + b"\n")
+
+        # Requests run concurrently, bounded: a long tools/call (up to 600s)
+        # must not freeze ping, jobs/cancel or the next request behind it.
+        # Writes are serialized because responses may finish out of order.
+        in_flight: set["asyncio.Task"] = set()
+        max_in_flight = int(os.getenv("JEBAT_MCP_MAX_IN_FLIGHT", "8"))
+        write_lock = asyncio.Lock()
+
+        async def dispatch(request: Dict[str, Any]) -> None:
+            try:
+                response = await self.handle_request(request)
+            except Exception as e:  # one bad request never kills the reader
+                response = make_error(request.get("id"), MCPError.INTERNAL_ERROR, str(e))
+            async with write_lock:
+                if response is not None:
+                    write_line(response.encode())
+                self._flush_pending_notifications()
 
         try:
             while True:
@@ -1695,10 +1721,16 @@ class MCPServer:
                                           f"JSON parse error: {e}").encode())
                     continue
 
-                response = await self.handle_request(request)
-                if response is not None:
-                    write_line(response.encode())
-                self._flush_pending_notifications()
+                while len(in_flight) >= max_in_flight:
+                    done, _pending = await asyncio.wait(
+                        in_flight, return_when=asyncio.FIRST_COMPLETED)
+                    in_flight.difference_update(done)
+                task = asyncio.create_task(dispatch(request))
+                in_flight.add(task)
+                task.add_done_callback(in_flight.discard)
+
+            if in_flight:
+                await asyncio.wait(in_flight)
 
         except Exception as e:
             logger.error(f"Stdio server error: {e}")
@@ -1736,6 +1768,12 @@ class MCPServer:
                 return JSONResponse(
                     {"error": "unauthorized", "message": "MCP token required or invalid"},
                     status_code=401,
+                )
+            from .transport import origin_allowed
+            if not origin_allowed(request):
+                return JSONResponse(
+                    {"error": "forbidden", "message": "cross-origin request refused"},
+                    status_code=403,
                 )
             expected_key = os.getenv("JEBAT_API_KEY", "")
             if not expected_key:
