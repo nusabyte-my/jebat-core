@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T04:09:42+00:00",
+  "updated": "2026-12-08T10:09:31+00:00",
   "cve": [
     {
       "id": "CVE-2026-145693",
@@ -74,6 +74,15 @@
   ],
   "ai": [
     {
+      "title": "Suno wants to label AI music by human effort but won't explain how it measures creativity",
+      "url": "https://the-decoder.com/suno-wants-to-label-ai-music-by-human-effort-but-wont-explain-how-it-measures-creativity/",
+      "source": "The Decoder",
+      "date": "2026-12-08T08:52+00:00",
+      "category": "Research",
+      "quote": "Suno is rolling out new transparency features over the coming weeks.",
+      "summary": ""
+    },
+    {
       "title": "American Manufacturing Needs You, NVIDIA\u2019s Suppliers Say",
       "url": "https://blogs.nvidia.com/blog/reindustrializing-america-advanced-semiconductors-supply-chains/",
       "source": "NVIDIA",
@@ -81,15 +90,6 @@
       "category": "Research",
       "quote": "In many ways, the new industrial revolution underway can seem like something from a distant future.",
       "summary": ""
-    },
-    {
-      "title": "NVIDIA Open Models Invite Researchers to Break Ground Across Fields",
-      "url": "https://blogs.nvidia.com/blog/neurips-open-models-research/",
-      "source": "NVIDIA",
-      "date": "2026-12-07T22:09+00:00",
-      "category": "Research",
-      "quote": "Researchers are best equipped to solve the problems that have long stumped their fields.",
-      "summary": "NVIDIA releases open models at NeurIPS for researchers to adapt and solve field-specific problems."
     },
     {
       "title": "A web app for running live transcription through Cohere Transcribe 2",
@@ -166,6 +166,60 @@
   ],
   "news": [
     {
+      "title": "SIM swap fraud: how criminals use phone numbers to access your online accounts",
+      "url": "https://www.ncsc.gov.uk/blogs/sim-swap-fraud-how-criminals-use-phone-numbers-to-access-your-online-accounts",
+      "source": "NCSC (UK)",
+      "date": "2026-12-08T12:00+00:00",
+      "category": "",
+      "quote": "Learn how SIM swap fraud works, the warning signs to watch for, and why using passkeys can help protect you",
+      "summary": ""
+    },
+    {
+      "title": "274 Million Emails Potentially Impacted by DoorDash Data Breach",
+      "url": "https://www.securityweek.com/274-million-emails-potentially-impacted-by-doordash-data-breach/",
+      "source": "SecurityWeek",
+      "date": "2026-12-08T08:57+00:00",
+      "category": "",
+      "quote": "A threat actor has published a sample of 6.9 million records allegedly stolen from DoorDash.",
+      "summary": ""
+    },
+    {
+      "title": "HashiCorp Urges Users to Pause Automated Terraform and Vault Upgrades After CI Attack",
+      "url": "https://thehackernews.com/2026/12/hashicorp-urges-users-to-pause.html",
+      "source": "The Hacker News",
+      "date": "2026-12-08T08:48+00:00",
+      "category": "",
+      "quote": "HashiCorp has restricted new software releases and advised users to temporarily avoid automated upgrades of Terraform, Vault, and its other products.",
+      "summary": ""
+    },
+    {
+      "title": "Supermarket chain takes itself offline after seeing criminal activity \u2018across additional systems\u2019",
+      "url": "https://www.theregister.com/security/2026/12/08/supermarket-chain-takes-itself-offline-after-seeing-criminal-activity-across-additional-systems/5315202",
+      "source": "The Register",
+      "date": "2026-12-08T07:53+00:00",
+      "category": "",
+      "quote": "Woolworths\u2019 Australian stores still open following loyalty scheme data breach, but now all e-commerce is down",
+      "summary": ""
+    },
+    {
+      "title": "WhatsApp Rolls Out On-Device Scam Detection With End-to-End Encryption Preserved",
+      "url": "https://thehackernews.com/2026/12/whatsapp-rolls-out-on-device-scam.html",
+      "source": "The Hacker News",
+      "date": "2026-12-08T07:44+00:00",
+      "category": "",
+      "quote": "Meta-owned WhatsApp has begun to roll out Scam Alert, an optional feature that warns users when they receive a message from someone that's likely a scam.",
+      "summary": ""
+    },
+    {
+      "title": "CISA Warns of Critical Microsoft Exchange Flaw Hackers Are Exploiting to Target Email Accounts",
+      "url": "https://thehackernews.com/2026/12/cisa-warns-of-critical-microsoft.html",
+      "source": "The Hacker News",
+      "date": "2026-12-08T06:10+00:00",
+      "category": "",
+      "quote": "Cybersecurity and Infrastructure Security Agency (CISA) on Monday added a critical security flaw impacting Microsoft Exchange to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation.",
+      "summary": ""
+    },
+    {
       "title": "Will AI Break Cryptography This Week?",
       "url": "https://www.schneier.com/blog/archives/2026/11/will-ai-break-cryptography-this-week.html",
       "source": "Schneier on Security",
@@ -200,60 +254,6 @@
       "category": "",
       "quote": "AI agent helps intruder raid a logistics firm and two insurers in 5 days",
       "summary": ""
-    },
-    {
-      "title": "FBI: Artex Won't Wait for Human-Speed Containment Measures",
-      "url": "https://www.darkreading.com/identity-access-management-security/fbi-artex-human-speed-containment-measures",
-      "source": "Dark Reading",
-      "date": "2026-12-07T21:35+00:00",
-      "category": "",
-      "quote": "A new FBI advisory on Artex abuse argues automated credential revocation and system isolation may be the only way to keep pace with machine-speed attacks.",
-      "summary": "The FBI advises using automated measures for containing Artex abuses due to their speed."
-    },
-    {
-      "title": "Google pays $75K bounty for executing code in feedback forms",
-      "url": "https://www.theregister.com/security/2026/12/07/google-pays-75k-bounty-for-executing-code-in-feedback-forms/5315091",
-      "source": "The Register",
-      "date": "2026-12-07T20:03+00:00",
-      "category": "",
-      "quote": "Better to cough up a hefty bounty than deal with the fallout from an exploited flaw",
-      "summary": ""
-    },
-    {
-      "title": "OpenText offloads Webroot, Carbonite and Zix to private equity-backed Securonix",
-      "url": "https://www.theregister.com/security/2026/12/07/opentext-offloads-webroot-carbonite-and-zix-to-private-equity-backed-securonix/5315073",
-      "source": "The Register",
-      "date": "2026-12-07T19:30+00:00",
-      "category": "",
-      "quote": "Canadian software giant offloads cybersecurity biz for $400M in cash and an IOU",
-      "summary": "OpenText sells Webroot, Carbonite, and Zix to Securonix for $400M."
-    },
-    {
-      "title": "Max-severity TeamViewer bug chain gives attackers RCE: patch now",
-      "url": "https://www.theregister.com/security/2026/12/07/max-severity-teamviewer-bug-chain-gives-attackers-rce-patch-now/5315077",
-      "source": "The Register",
-      "date": "2026-12-07T19:02+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "A severe vulnerability in TeamViewer requires immediate patching to prevent potential RCE by attackers."
-    },
-    {
-      "title": "Access Reviews Are Compliance Theater; Here's What Actually Reduces Risk",
-      "url": "https://www.darkreading.com/cybersecurity-operations/access-reviews-are-compliance-theater-what-reduces-risk",
-      "source": "Dark Reading",
-      "date": "2026-12-07T18:20+00:00",
-      "category": "",
-      "quote": "Most of today's access reviews focus on compliance rather than effectiveness.",
-      "summary": "Most current access reviews prioritize compliance over effectiveness, experts say."
-    },
-    {
-      "title": "AI-Assisted Hacker Breaches Apereo CAS Servers, Steals About 9,000 MFA Secrets",
-      "url": "https://thehackernews.com/2026/12/ai-assisted-hacker-breaches-apereo-cas.html",
-      "source": "The Hacker News",
-      "date": "2026-12-07T17:50+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "An unknown threat actor breached Apereo CAS servers, stealing about 9,000 MFA secrets."
     }
   ],
   "tools": [
@@ -350,6 +350,15 @@
   ],
   "ideas": [
     {
+      "title": "Weekly Update 533: The LifeStance Breach",
+      "url": "https://www.troyhunt.com/weekly-update-533/",
+      "source": "Troy Hunt",
+      "date": "2026-12-08T07:33+00:00",
+      "category": "",
+      "quote": "It's telling that, as I sit here in Vienna just 4 and a bit days after recording this, the details of that LifeStance breach are already a little hazy.",
+      "summary": ""
+    },
+    {
       "title": "EFF to Supreme Court: Apple Can\u2019t Evade Court Orders Meant to Protect Competition",
       "url": "https://www.eff.org/deeplinks/2026/12/eff-supreme-court-apple-cant-evade-court-orders-meant-protect-competition",
       "source": "EFF",
@@ -429,15 +438,6 @@
       "category": "",
       "quote": "A patent grants its owner a limited monopoly over a certain technology.",
       "summary": "The Justice Department is helping patent owners dodge antitrust scrutiny by allowing them to incorporate patents into industry standards without fair and reasonable licensing rates."
-    },
-    {
-      "title": "Preview: The crypto crack that wasn\u2019t (a PLUS bonus)",
-      "url": "https://grahamcluley.com/preview-the-crypto-crack-that-wasnt-a-plus-bonus/",
-      "source": "Graham Cluley",
-      "date": "2026-12-03T15:36+00:00",
-      "category": "",
-      "quote": "Even Elon Musk was spreading the rumours over the Thanksgiving weekend.",
-      "summary": "A quantum computer attack on RSA was not as serious as initially reported."
     }
   ],
   "hands_on": [
