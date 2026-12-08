@@ -240,7 +240,11 @@ function memoryPreamble(limit = 8): string {
 function settleApproval(id: string, approved: boolean, always = false) {
   const item = approvals().find((a) => a.id === id);
   if (!item) return;
-  if (always) saveAlwaysApproved([...new Set([...loadAlwaysApproved(), item.tool])]);
+  if (always) {
+    // A standing grant is a different promise than one approval: say so first.
+    if (!window.confirm(`Always allow ${item.tool}? Tool approvals for it stop asking.`)) return;
+    saveAlwaysApproved([...new Set([...loadAlwaysApproved(), item.tool])]);
+  }
   setApprovals((prev) => prev.filter((a) => a.id !== id));
   appendEvent("approval", `${approved ? "approved" : "denied"} · ${item.tool}`);
   void resolveApproval(id, approved);
@@ -2004,7 +2008,8 @@ const acceptHandshake = (id: string, always = false) => {
   const m = thread().find((x) => x.id === id);
   if (!m?.handshake || m.handshake.status !== "pending") return;
   if (always) {
-    // Trust is per agent and persists: the next handoff to them runs unasked.
+    // Trust is per agent and persists - a standing grant earns one confirmation.
+    if (!window.confirm(`Trust ${agentLabel(m.handshake.to)}? Their future handoffs run without asking.`)) return;
     setAgent(m.handshake.to, { trusted: true });
     patchHandshake(id, {
       status: "accepted",
@@ -3551,11 +3556,15 @@ function InboxPanel() {
                 <Show when={item.approvalId}>
                   <span class="inbox-actions">
                     <button class="btn btn-primary" onClick={() => settleApproval(item.approvalId!, true)}>
-                      Approve
+                      Accept
                     </button>
-                    <button class="btn" onClick={() => settleApproval(item.approvalId!, false)}>Deny</button>
-                    <button class="btn btn-quiet" onClick={() => settleApproval(item.approvalId!, true, true)}>
-                      Always
+                    <button class="btn" onClick={() => settleApproval(item.approvalId!, false)}>Decline</button>
+                    <button
+                      class="btn"
+                      title="approve this tool from now on - no more asks"
+                      onClick={() => settleApproval(item.approvalId!, true, true)}
+                    >
+                      Always allow
                     </button>
                   </span>
                 </Show>
@@ -4092,7 +4101,7 @@ function PanelOverlay(props: { runtimeUp: boolean; onClose: () => void }) {
           if (e.target === e.currentTarget) props.onClose();
         }}
       >
-        <div class="canvas-popup-card panel-overlay">
+        <div class="canvas-popup-card panel-overlay is-panel">
           <header class="modal-head">
             <h2>{panel()}</h2>
             <button class="btn btn-quiet" onClick={props.onClose}>close ✕</button>
