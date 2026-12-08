@@ -20,7 +20,10 @@ import logging
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query, status
+import hmac
+import os
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Security, status
+from fastapi.security import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -31,20 +34,63 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Create FastAPI app
+# Auth: the API is reachable from the internet (nginx proxies /api/ to this
+# process), so every route requires the key -- the same JEBAT_API_KEY the rest
+# of the stack uses. Header only (a key in the URL lands in access logs).
+# /health stays open: a load balancer has to reach it without a secret.
+_api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+async def require_api_key(
+    request: Request,
+    api_key: Optional[str] = Security(_api_key_header),
+) -> None:
+    """Reject a request without the configured key; open when none is set (local dev)."""
+    if request.url.path == "/api/v1/health":
+        return
+    expected = os.getenv("JEBAT_API_KEY", "")
+    if not expected:
+        return
+    provided = api_key or ""
+    if not provided:
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            provided = auth[7:].strip()
+    if not provided or not hmac.compare_digest(provided.encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail="API key required or invalid")
+
+
+def principal() -> str:
+    """The authenticated tenant id for this deployment.
+
+    One deployment serves one operator (one JEBAT_API_KEY), so the principal
+    is configured, not negotiated: JEBAT_API_USER names the tenant this key
+    belongs to. Routes must use this instead of a caller-supplied user_id --
+    otherwise any id-shaped string chooses whose memories are read or written.
+    """
+    return os.getenv("JEBAT_API_USER", "default")
+
+
 app = FastAPI(
     title="JEBAT API",
     description="JEBAT AI Assistant - REST API",
     version="1.0.0",
     docs_url="/api/docs",
     redoc_url="/api/redoc",
+    dependencies=[Depends(require_api_key)],
 )
 
 # CORS middleware
+# CORS: credentials (cookies) are off -- auth is the X-API-Key header, which a
+# cross-origin caller can only set if the origin is allowed -- so the origin
+# list can be explicit instead of "*" + credentials (a combination browsers
+# refuse and every security review flags).
+_cors_origins = [o.strip() for o in os.getenv("JEBAT_CORS_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Configure appropriately for production
-    allow_credentials=True,
+    allow_origins=_cors_origins or ["https://jebat.online", "http://localhost:8787", "http://127.0.0.1:8787"],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -483,7 +529,6 @@ async def get_metrics():
 
 @app.get("/api/v1/memories", response_model=List[MemoryResponse], tags=["Memory"])
 async def list_memories(
-    user_id: str = Query(..., description="User identifier"),
     limit: int = Query(10, ge=1, le=100, description="Maximum results"),
     query: Optional[str] = Query(None, description="Search query"),
 ):
@@ -501,7 +546,7 @@ async def list_memories(
     try:
         from jebat.core.memory.scoping import assert_scoped, scope_for
 
-        scope = scope_for(user_id)  # a missing or wildcard id is refused, never "everyone"
+        scope = scope_for(principal())  # a missing or wildcard id is refused, never "everyone"
         if query:
             # Search memories, inside the tenant's scope only.
             memories = jebat_components["memory_manager"].search(
@@ -519,7 +564,7 @@ async def list_memories(
                 id=getattr(m, "memory_id", str(i)),
                 content=m.content if hasattr(m, "content") else str(m),
                 layer=getattr(m, "layer", "M1_EPISODIC"),
-                user_id=user_id,
+                user_id=scope.user_id,
                 created_at=datetime.now(timezone.utc).isoformat(),
                 heat_score=getattr(m, "heat_score", 0.5),
             )
@@ -528,9 +573,10 @@ async def list_memories(
 
     except Exception as e:
         logger.error(f"List memories error: {e}")
+        # Never echo internal exception text: it carries paths and provider details.
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e),
+            detail="memory listing failed; see the server log",
         )
 
 
@@ -550,33 +596,36 @@ async def store_memory(request: MemoryStoreRequest):
     try:
         from jebat.core.memory.layers import MemoryLayer
 
-        # Map layer string to MemoryLayer
+        # Reject an unknown layer: silently storing it elsewhere makes a bad
+        # request look successful.
         try:
             layer = MemoryLayer(request.layer)
         except ValueError:
-            layer = MemoryLayer.M1_EPISODIC
+            raise HTTPException(status_code=400, detail=f"unknown memory layer: {request.layer}")
 
-        # Store memory
+        # Store memory for the authenticated principal, never the body's id.
         memory_id = await jebat_components["memory_manager"].store(
             content=request.content,
             layer=layer,
-            user_id=request.user_id,
+            user_id=principal(),
         )
 
         return MemoryResponse(
             id=memory_id,
             content=request.content,
             layer=request.layer,
-            user_id=request.user_id,
+            user_id=principal(),
             created_at=datetime.now(timezone.utc).isoformat(),
             heat_score=0.8,
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Store memory error: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e),
+            detail="memory store failed; see the server log",
         )
 
 
@@ -644,9 +693,11 @@ async def chat(request: ChatRequest):
             from jebat.core.memory.scoping import ScopeError, scope_for
 
             try:
-                tenant = scope_for(request.user_id).user_id
+                tenant = scope_for(principal()).user_id
             except ScopeError as e:
-                raise HTTPException(status_code=400, detail=str(e))
+                # A configured tenant that fails validation is an operator
+                # error: the message names what is wrong with JEBAT_API_USER.
+                raise HTTPException(status_code=500, detail=str(e))
             response_text, swarm_result, _orchestrator = await _run_swarm_prompt(
                 request.message,
                 user_id=tenant,
@@ -740,7 +791,7 @@ async def chat(request: ChatRequest):
         logger.error("Chat error: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
+            detail="chat failed; see the server log",
         ) from exc
 
 
@@ -991,7 +1042,7 @@ async def openai_chat_completion(request: OpenAIChatRequest):
         logger.error(f"OpenAI chat completion error: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e),
+            detail="chat completion failed; see the server log",
         )
 
 
@@ -1046,7 +1097,7 @@ async def plan_swarm_task(request: SwarmTaskRequest):
         logger.error("Swarm plan error: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
+            detail="swarm planning failed; see the server log",
         ) from exc
 
 
@@ -1110,7 +1161,7 @@ async def execute_swarm_task(request: SwarmTaskRequest):
         logger.error("Swarm execution error: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
+            detail="swarm execution failed; see the server log",
         ) from exc
 
 
@@ -1483,9 +1534,11 @@ async def game_sprites_endpoint(request: ArtRequest):
 if __name__ == "__main__":
     import uvicorn
 
+    # reload is a development feature (it also cannot work with a pre-built
+    # app object): opt in with JEBAT_API_RELOAD=1, never on by default.
     uvicorn.run(
-        "jebat_api:app",
+        "jebat.services.api.jebat_api:app",
         host="0.0.0.0",
         port=8000,
-        reload=True,
+        reload=os.getenv("JEBAT_API_RELOAD", "").strip() in ("1", "true", "yes"),
     )
