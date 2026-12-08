@@ -1,0 +1,10 @@
+{
+  "id": "live-headers",
+  "title": "Audit my live site headers (read-only)",
+  "detail": "Passive header/policy audit of an owned domain. No repair, no exploit.",
+  "target_type": "website",
+  "default_target": "",
+  "mode": "inspect",
+  "visibility": "n/a",
+  "expected": ["security_header", "security_misconfiguration"]
+}

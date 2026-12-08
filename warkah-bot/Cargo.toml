@@ -1,0 +1,19 @@
+[package]
+name = "warkah-bot"
+version = "0.1.0"
+edition = "2021"
+description = "Warkah bot core in Rust — TG long-poll + warkah API bridge, single static binary"
+license = "MIT"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+env_logger = "0.11"
+log = "0.4"
+
+[profile.release]
+lto = true
+strip = true
+opt-level = "z"

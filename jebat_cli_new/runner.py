@@ -26,6 +26,7 @@ def ollama_complete(
             "model": model,
             "prompt": prompt or "",
             "stream": False,
+            "think": False,
             "options": {
                 "temperature": temperature,
                 "num_ctx": 4096,

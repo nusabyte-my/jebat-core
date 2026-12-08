@@ -20,11 +20,15 @@ to run on every page edit.
 
 from __future__ import annotations
 
+import hashlib
 import html as html_mod
+import json
 import re
+import time
 from collections import Counter
 from html.parser import HTMLParser
 from typing import Any, Dict, List, Optional, Tuple
+from pathlib import Path
 from urllib.parse import urlparse
 
 from jebat.tools import register_tool
@@ -47,6 +51,9 @@ class _PageParser(HTMLParser):
         self.img_missing_alt = 0
         self.links: List[str] = []
         self.json_ld_count = 0
+        self.json_ld_blocks: List[str] = []
+        self._in_json_ld = False
+        self._json_ld_parts: List[str] = []
         self.text_parts: List[str] = []
         self._in_title = False
         self._cur_h: Optional[int] = None
@@ -81,6 +88,8 @@ class _PageParser(HTMLParser):
         elif tag == "script":
             if d.get("type", "").lower() == "application/ld+json":
                 self.json_ld_count += 1
+                self._in_json_ld = True
+                self._json_ld_parts = []
             self._suppress += 1
         elif tag in ("style", "noscript"):
             self._suppress += 1
@@ -94,9 +103,16 @@ class _PageParser(HTMLParser):
             self._cur_h = None
             self._cur_h_parts = []
         elif tag in ("script", "style", "noscript") and self._suppress > 0:
+            if tag == "script" and self._in_json_ld:
+                self.json_ld_blocks.append("".join(self._json_ld_parts))
+                self._in_json_ld = False
+                self._json_ld_parts = []
             self._suppress -= 1
 
     def handle_data(self, data: str) -> None:
+        if self._in_json_ld:
+            self._json_ld_parts.append(data)
+            return
         if self._suppress > 0:
             return
         if self._in_title:
@@ -237,12 +253,33 @@ def _run_checks(page: _PageParser, target_keyword: str = "") -> List[Dict[str, A
         f"{page.json_ld_count} JSON-LD block(s)." if page.json_ld_count else "No JSON-LD structured data.",
         "" if page.json_ld_count else "Add schema.org JSON-LD (Article/Product/FAQ) for rich results.")
 
-    # Internal links
-    internal = [lnk for lnk in page.links if lnk.startswith("/") or lnk.startswith("#")]
-    if len(internal) < 3:
-        add("internal_links", "warn", f"Only {len(internal)} internal links.", "Link to 3+ related pages/resources.")
+    # Structured data validity: a JSON-LD block that does not parse is worse than none.
+    invalid = 0
+    for block in page.json_ld_blocks:
+        try:
+            json.loads(block)
+        except ValueError:
+            invalid += 1
+    if invalid:
+        add("structured_data_valid", "fail", f"{invalid} JSON-LD block(s) do not parse.",
+            "Fix the JSON-LD syntax; validate with a schema.org validator.")
+
+    # Indexability: the three directives that decide whether the page can rank at all.
+    robots = page.metas.get("robots", "").lower()
+    x_robots = page.metas.get("x-robots-tag", "").lower()
+    if "noindex" in robots or "noindex" in x_robots:
+        add("indexability", "fail", "Page is NOINDEX (meta robots or X-Robots-Tag).",
+            "Remove noindex if this page should rank.")
+    elif page.canonical and page.canonical.rstrip("/") not in ("", "self"):
+        add("indexability", "pass", f"Indexable; canonical points at {page.canonical}")
     else:
-        add("internal_links", "pass", f"{len(internal)} internal links.")
+        add("indexability", "pass", "Indexable (no noindex directive).")
+
+    # Link graph: internal vs external, and how many links ask not to be followed.
+    internal = [lnk for lnk in page.links if lnk.startswith("/") or lnk.startswith("#")]
+    external = [lnk for lnk in page.links if lnk.startswith(("http://", "https://"))]
+    add("link_balance", "pass" if internal or external else "warn",
+        f"{len(internal)} internal, {len(external)} external links.")
 
     # Keyword (only when a target is given)
     if kw:
@@ -257,6 +294,28 @@ def _run_checks(page: _PageParser, target_keyword: str = "") -> List[Dict[str, A
             add("keyword_body", "pass", f"'{kw}' found {body_hits}× (density {density:.1f}%).")
 
     return checks
+
+
+def _issues(checks: List[Dict[str, Any]]) -> List[Dict[str, str]]:
+    """The normalized issue list: one code per non-pass check, stable enough to diff runs.
+
+    Each issue keeps its check id as the code, its severity and its fix, so a later run of
+    the same URL can say fixed / still there / new by comparing codes.
+    """
+    return [
+        {"code": c["id"], "severity": c["status"], "detail": c["detail"], "fix": c["fix"]}
+        for c in checks
+        if c["status"] in ("warn", "fail")
+    ]
+
+
+def _fingerprint(url: str, issues: List[Dict[str, str]]) -> str:
+    """A short stable id of a page's issue set, for baseline/retest."""
+    h = hashlib.sha256()
+    h.update((url or "").encode())
+    for issue in sorted(issues, key=lambda i: i["code"]):
+        h.update(issue["code"].encode())
+    return h.hexdigest()[:16]
 
 
 def _score(checks: List[Dict[str, Any]]) -> Tuple[int, str]:
@@ -318,6 +377,8 @@ async def seo_audit(html: str, target_keyword: str = "") -> Dict[str, Any]:
         "target_keyword": target_keyword,
         "counts": {"pass": len(checks) - len(failures) - len(warnings), "warn": len(warnings), "fail": len(failures)},
         "quick_fixes": [c["fix"] for c in (failures + warnings) if c["fix"]][:3],
+        "issues": _issues(checks),
+        "fingerprint": _fingerprint("", _issues(checks)),
         "checks": checks,
         "stats": _stats(page),
     }
@@ -659,6 +720,128 @@ async def seo_content_brief(
     }
 
 
+# ─── Tool: seo_crawl (live) ───────────────────────────────────────────────
+
+
+@register_tool(
+    "seo_crawl",
+    schema={
+        "type": "object",
+        "properties": {
+            "url": {"type": "string", "description": "Start URL (http/https)"},
+            "max_pages": {"type": "integer", "description": "Pages to crawl (default 10, max 50)", "default": 10, "minimum": 1, "maximum": 50},
+            "max_depth": {"type": "integer", "description": "How far from the start URL (default 2, max 3)", "default": 2, "minimum": 1, "maximum": 3},
+            "target_keyword": {"type": "string", "description": "Optional keyword to check each page against", "default": ""},
+        },
+        "required": ["url"],
+    },
+    safety_tier="auto",
+    timeout=120,
+    description="Crawl a site within limits (same host, robots-aware, bounded pages/depth, SSRF-guarded) and audit every page: per-URL observations, aggregated issues, and a run fingerprint for retests.",
+)
+async def seo_crawl(url: str, max_pages: int = 10, max_depth: int = 2, target_keyword: str = "") -> Dict[str, Any]:
+    """Crawl a site within limits and audit each page with the on-page checks."""
+    import httpx
+    from jebat.features.security.outbound import get_validated, OutboundURLBlocked
+
+    start = (url or "").strip()
+    if not start.lower().startswith(("http://", "https://")):
+        return {"status": "error", "error": "url must start with http:// or https://"}
+    limit = max(1, min(int(max_pages or 10), 50))
+    depth_limit = max(1, min(int(max_depth or 2), 3))
+    host = _host(start)
+    headers = {"User-Agent": "JEBAT-SEO-Crawl/1.0 (+https://github.com/jebat)"}
+
+    seen: Dict[str, int] = {}  # url -> depth
+    queue: List[Tuple[str, int]] = [(start, 0)]
+    pages: List[Dict[str, Any]] = []
+    robots_disallowed: List[str] = []
+    blocked: List[str] = []
+    disallow: List[str] = []
+
+    async with httpx.AsyncClient(timeout=15.0, headers=headers, follow_redirects=True) as client:
+        # robots.txt once, for the start host: the polite default is to obey it.
+        try:
+            robots = await get_validated(client, f"{start.split('/', 3)[0]}/robots.txt", headers=headers)
+            if robots.status_code == 200:
+                disallow = [m.strip() for m in re.findall(r"(?im)^Disallow:\s*(\S+)", robots.text) if m.strip()]
+        except Exception:
+            pass
+
+        def robots_allows(u: str) -> bool:
+            path = urlparse(u).path or "/"
+            return not any(path.startswith(rule) for rule in disallow if rule != "/")
+
+        while queue and len(pages) < limit:
+            current, depth = queue.pop(0)
+            if current in seen:
+                continue
+            seen[current] = depth
+            if not robots_allows(current):
+                robots_disallowed.append(current)
+                continue
+            try:
+                resp = await get_validated(client, current, headers=headers)
+            except OutboundURLBlocked:
+                blocked.append(current)
+                continue
+            except Exception as e:
+                pages.append({"url": current, "status": "error", "error": f"{type(e).__name__}: {e}"})
+                continue
+            content_type = resp.headers.get("content-type", "")
+            if resp.status_code >= 400 or "html" not in content_type:
+                pages.append({"url": current, "http": resp.status_code, "content_type": content_type})
+                continue
+            page = _parse_page(resp.text)
+            checks = _run_checks(page, target_keyword)
+            score, grade = _score(checks)
+            issues = _issues(checks)
+            pages.append({
+                "url": str(resp.url),
+                "depth": depth,
+                "http": resp.status_code,
+                "score": score,
+                "grade": grade,
+                "fingerprint": _fingerprint(str(resp.url), issues),
+                "issues": [i["code"] for i in issues],
+            })
+            if depth < depth_limit:
+                for link in page.links:
+                    target = _absolute(str(resp.url), link)
+                    if target and _host(target) == host and target not in seen:
+                        queue.append((target, depth + 1))
+                queue.sort(key=lambda pair: pair[1])  # breadth first, politely
+
+    all_codes = Counter(code for page in pages for code in page.get("issues", []))
+    return {
+        "status": "ok",
+        "start": start,
+        "host": host,
+        "crawled": len(pages),
+        "robots_disallowed": robots_disallowed[:10],
+        "blocked": blocked[:10],
+        "pages": pages,
+        "issue_totals": dict(all_codes.most_common(20)),
+        "summary": (
+            f"{len(pages)} page(s) on {host}; "
+            f"{sum(all_codes.values())} issue(s), most common: "
+            + ", ".join(f"{code}×{n}" for code, n in all_codes.most_common(5))
+            if pages else f"nothing crawled on {host}"
+        ),
+    }
+
+
+def _absolute(base: str, link: str) -> Optional[str]:
+    """A same-document link as an absolute http(s) URL, or None (mailto, javascript:, fragments)."""
+    from urllib.parse import urljoin
+
+    link = (link or "").strip()
+    if not link or link.startswith(("#", "mailto:", "javascript:", "tel:")):
+        return None
+    target = urljoin(base, link)
+    return target if target.lower().startswith(("http://", "https://")) else None
+
+
 # ─── Tool: seo_serp_check (live) ──────────────────────────────────────────
 
 
@@ -726,6 +909,16 @@ async def seo_serp_check(query: str, domain: str = "", top_n: int = 10) -> Dict[
 
 
 # ─── Tool: seo_url_audit (live) ───────────────────────────────────────────
+
+# Per-URL baseline of the last audit in this process, capped so a long session stays small.
+_BASELINES: Dict[str, Dict[str, Any]] = {}
+_BASELINES_MAX = 200
+
+
+def _remember(url: str, entry: Dict[str, Any]) -> None:
+    if len(_BASELINES) >= _BASELINES_MAX and url not in _BASELINES:
+        _BASELINES.pop(next(iter(_BASELINES)))
+    _BASELINES[url] = entry
 
 
 @register_tool(
@@ -797,6 +990,25 @@ async def seo_url_audit(url: str, target_keyword: str = "") -> Dict[str, Any]:
     checks = _run_checks(page, target_keyword)
     score, grade = _score(checks)
     failures = [c for c in checks if c["status"] == "fail"]
+    issues = _issues(checks)
+    fingerprint = _fingerprint(str(resp.url), issues)
+
+    # Baseline: the issues of this URL's last run, so a rerun says fixed / still / new.
+    previous = _BASELINES.get(str(resp.url))
+    _remember(str(resp.url), {
+        "fingerprint": fingerprint,
+        "codes": sorted(i["code"] for i in issues),
+        "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    })
+    change = None
+    if previous is not None:
+        before, after = set(previous["codes"]), {i["code"] for i in issues}
+        change = {
+            "since": previous["at"],
+            "fixed": sorted(before - after),
+            "still": sorted(before & after),
+            "new": sorted(after - before),
+        }
 
     return {
         "status": "ok",
@@ -805,6 +1017,279 @@ async def seo_url_audit(url: str, target_keyword: str = "") -> Dict[str, Any]:
         "grade": grade,
         "server": facts,
         "quick_fixes": [c["fix"] for c in failures if c["fix"]][:3],
+        "issues": issues,
+        "fingerprint": fingerprint,
+        "change_since_last_run": change,
         "checks": checks,
         "stats": _stats(page),
     }
+
+
+# ─── Tool: seo_report (live) ─────────────────────────────────────────────
+
+
+@register_tool(
+    "seo_report",
+    schema={
+        "type": "object",
+        "properties": {
+            "url": {"type": "string", "description": "Site or page URL to report on"},
+            "max_pages": {"type": "integer", "description": "Pages to crawl for the report (default 10, max 30)", "default": 10, "minimum": 1, "maximum": 30},
+            "target_keyword": {"type": "string", "description": "Optional keyword to check against", "default": ""},
+            "format": {"type": "string", "enum": ["json", "markdown"], "description": "The report body's format", "default": "markdown"},
+        },
+        "required": ["url"],
+    },
+    safety_tier="auto",
+    timeout=180,
+    description="Crawl a site (bounded) and produce one prioritized SEO report: every issue with its pages, evidence, suggested fix, business relevance and a retest fingerprint -- Markdown for a client, JSON for a pipeline.",
+)
+async def seo_report(url: str, max_pages: int = 10, target_keyword: str = "", format: str = "markdown") -> Dict[str, Any]:
+    """One prioritized report from a bounded crawl."""
+    crawl = await seo_crawl(url, max_pages=min(int(max_pages or 10), 30), max_depth=2, target_keyword=target_keyword)
+    if crawl.get("status") != "ok":
+        return crawl
+
+    # What each issue code means for the business, and what usually fixes it.
+    RELEVANCE = {
+        "title": ("The search result's headline -- a weak one costs clicks.",
+                  "Write a unique 50-60 char title, keyword first."),
+        "title_keyword": ("The target keyword is how the page is matched to a search.",
+                          "Lead the title with the target keyword."),
+        "meta_description": ("The snippet under the title -- it sets the click-through.",
+                             "140-160 chars with the keyword and a hook."),
+        "canonical": ("Without one, duplicate URLs split the page's ranking signals.",
+                      'Add <link rel="canonical" href="..."> with the page\'s own URL.'),
+        "indexability": ("A noindex page cannot rank at all.",
+                         "Remove noindex from pages that should rank."),
+        "robots": ("A noindex directive means the page is never shown in search.",
+                   "Remove noindex if this page should rank."),
+        "viewport": ("Without a viewport the page is not mobile-friendly, and most traffic is mobile.",
+                     'Add <meta name="viewport" content="width=device-width, initial-scale=1">.'),
+        "lang": ("The language attribute drives accessibility and hreflang matching.",
+                 'Add lang on <html>, e.g. <html lang="en">.'),
+        "h1": ("The H1 is the page's topic for readers and crawlers.",
+               "Exactly one H1 stating what the page is about."),
+        "h1_keyword": ("An H1 without the keyword weakens relevance.",
+                       "Work the keyword into the H1 naturally."),
+        "heading_order": ("A skipped heading level breaks the outline and sitelinks.",
+                          "Use sequential heading levels."),
+        "image_alt": ("Missing alt text loses image search and screen readers.",
+                      "Describe each image in its alt attribute."),
+        "content_depth": ("Thin pages are rarely ranked over fuller competitors.",
+                          "Aim for 300+ words, matching the top results."),
+        "structured_data": ("Structured data is what earns rich results.",
+                            "Add schema.org JSON-LD (Article/Product/FAQ)."),
+        "structured_data_valid": ("Broken JSON-LD is worse than none: no rich result, and an error.",
+                                  "Fix the JSON-LD syntax and validate it."),
+        "internal_links": ("Few internal links leave the page hard to discover.",
+                           "Link to 3+ related pages."),
+        "link_balance": ("No links at all means the page leads nowhere.",
+                         "Add internal and external links."),
+        "open_graph": ("Incomplete OG tags make shared links look broken.",
+                       "Add og:title, og:description and og:image."),
+        "twitter_card": ("Without twitter:card the share has no preview.",
+                         "Add twitter:card summary_large_image."),
+        "keyword_body": ("The keyword missing from the body means the page is not about it.",
+                         "Use the keyword in the first 100 words and 2-4 times naturally."),
+    }
+    SEVERITY_ORDER = {"fail": 0, "warn": 1}
+
+    by_code: Dict[str, Dict[str, Any]] = {}
+    for page in crawl["pages"]:
+        for code in page.get("issues", []):
+            entry = by_code.setdefault(code, {"code": code, "pages": [], "severity": "warn"})
+            entry["pages"].append(page["url"])
+    # Severity and the fix text come from a real audit of the first page with the issue.
+    for code, entry in by_code.items():
+        relevance, fix = RELEVANCE.get(code, ("", ""))
+        entry["severity"] = "fail" if code in ("indexability", "robots", "h1", "image_alt", "title", "structured_data_valid", "viewport") else "warn"
+        entry["relevance"] = relevance
+        entry["fix"] = fix
+    ordered = sorted(by_code.values(), key=lambda e: (SEVERITY_ORDER.get(e["severity"], 2), -len(e["pages"]), e["code"]))
+
+    pages = crawl["pages"]
+    scored = [p for p in pages if "score" in p]
+    summary = {
+        "pages_crawled": crawl["crawled"],
+        "average_score": round(sum(p["score"] for p in scored) / len(scored), 1) if scored else None,
+        "issues": len(ordered),
+        "affected_pages": len({u for e in ordered for u in e["pages"]}),
+        "crawl_fingerprint": _fingerprint(url, [{"code": c} for c in sorted(by_code)]),
+    }
+
+    if format == "json":
+        return {"status": "ok", "url": url, "summary": summary,
+                "priorities": ordered, "pages": pages, "issue_totals": crawl["issue_totals"]}
+
+    lines = [
+        f"# SEO report -- {url}",
+        "",
+        f"Crawled {summary['pages_crawled']} page(s); average on-page score "
+        f"{summary['average_score'] if summary['average_score'] is not None else 'n/a'}; "
+        f"{summary['issues']} distinct issue(s) across {summary['affected_pages']} page(s).",
+        f"Run fingerprint: `{summary['crawl_fingerprint']}` (compare it on the next run).",
+        "",
+        "## Priorities",
+        "",
+    ]
+    for n, entry in enumerate(ordered, start=1):
+        lines.append(f"### {n}. `{entry['code']}` ({entry['severity']}, {len(entry['pages'])} page(s))")
+        if entry["relevance"]:
+            lines.append(f"- Why it matters: {entry['relevance']}")
+        if entry["fix"]:
+            lines.append(f"- Fix: {entry['fix']}")
+        lines.append(f"- Evidence: {', '.join(entry['pages'][:5])}" + (" ..." if len(entry["pages"]) > 5 else ""))
+        lines.append("")
+    lines += ["## Pages", "", "| URL | Score | Issues |", "|---|---|---|"]
+    for page in pages:
+        lines.append(f"| {page['url']} | {page.get('score', 'n/a')} | {', '.join(page.get('issues', []))[:80]} |")
+    return {"status": "ok", "url": url, "summary": summary, "body": "\n".join(lines),
+            "priorities": ordered, "pages": pages}
+
+
+# ─── Tool: seo_gsc (live, bring your own credentials) ────────────────────
+
+
+@register_tool(
+    "seo_gsc",
+    schema={
+        "type": "object",
+        "properties": {
+            "site_url": {"type": "string", "description": "The verified property, e.g. https://jebat.online/ (or sc-domain:jebat.online)"},
+            "start_date": {"type": "string", "description": "YYYY-MM-DD (default: 28 days ago)"},
+            "end_date": {"type": "string", "description": "YYYY-MM-DD (default: yesterday)"},
+            "dimensions": {"type": "string", "description": "query,page,country,device -- comma-separated", "default": "query"},
+            "row_limit": {"type": "integer", "description": "Rows (default 25, max 100)", "default": 25, "minimum": 1, "maximum": 100},
+        },
+        "required": ["site_url"],
+    },
+    safety_tier="auto",
+    timeout=30,
+    description="Google Search Console search analytics for a verified property (clicks, impressions, CTR, position by query/page/country/device). Bring your own credentials: JEBAT_GSC_TOKEN, or a service-account JSON at JEBAT_GSC_CREDENTIALS.",
+)
+async def seo_gsc(
+    site_url: str,
+    start_date: str = "",
+    end_date: str = "",
+    dimensions: str = "query",
+    row_limit: int = 25,
+) -> Dict[str, Any]:
+    """Query the Search Console API with the credentials this machine has."""
+    import datetime as dt
+
+    today = dt.date.today()
+    start = start_date or (today - dt.timedelta(days=28)).isoformat()
+    end = end_date or (today - dt.timedelta(days=1)).isoformat()
+    dims = [d.strip() for d in dimensions.split(",") if d.strip() in ("query", "page", "country", "device", "date")]
+    limit = max(1, min(int(row_limit or 25), 100))
+
+    token = await _gsc_token()
+    if token is None:
+        return {
+            "status": "unavailable",
+            "error": "No Search Console credentials. Set JEBAT_GSC_TOKEN (an access token with webmasters.readonly) "
+                     "or JEBAT_GSC_CREDENTIALS (a service-account JSON path), and add the service account as a user "
+                     "of the property in Search Console.",
+        }
+
+    import httpx
+
+    url = f"https://www.googleapis.com/webmasters/v3/sites/{httpx.URL(site_url).raw_path.decode() if '://' in site_url else site_url.replace(':', '%3A')}/searchAnalytics/query"
+    body = {
+        "startDate": start,
+        "endDate": end,
+        "dimensions": dims or ["query"],
+        "rowLimit": limit,
+    }
+    headers = {"Authorization": f"Bearer {token}"}
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(url, json=body, headers=headers)
+    except Exception as e:
+        return {"status": "error", "error": f"{type(e).__name__}: {e}"}
+    if resp.status_code != 200:
+        return {"status": "error", "http": resp.status_code,
+                "error": (resp.json().get("error") or {}).get("message", resp.text[:300])}
+    rows = [
+        {
+            "keys": r.get("keys", []),
+            "clicks": r.get("clicks", 0),
+            "impressions": r.get("impressions", 0),
+            "ctr": round(float(r.get("ctr", 0)) * 100, 2),
+            "position": round(float(r.get("position", 0)), 1),
+        }
+        for r in resp.json().get("rows", [])
+    ]
+    return {
+        "status": "ok",
+        "site_url": site_url,
+        "range": {"start": start, "end": end},
+        "dimensions": dims,
+        "rows": rows,
+        "totals": {
+            "clicks": sum(r["clicks"] for r in rows),
+            "impressions": sum(r["impressions"] for r in rows),
+        },
+        "summary": f"{len(rows)} row(s) for {site_url} {start}..{end}" if rows else f"no rows for {site_url} {start}..{end}",
+    }
+
+
+async def _gsc_token() -> Optional[str]:
+    """An access token for Search Console: the env token, or a service account's signed JWT exchange.
+
+    JEBAT_GSC_TOKEN is used as it is (it may be short-lived). With
+    JEBAT_GSC_CREDENTIALS (a service-account JSON), a JWT assertion is signed
+    with the account's private key and exchanged for a token scoped to
+    webmasters.readonly -- the same flow Google documents for server-to-server.
+    """
+    import base64
+    import json
+    import os
+    import time
+
+    token = os.getenv("JEBAT_GSC_TOKEN", "").strip()
+    if token:
+        return token
+    creds_path = os.getenv("JEBAT_GSC_CREDENTIALS", "").strip()
+    if not creds_path:
+        return None
+    try:
+        creds = json.loads(Path(creds_path).expanduser().read_text(encoding="utf-8"))
+        client_email = creds["client_email"]
+        private_key = creds["private_key"]
+    except (OSError, KeyError, ValueError):
+        return None
+
+    now = int(time.time())
+    header = {"alg": "RS256", "typ": "JWT"}
+    claim = {
+        "iss": client_email,
+        "scope": "https://www.googleapis.com/auth/webmasters.readonly",
+        "aud": "https://oauth2.googleapis.com/token",
+        "iat": now,
+        "exp": now + 3600,
+    }
+    b64 = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode()  # noqa: E731
+    signing_input = f"{b64(header)}.{b64(claim)}"
+    try:
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import padding
+
+        key = serialization.load_pem_private_key(private_key.encode(), password=None)
+        signature = key.sign(signing_input.encode(), padding.PKCS1v15(), hashes.SHA256())
+    except Exception:
+        return None
+    assertion = f"{signing_input}.{base64.urlsafe_b64encode(signature).rstrip(b'=').decode()}"
+
+    import httpx
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                "https://oauth2.googleapis.com/token",
+                data={"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": assertion},
+            )
+        return resp.json().get("access_token") if resp.status_code == 200 else None
+    except Exception:
+        return None

@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-SESSIONS_DIR = Path.home() / ".jebat" / "sessions"
+from jebat_cli_new.jebat import SESSIONS_DIR  # the one definition
 
 
 def _sessions() -> List[Dict[str, Any]]:

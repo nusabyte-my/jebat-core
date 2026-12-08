@@ -146,6 +146,7 @@ def sandbox(tmp_path: Path, monkeypatch):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     (bin_dir / "ssh").write_text(SSH_SHIM, encoding="utf-8")
+    (bin_dir / "ssh").chmod(0o755)  # the script execs it: an unreadable mode is "Permission denied" (126)
 
     fake_root = tmp_path / "root"
     fake_server = tmp_path / "server"

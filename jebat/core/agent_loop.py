@@ -353,6 +353,11 @@ def _should_approve_tool(
 MAX_ITERATIONS = 10
 DEFAULT_MAX_CONTEXT_TOKENS = 80_000  # Truncate conversation history beyond this
 
+# Tools that run code or touch a workspace take a `tenant` argument: the loop hands
+# them the turn's tenant so they run inside its scope. One place, so adding a tool
+# is one line and a typo cannot silently send a command to the daemon's scope.
+TENANT_AWARE_TOOLS = frozenset({"terminal", "delegate_task"})
+
 # Token budget allocation (percentages of total budget)
 TOKEN_BUDGET = {
     "system_prompt": 0.25,      # 25% for system prompt + project context
@@ -848,6 +853,7 @@ class AgentLoop:
         interactive_confirm: Any | None = None,
         session_id: str | None = None,
         system_prompt: str | None = None,
+        tenant: str = "",
     ):
         self.config = config or resolve_llm_config(
             provider_override=provider_override,
@@ -875,6 +881,10 @@ class AgentLoop:
 
         # Lazy tool module import flag
         self._tools_imported = False
+
+        # Whose work this turn is: every tool that can run code is told it, and
+        # runs inside that tenant's scope (cwd + minimal env), not the daemon's.
+        self.tenant = tenant
 
     def _get_session_manager(self):
         """Lazily initialise the SessionManager for SQLite persistence."""
@@ -926,6 +936,12 @@ class AgentLoop:
             "jebat.features.plugins.plugins",
             "jebat.features.telemetry.telemetry",
             "jebat.features.pentest.pentest_tools",
+            "jebat.tools.mend_tools",
+            "jebat.tools.harness_tools",
+            "jebat.core.delegation",  # registers delegate_task: create a subagent
+            "jebat.tools.security_tools",  # registers sec_scan, sec_findings, sec_sbom
+            "jebat.tools.scope_tools",  # registers sec_scope_create, sec_scope_list, sec_scope_revoke
+            "jebat.tools.game_studio_tools",  # registers game_build, game_spec, game_character, game_npc, game_balance, game_playtest
         ]
         for mod_name in _tool_modules:
             try:
@@ -954,6 +970,9 @@ class AgentLoop:
         self._tool_steps = []
         self._tool_observations = []
         self._working_memory = WorkingMemory()
+        # One retry nudge per run: a failed tool call gets an explicit second
+        # chance, not five silent ones.
+        self._retry_nudged = False
         iterations = 0
         all_responses: list[str] = []
         total_tokens: dict[str, int] = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
@@ -1194,6 +1213,7 @@ class AgentLoop:
             # Execute tool calls
             observation_parts = []
             consecutive_failures = 0
+            had_error = False
             for tool_name, params in tool_calls:
                 step = await self._execute_tool_call(tool_name, params)
                 self._tool_steps.append(step)
@@ -1204,8 +1224,17 @@ class AgentLoop:
 
                 if step.error:
                     consecutive_failures += 1
+                    had_error = True
                 else:
                     consecutive_failures = 0
+
+            # A failure is already visible in the observation; this is the one
+            # explicit nudge to act on it instead of repeating the same call.
+            if had_error and not self._retry_nudged:
+                self._retry_nudged = True
+                observation_parts.append(
+                    "Hint: a tool call failed. Read its error, correct the arguments if you can, and retry it once before giving up."
+                )
 
             # Break if model is stuck in a hallucination loop (5+ consecutive tool failures)
             if consecutive_failures >= 5:
@@ -1319,10 +1348,15 @@ class AgentLoop:
                 error="User cancelled",
             )
 
-        # Execute the tool (with retry on transient errors)
+        # Execute the tool (with retry on transient errors). A tool that can run
+        # code is told whose work this is, so it runs inside that tenant's scope;
+        # one that does not take a tenant is called exactly as before.
+        scoped = dict(params)
+        if self.tenant and tool_name in TENANT_AWARE_TOOLS:
+            scoped.setdefault("tenant", self.tenant)
         try:
             result = await _retry_with_backoff(
-                lambda: call_tool(tool_name, **params),
+                lambda: call_tool(tool_name, **scoped),
                 max_retries=2,
                 base_delay=1.0,
             )

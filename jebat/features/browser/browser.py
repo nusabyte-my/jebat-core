@@ -128,60 +128,38 @@ async def _build_ax_tree(page: Page) -> tuple[str, dict[str, str]]:
     """
     global _ref_counter, _ref_map
 
-    snapshot = await page.accessibility.snapshot(interesting_only=True)
-    if snapshot is None:
+    snapshot = await page.locator("body").aria_snapshot(mode="ai")
+    if not snapshot:
         return "(empty page)", {}
 
     lines: list[str] = []
     ref_map: dict[str, str] = {}
     counter = 0
 
-    def _walk(node: dict, depth: int = 0) -> None:
+    def _walk(snapshot_line: str) -> None:
         nonlocal counter
-        role = node.get("role", "")
-        name = node.get("name", "")
-        value = node.get("value", "")
-        focused = node.get("focused", False)
-        disabled = node.get("disabled", False)
-
-        # Skip generic containers with no useful info
-        if role in ("none", "generic", "presentation") and not name:
-            for child in node.get("children", []):
-                _walk(child, depth)
+        ref_match = re.search(r"\[ref=(e\d+)\]", snapshot_line)
+        role_name = re.match(r'^\s*-\s*(\w+)(?:\s+"([^"\n]*)")?(?:\s+\[active\])?(?:\s+\[ref=(e\d+)\])?:?\s*$', snapshot_line)
+        if not role_name:
+            lines.append(snapshot_line)
             return
+        role = role_name.group(1).lower()
+        name = role_name.group(2) or ""
+        ref = f"@e{counter}"
+        counter += 1
+        if role_name.group(3):
+            ref_map[ref] = 'role=' + role + '[name="' + name + '"i]'
+        elif role in {"button", "link", "textbox", "checkbox", "radio", "combobox", "searchbox", "spinbutton"} and name:
+            ref_map[ref] = 'role=' + role + '[name="' + name + '"i]'
+        else:
+            ref = ""
+        clean = re.sub(r"\s*\[active\]|\s*\[ref=e\d+\]", "", snapshot_line)
+        lines.append(clean + (f" {ref}" if ref else ""))
 
-        indent = "  " * depth
-        parts = [f"{indent}[{role}]"]
-        if name:
-            parts.append(f'"{name}"')
-        if value:
-            val_str = str(value)[:80]
-            parts.append(f"value={val_str!r}")
-        if focused:
-            parts.append("(focused)")
-        if disabled:
-            parts.append("(disabled)")
+    for line in snapshot.splitlines():
+        if line.strip():
+            _walk(line)
 
-        # Assign a ref for interactive elements
-        interactive_roles = {
-            "link", "button", "textbox", "checkbox", "radio",
-            "combobox", "listbox", "option", "tab", "menuitem",
-            "searchbox", "spinbutton", "switch", "slider",
-        }
-        if role in interactive_roles and name:
-            ref = f"@e{counter}"
-            counter += 1
-            # Build a best-effort CSS selector
-            selector = _selector_for_node(node, role, name)
-            ref_map[ref] = selector
-            parts.append(ref)
-
-        lines.append(" ".join(parts))
-
-        for child in node.get("children", []):
-            _walk(child, depth + 1)
-
-    _walk(snapshot)
     _ref_counter = counter
     _ref_map = ref_map
     return "\n".join(lines), ref_map
@@ -323,7 +301,7 @@ async def browser_snapshot(full: bool = False) -> dict[str, Any]:
         },
         "required": ["ref"],
     },
-    safety_tier="auto",
+    safety_tier="confirm",
     timeout=15,
     max_output=10_000,
     description="Click an element by its @eN reference.",
@@ -340,9 +318,15 @@ async def browser_click(ref: str) -> dict[str, Any]:
     try:
         page = await _ensure_page()
         selector = _ref_map[ref]
-        locator = page.locator(selector).first
+        if selector.startswith("role="):
+            role, _, label = selector[5:].partition("[name=\"")
+            name = label.removesuffix('"i]')
+            locator = page.get_by_role(role, name=name, exact=True).first
+        else:
+            role, _, label = selector[5:].partition("[name=\"")
+            name = label.removesuffix('"i]')
+            locator = page.get_by_role(role, name=name, exact=True).first
         await locator.click(timeout=10000)
-        # Wait briefly for navigation / DOM update
         await page.wait_for_timeout(500)
         title = await page.title()
         return {
@@ -367,7 +351,7 @@ async def browser_click(ref: str) -> dict[str, Any]:
         },
         "required": ["ref", "text"],
     },
-    safety_tier="auto",
+    safety_tier="confirm",
     timeout=15,
     max_output=10_000,
     description="Type text into an element by @eN ref (clears existing content first).",
@@ -384,7 +368,14 @@ async def browser_type(ref: str, text: str) -> dict[str, Any]:
     try:
         page = await _ensure_page()
         selector = _ref_map[ref]
-        locator = page.locator(selector).first
+        if selector.startswith("role="):
+            role, _, label = selector[5:].partition("[name=\"")
+            name = label.removesuffix('"i]')
+            locator = page.get_by_role(role, name=name, exact=True).first
+        else:
+            role, _, label = selector[5:].partition("[name=\"")
+            name = label.removesuffix('"i]')
+            locator = page.get_by_role(role, name=name, exact=True).first
         await locator.fill(text, timeout=10000)
         return {
             "typed_into": ref,

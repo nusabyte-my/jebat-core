@@ -1,6 +1,6 @@
 [project]
 name = "jebat"
-version = "8.5.0"
+version = "9.0.0"
 description = "JEBAT v8.5 — Sovereign Agent OS. Platform Suite (Sahabat, Keris, Pandai, Perisai), Stealth-Dark Tactical WebUI, 25 enterprise features, MCP, pentest engine, 6-type eternal memory with Ghost DB vector search, multi-agent swarms, adaptive context windowing, Catalyst observability"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -19,17 +19,13 @@ dependencies = [
   "rich>=13.7.0",
   "prompt-toolkit>=3.0.43",
   "structlog>=24.1.0",
-  "sqlalchemy>=2.0.0",
+  "sqlalchemy[asyncio]>=2.0.0",
   "asyncpg>=0.29.0",
   "aiohttp>=3.9.1",
   "cryptography>=42.0.0",
   "email-validator>=2.1.0",
   "mcp>=1.0.0",
   "jsonschema>=4.23.0",
-  "pandas>=2.0.0",
-  "streamlit>=1.32.0",
-  "torch>=2.2.0,<3.0.0",
-  "transformers>=4.40.0,<5.0.0",
 ]
 
 [project.optional-dependencies]
@@ -39,6 +35,12 @@ ml = [
     "scikit-learn>=1.4.0",
     "xgboost>=2.0.0",
     "lightgbm>=4.0.0",
+    "torch>=2.2.0,<3.0.0",
+    "transformers>=4.40.0,<5.0.0",
+]
+dashboard = [
+    "pandas>=2.0.0",
+    "streamlit>=1.32.0",
 ]
 security = [
     "numpy>=1.24.0",
@@ -85,6 +87,7 @@ all = [
 
 [project.scripts]
 jebat = "jebat_cli_new.jebat:main"
+pencak = "jebat.harness.__main__:main"
 
 [build-system]
 requires = ["setuptools>=68.0"]
@@ -92,6 +95,20 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["jebat", "jebat.*", "jebat_cli_new*"]
+
+# Runtime assets the Python code loads at run time (the WebUI serves
+# static/, the harness reads its web pages and personas, alembic needs the
+# migration template): without these the wheel installs a broken WebUI.
+[tool.setuptools.package-data]
+jebat = [
+    "services/webui/static/*",
+    "services/webui/static/**/*",
+    "harness/web/*",
+    "harness/personas/*.md",
+    "harness/personas/**/*.md",
+    "database/migrations/*.mako",
+    "config/*.yaml",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -104,4 +121,5 @@ markers = [
     "auth: authentication tests",
     "logging: request logging tests",
     "chat: chat endpoint tests",
+    "e2e: browser end-to-end tests driven by Playwright",
 ]
