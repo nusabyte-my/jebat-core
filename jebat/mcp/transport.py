@@ -68,6 +68,47 @@ class ProgressToken:
         return self.total is not None and self._current >= self.total
 
 
+class NotificationHub:
+    """Fan-out for server notifications: every subscriber gets every message.
+
+    A single queue would hand each notification to exactly one of several
+    connected clients -- with two IDE tabs open, progress for one call lands
+    in the other and disappears for the first.
+    """
+
+    def __init__(self) -> None:
+        self._subscribers: "set[asyncio.Queue]" = set()
+
+    def subscribe(self) -> "asyncio.Queue":
+        queue: asyncio.Queue = asyncio.Queue()
+        self._subscribers.add(queue)
+        return queue
+
+    def unsubscribe(self, queue: "asyncio.Queue") -> None:
+        self._subscribers.discard(queue)
+
+    def put_nowait(self, payload: Any) -> None:
+        for queue in list(self._subscribers):
+            queue.put_nowait(payload)
+
+
+def origin_allowed(request: Any) -> bool:
+    """DNS-rebinding guard: a browser Origin must be same-origin with Host.
+
+    Non-browser clients (IDEs, CLIs) send no Origin and pass. A web page on
+    another origin -- the shape a rebinding attack needs -- is refused unless
+    the operator allowlists it in JEBAT_MCP_ALLOWED_ORIGINS.
+    """
+    origin = request.headers.get("origin", "")
+    if not origin:
+        return True
+    extra = {o.strip() for o in os.getenv("JEBAT_MCP_ALLOWED_ORIGINS", "").split(",") if o.strip()}
+    if origin in extra:
+        return True
+    from urllib.parse import urlsplit
+    return urlsplit(origin).netloc == request.headers.get("host", "")
+
+
 class ProgressManager:
     """Manages progress tokens for long-running MCP tool calls.
 
@@ -102,7 +143,7 @@ class ProgressManager:
             return
         payload = pt.advance(progress, message)
         if self._queue:
-            self._queue.put_nowait(payload)
+            self._emit(payload)
         logger.debug(f"Progress [{pt.tool_name}]: {progress}/{pt.total} — {message}")
 
     def complete(self, token: str) -> None:
@@ -111,12 +152,20 @@ class ProgressManager:
         if pt and pt.total is not None:
             payload = pt.advance(pt.total, "Complete")
             if self._queue:
-                self._queue.put_nowait(payload)
+                self._emit(payload)
         self._tokens.pop(token, None)
 
     def cancel(self, token: str) -> None:
         """Cancel a progress token."""
         self._tokens.pop(token, None)
+
+    def _emit(self, payload: Dict[str, Any]) -> None:
+        # The hub fans out to every connected client; a slow/stuck subscriber
+        # must never wedge the tool that is reporting progress.
+        try:
+            self._queue.put_nowait(payload)
+        except asyncio.QueueFull:
+            logger.warning("progress notification dropped: subscriber queue full")
 
 
 # ── Sampling Handler (createMessage) ──────────────────────────────────────────
@@ -275,7 +324,7 @@ class StreamableHTTPTransport:
         self.mcp_server = mcp_server
         self.host = host
         self.port = port
-        self._notification_queue: asyncio.Queue = asyncio.Queue()
+        self._hub = NotificationHub()
 
     async def run(self) -> None:
         """Start the Streamable HTTP server using uvicorn + Starlette."""
@@ -291,7 +340,7 @@ class StreamableHTTPTransport:
             raise
 
         transport = self
-        pm = ProgressManager(notification_queue=self._notification_queue)
+        pm = ProgressManager(notification_queue=self._hub)
         sampling = SamplingHandler()
 
         # Register new handlers on the MCP server
@@ -302,6 +351,20 @@ class StreamableHTTPTransport:
         self.mcp_server._progress_manager = pm
 
         def check_auth(request) -> Optional[Response]:
+            # Same policy as the SSE transport (and check_bind): the MCP token
+            # is the gate, then the API key if one is configured. Checking only
+            # JEBAT_API_KEY here left a /mcp deployment open when the operator
+            # followed check_bind's advice and set JEBAT_MCP_TOKEN.
+            if not request_authorized(request.headers):
+                return JSONResponse(
+                    {"error": "unauthorized", "message": "MCP token required or invalid"},
+                    status_code=401,
+                )
+            if not origin_allowed(request):
+                return JSONResponse(
+                    {"error": "forbidden", "message": "cross-origin request refused"},
+                    status_code=403,
+                )
             expected_key = os.getenv("JEBAT_API_KEY", "")
             if not expected_key:
                 return None
@@ -376,20 +439,26 @@ class StreamableHTTPTransport:
             if auth_err:
                 return auth_err
 
-            async def event_generator():
-                # Send initial connection event
-                yield {"event": "endpoint", "data": f"/mcp?sessionId={uuid.uuid4().hex[:12]}"}
+            subscriber = transport._hub.subscribe()
 
-                # Forward all queued notifications to the client
-                while True:
-                    try:
-                        notification = await asyncio.wait_for(
-                            transport._notification_queue.get(), timeout=30
-                        )
-                        yield {"event": "message", "data": json.dumps(notification)}
-                    except asyncio.TimeoutError:
-                        # Send keepalive
-                        yield {"event": "ping", "data": ""}
+            async def event_generator():
+                try:
+                    # Send initial connection event
+                    yield {"event": "endpoint", "data": f"/mcp?sessionId={uuid.uuid4().hex[:12]}"}
+
+                    # Forward every notification to this client (fan-out, so
+                    # two open tabs both see all of them).
+                    while True:
+                        try:
+                            notification = await asyncio.wait_for(subscriber.get(), timeout=30)
+                            yield {"event": "message", "data": json.dumps(notification)}
+                        except asyncio.TimeoutError:
+                            # Send keepalive
+                            yield {"event": "ping", "data": ""}
+                finally:
+                    # The client is gone (tab closed, write failed): stop
+                    # consuming and leave the hub, instead of pinning a task.
+                    transport._hub.unsubscribe(subscriber)
             return sse_starlette.EventSourceResponse(event_generator())
 
         async def handle_mcp_delete(request):

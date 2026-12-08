@@ -137,3 +137,73 @@ async def test_jobs_are_bounded_and_unknown_ids_are_answered() -> None:
     for job in server._jobs.values():
         if job.task:
             job.task.cancel()
+
+
+class _Req:
+    """Minimal request shape for the auth helpers: headers + query_params."""
+
+    def __init__(self, headers=None, query=None):
+        self.headers = headers or {}
+        self.query_params = query or {}
+
+
+def test_origin_guard_refuses_cross_origin_and_allows_ides(monkeypatch) -> None:
+    from jebat.mcp.transport import origin_allowed
+
+    monkeypatch.delenv("JEBAT_MCP_ALLOWED_ORIGINS", raising=False)
+    # IDE/CLI clients send no Origin at all -- must pass.
+    assert origin_allowed(_Req()) is True
+    # A web page on another origin -- the rebinding shape -- is refused.
+    assert origin_allowed(_Req({"origin": "https://evil.example", "host": "127.0.0.1:8099"})) is False
+    # Same origin as the Host header passes.
+    assert origin_allowed(_Req({"origin": "http://127.0.0.1:8099", "host": "127.0.0.1:8099"})) is True
+    # An operator can allowlist an origin explicitly.
+    monkeypatch.setenv("JEBAT_MCP_ALLOWED_ORIGINS", "https://studio.example")
+    assert origin_allowed(_Req({"origin": "https://studio.example", "host": "127.0.0.1:8099"})) is True
+
+
+def test_notification_hub_fans_out_to_every_subscriber() -> None:
+    import asyncio
+
+    from jebat.mcp.transport import NotificationHub
+
+    hub = NotificationHub()
+    a, b = hub.subscribe(), hub.subscribe()
+    hub.put_nowait({"method": "notifications/progress", "params": {"progress": 1}})
+    hub.unsubscribe(b)
+    hub.put_nowait({"method": "notifications/progress", "params": {"progress": 2}})
+    assert [q.get_nowait()["params"]["progress"] for q in (a, b)] == [1, 1]
+    assert a.get_nowait()["params"]["progress"] == 2
+    assert b.empty()
+
+
+@pytest.mark.anyio
+async def test_describe_respects_the_pack_allowlist(monkeypatch) -> None:
+    from jebat.mcp.server import MCPServer, apply_selection
+
+    monkeypatch.delenv("JEBAT_MCP_TOOLS_ALLOW", raising=False)
+    apply_selection(pack="security")
+    try:
+        server = MCPServer()
+        # pentest_scan is in the security pack; seo_audit is not.
+        assert "error" not in await server._handle_tools_describe({"name": "pentest_scan"})
+        assert "error" in await server._handle_tools_describe({"name": "seo_audit"})
+    finally:
+        import os
+        os.environ.pop("JEBAT_MCP_TOOL_PACKS", None)
+
+
+@pytest.mark.anyio
+async def test_a_failing_notification_handler_is_reported() -> None:
+    from jebat.mcp.server import MCPServer
+
+    server = MCPServer(transport="stdio")
+    reported: list[dict] = []
+
+    async def boom(params):
+        raise RuntimeError("disk full")
+
+    server._request_handlers["probe/notify"] = boom
+    server._send_notification = reported.append  # capture instead of stdout
+    assert await server.handle_request({"jsonrpc": "2.0", "method": "probe/notify"}) is None
+    assert any("disk full" in str(n.get("params", {}).get("data", "")) for n in reported)
