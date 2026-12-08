@@ -25,6 +25,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
 from collections import defaultdict
+from contextlib import contextmanager
 from collections import deque
 
 import numpy as np
@@ -435,6 +436,17 @@ class EnhancedMemorySystem:
         tag_set = set(tags) if tags else set()
         normalized_content = content.strip()
         normalized_context = context or {}
+        # Same identity as encode(): re-storing identical content is a no-op,
+        # not a new trace (the sync path used to skip dedup entirely).
+        candidate = MemoryTrace(
+            memory_type=m_type,
+            content=normalized_content,
+            context=normalized_context,
+        )
+        candidate_key = self._identity_key(candidate)
+        for existing in self.traces.values():
+            if self._identity_key(existing) == candidate_key:
+                return existing
         trace = MemoryTrace(
             memory_type=m_type,
             content=normalized_content,
@@ -539,7 +551,8 @@ class EnhancedMemorySystem:
         candidates.sort(key=lambda x: x[0], reverse=True)
         results = [trace for _, trace in candidates[:query.max_results]]
 
-        # Include linked traces
+        # Include linked traces, then trim: reinforcement below must touch
+        # exactly the returned traces, not extras sliced away afterwards.
         if query.include_linked:
             linked = {}
             for trace in results:
@@ -547,12 +560,17 @@ class EnhancedMemorySystem:
                     if linked_id in self.traces:
                         linked[linked_id] = self.traces[linked_id]
             results.extend(linked.values())
+        results = results[:query.max_results]
 
-        # Update access stats
-        for trace in results:
-            trace.reinforce(0.05)
+        # Update access stats -- and persist them: an unsaved reinforcement was
+        # lost on every restart, so the forgetting curve treated recalled
+        # memories as never recalled.
+        if results:
+            for trace in results:
+                trace.reinforce(0.05)
+            self._save()
 
-        return results[:query.max_results]
+        return results
 
     async def consolidate(self, force: bool = False, trace_ids: Optional[Set[str]] = None) -> ConsolidationResult:
         """Consolidate selected evidence without crossing project boundaries."""
@@ -1172,7 +1190,7 @@ class EnhancedMemorySystem:
                     f"refusing to clobber the store. Restore from a .bak and fix _load."
                 )
                 return
-            with self._persistence_lock:
+            with self._persistence_lock, self._process_file_lock(self.traces_file):
                 # Merge traces committed by sibling workers after this instance
                 # loaded. Local state remains authoritative for deliberate deletes.
                 if self.traces_file.exists():
@@ -1268,6 +1286,41 @@ class EnhancedMemorySystem:
         for gid in degenerate:
             del self.generalizations[gid]
         return len(degenerate)
+    @staticmethod
+    @contextmanager
+    def _process_file_lock(path: Path):
+        """Exclusive cross-process lock for read-merge-write of one file.
+
+        `_persistence_lock` is a threading lock: it serializes threads in one
+        process, not processes. Two processes that both loaded before either
+        saved each wrote their own snapshot over the other's -- 6 parallel
+        writers left 1 fact. The lock file is separate from the data file, so
+        os.replace on the data file never swaps the inode we hold locked.
+        """
+        lock_path = path.with_name(path.name + ".lock")
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        fh = open(lock_path, "a+b")
+        try:
+            if os.name == "nt":
+                import msvcrt
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            yield
+        finally:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            finally:
+                fh.close()
+
 
     #: Context keys that identify a WRITE rather than the memory's content.
     #: `legacy_id` is `mem_<timestamp>` — unique per call — so treating it as
