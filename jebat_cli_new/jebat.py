@@ -669,17 +669,32 @@ def estimate_cost(model: str, tokens: int) -> float:
 # MEMORY SYSTEM
 # ═══════════════════════════════════════════════════════════════════
 
+_MEMORY_LOAD_FAILED = False  # set by _load_global_memory, honoured by _save_global_memory
+
+
 def _load_global_memory():
+    global _MEMORY_LOAD_FAILED
     if MEMORY_FILE.exists():
         try:
-            return json.loads(MEMORY_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            pass
+            data = json.loads(MEMORY_FILE.read_text(encoding="utf-8"))
+            _MEMORY_LOAD_FAILED = False
+            return data
+        except Exception as e:
+            # A corrupt file must not be silently replaced by the next store:
+            # the caller gets an empty dict, so remember the failure here.
+            _MEMORY_LOAD_FAILED = True
+            print(f"memory: could not read {MEMORY_FILE} ({e}); writes are disabled until it is fixed")
     return {}
 
 
 def _save_global_memory(data):
-    MEMORY_FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    if _MEMORY_LOAD_FAILED:
+        raise RuntimeError(
+            f"refusing to overwrite {MEMORY_FILE}: it failed to load (fix or remove it first)"
+        )
+    tmp = MEMORY_FILE.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, MEMORY_FILE)  # atomic: a crash never leaves a half-written store
 
 
 def _load_workspace_memory():
@@ -838,7 +853,7 @@ class TaskDB:
 
     def load_sessions(self):
         sessions = []
-        for f in sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)[:10]:
+        for f in _session_files(limit=10):
             try:
                 data = json.loads(f.read_text(encoding="utf-8"))
                 sessions.append({"file": f.name, "messages": len(data)})
@@ -1166,9 +1181,19 @@ def _fork_session(messages) -> str:
     return str(path)
 
 
+def _session_files(limit: int | None = None) -> list:
+    """Session files, newest first -- the one place the glob lives.
+
+    Eight copies of `sorted(SESSIONS_DIR.glob(...), reverse=True)` meant a
+    change to the naming or the directory had to be made in eight places.
+    """
+    files = sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)
+    return files[:limit] if limit else files
+
+
 def _load_session_by_id(session_id: str) -> list:
     """Load a session by filename or partial match."""
-    for f in sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True):
+    for f in _session_files():
         if session_id in f.name or session_id in f.stem:
             try:
                 data = json.loads(f.read_text(encoding="utf-8"))
@@ -2467,6 +2492,14 @@ class Agent:
 
     def _auto_memory(self, task, answer):
         """Extract and store decisions/patterns after each run. Context memory loop."""
+        try:
+            self._auto_memory_unsafe(task, answer)
+        except Exception as e:
+            # A corrupt store refuses writes (see _save_global_memory): that
+            # must cost the memory entry, never the answer the user waited for.
+            print(f"memory: auto-store skipped ({e})")
+
+    def _auto_memory_unsafe(self, task, answer):
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         keywords = ["decision", "pattern", "convention", "preference", "approach", "strategy",
                      "approach", "learned", "discovered", "fixed", "resolved", "best"]
@@ -3142,7 +3175,7 @@ def _save_session_history(messages, taskdb):
 def _load_session_history():
     """Load recent session history."""
     sessions = []
-    for f in sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)[:10]:
+    for f in _session_files(limit=10):
         try:
             data = json.loads(f.read_text(encoding="utf-8"))
             sessions.append({"file": f.name, "count": len(data)})
@@ -3949,7 +3982,7 @@ def repl(registry, taskdb, skills, agent=None, persist_session=True):
                     cprint(f"  {C.DIM}No conversation to fork.{C.RESET}")
 
             elif cmd == "/continue":
-                sessions = sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)
+                sessions = _session_files()
                 if arg:
                     loaded = _load_session_by_id(arg)
                     if loaded:
@@ -4502,7 +4535,7 @@ def main():
             if resume_session:
                 loaded = _load_session_by_id(resume_session)
             else:
-                sessions = sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)
+                sessions = _session_files()
                 loaded = _load_session_by_id(sessions[0].stem) if sessions else []
             if loaded:
                 agent.messages = loaded
@@ -4790,7 +4823,7 @@ def main():
                 deployed = 0
         runs = runs_dir()
         run_count = len([p for p in runs.iterdir() if p.is_dir()]) if runs.is_dir() else 0
-        sessions = len(list(SESSIONS_DIR.glob("session_*.json"))) if SESSIONS_DIR.is_dir() else 0
+        sessions = len(_session_files())
         print(f"  JEBAT v{VERSION}")
         print(f"  providers    {provider_count} configured · active: {active}")
         print(f"  agentix      {deployed} deployed solutions · {run_count} recorded runs")

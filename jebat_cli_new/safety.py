@@ -90,7 +90,11 @@ STAGE_PATTERNS: List[Tuple[str, str]] = [
     # stage 1 — read-only: no prompt at all
     (r"^\s*(ls|cat|head|tail|grep|rg|find|fd|which|whoami|pwd|echo|date)\b", "read"),
     (r"^\s*git\s+(status|log|diff|show|branch)\b", "read"),
-    (r"^\s*(python|python3|node|pytest|uv)\s", "read"),  # running code is read-ish by default
+    # Running code is NOT read-only: `python -c` or a script can do anything a
+    # shell can, and read is the one stage that never prompts. pytest/uv stay
+    # here because they are project tooling with their own sandbox story.
+    (r"^\s*(python|python3|node)\s", "execute"),
+    (r"^\s*(pytest|uv)\s", "read"),
 ]
 
 _STAGE_WHERE = {"read": 0, "write": 1, "execute": 2}

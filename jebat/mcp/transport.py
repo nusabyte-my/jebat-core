@@ -369,11 +369,8 @@ class StreamableHTTPTransport:
             if not expected_key:
                 return None
 
-            provided_key = (
-                request.headers.get("x-api-key")
-                or request.query_params.get("api_key")
-                or ""
-            )
+            # Header only: a key in the URL lands in proxy and access logs.
+            provided_key = request.headers.get("x-api-key", "")
             if not provided_key:
                 auth_header = request.headers.get("authorization", "")
                 if auth_header.lower().startswith("bearer "):
