@@ -286,3 +286,8 @@ harness-workspace/memory/
 
 # Private workspace notes (identity, memory, learnings): kept locally, never shipped.
 /.workspace-private/
+
+# Local build output and verification artefacts
+warkah-bot/target/
+game-studio-builds/
+/.local-verify/
