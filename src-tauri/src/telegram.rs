@@ -70,12 +70,23 @@ async fn send_message(
     Ok(())
 }
 
-/// Spawn the poller. `stop` is flipped by telegram_stop.
+/// Sleep, unless shutdown arrives first; false means stop polling.
+async fn wait_or_stop(shutdown: &mut tokio::sync::watch::Receiver<bool>, delay: Duration) -> bool {
+    tokio::select! {
+        _ = tokio::time::sleep(delay) => true,
+        _ = shutdown.changed() => false,
+    }
+}
+
+/// Spawn the poller. `stop` is flipped by telegram_stop; `shutdown` ends the
+/// long-poll at once (a std sleep inside the async block would stall the
+/// single-thread runtime and delay stop by up to 25s).
 pub fn spawn(
     token: String,
     allowlist: Vec<String>,
     rpc: Arc<RpcClient>,
     stop: Arc<AtomicBool>,
+    mut shutdown: tokio::sync::watch::Receiver<bool>,
 ) {
     std::thread::spawn(move || {
         let rt = tokio::runtime::Builder::new_current_thread()
@@ -91,23 +102,34 @@ pub fn spawn(
                 Err(_) => return,
             };
             let mut offset: i64 = 0;
-            while !stop.load(Ordering::Relaxed) {
-                let res = http
+            while !stop.load(Ordering::Relaxed) && !*shutdown.borrow() {
+                // Race the 25s long-poll against shutdown so telegram_stop
+                // (and app exit) takes effect immediately.
+                let poll = http
                     .get(format!(
                         "https://api.telegram.org/bot{token}/getUpdates?offset={offset}&timeout=25&allowed_updates=%5B%22message%22%5D"
                     ))
-                    .send()
-                    .await;
+                    .send();
+                let res = tokio::select! {
+                    res = poll => res,
+                    _ = shutdown.changed() => break,
+                };
                 let Ok(res) = res else {
-                    std::thread::sleep(Duration::from_secs(5));
+                    if !wait_or_stop(&mut shutdown, Duration::from_secs(5)).await {
+                        break;
+                    }
                     continue;
                 };
                 let Ok(updates) = res.json::<Updates>().await else {
-                    std::thread::sleep(Duration::from_secs(5));
+                    if !wait_or_stop(&mut shutdown, Duration::from_secs(5)).await {
+                        break;
+                    }
                     continue;
                 };
                 if !updates.ok {
-                    std::thread::sleep(Duration::from_secs(5));
+                    if !wait_or_stop(&mut shutdown, Duration::from_secs(5)).await {
+                        break;
+                    }
                     continue;
                 }
                 for update in updates.result {
