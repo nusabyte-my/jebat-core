@@ -150,6 +150,8 @@
   .jebat-avatar *, .hs-shimmer, .pending-dot, .rail-dot, .composer-mic.is-live, .cv-spin {
     animation: none !important;
   }
+  /* Keep state feedback, drop the travel. */
+  *, *::before, *::after { transition-duration: .01ms !important; }
 }
 
 /* ---------- canvas ---------- */
@@ -221,9 +223,15 @@
 /* Keyboard focus stays visible on every custom control. */
 .tab:focus-visible, .tab-x:focus-visible, .tab-add:focus-visible, .suggestion:focus-visible,
 .composer-stop:focus-visible, .btn:focus-visible, .rail-item:focus-visible, .rail-add:focus-visible,
-.msg-action:focus-visible, .composer-field input:focus-visible {
+.canvas-item:focus-visible, .cv-file:focus-visible, .set-nav-item:focus-visible,
+.chip:focus-visible, .tools-group summary:focus-visible, .history-open:focus-visible,
+.msg-action:focus-visible, .composer-field input:focus-visible,
+[role="button"]:focus-visible {
   outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px;
 }
+/* A dot with no label still says something: warn tone when the runtime is out. */
+.dot-warn { background: var(--warn); }
+.rail-foot.is-off .rail-sub { color: var(--warn); }
 /* Conversation tabs: one thread each, switched only while nothing streams. */
 .tabs {
   display: flex; align-items: center; gap: 4px; padding: 6px var(--space-3) 0;
@@ -709,7 +717,11 @@ body.is-resizing * { user-select: none !important; }
   display: flex; align-items: center; justify-content: space-between;
   padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border);
 }
-.modal-head h2 { font-size: 15px; margin: 0; }
+.modal-head h2 { font-size: 15px; margin: 0; display: flex; align-items: baseline; gap: 8px; text-transform: capitalize; }
+/* Count beside the panel name: how much is actually waiting. */
+.panel-count {
+  font-family: var(--font-mono); font-size: 11px; color: var(--warn); text-transform: none;
+}
 .modal-body { display: grid; grid-template-columns: 170px minmax(0, 1fr); min-height: 0; flex: 1; }
 .set-nav { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); border-right: 1px solid var(--border); }
 .set-nav-item {
