@@ -483,6 +483,12 @@ _ALWAYS_APPROVED: set = set()
 
 def prompt_tool_approval(tool: str, preview: str) -> str:
     """Ask once / always / no for a tool call. Returns 'yes'|'always'|'no'."""
+    from jebat_cli_new.safety import CONFIRM_HOOK
+
+    if CONFIRM_HOOK is not None:
+        # Non-interactive host (RPC/desktop): never read the transport stream.
+        return "yes" if CONFIRM_HOOK(f"Run tool '{tool}'", preview) else "no"
+
     from jebat_cli_new.theme import cprint, C
 
     cprint(f"\n╭─ ⚒ {tool} wants to act {C.DIM}(y = once, a = always this session, n = no){C.RESET}", C.YELLOW)

@@ -84,7 +84,7 @@ async def calculate_roi(revenue: float, cost: float) -> str:
 
 def test_agi_execute_meta_tool_registered():
     """Verify that agi_execute is registered in TOOL_REGISTRY."""
-    from jebat.features.mcp.mcp_server import MCPServer
+    from jebat.mcp.server import MCPServer
     MCPServer()._ensure_tools_loaded()
     assert "agi_execute" in TOOL_REGISTRY
     tool = TOOL_REGISTRY["agi_execute"]

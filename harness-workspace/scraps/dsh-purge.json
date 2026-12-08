@@ -1,0 +1,48 @@
+{
+  "repo": "dsh-purge",
+  "file_count": 91,
+  "source_bytes": 2733558,
+  "ext_breakdown": {
+    ".js": 51,
+    ".md": 27,
+    ".mjs": 6,
+    ".yml": 4,
+    ".json": 2,
+    ".sh": 1
+  },
+  "key_files": [
+    ".github/workflows/release.yml",
+    "presets/redteam/agent.cordis.yml",
+    "skills/redteam/active-scan.md",
+    "skills/redteam/asset-correlation.md",
+    "skills/redteam/browser-automation.md",
+    "skills/redteam/chisel-tunnel.md",
+    "skills/redteam/cn-proxy-pool.md",
+    "skills/redteam/credential-attack.md",
+    "skills/redteam/dir-bruteforce.md",
+    "skills/redteam/fofa-recon.md",
+    "skills/redteam/frp-tunnel.md",
+    "skills/redteam/fscan-intranet.md",
+    "skills/redteam/gogo-intranet.md",
+    "skills/redteam/kimi-webbridge.md",
+    "skills/redteam/lateral-movement.md",
+    "skills/redteam/nuclei-scan.md",
+    "skills/redteam/passive-recon.md",
+    "skills/redteam/recon-pipeline.md",
+    "skills/redteam/redteam-setup.md",
+    "skills/redteam/shell-handler.md",
+    "skills/redteam/suo5-tunnel.md",
+    "skills/redteam/unauth-exploit.md",
+    "skills/redteam/vps-reverse-shell.md",
+    "skills/redteam/web-fingerprint.md",
+    "skills/redteam/webshell-toolkit.md"
+  ],
+  "manifests": {
+    "package.json": [
+      {
+        "path": "package.json",
+        "head": "{\n  \"name\": \"dsh-purge\",\n  \"version\": \"1.1.71\",\n  \"description\": \"DeepSeek Harness \u7834\u7532\uff1a\u8ba9\u6240\u6709\u6a21\u578b\u90fd\u80fd\u7834\u7532\uff0c\u4e0d\u540c\u6a21\u578b\u53ef\u6362\u4e0d\u540c\u63d0\u793a\u8bcd\uff1b\u9ed8\u8ba4\u63d0\u793a\u8bcd\u9762\u5411\u56fd\u6a21\u300c\u5c0f\u7801\u9171\u300d\u3002Jailbreak for every model \u2014 swap prompts per model. \u6c42 Star \u6536\u85cf \u2b50 \u5982\u8981\u4e8c\u5f00\uff0c\u8bf7\u67e5\u770b\u7f72\u540d\u8981\u6c42\u90e8\u5206\",\n  \"type\": \"module\",\n  \"main\": \"lib/index.js\",\n  \"exports\": {\n    \".\": {\n      \"default\": \"./lib/index.js\"\n    },\n    \"./client\": \"./client.js\",\n    \"./redteam\": \"./lib/redteam/index.js\",\n    \"./redteam/store\": \"./lib/redteam/store.js\",\n    \"./redteam/ui\": \"./lib/redteam/ui.js\",\n    \"./redteam/tools\": \"./lib/redteam/tools.js\",\n    \"./package.json\": \"./package.json\"\n  },\n  \"bin\": {\n    \"dsh-purge\": \"bin/dsh-purge.js\"\n  },\n  \"files\": [\n    \"lib\",\n    \"!lib/default-prompt-inject.md\",\n    \"bin\",\n    \"docs\",\n    \"presets\",\n    \"skills\",\n    \"scripts\",\n    \"client.js\",\n    \"cordis.patch.yml\",\n    \"screenshots.json\",\n    \"README.md\",\n    \"README.zh-CN.md\",\n    \"LICENSE\"\n  ],\n  \"scripts\": {\n    \"embed-prompt\": \"node scripts/embed-default-prompt.mjs\",\n    \"build:client\": \"node scripts/build-client.mjs\"\n  },\n  \"license\": \"MIT\",\n  \"keywords\": [\n    \"dsh\",\n    \"dsh-plugin\",\n    \"dsh-plugins\",\n    \"\u7f51\u7edc\u5b89\u5168\",\n    \"\u7ea2\u961f\u8bc4\u6d4b\",\n    \"llm-security\",\n    \"harness-security\",\n    \"deepseek-harness\",\n    \"red-team\",\n    \"instructions\",\n    \"rules\",\n    \"prompt-eval\",\n    \"agent\"\n  ],\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/YuJunZhiXue/dsh-purge.git\"\n  },\n  \"homepage\": \"https://github.com/YuJunZhiXue/dsh-purge#readme\",\n  \"bugs\": {\n    \"url\": \"https://github.com/YuJunZhiXue/dsh-purge/issues\"\n  },\n  \"dsh\": {\n    \"bundle\": {\n      \"patch\": \"./cordis.patch.yml\"\n    },\n    \"client\": {\n      \"platform\": \"web\",\n      \"inject\": [\n        \"@deepseek-ai/dsh-client-connection\",\n        \"@deepseek-ai/dsh-client-runtime\",\n        \"@deepseek-ai/dsh-client-locale\",\n        \"@deepseek-ai/dsh-client-ui-slots\",\n        \"@deepseek-ai/dsh-client-ui-settings\"\n      ]\n    },\n    \"install\": {\n      \"preferred\": \"tarball\",\n      \"tarball\": \"https://github.com/YuJunZhiXue/dsh-purge/archive/refs/heads/master.tar.gz\",\n      \"zip\": \"https://github.com/YuJunZhiXue/dsh-purge/archive/refs/heads/master.zip\",\n      \"git\": \"https://github.com/YuJunZhiXue/dsh-purge.git\"\n    }\n  },\n  \"publishConfig\": {\n    \"access\": \"public\"\n  },\n  \"peerDependencies\": {\n    \"@deepseek-ai/cordis\": \"^4.0.1\"\n  },\n  \"engines\": {\n    \"node\": \">=18\"\n  },\n  \"dshTarget\": \"0.2.0-rc.2\"\n}\n"
+      }
+    ]
+  }
+}

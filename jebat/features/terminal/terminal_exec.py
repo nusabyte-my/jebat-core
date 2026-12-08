@@ -69,6 +69,7 @@ class _BgProcess:
             "timeout": {"type": "integer", "default": 180, "description": "Max seconds"},
             "workdir": {"type": "string", "description": "Working directory"},
             "pty": {"type": "boolean", "default": False, "description": "PTY mode for interactive tools"},
+            "tenant": {"type": "string", "description": "Run as this tenant: its own working directory and a minimal environment. Empty = the daemon's."},
         },
         "required": ["command"],
     },
@@ -82,12 +83,25 @@ async def terminal(
     timeout: int = 180,
     workdir: str | None = None,
     pty: bool = False,
+    tenant: str = "",
 ) -> dict[str, Any]:
     """Execute a shell command with safety checks and timeout.
+
+    With [tenant], the command runs in that tenant's directory under a
+    minimal environment (its own HOME and TMPDIR, no provider keys), never
+    the daemon's -- the tenant's root is the working directory unless
+    [workdir] names a path inside it.
 
     Returns dict with keys: output, exit_code, error, duration_ms.
     """
     start = time.time()
+    env = None
+    if tenant:
+        from jebat.core.execution_isolation import execution_scope
+
+        scope = execution_scope(tenant)
+        workdir = str(scope.path(workdir)) if workdir else str(scope.cwd)
+        env = scope.env()
 
     # Safety check
     tier = classify_command(command)
@@ -113,6 +127,7 @@ async def terminal(
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             cwd=workdir or os.getcwd(),
+            env=env,  # None keeps the daemon's; a tenant gets its own minimal one
             shell=True,
         )
 

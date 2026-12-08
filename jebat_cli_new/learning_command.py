@@ -21,7 +21,10 @@ def run_learning_command(tokens: Sequence[str]) -> int:
     sub.add_parser("status", help="Show dream and project KB status")
     search = sub.add_parser("search", help="Search project learning records")
     search.add_argument("query", nargs="?", default="")
-    search.add_argument("--kind", choices=["dream", "advice"], default="")
+    # Sourced from the schema constant so the CLI can never advertise a kind
+    # the store rejects (or omit one it accepts — `page` was missing here).
+    from jebat.features.wiki.wiki_core import LEARNING_RECORD_KINDS
+    search.add_argument("--kind", choices=["", "page", *LEARNING_RECORD_KINDS], default="")
     search.add_argument("--limit", type=int, default=10)
     feedback = sub.add_parser("feedback", help="Record an explicit reviewer decision")
     feedback.add_argument("record_id")

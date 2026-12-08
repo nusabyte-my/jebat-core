@@ -300,12 +300,16 @@ class AutoMimpi:
             if report.status == "completed":
                 previous = (self.last_dream_at, self.dream_count)
                 self.last_dream_at = now
-                self.dream_count = max(self.dream_count, load_dream_state()["dream_count"]) + 1
-                try:
-                    self._save_state(sessions_since_dream=0)
-                except Exception:
-                    self.last_dream_at, self.dream_count = previous
-                    raise
+                # The counter is a read-modify-write shared by every process
+                # (CLI, daemon, WebUI): serialize it on the state file itself,
+                # or two dreams both read N and write N+1.
+                with EnhancedMemorySystem._process_file_lock(DREAM_STATE_FILE):
+                    self.dream_count = max(self.dream_count, load_dream_state()["dream_count"]) + 1
+                    try:
+                        self._save_state(sessions_since_dream=0)
+                    except Exception:
+                        self.last_dream_at, self.dream_count = previous
+                        raise
                 self._last_scope_dream[scope] = now
                 self.dream_history.append(report)
                 self.dream_history = self.dream_history[-self._max_history:]

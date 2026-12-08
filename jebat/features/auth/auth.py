@@ -174,11 +174,18 @@ def _delete_keyring(provider: str, key_type: str) -> bool:
 
 
 def _read_env_file() -> dict[str, str]:
-    """Read all entries from secrets.env into a dict."""
+    """Read all entries from secrets.env into a dict.
+
+    A file that cannot be read raises (TrustFileUnreadable from lib/trust_files) --
+    it is never taken for empty, because every caller of this writes the dict back.
+    """
     entries: dict[str, str] = {}
-    if not SECRETS_ENV.exists():
+    from jebat.lib.trust_files import read_text
+
+    text = read_text(SECRETS_ENV, missing_ok=True)
+    if text is None:
         return entries
-    for line in SECRETS_ENV.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
@@ -189,10 +196,13 @@ def _read_env_file() -> dict[str, str]:
 
 
 def _write_env_file(entries: dict[str, str]) -> None:
-    """Write all entries back to secrets.env."""
+    """Write all entries back to secrets.env, whole and atomically, mode 0600."""
+    from jebat.lib.trust_files import write_text
+
     JEBAT_DIR.mkdir(parents=True, exist_ok=True)
     lines = [f"{k}={v}" for k, v in sorted(entries.items())]
-    SECRETS_ENV.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_text(SECRETS_ENV, "\n".join(lines) + "\n")
+    SECRETS_ENV.chmod(0o600)
 
 
 def _store_env(provider: str, key_type: str, value: str) -> None:

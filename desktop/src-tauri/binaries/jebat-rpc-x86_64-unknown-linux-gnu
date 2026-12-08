@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Dev sidecar placeholder: exec the local JEBAT runtime in RPC mode.
+# Production builds replace this with a PyInstaller --onedir bundle
+# (see ../sidecar/README.md), renamed with the target triple suffix.
+exec jebat --mode rpc --quiet "$@"

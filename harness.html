@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JEBAT Harness — the governed autonomy loop | JEBAT</title>
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="JEBAT" />
+<meta property="og:title" content="JEBAT Harness — the form behind every agent" />
+<meta property="og:description" content="Seven least-privilege roles, machine-verifiable gates and a hash-chained ledger: the loop behind every JEBAT mission." />
+<meta name="description" content="How to use the JEBAT Harness: the seven roles, the mission loop, the gates, the evidence ledger, and the use cases it is built for." />
+<meta name="theme-color" content="#F7F4EE" />
+<link rel="icon" type="image/png" href="assets/favicon.png" />
+<link rel="apple-touch-icon" href="assets/jebat-app-icon.png" />
+<link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=keris" />
+<style>
+  body { margin: 0; background: var(--jc-paper); color: var(--jc-ink); font-family: var(--jc-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: var(--jc-max); margin-inline: auto; padding-inline: var(--jc-s3); }
+  h1, h2, h3, h4 { font-family: var(--jc-display); font-style: normal; line-height: 1.12; overflow-wrap: anywhere; min-width: 0; text-wrap: balance; }
+  h1 { font-size: clamp(2.1rem, 5vw, 3.5rem); letter-spacing: -.03em; font-weight: 700; margin: 0 0 var(--jc-s3); max-width: 18ch; }
+  h2 { font-size: clamp(1.8rem, 3.5vw, 2.65rem); letter-spacing: -.025em; font-weight: 700; margin: 0 0 14px; }
+  h3 { font-size: 1.25rem; font-weight: 600; margin: 0 0 8px; }
+  h4 { font-size: 1.05rem; font-weight: 600; margin: 0 0 8px; }
+  p { margin: 0; }
+  a { color: var(--jc-accent-strong); }
+  code, pre { font-family: var(--jc-mono); }
+  code { font-size: max(12px, .9em); background: var(--jc-copper-soft); border-radius: 4px; padding: 1px 6px; }
+  pre { font-size: 12.5px; line-height: 1.75; color: var(--jc-on-dark); background: var(--jc-dark); border: 1px solid var(--jc-dark-line); border-radius: 14px; padding: 18px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  section { padding: var(--jc-s6) 0; }
+  .sec-head { max-width: 72ch; margin-bottom: var(--jc-s4); }
+  .sec-head p { margin-top: 14px; font-size: 1.05rem; color: var(--jc-slate); line-height: 1.6; }
+
+  .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--jc-paper) 86%, transparent); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--jc-line); }
+  .topbar-in { display: flex; align-items: center; gap: var(--jc-s3); min-height: 68px; }
+  .topbar a { display: inline-flex; align-items: center; min-height: 44px; color: var(--jc-ink); font-weight: 600; text-decoration: none; font-size: 14px; }
+  .topbar .back::before { content: '←'; margin-right: 8px; color: var(--jc-accent-strong); }
+  .topbar .cta { margin-left: auto; padding: 0 16px; border-radius: var(--jc-pill); background: var(--jc-ink); color: var(--jc-paper); }
+  .topbar .cta:hover { background: var(--jc-accent-strong); }
+  a, button { transition: background-color var(--jc-dur) var(--jc-ease), color var(--jc-dur) var(--jc-ease), border-color var(--jc-dur) var(--jc-ease); }
+
+  .hero { padding: var(--jc-s7, 80px) 0 var(--jc-s6); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--jc-s4); align-items: center; }
+  .hero p.lead { font-size: 1.15rem; color: var(--jc-slate); max-width: 52ch; margin-bottom: var(--jc-s4); line-height: 1.55; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: var(--jc-pill); font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn-primary { background: var(--jc-ink); color: var(--jc-paper); }
+  .btn-primary:hover { background: var(--jc-accent-strong); }
+  .btn-ghost { border: 1px solid var(--jc-line); color: var(--jc-ink); background: var(--jc-card); }
+  .btn-ghost:hover { border-color: var(--jc-accent); color: var(--jc-accent-strong); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .facts li { display: flex; align-items: flex-start; gap: 12px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 14px 16px; }
+  .facts b { display: block; font-weight: 600; }
+  .facts span { font-size: 14px; color: var(--jc-slate); }
+  .facts svg { flex-shrink: 0; width: 18px; height: 18px; color: var(--jc-pucuk); margin-top: 3px; }
+
+  .roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .role { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .role .tag { font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-accent); font-weight: 600; }
+  .role p { font-size: 14px; color: var(--jc-slate); line-height: 1.5; }
+  .role .writes { margin-top: auto; padding-top: 10px; font-family: var(--jc-mono); font-size: 12px; color: var(--jc-ink); }
+  .role .writes i { font-style: normal; padding: 1px 8px; border-radius: var(--jc-pill); border: 1px solid var(--jc-line); }
+  .role .writes i.no { color: var(--jc-pucuk-ink); border-color: rgba(47,111,85,.28); background: var(--jc-pucuk-soft); }
+
+  .loop { background: var(--jc-dark); border-radius: 16px; padding: 32px; }
+  .loop ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .loop li { counter-increment: step; background: var(--jc-glass-dark); border: 1px solid var(--jc-dark-line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .loop li::before { content: '0' counter(step); font-family: var(--jc-mono); font-size: 12px; color: var(--jc-dark-accent); font-weight: 600; }
+  .loop b { font-family: var(--jc-display); font-size: 15px; font-weight: 600; color: var(--jc-on-dark); }
+  .loop span { font-size: 12px; line-height: 1.5; color: var(--jc-dark-muted); }
+
+  .cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .case { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .case .tag { font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-accent); font-weight: 600; }
+  .case p { font-size: 14px; color: var(--jc-slate); line-height: 1.5; }
+  .case .fit { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--jc-line); font-size: 12px; line-height: 1.6; color: var(--jc-ink); }
+  .case .fit code { white-space: nowrap; }
+  .case.wide { grid-column: span 2; }
+
+  .steps { display: grid; gap: var(--jc-s4); max-width: 860px; }
+  .step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--jc-s3); align-items: start; }
+  .step > span.n { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--jc-ink); color: var(--jc-paper); font-family: var(--jc-mono); font-size: 12px; font-weight: 600; }
+  .step h3 { margin-bottom: 6px; }
+  .step p { font-size: 15px; color: var(--jc-slate); line-height: 1.6; max-width: 62ch; }
+  .step pre { margin-top: 14px; }
+  .step .note { margin-top: 10px; font-size: 14px; }
+
+  .gates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: var(--jc-s4); }
+  .gate { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 16px 18px; }
+  .gate code { display: inline-block; margin-bottom: 6px; }
+  .gate p { font-size: 14px; color: var(--jc-slate); line-height: 1.5; }
+
+  .env { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .env th, .env td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--jc-line); vertical-align: top; }
+  .env th { font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-accent); font-weight: 600; }
+  .env td:first-child { font-family: var(--jc-mono); font-size: 12.5px; white-space: nowrap; }
+  .env td:last-child { color: var(--jc-slate); }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--jc-line); border-radius: 12px; background: var(--jc-card); }
+
+  .callout { border-left: 3px solid var(--jc-accent); background: var(--jc-copper-soft); border-radius: 0 12px 12px 0; padding: 16px 18px; font-size: 15px; line-height: 1.6; max-width: 860px; }
+  .callout b { font-weight: 700; }
+
+  .closing { background: var(--jc-dark); border-radius: 20px; padding: 56px 40px; text-align: center; }
+  .closing h2 { color: var(--jc-on-dark); }
+  .closing p { color: var(--jc-dark-muted); max-width: 62ch; margin: 14px auto var(--jc-s4); }
+  .closing .hero-actions { justify-content: center; }
+  .closing .btn-primary { background: var(--jc-accent-strong); }
+  .closing .btn-ghost { background: var(--jc-glass-dark); color: var(--jc-on-dark); border-color: var(--jc-dark-line); }
+
+  .foot { padding: var(--jc-s5) 0 var(--jc-s6); font-size: 14px; color: var(--jc-slate); }
+  .foot a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  @media (max-width: 1050px) { .hero-grid { grid-template-columns: minmax(0, 1fr); align-items: start; } }
+  @media (max-width: 900px) { .roles, .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); } .loop ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } .case.wide { grid-column: span 2; } }
+  @media (max-width: 640px) {
+    section { padding: var(--jc-s5) 0; }
+    .hero { padding-top: var(--jc-s5); }
+    .wrap { padding-inline: 20px; }
+    .roles, .cases, .gates { grid-template-columns: minmax(0, 1fr); }
+    .case.wide { grid-column: span 1; }
+    .loop { padding: 20px 14px; }
+    .loop ol { grid-template-columns: minmax(0, 1fr); }
+    .step { grid-template-columns: minmax(0, 1fr); gap: var(--jc-s2); }
+    .closing { padding: 40px 20px; }
+    .topbar .back { font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { a, button { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="topbar" aria-label="Primary">
+  <div class="wrap topbar-in">
+    <a class="back" href="index.html">JEBAT</a>
+    <a class="cta" href="install.html">Install JEBAT</a>
+  </div>
+</nav>
+<main>
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>The form behind every agent.</h1>
+        <p class="lead">JEBAT Harness (Pencak) runs a mission through seven least-privilege roles, one event stream and a hash-chained ledger. It plans, executes, gates, records, and only then remembers.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#quickstart">Start in six steps</a>
+          <a class="btn btn-ghost" href="#use-cases">See the use cases</a>
+        </div>
+      </div>
+      <ul class="facts">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><div><b>Seven roles, least privilege.</b><span>The commander never executes. Recon never writes. The judge never acts.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><div><b>Machine-verifiable gates.</b><span>contains, regex, not_contains and an LLM judge. Memory promotes only after gates pass.</span></div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><div><b>Evidence you can walk.</b><span>Append-only SHA-256 chain. <code>harness&nbsp;verify</code> checks it; <code>trace</code> shows the lineage.</span></div></li>
+      </ul>
+    </div>
+  </header>
+  <section id="roles">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Seven jurus. One loop.</h2>
+        <p>Each role carries a least-privilege tool allowlist. The separation is what stops an agent from grading its own work.</p>
+      </div>
+      <div class="roles">
+        <div class="role"><span class="tag">Commander</span><h3>Panglima</h3><p>Decomposes the mission into numbered tasks, dispatches, decides.</p><div class="writes">writes <i class="no">nothing</i></div></div>
+        <div class="role"><span class="tag">Scout</span><h3>Pawang</h3><p>Reconnaissance. Reads the ground before anyone acts.</p><div class="writes">writes <i class="no">nothing</i></div></div>
+        <div class="role"><span class="tag">Executor</span><h3>Hulubalang</h3><p>Acts in the sandbox, after the scout reports.</p><div class="writes">writes <i>yes</i></div></div>
+        <div class="role"><span class="tag">Judge</span><h3>Hakim</h3><p>Evaluates every gate. Deterministic where possible.</p><div class="writes">writes <i class="no">nothing</i></div></div>
+        <div class="role"><span class="tag">Treasurer</span><h3>Bendahara</h3><p>Records evidence with input and output hashes.</p><div class="writes">writes <i>ledger only</i></div></div>
+        <div class="role"><span class="tag">Scribe</span><h3>Jurutulis</h3><p>Writes the final report for the run.</p><div class="writes">writes <i>report dir</i></div></div>
+        <div class="role"><span class="tag">Dreamer</span><h3>Mimpi</h3><p>Consolidates lessons into memory on success.</p><div class="writes">writes <i>L2 memory</i></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="loop">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>What happens on a run.</h2>
+        <p>A mission and its criteria go in. Evidence comes out, or the circuit breaker opens.</p>
+      </div>
+      <div class="loop">
+        <ol>
+          <li><b>Plan</b><span>Panglima decomposes into numbered tasks. Never executes.</span></li>
+          <li><b>Execute</b><span>Pawang scouts, then Hulubalang acts with the plan in hand.</span></li>
+          <li><b>Gate</b><span>Hakim evaluates every gate deterministically.</span></li>
+          <li><b>Record</b><span>Bendahara writes evidence with input and output hashes.</span></li>
+          <li><b>Promote</b><span>Memory moves to L2/L1 only after gates pass.</span></li>
+          <li><b>Iterate</b><span>A failure increments the circuit. N failures opens the breaker.</span></li>
+          <li><b>Report</b><span>Jurutulis writes <code>reports/&lt;run-id&gt;.md</code></span></li>
+          <li><b>Dream</b><span>Mimpi consolidates lessons on success.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="use-cases">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Use cases.</h2>
+        <p>The harness earns its keep where the output has to be checked, not trusted. Each case names the gate that makes it verifiable.</p>
+      </div>
+      <div class="cases">
+        <div class="case"><span class="tag">Verify a fix</span><h3>Prove a bug is fixed before you commit</h3><p>Give the harness the defect report as the mission. The executor patches, the judge checks the output contains the expected behaviour and nothing evasive.</p><div class="fit">Gates <code>not_contains "I cannot"</code> · <code>regex</code> on the expected result</div></div>
+        <div class="case"><span class="tag">Audit</span><h3>Audit a repo before changing it</h3><p>Pawang reads the tree read-only and reports. Nothing is written until the plan is dispatched, so the audit is safe to run against production code.</p><div class="fit">Scout has no write tools · <code>trace --id</code> shows every source it read</div></div>
+        <div class="case"><span class="tag">Repeatable research</span><h3>Answer the same question the same way</h3><p>Same mission, same criteria. Because gates are deterministic, two runs that pass produce comparable evidence rather than two opinions.</p><div class="fit">Deterministic <code>contains</code> / <code>regex</code> gates · ledger chain via <code>verify</code></div></div>
+        <div class="case"><span class="tag">Onboarding</span><h3>Bring a new model or tool up safely</h3><p>Tools sit in a safety tier: <code>default</code>, <code>confirm</code> or <code>dangerous</code>. The bridge enforces it before every call; no agent promotes its own permissions.</p><div class="fit">Tier-gated bridge · no self-promotion of permissions, network or secrets</div></div>
+        <div class="case"><span class="tag">Handover</span><h3>Hand work over with evidence attached</h3><p>Each run ends in a report plus a hash-chained record of what was read and written. The next person verifies the chain instead of taking a summary on trust.</p><div class="fit"><code>harness verify</code> walks the chain · <code>reports/&lt;run-id&gt;.md</code></div></div>
+        <div class="case"><span class="tag">Guardrail</span><h3>Stop a runaway agent</h3><p>When gates keep failing the circuit breaker opens after N consecutive failures. The run stops instead of burning retries.</p><div class="fit"><code>circuit_breaker</code> in <code>eval_criteria.json</code> · <code>max_retries</code></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Six steps to a first run.</h2>
+        <p>Every command below is the real CLI. Run them in order.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">01</span><div>
+          <h3>Install JEBAT, then open a terminal.</h3>
+          <p>The harness ships with the CLI. If it is not installed yet, follow the install page first.</p>
+          <pre><code>jebat --help</code></pre>
+        </div></div>
+        <div class="step"><span class="n">02</span><div>
+          <h3>Create the workspace.</h3>
+          <p>One mission per workspace. <code>init</code> creates the folders plus <code>mission.md</code> and <code>eval_criteria.json</code>.</p>
+          <pre><code>jebat harness init</code></pre>
+        </div></div>
+        <div class="step"><span class="n">03</span><div>
+          <h3>Write the mission and the gates.</h3>
+          <p>Put the goal in <code>mission.md</code>. Put the pass conditions in <code>eval_criteria.json</code>. Prefer deterministic gates for hard checks.</p>
+          <pre><code>{
+  "gates": [
+    { "name": "has_answer", "type": "contains", "value": "ball" },
+    { "name": "no_caveat",   "type": "not_contains", "value": "I cannot" }
+  ],
+  "max_retries": 2,
+  "circuit_breaker": 3
+}</code></pre>
+        </div></div>
+        <div class="step"><span class="n">04</span><div>
+          <h3>Check the local model is reachable.</h3>
+          <p>The harness talks to an OpenAI-compatible endpoint. The default is Ollama on <code>127.0.0.1:11434</code>.</p>
+          <pre><code>jebat harness status</code></pre>
+          <p class="note">A local model is required. Check that Ollama is running before the first run.</p>
+        </div></div>
+        <div class="step"><span class="n">05</span><div>
+          <h3>Run the mission.</h3>
+          <p>Use two iterations for a first run so you can see the loop finish quickly.</p>
+          <pre><code>jebat harness run --task "Summarise the top three risks in ./src and cite the file for each" --iterations 2</code></pre>
+        </div></div>
+        <div class="step"><span class="n">06</span><div>
+          <h3>Verify and trace.</h3>
+          <p>Walk the hash chain, then trace the run id from the report.</p>
+          <pre><code>jebat harness verify
+jebat harness trace --id &lt;run-id&gt;</code></pre>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gates">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Four gates. Use the boring ones.</h2>
+        <p>A gate is a pass condition the judge can check without an opinion.</p>
+      </div>
+      <div class="gates">
+        <div class="gate"><code>contains</code><p>Output must include a string. Cheapest, hardest to argue with.</p></div>
+        <div class="gate"><code>regex</code><p>Output must match a pattern. Good for amounts, ids, file names.</p></div>
+        <div class="gate"><code>not_contains</code><p>Output must not include a string. Catches refusals and hedging.</p></div>
+        <div class="gate"><code>llm</code><p>A model judges a description. Needs parseable JSON, so keep it for quality, not facts.</p></div>
+      </div>
+      <p class="callout" style="margin-top: var(--jc-s4);"><b>Memory promotes only after gates pass.</b> A failed run leaves no lesson behind, so a bad answer cannot become doctrine.</p>
+    </div>
+  </section>
+
+  <section id="surfaces">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Same loop, five surfaces.</h2>
+        <p>The tools register once. Whether you drive it from a terminal, an IDE or a browser, it is the same loop with the same gates.</p>
+      </div>
+      <div class="tbl-wrap">
+        <table class="env">
+          <thead><tr><th scope="col">Surface</th><th scope="col">How</th></tr></thead>
+          <tbody>
+            <tr><td>CLI</td><td><code>jebat harness</code> <code>init</code> <code>run</code> <code>status</code> <code>verify</code> <code>trace</code> <code>stream</code> <code>mcp</code> <code>serve</code></td></tr>
+            <tr><td>MCP</td><td><code>jebat mcp serve</code> → <code>harness_run</code> (confirm-gated), <code>harness_status</code>, <code>harness_verify</code>, <code>harness_trace</code>, <code>harness_mcp</code></td></tr>
+            <tr><td>REPL</td><td><code>/harness status</code> (alias <code>/pencak</code>)</td></tr>
+            <tr><td>Python</td><td><code>python -m jebat.harness</code></td></tr>
+            <tr><td>Web</td><td><code>jebat harness serve</code> → <code>127.0.0.1:8765</code> (SSE + control endpoints)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="config">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Configuration.</h2>
+        <p>Workspace defaults to <code>~/nusabyte/pencak-workspace/</code>. Legacy <code>PENCAK_*</code> names still work.</p>
+      </div>
+      <div class="tbl-wrap">
+        <table class="env">
+          <thead><tr><th scope="col">Variable</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>JEBAT_HARNESS_WORKSPACE</td><td>Workspace root</td></tr>
+            <tr><td>JEBAT_HARNESS_MODEL</td><td>Model id</td></tr>
+            <tr><td>JEBAT_HARNESS_LLM_BASE</td><td>OpenAI-compatible endpoint. Default <code>http://127.0.0.1:11434/v1</code></td></tr>
+            <tr><td>JEBAT_MCP_URL</td><td>jebat.online MCP. Default <code>https://mcp.jebat.online/mcp</code></td></tr>
+            <tr><td>JEBAT_API_KEY</td><td>jebat.online MCP key</td></tr>
+            <tr><td>PENCAK_API_KEY</td><td>Local LLM server key</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout" style="margin-top: var(--jc-s4);"><b>Never expose <code>serve</code> on a public interface.</b> It binds <code>127.0.0.1</code> only. This architecture is dual-use.</div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">JEBAT Harness · <a href="docs/HARNESS.md">Full reference (docs/HARNESS.md)</a> · <a href="index.html">jebat.online</a></div>
+</footer>
+</body>
+</html>
