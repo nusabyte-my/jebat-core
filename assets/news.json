@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T10:09:31+00:00",
+  "updated": "2026-12-08T16:09:25+00:00",
   "cve": [
     {
       "id": "CVE-2026-145693",
@@ -74,40 +74,49 @@
   ],
   "ai": [
     {
-      "title": "Suno wants to label AI music by human effort but won't explain how it measures creativity",
-      "url": "https://the-decoder.com/suno-wants-to-label-ai-music-by-human-effort-but-wont-explain-how-it-measures-creativity/",
-      "source": "The Decoder",
-      "date": "2026-12-08T08:52+00:00",
+      "title": "Ars Live: How to make sure AI benefits society, Tuesday at 1:30pm US Eastern",
+      "url": "https://arstechnica.com/staff/2026/12/ars-live-how-to-make-sure-ai-benefits-society/",
+      "source": "Ars Technica",
+      "date": "2026-12-08T14:30+00:00",
       "category": "Research",
-      "quote": "Suno is rolling out new transparency features over the coming weeks.",
-      "summary": ""
+      "quote": "Join us for a talk with Alondra Nelson, who helped develop an AI Bill of Rights.",
+      "summary": "Alondra Nelson will discuss developing an AI Bill of Rights in a live event on Tuesday at 1:30pm US Eastern."
     },
     {
-      "title": "American Manufacturing Needs You, NVIDIA\u2019s Suppliers Say",
-      "url": "https://blogs.nvidia.com/blog/reindustrializing-america-advanced-semiconductors-supply-chains/",
-      "source": "NVIDIA",
-      "date": "2026-12-07T23:05+00:00",
-      "category": "Research",
-      "quote": "In many ways, the new industrial revolution underway can seem like something from a distant future.",
-      "summary": ""
-    },
-    {
-      "title": "A web app for running live transcription through Cohere Transcribe 2",
-      "url": "https://simonwillison.net/2026/Dec/7/transcribe-2/",
-      "source": "Simon Willison",
-      "date": "2026-12-07T21:46+00:00",
-      "category": "Models",
-      "quote": "I had Claude Opus 5.5 help build a web app for exercising the models which upgrades them to handle live transcription.",
-      "summary": "Cohere released Transcribe 2, new speech-to-text models available as a web app for live transcription."
-    },
-    {
-      "title": "Nvidia, Microsoft, and OpenAI team up to connect AI agents",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1051371/nvidia-microsoft-openai-ai-agents-connect",
+      "title": "The Verge\u2019s 2026 in review",
+      "url": "https://www.theverge.com/tech/1051634/2026-in-review-ai-elon-musk-gta-6-foldables",
       "source": "The Verge AI",
-      "date": "2026-12-07T20:41+00:00",
+      "date": "2026-12-08T14:10+00:00",
+      "category": "Research",
+      "quote": "2026 was a year worth remembering, for better or worse.",
+      "summary": "The Verge will publish year-end reflections on tech, political, and cultural trends from 2026."
+    },
+    {
+      "title": "Anthropic tells companies to check whether simple code will do before building an AI agent",
+      "url": "https://the-decoder.com/anthropic-tells-companies-to-check-whether-simple-code-will-do-before-building-an-ai-agent/",
+      "source": "The Decoder",
+      "date": "2026-12-08T13:11+00:00",
       "category": "Models",
-      "quote": "OpenAI, Nvidia, Microsoft, and Notion are backing a new initiative that aims to connect AI agents across platforms, as reported earlier by Bloomberg.",
-      "summary": "Nvidia, Microsoft, OpenAI, and Notion team up to develop interoperable AI agent standards."
+      "quote": "Anthropic has published a practical guide to taking AI agents into production, based on its work with customers.",
+      "summary": "Anthropic advises companies to verify if simple code is sufficient before developing an AI agent."
+    },
+    {
+      "title": "New York Times sues SpaceX over Grok copyright infringement",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1051811/nyt-sues-elon-musks-spacex-grok-copyright",
+      "source": "The Verge AI",
+      "date": "2026-12-08T13:09+00:00",
+      "category": "Industry",
+      "quote": "The New York Times is suing Elon Musk's SpaceX for copyright infringement, claiming the company unlawfully used its news articles to train and run its AI chatbot Grok.",
+      "summary": "The New York Times sued SpaceX over alleged copyright infringement by using its articles to train AI chatbot Grok."
+    },
+    {
+      "title": "AI is turning the search for anti-aging pills into a faster, cheaper race, though proof remains elusive",
+      "url": "https://the-decoder.com/ai-is-turning-the-search-for-anti-aging-pills-into-a-faster-cheaper-race-though-proof-remains-elusive/",
+      "source": "The Decoder",
+      "date": "2026-12-08T12:59+00:00",
+      "category": "Models",
+      "quote": "Harvard geneticist David Sinclair says longevity research is having its \"ChatGPT moment.\" Using AI, his lab screened 65 billion virtual molecules for rejuvenation compounds in just a few weeks instead of 160 years.",
+      "summary": ""
     },
     {
       "title": "Join Google and Kaggle\u2019s new AI Evaluation Intensive",
@@ -146,25 +155,52 @@
       "summary": "Amazon Bedrock uses policies and guardrails to enforce content safety by evaluating and blocking harmful requests and outputs at the gateway boundary."
     },
     {
-      "title": "Foundation first: an agentic approach to foundation model development",
-      "url": "https://aws.amazon.com/blogs/machine-learning/foundation-first-an-agentic-approach-to-foundation-model-development/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-07T16:12+00:00",
-      "category": "Industry",
-      "quote": "Learn an agentic approach to foundation model development that begins with the system around the model instead of the model itself.",
-      "summary": "An agentic approach to foundation model development focuses on combining existing models with specific data and guardrails before potentially training custom models."
-    },
-    {
-      "title": "G42 CEO Peng Xiao warns global AI rules will arrive too late to stop a major cybersecurity or biotech incident",
-      "url": "https://the-decoder.com/g42-ceo-peng-xiao-warns-global-ai-rules-will-arrive-too-late-to-stop-a-major-cybersecurity-or-biotech-incident/",
-      "source": "The Decoder",
-      "date": "2026-12-07T12:04+00:00",
+      "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
+      "url": "https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/",
+      "source": "Ars Technica",
+      "date": "2026-12-04T20:37+00:00",
       "category": "Security & safety",
-      "quote": "G42 CEO Peng Xiao says there's no reliable way to contain a new generation of autonomous AI systems and warns that a serious incident in cybersecurity or biotechnology is only a matter of time.",
-      "summary": "G42 CEO Peng Xiao warns that global AI regulations may be too late to prevent serious incidents in cybersecurity or biotechnology."
+      "quote": "Co-founder\u2019s lawsuit accuses Foundation\u2019s CEO of being a \u201cserial fraudster.\u201d",
+      "summary": "Co-founder sues former CEO of Foundation for serial fraud following company collapse."
     }
   ],
   "news": [
+    {
+      "title": "SAP Patches Critical Flaws on December 2026 Patch Day",
+      "url": "https://www.securityweek.com/sap-patches-critical-flaws-on-december-2026-patch-day/",
+      "source": "SecurityWeek",
+      "date": "2026-12-08T15:02+00:00",
+      "category": "",
+      "quote": "The software maker has released 38 new and updated security notes and advisories addressing 61 vulnerabilities.",
+      "summary": ""
+    },
+    {
+      "title": "HashiCorp Restricts Software Releases Following Cyberattack",
+      "url": "https://www.securityweek.com/hashicorp-restricts-software-releases-following-cyberattack/",
+      "source": "SecurityWeek",
+      "date": "2026-12-08T13:29+00:00",
+      "category": "",
+      "quote": "Attackers abused two HashiCorp bot accounts to steal secrets, including credentials that could be used to sign and ship releases.",
+      "summary": ""
+    },
+    {
+      "title": "What Apple Knows About Its Users",
+      "url": "https://www.schneier.com/blog/archives/2026/12/what-apple-knows-about-its-users.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-08T12:08+00:00",
+      "category": "",
+      "quote": "This graph is built on device by cross-referencing pretty much everything on the machine: Contacts, Calendar, Photos, Messages, Mail, location, Screen Time and a long tail of behavioral signals.",
+      "summary": ""
+    },
+    {
+      "title": "South Africa\u2019s Ports Operator Races to Restore Container Terminal Operations After Cyberattack",
+      "url": "https://www.securityweek.com/south-africas-ports-operator-races-to-restore-container-terminal-operations-after-cyberattack/",
+      "source": "SecurityWeek",
+      "date": "2026-12-08T12:00+00:00",
+      "category": "",
+      "quote": "Transnet Port Terminals said a key operating system was taken offline after the attack.",
+      "summary": ""
+    },
     {
       "title": "SIM swap fraud: how criminals use phone numbers to access your online accounts",
       "url": "https://www.ncsc.gov.uk/blogs/sim-swap-fraud-how-criminals-use-phone-numbers-to-access-your-online-accounts",
@@ -175,88 +211,70 @@
       "summary": ""
     },
     {
-      "title": "274 Million Emails Potentially Impacted by DoorDash Data Breach",
-      "url": "https://www.securityweek.com/274-million-emails-potentially-impacted-by-doordash-data-breach/",
+      "title": "Cybersecurity M&A Roundup: 31 Deals Announced in November 2026",
+      "url": "https://www.securityweek.com/cybersecurity-ma-roundup-31-deals-announced-in-november-2026/",
       "source": "SecurityWeek",
-      "date": "2026-12-08T08:57+00:00",
+      "date": "2026-12-08T11:53+00:00",
       "category": "",
-      "quote": "A threat actor has published a sample of 6.9 million records allegedly stolen from DoorDash.",
+      "quote": "CrowdStrike, Palo Alto Networks, IBM, Cogent and Cohere announced significant cybersecurity deals.",
       "summary": ""
     },
     {
-      "title": "HashiCorp Urges Users to Pause Automated Terraform and Vault Upgrades After CI Attack",
-      "url": "https://thehackernews.com/2026/12/hashicorp-urges-users-to-pause.html",
+      "title": "5 AI Attacks of 2026: What to Test on Your Website Now",
+      "url": "https://thehackernews.com/2026/12/5-ai-attacks-of-2026-what-to-test-on.html",
       "source": "The Hacker News",
-      "date": "2026-12-08T08:48+00:00",
+      "date": "2026-12-08T11:39+00:00",
       "category": "",
-      "quote": "HashiCorp has restricted new software releases and advised users to temporarily avoid automated upgrades of Terraform, Vault, and its other products.",
+      "quote": "TL;DR AI agents did real operational work in 2026.",
       "summary": ""
     },
     {
-      "title": "Supermarket chain takes itself offline after seeing criminal activity \u2018across additional systems\u2019",
-      "url": "https://www.theregister.com/security/2026/12/08/supermarket-chain-takes-itself-offline-after-seeing-criminal-activity-across-additional-systems/5315202",
-      "source": "The Register",
-      "date": "2026-12-08T07:53+00:00",
-      "category": "",
-      "quote": "Woolworths\u2019 Australian stores still open following loyalty scheme data breach, but now all e-commerce is down",
-      "summary": ""
-    },
-    {
-      "title": "WhatsApp Rolls Out On-Device Scam Detection With End-to-End Encryption Preserved",
-      "url": "https://thehackernews.com/2026/12/whatsapp-rolls-out-on-device-scam.html",
+      "title": "Linux Issues 2,300+ CVE Notices in 2 Weeks, Including 9-Year-Old TCP Port Hijacking Flaw",
+      "url": "https://thehackernews.com/2026/12/linux-issues-2300-cve-notices-in-2.html",
       "source": "The Hacker News",
-      "date": "2026-12-08T07:44+00:00",
+      "date": "2026-12-08T11:20+00:00",
       "category": "",
-      "quote": "Meta-owned WhatsApp has begun to roll out Scam Alert, an optional feature that warns users when they receive a message from someone that's likely a scam.",
+      "quote": "A nine-year-old flaw in the Linux kernel allows an unprivileged local user to take over a TCP port that another user's service is listening on, so new connections intended for that service reach the attacker instead.",
       "summary": ""
     },
     {
-      "title": "CISA Warns of Critical Microsoft Exchange Flaw Hackers Are Exploiting to Target Email Accounts",
-      "url": "https://thehackernews.com/2026/12/cisa-warns-of-critical-microsoft.html",
+      "title": "South Korean Battery Maker LG Energy Solution Resumes Production Following Cyberattack",
+      "url": "https://www.securityweek.com/south-korean-battery-maker-lg-energy-solution-resumes-production-following-cyberattack/",
+      "source": "SecurityWeek",
+      "date": "2026-12-08T10:50+00:00",
+      "category": "",
+      "quote": "LG Energy Solution, which supplies major automakers such as Tesla and General Motors, said in proactively took systems offline after detecting an \u201cexternal cyberattack\u201d.",
+      "summary": ""
+    },
+    {
+      "title": "Google Releases Android 18 Beta 1 With NFC Relay Attack Protections and Rust PNG Codec",
+      "url": "https://thehackernews.com/2026/12/google-releases-android-18-beta-1-with.html",
       "source": "The Hacker News",
-      "date": "2026-12-08T06:10+00:00",
+      "date": "2026-12-08T10:49+00:00",
       "category": "",
-      "quote": "Cybersecurity and Infrastructure Security Agency (CISA) on Monday added a critical security flaw impacting Microsoft Exchange to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation.",
-      "summary": ""
-    },
-    {
-      "title": "Will AI Break Cryptography This Week?",
-      "url": "https://www.schneier.com/blog/archives/2026/11/will-ai-break-cryptography-this-week.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-08T02:44+00:00",
-      "category": "",
-      "quote": "Rumors are swirling about some cryptanalytic breakthrough from one of the AI frontier models.",
-      "summary": ""
-    },
-    {
-      "title": "Korea\u2019s national AI datacenter cracked through an insecure Nvidia driver",
-      "url": "https://www.theregister.com/security/2026/12/08/koreas-national-ai-datacenter-cracked-through-an-insecure-nvidia-driver/5315179",
-      "source": "The Register",
-      "date": "2026-12-08T01:44+00:00",
-      "category": "",
-      "quote": "Hypervisor breached, and guest VMs started to do odd things at NHN Cloud",
-      "summary": ""
-    },
-    {
-      "title": "CISA Adds Critical Azure API Flaw to KEV Catalog",
-      "url": "https://www.darkreading.com/vulnerabilities-threats/cisa-adds-critical-azure-api-flaw-kev-catalog",
-      "source": "Dark Reading",
-      "date": "2026-12-07T22:53+00:00",
-      "category": "",
-      "quote": "Microsoft already had issued a platform-side fix for the vulnerability in November, but key details remain unavailable.",
-      "summary": ""
-    },
-    {
-      "title": "Now we\u2019re starting to see AI bots fake sign-in credentials after learning from past attacks",
-      "url": "https://www.theregister.com/security/2026/12/07/now-were-starting-to-see-ai-bots-fake-sign-in-credentials-after-learning-from-past-attacks/5315159",
-      "source": "The Register",
-      "date": "2026-12-07T22:38+00:00",
-      "category": "",
-      "quote": "AI agent helps intruder raid a logistics firm and two insurers in 5 days",
+      "quote": "Google has previewed the next major iteration of Android, outlining changes for contactless payments and a Rust-based PNG codec in its Skia 2D graphics library.",
       "summary": ""
     }
   ],
   "tools": [
+    {
+      "title": "Racing past HTTPS-First",
+      "url": "https://portswigger.net/research/racing-past-https-first",
+      "source": "PortSwigger Research",
+      "date": "2026-12-08T14:28+00:00",
+      "category": "",
+      "quote": "Solving \"CORS vulnerability with trusted insecure protocols\" in Chrome 157 How a mismatch between two checks in Chrome's HTTPS-Upgrades code lets a page force a plain-HTTP top-level navigation, and wh",
+      "summary": ""
+    },
+    {
+      "title": "A patching playbook built from 500+ merged fixes",
+      "url": "https://blog.trailofbits.com/2026/12/08/a-patching-playbook-built-from-500-merged-fixes/",
+      "source": "Trail of Bits",
+      "date": "2026-12-08T12:00+00:00",
+      "category": "",
+      "quote": "Agents can rapidly exploit unpatched vulnerabilities to compromise the systems you depend on.",
+      "summary": ""
+    },
     {
       "title": "Palo Alto Networks AI Security Research Accepted to the NeurIPS 2026 Main Conference",
       "url": "https://unit42.paloaltonetworks.com/neurips-conference-ai-security-research/",
@@ -328,27 +346,18 @@
       "category": "",
       "quote": "Quantum readiness requires moving past single-algorithm encryption.",
       "summary": "Quantum readiness requires moving past single-algorithm encryption, with threat actors already preparing, and operationalizing crypto-agility is essential."
-    },
-    {
-      "title": "Neural Override: The Evolution of a Python RAT That Uses AI to Plan Its Own Attacks and Target SCADA Systems",
-      "url": "https://unit42.paloaltonetworks.com/neural-override-ai-telegram-rat/",
-      "source": "Unit 42",
-      "date": "2026-12-02T15:00+00:00",
-      "category": "",
-      "quote": "We analyze Neural Override, an AI-powered Windows RAT using Telegram for communication to run ransomware, DDoS, credential theft and SCADA commands.",
-      "summary": "Neural Override is an AI-powered Windows RAT that communicates via Telegram to execute ransomware, DDoS, and SCADA attacks."
-    },
-    {
-      "title": "HyperText Mischief Language",
-      "url": "https://portswigger.net/research/hypertext-mischief-language",
-      "source": "PortSwigger Research",
-      "date": "2026-12-02T14:30+00:00",
-      "category": "",
-      "quote": "Hacking HTML sanitizers In this post, I'll show you how I attacked fifteen popular HTML sanitizers.",
-      "summary": "A researcher demonstrated how to exploit fifteen popular HTML sanitizers by manipulating DOM functions and overwriting HTML entities."
     }
   ],
   "ideas": [
+    {
+      "title": "Iranian hacking group displays bomb threats on US jail inmates\u2019 tablets",
+      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/iranian-hacking-group-bomb-threats-us-jail",
+      "source": "Graham Cluley",
+      "date": "2026-12-08T11:18+00:00",
+      "category": "",
+      "quote": "An Iran-linked hacking group has displayed bomb threats on inmates' tablets in US jails, and handed over 130GB of allegedly stolen data, including private calls, text messages and body-camera footage.",
+      "summary": ""
+    },
     {
       "title": "Weekly Update 533: The LifeStance Breach",
       "url": "https://www.troyhunt.com/weekly-update-533/",
@@ -429,18 +438,27 @@
       "category": "",
       "quote": "This week, news broke about encryption algorithms that will affect people\u2019s privacy.",
       "summary": "Two separate cryptography announcements this week revealed that post-quantum standard algorithms perform differently under certain conditions compared to expectations."
-    },
-    {
-      "title": "The Justice Department Is Helping Patent Owners Dodge Antitrust Scrutiny",
-      "url": "https://www.eff.org/deeplinks/2026/12/justice-department-helping-patent-owners-dodge-antitrust-scrutiny",
-      "source": "EFF",
-      "date": "2026-12-03T20:30+00:00",
-      "category": "",
-      "quote": "A patent grants its owner a limited monopoly over a certain technology.",
-      "summary": "The Justice Department is helping patent owners dodge antitrust scrutiny by allowing them to incorporate patents into industry standards without fair and reasonable licensing rates."
     }
   ],
   "hands_on": [
+    {
+      "title": "Introducing Attack Path Management for HashiCorp Vault",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-attack-path-management-for-hashicorp-vault/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
+      "summary": ""
+    },
+    {
+      "title": "Introducing the OpenGraph PingOne Extension",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
+      "summary": ""
+    },
     {
       "title": "Shoulders I Have Stood Upon",
       "url": "https://isc.sans.edu/diary/rss/33584",
@@ -512,24 +530,6 @@
       "category": "",
       "quote": "Ullrich was on a call about an internship with the Internet Storm Center.",
       "summary": "The author met Dr. Ullrich for the first time during a call about an internship at the Internet Storm Center."
-    },
-    {
-      "title": "[Guest Diary] Shell probes exposed a potential honeypot fingerprint",
-      "url": "https://isc.sans.edu/diary/rss/33546",
-      "source": "SANS ISC",
-      "date": "2026-12-03T03:17+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Shell probe reveals possible presence of a honeypot fingerprint."
-    },
-    {
-      "title": "Overview of Content Published in November",
-      "url": "https://blog.didierstevens.com/2026/12/03/overview-of-content-published-in-november-12/",
-      "source": "Didier Stevens",
-      "date": "2026-12-03T00:00+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "I published blog posts, updates, and diary entries in November, including a random number generator tool release."
     }
   ]
 }
