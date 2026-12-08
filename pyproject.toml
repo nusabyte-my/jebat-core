@@ -96,6 +96,20 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["jebat", "jebat.*", "jebat_cli_new*"]
 
+# Runtime assets the Python code loads at run time (the WebUI serves
+# static/, the harness reads its web pages and personas, alembic needs the
+# migration template): without these the wheel installs a broken WebUI.
+[tool.setuptools.package-data]
+jebat = [
+    "services/webui/static/*",
+    "services/webui/static/**/*",
+    "harness/web/*",
+    "harness/personas/*.md",
+    "harness/personas/**/*.md",
+    "database/migrations/*.mako",
+    "config/*.yaml",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
