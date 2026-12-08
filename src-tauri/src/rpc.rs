@@ -47,6 +47,8 @@ pub enum RpcErrorKind {
     Closed,
     #[error("no response within {0:?}")]
     Timeout(std::time::Duration),
+    #[error("too many requests in flight ({0})")]
+    TooMany(u64),
 }
 
 type Pending = Arc<Mutex<HashMap<i64, oneshot::Sender<Result<serde_json::Value, RpcError>>>>>;
@@ -58,6 +60,18 @@ pub struct ApprovalRequest {
     pub action: String,
     pub details: String,
 }
+
+/// A streamed slice of an in-flight prompt's reply (`prompt/delta`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StreamDelta {
+    #[serde(default)]
+    pub client_id: String,
+    pub text: String,
+}
+
+/// In-flight request cap: `pending` is keyed by caller and grows with every
+/// unanswered call, so a wedged runtime must not grow it without bound.
+const MAX_PENDING: u64 = 64;
 
 pub struct RpcClient {
     tx: Arc<Mutex<BufWriter<ChildStdin>>>,
@@ -74,6 +88,7 @@ impl RpcClient {
         stdin: ChildStdin,
         stdout: ChildStdout,
         approvals: mpsc::UnboundedSender<ApprovalRequest>,
+        streams: mpsc::UnboundedSender<StreamDelta>,
     ) -> Self {
         let pending: Pending = Arc::new(Mutex::new(HashMap::new()));
         let pending_reader = Arc::clone(&pending);
@@ -84,6 +99,27 @@ impl RpcClient {
                 let Ok(value) = serde_json::from_str::<serde_json::Value>(&line) else {
                     continue;
                 };
+                // Server-initiated notification: streamed reply text for a
+                // prompt in flight. Not a response - no id to correlate.
+                if value.get("method").and_then(|m| m.as_str()) == Some("prompt/delta") {
+                    let params = value.get("params").cloned().unwrap_or_default();
+                    let text = params
+                        .get("text")
+                        .and_then(|t| t.as_str())
+                        .unwrap_or_default()
+                        .to_string();
+                    if !text.is_empty() {
+                        let _ = streams.send(StreamDelta {
+                            client_id: params
+                                .get("client_id")
+                                .and_then(|c| c.as_str())
+                                .unwrap_or_default()
+                                .to_string(),
+                            text,
+                        });
+                    }
+                    continue;
+                }
                 // Server-initiated request: a string id plus a method.
                 if value.get("method").and_then(|m| m.as_str()) == Some("approval_request") {
                     let params = value.get("params").cloned().unwrap_or_default();
@@ -150,6 +186,21 @@ impl RpcClient {
         Ok(())
     }
 
+    /// Send a notification (no id, no reply expected), e.g. `prompt/cancel`.
+    pub async fn notify(&self, method: &str, params: serde_json::Value) -> Result<(), RpcErrorKind> {
+        let payload = serde_json::json!({
+            "jsonrpc": "2.0",
+            "method": method,
+            "params": params,
+        });
+        let mut line = serde_json::to_vec(&payload)?;
+        line.push(b'\n');
+        let mut tx = self.tx.lock().await;
+        tx.write_all(&line).await?;
+        tx.flush().await?;
+        Ok(())
+    }
+
     pub async fn call<P: Serialize>(
         &self,
         method: &str,
@@ -158,7 +209,13 @@ impl RpcClient {
     ) -> Result<serde_json::Value, RpcErrorKind> {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         let (tx, rx) = oneshot::channel();
-        self.pending.lock().await.insert(id, tx);
+        {
+            let mut pending = self.pending.lock().await;
+            if pending.len() as u64 >= MAX_PENDING {
+                return Err(RpcErrorKind::TooMany(MAX_PENDING));
+            }
+            pending.insert(id, tx);
+        }
 
         let req = Request {
             jsonrpc: "2.0",

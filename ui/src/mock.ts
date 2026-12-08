@@ -41,6 +41,10 @@ export interface Handshake {
   /** When the specialist started and finished, for the elapsed time on the card. */
   since?: number;
   doneAt?: number;
+  /** Tail of the specialist's output while it works, streamed into the card. */
+  live?: string;
+  /** When the last streamed delta arrived - a long silence means a retry is likely. */
+  liveAt?: number;
 }
 
 export interface Message {
@@ -50,6 +54,11 @@ export interface Message {
   text: string;
   tools?: ToolCall[];
   handshake?: Handshake;
+  /** Text is still arriving from the runtime; the final reply replaces it. */
+  streaming?: boolean;
+  /** Model that answered (from the runtime reply), shown as a chip. */
+  model?: string;
+  provider?: string;
 }
 
 export interface MemoryTrace {

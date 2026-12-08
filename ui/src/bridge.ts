@@ -28,6 +28,8 @@ export interface PromptReply {
   tools?: string[];
   /** One entry per tool call the agent really made, in order. */
   tool_log?: { tool: string; args: Record<string, unknown>; ms: number; ok: boolean; out?: string }[];
+  /** The host stopped the prompt; `text` is whatever streamed before that. */
+  cancelled?: boolean;
 }
 
 const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -66,11 +68,15 @@ export interface McpPayload {
   skipped?: string[];
   replaced?: string[];
 }
-export const mcp = (params: Record<string, unknown> = {}) =>
+export const mcp = (params?: Record<string, unknown>) =>
   invoke<McpPayload>("mcp", { params });
+
+/** Compute plane: { action: status | create | run | put | get | preview | stop } */
+export const sandbox = (params: Record<string, unknown>) =>
+  invoke<Record<string, unknown>>("sandbox", { params });
 export const sendPrompt = (
   text: string,
-  opts?: { provider?: string; model?: string; maxIterations?: number; planFirst?: boolean; maxTokens?: number },
+  opts?: { provider?: string; model?: string; maxIterations?: number; planFirst?: boolean; maxTokens?: number; fallback?: { provider?: string; model: string }; stream?: boolean; clientId?: string; agent?: string },
 ) =>
   invoke<PromptReply>("prompt", {
     text,
@@ -79,8 +85,37 @@ export const sendPrompt = (
     max_iterations: opts?.maxIterations,
     max_tokens: opts?.maxTokens,
     plan_first: opts?.planFirst,
+    fallback: opts?.fallback,
+    stream: opts?.stream,
+    client_id: opts?.clientId,
+    agent: opts?.agent,
   });
+
+export interface StreamDelta {
+  /** Echo of the prompt's `clientId`, so concurrent prompts can be told apart. */
+  client_id?: string;
+  text: string;
+}
+
+/**
+ * Live slices of an in-flight prompt's reply, emitted by the shell as
+ * `prompt-delta`. Returns an unlisten function. Browser preview: no-op.
+ */
+export const onPromptDelta = async (cb: (d: StreamDelta) => void): Promise<() => void> => {
+  if (!isTauri()) return () => {};
+  const { listen } = await import("@tauri-apps/api/event");
+  const unlisten = await listen<StreamDelta>("prompt-delta", (e) => cb(e.payload));
+  return unlisten;
+};
+
+/** Stop the prompt the runtime is running; its reply comes back cancelled. */
+export const cancelPrompt = (clientId?: string) =>
+  invoke<null>("cancel_prompt", { clientId: clientId || undefined });
 export const openPreview = (html: string) => invoke<string>("open_preview", { html });
+/** Open a local file with the system opener - one click from a path in a reply. */
+export const openPath = (path: string) => invoke<void>("open_path", { path });
+/** Read a local text file (capped at 512 KiB by the shell). */
+export const readTextFile = (path: string) => invoke<string>("read_text_file", { path });
 /** Inline media produced by an agent (video_make, sandbox): path -> data URL. */
 export const mediaDataUrl = (path: string) => invoke<string>("media_data_url", { path });
 export const appVersion = () => invoke<string>("app_version");
@@ -124,6 +159,8 @@ export interface ApprovalEvent {
   id: string;
   action: string;
   details: string;
+  /** The agent that asked, when the caller named one. */
+  agent?: string;
 }
 
 const previewApprovalSubs: ((req: ApprovalEvent) => void)[] = [];
@@ -157,7 +194,7 @@ export async function onApprovalRequest(cb: (req: ApprovalEvent) => void): Promi
 const mockProviders: ModelsPayload = {
   active: "nvidia",
   providers: [
-    { id: "nvidia", kind: "openai-compat", model: "poolside/laguna-xs-2.1", active: true },
+    { id: "nvidia", kind: "openai-compat", model: "nvidia/nemotron-3-ultra-550b-a55b", active: true },
     { id: "ollama-local", kind: "ollama", model: "qwen35heresy:latest", active: false },
     { id: "agentrouter", kind: "openai-compat", model: "deepseek-v4-flash", active: false },
   ],

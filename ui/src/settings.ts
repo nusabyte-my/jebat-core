@@ -36,6 +36,11 @@ export interface AgentConfig {
   /** Model id for this agent's calls; blank = the active provider's model. */
   model: string;
   autonomy: "L0" | "L1" | "L2" | "L3" | "L4";
+  /**
+   * Accept this agent's handoffs without asking. Set from the handshake card's
+   * "Always", revocable in Settings -> Agents; L2+ already auto-runs.
+   */
+  trusted?: boolean;
   avatarState: AgentState;
   avatarSize: number;
   avatarData?: string;
@@ -43,10 +48,31 @@ export interface AgentConfig {
   sandbox: AgentSandbox;
   /** tool-loop headroom: how many tool hops this agent may take per prompt. */
   maxIterations: number;
+  /** handoff hops this agent may start (default 2); deeper crews need more. */
+  maxDepth?: number;
+  /** output budget per call in tokens (the runtime enforces it). */
+  maxTokens?: number;
   /** plan before acting (the runtime's plan-first mode). */
   planFirst: boolean;
   /** schedule: run `prompt` every `every` minutes while the app is open. */
   routine: AgentRoutine;
+}
+
+/* Tools Jack approved with "always" - kept across restarts, forgettable in Settings. */
+const ALWAYS_KEY = "jebat.always.v1";
+export function loadAlwaysApproved(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(ALWAYS_KEY) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
+}
+export function saveAlwaysApproved(tools: string[]) {
+  try {
+    localStorage.setItem(ALWAYS_KEY, JSON.stringify(tools));
+  } catch {
+    /* storage unavailable - approvals stay for this session only */
+  }
 }
 
 export interface AppPrefs {
@@ -54,6 +80,16 @@ export interface AppPrefs {
   autoscroll: boolean;
   density: "comfortable" | "compact";
   approvalMode: "ask" | "yolo";
+  /** UI-selected provider/model. Empty means the runtime's active provider. */
+  model: string;
+  provider: string;
+  /** Tried when the primary inference call fails. Empty = no fallback. */
+  fallbackModel: string;
+  fallbackProvider: string;
+  /** Canvas panel width in px (the right column); drag its edge to change. */
+  canvasWidth: number;
+  /** Crew rail width in px (the left column); drag its edge to change. */
+  railWidth: number;
 }
 
 export interface ProviderConfig {
@@ -95,6 +131,7 @@ const baseAgent = (name: string, role: string, avatarState: AgentState, autonomy
   description: "",
   model: "",
   autonomy,
+  trusted: false,
   avatarState,
   avatarSize: 28,
   skills: [],
@@ -120,6 +157,14 @@ export const defaultSettings: Settings = {
     autoscroll: true,
     density: "comfortable",
     approvalMode: "ask",
+    // Jack's default: NVIDIA NIM's nemotron ultra. Blank still works -
+    // it means whatever provider the runtime has active.
+    model: "nvidia/nemotron-3-ultra-550b-a55b",
+    provider: "nvidia",
+    fallbackModel: "",
+    fallbackProvider: "",
+    canvasWidth: 340,
+    railWidth: 260,
   },
   providers: {},
 };

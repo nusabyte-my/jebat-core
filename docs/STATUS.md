@@ -56,6 +56,8 @@ Updated 2026-12-06.
 | Conversation continuity | every prompt carries the last 12 turns (1.2k chars each) as `[conversation so far]`, because the runtime's `prompt` is stateless - follow-ups no longer ask "what product?" about the page just built | `ui/src/App.tsx` |
 | MCP version chip | the status bar's right edge shows `mcp · <server> v<version>` from the pairing file, tooltip carries endpoint/protocol/tool count, `mcp · not paired` otherwise | `ui/src/App.tsx`, `ui/src/version.ts`, `ui/src/bridge.ts` |
 | End-to-end | Tauri window renders the Balai UI with live provider data from the runtime | verified under Xvfb, see below |
+| Inference default + fallback | Settings → App has `default model` (what every agent without its own model uses) and `fallback model` (tried once when the primary inference call fails); both pick from the runtime's live provider catalog and a saved pick the runtime no longer lists stays visible. The runtime forwards `fallback` through both agent paths and the reply reports the model that actually answered. Default is `nvidia · nvidia/nemotron-3-ultra-550b-a55b` | `ui/src/{settings,Settings,App,bridge}.ts/.tsx`, `src-tauri/src/lib.rs`, `jebatcore/jebat_cli_new/{rpc,agent,jebat}.py` |
+| Streaming replies | `prompt` accepts `stream: true` + `client_id`; text arrives as `prompt/delta` notifications (no id, no reply) while the prompt runs, and the final result stays authoritative. The shell forwards them as `prompt-delta` Tauri events, the UI grows a draft bubble batched per animation frame, routes deltas by client id (two prompts can stream at once), and never persists a half-written draft. `initialize` now advertises `streaming: true` | `jebatcore/jebat_cli_new/{rpc,agent,jebat}.py`, `src-tauri/src/{rpc,sidecar,lib}.rs`, `ui/src/{bridge,App,mock}.ts/.tsx`, `ui/src/styles.css` |
 
 ## Verified
 
@@ -129,6 +131,21 @@ $ jebat --mode rpc --quiet
   At 1024x600 the composer is fully visible and the thread scrolls.
 - Chat ergonomics: the composer is focused on mount, after every send, and when
   clicking non-control areas; new messages auto-scroll the thread to the bottom.
+- Streaming (2026-12-07), verified live: `jebat --mode rpc` with `stream: true`
+  emitted `prompt/delta` notifications ("1\n2\n", then "3\n4\n5") before the
+  id:2 result carrying the full text `1\n2\n3\n4\n5`; the installed runtime at
+  `~/.local/jebat` streamed `"streamed"` the same way. UI compiles
+  (`tsc --noEmit`, `vite build`) and `cargo build`/`cargo test` pass. Not looked
+  at: the streaming bubble in a screenshot - the browser tool refuses
+  localhost and this repo has no UI test runner.
+- Inference fallback (2026-12-07), verified live over JSON-RPC:
+  `model: "definitely-not-a-model"` alone -> `ProviderError: HTTPError 404`;
+  the same prompt with `fallback: {provider: "nvidia", model:
+  "nvidia/nemotron-3.5-super-vl-120b-a12b"}` -> `{"text":"OK","model":
+  "private/nvidia/nemotron-3.5-super-120b-a12b"}`. Unit checks on the agent
+  loop: cross-provider fallback answers, same-provider fallback answers, no
+  fallback keeps the plain error, fallback == primary is not retried. The
+  installed runtime was synced (backup `~/.local/jebat/backup-fallback-*`).
 
 - `ui`: `vite build` + `tsc --noEmit` pass (23.5 kB JS, 11.2 kB CSS, gzip ~9.5 / 2.9).
 - `src-tauri`: `cargo check` and `cargo build` pass; the app window renders the UI
@@ -157,6 +174,7 @@ Xvfb: window renders with "runtime connected · nvidia · poolside/laguna-xs-2.1
 
 1. Prompt round-trip through the app UI (protocol proven from the CLI; the UI
    composer calls the same `prompt` command).
-2. Streaming output (`streaming: false` today in the runtime capabilities).
+2. Streaming phase 2: per-segment deltas (answer / tool / handoff), a
+   cancel/stop button, and canvas preview mid-stream.
 3. Forge panel against a real sandbox lease.
 4. Packaging: PyInstaller sidecar + tauri bundle per OS.

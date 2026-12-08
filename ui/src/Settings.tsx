@@ -8,12 +8,14 @@ import { agents as mockAgents } from "./mock";
 import { mcp, models, runTool, skills as fetchSkills, mcpPair, mcpPairing, mcpUnpair, telegramStart, telegramStop, type McpPayload, type Provider } from "./bridge";
 
 type TgStatus = { running: boolean; who: string | null };
-import { refreshVersion } from "./version";
+import { pairingInfo, refreshVersion } from "./version";
 import {
   AGENT_STATES,
   AUTONOMY_LABEL,
   AUTONOMY_LEVELS,
+  loadAlwaysApproved,
   resetSettings,
+  saveAlwaysApproved,
   setAgent,
   setApp,
   setProvider,
@@ -133,6 +135,55 @@ const SANDBOX_IMAGES = ["python:3.11-slim", "node:20-slim", "ubuntu:24.04", "gol
 const WIZARD_STEPS = ["identity", "describe", "runtime", "review"] as const;
 
 /** Guided setup: four short steps, then the agent joins the crew. */
+/* Starting points for a new agent: a template fills the profile, the user
+   keeps the name. Nothing is locked - every field stays editable after. */
+const AGENT_TEMPLATES: {
+  id: string;
+  label: string;
+  role: string;
+  description: string;
+  autonomy: "L0" | "L1" | "L2" | "L3" | "L4";
+  network: boolean;
+  planFirst: boolean;
+}[] = [
+  {
+    id: "engineer",
+    label: "engineer",
+    role: "Specialist",
+    description: "Writes and reviews code, runs it in the sandbox, fixes what breaks. Reads before it changes.",
+    autonomy: "L2",
+    network: false,
+    planFirst: false,
+  },
+  {
+    id: "researcher",
+    label: "researcher",
+    role: "Researcher",
+    description: "Searches, reads and cross-checks sources, then reports with citations. Says what it could not verify.",
+    autonomy: "L2",
+    network: true,
+    planFirst: true,
+  },
+  {
+    id: "writer",
+    label: "writer",
+    role: "Writer",
+    description: "Drafts, tightens and polishes prose - long-form or short. Matches the register asked for.",
+    autonomy: "L1",
+    network: false,
+    planFirst: false,
+  },
+  {
+    id: "operator",
+    label: "operator",
+    role: "Operator",
+    description: "Runs commands, leases vms, keeps the system moving. Reports what it did, not what it tried.",
+    autonomy: "L3",
+    network: true,
+    planFirst: true,
+  },
+];
+
 function NewAgentWizard() {
   const [open, setOpen] = createSignal(false);
   const [step, setStep] = createSignal(0);
@@ -145,8 +196,19 @@ function NewAgentWizard() {
   const [image, setImage] = createSignal(SANDBOX_IMAGES[0]);
   const [network, setNetwork] = createSignal(false);
   const [maxIterations, setMaxIterations] = createSignal(8);
+  const [maxDepth, setMaxDepth] = createSignal(2);
+  const [maxTokens, setMaxTokens] = createSignal(16000);
   const [planFirst, setPlanFirst] = createSignal(false);
   const [snapshot, setSnapshot] = createSignal(true);
+  const [tpl, setTpl] = createSignal<string | null>(null);
+  const applyTemplate = (t: (typeof AGENT_TEMPLATES)[number]) => {
+    setTpl(t.id);
+    setRole(t.role);
+    setDescription(t.description);
+    setAutonomy(t.autonomy);
+    setNetwork(t.network);
+    setPlanFirst(t.planFirst);
+  };
 
   const slug = (s: string) =>
     s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -158,8 +220,10 @@ function NewAgentWizard() {
   };
 
   const reset = () => {
-    setStep(0); setName(""); setRole(""); setId(""); setDescription("");
+    setStep(0); setName(""); setRole(""); setId(""); setDescription(""); setTpl(null);
     setModel("poolside/laguna-m.1"); setAutonomy("L2"); setImage(SANDBOX_IMAGES[0]); setNetwork(false);
+    setMaxDepth(2);
+    setMaxTokens(16000);
   };
 
   const create = () => {
@@ -176,6 +240,8 @@ function NewAgentWizard() {
         skills: [],
         sandbox: { enabled: true, image: image(), network: network(), memory: "512m", cpus: 1, snapshot: snapshot() },
         maxIterations: maxIterations(),
+        maxDepth: maxDepth(),
+        maxTokens: maxTokens(),
         planFirst: planFirst(),
         routine: { enabled: false, every: 60, prompt: "", lastRun: 0 },
       };
@@ -203,6 +269,18 @@ function NewAgentWizard() {
           </div>
 
           <Show when={step() === 0}>
+            <div class="set-field set-field-col">
+              <span>start from</span>
+              <div class="set-chips">
+                <For each={AGENT_TEMPLATES}>
+                  {(t) => (
+                    <button class={`chip ${tpl() === t.id ? "is-active" : ""}`} onClick={() => applyTemplate(t)}>
+                      {t.label}
+                    </button>
+                  )}
+                </For>
+              </div>
+            </div>
             <label class="set-field">
               <span>name</span>
               <input value={name()} onInput={(e) => setName(e.currentTarget.value)} placeholder="e.g. Hang Kasturi" />
@@ -277,6 +355,27 @@ function NewAgentWizard() {
               />
             </label>
             <label class="set-field">
+              <span>handoff depth</span>
+              <input
+                type="number"
+                min="0"
+                max="8"
+                value={maxDepth()}
+                onInput={(e) => setMaxDepth(Math.min(8, Math.max(0, Number(e.currentTarget.value) || 0)))}
+              />
+            </label>
+            <label class="set-field">
+              <span>output budget</span>
+              <input
+                type="number"
+                min="1000"
+                max="64000"
+                step="1000"
+                value={maxTokens()}
+                onInput={(e) => setMaxTokens(Math.min(64000, Math.max(1000, Number(e.currentTarget.value) || 16000)))}
+              />
+            </label>
+            <label class="set-field">
               <span>plan first</span>
               <input type="checkbox" checked={planFirst()} onChange={(e) => setPlanFirst(e.currentTarget.checked)} />
             </label>
@@ -286,7 +385,7 @@ function NewAgentWizard() {
             </label>
             <p class="muted small">
               each agent gets its own docker vm: {image()} · 512m · 1 cpu · network {network() ? "on" : "off"} ·{" "}
-              {maxIterations()} tool hops{planFirst() ? " · plans first" : ""}
+              {maxIterations()} tool hops · {maxDepth()} hops deep · {Math.round(maxTokens() / 1000)}k tokens{planFirst() ? " · plans first" : ""}
               {snapshot() ? " · kept between runs" : ""}
             </p>
           </Show>
@@ -326,11 +425,12 @@ function NewAgentWizard() {
 }
 
 function AgentsTab(props: { focus?: string; working?: (id: string) => boolean }) {
-  const [modelOptions, setModelOptions] = createSignal<string[]>([]);
+  const [modelOptions, setModelOptions] = createSignal<Provider[]>([]);
+  const modelValues = () => [...new Set(modelOptions().map((p) => p.model).filter(Boolean))];
   onMount(async () => {
     try {
       const m = await models();
-      setModelOptions([...new Set(m.providers.map((p) => p.model).filter(Boolean))]);
+      setModelOptions(m.providers);
     } catch {
       /* runtime offline - free-text still works */
     }
@@ -347,7 +447,7 @@ function AgentsTab(props: { focus?: string; working?: (id: string) => boolean })
   return (
     <div class="set-section">
       <datalist id="agent-models">
-        <For each={modelOptions()}>{(m) => <option value={m} />}</For>
+        <For each={modelValues()}>{(m) => <option value={m} />}</For>
       </datalist>
       <NewAgentWizard />
       <For each={roster()}>
@@ -414,6 +514,19 @@ function AgentsTab(props: { focus?: string; working?: (id: string) => boolean })
                 </For>
                 <span class="muted small">{AUTONOMY_LABEL[cfg()?.autonomy ?? "L2"]}</span>
               </div>
+              <label class="set-field">
+                <span>always accept handoffs</span>
+                <input
+                  type="checkbox"
+                  checked={cfg()?.trusted === true}
+                  onChange={(e) => setAgent(a.id, { trusted: e.currentTarget.checked })}
+                />
+              </label>
+              <p class="muted small">
+                {cfg()?.trusted
+                  ? "trusted — handoffs run as soon as they are proposed; untick to ask again."
+                  : "asks first: handoffs wait for you unless autonomy is L2 or higher."}
+              </p>
               <SandboxConsole agentId={a.id} />
             </div>
           );
@@ -615,9 +728,16 @@ function PairingCard(props: { onConfigured: (url: string) => Promise<void> }) {
         <button class="btn btn-primary" disabled={busy()} onClick={() => void pair()}>
           {busy() ? "pairing…" : "pair"}
         </button>
-        <button class="btn" disabled={busy()} onClick={() => void pair()}>sync now</button>
         <button class="btn btn-quiet" onClick={() => void unpair()}>unpair</button>
       </div>
+      {/* The receipt: what this desktop is actually bound to, not just what it tried. */}
+      <Show when={pairingInfo()}>
+        {(p) => (
+          <p class="muted small">
+            paired · {p().url} · protocol {p().protocol_version} · {p().tools} tools
+          </p>
+        )}
+      </Show>
       <Show when={note()}>
         <p class="muted small">{note()}</p>
       </Show>
@@ -840,9 +960,118 @@ function PluginsTab(props: { tg?: () => TgStatus; onTgChange?: (s: TgStatus) => 
 }
 
 
+/* Tools approved with "always": kept across restarts, forgettable here. */
+function AlwaysApprovedCard() {
+  const [tools, setTools] = createSignal<string[]>(loadAlwaysApproved());
+  const forget = (t: string) => {
+    const next = tools().filter((x) => x !== t);
+    setTools(next);
+    saveAlwaysApproved(next);
+  };
+  return (
+    <div class="set-card">
+      <div class="set-card-head">
+        <strong>auto-approved tools</strong>
+        <span class="muted small">approved with “always”; forget one and it asks again</span>
+      </div>
+      <Show
+        when={tools().length}
+        fallback={<p class="muted small">none - every gated call asks first.</p>}
+      >
+        <div class="set-chips">
+          <For each={tools()}>
+            {(t) => (
+              <button class="chip" title="forget this approval" onClick={() => forget(t)}>
+                {t} ✕
+              </button>
+            )}
+          </For>
+        </div>
+      </Show>
+    </div>
+  );
+}
+
 function AppTab() {
+  const [catalog, setCatalog] = createSignal<Provider[]>([]);
+  const [catalogActive, setCatalogActive] = createSignal("");
+  onMount(async () => {
+    try {
+      const m = await models();
+      setCatalog(m.providers);
+      setCatalogActive(m.active);
+    } catch {
+      /* runtime offline - the selects still show the saved pick */
+    }
+  });
+
+  const keyOf = (p: Provider) => `${p.id}:${p.model}`;
+  const modelKey = () =>
+    settings.app.provider && settings.app.model ? `${settings.app.provider}:${settings.app.model}` : "";
+  const chooseDefault = (key: string) => {
+    const p = catalog().find((x) => keyOf(x) === key);
+    if (!p) {
+      setApp("model", "");
+      setApp("provider", "");
+      return;
+    }
+    setApp("model", p.model);
+    setApp("provider", p.id);
+  };
+  const fallbackKey = () =>
+    settings.app.fallbackProvider && settings.app.fallbackModel
+      ? `${settings.app.fallbackProvider}:${settings.app.fallbackModel}`
+      : "";
+  const chooseFallback = (key: string) => {
+    const p = catalog().find((x) => keyOf(x) === key);
+    if (!p) {
+      setApp("fallbackModel", "");
+      setApp("fallbackProvider", "");
+      return;
+    }
+    setApp("fallbackModel", p.model);
+    setApp("fallbackProvider", p.id);
+  };
+  // A saved pick the runtime no longer lists stays visible instead of vanishing.
+  const withSaved = (saved: string, savedLabel: string, opts: { value: string; label: string }[]) =>
+    saved && !opts.some((o) => o.value === saved)
+      ? [{ value: saved, label: savedLabel }, ...opts]
+      : opts;
+  const defaultOptions = () =>
+    withSaved(modelKey(), `${settings.app.provider} · ${settings.app.model}`,
+      catalog().map((p) => ({ value: keyOf(p), label: `${p.id} · ${p.model}` })));
+  const fallbackOptions = () =>
+    withSaved(fallbackKey(), `${settings.app.fallbackProvider} · ${settings.app.fallbackModel}`,
+      catalog().map((p) => ({ value: keyOf(p), label: `${p.id} · ${p.model}` })));
+
   return (
     <div class="set-section">
+      <AlwaysApprovedCard />
+      <div class="set-card">
+        <div class="set-card-head">
+          <strong>inference</strong>
+          <span class="muted small">what every agent uses unless it has its own model</span>
+        </div>
+        <label class="set-field">
+          <span>default model</span>
+          <select onChange={(e) => chooseDefault(e.currentTarget.value)}>
+            <option value="" selected={!modelKey()}>runtime default{catalogActive() ? ` · ${catalogActive()}` : ""}</option>
+            <For each={defaultOptions()}>{(o) => <option value={o.value} selected={o.value === modelKey()}>{o.label}</option>}</For>
+          </select>
+        </label>
+        <label class="set-field">
+          <span>fallback model</span>
+          <select onChange={(e) => chooseFallback(e.currentTarget.value)}>
+            <option value="" selected={!fallbackKey()}>none - a failed call reports its error</option>
+            <For each={fallbackOptions()}>{(o) => <option value={o.value} selected={o.value === fallbackKey()}>{o.label}</option>}</For>
+          </select>
+        </label>
+        <p class="muted small">
+          the default fills in for every agent without its own model; the fallback is tried
+          once when that inference call fails (provider outage, dead key). an agent's own
+          model still wins over both.
+        </p>
+      </div>
       <div class="set-card">
         <Toggle
           label="Focus the composer"
