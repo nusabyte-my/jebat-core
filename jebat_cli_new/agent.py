@@ -5,7 +5,7 @@ and OpenClaude-style UX for coding tasks.
 
 from __future__ import annotations
 
-import json, re, textwrap, time
+import json, logging, re, textwrap, time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -14,6 +14,8 @@ from jebat_cli_new.providers import ProviderRegistry
 from jebat_cli_new.tools import TOOL_DEFINITIONS, execute_tool
 from jebat_cli_new.ux import TerminalUX
 from jebat.llm.token_usage import budget_input, usage_from_texts
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -903,8 +905,10 @@ class AgentLoop:
                             f"{raw_result}\n\n"
                             f"{reflexion.actionable_feedback}"
                         )
-                except Exception:
-                    pass
+                except Exception as exc:
+                    # The gate is advisory: its failure must not change the
+                    # tool result, but it must not be invisible either.
+                    logger.warning("reflexion gate failed for %s: %s", tool_name, exc)
                 if self.verbose:
                     TerminalUX.tool_card(tool_name, tool_args, raw_result, latency_ms=lat_ms, is_error=is_err)
 

@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthProvider, useAuth } from '@/lib/auth-provider';
+import { setRemember as setRememberStorage } from '@/store/auth';
 import { KeyRound } from 'lucide-react';
 
 function LoginForm() {
@@ -17,6 +18,7 @@ function LoginForm() {
   const [apiKey, setApiKey] = React.useState('');
   const [label, setLabel] = React.useState('');
   const [error, setError] = React.useState('');
+  const [remember, setRemember] = React.useState(false);
 
   React.useEffect(() => {
     if (isAuthenticated) router.replace('/dashboard/chat');
@@ -33,6 +35,7 @@ function LoginForm() {
       setError('That does not look like a JEBAT API key (min 16 chars, no spaces).');
       return;
     }
+    setRememberStorage(remember);
     setError('');
     login(key, '', {
       id: 'operator',
@@ -77,6 +80,14 @@ function LoginForm() {
                 onChange={(e) => setLabel(e.target.value)}
               />
             </div>
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              Remember this key on this device
+            </label>
             {error && <p className="text-sm text-red-600">{error}</p>}
             <Button type="submit" className="w-full">
               Connect

@@ -1,3 +1,6 @@
+// NEXT_PUBLIC_* is inlined into the client bundle at build time, so this URL
+// is public by construction: point it at the WebUI's own origin (or leave it
+// empty for same-origin) and never at a host that also serves other tenants.
 const API_BASE =
   (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) || '';
 
@@ -12,16 +15,25 @@ export interface ChatRequest {
   max_tokens?: number;
 }
 
-function authHeaders(): Record<string, string> {
-  try {
-    const raw = localStorage.getItem('jebat-auth');
-    if (!raw) return {};
-    const state = JSON.parse(raw).state ?? JSON.parse(raw);
-    if (state?.accessToken) return { Authorization: `Bearer ${state.accessToken}` };
-  } catch {
-    // Unauthenticated — backend decides what is public.
+/** The persisted auth record: sessionStorage by default, localStorage when "remember" was chosen. */
+function authRecord(): { state?: { accessToken?: string | null } } | null {
+  if (typeof window === 'undefined') return null;
+  for (const store of [sessionStorage, localStorage]) {
+    const raw = store.getItem('jebat-auth');
+    if (!raw) continue;
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed.state ?? parsed; // zustand's envelope, or the bare state
+    } catch {
+      continue; // one corrupt store must not hide a valid one in the other
+    }
   }
-  return {};
+  return null;
+}
+
+function authHeaders(): Record<string, string> {
+  const token = authRecord()?.state?.accessToken;
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
