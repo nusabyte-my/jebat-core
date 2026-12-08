@@ -331,6 +331,7 @@ from jebat.tools import register_tool  # noqa: E402 (intentional late import for
 register_tool(
     "sandbox_run",
     handler=sandbox_exec_python,
+    safety_tier="confirm",
     description="Execute Python code in an isolated Docker sandbox with resource limits, optional network access, and configurable timeout/image",
     schema={
         "type": "object",
@@ -495,6 +496,7 @@ def _agent_sandbox_tool(**kwargs: Any) -> str:
 register_tool(
     "agent_sandbox",
     handler=_agent_sandbox_tool,
+    safety_tier="confirm",
     description="Run Python code or a shell command inside this agent's own persistent Docker sandbox (one container per agent, keeps installed packages between calls)",
     schema={
         "type": "object",
