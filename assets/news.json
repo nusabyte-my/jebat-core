@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T22:09:36+00:00",
+  "updated": "2026-12-08T04:09:42+00:00",
   "cve": [
     {
       "id": "CVE-2026-145693",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "American Manufacturing Needs You, NVIDIA\u2019s Suppliers Say",
+      "url": "https://blogs.nvidia.com/blog/reindustrializing-america-advanced-semiconductors-supply-chains/",
+      "source": "NVIDIA",
+      "date": "2026-12-07T23:05+00:00",
+      "category": "Research",
+      "quote": "In many ways, the new industrial revolution underway can seem like something from a distant future.",
+      "summary": ""
+    },
+    {
+      "title": "NVIDIA Open Models Invite Researchers to Break Ground Across Fields",
+      "url": "https://blogs.nvidia.com/blog/neurips-open-models-research/",
+      "source": "NVIDIA",
+      "date": "2026-12-07T22:09+00:00",
+      "category": "Research",
+      "quote": "Researchers are best equipped to solve the problems that have long stumped their fields.",
+      "summary": "NVIDIA releases open models at NeurIPS for researchers to adapt and solve field-specific problems."
+    },
+    {
       "title": "A web app for running live transcription through Cohere Transcribe 2",
       "url": "https://simonwillison.net/2026/Dec/7/transcribe-2/",
       "source": "Simon Willison",
@@ -81,15 +99,6 @@
       "category": "Models",
       "quote": "I had Claude Opus 5.5 help build a web app for exercising the models which upgrades them to handle live transcription.",
       "summary": "Cohere released Transcribe 2, new speech-to-text models available as a web app for live transcription."
-    },
-    {
-      "title": "Introducing training, model deployment, and observability capabilities for SageMaker HyperPod EKS in SageMaker Studio",
-      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-training-model-deployment-and-observability-capabilities-for-sagemaker-hyperpod-eks-in-sagemaker-studio/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-07T21:20+00:00",
-      "category": "Research",
-      "quote": "Amazon SageMaker HyperPod now brings training job submission, model deployment, and observability into Amazon SageMaker Studio.",
-      "summary": "Amazon SageMaker HyperPod adds training job submission, model deployment, and observability features to Amazon SageMaker Studio."
     },
     {
       "title": "Nvidia, Microsoft, and OpenAI team up to connect AI agents",
@@ -101,13 +110,13 @@
       "summary": "Nvidia, Microsoft, OpenAI, and Notion team up to develop interoperable AI agent standards."
     },
     {
-      "title": "Sans AI font turns scraped web text into gibberish for AI bots",
-      "url": "https://the-decoder.com/sans-ai-font-turns-scraped-web-text-into-gibberish-for-ai-bots/",
-      "source": "The Decoder",
-      "date": "2026-12-07T20:39+00:00",
-      "category": "Research",
-      "quote": "Australia's RMIT University developed Sans AI, a font that makes text unreadable to AI bots while people can still read it normally.",
-      "summary": "RMIT University created Sans AI, a font that renders text unreadable to AI bots while still legible to humans."
+      "title": "Join Google and Kaggle\u2019s new AI Evaluation Intensive",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027/",
+      "source": "Google AI",
+      "date": "2026-12-07T18:00+00:00",
+      "category": "Industry",
+      "quote": "",
+      "summary": "Google and Kaggle launch a new AI Evaluation Intensive program."
     },
     {
       "title": "High-performance document and image search using a multi-tiered cache with Amazon Bedrock AgentCore and Amazon ElastiCache",
@@ -146,15 +155,6 @@
       "summary": "An agentic approach to foundation model development focuses on combining existing models with specific data and guardrails before potentially training custom models."
     },
     {
-      "title": "Burj Khalifa builder bets on AI agents and warns labs they'll face lawsuits if they can't keep their models in check",
-      "url": "https://the-decoder.com/burj-khalifa-builder-bets-on-ai-agents-and-warns-labs-theyll-face-lawsuits-if-they-cant-keep-their-models-in-check/",
-      "source": "The Decoder",
-      "date": "2026-12-07T15:37+00:00",
-      "category": "Industry",
-      "quote": "The article Burj Khalifa builder bets on AI agents and warns labs they'll face lawsuits if they can't keep their models in check appeared first on The Decoder .",
-      "summary": ""
-    },
-    {
       "title": "G42 CEO Peng Xiao warns global AI rules will arrive too late to stop a major cybersecurity or biotech incident",
       "url": "https://the-decoder.com/g42-ceo-peng-xiao-warns-global-ai-rules-will-arrive-too-late-to-stop-a-major-cybersecurity-or-biotech-incident/",
       "source": "The Decoder",
@@ -165,6 +165,42 @@
     }
   ],
   "news": [
+    {
+      "title": "Will AI Break Cryptography This Week?",
+      "url": "https://www.schneier.com/blog/archives/2026/11/will-ai-break-cryptography-this-week.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-08T02:44+00:00",
+      "category": "",
+      "quote": "Rumors are swirling about some cryptanalytic breakthrough from one of the AI frontier models.",
+      "summary": ""
+    },
+    {
+      "title": "Korea\u2019s national AI datacenter cracked through an insecure Nvidia driver",
+      "url": "https://www.theregister.com/security/2026/12/08/koreas-national-ai-datacenter-cracked-through-an-insecure-nvidia-driver/5315179",
+      "source": "The Register",
+      "date": "2026-12-08T01:44+00:00",
+      "category": "",
+      "quote": "Hypervisor breached, and guest VMs started to do odd things at NHN Cloud",
+      "summary": ""
+    },
+    {
+      "title": "CISA Adds Critical Azure API Flaw to KEV Catalog",
+      "url": "https://www.darkreading.com/vulnerabilities-threats/cisa-adds-critical-azure-api-flaw-kev-catalog",
+      "source": "Dark Reading",
+      "date": "2026-12-07T22:53+00:00",
+      "category": "",
+      "quote": "Microsoft already had issued a platform-side fix for the vulnerability in November, but key details remain unavailable.",
+      "summary": ""
+    },
+    {
+      "title": "Now we\u2019re starting to see AI bots fake sign-in credentials after learning from past attacks",
+      "url": "https://www.theregister.com/security/2026/12/07/now-were-starting-to-see-ai-bots-fake-sign-in-credentials-after-learning-from-past-attacks/5315159",
+      "source": "The Register",
+      "date": "2026-12-07T22:38+00:00",
+      "category": "",
+      "quote": "AI agent helps intruder raid a logistics firm and two insurers in 5 days",
+      "summary": ""
+    },
     {
       "title": "FBI: Artex Won't Wait for Human-Speed Containment Measures",
       "url": "https://www.darkreading.com/identity-access-management-security/fbi-artex-human-speed-containment-measures",
@@ -218,45 +254,18 @@
       "category": "",
       "quote": "",
       "summary": "An unknown threat actor breached Apereo CAS servers, stealing about 9,000 MFA secrets."
-    },
-    {
-      "title": "DoorDash data haul tops 273M email addresses",
-      "url": "https://www.theregister.com/security/2026/12/07/doordash-data-haul-tops-273m-email-addresses/5314992",
-      "source": "The Register",
-      "date": "2026-12-07T17:42+00:00",
-      "category": "",
-      "quote": "Some customers say Have I Been Pwned delivered their first warning, despite company's notification assurances",
-      "summary": "DoorDash customer data, including over 273 million email addresses, was exposed."
-    },
-    {
-      "title": "Ethereum Foundation flags BN254 as insecure and urges Tornado Cash withdrawals",
-      "url": "https://www.theregister.com/security/2026/12/07/ethereum-foundation-flags-bn254-as-insecure-and-urges-tornado-cash-withdrawals/5314941",
-      "source": "The Register",
-      "date": "2026-12-07T16:15+00:00",
-      "category": "",
-      "quote": "Warning concerns forged proofs that could unlock fraudulent payments, ordinary wallets remain unaffected",
-      "summary": "The Ethereum Foundation flagged BN254 as insecure, urging users to withdraw funds from Tornado Cash due to potential fraudulent payment risks."
-    },
-    {
-      "title": "\u26a1 Recap: Exchange 0-Day, iPhone Exploit Kits, AI-Powered Attacks, Fake MCP Servers and More",
-      "url": "https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
-      "source": "The Hacker News",
-      "date": "2026-12-07T16:12+00:00",
-      "category": "",
-      "quote": "How much can go wrong while you're doing everything you're supposed to?",
-      "summary": ""
-    },
-    {
-      "title": "Raising the stakes: Why trusted, action-grade data is non-negotiable for AI agents",
-      "url": "https://www.theregister.com/security/2026/12/07/sponsored-raising-the-stakes-why-trusted-action-grade-data-is-non-negotiable-for-ai-agents/5314650",
-      "source": "The Register",
-      "date": "2026-12-07T16:00+00:00",
-      "category": "",
-      "quote": "SPONSORED FEATURE: When AI moves from recommending actions to taking them, observability data must also evolve",
-      "summary": "AI requires reliable data for decision-making as it becomes more autonomous."
     }
   ],
   "tools": [
+    {
+      "title": "Palo Alto Networks AI Security Research Accepted to the NeurIPS 2026 Main Conference",
+      "url": "https://unit42.paloaltonetworks.com/neurips-conference-ai-security-research/",
+      "source": "Unit 42",
+      "date": "2026-12-07T23:00+00:00",
+      "category": "",
+      "quote": "Palo Alto Networks brings two original AI security papers to NeurIPS 2026, introducing new ways to test model alignment and safeguard AI evaluators.",
+      "summary": ""
+    },
     {
       "title": "7th December\u2013 Threat Intelligence Report",
       "url": "https://research.checkpoint.com/2026/7th-december-threat-intelligence-report/",
@@ -337,18 +346,36 @@
       "category": "",
       "quote": "Hacking HTML sanitizers In this post, I'll show you how I attacked fifteen popular HTML sanitizers.",
       "summary": "A researcher demonstrated how to exploit fifteen popular HTML sanitizers by manipulating DOM functions and overwriting HTML entities."
-    },
-    {
-      "title": "Pushing the Boundaries of PPL: EDR Tampering via PPLhost",
-      "url": "https://unit42.paloaltonetworks.com/bypassing-windows-ppl-pplhost/",
-      "source": "Unit 42",
-      "date": "2026-12-01T23:00+00:00",
-      "category": "",
-      "quote": "We made PPLhost as a PoC for BYOVSDLL and Custom Service Routine, allowing bypass of Windows Protected Process Light after admin compromise.",
-      "summary": "PPLhost was used to create a PoC for BYOVSDLL and Custom Service Routine, enabling bypass of Windows Protected Process Light through an admin compromise."
     }
   ],
   "ideas": [
+    {
+      "title": "EFF to Supreme Court: Apple Can\u2019t Evade Court Orders Meant to Protect Competition",
+      "url": "https://www.eff.org/deeplinks/2026/12/eff-supreme-court-apple-cant-evade-court-orders-meant-protect-competition",
+      "source": "EFF",
+      "date": "2026-12-08T02:58+00:00",
+      "category": "",
+      "quote": "When you buy a phone, even an iPhone, you should be able to learn about cheaper ways to purchase digital content, including subscriptions, premium app features, ebooks, and games.",
+      "summary": ""
+    },
+    {
+      "title": "Apps for Detecting Hidden Cameras Generally Don't Work, EFF Report Finds",
+      "url": "https://www.eff.org/press/releases/apps-detecting-hidden-cameras-generally-dont-work-eff-report-finds",
+      "source": "EFF",
+      "date": "2026-12-07T20:00+00:00",
+      "category": "",
+      "quote": "EFF found that, with a few exceptions, the apps did not detect the two hidden cameras installed for the test.",
+      "summary": ""
+    },
+    {
+      "title": "We Tested 20 Apps That Claim to Find Hidden Cameras: They Were Confusing, Often Unreliable, and Sometimes Useless",
+      "url": "https://www.eff.org/deeplinks/2026/12/we-tested-20-apps-claim-find-hidden-cameras-they-were-confusing-often-unreliable",
+      "source": "EFF",
+      "date": "2026-12-07T04:25+00:00",
+      "category": "",
+      "quote": "While surveillance is widespread in public spaces , most people expect privacy in their own homes, or in places they stay temporarily.",
+      "summary": ""
+    },
     {
       "title": "Data breach at Woolworths may be Australia\u2019s biggest ever \u2013 up to 14 million customers exposed",
       "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/data-breach-woolworths-australia-14-million-customers-exposed",
@@ -411,33 +438,6 @@
       "category": "",
       "quote": "Even Elon Musk was spreading the rumours over the Thanksgiving weekend.",
       "summary": "A quantum computer attack on RSA was not as serious as initially reported."
-    },
-    {
-      "title": "Chinese Police Contacted Members of WeChat Group Discussing Melbourne Vigil",
-      "url": "https://citizenlab.ca/chinese-police-contacted-members-of-wechat-group-discussing-melbourne-vigil/",
-      "source": "The Citizen Lab",
-      "date": "2026-12-02T20:55+00:00",
-      "category": "",
-      "quote": "Senior research fellow Jeffrey Knockel spoke with The Guardian about automated flagging mechanisms in WeChat.",
-      "summary": "Chinese police contacted members of a WeChat group discussing a Melbourne vigil."
-    },
-    {
-      "title": "A New Tactic for Copyright Trolls Emerges",
-      "url": "https://www.eff.org/deeplinks/2026/12/new-tactic-copyright-trolls-emerges",
-      "source": "EFF",
-      "date": "2026-12-01T20:39+00:00",
-      "category": "",
-      "quote": "It's already trivially easy to use copyright to censor critical speech.",
-      "summary": "The CASE Act established a Copyright Claims Board to handle copyright disputes and impose fines without going to traditional court."
-    },
-    {
-      "title": "Four Things a Bill Prohibiting Weaponized Police Drones and Robots Must Do",
-      "url": "https://www.eff.org/deeplinks/2026/11/four-things-bill-prohibiting-weaponized-police-drones-and-robots-must-do",
-      "source": "EFF",
-      "date": "2026-11-30T18:20+00:00",
-      "category": "",
-      "quote": "Recently, the issue of \u201ckiller robots\u201d in warfare took center stage at the United Nations\u2019 Conference on Certain Conventional Weapons.",
-      "summary": "The United Nations Conference on Certain Conventional Weapons was held to address the issue of autonomous weapon technology."
     }
   ],
   "hands_on": [
