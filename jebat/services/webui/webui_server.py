@@ -15,6 +15,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 from fastapi import (
     APIRouter,
@@ -1873,13 +1874,17 @@ async def skills_import(payload: dict):
 @webui_router.websocket("/webui/ws/{user_id}")
 async def websocket_endpoint(websocket: WebSocket, user_id: str):
     """WebSocket endpoint for real-time communication"""
+    # A browser WebSocket is not bound by CORS: any page the user visits can
+    # open this one, so the Origin must be ours (or absent, for non-browser
+    # clients). Same shape as the MCP server's origin guard.
+    origin = websocket.headers.get("origin", "")
+    if origin and urlsplit(origin).hostname not in {"localhost", "127.0.0.1", "::1", "0.0.0.0"}:
+        await websocket.close(code=4403, reason="cross-origin websocket refused")
+        return
     configured_key = os.getenv("JEBAT_API_KEY", "")
     if configured_key:
-        provided_key = (
-            websocket.query_params.get("api_key")
-            or websocket.headers.get("x-api-key")
-            or ""
-        )
+        # Header only: a key in the URL lands in proxy and access logs.
+        provided_key = websocket.headers.get("x-api-key", "")
         if not provided_key:
             auth_header = websocket.headers.get("authorization", "")
             if auth_header.lower().startswith("bearer "):
@@ -1906,7 +1911,14 @@ async def websocket_endpoint(websocket: WebSocket, user_id: str):
 
         while True:
             data = await websocket.receive_text()
-            message_data = json.loads(data)
+            try:
+                message_data = json.loads(data)
+            except json.JSONDecodeError:
+                await websocket.send_json({"type": "error", "error": "invalid JSON frame"})
+                continue
+            if not isinstance(message_data, dict):
+                await websocket.send_json({"type": "error", "error": "expected a JSON object"})
+                continue
 
             if message_data.get("type") == "chat":
                 try:
@@ -1953,7 +1965,9 @@ async def websocket_endpoint(websocket: WebSocket, user_id: str):
     except Exception as e:
         logger.error(f"WebSocket error: {e}")
     finally:
-        if user_id in active_connections:
+        # Only remove our own entry: a newer tab for the same user may have
+        # overwritten the registry entry, and deleting by key alone unlisted it.
+        if active_connections.get(user_id) is websocket:
             del active_connections[user_id]
 
 
