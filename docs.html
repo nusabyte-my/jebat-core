@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>JEBAT v8.5 Documentation — Guides, Deployment &amp; API Reference</title>
+<title>JEBAT v9.0 Documentation — Guides, Deployment &amp; API Reference</title>
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="JEBAT" />
 <meta property="og:title" content="JEBAT Documentation" />
@@ -14,9 +14,7 @@
 <meta name="theme-color" content="#F7F4EE" />
 <link rel="icon" type="image/png" href="assets/favicon.png" />
 <link rel="apple-touch-icon" href="assets/jebat-app-icon.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&amp;family=Inter:wght@300;400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=keris" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 <style>
 /* Hallmark · pre-emit critique: P4 H4 E5 S4 R4 V4 — docs re-skin, jebat-creative light DNA (locked palette) */
@@ -28,7 +26,7 @@
   --jc-grad:linear-gradient(135deg,#B26832 0%,#C97A40 48%,#D58A4A 100%);
   --jc-sh-ink:0 12px 28px -12px rgba(20,24,22,.14);
   --jc-ease:cubic-bezier(.22,.61,.36,1); --jc-dur:.18s;
-  --jc-display:'Space Grotesk',sans-serif; --jc-body:'Inter',sans-serif; --jc-mono:'IBM Plex Mono',monospace;
+  --jc-display:'Poppins',sans-serif; --jc-body:'Lato',sans-serif; --jc-mono:'IBM Plex Mono',monospace;
   --jc-s2:16px; --jc-s3:24px; --jc-s4:32px;
   /* aliases for docs' legacy names */
   --void:var(--jc-ink); --graphite:var(--jc-ink); --surface:var(--jc-card);
@@ -79,6 +77,15 @@ nav.scrolled{box-shadow:0 1px 8px rgba(20,24,22,.08);border-bottom-color:transpa
 
 /* ── LAYOUT: sidebar + content ── */
 .docs-layout{max-width:1200px;margin:0 auto;padding:var(--jc-s4) var(--jc-s3);display:grid;grid-template-columns:250px minmax(0,1fr);gap:var(--jc-s4);align-items:start}
+.toc{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow-y:auto;padding:4px 0 4px 12px;border-left:1px solid var(--jc-line);font-size:12px}
+.toc-title{font-family:var(--jc-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--jc-copper);margin-bottom:8px}
+.toc a{display:block;padding:3px 0;color:var(--jc-slate);line-height:1.35}
+.toc a:hover,.toc a.on{color:var(--jc-ink)}
+.toc a.h3{padding-left:12px;font-size:11px;opacity:.85}
+.anchor{margin-left:6px;color:var(--jc-copper);opacity:0;font-weight:400;text-decoration:none}
+h2:hover .anchor,h3:hover .anchor{opacity:1}
+.kbd{font-family:var(--jc-mono);font-size:.85em;border:1px solid var(--jc-line);border-radius:4px;padding:0 4px}
+figure.mermaid{background:var(--jc-card);border:1px solid var(--jc-line);border-radius:12px;padding:12px;overflow-x:auto;margin:12px 0}
 .sidebar{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow-y:auto;border:1px solid var(--jc-line);border-radius:14px;background:var(--jc-card);padding:var(--jc-s2);box-shadow:0 1px 3px rgba(20,24,22,.05)}
 .sidebar-group{margin-bottom:14px}
 .sidebar-group:last-child{margin-bottom:0}
@@ -89,6 +96,8 @@ nav.scrolled{box-shadow:0 1px 8px rgba(20,24,22,.08);border-bottom-color:transpa
 .content{min-width:0}
 .content section{padding:26px 0;border-bottom:1px dashed var(--jc-line)}
 .content section:last-child{border-bottom:none}
+@media(min-width:1280px){.docs-layout{grid-template-columns:250px minmax(0,1fr) 200px}}
+@media(max-width:1279px){.toc{display:none}}
 @media(max-width:920px){.docs-layout{grid-template-columns:1fr}.sidebar{position:static;max-height:none}}
 
 /* ── TYPOGRAPHY ── */
@@ -157,7 +166,7 @@ footer{border-top:1px solid var(--jc-line);padding:36px 0 28px;margin-top:var(--
 <!-- NAV -->
 <nav>
 <div class="nav-inner">
-  <a href="/" class="logo" aria-label="JEBAT Home"><picture><source type="image/webp" srcset="assets/Jebat-Transparent-ink.webp"><img src="assets/Jebat-Transparent-ink.png" alt="JEBAT" width="44" height="30"></picture><span class="logo-word">JEBAT</span><span class="logo-tag">v8.4.0</span></a>
+  <a href="/" class="logo" aria-label="JEBAT Home"><picture><source type="image/webp" srcset="assets/Jebat-Transparent-ink.webp"><img src="assets/Jebat-Transparent-ink.png" alt="JEBAT" width="44" height="30"></picture><span class="logo-word">JEBAT</span><span class="logo-tag">v9.0.0</span></a>
   <ul class="nav-links" id="navLinks">
     <li><a href="/">Home</a></li>
     <li><a href="/docs" class="active" aria-current="page">Docs</a></li>
@@ -181,7 +190,7 @@ footer{border-top:1px solid var(--jc-line);padding:36px 0 28px;margin-top:var(--
   <p>Installation guides, deployment playbooks, LLM provider configuration, memory systems, agent orchestration, MCP integration, security, API reference, architecture, CLI commands, and troubleshooting for the sovereign AI platform.</p>
   <div class="search-bar">
     <i class="fa-solid fa-magnifying-glass"></i>
-    <input type="text" id="docSearch" placeholder="Search documentation..." oninput="filterDocs()" />
+    <input type="text" id="docSearch" placeholder="Search documentation...  ( / )" oninput="filterDocs()" aria-label="Search documentation" />
   </div>
 </div>
 </section>
@@ -226,7 +235,7 @@ footer{border-top:1px solid var(--jc-line);padding:36px 0 28px;margin-top:var(--
 <main class="content" id="docContent">
 
 <div class="info-box note">
-  <strong>ℹ️ Version:</strong> This page documents JEBAT <strong>8.4.0</strong> (the
+  <strong>ℹ️ Version:</strong> This page documents JEBAT <strong>9.0.0</strong> (the
   <code>jebat</code> Python package) and MCP protocol revision
   <strong>2026-07-28</strong>. Every command, route and count below was checked
   against the running codebase — see <a href="#cli-commands">CLI Commands</a> for
@@ -248,7 +257,7 @@ footer{border-top:1px solid var(--jc-line);padding:36px 0 28px;margin-top:var(--
   <a href="#guide-mcp" class="card">
     <div class="card-icon"><i class="fa-solid fa-plug"></i></div>
     <h4>MCP for your IDE</h4>
-    <p>Point Cursor, VS Code or Claude at the stdio server or the hosted endpoint. 118 tools.</p>
+    <p>Point Cursor, VS Code or Claude at the stdio server or the hosted endpoint. 165 tools.</p>
     <span class="arrow">Read guide →</span>
   </a>
   <a href="#deploy-docker" class="card">
@@ -308,7 +317,7 @@ footer{border-top:1px solid var(--jc-line);padding:36px 0 28px;margin-top:var(--
 <span class="cmd">... | bash -s -- --cli</span>             <span class="comment"># CLI only (default)</span>
 <span class="cmd">... | bash -s -- --mcp</span>             <span class="comment"># CLI + MCP server + IDE config helper</span>
 <span class="cmd">... | bash -s -- --mcp-only</span>        <span class="comment"># MCP server only, skip CLI/inference</span>
-<span class="cmd">... | bash -s -- --desktop</span>         <span class="comment"># CLI + Electron desktop launcher</span>
+<span class="cmd">... | bash -s -- --desktop</span>         <span class="comment"># CLI + Desktop surface (Tauri app)</span>
 <span class="cmd">... | bash -s -- --all</span>             <span class="comment"># everything above</span>
 <span class="cmd">... | bash -s -- --no-inference</span>    <span class="comment"># skip the local Ollama/llama.cpp stack</span>
 <span class="cmd">... | bash -s -- --yes --quiet</span>     <span class="comment"># non-interactive (CI / headless)</span></pre>
@@ -320,7 +329,7 @@ footer{border-top:1px solid var(--jc-line);padding:36px 0 28px;margin-top:var(--
 <span class="cmd">pip install -e .</span>
 
 <span class="comment"># Verify</span>
-<span class="cmd">python -c "import jebat_cli_new; print(jebat_cli_new.__version__)"</span>   <span class="comment"># -&gt; 8.5.0</span></pre>
+<span class="cmd">python -c "import jebat_cli_new; print(jebat_cli_new.__version__)"</span>   <span class="comment"># -&gt; 9.0.0</span></pre>
 
 <div class="info-box warning">
   <strong>⚠️ PyPI name collision:</strong> <code>pip install jebat</code> installs an
@@ -783,10 +792,10 @@ they do not publish a self-awarded score.</p>
 <!-- ═══════════════ GUIDE: MCP ═══════════════ -->
 <section id="guide-mcp">
 <h2>MCP Integration</h2>
-<p>JEBAT is a native Model Context Protocol server. The verified v8.5.0 build exposes
-<strong>141 tools</strong> in its default local registry, plus workflow resources and prompts.
+<p>JEBAT is a native Model Context Protocol server. The verified 9.0.0 build exposes
+<strong>165 tools</strong> in its default local registry (161 callable at the default tiers), plus workflow resources and prompts.
 It accepts protocol revisions <code>2024-11-05</code>, <code>2025-03-26</code>,
-<code>2025-06-18</code>, and <code>2026-07-28</code>. Enabled integrations and allowlists
+<code>2025-06-18</code>, <code>2025-11-25</code>, and <code>2026-07-28</code>. Enabled integrations and allowlists
 can change the available tool set.</p>
 
 <div class="info-box note">
@@ -1058,7 +1067,7 @@ others, and so the whole stack can run with no external network dependency.</p>
 <table>
   <thead><tr><th>Layer</th><th>Components</th><th>Implementation</th></tr></thead>
   <tbody>
-    <tr><td><strong>Interface</strong></td><td>WebUI · CLI · MCP server (118 tools) · REST API · SDKs</td><td>Python, TypeScript</td></tr>
+    <tr><td><strong>Interface</strong></td><td>WebUI · CLI · MCP server (165 tools) · REST API · SDKs</td><td>Python, TypeScript</td></tr>
     <tr><td><strong>Agents</strong></td><td>ReAct loop · Ultra-Think · 17-role swarm · Reflexion gates</td><td>Python asyncio</td></tr>
     <tr><td><strong>Cognition</strong></td><td>6-type memory · autoMimpi consolidation · SelfLearn</td><td>JSON store + embeddings</td></tr>
     <tr><td><strong>Data</strong></td><td>Ghost DB · TimescaleDB + pgvector · Redis cache</td><td>SQLite + sqlite-vec, Postgres</td></tr>
@@ -1277,6 +1286,9 @@ Windows (adds bash to <code>PATH</code>) or run inside WSL.</p>
 </section>
 
 </main>
+
+<!-- RIGHT-RAIL TOC (filled by script) -->
+<nav class="toc" id="toc" aria-label="On this page"></nav>
 </div>
 </div>
 
@@ -1321,13 +1333,123 @@ window.addEventListener('scroll', () => {
   });
 }, { passive: true });
 
-// Search filter
+// Search filter: section AND sidebar, and it says when nothing matches.
 function filterDocs() {
-  const query = document.getElementById('docSearch').value.toLowerCase();
+  const query = document.getElementById('docSearch').value.trim().toLowerCase();
+  let shown = 0;
   document.querySelectorAll('.content section').forEach(section => {
-    if (!query) { section.style.display = ''; return; }
-    section.style.display = section.textContent.toLowerCase().includes(query) ? '' : 'none';
+    const hit = !query || section.textContent.toLowerCase().includes(query);
+    section.style.display = hit ? '' : 'none';
+    if (hit) shown++;
   });
+  document.querySelectorAll('.sidebar-link').forEach(link => {
+    const target = document.querySelector(link.getAttribute('href'));
+    const hit = !query || (target ? target.textContent : '').toLowerCase().includes(query)
+      || link.textContent.toLowerCase().includes(query);
+    link.style.display = hit ? '' : 'none';
+  });
+  let empty = document.getElementById('noResults');
+  if (!empty) {
+    empty = document.createElement('p');
+    empty.id = 'noResults';
+    empty.textContent = 'Nothing matches that search.';
+    document.querySelector('.content').prepend(empty);
+  }
+  empty.style.display = query && !shown ? '' : 'none';
+}
+
+// '/' focuses search from anywhere (unless already typing in a field).
+window.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    document.getElementById('docSearch')?.focus();
+  }
+  if (e.key === 'Escape' && document.activeElement.id === 'docSearch') {
+    document.activeElement.value = ''; filterSearchReset();
+  }
+});
+
+function filterSearchReset() {
+  document.getElementById('docSearch').value = '';
+  filterDocs();
+}
+
+// Every h2/h3 gets an anchor link, and the right rail lists them with scroll-spy.
+(function buildToc() {
+  const toc = document.getElementById('toc');
+  const content = document.querySelector('.content');
+  if (!toc || !content) return;
+  const heads = content.querySelectorAll('h2, h3');
+  if (!heads.length) { toc.remove(); return; }
+  const title = document.createElement('div');
+  title.className = 'toc-title';
+  title.textContent = 'On this page';
+  toc.appendChild(title);
+  heads.forEach((h, i) => {
+    if (!h.id) {
+      h.id = 'h-' + i + '-' + (h.textContent || '').trim().toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    }
+    const a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    if (h.tagName === 'H3') a.className = 'h3';
+    toc.appendChild(a);
+    const anchor = document.createElement('a');
+    anchor.className = 'anchor';
+    anchor.href = '#' + h.id;
+    anchor.textContent = '¶';
+    anchor.setAttribute('aria-label', 'Link to this section');
+    h.appendChild(anchor);
+  });
+  const links = toc.querySelectorAll('a');
+  const spy = () => {
+    let current = '';
+    heads.forEach(h => { if (window.scrollY >= h.offsetTop - 140) current = h.id; });
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + current));
+  };
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+
+// Copy button on every code block.
+document.querySelectorAll('pre').forEach(pre => {
+  const btn = document.createElement('button');
+  btn.textContent = 'copy';
+  btn.setAttribute('aria-label', 'Copy this code');
+  btn.style.cssText = 'position:absolute;top:6px;right:6px;font-family:var(--jc-mono);font-size:10px;padding:2px 8px;border:1px solid var(--jc-line);border-radius:6px;background:var(--jc-card);color:var(--jc-slate);cursor:pointer;opacity:0;transition:opacity .15s';
+  pre.style.position = 'relative';
+  pre.appendChild(btn);
+  pre.addEventListener('mouseenter', () => btn.style.opacity = '1');
+  pre.addEventListener('mouseleave', () => btn.style.opacity = '0');
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? pre.textContent.replace(/copy$/, ''));
+      btn.textContent = 'copied';
+    } catch { btn.textContent = 'select + copy'; }
+    setTimeout(() => btn.textContent = 'copy', 1200);
+  });
+});
+
+// Mermaid diagrams render when the library can be fetched; the source stays readable if not.
+document.querySelectorAll('pre.mermaid, figure.mermaid').forEach(el => {
+  if (!el.textContent.trim()) return;
+  el.dataset.src = el.textContent;
+});
+if (document.querySelector('[data-src]')) {
+  const script = document.createElement('script');
+  script.type = 'module';
+  script.textContent = `
+    try {
+      const m = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      m.default.initialize({ startOnLoad: false });
+      for (const el of document.querySelectorAll('[data-src]')) {
+        const { svg } = await m.default.render('m-' + Math.random().toString(36).slice(2), el.dataset.src);
+        el.innerHTML = svg;
+      }
+    } catch {}
+  `;
+  document.body.appendChild(script);
 }
 </script>
 </body>

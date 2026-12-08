@@ -4,7 +4,7 @@ JEBAT can act as a local Model Context Protocol (MCP) server from a full workspa
 
 The supported entry point is `python ./jebat-mcp`. The npm launcher is for the CLI and does not itself host MCP. Remote MCP deployments must be self-hosted and protected by authentication.
 
-The server negotiates MCP protocol versions `2024-11-05`, `2025-03-26`, `2025-06-18`, and `2026-07-28` (stateless). The v2026-07-28 stateless architecture eliminates session bindings — each request is self-contained, enabling horizontal scaling behind standard load balancers. In addition to tools, it exposes workflow resources and governed prompts so an IDE can recover context before acting.
+The server negotiates MCP protocol versions `2024-11-05`, `2025-03-26`, `2025-06-18`, `2025-11-25`, and `2026-07-28` (stateless). The v2026-07-28 stateless architecture eliminates session bindings — each request is self-contained, enabling horizontal scaling behind standard load balancers. In addition to tools, it exposes workflow resources and governed prompts so an IDE can recover context before acting.
 
 ## Quick Setup
 
@@ -159,6 +159,53 @@ python ./jebat-mcp --transport stdio
 ```
 Best for local IDE connections.
 
+### Tool packs and profiles
+
+One server, many audiences. `--pack` narrows what a client sees to a named set of tools, and
+`--profile` is one word for the common switches:
+
+```bash
+# Only SEO tools, for a website-intelligence client
+python ./jebat-mcp --pack seo
+
+# Security tools only, read-only: nothing that writes runs
+python ./jebat-mcp --pack security --profile readonly
+
+# Everything, as before
+python ./jebat-mcp --pack all --profile full
+```
+
+| Pack | Tools |
+|---|---|
+| `dev` | files, terminal, processes, browser, search, vision, image, todo, clarify, execute_code |
+| `seo` | `seo_*` |
+| `security` | `pentest_*`, `cve_*` and the security surfaces |
+| `memory` | memory, sessions, recall, project facts, mimpi, selflearn |
+| `agents` | agent, delegate, harness, swarm, fleet, cron, goal |
+| `mcp` | MCP client/server management, connectors, auth |
+| `all` | every pack |
+
+`--profile readonly` hides every writing tool (the same as `JEBAT_MCP_READ_ONLY=1`);
+`--profile assessor` selects the security pack (active testing still needs a signed scope
+record, see `JEBAT_ONLINE_UPGRADE_PLAN.md`); `--profile full` is no narrowing. An exact
+`JEBAT_MCP_TOOLS_ALLOW` list still narrows a pack further, and a pack narrows an allowlist.
+
+### Jobs: long tool calls without blocking the IDE
+
+A scan or a crawl takes minutes; JSON-RPC takes one request at a time. Start it as a job and
+collect it later:
+
+| Method | Params | Answers |
+|---|---|---|
+| `jobs/start` | `{name, arguments}` | the job (`jobId`, `state`, timings); runs the tool in the background |
+| `jobs/status` | `{jobId}` | `state` (`running`/`done`/`error`/`cancelled`), `startedAt`, `endedAt`, `elapsedMs` |
+| `jobs/result` | `{jobId}` | the status plus the tool's own answer once finished |
+| `jobs/cancel` | `{jobId}` | the status after cancelling |
+
+A job runs the same `tools/call` path, so packs, the read-only filter and approval tiers
+apply to it exactly as to a direct call. At most 8 run at once; finished jobs are kept for an
+hour.
+
 ### HTTP (SSE)
 ```bash
 python ./jebat-mcp --transport http --host 127.0.0.1 --port 8099
@@ -233,6 +280,10 @@ JEBAT MCP operates as an active sovereign harness rather than a passive tool ser
 | `TYPESAFE_API_KEY` | TypeSafe Jev API key for advisor tools | - (local fallback) |
 | `TYPESAFE_BASE_URL` | TypeSafe API base URL | `https://api.typesafe.ai` |
 | `JEBAT_MCP_PORT` | Deployment-defined HTTP port | 8099 |
+| `JEBAT_MCP_TOKEN` | Required to bind a non-loopback host; every HTTP request must carry it (`Authorization: Bearer …` or `x-api-key`) | - |
+| `JEBAT_MCP_READ_ONLY` | `1` exposes only `auto`-tier tools; writing tools disappear from `tools/list` and are refused at `tools/call` | - |
+| `JEBAT_MCP_TOOLS_ALLOW` | Comma-separated tool names to expose (all when unset) | - |
+| `JEBAT_MCP_MAX_RESULT_CHARS` | Cap on one tool/resource/prompt result; the full text moves to an artifact | 12000 |
 
 ## Troubleshooting
 

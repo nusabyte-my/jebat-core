@@ -1,0 +1,10 @@
+{
+  "id": "noindex-leak",
+  "title": "Why is my page not indexed?",
+  "detail": "Checks noindex, canonical, and crawler policy on the fixture, then repairs the cause.",
+  "target_type": "website",
+  "default_target": "http://127.0.0.1:3100",
+  "mode": "auto",
+  "visibility": "n/a",
+  "expected": ["noindex"]
+}

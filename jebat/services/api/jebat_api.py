@@ -20,7 +20,10 @@ import logging
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query, status
+import hmac
+import os
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Security, status
+from fastapi.security import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -31,20 +34,63 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Create FastAPI app
+# Auth: the API is reachable from the internet (nginx proxies /api/ to this
+# process), so every route requires the key -- the same JEBAT_API_KEY the rest
+# of the stack uses. Header only (a key in the URL lands in access logs).
+# /health stays open: a load balancer has to reach it without a secret.
+_api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+async def require_api_key(
+    request: Request,
+    api_key: Optional[str] = Security(_api_key_header),
+) -> None:
+    """Reject a request without the configured key; open when none is set (local dev)."""
+    if request.url.path == "/api/v1/health":
+        return
+    expected = os.getenv("JEBAT_API_KEY", "")
+    if not expected:
+        return
+    provided = api_key or ""
+    if not provided:
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            provided = auth[7:].strip()
+    if not provided or not hmac.compare_digest(provided.encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail="API key required or invalid")
+
+
+def principal() -> str:
+    """The authenticated tenant id for this deployment.
+
+    One deployment serves one operator (one JEBAT_API_KEY), so the principal
+    is configured, not negotiated: JEBAT_API_USER names the tenant this key
+    belongs to. Routes must use this instead of a caller-supplied user_id --
+    otherwise any id-shaped string chooses whose memories are read or written.
+    """
+    return os.getenv("JEBAT_API_USER", "default")
+
+
 app = FastAPI(
     title="JEBAT API",
     description="JEBAT AI Assistant - REST API",
     version="1.0.0",
     docs_url="/api/docs",
     redoc_url="/api/redoc",
+    dependencies=[Depends(require_api_key)],
 )
 
 # CORS middleware
+# CORS: credentials (cookies) are off -- auth is the X-API-Key header, which a
+# cross-origin caller can only set if the origin is allowed -- so the origin
+# list can be explicit instead of "*" + credentials (a combination browsers
+# refuse and every security review flags).
+_cors_origins = [o.strip() for o in os.getenv("JEBAT_CORS_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Configure appropriately for production
-    allow_credentials=True,
+    allow_origins=_cors_origins or ["https://jebat.online", "http://localhost:8787", "http://127.0.0.1:8787"],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -483,7 +529,6 @@ async def get_metrics():
 
 @app.get("/api/v1/memories", response_model=List[MemoryResponse], tags=["Memory"])
 async def list_memories(
-    user_id: str = Query(..., description="User identifier"),
     limit: int = Query(10, ge=1, le=100, description="Maximum results"),
     query: Optional[str] = Query(None, description="Search query"),
 ):
@@ -499,13 +544,17 @@ async def list_memories(
         )
 
     try:
+        from jebat.core.memory.scoping import assert_scoped, scope_for
+
+        scope = scope_for(principal())  # a missing or wildcard id is refused, never "everyone"
         if query:
-            # Search memories
+            # Search memories, inside the tenant's scope only.
             memories = jebat_components["memory_manager"].search(
                 query=query,
-                user_id=user_id,
+                user_id=scope.user_id,
                 limit=limit,
             )
+            assert_scoped(memories, scope)  # the manager filters; this is the guard that it did
         else:
             # List all memories (simplified - would need actual implementation)
             memories = []
@@ -515,7 +564,7 @@ async def list_memories(
                 id=getattr(m, "memory_id", str(i)),
                 content=m.content if hasattr(m, "content") else str(m),
                 layer=getattr(m, "layer", "M1_EPISODIC"),
-                user_id=user_id,
+                user_id=scope.user_id,
                 created_at=datetime.now(timezone.utc).isoformat(),
                 heat_score=getattr(m, "heat_score", 0.5),
             )
@@ -524,9 +573,10 @@ async def list_memories(
 
     except Exception as e:
         logger.error(f"List memories error: {e}")
+        # Never echo internal exception text: it carries paths and provider details.
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e),
+            detail="memory listing failed; see the server log",
         )
 
 
@@ -546,33 +596,36 @@ async def store_memory(request: MemoryStoreRequest):
     try:
         from jebat.core.memory.layers import MemoryLayer
 
-        # Map layer string to MemoryLayer
+        # Reject an unknown layer: silently storing it elsewhere makes a bad
+        # request look successful.
         try:
             layer = MemoryLayer(request.layer)
         except ValueError:
-            layer = MemoryLayer.M1_EPISODIC
+            raise HTTPException(status_code=400, detail=f"unknown memory layer: {request.layer}")
 
-        # Store memory
+        # Store memory for the authenticated principal, never the body's id.
         memory_id = await jebat_components["memory_manager"].store(
             content=request.content,
             layer=layer,
-            user_id=request.user_id,
+            user_id=principal(),
         )
 
         return MemoryResponse(
             id=memory_id,
             content=request.content,
             layer=request.layer,
-            user_id=request.user_id,
+            user_id=principal(),
             created_at=datetime.now(timezone.utc).isoformat(),
             heat_score=0.8,
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Store memory error: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e),
+            detail="memory store failed; see the server log",
         )
 
 
@@ -636,9 +689,18 @@ async def chat(request: ChatRequest):
 
         decision = classify_prompt_with_hang_nadim(request.message)
         if decision.route in {"swarm", "legendary_swarm"}:
+            # A swarm turn runs code as its tenant: no tenant, no run.
+            from jebat.core.memory.scoping import ScopeError, scope_for
+
+            try:
+                tenant = scope_for(principal()).user_id
+            except ScopeError as e:
+                # A configured tenant that fails validation is an operator
+                # error: the message names what is wrong with JEBAT_API_USER.
+                raise HTTPException(status_code=500, detail=str(e))
             response_text, swarm_result, _orchestrator = await _run_swarm_prompt(
                 request.message,
-                user_id=request.user_id or "default",
+                user_id=tenant,
             )
             agreement = 0.0
             if isinstance(swarm_result.result, dict):
@@ -686,9 +748,22 @@ async def chat(request: ChatRequest):
                 security_layer=security_layer,
             )
 
+        # Sensitivity decides where this prompt may run: secret content never
+        # leaves this machine, private content stays local unless the policy
+        # allows otherwise. No provider for it means a refusal, not a fallback.
+        from jebat.config import load_config
+        from jebat.llm.routing import RoutingPolicy, decide
+
+        route = decide(request.message, RoutingPolicy.from_config(load_config()))
+        if route.provider is None:
+            from fastapi import HTTPException
+
+            raise HTTPException(status_code=403, detail={"refused": route.reason, "level": route.level})
         response_text, _used_provider, active_config, generation_meta = await generate_chat_reply(
             prompt=request.message,
             mode=request.mode,
+            provider_override=route.provider.name,
+            model_override=route.model or None,
             return_metadata=True,
         )
         elapsed = time.time() - start
@@ -716,7 +791,7 @@ async def chat(request: ChatRequest):
         logger.error("Chat error: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
+            detail="chat failed; see the server log",
         ) from exc
 
 
@@ -967,7 +1042,7 @@ async def openai_chat_completion(request: OpenAIChatRequest):
         logger.error(f"OpenAI chat completion error: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e),
+            detail="chat completion failed; see the server log",
         )
 
 
@@ -1022,7 +1097,7 @@ async def plan_swarm_task(request: SwarmTaskRequest):
         logger.error("Swarm plan error: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
+            detail="swarm planning failed; see the server log",
         ) from exc
 
 
@@ -1086,8 +1161,371 @@ async def execute_swarm_task(request: SwarmTaskRequest):
         logger.error("Swarm execution error: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
+            detail="swarm execution failed; see the server log",
         ) from exc
+
+
+
+# ==================== Game Studio ====================
+
+
+class GameCompileRequest(BaseModel):
+    """Compile a prompt into a GameSpec (and optionally audit or build it)."""
+
+    prompt: str = Field(..., description="What the game is, in words")
+    engine: str = Field("phaser", description="phaser or godot")
+    genre: str = Field("", description="Lock the genre instead of inferring it")
+
+
+class GameBuildRequest(GameCompileRequest):
+    """Build a compiled game to disk and play it headlessly."""
+
+    out_dir: str = Field(..., description="Where to write the project")
+    playtest: bool = Field(True, description="Run the headless playtest (web)")
+
+
+@app.post("/api/v1/game/compile", tags=["Game Studio"])
+async def game_compile(request: GameCompileRequest):
+    """Compile a prompt to a validated GameSpec and return the anti-slop audit."""
+    from jebat.features.game_studio.design import audit_spec
+    from jebat.features.game_studio.spec import compile_spec
+
+    try:
+        spec = compile_spec(
+            request.prompt, engine=request.engine, locks={"genre": request.genre} if request.genre else None
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {
+        "spec": spec.model_dump(),
+        "digest": spec.digest(),
+        "audit": audit_spec(spec).report(),
+    }
+
+
+@app.post("/api/v1/game/build", tags=["Game Studio"])
+async def game_build_endpoint(request: GameBuildRequest):
+    """Write a compiled game to disk and play it headlessly -- one call."""
+    import asyncio
+
+    from jebat.features.game_studio.studio import build_game
+
+    try:
+        result = await asyncio.to_thread(
+            build_game, request.prompt, request.out_dir, request.engine, 0, request.playtest
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return result.to_dict()
+
+
+class CharacterRequest(BaseModel):
+    """Generate a seeded character."""
+
+    prompt: str = Field(..., description="Who the character is")
+    archetype: str = Field("", description="Override the inferred archetype")
+    seed: int = Field(0, description="Same prompt and seed, same person")
+
+
+class NpcRequest(BaseModel):
+    """Generate a seeded NPC and play it a few turns."""
+
+    prompt: str = Field(..., description="Who the NPC is")
+    seed: int = Field(0)
+    ticks: int = Field(3, ge=1, le=10, description="Runtime turns to play")
+
+
+class BalanceRequest(BaseModel):
+    """Simulate a seeded progression."""
+
+    seed: int = Field(0)
+    sessions: int = Field(400, ge=1, le=5000)
+    prompt: str = Field("", description="Optional label for the progression")
+
+
+@app.post("/api/v1/game/character", tags=["Game Studio"])
+async def game_character_endpoint(request: CharacterRequest):
+    """A seeded CharacterSpec: silhouette, palette, stats, skills, faction, voice."""
+    from jebat.features.game_studio.characters import generate_character
+
+    try:
+        character = generate_character(request.prompt, archetype=request.archetype, seed=request.seed)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"character": character.model_dump(), "digest": character.digest()}
+
+
+@app.post("/api/v1/game/npc", tags=["Game Studio"])
+async def game_npc_endpoint(request: NpcRequest):
+    """A seeded NPCSpec and its runtime's first decisions against a sample world."""
+    from jebat.features.game_studio.characters import generate_npc
+    from jebat.features.game_studio.npc_runtime import NpcRuntime, World
+
+    try:
+        spec = generate_npc(request.prompt, seed=request.seed)
+        runtime = NpcRuntime(spec)
+        events = [runtime.tick(World(player_near=i % 2 == 0, hour=8 + i)) for i in range(request.ticks)]
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"npc": spec.model_dump(), "digest": spec.digest(), "events": events}
+
+
+@app.post("/api/v1/game/balance", tags=["Game Studio"])
+async def game_balance_endpoint(request: BalanceRequest):
+    """A seeded progression simulation: pacing, gold range, inflation and deadlock flags."""
+    from jebat.features.game_studio.progression import generate_progression, simulate
+
+    try:
+        spec = generate_progression(prompt=request.prompt, seed=request.seed)
+        report = simulate(spec, seed=request.seed, sessions=request.sessions)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"specDigest": spec.digest(), "report": report}
+
+
+class WorldRequest(BaseModel):
+    """Generate a seeded world."""
+
+    seed: int = Field(0)
+    prompt: str = Field("", description="Optional theme for the world")
+    width: int = Field(32, ge=4, le=256)
+    height: int = Field(18, ge=4, le=128)
+
+
+@app.post("/api/v1/game/world", tags=["Game Studio"])
+async def game_world_endpoint(request: WorldRequest):
+    """A seeded WorldSpec with its regions, navigation, factions and ASCII map."""
+    from jebat.features.game_studio.world import generate_world, render_world
+
+    try:
+        world = generate_world(request.seed, request.prompt, request.width, request.height)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"world": world.model_dump(), "digest": world.digest(), "map": render_world(world)}
+
+
+class ArenaRequest(BaseModel):
+    """Sweep one game across seeds and play every run."""
+
+    prompt: str = Field(..., description="What the game is, in words")
+    seeds: List[int] = Field(default_factory=lambda: [1, 2, 3, 4], description="Which seeds to play")
+    engine: str = Field("phaser", description="phaser or godot")
+
+
+@app.post("/api/v1/game/arena", tags=["Game Studio"])
+async def game_arena_endpoint(request: ArenaRequest):
+    """Build the same game once per seed and play each headlessly -- one row per seed."""
+    import asyncio
+
+    from jebat.features.game_studio.studio import playtest_sweep
+
+    seeds = request.seeds[:20]
+    if not seeds:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="give at least one seed")
+    try:
+        rows = await asyncio.to_thread(playtest_sweep, request.prompt, seeds, request.engine)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    won = sum(1 for r in rows if r.get("won"))
+    return {"rows": rows, "won": won, "played": len(rows)}
+
+
+class DuelRequest(BaseModel):
+    """A seeded duel between two stat blocks."""
+
+    player: Dict[str, int] = Field(default_factory=lambda: {"hp": 60, "attack": 40})
+    enemy: Dict[str, int] = Field(default_factory=lambda: {"hp": 60, "attack": 40})
+    seed: int = Field(0)
+
+
+@app.post("/api/v1/game/duel", tags=["Game Studio"])
+async def game_duel_endpoint(request: DuelRequest):
+    """One duel, plus the expected damage both sides deal -- the mechanics lab's numbers."""
+    from jebat.features.game_studio.progression import dps, duel
+
+    try:
+        result = duel(request.player, request.enemy, seed=request.seed)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {
+        "duel": result,
+        "dps": {
+            "player": round(dps(request.player.get("attack", 10), request.enemy.get("defense", 0)), 2),
+            "enemy": round(dps(request.enemy.get("attack", 10), request.player.get("defense", 0)), 2),
+        },
+    }
+
+
+class NpcTranscriptRequest(BaseModel):
+    """Play an NPC for a few turns against a changing world."""
+
+    prompt: str = Field(..., description="Who the NPC is")
+    seed: int = Field(0)
+    turns: int = Field(5, ge=1, le=20)
+    player_near_every: int = Field(2, ge=1, le=10, description="The player is near on every Nth turn")
+
+
+@app.post("/api/v1/game/npc/transcript", tags=["Game Studio"])
+async def game_npc_transcript_endpoint(request: NpcTranscriptRequest):
+    """An NPC's turns with the memories each one recalled and its decisions."""
+    from jebat.features.game_studio.characters import generate_npc
+    from jebat.features.game_studio.npc_runtime import NpcRuntime, World
+
+    try:
+        spec = generate_npc(request.prompt, seed=request.seed)
+        runtime = NpcRuntime(spec)
+        worlds = [
+            World(player_near=(i % request.player_near_every == 0), hour=8 + (i % 12))
+            for i in range(request.turns)
+        ]
+        turns = runtime.transcript(worlds)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"npc": spec.model_dump(), "digest": spec.digest(), "turns": turns}
+
+
+class IdeationRequest(BaseModel):
+    """Several directions for one prompt."""
+
+    prompt: str = Field(..., description="What the game is, in words")
+    n: int = Field(3, ge=1, le=10)
+    seed: int = Field(0)
+
+
+@app.post("/api/v1/game/ideas", tags=["Game Studio"])
+async def game_ideas_endpoint(request: IdeationRequest):
+    """Distinct game directions for a prompt: genre, hook, mechanic remix, scope."""
+    from jebat.features.game_studio.ideation import ideas
+
+    try:
+        out = ideas(request.prompt, n=request.n, seed=request.seed)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"ideas": [i.to_dict() for i in out]}
+
+
+class ReleaseRequest(BaseModel):
+    """Export a built project as a release."""
+
+    prompt: str = Field(..., description="The game's prompt, as built")
+    project_dir: str = Field(..., description="The built project's directory")
+    out_dir: str = Field(..., description="Where the archive goes")
+    version: str = Field("0.1.0")
+    engine: str = Field("phaser")
+
+
+@app.post("/api/v1/game/release", tags=["Game Studio"])
+async def game_release_endpoint(request: ReleaseRequest):
+    """Audit a project's assets, write its notes, and pack it into a release archive."""
+    import asyncio
+
+    from jebat.features.game_studio.export import export_project
+    from jebat.features.game_studio.spec import compile_spec
+
+    try:
+        spec = compile_spec(request.prompt, engine=request.engine)
+        release = await asyncio.to_thread(
+            export_project, spec, request.project_dir, request.out_dir, request.version
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return release.to_dict()
+
+
+class ArtRequest(BaseModel):
+    """A style bible and a sprite sheet for a prompt's game."""
+
+    prompt: str = Field(..., description="What the game is, in words")
+    engine: str = Field("phaser")
+    render: str = Field("procedural", description="procedural, or diffusion when a ComfyUI server runs")
+
+
+@app.post("/api/v1/game/art", tags=["Game Studio"])
+async def game_art_endpoint(request: ArtRequest):
+    """The style bible (palette, computed contrast, typography, dos/donts) and the sprite sheet."""
+    from jebat.features.game_studio.art import sprite_sheet, style_bible
+    from jebat.features.game_studio.spec import compile_spec
+
+    try:
+        spec = compile_spec(request.prompt, engine=request.engine)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return {"specDigest": spec.digest(), "bible": style_bible(spec).to_dict(), "spriteSheet": sprite_sheet(spec)}
+
+
+class VoiceRequest(BaseModel):
+    """Speak one NPC line."""
+
+    text: str = Field(..., min_length=1, max_length=300)
+
+
+@app.post("/api/v1/game/voice", tags=["Game Studio"])
+async def game_voice_endpoint(request: VoiceRequest):
+    """One NPC line as WAV (base64), or a 503 when no voice is installed."""
+    import asyncio
+    import base64
+
+    from jebat.features.game_studio.voice import speak
+
+    data = await asyncio.to_thread(speak, request.text)
+    if data is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="no voice installed: put a piper model in ~/.jebat/voices (or set JEBAT_VOICE_DIR)",
+        )
+    return {"wav": base64.b64encode(data).decode(), "bytes": len(data)}
+
+
+@app.get("/api/v1/game/image-status", tags=["Game Studio"])
+async def game_image_status_endpoint():
+    """Whether a ComfyUI server is reachable; sprites are procedural either way."""
+    from jebat.features.game_studio.image_gen import comfyui_status
+
+    return comfyui_status()
+
+
+@app.post("/api/v1/game/sprites", tags=["Game Studio"])
+async def game_sprites_endpoint(request: ArtRequest):
+    """Every entity kind in the game as a real PNG (base64), drawn from its palette."""
+    import asyncio
+    import base64
+
+    from jebat.features.game_studio.image_gen import sprite_set
+    from jebat.features.game_studio.spec import compile_spec
+
+    try:
+        spec = compile_spec(request.prompt, engine=request.engine)
+    except Exception as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    if request.render == "diffusion":
+        from jebat.features.game_studio.image_gen import comfyui_generate, comfyui_status
+
+        if not comfyui_status()["available"]:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="no ComfyUI server: sprites are procedural only (set COMFYUI_HOST or run one)",
+            )
+        try:
+            out = await asyncio.to_thread(
+                comfyui_generate,
+                f"{spec.artBible.get('direction', '')} game sprite sheet, {spec.genre}, {spec.coreLoop[:120]}",
+                size=256,
+                steps=8,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+        return {
+            "specDigest": spec.digest(),
+            "render": "diffusion",
+            "checkpoint": out["checkpoint"],
+            "images": {"concept": base64.b64encode(out["png"]).decode()},
+        }
+    sprites = sprite_set(spec)
+    return {
+        "specDigest": spec.digest(),
+        "render": "procedural",
+        "sprites": {kind: base64.b64encode(data).decode() for kind, data in sprites.items()},
+    }
 
 
 # ==================== Run Server ====================
@@ -1096,9 +1534,11 @@ async def execute_swarm_task(request: SwarmTaskRequest):
 if __name__ == "__main__":
     import uvicorn
 
+    # reload is a development feature (it also cannot work with a pre-built
+    # app object): opt in with JEBAT_API_RELOAD=1, never on by default.
     uvicorn.run(
-        "jebat_api:app",
+        "jebat.services.api.jebat_api:app",
         host="0.0.0.0",
         port=8000,
-        reload=True,
+        reload=os.getenv("JEBAT_API_RELOAD", "").strip() in ("1", "true", "yes"),
     )

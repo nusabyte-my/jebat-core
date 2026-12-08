@@ -1,0 +1,90 @@
+{
+  "repo": "muse-agent",
+  "file_count": 255,
+  "source_bytes": 2137446,
+  "ext_breakdown": {
+    ".py": 157,
+    ".md": 32,
+    ".js": 16,
+    ".tsx": 14,
+    ".yml": 10,
+    ".json": 8,
+    ".mjs": 6,
+    ".sh": 5,
+    ".ts": 4,
+    ".toml": 2,
+    ".yaml": 1
+  },
+  "key_files": [
+    ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/workflows/ci.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/welcome.yml",
+    ".mcp.json",
+    ".pre-commit-config.yaml",
+    "AGENTS.md",
+    "SECURITY.md",
+    "SKILLS.md",
+    "assets/engine/tools.py",
+    "open-dots/backend/alembic/versions/4e8a1c7d9b30_add_thread_turn_event_approval_tables.py",
+    "open-dots/backend/alembic/versions/886de26d100e_create_user_sandbox_table.py",
+    "open-dots/backend/alembic/versions/a0fc8f4f82e5_create_permission_rule_table.py",
+    "open-dots/backend/alembic/versions/d2fc641cb3d1_add_permission_ask_table.py",
+    "open-dots/backend/app/core/config.py",
+    "open-dots/backend/app/db/models/approval.py",
+    "open-dots/backend/app/db/models/permission_ask.py",
+    "open-dots/backend/app/db/models/permission_rule.py",
+    "open-dots/backend/app/db/models/user_sandbox.py",
+    "open-dots/backend/app/routers/permission.py",
+    "open-dots/backend/app/routers/providers.py",
+    "open-dots/backend/app/routers/sandbox.py",
+    "open-dots/backend/app/schemas/permission.py",
+    "open-dots/backend/app/schemas/sandbox.py",
+    "open-dots/backend/app/services/local_access_policy.py",
+    "open-dots/backend/app/services/local_approval_broker.py",
+    "open-dots/backend/app/services/permission_ask_service.py",
+    "open-dots/backend/app/services/permission_service.py",
+    "open-dots/backend/app/services/provider_adapter.py",
+    "open-dots/backend/app/services/thread_runtime.py",
+    "open-dots/backend/app/services/user_sandbox_service.py",
+    "open-dots/backend/tests/core/test_config.py",
+    "open-dots/backend/tests/routers/test_local_tools.py",
+    "open-dots/backend/tests/routers/test_providers.py",
+    "open-dots/backend/tests/routers/test_sandbox_recovery.py",
+    "open-dots/backend/tests/services/test_local_access_policy.py",
+    "open-dots/backend/tests/services/test_local_approval_broker.py",
+    "open-dots/backend/tests/services/test_local_tools_runner.py",
+    "open-dots/backend/tests/services/test_local_tools_stream.py",
+    "open-dots/backend/tests/services/test_permission_ask_service.py",
+    "open-dots/backend/tests/services/test_permission_deadline.py",
+    "open-dots/backend/tests/services/test_permission_service.py",
+    "open-dots/backend/tests/services/test_thread_runtime.py",
+    "open-dots/backend/tests/services/thread_harness.py",
+    "open-dots/frontend/AGENTS.md",
+    "open-dots/frontend/next.config.ts",
+    "open-dots/frontend/tsconfig.json",
+    "skills/muse-computer-use/SKILL.md",
+    "skills/reverse-engineer-anything/SKILL.md",
+    "tools.py"
+  ],
+  "manifests": {
+    "package.json": [
+      {
+        "path": "open-dots/frontend/package.json",
+        "head": "{\n  \"name\": \"frontend\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"next dev\",\n    \"build\": \"next build\",\n    \"start\": \"next start\",\n    \"lint\": \"eslint\"\n  },\n  \"dependencies\": {\n    \"next\": \"16.3.5\",\n    \"react\": \"19.2.8\",\n    \"react-dom\": \"19.2.8\"\n  },\n  \"devDependencies\": {\n    \"@tailwindcss/postcss\": \"^4\",\n    \"@types/node\": \"^20\",\n    \"@types/react\": \"^19\",\n    \"@types/react-dom\": \"^19\",\n    \"eslint\": \"^9\",\n    \"eslint-config-next\": \"16.3.5\",\n    \"tailwindcss\": \"^4\",\n    \"typescript\": \"^5\"\n  }\n}\n"
+      }
+    ],
+    "pyproject.toml": [
+      {
+        "path": "pyproject.toml",
+        "head": "[build-system]\nrequires = [\"setuptools>=61.0\", \"wheel\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[project]\nname = \"muse-agent\"\nversion = \"1.0.0\"\ndescription = \"The Autonomous Hybrid Desktop & Mobile Agent Runtime\"\nreadme = \"README.md\"\nrequires-python = \">=3.10\"\nlicense = { text = \"MIT\" }\nauthors = [\n    { name = \"Raghav Khandal\", email = \"raghavkhandal72@gmail.com\" }\n]\nkeywords = [\n    \"muse-agent\",\n    \"muse-agents\",\n    \"ai-agent\",\n    \"autonomous-agents\",\n    \"computer-use\",\n    \"cua\",\n    \"reverse-engineering\",\n    \"mcp\",\n    \"swarm\",\n    \"android-agent\",\n    \"ollama\"\n]\nclassifiers = [\n    \"Development Status :: 5 - Production/Stable\",\n    \"Intended Audience :: Developers\",\n    \"License :: OSI Approved :: MIT License\",\n    \"Operating System :: OS Independent\",\n    \"Programming Language :: Python :: 3\",\n    \"Programming Language :: Python :: 3.10\",\n    \"Programming Language :: Python :: 3.11\",\n    \"Programming Language :: Python :: 3.12\",\n    \"Topic :: Scientific/Engineering :: Artificial Intelligence\",\n    \"Topic :: Software Development :: Libraries :: Application Frameworks\"\n]\ndependencies = [\n    \"requests>=2.28.0\",\n    \"pillow>=9.5.0\",\n    \"pyautogui>=0.9.54\",\n    \"websockets>=11.0\",\n    \"cryptography>=41.0.0\"\n]\n\n[project.urls]\nHomepage = \"https://raghavkhandal72-coder.github.io/muse-agent/\"\nRepository = \"https://github.com/raghavkhandal72-coder/muse-agent\"\nIssues = \"https://github.com/raghavkhandal72-coder/muse-agent/issues\"\nChangelog = \"https://github.com/raghavkhandal72-coder/muse-agent/releases\"\n\n[project.scripts]\nmuse = \"cli:main\"\nmuse-agent = \"cli:main\"\nmuse-server = \"cli:server_cmd\"\n"
+      }
+    ],
+    "requirements.txt": [
+      {
+        "path": "requirements.txt",
+        "head": "pyautogui>=0.9.54\npillow>=10.0.0\npywebview>=4.0.0\nselenium>=4.15.0\npyinstaller>=6.0.0\nrequests>=2.31.0\npython-dotenv>=1.0.0\n"
+      }
+    ]
+  }
+}

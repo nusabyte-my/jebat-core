@@ -5,30 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Install JEBAT — Sovereign Agent OS</title>
     <meta name="description" content="Install JEBAT Agent OS in one command. CLI, MCP server, IDE integration, and local inference stack.">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/jebat-theme.css?v=20260909_copper">
+    <link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=keris">
     <style>
+        /* Home is the design core: light paper canvas, same as index.html. */
         :root {
-            --canvas: #080a09;
-            --surface: #141816;
-            --card: #1a1f1c;
-            --border: rgba(240, 234, 223, 0.09);
-            --border-bright: rgba(201, 122, 64, 0.35);
-            --cyan: #c97a40;
-            --cyan-dim: rgba(201, 122, 64, 0.12);
-            --cyan-glow: rgba(201, 122, 64, 0.28);
-            --purple: #d58a4a;
-            --purple-dim: rgba(213, 138, 74, 0.12);
-            --green: #2f6f55;
-            --green-dim: rgba(47, 111, 85, 0.18);
-            --amber: #d58a4a;
-            --red: #c96b57;
-            --text: #f0eadf;
-            --text-body: #99a39e;
-            --text-dim: rgba(153, 163, 158, 0.45);
-            --font-display: 'Space Grotesk', sans-serif;
-            --font-body: 'Inter', sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
+            --canvas: var(--jc-paper);
+            --surface: var(--jc-card);
+            --card: var(--jc-card);
+            --border: var(--jc-line);
+            --border-bright: var(--jc-copper);
+            --cyan: var(--jc-accent-strong);
+            --cyan-dim: var(--jc-copper-soft);
+            --cyan-glow: var(--jc-copper-glow);
+            --purple: var(--jc-bara-ink);
+            --purple-dim: var(--jc-copper-soft);
+            --green: var(--jc-pucuk-ink);
+            --green-dim: var(--jc-pucuk-soft);
+            --amber: var(--jc-bara-ink);
+            --amber-dim: var(--jc-copper-soft);
+            --red: var(--jc-error);
+            --text: var(--jc-ink);
+            --text-body: var(--jc-slate);
+            --text-dim: var(--jc-slate);
+            --font-display: var(--jc-display);
+            --font-body: var(--jc-body);
+            --font-mono: var(--jc-mono);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { background: var(--canvas); color: var(--text); font-family: var(--font-body); line-height: 1.6; }
@@ -71,7 +72,8 @@
         .code-block .string { color: var(--green); }
 
         /* Table */
-        table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+        .table-wrap { overflow-x: auto; margin: 16px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 0; min-width: 480px; }
         th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
         th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); }
 
@@ -88,10 +90,11 @@
         .feature-list li::before { content: '✓'; color: var(--green); font-weight: 600; flex-shrink: 0; }
 
         /* Tabs */
-        .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
-        .tab { padding: 12px 20px; font-size: 14px; font-weight: 500; color: var(--text-dim); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; scrollbar-width: thin; }
+        .tab { padding: 12px 20px; font-size: 14px; font-weight: 500; color: var(--text-dim); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; flex: none; }
         .tab:hover { color: var(--text); }
         .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+        .code-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
@@ -112,7 +115,7 @@
 <!-- Hero -->
 <section class="hero">
     <div class="container">
-        <div class="hero-badge">v8.2.0 — Now Available</div>
+        <div class="hero-badge">v9.0.0 — Now Available</div>
         <h1>Install <span style="color:var(--cyan)">JEBAT</span></h1>
         <p>Sovereign Agent Operating System. One command. Three surfaces. Your data never leaves your network.</p>
 
@@ -125,10 +128,19 @@
             <button class="copy-btn" onclick="navigator.clipboard.writeText('curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash')">Copy</button>
         </div>
 
+        <div class="install-box">
+            <div class="install-label">Assisted setup — detects everything, asks before each step</div>
+            <div class="install-cmd">
+                <span class="comment"># Windows · macOS · Linux (no bash needed on Windows)</span><br>
+                npx @nusabyte/jebat setup
+            </div>
+            <button class="copy-btn" onclick="navigator.clipboard.writeText('npx @nusabyte/jebat setup')">Copy</button>
+        </div>
+
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
             <span class="badge badge-green">MIT Licensed</span>
             <span class="badge badge-cyan">Air-Gapped</span>
-            <span class="badge badge-purple">47 MCP Tools</span>
+            <span class="badge badge-purple">165 MCP Tools</span>
             <span class="badge badge-amber">17 LLM Providers</span>
         </div>
     </div>
@@ -147,9 +159,14 @@
                 <p>Interactive REPL, one-shot chat, code generation, agent execution, Ultra-Think with 7 reasoning modes.</p>
             </div>
             <div class="card">
+                <div class="card-icon"><img src="assets/jebat-desktop-avatar.png" alt="" width="40" height="40" loading="lazy" style="border-radius:8px;"></div>
+                <h3>JEBAT Desktop</h3>
+                <p>The Balai workspace as a native app (Tauri 2 + SolidJS, Linux / macOS / Windows): agents, channels, sandboxed Forge, inbox, ledger -- and a rail that opens the full WebUI dashboard in its own window.</p>
+            </div>
+            <div class="card">
                 <div class="card-icon">🔌</div>
                 <h3>MCP Server</h3>
-                <p>47 tools over stdio, HTTP (port 8206), and Streamable HTTP. Works with VS Code, Cursor, Zed, Windsurf, JetBrains.</p>
+                <p>165 tools over stdio, HTTP (port 8206), and Streamable HTTP. Works with VS Code, Cursor, Zed, Windsurf, JetBrains.</p>
             </div>
             <div class="card">
                 <div class="card-icon">🧠</div>
@@ -183,9 +200,23 @@
 
         <div class="tabs">
             <div class="tab active" onclick="showTab('default')">Default</div>
+            <div class="tab" onclick="showTab('desktop')">Desktop</div>
             <div class="tab" onclick="showTab('mcp')">MCP Server</div>
             <div class="tab" onclick="showTab('all')">Everything</div>
             <div class="tab" onclick="showTab('minimal')">Minimal</div>
+        </div>
+
+        <div id="tab-desktop" class="tab-content">
+            <div class="code-block">
+                <pre><span class="comment"># CLI + Desktop surface</span>
+<span class="cmd">curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash -s -- <span class="flag">--desktop</span></span></pre>
+            </div>
+            <ul class="feature-list">
+                <li>Everything in default</li>
+                <li>JEBAT Desktop launcher (Balai workspace: agents, channels, Forge, inbox, ledger)</li>
+                <li>The rail opens the full WebUI dashboard in its own window</li>
+                <li>Native on Linux, macOS and Windows (Tauri 2)</li>
+            </ul>
         </div>
 
         <div id="tab-default" class="tab-content active">
@@ -198,7 +229,7 @@
                 <li>17 LLM providers with auto-failover</li>
                 <li>Local inference stack (Ollama + llama.cpp)</li>
                 <li>6-type memory system</li>
-                <li>47 MCP tools (stdio mode)</li>
+                <li>165 MCP tools (stdio mode)</li>
             </ul>
         </div>
 
@@ -258,6 +289,25 @@
 <span class="comment"># Or install globally</span>
 <span class="cmd">npm install -g @nusabyte/jebat</span>
 <span class="cmd">jebat repl</span></pre>
+        </div>
+
+        <div class="code-block">
+            <pre><span class="comment"># Preview what setup would do (changes nothing)</span>
+<span class="cmd">npx @nusabyte/jebat setup --dry-run</span>
+
+<span class="comment"># CI / non-interactive</span>
+<span class="cmd">npx @nusabyte/jebat setup --yes</span></pre>
+        </div>
+    </div>
+</section>
+
+<!-- Install workflow -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Installation workflow</h2>
+        <p class="section-desc">What <code>npx @nusabyte/jebat setup</code> does, end to end.</p>
+        <div style="background:var(--bg-card, #12121a); border:1px solid var(--line, #2a2a3a); border-radius:14px; padding:16px; overflow-x:auto;">
+            <img src="assets/install-flow.svg" alt="JEBAT assisted installation workflow: run launcher, detect environment and IDEs, install runtime if Python missing, write MCP config after asking, verify with jebat doctor" style="max-width:100%; height:auto; display:block;">
         </div>
     </div>
 </section>
@@ -344,7 +394,7 @@
 <section class="section">
     <div class="container">
         <h2 class="section-title">Skills & Tools</h2>
-        <p class="section-desc">47 MCP tools across 12 categories. Everything exposed via MCP protocol.</p>
+        <p class="section-desc">165 MCP tools across 12 categories. Everything exposed via MCP protocol.</p>
 
         <table>
             <thead>
@@ -409,6 +459,7 @@ function showTab(name) {
     event.target.classList.add('active');
     document.getElementById('tab-' + name).classList.add('active');
 }
+document.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'table-wrap'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
 </script>
 
 </body>

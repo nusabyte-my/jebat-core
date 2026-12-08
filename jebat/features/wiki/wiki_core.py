@@ -28,6 +28,13 @@ WIKI_DIR = Path.home() / ".jebat" / "wiki"
 PAGES_DIR = WIKI_DIR / "pages"
 DB_PATH = WIKI_DIR / "index.db"
 
+
+# `learning_records.kind` is a closed set enforced by a SQLite CHECK. A new
+# kind must be added HERE, in the CHECK below, and in `_migrate_learning_kinds`
+# (an existing DB keeps the CHECK it was created with — SQLite cannot ALTER a
+# CHECK in place, so the table is rebuilt when its CHECK is the old shape).
+LEARNING_RECORD_KINDS = ("dream", "advice", "session_report")
+LEARNING_KIND_CHECK_SQL = "kind TEXT NOT NULL CHECK(kind IN (" + ", ".join(f"'{k}'" for k in LEARNING_RECORD_KINDS) + "))"
 # Regex for [[wikilinks]]
 WIKILINK_RE = re.compile(r"\[\[([^]]+)\]\]")
 
@@ -113,7 +120,7 @@ class WikiStore:
                 id INTEGER PRIMARY KEY,
                 record_id TEXT NOT NULL UNIQUE,
                 project_root TEXT NOT NULL,
-                kind TEXT NOT NULL CHECK(kind IN ('dream', 'advice')),
+                %s,
                 source_id TEXT NOT NULL,
                 title TEXT NOT NULL,
                 content TEXT NOT NULL,
@@ -146,9 +153,69 @@ class WikiStore:
                 evidence TEXT NOT NULL,
                 updated_at REAL NOT NULL
             );
-        """)
+        """ % LEARNING_KIND_CHECK_SQL)
         conn.commit()
         conn.close()
+        self._migrate_learning_kinds()
+
+    def _migrate_learning_kinds(self) -> None:
+        """Rebuild `learning_records` when its CHECK predates the current kind set.
+
+        `CREATE TABLE IF NOT EXISTS` never touches an existing table, so a DB
+        created before `session_report` existed keeps `CHECK(kind IN
+        ('dream','advice'))` forever and rejects the new kind at INSERT. SQLite
+        cannot alter a CHECK; the standard rebuild applies: rename, create fresh,
+        copy, drop, restore index, rebuild FTS. Idempotent — a DB already on the
+        current shape is left untouched.
+        """
+        conn = self._get_conn()
+        try:
+            row = conn.execute(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND name='learning_records'"
+            ).fetchone()
+            if row is None or all(f"'{kind}'" in row[0] for kind in LEARNING_RECORD_KINDS):
+                return
+            # legacy_alter_table=ON stops SQLite from retargeting the
+            # learning_feedback FK at the renamed table during ALTER … RENAME.
+            # Without it the FK follows to learning_records_old and dangles once
+            # that is dropped (foreign_keys=OFF only suspends enforcement, not
+            # reference rewriting).
+            conn.executescript("PRAGMA foreign_keys=OFF; PRAGMA legacy_alter_table=ON;")
+            conn.executescript(
+                """
+                ALTER TABLE learning_records RENAME TO learning_records_old;
+                CREATE TABLE learning_records (
+                    id INTEGER PRIMARY KEY,
+                    record_id TEXT NOT NULL UNIQUE,
+                    project_root TEXT NOT NULL,
+                    %s,
+                    source_id TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    evidence_json TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    updated_at REAL NOT NULL,
+                    UNIQUE(project_root, kind, source_id)
+                );
+                INSERT INTO learning_records SELECT * FROM learning_records_old;
+                DROP TABLE learning_records_old;
+                CREATE INDEX learning_records_scope
+                    ON learning_records(project_root, kind, updated_at DESC);
+                """
+                % LEARNING_KIND_CHECK_SQL
+            )
+            # FTS is external-content keyed on rowid; copied rows kept their ids,
+            # so one rebuild restores every entry with no gaps.
+            conn.execute("INSERT INTO learning_fts(learning_fts) VALUES('rebuild')")
+            conn.executescript("PRAGMA legacy_alter_table=OFF; PRAGMA foreign_keys=ON;")
+            conn.commit()
+            print(
+                "Wiki index migration: learning_records rebuilt for the current kind set.",
+                file=sys.stderr,
+            )
+        finally:
+            conn.close()
 
     def _get_conn(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self._db_path))
@@ -556,8 +623,8 @@ class WikiStore:
                         title: str, content: str, payload: dict, evidence_ids: list[str]) -> str:
         """Idempotent evidence write, including its full-text index, in one transaction."""
         root = self._learning_root(project_root)
-        if kind not in {"dream", "advice"}:
-            raise ValueError("Unknown learning record kind")
+        if kind not in LEARNING_RECORD_KINDS:
+            raise ValueError(f"Unknown learning record kind (expected one of {', '.join(LEARNING_RECORD_KINDS)})")
         if not all(isinstance(value, str) and value.strip() for value in (source_id, title, content)):
             raise ValueError("Learning source, title, and content must be non-empty strings")
         if not isinstance(payload, dict) or not isinstance(evidence_ids, list) or not all(isinstance(value, str) for value in evidence_ids):
@@ -581,44 +648,111 @@ class WikiStore:
             """, (record_id, root, kind, source_id, title, content, payload_json, evidence_json, now, now))
         return record_id
 
-    def search_learning(self, project_root: str, query: str = "", kind: str = "", limit: int = 10) -> dict[str, Any]:
-        """Literal-token full-text search, always confined to one canonical root."""
+    def search_learning(self, project_root: str, query: str = "", kind: str = "", limit: int = 10,
+                        include_pages: bool = True) -> dict[str, Any]:
+        """Literal-token full-text search, always confined to one canonical root.
+
+        The KB holds two disjoint FTS indexes:
+
+          * ``learning_fts``  — dream reports and advice (machine record IDs)
+          * ``pages_fts``     — wiki pages, which carry the actual substance
+
+        Dream records store only counts ("Processed 208; new patterns 0"), so a
+        search over learning_fts alone cannot answer "what happened with refunds"
+        — the word never appears. ``include_pages`` unions the wiki side in, which
+        makes a project's accumulated knowledge reachable from one command.
+        """
         root = self._learning_root(project_root)
-        if not isinstance(query, str) or len(query) > 2000 or kind not in {"", "dream", "advice"}:
+        if not isinstance(query, str) or len(query) > 2000 or kind not in {"", "page", *LEARNING_RECORD_KINDS}:
             raise ValueError("Invalid learning search query or kind")
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 50:
             raise ValueError("limit must be an integer from 1 to 50")
         terms = re.findall(r"\w+", query, flags=re.UNICODE)[:12]
         if query.strip() and not terms:
             return {"project_root": root, "records": [], "count": 0}
-        where = ["r.project_root = ?"]
-        args: list[Any] = [root]
-        join = ""
-        if terms:
-            join = "JOIN learning_fts ON learning_fts.rowid = r.id"
-            where.append("learning_fts MATCH ?")
-            args.append(" AND ".join('"' + term + '"' for term in terms))
-        if kind:
-            where.append("r.kind = ?")
-            args.append(kind)
-        args.append(limit)
-        with closing(self._get_conn()) as conn:
-            conn.row_factory = sqlite3.Row
-            rows = conn.execute(f"""
-                SELECT r.record_id, r.kind, r.title, r.content, r.payload_json, r.evidence_json,
-                       r.created_at, r.updated_at, f.outcome, f.evidence AS feedback_evidence
-                FROM learning_records r {join}
-                LEFT JOIN learning_feedback f ON f.record_id = r.record_id
-                WHERE {' AND '.join(where)}
-                ORDER BY {'learning_fts.rank,' if terms else ''} r.updated_at DESC, r.record_id LIMIT ?
-            """, args).fetchall()
-        records = []
+
+        # A `page` kind is served entirely by the wiki index.
+        want_pages = include_pages and kind in {"", "page"}
+        want_learning = kind in {"", *LEARNING_RECORD_KINDS}
+
+        records: list[dict[str, Any]] = []
+
+        if want_learning:
+            where = ["r.project_root = ?"]
+            args: list[Any] = [root]
+            join = ""
+            if terms:
+                join = "JOIN learning_fts ON learning_fts.rowid = r.id"
+                where.append("learning_fts MATCH ?")
+                args.append(" AND ".join('"' + term + '"' for term in terms))
+            if kind:
+                where.append("r.kind = ?")
+                args.append(kind)
+            args.append(limit)
+            with closing(self._get_conn()) as conn:
+                conn.row_factory = sqlite3.Row
+                rows = conn.execute(f"""
+                    SELECT r.record_id, r.kind, r.title, r.content, r.payload_json, r.evidence_json,
+                           r.created_at, r.updated_at, f.outcome, f.evidence AS feedback_evidence
+                    FROM learning_records r {join}
+                    LEFT JOIN learning_feedback f ON f.record_id = r.record_id
+                    WHERE {' AND '.join(where)}
+                    ORDER BY {'learning_fts.rank,' if terms else ''} r.updated_at DESC, r.record_id LIMIT ?
+                """, args).fetchall()
+            for row in rows:
+                record = dict(row)
+                record["payload"] = json.loads(record.pop("payload_json"))
+                record["evidence_ids"] = json.loads(record.pop("evidence_json"))
+                records.append(record)
+
+        if want_pages:
+            records.extend(
+                self._search_pages(root, terms, limit)
+            )
+
+        return {"project_root": root, "records": records[:limit], "count": len(records[:limit])}
+
+    def _search_pages(self, root: str, terms: list[str], limit: int) -> list[dict[str, Any]]:
+        """Wiki pages, scoped to this project.
+
+        ``pages`` carries no project column — every page in this KB belongs to
+        the workspace that owns the database — so scoping is by root equality
+        against the caller's canonical root.
+        """
+        try:
+            with closing(self._get_conn()) as conn:
+                conn.row_factory = sqlite3.Row
+                if terms:
+                    match = " OR ".join('"' + term + '"' for term in terms)
+                    rows = conn.execute("""
+                        SELECT p.title, p.filename, p.size_bytes, p.created_at, p.updated_at,
+                               snippet(pages_fts, 1, '', '', '...', 32) AS snippet
+                        FROM pages_fts
+                        JOIN pages p ON pages_fts.rowid = p.rowid
+                        WHERE pages_fts MATCH ?
+                        ORDER BY pages_fts.rank LIMIT ?
+                    """, (match, limit)).fetchall()
+                else:
+                    rows = conn.execute("""
+                        SELECT title, filename, size_bytes, created_at, updated_at, '' AS snippet
+                        FROM pages ORDER BY updated_at DESC LIMIT ?
+                    """, (limit,)).fetchall()
+        except sqlite3.OperationalError:
+            # Wiki index not present in this KB build — degrade quietly.
+            return []
+        out = []
         for row in rows:
-            record = dict(row)
-            record["payload"] = json.loads(record.pop("payload_json"))
-            record["evidence_ids"] = json.loads(record.pop("evidence_json"))
-            records.append(record)
-        return {"project_root": root, "records": records, "count": len(records)}
+            d = dict(row)
+            d.update({
+                "record_id": f"page:{d['filename']}",
+                "kind": "page",
+                "content": d.get("snippet") or d.get("title") or "",
+                "payload": {"filename": d["filename"], "size_bytes": d["size_bytes"]},
+                "evidence_ids": [],
+                "project_root": root,
+            })
+            out.append(d)
+        return out
 
     def learning_feedback(self, project_root: str, record_id: str, outcome: str, evidence: str) -> dict[str, Any]:
         """Explicit reviewer feedback, not an inferred task-success probability."""
@@ -646,8 +780,19 @@ class WikiStore:
         return {"project_root": root, "database": str(self._db_path), "records_by_kind": counts,
                 "feedback_counts": feedback, "feedback_basis": "explicit reviewer judgments, not measured task success"}
 
-    def advice_feedback(self, project_root: str) -> dict[str, str]:
+    def advice_feedback(self, project_root: str) -> dict[str, dict[str, str]]:
+        """Feedback for advice, keyed both ways.
+
+        ``by_record`` matches a specific decision record (feedback's primary key).
+        ``by_title`` keys on the advice *class* (project + title), so an
+        unhelpful/dismissed verdict survives a legitimate evidence-version
+        re-mint: the record_id changes when the evidence snapshot changes, but
+        the recommendation class does not.
+        """
         root = self._learning_root(project_root)
         with closing(self._get_conn()) as conn:
-            return dict(conn.execute("""SELECT f.record_id, f.outcome FROM learning_feedback f
-                JOIN learning_records r ON r.record_id=f.record_id WHERE r.project_root=?""", (root,)))
+            rows = conn.execute("""SELECT f.record_id, f.outcome, r.title FROM learning_feedback f
+                JOIN learning_records r ON r.record_id=f.record_id WHERE r.project_root=?""", (root,)).fetchall()
+        by_record = {record_id: outcome for record_id, outcome, _ in rows}
+        by_title = {title: outcome for _, outcome, title in rows}
+        return {"by_record": by_record, "by_title": by_title}

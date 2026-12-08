@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect x="0" y="0" width="960" height="560" fill="#17171f"/>
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--fg,#8b8b9e)"/>
+    </marker>
+  </defs>
+  <style>
+    .n { fill: none; stroke: var(--fg,#8b8b9e); stroke-width: 1.5; rx: 10; }
+    .box { fill: var(--surface,#17171f); }
+    .lbl { fill: var(--fg,#e6e6ef); font-size: 14px; }
+    .sub { fill: var(--fg,#8b8b9e); font-size: 11px; }
+    .ok  { fill: var(--success,#3fb950); font-size: 11px; }
+    .warn{ fill: var(--warning,#d29922); font-size: 11px; }
+    .flow { fill: none; stroke: var(--fg,#8b8b9e); stroke-width: 1.5; }
+    .d { fill: var(--fg,#e6e6ef); font-size: 13px; }
+    .h { fill: var(--accent,#58a6ff); font-size: 15px; font-weight: bold; }
+  </style>
+
+  <text class="h" x="24" y="36">JEBAT install — assisted flow (v8.5.2)</text>
+  <text class="sub" x="24" y="56">npx @nusabyte/jebat setup   ·   bunx @nusabyte/jebat setup   ·   asks before every step</text>
+
+  <!-- Step 1: launcher -->
+  <rect class="n box" x="24" y="84" width="240" height="92" rx="10"/>
+  <text class="d" x="40" y="112">1 · Run launcher</text>
+  <text class="sub" x="40" y="134">npx | bunx | npm i -g</text>
+  <text class="sub" x="40" y="152">Node 18+ · Bun 1+</text>
+
+  <!-- Step 2: setup wizard -->
+  <rect class="n box" x="312" y="84" width="240" height="92" rx="10"/>
+  <text class="d" x="328" y="112">2 · Detect environment</text>
+  <text class="sub" x="328" y="134">Windows · macOS · Linux</text>
+  <text class="sub" x="328" y="152">Python 3.11+ · venv state</text>
+
+  <!-- Step 3: IDE detect -->
+  <rect class="n box" x="600" y="84" width="240" height="92" rx="10"/>
+  <text class="d" x="616" y="112">3 · Detect IDEs</text>
+  <text class="sub" x="616" y="134">Cursor · VS Code · Windsurf</text>
+  <text class="sub" x="616" y="152">Claude Desktop · read-only probes</text>
+
+  <!-- decision: python present? -->
+  <rect class="n box" x="312" y="216" width="240" height="72" rx="10"/>
+  <text class="d" x="328" y="244">Python 3.11+ found?</text>
+  <text class="sub" x="328" y="264">venv missing or partial?</text>
+
+  <!-- no: guide -->
+  <rect class="n box" x="600" y="216" width="240" height="72" rx="10"/>
+  <text class="d" x="616" y="244">Install Python 3.11+</text>
+  <text class="sub" x="616" y="264">python.org · tick "Add to PATH" on Windows</text>
+  <text class="sub" x="616" y="282">then re-run: setup</text>
+
+  <!-- yes: install runtime -->
+  <rect class="n box" x="24" y="216" width="240" height="72" rx="10"/>
+  <text class="d" x="40" y="240">Install JEBAT runtime</text>
+  <text class="ok" x="40" y="262">bash found → install.sh</text>
+  <text class="ok" x="40" y="280">no bash → pure-Python bootstrap</text>
+
+  <!-- ask before config -->
+  <rect class="n box" x="24" y="330" width="392" height="86" rx="10"/>
+  <text class="d" x="40" y="356">Ask before each step</text>
+  <text class="sub" x="40" y="378">Write MCP config for Cursor? [Y/n]</text>
+  <text class="sub" x="40" y="396">merge-safe: keeps existing servers (mcpServers / servers)</text>
+  <text class="warn" x="40" y="412">--dry-run preview · --yes for CI · --ide=cursor,vscode</text>
+
+  <!-- verify -->
+  <rect class="n box" x="456" y="330" width="220" height="86" rx="10"/>
+  <text class="d" x="472" y="356">Verify</text>
+  <text class="sub" x="472" y="378">jebat doctor</text>
+  <text class="sub" x="472" y="396">jebat mcp ide-config</text>
+  <text class="ok" x="472" y="412">exit 0 = healthy</text>
+
+  <!-- done -->
+  <rect class="n box" x="716" y="330" width="220" height="86" rx="10"/>
+  <text class="d" x="732" y="356">Ready</text>
+  <text class="sub" x="732" y="378">npx @nusabyte/jebat repl</text>
+  <text class="sub" x="732" y="396">restart IDE → jebat MCP appears</text>
+  <text class="ok" x="732" y="412">no global install required</text>
+
+  <!-- edges -->
+  <path class="flow" d="M264 130 L312 130" marker-end="url(#arw)"/>
+  <path class="flow" d="M552 130 L600 130" marker-end="url(#arw)"/>
+  <path class="flow" d="M432 176 L432 216" marker-end="url(#arw)"/>
+  <path class="flow" d="M432 288 L264 288" marker-end="url(#arw)"/>
+  <text class="sub" x="446" y="284" text-anchor="start">yes</text>
+  <path class="flow" d="M600 252 L552 252" marker-end="url(#arw)"/>
+  <text class="sub" x="570" y="246">no</text>
+  <path class="flow" d="M312 252 L264 252" marker-end="url(#arw)"/>
+  <path class="flow" d="M144 288 L144 330" marker-end="url(#arw)"/>
+  <path class="flow" d="M416 373 L456 373" marker-end="url(#arw)"/>
+  <path class="flow" d="M676 373 L716 373" marker-end="url(#arw)"/>
+
+  <!-- platform strip -->
+  <rect class="n" x="24" y="452" width="912" height="84" rx="10"/>
+  <text class="d" x="40" y="480">Platform notes</text>
+  <text class="sub" x="40" y="504">Windows: Git-Bash optional — bootstrap runs without it · PATH: py -3 or python · MCP config: %APPDATA%\Code\User\mcp.json (servers key)</text>
+  <text class="sub" x="40" y="522">macOS / Linux: bash + git standard · ~/.cursor/mcp.json · ~/.codeium/windsurf/mcp_config.json · ~/Library/Application Support/Claude (macOS)</text>
+</svg>

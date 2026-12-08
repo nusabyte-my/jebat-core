@@ -50,7 +50,7 @@ async def test_bridge_job_and_jebat_download(monkeypatch, tmp_path):
     caller_transport = caller_httpx.MockTransport(mock_handler)
     real_client = caller_httpx.AsyncClient
     image_module.httpx = caller_httpx
-    caller_httpx.AsyncClient = lambda *args, **kwargs: real_client(transport=caller_transport, *args, **kwargs)
+    monkeypatch.setattr(caller_httpx, "AsyncClient", lambda *args, **kwargs: real_client(transport=caller_transport, *args, **kwargs))
     result = await generate_image("test image", backend="comfyui", output_dir=str(tmp_path))
     assert result.success, result.error
     assert (tmp_path / f"comfyui-{job_id}.png").read_bytes() == image_bytes

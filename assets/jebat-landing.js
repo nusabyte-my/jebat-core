@@ -6,19 +6,21 @@ const INSTALL_CMDS = {
   ide: '# Print the templates, then copy the section for your IDE\njebat mcp ide-config\n\n# Start a local stdio server through the IDE configuration\n# command: jebat\n# args: ["mcp", "serve", "--transport", "stdio"]',
   docker: '# From a configured checkout: review external networks, volumes, and env_file first\ndocker compose -f infra/vps/vps/docker-compose.mcp.yml config\n\n# Start only after providing the required environment and credentials\ndocker compose -f infra/vps/vps/docker-compose.mcp.yml up -d\n\n# Inspect the actual health result; no success is assumed\ndocker inspect --format \'{{.State.Health.Status}}\' jebat-mcp',
   npx: '# Requires Node.js and Python 3.11+ already installed\nnpx @nusabyte/jebat mcp serve --transport stdio\n\n# The launcher may download dependencies on first use.\n# Review the package and configuration before granting tool access.',
+  bunx: '# Requires Bun and Python 3.11+ already installed\nbunx @nusabyte/jebat mcp serve --transport stdio\n\n# Same launcher as npx; Bun runs it without a global install.\n# Review the package and configuration before granting tool access.',
   remote: '# Choose your IDE in the configuration panel.\n# Replace the example URL with your running HTTPS MCP endpoint.\n# Supply the existing server key using the header your gateway requires.\n# Generating a new key alone does not grant access to an existing server.\n\n# Confirm authenticated tool discovery before running agents.\n# Require TLS and restricted network access.'
 };
 const LOCAL_SERVER = { command: 'jebat', args: ['mcp', 'serve', '--transport', 'stdio'] };
-const IDE_CLIENTS = ['cursor', 'vscode', 'windsurf'];
+const IDE_CLIENTS = ['cursor', 'vscode', 'windsurf', 'jetbrains', 'http'];
 let selectedInstall = 'cli';
 let selectedIde = 'cursor';
 
 function renderIdeConfig() {
   let server = LOCAL_SERVER;
   let transport = 'Local stdio';
-  if (selectedInstall === 'npx') {
-    server = { command: 'npx', args: ['@nusabyte/jebat', 'mcp', 'serve', '--transport', 'stdio'] };
-    transport = 'npm launcher · stdio';
+  if (selectedInstall === 'npx' || selectedInstall === 'bunx') {
+    const bin = selectedInstall === 'bunx' ? 'bunx' : 'npx';
+    server = { command: bin, args: ['@nusabyte/jebat', 'mcp', 'serve', '--transport', 'stdio'] };
+    transport = (selectedInstall === 'bunx' ? 'bunx' : 'npm') + ' launcher · stdio';
   } else if (selectedInstall === 'docker' || selectedInstall === 'remote') {
     server = {
       type: 'http',
@@ -27,11 +29,16 @@ function renderIdeConfig() {
     };
     transport = selectedInstall === 'docker' ? 'Container · loopback HTTP' : 'Server · HTTPS';
   }
+  const http = selectedIde === 'http';
+  if (http) {
+    server = { url: 'http://127.0.0.1:8099/message', transport: 'http' };
+    transport = 'Remote HTTP';
+  }
   const config = selectedIde === 'vscode'
     ? { servers: { jebat: { type: 'stdio', ...server } } }
     : { mcpServers: { jebat: server } };
   document.getElementById('ide-json').textContent = JSON.stringify(config, null, 2);
-  const client = { cursor: 'Cursor', vscode: 'VS Code', windsurf: 'Windsurf' }[selectedIde];
+  const client = { cursor: 'Cursor', vscode: 'VS Code', windsurf: 'Windsurf', jetbrains: 'JetBrains AI Assistant', http: 'Remote HTTP' }[selectedIde];
   document.getElementById('ide-config-note').textContent = client + ' · ' + transport
     + '. Paste into your IDE’s MCP configuration. For HTTP, replace the endpoint and key and use your gateway’s required authentication header. Printed JSON does not prove a connection.';
 }
@@ -61,8 +68,8 @@ function switchInstall(method, button) {
   document.getElementById('verify-command-wrap').hidden = http;
   document.getElementById('verify-local-note').hidden = http;
   document.getElementById('verify-http-note').hidden = !http;
-  const command = method === 'npx' ? 'npx @nusabyte/jebat ' : 'jebat ';
-  document.getElementById('verify-command').textContent = command + 'doctor\n' + command + 'mcp ide-config';
+  const launcher = method === 'bunx' ? 'bunx @nusabyte/jebat ' : method === 'npx' ? 'npx @nusabyte/jebat ' : 'jebat ';
+  document.getElementById('verify-command').textContent = launcher + 'doctor\n' + launcher + 'mcp ide-config';
 }
 
 function switchIde(ide, button) {
@@ -241,7 +248,7 @@ const evidencePanel = document.getElementById('run-evidence');
 let runEvidence;
 async function loadRunEvidence() {
   if (runEvidence) return runEvidence;
-  const response = await fetch('assets/parallel-run.json');
+  const response = await fetch('assets/parallel-run.json?v=e4ac334');
   if (!response.ok) throw new Error('Recorded run unavailable');
   runEvidence = await response.json();
   return runEvidence;
@@ -253,6 +260,7 @@ replayButton?.addEventListener('click', async () => {
     orchestration.classList.remove('is-replaying');
     void orchestration.offsetWidth;
     orchestration.classList.add('is-replaying');
+    orchestration.dispatchEvent(new CustomEvent('jebat:replay'));
     replayButton.textContent = 'Replay recorded run';
   } catch {
     replayButton.textContent = 'Recording unavailable — retry';
@@ -277,39 +285,13 @@ inspectButton?.addEventListener('click', async () => {
   }
 });
 
-// Current specialist catalog, generated from Agentix manifests.
-const catalog = document.getElementById('specialist-catalog');
-const specialistDetail = document.getElementById('specialist-detail');
-fetch('assets/agentix-specialists.json').then(response => {
-  if (!response.ok) throw new Error('Catalog unavailable');
-  return response.json();
-}).then(data => {
-  catalog.replaceChildren();
-  data.specialists.forEach((specialist, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'jchip' + (index === 0 ? ' on' : '');
-    button.textContent = specialist.name;
-    button.setAttribute('aria-pressed', String(index === 0));
-    button.addEventListener('click', () => {
-      catalog.querySelectorAll('button').forEach(item => { item.classList.remove('on'); item.setAttribute('aria-pressed', 'false'); });
-      button.classList.add('on');
-      button.setAttribute('aria-pressed', 'true');
-      specialistDetail.replaceChildren();
-      const name = document.createElement('strong'); name.textContent = specialist.name;
-      const description = document.createElement('span'); description.textContent = specialist.description;
-      specialistDetail.append(name, description);
-    });
-    catalog.appendChild(button);
-  });
-}).catch(() => { catalog.textContent = 'Specialist catalog unavailable. Use jebat agentix templates.'; });
 
 // Guided experience: preserve all content, reveal one task-focused view at a time.
 const experienceViews = {
-  command: ['command'],
+  command: ['command', 'intel'],
   proof: ['proof', 'project-audit'],
-  capabilities: ['creative', 'platform', 'memory', 'learning', 'workbench', 'specialists', 'mcp', 'updates'],
-  setup: ['mcp-deploy', 'deploy', 'faq']
+  capabilities: ['features', 'creative', 'news', 'platform', 'memory', 'learning', 'how', 'workbench', 'specialists', 'mcp', 'updates', 'routing', 'retrieval', 'compare'],
+  setup: ['mcp-deploy', 'deploy', 'pages', 'faq']
 };
 const experienceTabs = [...document.querySelectorAll('[data-experience]')];
 function selectExperience(name, focus = false) {
@@ -345,6 +327,8 @@ const experienceRoutes = {
   command: 'command',
   proof: 'proof',
   'project-audit': 'proof',
+  intel: 'command',
+  features: 'capabilities',
   creative: 'capabilities',
   platform: 'capabilities',
   memory: 'capabilities',
@@ -353,8 +337,14 @@ const experienceRoutes = {
   specialists: 'capabilities',
   mcp: 'capabilities',
   updates: 'capabilities',
+  news: 'capabilities',
+  how: 'capabilities',
+  routing: 'capabilities',
+  retrieval: 'capabilities',
+  compare: 'capabilities',
   'mcp-deploy': 'setup',
   deploy: 'setup',
+  pages: 'setup',
   faq: 'setup'
 };
 document.querySelectorAll('a[href^="#"]').forEach(link => {
@@ -363,32 +353,47 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     if (route) selectExperience(route);
   });
 });
-selectExperience('command');
+// A deep link must select its own view: /#proof has to land on the proof
+// section, not on the hero that selectExperience('command') would force.
+function experienceRouteForHash() {
+  const id = location.hash.slice(1);
+  return experienceRoutes[id] || null;
+}
+function syncExperienceToHash() {
+  const route = experienceRouteForHash();
+  // A deep link narrows to its view; a bare visit opens the full page, so
+  // every section (features, learning, deploy, news) is visible by default
+  // and the dock is how you narrow, not how you get here at all.
+  if (route) selectExperience(route);
+  else document.body.classList.remove('experience-active');
+}
+syncExperienceToHash();
+window.addEventListener('hashchange', syncExperienceToHash);
 
 const UPDATE_CONTENT = {
-  parallel: {
-    tag: 'Agentix', title: 'Split independent work. Keep one model.',
-    copy: 'Automatically decompose an objective across up to three concurrent workers with exact provider/model inheritance and isolated tool policies.',
-    facts: ['Read-only parallel default', 'Recorded worker runs and consolidated results', 'Explicit failure without model substitution'],
-    link: '#workbench', label: 'Explore Agentix'
+  mcp: {
+    tag: 'MCP', title: 'One bus for every tool, in both directions.',
+    copy: 'JEBAT 9.0.0 speaks MCP 2024-11-05 through 2026-07-28 (stateless by default): its server exposes every registered tool and the client calls other MCP servers as native tools. Game Studio, Design and Cybersecurity ride the same governed path.',
+    facts: ['165 tools registered, 161 callable at the default tiers', 'Allowlist and safety gate before anything runs', 'Every call recorded in the hash-chained ledger'],
+    link: '#mcp', label: 'See the governed path'
   },
-  comfy: {
-    tag: 'Local GPU', title: 'Generate on your GPU. Call from the VPS.',
-    copy: 'ComfyUI runs locally with Juggernaut XL Ragnarok FP8 while an authenticated asynchronous bridge lets JEBAT CLI and MCP on the VPS submit jobs and receive image files.',
-    facts: ['RTX 3060 low-VRAM execution verified', 'VPS → tunnel → workstation generation in 14.4 seconds', 'No public ComfyUI port or router forwarding'],
-    link: 'https://github.com/nusabyte-my/jebat-core/blob/main/docs/COMFYUI_LOCAL_GPU.md', label: 'Read the bridge setup'
+  studio: {
+    tag: 'Game Studio', title: 'A prompt in. A playable game out.',
+    copy: 'Compile a prompt into a Phaser or Godot 4 project, play it headless to prove it wins, sweep seeds for balance, and export a release with its spec, notes and per-entity sprite art.',
+    facts: ['game_build, game_playtest, game_balance as real tools', 'Per-entity sprites with a deterministic fallback', 'Release archive is byte-reproducible'],
+    link: '#features', label: 'See the studio in the feature list'
   },
-  security: {
-    tag: 'Security', title: 'Audit the agent layer, not just the app.',
-    copy: 'Security-full combines the complete agent-skills security catalog with a workflow for skill provenance, MCP permissions, prompt injection, memory, and multi-agent trust boundaries.',
-    facts: ['Full upstream catalog preserved', 'Evidence and verification boundaries required', 'No unreviewed scanner or proof-of-concept execution'],
-    link: 'https://github.com/nusabyte-my/jebat-core/tree/main/skills/security-full', label: 'Inspect Security-full'
+  design: {
+    tag: 'Design', title: 'The taste layer an agent usually lacks.',
+    copy: 'Reference and trend corpora, an anti-slop audit with a hard gate, UI and visual critique, and the DESIGN.md registry -- so a generated interface is judged before it ships.',
+    facts: ['design_antislop_check gates a page', 'design_visual_critique reviews what renders', 'DESIGNmd registry: search, get, download, sync'],
+    link: '#creative', label: 'Read the design doctrine'
   },
-  creative: {
-    tag: 'Creative', title: 'Design for the artifact, then make it real.',
-    copy: 'JEBAT Creative supplies domain-specific interface grammar while image-to-3D turns a source image into a reviewed, normalized textured asset for Blender and game workflows.',
-    facts: ['Nine product-domain references', 'Anti-template and accessibility gates', 'Scale, origin, materials, and GLB review'],
-    link: 'https://github.com/nusabyte-my/jebat-core/tree/main/skills/jebat-creative', label: 'Explore the creative system'
+  webui: {
+    tag: 'WebUI', title: 'The dashboard now shows your data.',
+    copy: 'Missions contracts real runs, Memories reads and writes the memory store, Channels drives the Nexus engine, Analytics counts the runs you actually made, and Settings edits your real config. No sample rows left.',
+    facts: ['Every screen has loading, error and empty states', 'Reads the same stores the CLI does', 'Keys are never shown, only whether one is set'],
+    link: '#features', label: 'See the full feature list'
   }
 };
 const updateButtons = [...document.querySelectorAll('[data-update]')];

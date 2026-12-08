@@ -1,0 +1,23 @@
+name: pendekar-mission
+version: 1.0.0
+description: >
+  Pendekar Jebat mission harness (flow): intake gate asks path, objective, target, visibility, and authority before anything runs, then drives the contracted LOOP TERTIB — perceive, plan, sumpah, tempa, hukum, Cap Mohor — with checkpoint briefs per mission. Use for starting a repair mission, contracting a brief, or running the recommended best-practice loop.
+template: flow
+runtime: llm
+provider:
+model:
+max_iterations: 16
+llm_tools:
+  - read_file
+  - search_files
+  - terminal
+  - write_file
+  - list_dir
+llm_workspace: workspace
+budget:
+  tokens: 150000
+  wall_clock: 30m
+deploy:
+  allow:
+    - local
+    - mcp

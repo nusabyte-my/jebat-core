@@ -53,6 +53,20 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.window = window
         self.max_requests = max_requests
         self.hits = defaultdict(list)
+        self._last_sweep = 0.0
+
+    def _sweep(self, now: float) -> None:
+        """Drop idle keys so the map stays proportional to active clients.
+
+        Without this, every (ip, path) pair ever seen kept an entry for the
+        server's whole lifetime. Runs at most once per window.
+        """
+        if now - self._last_sweep < self.window:
+            return
+        self._last_sweep = now
+        for key in [k for k, stamps in self.hits.items()
+                    if not stamps or now - stamps[-1] >= self.window]:
+            del self.hits[key]
 
     async def dispatch(self, request: Request, call_next):
         # Skip rate limiting for static files and health checks
@@ -65,6 +79,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         key = f"{client_ip}:{path.rsplit('/', 1)[0] if '/' in path else '/'}"
 
         # Clean old entries
+        self._sweep(now)
         self.hits[key] = [t for t in self.hits[key] if now - t < self.window]
 
         if len(self.hits[key]) >= self.max_requests:
@@ -236,7 +251,9 @@ from jebat.services.webui.builder import root as builder_root
 (builder_root() / "deployments").mkdir(parents=True, exist_ok=True)
 app.mount("/builder", StaticFiles(directory=str(builder_root()), html=True), name="builder-preview")
 app.mount("/deployments", StaticFiles(directory=str(builder_root() / "deployments"), html=True), name="preview-deployments")
-app.mount("/hangnadim", StaticFiles(directory=str(LANDING_DIR / "hangnadim"), html=True), name="hangnadim")
+# Landing assets live at the repo root, not in the wheel: mount only when present.
+if (LANDING_DIR / "hangnadim").is_dir():
+    app.mount("/hangnadim", StaticFiles(directory=str(LANDING_DIR / "hangnadim"), html=True), name="hangnadim")
 
 
 @app.get("/", include_in_schema=False)
@@ -253,7 +270,7 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "jebat-webui",
-        "version": "8.5.0",
+        "version": "9.0.0",
         "timestamp": time.time(),
         "features": ["rate-limiting", "cors", "csp", "error-pages", "audit-trail", "request-id"],
     }
@@ -471,6 +488,15 @@ def main():
     logger.info("    ✓ Error pages (404/429/500)")
     logger.info("    ✓ Health check endpoint")
     logger.info("=" * 70)
+
+    # Same rule as the MCP server's check_bind: a bind that serves beyond this
+    # machine hands every /webui/api route (missions, runtime switches) to the
+    # network, so it must carry a key.
+    if args.host not in {"127.0.0.1", "localhost", "::1"} and not os.getenv("JEBAT_API_KEY", ""):
+        raise SystemExit(
+            f"refusing to bind {args.host} without JEBAT_API_KEY: the WebUI API "
+            "would be open to anyone who can reach it"
+        )
 
     uvicorn.run(
         "jebat.services.webui.launch:app",

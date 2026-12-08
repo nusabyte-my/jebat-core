@@ -1196,6 +1196,7 @@ Pick the best and explain why. Output: BEST_AGENT=<index>"""
                         safety_mode=SafetyMode.AUTO,
                         max_iterations=spec.max_iterations,
                         system_prompt=get_agent_prompt(self.project_context),
+                        tenant=getattr(self, "tenant", ""),
                     )
                     result = await loop.run(
                         user_message=prompt,
@@ -1220,6 +1221,7 @@ Pick the best and explain why. Output: BEST_AGENT=<index>"""
                     safety_mode=SafetyMode.AUTO,
                     max_iterations=spec.max_iterations,
                     system_prompt=get_agent_prompt(self.project_context),
+                    tenant=getattr(self, "tenant", ""),
                 )
                 result = await loop.run(
                     user_message=prompt,
@@ -1261,6 +1263,7 @@ Pick the best and explain why. Output: BEST_AGENT=<index>"""
             safety_mode=safety,
             max_iterations=config.max_iterations,
             system_prompt=system_prompt,
+            tenant=getattr(self, "tenant", ""),
         )
 
         start_time = time.time()

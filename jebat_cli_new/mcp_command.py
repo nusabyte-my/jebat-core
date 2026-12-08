@@ -63,7 +63,7 @@ def run_mcp_command(tokens: Sequence[str]) -> int:
             )
         sys.stderr.flush()
 
-        from jebat.features.mcp.mcp_server import run_server
+        from jebat.mcp.server import run_server
 
         run_server(transport=args.transport, port=args.port, host=args.host)
         return 0
@@ -92,7 +92,7 @@ def run_mcp_command(tokens: Sequence[str]) -> int:
         return 1 if failures else 0
 
     if args.command == "ide-config":
-        from jebat.features.mcp.mcp_server import print_ide_configs
+        from jebat.mcp.server import print_ide_configs
 
         _configure_streams()
         print_ide_configs()

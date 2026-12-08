@@ -4,30 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JEBAT — Sovereign Agent OS | Pitch Deck</title>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/jebat-theme.css?v=20260909_copper">
+    <link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=keris">
     <style>
+        /* Home is the design core: light paper canvas, same as index.html. */
         :root {
-            --canvas: #080a09;
-            --surface: #141816;
-            --card: #1a1f1c;
-            --border: rgba(240, 234, 223, 0.09);
-            --cyan: #c97a40;
-            --cyan-dim: rgba(201, 122, 64, 0.12);
-            --cyan-glow: rgba(201, 122, 64, 0.28);
-            --purple: #d58a4a;
-            --purple-dim: rgba(213, 138, 74, 0.12);
-            --amber: #d58a4a;
-            --amber-dim: rgba(213, 138, 74, 0.12);
-            --green: #2f6f55;
-            --green-dim: rgba(47, 111, 85, 0.18);
-            --red: #c96b57;
-            --text: #f0eadf;
-            --text-body: #99a39e;
-            --text-dim: rgba(153, 163, 158, 0.45);
-            --font-display: 'Space Grotesk', sans-serif;
-            --font-body: 'Inter', sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
+            --canvas: var(--jc-paper);
+            --surface: var(--jc-card);
+            --card: var(--jc-card);
+            --border: var(--jc-line);
+            --cyan: var(--jc-accent-strong);
+            --cyan-dim: var(--jc-copper-soft);
+            --cyan-glow: var(--jc-copper-glow);
+            --purple: var(--jc-bara-ink);
+            --purple-dim: var(--jc-copper-soft);
+            --amber: var(--jc-bara-ink);
+            --amber-dim: var(--jc-copper-soft);
+            --green: var(--jc-pucuk-ink);
+            --green-dim: var(--jc-pucuk-soft);
+            --red: var(--jc-error);
+            --text: var(--jc-ink);
+            --text-body: var(--jc-slate);
+            --text-dim: var(--jc-slate);
+            --font-display: var(--jc-display);
+            --font-body: var(--jc-body);
+            --font-mono: var(--jc-mono);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
@@ -40,19 +40,6 @@
             font-family: var(--font-body);
             line-height: 1.5;
             overflow-x: hidden;
-        }
-
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 9999;
-            background: repeating-linear-gradient(
-                0deg,
-                transparent, transparent 2px,
-                rgba(255,255,255,0.012) 2px, rgba(255,255,255,0.012) 4px
-            );
         }
 
         /* ─── SLIDE SYSTEM ─── */
@@ -509,8 +496,6 @@
 
         /* ─── PRINT ─── */
         @media print {
-            body { background: #000; }
-            body::after { display: none; }
             .slide { min-height: auto; padding: 40px; page-break-after: always; }
             .hero-grid { display: none; }
         }

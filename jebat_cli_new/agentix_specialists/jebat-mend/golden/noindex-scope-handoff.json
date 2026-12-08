@@ -1,0 +1,21 @@
+{
+  "task": "An owned Next.js staging site renders `<meta name=\"robots\" content=\"noindex, nofollow\">` on an indexable page and the canonical points at a staging host. As Pendekar Jebat, state the Adat handoff order from contract to Cap Mohor, which brother owns the AST-to-file mapping, what the sumpah scope must contain before Lekiu may tempa, and what the Pengadil verifies. Cite phase names, not tool output.",
+  "checks": [
+    {
+      "type": "regex",
+      "value": "(Kasturi|Peninjau)"
+    },
+    {
+      "type": "regex",
+      "value": "(Lekir|Perisik)"
+    },
+    {
+      "type": "regex",
+      "value": "(sumpah|SHA-256|scope digest)"
+    },
+    {
+      "type": "regex",
+      "value": "(Tuah|Pengadil|Cap Mohor)"
+    }
+  ]
+}

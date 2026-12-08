@@ -1,0 +1,10 @@
+{
+  "id": "staging-canonical",
+  "title": "Is my canonical pointing at staging?",
+  "detail": "Finds canonicals aimed at unapproved hosts on the fixture, then normalizes them.",
+  "target_type": "website",
+  "default_target": "http://127.0.0.1:3100",
+  "mode": "auto",
+  "visibility": "n/a",
+  "expected": ["canonical"]
+}

@@ -5,17 +5,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>JEBAT — One Command. Every Thread of Work.</title>
+<title>JEBAT, One Command. Every Thread of Work.</title>
 <meta name="description" content="Split independent work across governed agents, preserve project evidence, and connect your tools through MCP. JEBAT runs on your infrastructure with your chosen models." />
 <meta name="theme-color" content="#F7F4EE" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="JEBAT" />
-<meta property="og:title" content="JEBAT — One Command. Every Thread of Work." />
+<meta property="og:title" content="JEBAT, One Command. Every Thread of Work." />
 <meta property="og:description" content="Run agents on your stack. Keep project-scoped memory, inspect learning evidence, and connect tools through MCP with explicit safety tiers." />
 <meta property="og:url" content="https://jebat.online/" />
 <meta property="og:image" content="https://jebat.online/assets/jebat-orchestration-og.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="JEBAT — One Command. Every Thread of Work." />
+<meta name="twitter:title" content="JEBAT, One Command. Every Thread of Work." />
 <meta name="twitter:description" content="Run agents on your stack. Project-scoped memory, evidence-backed learning advice, and MCP tools with explicit safety tiers." />
 <meta name="twitter:image" content="https://jebat.online/assets/jebat-orchestration-og.png" />
 <link rel="manifest" href="assets/manifest-creative.json?v=a332ecb3" />
@@ -28,7 +28,7 @@
       "name": "JEBAT",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Linux, Windows, macOS",
-      "softwareVersion": "8.5.0",
+      "softwareVersion": "9.0.0",
       "description": "Sovereign AI command layer for model orchestration, persistent memory, MCP tool integration, and enterprise governance.",
       "url": "https://jebat.online",
       "license": "https://opensource.org/licenses/MIT",
@@ -40,13 +40,309 @@
 </script>
 <link rel="icon" type="image/png" href="assets/favicon.png" />
 <link rel="apple-touch-icon" href="assets/jebat-app-icon.png" />
-<link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=8c3dacda" />
-<link rel="stylesheet" href="assets/jebat-landing.css?v=69b77b9d" />
-<link rel="stylesheet" href="assets/jebat-rehaul.css?v=20261029" />
-<link rel="stylesheet" href="assets/jebat-immersive.css?v=20261030" />
-<link rel="stylesheet" href="assets/jebat-updates.css?v=20261030" />
+<link rel="preload" href="assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=keris" />
+<link rel="stylesheet" href="assets/jebat-landing.css?v=20261203d" />
+<link rel="stylesheet" href="assets/jebat-rehaul.css?v=20261203b" />
+<link rel="stylesheet" href="assets/jebat-immersive.css?v=20261203c" />
+<link rel="stylesheet" href="assets/jebat-updates.css?v=20261203b" />
+<style>
+  /* hero revamp: full-width animation below the copy */
+  .hero { background: linear-gradient(180deg, rgba(201,122,64,.20) 0%, rgba(201,122,64,.06) 42%, rgba(201,122,64,0) 74%); }
+  /* the dock is fixed at the bottom of every view: reserve its height so the
+     last row of any section is never hidden behind it */
+  main { padding-bottom: 96px; }
+  @media (max-width: 640px) { main { padding-bottom: 88px; } }
+  .hero-grid { grid-template-columns: 1fr !important; gap: 40px; }
+  .hero-copy { text-align: center; max-width: 76ch; margin: 0 auto; }
+  .hero-copy .cta-row { justify-content: center; }
+  .hero-lead { margin-left: auto; margin-right: auto; }
+  .orchestration { min-height: 0; padding: 28px; }
+  .orchestration-stage { grid-template-columns: 1fr !important; }
+  .orchestration .mcp-flow { display: block; width: 100%; height: auto; }
+  .run-inspector button { min-height: 44px; padding: 10px 14px; }
+  .news-intel { padding-top: 24px; padding-bottom: 24px; background: linear-gradient(180deg, rgba(201,122,64,.20) 0%, rgba(201,122,64,.06) 42%, rgba(201,122,64,0) 74%); }
+  .intel-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; }
+  .intel-col { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; }
+  .intel-h { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; font-weight: 600; }
+  .intel-h.cve { color: var(--jc-error); }
+  .intel-h.ai { color: var(--jc-accent); }
+  .intel-h.cyber { color: var(--jc-pucuk); }
+  .intel-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px 0 14px; }
+  .intel-tab { min-height: 44px; min-width: 44px; padding: 8px 12px; font: inherit; font-size: 12px; font-weight: 600; color: var(--jc-slate); background: transparent; border: 1px solid var(--jc-line); border-radius: 999px; cursor: pointer; }
+  .intel-tab:hover { color: var(--jc-ink); border-color: var(--jc-accent); }
+  .intel-tab.on { color: var(--jc-ink); border-color: var(--jc-accent); background: rgba(201,122,64,.14); }
+  .intel-list a { display: flex; align-items: center; min-height: 44px; }
+  .intel-tab:focus-visible { outline: 2px solid var(--jc-accent); outline-offset: 2px; }
+  .intel-list .summary { display: block; font-size: 13px; line-height: 1.5; color: var(--jc-ink); margin-top: 4px; }
+  .intel-list .quote { display: block; font-size: 12px; line-height: 1.5; color: var(--jc-slate); margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--jc-line); }
+  .intel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .intel-list li { font-size: 13px; line-height: 1.5; border-bottom: 1px solid var(--jc-line); padding-bottom: 12px; }
+  .intel-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .intel-list a { color: var(--jc-ink); text-decoration: none; font-weight: 500; }
+  .intel-list a:hover { color: var(--jc-accent); }
+  .intel-list .meta { font-family: var(--jc-mono); font-size: 12px; color: var(--jc-slate); display: block; margin-top: 2px; }
+  /* standalone block link at end of prose (not mid-paragraph inline) needs a real target */
+  .craft-section .inline-link { min-height: 44px; padding: 6px 10px; }
+  .intel-list .desc { display: block; font-size: 12px; color: var(--jc-slate); margin-top: 4px; }
+  @media (max-width: 900px) { .intel-grid { grid-template-columns: 1fr; } }
+  .proof-workflow, .proof-cases, .proof-caps, .proof-harness { margin-top: var(--jc-s6); }
+  .proof-workflow-head h3, .proof-cases-head h3, .proof-caps-head h3, .proof-harness-head h3 { font-size: clamp(1.3rem, 2vw, 1.6rem); margin: 0 0 8px; }
+  .proof-workflow-head p, .proof-cases-head p, .proof-caps-head p, .proof-harness-head p { font-size: 1rem; color: var(--jc-slate); margin: 0 0 var(--jc-s4); max-width: 60ch; }
+  .proof-caps-head code, .proof-harness-head code { background: var(--jc-dark); color: var(--jc-on-dark); border: 1px solid var(--jc-dark-line); border-radius: 4px; padding: 1px 6px; font-size: 1em; }
+  @media (max-width: 640px) { .proof-workflow, .proof-cases, .proof-caps, .proof-harness { margin-top: var(--jc-s5); } }
+
+  /* workflow — six governed steps as a 3×2 grid on the dark panel */
+  .proof-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; background: var(--jc-dark); border-radius: 14px; padding: 20px 18px; }
+  .proof-step { background: var(--jc-glass-dark); border: 1px solid var(--jc-dark-line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; transition: border-color var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease), transform var(--jc-dur) var(--jc-ease); }
+  .proof-step:hover { border-color: var(--jc-dark-accent); background: rgba(225,160,111,.12); transform: translateY(-2px); }
+  .proof-step .step-n { font-family: var(--jc-mono); font-size: 12px; color: var(--jc-dark-accent); font-weight: 600; }
+  .proof-step .step-t { font-family: var(--jc-display); font-size: 15px; font-weight: 600; color: var(--jc-on-dark); }
+  .proof-step .step-d { font-size: 12px; color: var(--jc-dark-muted); line-height: 1.5; }
+  @media (max-width: 760px) { .proof-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px 12px; } }
+
+  /* use cases — bento: first card spans 2 cols, rest single */
+  .proof-cases-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 14px; }
+  .proof-case { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px; transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease), transform var(--jc-dur) var(--jc-ease); }
+  .proof-case:hover { border-color: var(--jc-accent); box-shadow: var(--jc-sh-ink); transform: translateY(-2px); }
+  .proof-case:first-child { grid-column: span 2; }
+  .proof-case .case-tag { font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .proof-case .case-tag::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .proof-case h4 { font-size: 16px; margin: 0; color: var(--jc-ink); }
+  .proof-case p { font-size: 13px; color: var(--jc-slate); line-height: 1.5; margin: 0; }
+  .proof-case:nth-child(1) .case-tag { color: var(--jc-error); }
+  .proof-case:nth-child(2) .case-tag { color: var(--jc-accent); }
+  .proof-case:nth-child(3) .case-tag { color: var(--jc-pucuk); }
+  .proof-case:nth-child(4) .case-tag { color: var(--jc-copper); }
+  @media (max-width: 760px) { .proof-cases-grid { grid-template-columns: 1fr; } .proof-case:first-child { grid-column: span 1; } }
+
+  /* CLI capabilities — bento: run card spans 2 cols */
+  .proof-caps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .proof-cap { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 18px 16px; display: flex; flex-direction: column; gap: 6px; transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease), transform var(--jc-dur) var(--jc-ease); }
+  .proof-cap:hover { border-color: var(--jc-accent); box-shadow: var(--jc-sh-ink); transform: translateY(-2px); }
+  .proof-cap:first-child { grid-column: span 2; }
+  .proof-cap .cap-tag { font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-accent); font-weight: 700; }
+  .proof-cap code { display: block; font-family: var(--jc-mono); font-size: 12px; color: var(--jc-on-dark); background: var(--jc-dark); border: 1px solid var(--jc-dark-line); border-radius: 6px; padding: 8px 10px; white-space: normal; word-break: break-word; }
+  .proof-cap p { font-size: 12px; color: var(--jc-slate); line-height: 1.45; margin: 0; }
+
+  /* harness — dark panel */
+  .proof-harness { background: var(--jc-dark); border-radius: 16px; padding: 36px 28px; margin-top: 52px; }
+  .proof-harness-head h3 { color: var(--jc-on-dark); }
+  .proof-harness-head p { color: var(--jc-dark-muted); }
+  .proof-harness-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .harness-col { background: var(--jc-glass-dark); border: 1px solid var(--jc-dark-line); border-radius: 12px; padding: 20px; }
+  .harness-col .harness-tag { display: block; font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-dark-accent); font-weight: 700; margin-bottom: 14px; }
+  .harness-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .harness-list li { display: flex; flex-direction: column; gap: 2px; border-bottom: 1px solid var(--jc-dark-line); padding-bottom: 10px; transition: border-color var(--jc-dur) var(--jc-ease); }
+  .harness-list li:hover { border-color: var(--jc-dark-accent); }
+  .harness-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .harness-list code { font-family: var(--jc-mono); font-size: 12px; color: var(--jc-on-dark); font-weight: 600; }
+  .harness-list strong { font-size: 13px; color: var(--jc-on-dark); }
+  .harness-list span { font-size: 12px; color: var(--jc-dark-muted); line-height: 1.4; }
+  @media (max-width: 900px) { .proof-caps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .proof-harness-grid { grid-template-columns: 1fr; } .proof-cap:first-child { grid-column: span 2; } }
+  @media (max-width: 600px) { .proof-caps-grid { grid-template-columns: 1fr; } .proof-cap:first-child { grid-column: span 1; } }
+  @media (prefers-reduced-motion: reduce) { .proof-step, .proof-case, .proof-cap, .harness-list li { transition: none; } .proof-step:hover, .proof-case:hover, .proof-cap:hover { transform: none; } }
+  .frontend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .frontend-col { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 20px; }
+  .frontend-tag { display: block; font-family: var(--jc-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--jc-accent); font-weight: 700; margin-bottom: 10px; }
+  .frontend-tag a { display: inline-block; color: inherit; text-decoration: underline; text-underline-offset: 3px; padding: 12px 0; margin: -12px 0; }
+  .frontend-name { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--jc-ink); }
+  .frontend-desc { margin: 0; font-size: 12px; line-height: 1.5; color: var(--jc-slate); }
+  @media (max-width: 900px) { .frontend-grid { grid-template-columns: 1fr; } }
+
+
+  /* ── nav header: glass bar, pill links, animated underline, live status ── */
+  .nav { background: color-mix(in srgb, var(--jc-paper) 86%, transparent); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--jc-line); box-shadow: 0 1px 0 rgba(20,24,22,.03); }
+  .nav.scrolled { box-shadow: 0 8px 28px -16px rgba(20,24,22,.22); }
+  .nav-in { min-height: 68px; }
+  .brand { gap: 12px; min-height: 44px; }
+  /* 44px tap targets (WCAG 2.2) — .term .jchip/.code-copy in landing.css are 36px, outspecific earlier rules */
+  .proof-intro .term .jchip { min-height: 44px; padding: 0 14px; }
+  .proof-intro .term .code-copy { min-height: 44px; }
+  .audit-example .code-wrap .code-copy, .code-wrap.wb-code .code-copy { min-height: 44px; }
+
+
+
+  .brand-logo { padding: 6px 9px; box-shadow: var(--jc-sh-ink); }
+  .brand-logo img { width: 46px; }
+  .nav-links li { display: flex; }
+  .nav-links a { position: relative; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 14px; border-radius: var(--jc-pill); border-bottom: 0; color: var(--jc-ink); font-weight: 600; transition: background-color var(--jc-dur) var(--jc-ease), color var(--jc-dur) var(--jc-ease); }
+  .nav-links a::after { content: ''; position: absolute; left: 50%; bottom: 7px; width: 0; height: 2px; border-radius: 2px; background: var(--jc-copper); transform: translateX(-50%); transition: width var(--jc-dur) var(--jc-ease); }
+  .nav-links a:hover { background: var(--jc-copper-soft); color: var(--jc-accent-strong); }
+  .nav-links a:hover::after, .nav-links a.active::after { width: 18px; }
+  .nav-links a.active { color: var(--jc-accent-strong); background: var(--jc-copper-soft); }
+  .nav-status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--jc-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--jc-pucuk-ink); background: var(--jc-pucuk-soft); border: 1px solid rgba(47,111,85,.28); border-radius: var(--jc-pill); padding: 0 12px; min-height: 28px; }
+  .nav-status i { width: 7px; height: 7px; border-radius: 0; background: var(--jc-keris) center/contain no-repeat; box-shadow: none; }
+  @media (max-width: 900px) { .nav-status { display: none; } }
+
+  /* ── #proof intro: same paper ground as home, copy + dark terminal ── */
+  .section.proof-section { padding-top: 80px; }
+  @media (max-width: 640px) { .section.proof-section { padding-top: 56px; } }
+  .proof-intro { margin-bottom: var(--jc-s6); align-items: center; }
+  .proof-copy h2 { font-size: clamp(1.8rem, 3.5vw, 2.65rem); letter-spacing: -.025em; margin: 0 0 14px; }
+  .proof-copy h2 .proof-lead { color: var(--jc-accent-strong); }
+  .proof-copy > p { font-size: 1.05rem; color: var(--jc-slate); line-height: 1.6; max-width: 46ch; margin: 0 0 var(--jc-s4); }
+  .proof-points { list-style: none; margin: 0 0 var(--jc-s4); padding: 0; display: grid; gap: 12px; }
+  .proof-points li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; color: var(--jc-ink); line-height: 1.5; }
+  .proof-points li svg { flex-shrink: 0; width: 18px; height: 18px; color: var(--jc-pucuk); margin-top: 2px; }
+  .proof-intro .text-action { color: var(--jc-accent-strong); }
+  .proof-intro .text-action:hover { color: var(--jc-action-hover); }
+
+  /* recorded terminal — dark window with traffic lights */
+  .proof-intro .term { background: var(--jc-dark); border: 1px solid var(--jc-dark-line); border-radius: 14px; box-shadow: var(--jc-sh-ink), 0 30px 60px -30px rgba(8,10,9,.55); overflow: hidden; }
+  .proof-intro .term-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--jc-dark-line); background: rgba(240,234,223,.04); }
+  .term-dots { display: inline-flex; gap: 6px; }
+  .term-dots i { width: 10px; height: 10px; border-radius: 50%; }
+  .term-dots i:nth-child(1) { background: #B3261E; }
+  .term-dots i:nth-child(2) { background: var(--jc-copper); }
+  .term-dots i:nth-child(3) { background: var(--jc-pucuk); }
+  .proof-intro .term-title { font-family: var(--jc-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--jc-on-dark); font-weight: 600; }
+  .proof-intro .term-live { margin-left: auto; font-family: var(--jc-mono); font-size: 12px; letter-spacing: .06em; color: var(--jc-dark-muted); }
+  .proof-intro .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 4px; }
+  .proof-intro .jchip { min-height: 36px; padding: 0 14px; font-family: var(--jc-mono); font-size: 12px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); background: transparent; color: var(--jc-dark-muted); transition: border-color var(--jc-dur) var(--jc-ease), color var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease); }
+  .proof-intro .jchip:hover { border-color: var(--jc-dark-accent); color: var(--jc-on-dark); }
+  .proof-intro .jchip.on { background: var(--jc-dark-accent); border-color: var(--jc-dark-accent); color: var(--jc-dark); }
+  .proof-intro .term-body { margin: 0; padding: 18px 18px 20px; font-family: var(--jc-mono); font-size: 12.5px; line-height: 1.75; color: var(--jc-on-dark); background: transparent; border: 0; min-height: 220px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .proof-intro .term-body .t-cmd { color: var(--jc-dark-accent); }
+  .proof-intro .term-body .t-key { color: var(--jc-success-on-dark); }
+  .proof-intro .term-body .t-dim { color: var(--jc-dark-muted); }
+  .proof-intro .demo-note { margin: 0; padding: 10px 16px 14px; font-size: 12px; color: var(--jc-dark-muted); border-top: 1px solid var(--jc-dark-line); background: rgba(240,234,223,.03); display: flex; align-items: center; gap: 8px; }
+  .proof-intro .demo-note svg { flex-shrink: 0; color: var(--jc-dark-accent); }
+  @media (max-width: 1050px) { .wrap.split.proof-intro { grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; } }
+
+  /* ── project-audit: numbered playbook + copyable command ── */
+  .audit-example { background: var(--jc-soft); border-top: 1px solid var(--jc-line); border-bottom: 1px solid var(--jc-line); }
+  .audit-example .wrap.split { gap: 48px; }
+  .audit-example h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); letter-spacing: -.025em; margin: 0 0 14px; }
+  .audit-intro { color: var(--jc-slate); font-size: 1rem; line-height: 1.6; margin: 0 0 28px; max-width: 48ch; }
+  .audit-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; counter-reset: audit; }
+  .audit-steps li { position: relative; padding-left: 52px; counter-increment: audit; }
+  .audit-steps li::before { content: counter(audit); position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--jc-accent-strong); color: var(--jc-paper); font-family: var(--jc-display); font-size: 14px; font-weight: 700; display: grid; place-items: center; }
+  .audit-steps strong { display: block; font-size: 15px; color: var(--jc-ink); margin-bottom: 3px; }
+  .audit-steps p, .audit-steps li { font-size: 14px; color: var(--jc-slate); line-height: 1.55; }
+  .audit-example .code-wrap { position: relative; background: var(--jc-dark); border: 1px solid var(--jc-dark-line); border-radius: 14px; box-shadow: var(--jc-sh-ink); }
+  .audit-example .code { margin: 0; padding: 22px 20px; font-family: var(--jc-mono); font-size: 13px; line-height: 1.7; color: var(--jc-on-dark); background: transparent; border: 0; }
+  .audit-example .code-copy { position: absolute; top: 12px; right: 12px; min-height: 36px; }
+  .audit-example .copy-feedback { margin: 10px 0 0; font-size: 12px; color: var(--jc-pucuk-ink); }
+  .audit-example .learning-footnote { margin: 14px 0 22px; font-size: 12px; color: var(--jc-slate); line-height: 1.5; }
+  .audit-example .audit-link { color: var(--jc-accent-strong); }
+  @media (max-width: 900px) { .audit-example .wrap.split { grid-template-columns: 1fr; gap: 32px; } }
+  @media (prefers-reduced-motion: reduce) { .nav-links a::after, .nav-links a, .proof-intro .jchip { transition: none; } }
+
+  /* ── #mcp: animated packet-travel diagram ── */
+  .mcp-travel { margin: 0 0 52px; background: var(--jc-dark); border: 1px solid var(--jc-dark-line); border-radius: 18px; padding: 20px 22px 24px; box-shadow: var(--jc-sh-ink), 0 30px 60px -30px rgba(8,10,9,.5); }
+  .mcp-travel-topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+  .mcp-travel .console-status { display: inline-flex; align-items: center; gap: 8px; color: var(--jc-dark-muted); font: 12px var(--jc-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .mcp-travel .console-status i { width: 7px; height: 7px; border-radius: 0; background: var(--jc-keris) center/contain no-repeat; box-shadow: none; }
+  .mcp-travel-legend { font-family: var(--jc-mono); font-size: 12px; letter-spacing: .04em; color: var(--jc-dark-muted); text-transform: uppercase; }
+  .mcp-travel svg { display: block; }
+  @media (max-width: 700px) { .mcp-travel { padding: 14px; } .mcp-travel-legend { font-size: 12px; } }
+  /* #deploy: landing .sec-head on paper, dark band holds the three tiers only */
+  .deploy-band { padding: 32px; border-radius: 14px; }
+  @media (max-width: 640px) { .deploy-band { padding: 20px; } }
+  .mcp-travel-status { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--jc-dark-line); font-family: var(--jc-mono); font-size: 12.5px; color: var(--jc-on-dark); }
+  .mcp-travel-status .mts-step { padding: 2px 9px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); color: var(--jc-dark-muted); font-size: 12px; letter-spacing: .04em; }
+  .mcp-travel-status .mts-name { font-weight: 600; }
+  .mcp-travel-status .mts-note { color: var(--jc-dark-muted); }
+  .mcp-travel-status[data-tone="auto"] .mts-name { color: var(--jc-pucuk); }
+  .mcp-travel-status[data-tone="confirm"] .mts-name { color: var(--jc-bara); }
+  .mcp-travel-status[data-tone="dangerous"] .mts-name { color: var(--jc-error); }
+
+  /* ── #mcp case studies ── */
+  .mcp-case-head { font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin: 0 0 8px; letter-spacing: -.02em; }
+  .mcp-case-sub { color: var(--jc-slate); margin: 0 0 26px; }
+  .mcp-cases { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; }
+  .mcp-case { display: flex; flex-direction: column; gap: 10px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: var(--jc-rad); padding: 22px; transition: transform var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease); }
+  .mcp-case:hover { transform: translateY(-3px); box-shadow: var(--jc-sh-ink); }
+  .mcp-case-tag { align-self: flex-start; font-family: var(--jc-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); border-radius: var(--jc-pill); padding: 4px 10px; }
+  .mcp-case h4 { margin: 0; font-size: 1.05rem; color: var(--jc-ink); letter-spacing: -.01em; }
+  .mcp-case p { margin: 0; font-size: 13.5px; color: var(--jc-slate); line-height: 1.55; }
+  .mcp-case .text-action { margin-top: auto; color: var(--jc-accent-strong); }
+  .mcp-case .text-action:hover { color: var(--jc-action-hover); }
+  @media (max-width: 1100px) { .mcp-cases { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 600px) { .mcp-cases { grid-template-columns: 1fr; } }
+  /* ── #mcp commands: the same path, in the terminal ── */
+  .mcp-commands { margin-top: 40px; max-width: 860px; }
+  .mcp-commands-head h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); margin: 0 0 6px; letter-spacing: -.015em; }
+  .mcp-commands-head p { color: var(--jc-slate); margin: 0 0 14px; font-size: 14.5px; }
+  .mcp-commands .copy-feedback { margin: 10px 0 0; font-size: 12px; color: var(--jc-pucuk-ink); }
+  /* ── #features: the complete inventory -- quiet cards, one per capability ── */
+  .orchestration-note { margin: 0 0 18px; padding: 14px 18px; border-left: 2px solid var(--jc-accent); background: var(--jc-soft); border-radius: 0 10px 10px 0; }
+  .orchestration-note p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--jc-ink); max-width: 80ch; }
+  .orchestration-note strong { color: var(--jc-accent-strong); }
+  .feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  .feat { background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 6px; transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease); }
+  .feat:hover { border-color: var(--jc-accent); box-shadow: var(--jc-sh-ink); }
+  .feat h3 { margin: 0; font-size: 15px; letter-spacing: -.01em; color: var(--jc-ink); display: flex; align-items: center; gap: 8px; }
+  .feat h3::before { content: ""; width: 8px; height: 8px; flex: none; background: var(--jc-keris) center/contain no-repeat; }
+  .feat-desktop-body { display: flex; align-items: flex-start; gap: 12px; }
+  .feat-desktop-body img { width: 48px; height: 48px; flex: none; border-radius: 10px; background: var(--jc-dark); }
+  .feat-desktop-body p { margin: 0; }
+  .feat p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--jc-slate); }
+  .feat .mono { font-family: var(--jc-mono); font-size: 12px; }
+  @media (max-width: 980px) { .feat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 640px) { .feat-grid { grid-template-columns: 1fr; } }
+  /* ── #pages: the sections with their own destinations ── */
+  .page-links { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  .page-link { display: flex; flex-direction: column; gap: 6px; min-height: 44px; padding: 20px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: 12px; text-decoration: none; color: var(--jc-ink); transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease), transform var(--jc-dur) var(--jc-ease); }
+  .page-link:hover { border-color: var(--jc-accent); box-shadow: var(--jc-sh-ink); transform: translateY(-2px); }
+  .page-link:focus-visible { outline: 2px solid var(--jc-accent); outline-offset: 2px; }
+  .page-link-tag { font-family: var(--jc-mono); font-size: 12px; letter-spacing: .08em; color: var(--jc-accent-strong); font-weight: 700; }
+  .page-link strong { font-size: 16px; letter-spacing: -.01em; }
+  .page-link span:last-child { font-size: 13px; line-height: 1.5; color: var(--jc-slate); }
+  @media (max-width: 760px) { .page-links { grid-template-columns: 1fr; } }
+  /* ── #specialists: cards + detail panel ── */
+  .specialist-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .specialist-cats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 2px; }
+  .cat-chip { min-height: 44px; padding: 0 14px; font-family: var(--jc-mono); font-size: 12px; border: 1px solid var(--jc-dark-line); border-radius: var(--jc-pill); background: transparent; color: var(--jc-dark-muted); cursor: pointer; transition: border-color var(--jc-dur) var(--jc-ease), color var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease); }
+  .cat-chip:hover { border-color: var(--jc-dark-accent); color: var(--jc-on-dark); }
+  .cat-chip.on { background: var(--jc-dark-accent); border-color: var(--jc-dark-accent); color: var(--jc-dark); }
+  .cat-chip:focus-visible { outline: 2px solid var(--jc-dark-accent); outline-offset: 2px; }
+  .specialist-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+  .scard { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: var(--jc-rad-sm); cursor: pointer; transition: border-color var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease), background var(--jc-dur) var(--jc-ease); }
+  .scard h4 { margin: 0; font-size: 13px; color: var(--jc-ink); font-weight: 600; letter-spacing: -.01em; }
+  .scard h4 { flex: none; }
+  .specialist-view > *, .specialist-grid > * { min-width: 0; }
+  .scard p { min-width: 0; }
+  .scard p { margin: 0; font-size: 12px; color: var(--jc-slate); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sd-empty { margin: 0; font-size: 13px; color: var(--jc-slate); }
+  .scard[aria-selected="true"] { border-color: var(--jc-dark-accent); background: color-mix(in srgb, var(--jc-dark-accent) 10%, var(--jc-card)); box-shadow: inset 3px 0 0 var(--jc-dark-accent); }
+  .scard:hover { border-color: var(--jc-dark-accent); box-shadow: var(--jc-sh-ink); background: color-mix(in srgb, var(--jc-dark-accent) 6%, transparent); }
+  .scard:focus-visible { outline: 2px solid var(--jc-dark-accent); outline-offset: 2px; }
+  .specialist-detail { display: flex; align-items: start; gap: 12px; background: var(--jc-card); border: 1px solid var(--jc-line); border-radius: var(--jc-rad); padding: 18px 22px; min-height: 56px; }
+  .specialist-detail strong { font-size: 1.1rem; color: var(--jc-ink); line-height: 1.2; }
+  .specialist-detail span { color: var(--jc-slate); font-size: 13.5px; line-height: 1.5; }
+  @media (max-width: 1100px) { .specialist-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 600px) { .specialist-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .scard { transition: none; } .scard:hover { transform: none; box-shadow: none; } }
+
+ /* ── #workbench: archetype cards + fleet import ── */
+  .wb-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 28px; align-items: start; }
+  .wb-h { font-size: 1.15rem; margin: 0 0 16px; letter-spacing: -.01em; }
+  .wb-arch-list { display: grid; gap: 14px; }
+  .wb-arch { display: flex; gap: 14px; align-items: flex-start; background: var(--jc-card); border: 1px solid var(--jc-line); border-left: 3px solid var(--c, var(--jc-line)); border-radius: var(--jc-rad-sm); padding: 16px 18px; transition: transform var(--jc-dur) var(--jc-ease), box-shadow var(--jc-dur) var(--jc-ease); }
+  .wb-arch:hover { transform: translateY(-2px); box-shadow: var(--jc-sh-ink); }
+  .wb-arch-icon { flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .wb-arch-icon svg { width: 20px; height: 20px; }
+  .wb-arch h4 { margin: 0 0 4px; font-size: 1rem; color: var(--jc-ink); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .wb-arch h4 .mono { font-size: .95rem; color: var(--c); }
+  .wb-arch h4 em { font-style: normal; font-family: var(--jc-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--jc-slate); }
+  .wb-arch p { margin: 0; font-size: 13.5px; color: var(--jc-slate); line-height: 1.5; }
+  .wb-foot { margin: 16px 0 0; font-size: 12.5px; color: var(--jc-slate); line-height: 1.5; }
+  .wb-code .code { padding: 20px 18px; }
+  .wb-import { margin-top: 20px; background: var(--jc-copper-soft); border: 1px solid rgba(201,122,64,.3); border-radius: var(--jc-rad-sm); padding: 18px 20px; }
+  .wb-import-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .wb-import-tag { font-family: var(--jc-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--jc-accent-strong); background: var(--jc-card); border: 1px solid rgba(201,122,64,.4); border-radius: var(--jc-pill); padding: 3px 9px; }
+  .wb-import-head h3 { margin: 0; font-size: 1.05rem; color: var(--jc-ink); }
+  .wb-import p { margin: 0 0 12px; font-size: 13.5px; color: var(--jc-slate); line-height: 1.55; }
+  .wb-import-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .wb-import-points li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--jc-ink); }
+  .wb-import-points li svg { flex-shrink: 0; width: 15px; height: 15px; color: var(--jc-pucuk); margin-top: 2px; }
+  @media (max-width: 980px) { .wb-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .wb-arch { transition: none; } .wb-arch:hover { transform: none; } }
+
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -56,25 +352,24 @@
   <div class="wrap nav-in">
     <a class="brand" href="#command">
       <span class="brand-logo"><picture><source type="image/webp" srcset="assets/Jebat-Transparent-ink.webp"><img src="assets/Jebat-Transparent-ink.png" alt="JEBAT logo" width="88" height="59"></picture></span>
-      <small>v8.5.0</small>
+      <small>v9.0.0</small>
     </a>
-    <ul class="nav-links">
-      <li><a href="#proof">Proof</a></li>
-      <li><a href="#workbench">Agentix</a></li>
-      <li><a href="http://127.0.0.1:8787/webui/#hermes">Panglima</a></li>
-      <li><a href="#learning">Learning</a></li>
-      <li><a href="#mcp">MCP</a></li>
-      <li><a href="#deploy">Deploy</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-    <a class="nav-cta" href="#mcp-deploy">Install JEBAT</a>
+      <ul class="nav-links">
+        <li><a href="#proof" data-nav="proof">Proof</a></li>
+        <li><a href="#features" data-nav="features">Features</a></li>
+        <li><a href="#mcp" data-nav="mcp">MCP</a></li>
+        <li><a href="#learning" data-nav="learning">Learning</a></li>
+        <li><a href="#deploy" data-nav="deploy">Deploy</a></li>
+        <li><a href="news/index.html">News</a></li>
+      </ul>
+      <span class="nav-status"><i aria-hidden="true"></i>7 jurus armed</span>
+      <a class="nav-cta" href="#mcp-deploy">Install JEBAT</a>
     <button class="burger" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mnav">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
   </div>
   <div id="mnav" class="wrap">
-    <a href="#proof" class="mlink">Proof</a><a href="#workbench" class="mlink">Agentix</a><a href="http://127.0.0.1:8787/webui/#hermes" class="mlink">Panglima</a><a href="#mcp" class="mlink">MCP</a><a href="#mcp-deploy" class="mlink">MCP Deploy</a><a href="#compare" class="mlink">Compare</a><a href="#deploy" class="mlink">Deploy</a><a href="#faq" class="mlink">FAQ</a><a href="https://github.com/nusabyte-my/jebat-core" target="_blank" rel="noopener" class="mlink">GitHub ↗</a>
-    <a href="#learning" class="mlink">Learning</a>
+    <a href="#proof" class="mlink">Proof</a><a href="#features" class="mlink">Features</a><a href="#mcp" class="mlink">MCP</a><a href="#learning" class="mlink">Learning</a><a href="#deploy" class="mlink">Deploy</a><a href="news/index.html" class="mlink">News</a><a href="https://github.com/nusabyte-my/jebat-core" target="_blank" rel="noopener" class="mlink">GitHub ↗</a>
   </div>
 </nav>
 
@@ -91,42 +386,114 @@
 <header class="hero" id="command">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <span class="hero-note">Self-hosted agent runtime · your model, your tools</span>
-      <h1>One command.<br><span>Every thread of work.</span></h1>
-      <p class="hero-lead">JEBAT turns an objective into governed execution: split independent work across agents, keep project evidence, and connect the tools you already use.</p>
+      <span class="hero-note">Self-hosted · MCP in both directions · air-gappable · MIT</span>
+      <h1>Your agents.<br><span>Your machine.</span></h1>
+      <p class="hero-lead">JEBAT runs the real agent CLIs -- Claude Code, Codex, and the rest -- side by side on hardware you own. One daemon across every machine you link, memory in your own SQLite, and every tool call gated before it runs.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#mcp-deploy">Install the command layer <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-        <a class="text-action" href="#proof">Inspect the recorded workflow <span aria-hidden="true">↓</span></a>
+        <a class="btn btn-primary" href="#mcp-deploy">Install on your machine <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        <a class="text-action" href="#features">See everything it does <span aria-hidden="true">↓</span></a>
       </div>
-      <p class="hero-assurance">Local or cloud inference · explicit tool permissions · resumable run records</p>
+      <p class="hero-assurance">Your code, your keys, your rules · local or cloud inference · governed MCP tools · hash-chained ledger</p>
     </div>
 
     <figure class="orchestration" aria-labelledby="orchestration-caption">
-      <div class="console-topline"><span class="console-status"><i aria-hidden="true"></i> Recorded orchestration</span><canvas id="command-sticker" width="120" height="120" aria-label="Isometric orchestration token"></canvas></div>
-      <div class="command-line"><span aria-hidden="true">$</span><code>jebat agentix run security-audit "audit the application" --parallel 3</code></div>
+      <div class="console-topline"><span class="console-status"><i aria-hidden="true"></i> How a tool call is governed</span><canvas id="command-sticker" width="120" height="120" aria-label="Isometric orchestration token"></canvas></div>
+      <div class="command-line"><span aria-hidden="true">$</span><code>jebat warkah run --task "audit the application"</code></div>
       <div class="orchestration-stage" data-stage="workers">
-        <svg class="thread-lines" viewBox="0 0 640 170" preserveAspectRatio="none" aria-hidden="true"><path d="M24 20 C180 20 120 85 280 85 M24 20 C180 20 120 85 280 85 M24 20 C180 20 120 85 280 85"/><path d="M360 85 C500 85 460 85 616 85 M360 85 C500 85 460 85 616 85 M360 85 C500 85 460 85 616 85"/></svg>
-        <div class="agent-node"><span>01</span><strong>Map attack surface</strong><small>read-only investigation</small></div>
-        <div class="agent-node"><span>02</span><strong>Trace tool boundaries</strong><small>MCP + permissions</small></div>
-        <div class="agent-node"><span>03</span><strong>Review evidence</strong><small>tests + residual gaps</small></div>
+        <svg class="mcp-flow" viewBox="0 0 940 290" role="img" aria-label="Animated MCP governance workflow: agent, allowlist and tier, gate, tools call, ledger, with an operator approval branch" style="width:100%;height:auto">
+          <defs>
+            <linearGradient id="mf-node-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="rgba(240,234,223,.13)"/>
+              <stop offset="1" stop-color="rgba(240,234,223,.04)"/>
+            </linearGradient>
+            <linearGradient id="mf-gate-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="rgba(225,160,111,.20)"/>
+              <stop offset="1" stop-color="rgba(225,160,111,.05)"/>
+            </linearGradient>
+            <radialGradient id="mf-token-glow">
+              <stop offset="0" stop-color="var(--jc-dark-accent)" stop-opacity=".45"/>
+              <stop offset="1" stop-color="var(--jc-dark-accent)" stop-opacity="0"/>
+            </radialGradient>
+            <marker id="mf-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-dark-muted)"/></marker>
+            <marker id="mf-arr-auto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-success-on-dark)"/></marker>
+            <marker id="mf-arr-conf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-dark-accent)"/></marker>
+            <marker id="mf-arr-den" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF8D78"/></marker>
+          </defs>
+
+          <g class="mf-node" data-node="agent"><rect x="20" y="44" width="120" height="60" rx="10"/><text class="mf-t" x="80" y="72">Agent</text><text class="mf-s" x="80" y="94">request / channel</text></g>
+          <g class="mf-node" data-node="allowlist"><rect x="184" y="44" width="200" height="60" rx="10"/><text class="mf-t" x="284" y="72">Allowlist + tier</text><text class="mf-s mf-s-sm" x="284" y="94">AUTO · CONFIRM · DANGEROUS</text></g>
+          <g class="mf-gate" data-node="gate"><path d="M464 28 L526 74 L464 120 L402 74 Z"/><text class="mf-t" x="464" y="70">Gate</text><text class="mf-sc" x="464" y="90">safety_tier</text></g>
+          <g class="mf-node" data-node="tools"><rect x="596" y="44" width="160" height="60" rx="10"/><text class="mf-t" x="676" y="72">tools/call</text><text class="mf-sc" x="676" y="94">JSON-RPC → MCP</text></g>
+          <g class="mf-node" data-node="ledger"><rect x="806" y="44" width="126" height="60" rx="10"/><text class="mf-t" x="869" y="72">Ledger</text><text class="mf-s" x="869" y="94">hash-chained</text></g>
+
+          <g class="mf-node" data-node="operator"><rect x="372" y="178" width="184" height="60" rx="10"/><text class="mf-t" x="464" y="204">Operator approves?</text><text class="mf-s" x="464" y="226">confirm / dangerous</text></g>
+          <g class="mf-deny" data-node="refused"><rect x="596" y="178" width="140" height="60" rx="10"/><text class="mf-t" x="666" y="204" style="fill:#FF8D78">Refused</text><text class="mf-s" x="666" y="226">not run</text></g>
+
+          <path class="mf-arrow" data-arrow="a1" d="M140 74 L182 74"/>
+          <path class="mf-arrow" data-arrow="a2" d="M384 74 L400 74"/>
+          <path class="mf-arrow mf-auto" data-arrow="auto" d="M528 74 L594 74"/>
+          <text class="mf-lbl mf-auto-txt" x="561" y="64" text-anchor="middle">AUTO</text>
+          <path class="mf-arrow" data-arrow="a4" d="M756 74 L804 74"/>
+          <path class="mf-arrow mf-conf" data-arrow="confirm" d="M464 120 L464 178"/>
+          <text class="mf-lbl mf-conf-txt" x="474" y="142">CONFIRM / DANGEROUS</text>
+          <path class="mf-arrow mf-auto" data-arrow="approve" d="M556 190 L584 190 L584 160 L676 160 L676 106"/>
+          <text class="mf-lbl mf-auto-txt" x="614" y="148">approve</text>
+          <path class="mf-arrow mf-den" data-arrow="deny" d="M556 216 L594 216"/>
+
+          <g class="mf-packet"><circle r="13" fill="url(#mf-token-glow)"/><circle r="5" fill="var(--jc-dark-accent)"/></g>
+        </svg>
       </div>
-      <div class="run-result"><span class="result-mark" aria-hidden="true">✓</span><div><strong>One consolidated report</strong><small>Same provider/model · isolated tool policies · recorded run</small></div></div>
+      <div class="run-result" id="mf-status" aria-live="off"><span class="result-mark" aria-hidden="true">✓</span><div><strong id="mf-status-name">Ledger appended</strong><small id="mf-status-note">hash-chained evidence · governed MCP tools · recorded run</small></div></div>
       <div class="run-inspector"><button type="button" id="replay-run">Replay recorded run</button><button type="button" id="inspect-run" aria-expanded="false">Inspect evidence</button></div>
       <pre class="run-evidence" id="run-evidence" hidden></pre>
-      <figcaption id="orchestration-caption">Recorded local smoke run using a mock provider. Three workers completed concurrently; no production target was audited.</figcaption>
+      <figcaption id="orchestration-caption">Illustrated: a request walks allowlist → tier → gate → tools → ledger. CONFIRM and DANGEROUS calls pause for operator approval; nothing executes silently.</figcaption>
     </figure>
   </div>
 </header>
 
+<section class="section news-intel" id="intel" aria-labelledby="intel-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="intel-title">Latest intelligence.</h2>
+      <p>Actively exploited CVEs and fresh AI / security stories, refreshed on a schedule. <span class="mono" id="intel-updated"></span></p>
+    </div>
+    <div class="intel-grid">
+      <div class="intel-col">
+        <h3 class="intel-h cve">Exploited CVEs</h3>
+        <ul class="intel-list" id="cve-list"></ul>
+      </div>
+      <div class="intel-col">
+        <h3 class="intel-h ai">AI</h3>
+        <div class="intel-tabs" role="tablist" aria-label="AI categories" id="ai-tabs"></div>
+        <ul class="intel-list" id="ai-list"></ul>
+      </div>
+      <div class="intel-col">
+        <h3 class="intel-h cyber">Cybersecurity</h3>
+        <div class="intel-tabs" role="tablist" aria-label="Cybersecurity lanes" id="cyber-tabs">
+          <button class="intel-tab on" role="tab" aria-selected="true" data-lane="news">News</button>
+          <button class="intel-tab" role="tab" aria-selected="false" data-lane="tools">Tools</button>
+          <button class="intel-tab" role="tab" aria-selected="false" data-lane="ideas">Ideas</button>
+          <button class="intel-tab" role="tab" aria-selected="false" data-lane="hands_on">Hands-on</button>
+        </div>
+        <ul class="intel-list" id="cyber-list"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="section proof-section" id="proof" aria-labelledby="proof-title">
-  <div class="wrap split">
+  <div class="wrap split proof-intro">
     <div class="proof-copy">
-      <h2 id="proof-title">See the work.<br>Not a staged demo.</h2>
+      <h2 id="proof-title">See the work. <span class="proof-lead">Not a staged demo.</span></h2>
       <p>Inspect actual recorded CLI output from a disposable workspace. Switch between status, learning, workflow, and team evidence without executing anything on this page.</p>
-      <a class="inline-link" href="#workbench">Explore the Agentix workbench</a>
+      <ul class="proof-points">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><span><b>Recorded output only.</b> Controls don't run commands or report production health.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><span><b>Deterministic.</b> Every mission walks the same governed path to a signed ledger entry.</span></li>
+      </ul>
+      <a class="text-action" href="#workbench">Explore the Agentix workbench <span aria-hidden="true">→</span></a>
     </div>
     <div class="term">
-      <div class="term-head"><span class="term-title">RECORDED CLI OUTPUT</span><span class="term-live">LOCAL CAPTURE · 09 OCT 2026</span></div>
+      <div class="term-head"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title">RECORDED CLI OUTPUT</span><span class="term-live">LOCAL CAPTURE · 09 OCT 2026</span></div>
       <div class="chips" role="group" aria-label="Recorded command examples">
         <button class="jchip on" type="button" aria-pressed="true" data-capture="status">Status</button>
         <button class="jchip" type="button" aria-pressed="false" data-capture="learning">Learning</button>
@@ -134,11 +501,119 @@
         <button class="jchip" type="button" aria-pressed="false" data-capture="teams">Teams</button>
       </div>
       <pre class="term-body" id="hero-cli-output" aria-live="polite">$ jebat status
-JEBAT v8.5.0
+JEBAT v9.0.0
   providers    0 configured · active: (none)
   agentix      0 deployed solutions · 0 recorded runs
   sessions     0 saved</pre>
-      <p class="demo-note">Recorded output only. These controls do not run commands or report production health.</p>
+      <p class="demo-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Recorded output only. These controls do not run commands or report production health.</p>
+    </div>
+  </div>
+  <div class="wrap proof-workflow">
+    <div class="proof-workflow-head">
+      <h3>How a mission runs.</h3>
+      <p>Every task walks the same governed path — from ask to signed ledger entry.</p>
+    </div>
+    <div class="proof-steps">
+      <div class="proof-step"><span class="step-n">01</span><span class="step-t">Ask</span><span class="step-d">CLI, Telegram, WhatsApp, or cockpit</span></div>
+      <div class="proof-step"><span class="step-n">02</span><span class="step-t">Dispatch</span><span class="step-d">Router picks a specialist from the 19-officer fleet</span></div>
+      <div class="proof-step"><span class="step-n">03</span><span class="step-t">Execute</span><span class="step-d">Governed tools run inside a sandboxed workspace</span></div>
+      <div class="proof-step"><span class="step-n">04</span><span class="step-t">Gate</span><span class="step-d">Dangerous calls pause for your approval</span></div>
+      <div class="proof-step"><span class="step-n">05</span><span class="step-t">Verdict</span><span class="step-d">PASS, FAIL, or ADVISORY — with evidence</span></div>
+      <div class="proof-step"><span class="step-n">06</span><span class="step-t">Ledger</span><span class="step-d">Hash-chained entry you can inspect later</span></div>
+    </div>
+  </div>
+  <div class="wrap proof-cases">
+    <div class="proof-cases-head">
+      <h3>Where it earns its keep.</h3>
+    </div>
+    <div class="proof-cases-grid">
+      <div class="proof-case">
+        <span class="case-tag">Hang Lekiu</span>
+        <h4>Exposure audit</h4>
+        <p>Maps your external attack surface — DNS, TLS, open ports, shadow infrastructure — then hands you a prioritised hardening plan.</p>
+      </div>
+      <div class="proof-case">
+        <span class="case-tag">Hang Jebat</span>
+        <h4>Authorized pentest</h4>
+        <p>Discovers and proves vulnerabilities with reproducible steps, then retests after you ship the fix.</p>
+      </div>
+      <div class="proof-case">
+        <span class="case-tag">Walinong Sari</span>
+        <h4>SEO recovery</h4>
+        <p>Crawls your site, diagnoses ranking regressions, and ships fixes with tracked before / after evidence.</p>
+      </div>
+      <div class="proof-case">
+        <span class="case-tag">Hang Lekir</span>
+        <h4>Fullstack feature ship</h4>
+        <p>Plans, builds, and deploys a feature end-to-end — with tests and a reviewable diff, not a promise.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap proof-caps">
+    <div class="proof-caps-head">
+      <h3>What the CLI can do.</h3>
+      <p>Twenty subcommands — from a one-shot prompt to a full governed mission. All output is machine-readable with <code>--mode json</code>.</p>
+    </div>
+    <div class="proof-caps-grid">
+      <div class="proof-cap">
+        <span class="cap-tag">Run</span>
+        <code>jebat repl · code · chat · think · agent</code>
+        <p>Interactive REPL, one-shot code tasks, persistent chat, deep reasoning, and autonomous agent runs.</p>
+      </div>
+      <div class="proof-cap">
+        <span class="cap-tag">Agents &amp; Workflows</span>
+        <code>jebat agentix · learning · workflow</code>
+        <p>Deploy governed Agentix solutions, record learning episodes, and run multi-step workflows with machine-verifiable gates.</p>
+      </div>
+      <div class="proof-cap">
+        <span class="cap-tag">Sessions</span>
+        <code>jebat -c · -s &lt;id&gt;</code>
+        <p>Continue the last session or resume any prior session by ID. Every session is saved automatically.</p>
+      </div>
+      <div class="proof-cap">
+        <span class="cap-tag">Config &amp; Models</span>
+        <code>jebat provider · model · config · init</code>
+        <p>Swap providers and models on the fly. Six role overrides (smol, plan, vision, task, advisor) plus profiles.</p>
+      </div>
+      <div class="proof-cap">
+        <span class="cap-tag">Tools &amp; MCP</span>
+        <code>jebat tool · tools · mcp</code>
+        <p>Inspect the tool registry, filter by skill or tier, and connect to any MCP-compatible tool server.</p>
+      </div>
+      <div class="proof-cap">
+        <span class="cap-tag">Ops</span>
+        <code>jebat status · doctor · webui · harness · warkah</code>
+        <p>Check health, diagnose issues, launch the web UI, run governed missions, and manage the Warkah evidence daemon.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap proof-harness">
+    <div class="proof-harness-head">
+      <h3>Harness: governed execution, not vibes.</h3>
+      <p>The JEBAT Harness (Pencak) is the runtime that makes agent runs auditable. Six built-in tools, four pillars.</p>
+      <p style="margin-top: 14px;"><a class="btn btn-ghost" href="harness.html" style="min-height: 44px;">Harness guide and use cases →</a></p>
+    </div>
+    <div class="proof-harness-grid">
+      <div class="harness-col">
+        <span class="harness-tag">Tools</span>
+        <ul class="harness-list">
+          <li><code>harness_status</code><span>Full system check — ledger, MCP, sessions, memory</span></li>
+          <li><code>harness_verify</code><span>Verify the hash-chained ledger hasn't been tampered with</span></li>
+          <li><code>harness_trace(id)</code><span>Replay any recorded mission by trace ID</span></li>
+          <li><code>harness_mcp(url)</code><span>Connect to a live MCP tool bridge</span></li>
+          <li><code>harness_stream(task)</code><span>Run a task in streaming mode with live output</span></li>
+          <li><code>harness_run(task)</code><span>Execute a full governed mission with gate checks</span></li>
+        </ul>
+      </div>
+      <div class="harness-col">
+        <span class="harness-tag">Pillars</span>
+        <ul class="harness-list">
+          <li><strong>Seven jurus roles</strong><span>Least-privilege by default — each role gets only the tools it needs</span></li>
+          <li><strong>Hash-chained ledger</strong><span>Every tool call is recorded and tamper-evident</span></li>
+          <li><strong>Three-layer memory</strong><span>L1 working memory, L2 session context, L3 persistent knowledge</span></li>
+          <li><strong>Machine-verifiable gates</strong><span>Pre/post conditions checked before and after every mission step</span></li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -148,7 +623,7 @@ JEBAT v8.5.0
     <div>
       <h2 id="creative-title">Tools should fit the work.<br>Not the other way round.</h2>
       <p>JEBAT Creative routes product interfaces through domain-specific structures: media studios, voice timelines, evidence-led analytics, support conversations, and governed agent work.</p>
-      <a class="inline-link" href="https://github.com/nusabyte-my/jebat-core/tree/main/skills/jebat-creative">Read the creative doctrine</a>
+      <a class="inline-link inline-link-block" href="https://github.com/nusabyte-my/jebat-core/tree/main/skills/jebat-creative">Read the creative doctrine</a>
     </div>
     <div class="craft-ledger">
       <div><span>Media</span><strong>Generate → compare → inspect</strong></div>
@@ -184,6 +659,16 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .</pre>
 </section>
 
 <!-- Product narrative continues with platform behavior. -->
+<section class="news-strip" id="news" aria-label="Release changes">
+  <div class="wrap">
+    <div class="news-head"><span class="news-kicker">Latest intelligence.</span><span class="news-date mono"><a href="news/index.html">All news &rarr;</a></span></div>
+    <div class="news-row">
+      <a class="news-card" href="news/index.html"><span class="nc-src mono">News</span><span class="nc-title">AI, tools, ideas and hands-on, one page per item.</span><span class="nc-arr">Read the news</span></a>
+      <a class="news-card" href="news/cve/index.html"><span class="nc-src mono">CVE</span><span class="nc-title">The CVE lane: what shipped vulnerable this week.</span><span class="nc-arr">The instrument panel</span></a>
+      <a class="news-card" href="news/hands_on/index.html"><span class="nc-src mono">Hands-on</span><span class="nc-title">What you can actually build with it.</span><span class="nc-arr">Follow along</span></a>
+    </div>
+  </div>
+</section>
 
 <!-- 01 / PLATFORM -->
 <section class="section" id="platform">
@@ -204,7 +689,7 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .</pre>
         <span class="stripe"></span>
         <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
         <h3>Governed by default</h3>
-        <p>Registered tools declare AUTO, CONFIRM, or DANGEROUS tiers. Review the operation and scope before approving. Automation settings can bypass prompts—configure them deliberately.</p>
+        <p>Registered tools declare AUTO, CONFIRM, or DANGEROUS tiers. Review the operation and scope before approving. Automation settings can bypass prompts, configure them deliberately.</p>
       </div>
       <div class="card c3">
         <span class="stripe"></span>
@@ -219,7 +704,7 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .</pre>
         <span class="stripe"></span>
         <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
         <h3>Sahabat</h3>
-        <p>Conversational companion for daily ops — briefings, tasks, meeting summaries, quick actions.</p>
+        <p>Conversational companion for daily ops, briefings, tasks, meeting summaries, quick actions.</p>
       </div>
       <div class="card c2">
         <span class="stripe"></span>
@@ -231,14 +716,50 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .</pre>
         <span class="stripe"></span>
         <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
         <h3>Pandai</h3>
-        <p>Developer suite — skills browser, code generation, refactors, debugging tools.</p>
+        <p>Developer suite, skills browser, code generation, refactors, debugging tools.</p>
       </div>
       <div class="card c1">
         <span class="stripe"></span>
         <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></span>
         <h3>Perisai</h3>
-        <p>Nexus multi-channel bot — Telegram, WhatsApp, Discord, Slack adapters with readiness checks.</p>
+        <p>Nexus multi-channel bot, Telegram, WhatsApp, Discord, Slack adapters with readiness checks.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02B / FEATURES -- the complete inventory, one row per capability -->
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">EVERY FEATURE</span>
+      <h2 id="features-title">Everything in the box.</h2>
+      <p>The full capability set, not a highlight reel: what ships in this repository today, grouped by what you would reach for. Each row names the real surface it lives on.</p>
+    </div>
+    <div class="orchestration-note">
+      <p><strong>Orchestrated, not bolted on.</strong> One agent loop dispatches the work: it can split a task into independent slices and run up to three subagents in parallel (exact same provider and model, isolated tool policies), hand off to a declared team pipeline with a verifier between legs, or call any registered tool -- Game Studio, Design and Cybersecurity included -- through the one governed MCP bus. Every dispatch is recorded.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat"><h3>Agent workstation</h3><p>One REPL, one daemon across linked machines, agents living outside it -- close the app and they keep working. Streaming answers, session resume and fork, slash-command palette, tool-call cards.</p></div>
+      <div class="feat feat-desktop"><h3>JEBAT Desktop</h3><div class="feat-desktop-body"><img src="assets/jebat-desktop-avatar.png" alt="" width="64" height="64" loading="lazy"><p>The same workstation as a native app (Tauri, Linux / macOS / Windows): the Balai workspace with your agents, channels, autonomy dial, sandboxed Forge, inbox and ledger. Its rail opens the full WebUI dashboard in its own window -- one app, both interfaces.</p></div></div>
+      <div class="feat"><h3>Agentix</h3><p>Solution lifecycle -- create, build, eval, deploy, run -- from reflex, flow or lattice archetypes, with 30 shipped specialist doctrines, team pipelines, parallel runs and a run registry that records every conversation.</p></div>
+      <div class="feat"><h3>MCP, both directions</h3><p>The server exposes every registered tool over stdio or stateless Streamable HTTP (revisions 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25 and 2026-07-28); the client calls other MCP servers as native tools. Tool packs, profiles, allowlists, 14 workflow prompts and live resources.</p></div>
+      <div class="feat"><h3>Sovereign memory</h3><p>Six memory types (working, episodic, semantic, procedural, emotional, prospective) in your own SQLite, with optional vector retrieval through Ghost DB -- an embedded, offline vector database built on sqlite-vec.</p></div>
+      <div class="feat"><h3>Learning loop</h3><p>autoMimpi dream-cycle consolidation of session traces, SelfLearn per-project adaptation, and a cited learning advisor with a persistent knowledge base -- all scoped per project and inspectable.</p></div>
+      <div class="feat"><h3>Governed by default</h3><p>Every tool declares AUTO, CONFIRM or DANGEROUS; the gate enforces it in the CLI and over MCP, and the hash-chained ledger records the call. Sandboxed execution, path containment, SSRF validation.</p></div>
+      <div class="feat"><h3>Air-gap deploy</h3><p>Local, Docker, VPS or air-gapped; local models via llama.cpp and Ollama; an E2EE gateway that holds the keys. Your code and prompts stay on your network unless you send them.</p></div>
+      <div class="feat"><h3>16 providers</h3><p>OpenAI, Anthropic, Google, OpenRouter, llama.cpp, Ollama, 9Router and the custom OpenAI-compatible gateways -- each with explicit <span class="mono">key</span> / <span class="mono">env</span> / <span class="mono">store</span> key resolution and fallback chains.</p></div>
+      <div class="feat"><h3>Browser automation</h3><p>A real browser the agent drives: navigate, snapshot, click, type, scroll, back, console, images, vision. Headless or headed, under the same tool governance.</p></div>
+      <div class="feat"><h3>Vision</h3><p>Analyze local images or URLs, extract structured answers, OCR-style reading of screenshots -- routed through the same outbound validation as every other URL fetch.</p></div>
+      <div class="feat"><h3>Voice</h3><p>Text-to-speech via piper when a voice model is installed, with an honest 503 and the reason when it is not -- the same policy as every other optional capability.</p></div>
+      <div class="feat"><h3>Web + Game Studio</h3><p>Compile a prompt into a playable Phaser project or a runnable Godot 4 project, playtest it headless, sweep seeds, and export a release with its spec, notes and per-entity sprite art.</p></div>
+      <div class="feat"><h3>Design intelligence</h3><p>Reference and trend corpora, an anti-slop audit with a hard gate, UI and visual critique, and the DESIGN.md registry tools -- the taste layer an agent usually lacks.</p></div>
+      <div class="feat"><h3>Marketing toolkit</h3><p>Plan, positioning, ICP, metrics and copy helpers as governed tools -- e-commerce, SaaS, marketplace and lead-gen models, with the framework in the tool, not the prompt.</p></div>
+      <div class="feat"><h3>Scheduling</h3><p>Cron tools (create, list, pause, resume, remove, update, run) so an agent can be given a schedule, not just a prompt.</p></div>
+      <div class="feat"><h3>Multi-channel</h3><p>Perisai/Nexus speaks Telegram, Discord, Slack, Signal, Matrix and WhatsApp from one bot definition, with readiness checks per channel.</p></div>
+      <div class="feat"><h3>Skills &amp; plugins</h3><p>Loadable skills from the registry, generated skills, MCP-backed skills, and a plugin system -- the workspace grows by adding capability, never by editing the loop.</p></div>
+      <div class="feat"><h3>Security ops</h3><p>Keris/Sentinel: scoped pentest profiles, CVE lookup, header and TLS checks, plus a security toolkit for authorized assessments.</p></div>
+      <div class="feat"><h3>Cost control</h3><p>Token governor, per-run cost tracking and provider usage metadata -- every token counted honestly, spent as rarely as possible.</p></div>
     </div>
   </div>
 </section>
@@ -259,13 +780,13 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .</pre>
       </tr>
       <tr>
         <td><span class="pill pill-confirm">CONFIRM</span></td>
-        <td>Pauses for interactive approval — prompt shows tool, tier, and truncated args. In the REPL, staged approval means one prompt per stage per session; <span class="mono">file_write</span> additionally renders a diff preview card.</td>
+        <td>Pauses for interactive approval, prompt shows tool, tier, and truncated args. In the REPL, staged approval means one prompt per stage per session; <span class="mono">file_write</span> additionally renders a diff preview card.</td>
         <td class="ex">file_patch · git commit · docker · package installs · agent_execute</td>
         <td class="mono">answer Y, or a = always this session</td>
       </tr>
       <tr>
         <td><span class="pill pill-danger">DANGEROUS</span></td>
-        <td>Hard-gated: pattern-matched on arguments (recursive deletes, disk writes, fork bombs) and rejected with a reason string. Unlocked by launching with elevated safety — <span class="mono">--yolo</span> or <span class="mono">--safety dangerous</span> puts the session in DANGEROUS mode and auto-approves every tier.</td>
+        <td>Hard-gated: pattern-matched on arguments (recursive deletes, disk writes, fork bombs) and rejected with a reason string. Unlocked by launching with elevated safety, <span class="mono">--yolo</span> or <span class="mono">--safety dangerous</span> puts the session in DANGEROUS mode and auto-approves every tier.</td>
         <td class="ex">rm -rf / · mkfs · dd to block devices · fork bombs · sudo rm</td>
         <td class="mono">--yolo or --safety dangerous at launch</td>
       </tr>
@@ -284,7 +805,7 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .</pre>
       <div class="mem" style="--mc:var(--jc-pucuk)"><b>Semantic</b><p>Durable facts about a project: stack, commands, decisions, and constraints.</p></div>
       <div class="mem" style="--mc:var(--jc-bara)"><b>Procedural</b><p>Stored procedures and approaches that can inform the next task.</p></div>
       <div class="mem" style="--mc:var(--jc-copper)"><b>Working</b><p>Short-lived task context with bounded working-memory capacity.</p></div>
-      <div class="mem" style="--mc:var(--jc-pucuk)"><b>Emotional</b><p>A typed record for emotional context—not a claim that the system has feelings.</p></div>
+      <div class="mem" style="--mc:var(--jc-pucuk)"><b>Emotional</b><p>A typed record for emotional context, not a claim that the system has feelings.</p></div>
       <div class="mem" style="--mc:var(--jc-ink)"><b>Prospective</b><p>Future intentions. Storing one does not schedule or authorize its execution.</p></div>
     </div>
   </div>
@@ -296,14 +817,14 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .</pre>
     <div class="cards">
       <article class="card c1"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg></span><h3>Consolidate without duplicate lessons.</h3><p>Scoped dream cycles respect cooldowns. Repeated source evidence does not create another copy of the same generalization.</p></article>
       <article class="card c2"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 12 2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span><h3>Inspect the reason behind advice.</h3><p>Recommendations cite memory IDs and timestamps. Retention is not presented as a task-success score.</p></article>
-      <article class="card c3"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></svg></span><h3>Find the history. Record your review.</h3><p>Search dream reports and advice in SQLite. Helpful, unhelpful, or dismissed feedback changes visibility—not permissions.</p></article>
+      <article class="card c3"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></svg></span><h3>Find the history. Record your review.</h3><p>Search dream reports and advice in SQLite. Helpful, unhelpful, or dismissed feedback changes visibility, not permissions.</p></article>
     </div>
     <div class="code-wrap"><button class="code-copy copy-button" type="button" onclick="copySnippet('learning-commands',this)" aria-label="Copy learning commands" aria-describedby="copy-feedback-learning" data-feedback="copy-feedback-learning"><span class="copy-label">Copy</span></button><pre class="code" id="learning-commands">jebat learning analyze
 jebat learning advise --focus terminal --limit 5
 jebat learning dream
 jebat learning search "AutoMimpi" --kind dream</pre></div>
     <p class="copy-feedback" id="copy-feedback-learning"></p>
-    <p class="learning-footnote">Real commands—not simulated results. No model call or delegated agent is required for learning advice. Legacy facts without root metadata need review; shared JSON memory is not a cross-process transactional store. <a class="inline-link" href="https://github.com/nusabyte-my/jebat-core/blob/main/docs/JEBAT_WORKFLOWS.md#learning-advisor-and-kb">Read the operating limits</a>.</p>
+    <p class="learning-footnote">Real commands, not simulated results. No model call or delegated agent is required for learning advice. Legacy facts without root metadata need review; shared JSON memory is not a cross-process transactional store. <a class="inline-link" href="https://github.com/nusabyte-my/jebat-core/blob/main/docs/JEBAT_WORKFLOWS.md#learning-advisor-and-kb">Read the operating limits</a>.</p>
   </div>
 </section>
 
@@ -313,32 +834,107 @@ jebat learning search "AutoMimpi" --kind dream</pre></div>
     <div class="sec-head">
       <span class="kicker">UNDER THE HOOD</span>
       <h2>What actually happens on a tool call.</h2>
-      <p>No magic — a deterministic pipeline. Every request your IDE sends walks the same six steps, and each one is observable in the metrics resource.</p>
+      <p>No magic, a deterministic pipeline. Every request your IDE sends walks the same six steps, and each one is observable in the metrics resource.</p>
+    </div>
+    <div class="flow-diagram">
+      <svg viewBox="0 0 960 340" role="img" aria-label="MCP tool-call workflow" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:var(--jc-mono,ui-monospace,monospace)">
+        <defs>
+          <marker id="mcp-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--jc-ink)"/>
+          </marker>
+        </defs>
+
+        <rect class="mcp-bx" x="20" y="48" width="176" height="64" rx="8"/>
+        <text class="mcp-bx-t" x="108" y="75">Allowlist + tier</text>
+        <text class="mcp-bx-s" x="108" y="94">AUTO · CONFIRM · DANGEROUS</text>
+
+        <path class="mcp-bx-d" d="M320 24 L400 80 L320 136 L240 80 Z"/>
+        <text class="mcp-bx-t" x="320" y="76">Gate</text>
+        <text class="mcp-bx-s" x="320" y="93">safety_tier</text>
+
+        <rect class="mcp-bx" x="472" y="48" width="176" height="64" rx="8"/>
+        <text class="mcp-bx-t" x="560" y="75">tools/call</text>
+        <text class="mcp-bx-s" x="560" y="94">JSON-RPC → MCP server</text>
+
+        <rect class="mcp-bx" x="780" y="48" width="160" height="64" rx="8"/>
+        <text class="mcp-bx-t" x="860" y="75">Ledger</text>
+        <text class="mcp-bx-s" x="860" y="94">hash-chained evidence</text>
+
+        <rect class="mcp-bx-c" x="232" y="214" width="176" height="56" rx="8"/>
+        <text class="mcp-bx-t" x="320" y="237">Operator approves?</text>
+        <text class="mcp-bx-s" x="320" y="255">confirm / dangerous</text>
+
+        <rect class="mcp-bx-e" x="560" y="214" width="130" height="56" rx="8"/>
+        <text class="mcp-bx-t" x="625" y="237" style="fill:var(--jc-error)">Refused</text>
+        <text class="mcp-bx-s" x="625" y="255">not run</text>
+
+        <path class="mcp-arw" d="M196 80 L238 80"/>
+        <path class="mcp-arw mcp-arw-auto" d="M402 80 L470 80"/>
+        <text class="mcp-lbl" x="434" y="72" text-anchor="middle" style="fill:var(--jc-pucuk)">AUTO</text>
+        <path class="mcp-arw" d="M650 80 L778 80"/>
+
+        <path class="mcp-arw mcp-arw-conf" d="M320 136 L320 212"/>
+        <text class="mcp-lbl" x="328" y="180" style="fill:var(--jc-bara)">CONFIRM / DANGEROUS</text>
+
+        <path class="mcp-arw mcp-arw-auto" d="M408 228 C 470 228, 470 120, 520 112"/>
+        <text class="mcp-lbl" x="488" y="196" text-anchor="middle" style="fill:var(--jc-pucuk)">approve</text>
+        <path class="mcp-arw mcp-arw-den" d="M408 242 L 558 242"/>
+        <text class="mcp-lbl" x="483" y="236" text-anchor="middle" style="fill:var(--jc-error)">refuse</text>
+      </svg>
     </div>
     <div class="flow">
       <div class="fstep"><span class="fn">1</span><b>IDE dispatch</b><p>Your client sends JSON-RPC over a local stdio process or configured HTTP transport. Authenticate remote access and restrict the server's network exposure.</p></div>
-      <div class="fstep" style="--fc:var(--jc-copper)"><span class="fn">2</span><b>Allowlist + tier</b><p><span class="mono">JEBAT_MCP_TOOLS_ALLOW</span> filters the registry; the tool's declared <span class="mono">safety_tier</span> decides the next move — auto, confirm, or refuse.</p></div>
-      <div class="fstep" style="--fc:var(--jc-bara)"><span class="fn">3</span><b>Approval gate</b><p><span class="mono">confirm</span>/<span class="mono">dangerous</span> calls return <span class="mono">approval_required</span> with the exact arguments — approve in the CLI, retry. Nothing executes silently.</p></div>
+      <div class="fstep" style="--fc:var(--jc-copper)"><span class="fn">2</span><b>Allowlist + tier</b><p><span class="mono">JEBAT_MCP_TOOLS_ALLOW</span> filters the registry; the tool's declared <span class="mono">safety_tier</span> decides the next move, auto, confirm, or refuse.</p></div>
+      <div class="fstep" style="--fc:var(--jc-bara)"><span class="fn">3</span><b>Approval gate</b><p><span class="mono">confirm</span>/<span class="mono">dangerous</span> calls return <span class="mono">approval_required</span> with the exact arguments, approve in the CLI, retry. Nothing executes silently.</p></div>
       <div class="fstep"><span class="fn">4</span><b>Deadline dispatch</b><p>A tool call has a declared timeout and structured errors. A timeout ends the wait; it cannot guarantee termination of an underlying OS process or thread.</p></div>
       <div class="fstep" style="--fc:var(--jc-pucuk)"><span class="fn">5</span><b>Progress + result</b><p>Long tools stream <span class="mono">notifications/progress</span> (agent loop iterations report fractional progress). Results cap at size limits; full output spills to <span class="mono">jebat://artifact</span>.</p></div>
-      <div class="fstep" style="--fc:var(--jc-ink)"><span class="fn">6</span><b>Metrics recorded</b><p>Call count, error count, and latency land in per-tool rings — query live via <span class="mono">resources/read: jebat://metrics/tools</span>.</p></div>
+      <div class="fstep" style="--fc:var(--jc-ink)"><span class="fn">6</span><b>Metrics recorded</b><p>Call count, error count, and latency land in per-tool rings, query live via <span class="mono">resources/read: jebat://metrics/tools</span>.</p></div>
     </div>
   </div>
 </section>
 
 <!-- 02 / WORKBENCH -->
-<section class="section" id="workbench" style="border-top:1px solid var(--jc-line)">
+<section class="section" id="workbench">
   <div class="wrap">
     <div class="sec-head">
       <span class="kicker">WORKBENCH</span>
       <h2>The CLI is the cockpit.</h2>
       <p>Scaffold agent solutions, import your MCP fleet from omp, opencode, or Claude Code, then build, deploy, and run — all from one binary.</p>
     </div>
-    <div class="split">
-      <div class="panel">
-        <h3>Agentix: solutions, not scripts</h3>
-        <p>Scaffold with <strong>reflex</strong> (ReAct loop), <strong>flow</strong> (workspace-driven), or <strong>lattice</strong> (schema-typed tools) — three archetypes, one artifact format. Build into a SHA-stamped artifact. Eval it against golden tasks. Deploy against an allowlist — local registry, IDE-ready MCP config, or VPS. Run by name, resume by run-id. Or let the foundry write one: <span class="mono">jebat agentix auto "&lt;objective&gt;"</span> drafts a new doctrine through the same build gates, and <span class="mono">jebat agentix from-mcp &lt;server&gt;</span> wraps a configured MCP server into a solution that drives it via <span class="mono">mcp_describe</span> and <span class="mono">mcp_call</span>.</p>
-        <div class="code-wrap">
+
+    <div class="wb-grid">
+      <!-- archetype cards -->
+      <div class="wb-archetypes">
+        <h3 class="wb-h" id="archetype-title">Pick your archetype</h3>
+        <div class="wb-arch-list">
+          <article class="wb-arch">
+            <span class="wb-arch-icon" style="--c:var(--jc-accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M12 3v6M8 21h8M12 9a5 5 0 0 1 5 5v3H7v-3a5 5 0 0 1 5-5z"/></svg></span>
+            <div>
+              <h4><span class="mono">reflex</span> <em>ReAct loop</em></h4>
+              <p>A reasoning-heavy task with tool branching. Bounded think → act → reflect per step.</p>
+            </div>
+          </article>
+          <article class="wb-arch">
+            <span class="wb-arch-icon" style="--c:var(--jc-pucuk)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+            <div>
+              <h4><span class="mono">flow</span> <em>workspace-driven</em></h4>
+              <p>A folder of files that <em>is</em> the workflow. Agent reads and edits plan.md + workspace, zero orchestration code.</p>
+            </div>
+          </article>
+          <article class="wb-arch">
+            <span class="wb-arch-icon" style="--c:var(--jc-bara)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+            <div>
+              <h4><span class="mono">lattice</span> <em>schema-typed</em></h4>
+              <p>Typed API capabilities to expose. Every tool ships a JSON schema; the agent only orchestrates.</p>
+            </div>
+          </article>
+        </div>
+        <p class="wb-foot">Three archetypes, one SHA-stamped artifact format. <span class="mono">jebat agentix auto "&lt;objective&gt;"</span> drafts a new doctrine through the same build gates.</p>
+      </div>
+
+      <!-- command + fleet import -->
+      <div class="wb-side">
+        <div class="code-wrap wb-code">
           <button class="code-copy copy-button" type="button" onclick="copySnippet('agentix-snippet',this)" aria-label="Copy workflow commands" aria-describedby="copy-feedback-workflow" data-feedback="copy-feedback-workflow"><span class="copy-label">Copy</span></button>
           <pre class="code" id="agentix-snippet"># Inspect the workflows shipped with this checkout
 jebat workflow list
@@ -350,31 +946,18 @@ jebat workflow show workflow-audit --task "Audit this project" --scope .
 jebat config import -s omp --dry-run</pre>
         </div>
         <p class="copy-feedback" id="copy-feedback-workflow"></p>
-      </div>
-      <div>
-        <div class="sec-head" style="margin-bottom:16px">
-          <span class="kicker">ONE IMPORT</span>
-          <h2 style="font-size:1.5rem">Your MCP fleet, one command</h2>
-        </div>
-        <p style="color:var(--jc-slate);font-size:14.5px;margin-bottom:16px"><span class="mono" style="color:var(--jc-copper)">jebat config import -s omp|opencode|claude</span> reads the other CLI's config, normalizes transports, millisecond timeouts, and env templates, then merges into <span class="mono">~/.jebat/config.yaml</span>. Collisions skip by default. Timestamped backup before any write.</p>
-        <div class="card c2" style="padding:18px 20px">
-          <span class="stripe"></span>
-          <h3 style="font-size:1rem">Preview-first, always</h3>
-          <p style="font-size:13.5px">Dry-run prints the converted YAML without touching disk. <span class="mono">--only</span> narrows to named servers, <span class="mono">--overwrite</span> replaces deliberately.</p>
+
+        <div class="wb-import">
+          <div class="wb-import-head"><span class="wb-import-tag">ONE IMPORT</span><h3>Your MCP fleet, one command</h3></div>
+          <p><span class="mono">jebat config import -s omp|opencode|claude</span> reads the other CLI's config, normalizes transports, timeouts, and env templates, then merges into <span class="mono">~/.jebat/config.yaml</span>. Collisions skip by default; timestamped backup before any write.</p>
+          <ul class="wb-import-points">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>Dry-run prints converted YAML, touches nothing</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><span class="mono">--only</span> narrows to named servers</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg><span class="mono">--overwrite</span> replaces deliberately</li>
+          </ul>
         </div>
       </div>
     </div>
-        <div class="matrix">
-          <h3 id="archetype-title" style="margin-bottom:16px">Pick your archetype</h3>
-          <table aria-labelledby="archetype-title">
-            <thead><tr><th>Your task looks like</th><th>Scaffold</th><th>Why it fits</th></tr></thead>
-            <tbody>
-              <tr><td>A reasoning-heavy task with tool branching</td><td class="mono cu">reflex</td><td>Bounded ReAct loop: think → act → reflect per step</td></tr>
-              <tr><td>A folder of files that IS the workflow</td><td class="mono cu">flow</td><td>Agent reads/edits plan.md + workspace — zero orchestration code</td></tr>
-              <tr><td>Typed API capabilities to expose</td><td class="mono cu">lattice</td><td>Every tool ships a JSON schema; the agent only orchestrates</td></tr>
-            </tbody>
-          </table>
-        </div>
   </div>
 </section>
 
@@ -385,23 +968,35 @@ jebat config import -s omp --dry-run</pre>
     <div class="sec-head">
       <span class="kicker">AGENTIX SPECIALISTS</span>
       <h2>Bring a specialist when the task needs one.</h2>
-      <p>Specialist doctrines declare tools, workspace scope, and run budgets. Keep a single agent for straightforward work. Agentix solutions and teams are explicit execution choices—not a requirement for the learning advisor.</p>
+      <p>Specialist doctrines declare tools, workspace scope, and run budgets. Keep a single agent for straightforward work. Agentix solutions and teams are explicit execution choices, not a requirement for the learning advisor.</p>
     </div>
-    <div class="chips specialist-catalog" id="specialist-catalog" aria-label="Agentix specialist catalog">
-      <span class="jchip">Loading current catalog…</span>
-    </div>
-    <div class="specialist-detail" id="specialist-detail" aria-live="polite">
-      <strong>27 specialist doctrines</strong><span>Select a specialist to inspect its declared purpose.</span>
-    </div>
-    <div class="panel" style="max-width:860px;margin:0 auto var(--jc-s3)">
-      <h3>The whole loop, typed</h3>
-      <div class="code-wrap">
-        <button class="code-copy copy-button" type="button" onclick="copySnippet('specialist-snippet',this)" aria-label="Copy specialist commands" aria-describedby="copy-feedback-specialist" data-feedback="copy-feedback-specialist"><span class="copy-label">Copy</span></button>
-        <pre class="code" id="specialist-snippet"># Discover the current catalog without running a model
+    <div class="specialist-view">
+      <!-- category chips -->
+      <div class="specialist-cats" role="tablist" aria-label="Specialist categories">
+        <button class="cat-chip on" type="button" role="tab" aria-selected="true" data-cat="all">All doctrines</button>
+        <button class="cat-chip" type="button" role="tab" aria-selected="false" data-cat="code">Code &amp; quality</button>
+        <button class="cat-chip" type="button" role="tab" aria-selected="false" data-cat="content">Content &amp; go-to-market</button>
+        <button class="cat-chip" type="button" role="tab" aria-selected="false" data-cat="security">Security &amp; ops</button>
+        <button class="cat-chip" type="button" role="tab" aria-selected="false" data-cat="data">Data &amp; analytics</button>
+      </div>
+      <!-- specialist cards -->
+      <div class="specialist-grid" id="specialist-grid" aria-label="Agentix specialist catalog">
+        <p class="sd-empty">Loading specialist catalog…</p>
+      </div>
+      <!-- detail panel -->
+      <div class="specialist-detail" id="specialist-detail" aria-live="polite">
+        <strong id="sd-name">code-reviewer</strong>
+        <span id="sd-purpose">Reviews diffs, flags risk, enforces style.</span>
+      </div>
+      <div class="panel" style="max-width:860px;margin:0 auto var(--jc-s3)">
+        <h3>The whole loop, typed</h3>
+        <div class="code-wrap">
+          <button class="code-copy copy-button" type="button" onclick="copySnippet('specialist-snippet',this)" aria-label="Copy specialist commands" aria-describedby="copy-feedback-specialist" data-feedback="copy-feedback-specialist"><span class="copy-label">Copy</span></button>
+          <pre class="code" id="specialist-snippet"># Discover the current catalog without running a model
 jebat agentix templates
 jebat agentix teams
 
-# Draft a solution from an objective — or wrap an MCP server
+# Draft a solution from an objective, or wrap an MCP server
 jebat agentix auto "triage supplier emails into a daily memo" --name supplier-triage
 jebat agentix from-mcp rea --name rea-ops
 
@@ -411,32 +1006,33 @@ jebat agentix eval release-check
 
 # Inspect recorded runs before choosing one to resume
 jebat agentix runs</pre>
+        </div>
+        <p class="copy-feedback" id="copy-feedback-specialist"></p>
       </div>
-      <p class="copy-feedback" id="copy-feedback-specialist"></p>
-    </div>
-    <div class="flow">
-      <div class="fstep">
+      <div class="flow">
+        <div class="fstep">
           <h3 style="font-size:1rem">Bounded by construction</h3>
-          <p style="font-size:13.5px">Every run declares <span class="mono">budget.tokens</span> and <span class="mono">budget.wall_clock</span>. The ReAct loop stops and summarizes when either is hit; budgets below the 64-token-per-iteration floor are refused at spawn — fail fast, not mid-task.</p>
+          <p style="font-size:13.5px">Every run declares <span class="mono">budget.tokens</span> and <span class="mono">budget.wall_clock</span>. The ReAct loop stops and summarizes when either is hit; budgets below the 64-token-per-iteration floor are refused at spawn, fail fast, not mid-task.</p>
         </div>
         <div class="fstep">
           <h3 style="font-size:1rem">Permissioned, not prompted</h3>
-          <p style="font-size:13.5px">Tool allowlists (capped at 10 — enforced by <span class="mono">agentix eval</span>) and the workspace jail run in the harness before anything executes. Denied calls never touch the filesystem.</p>
+          <p style="font-size:13.5px">Tool allowlists (capped at 10, enforced by <span class="mono">agentix eval</span>) and the workspace jail run in the harness before anything executes. Denied calls never touch the filesystem.</p>
         </div>
         <div class="fstep">
-          <h3>Keep a continuation record.</h3>
-        <p style="font-size:13.5px">Completed runs retain a brief, manifest snapshot, tool-call log, and conversation. Resume a recorded run by ID. This is not a guarantee that an interrupted process saved every action.</p>
+          <h3 style="font-size:1rem">Keep a continuation record.</h3>
+          <p style="font-size:13.5px">Completed runs retain a brief, manifest snapshot, tool-call log, and conversation. Resume a recorded run by ID. This is not a guarantee that an interrupted process saved every action.</p>
+        </div>
       </div>
-    </div>
-    <div class="panel" style="margin-top:var(--jc-s3)">
-      <h3>Declared teams, explicit handoffs.</h3>
-      <p>Three team manifests ship with the CLI. Legs share workspace files, declared artifact checks guard handoff, and human gates apply where configured. File existence is not a substitute for reviewing its contents.</p>
-      <div class="wt-table" style="border:1px solid var(--jc-line);border-radius:12px;overflow:hidden">
-        <table style="width:100%;border-collapse:collapse">
-          <tr style="border-bottom:1px solid var(--jc-line)"><td style="padding:10px 14px;font-weight:600">security-review</td><td style="padding:10px 14px;color:var(--jc-slate)">osint-recon → security-audit → mcp-auditor → dependency-auditor → doc-writer</td></tr>
-          <tr style="border-bottom:1px solid var(--jc-line)"><td style="padding:10px 14px;font-weight:600">go-to-market</td><td style="padding:10px 14px;color:var(--jc-slate)">marketing-strategist → copy-writer → seo-auditor → ads-manager <span class="mono" style="color:var(--jc-copper)">[gate: human]</span></td></tr>
-          <tr><td style="padding:10px 14px;font-weight:600">product-release</td><td style="padding:10px 14px;color:var(--jc-slate)">code-reviewer → test-writer → release-manager → doc-writer <span class="mono" style="color:var(--jc-copper)">[gate: human]</span></td></tr>
-        </table>
+      <div class="panel" style="margin-top:var(--jc-s3)">
+        <h3>Declared teams, explicit handoffs.</h3>
+        <p>Three team manifests ship with the CLI. Legs share workspace files, declared artifact checks guard handoff, and human gates apply where configured. File existence is not a substitute for reviewing its contents.</p>
+        <div class="wt-table" style="border:1px solid var(--jc-line);border-radius:12px;overflow:hidden">
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--jc-line)"><td style="padding:10px 14px;font-weight:600">security-review</td><td style="padding:10px 14px;color:var(--jc-slate)">osint-recon → security-audit → mcp-auditor → dependency-auditor → doc-writer</td></tr>
+            <tr style="border-bottom:1px solid var(--jc-line)"><td style="padding:10px 14px;font-weight:600">go-to-market</td><td style="padding:10px 14px;color:var(--jc-slate)">marketing-strategist → copy-writer → seo-auditor → ads-manager <span class="mono" style="color:var(--jc-copper)">[gate: human]</span></td></tr>
+            <tr><td style="padding:10px 14px;font-weight:600">product-release</td><td style="padding:10px 14px;color:var(--jc-slate)">code-reviewer → test-writer → release-manager → doc-writer <span class="mono" style="color:var(--jc-copper)">[gate: human]</span></td></tr>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -446,29 +1042,100 @@ jebat agentix runs</pre>
 <section class="section" id="mcp">
   <div class="wrap">
     <div class="sec-head">
-      <span class="kicker">MCP BUS</span>
-      <h2>Ask JEBAT. Watch the tools act.</h2>
-      <p>Connect through stdio or configured HTTP transports. Discover tools, request full schemas when needed, and inspect project learning advice through MCP resources. The bus also carries the agentix foundry — <span class="mono">agentix_list</span>, <span class="mono">agentix_create</span>, <span class="mono">agentix_deploy</span>, <span class="mono">agentix_from_mcp</span> — and the NusaByte fleet task bus: <span class="mono">fleet_agents</span>, <span class="mono">fleet_tasks</span>, <span class="mono">fleet_dispatch</span>. Reusable workflow prompts ship on the same bus — <span class="mono">prompts/list</span> and <span class="mono">prompts/get</span>, with optional arguments and placeholder defaults.</p>
+      <span class="kicker">MCP BUS · JEBAT 9.0.0</span>
+      <h2>One bus. Every tool. Three domains deep.</h2>
+      <p>JEBAT 9.0.0 speaks MCP in both directions over stdio or stateless HTTP (revisions 2024-11-05 through 2026-07-28), with Game Studio, Design and Cybersecurity as first-class tool suites. Discover tools, pull schemas on demand, and read project learning through resources. Every call walks the same governed path below.</p>
     </div>
-    <div class="cards">
-      <div class="card c2">
-        <span class="stripe"></span>
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
-        <h3>Fast by measurement</h3>
-        <p>Terse tool listings and lazy detail keep the model's context on your task, not our schema. Full schemas on demand via tools/describe.</p>
+
+    <!-- animated packet-travel diagram: client → allowlist → gate → tools → ledger -->
+    <!-- governed call path: stage stepper + gate decision with real outcomes -->
+    <figure class="mcp-travel" id="mcp-travel">
+      <div class="mcp-travel-topline"><span class="console-status"><i aria-hidden="true"></i>Live path of one tool call</span><span class="mcp-travel-legend">AUTO auto-runs · CONFIRM asks you · DANGEROUS can refuse</span></div>
+      <svg class="mcp-anim" viewBox="0 0 980 240" role="img" aria-labelledby="mcp-travel-cap" style="width:100%;height:auto" focusable="false">
+        <title id="mcp-travel-cap">One tool call moves through five stages: client, allowlist, gate, tools/call, ledger. At the gate the safety tier picks one of three outcomes: auto runs, confirm waits for approval, dangerous is refused.</title>
+        <defs>
+          <linearGradient id="ma-node" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(240,234,223,.10)"/><stop offset="1" stop-color="rgba(240,234,223,.03)"/></linearGradient>
+          <marker id="ma-arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-pucuk)"/></marker>
+          <marker id="ma-arr-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-bara)"/></marker>
+          <marker id="ma-arr-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--jc-error)"/></marker>
+        </defs>
+
+        <!-- stage rail: Client · Allowlist · Gate · Ledger. Gate→tools/call is the AUTO branch. -->
+        <path class="ma-line" d="M170 112 L212 112 M378 112 L430 112 M760 112 L790 112"/>
+
+        <!-- gate branches: up to Refused, down-left to Approval, straight ahead on AUTO. Tier names live in the outcome boxes, so no label sits on a line. -->
+        <path class="ma-br ma-br-d" data-br="dangerous" d="M480 62 L480 26 L615 26"/>
+        <path class="ma-br ma-br-c" data-br="confirm" d="M480 162 L480 206 L282 206"/>
+        <path class="ma-br ma-br-a" data-br="auto" d="M530 112 L600 112"/>
+
+        <!-- five stages -->
+        <g class="ma-stage" data-stage="0"><rect class="ma-box" x="20" y="76" width="150" height="72" rx="12"/><text class="ma-n" x="95" y="68">1</text><text class="ma-t" x="95" y="107">Client</text><text class="ma-s" x="95" y="128">IDE / CLI</text></g>
+        <g class="ma-stage" data-stage="1"><rect class="ma-box" x="206" y="76" width="178" height="72" rx="12"/><text class="ma-n" x="295" y="68">2</text><text class="ma-t" x="295" y="107">Allowlist</text><text class="ma-s" x="295" y="128">JEBAT_MCP_TOOLS_ALLOW</text></g>
+        <g class="ma-stage" data-stage="2"><path class="ma-gate" d="M480 62 L530 112 L480 162 L430 112 Z"/><text class="ma-n" x="468" y="56" text-anchor="end">3</text><text class="ma-t" x="480" y="109">Gate</text><text class="ma-s" x="480" y="128">safety_tier</text></g>
+        <g class="ma-stage" data-stage="3"><rect class="ma-box" x="590" y="76" width="170" height="72" rx="12"/><text class="ma-n" x="675" y="68">4</text><text class="ma-t" x="675" y="107">tools/call</text><text class="ma-s" x="675" y="128">JSON-RPC → server</text></g>
+        <g class="ma-stage" data-stage="4"><rect class="ma-box" x="790" y="76" width="170" height="72" rx="12"/><text class="ma-n" x="875" y="68">5</text><text class="ma-t" x="875" y="107">Ledger</text><text class="ma-s" x="875" y="128">hash-chained</text></g>
+
+        <!-- outcome nodes: each branch ends somewhere real -->
+        <g class="ma-out" data-out="dangerous" style="color:var(--jc-error)"><rect x="615" y="2" width="230" height="48" rx="12"/><text class="ma-out-t" x="730" y="21" fill="var(--jc-error)">DANGEROUS · Refused</text><text class="ma-out-s" x="730" y="39">nothing executes</text></g>
+        <g class="ma-out" data-out="confirm" style="color:var(--jc-bara)"><rect x="12" y="184" width="290" height="48" rx="12"/><text class="ma-out-t" x="157" y="203" fill="var(--jc-bara)">CONFIRM · Approval required</text><text class="ma-out-s" x="157" y="221">exact args shown · approve in CLI</text></g>
+        <g class="ma-out" data-out="auto" style="color:var(--jc-pucuk)"><rect x="600" y="146" width="164" height="48" rx="12"/><text class="ma-out-t" x="682" y="165" fill="var(--jc-pucuk)">AUTO · Runs</text><text class="ma-out-s" x="682" y="183">no prompt</text></g>
+
+        <!-- travelling packet -->
+        <g class="ma-packet" style="transform:translate(95px,112px)"><circle class="ma-halo" r="13"/><circle class="ma-pulse" r="6"/></g>
+      </svg>
+      <p class="mcp-travel-status" id="mcp-travel-status" role="status" aria-live="off"><span class="mts-step">1 / 5</span><span class="mts-name">Client</span><span class="mts-note">IDE / CLI sends the call</span></p>
+    </figure>
+
+    <!-- case studies: the tool catalog, grounded -->
+    <h3 class="mcp-case-head">Case studies on the bus.</h3>
+    <p class="mcp-case-sub">Each rides the same governed path above. Capabilities, not staged screenshots.</p>
+    <div class="mcp-cases">
+      <article class="mcp-case">
+        <span class="mcp-case-tag" style="--c:var(--jc-accent)">Game Studio</span>
+        <h4>Prompt to playable, then played</h4>
+        <p><span class="mono">game_build</span> compiles a spec into a Phaser or Godot project, <span class="mono">game_playtest</span> plays it headless, and <span class="mono">game_balance</span> sweeps seeds. Per-entity sprite art ships with the release.</p>
+        <span class="text-action" style="color:var(--jc-slate)">The studio UI lives in the WebUI dashboard</span>
+      </article>
+      <article class="mcp-case">
+        <span class="mcp-case-tag" style="--c:var(--jc-bara)">Design</span>
+        <h4>Critique before you ship</h4>
+        <p><span class="mono">design_antislop_check</span> holds a page to the anti-slop gate, <span class="mono">design_visual_critique</span> reviews what it renders, and <span class="mono">design_reference</span> pulls the pattern it should have used.</p>
+        <a class="text-action" href="#creative">Read the design doctrine <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="mcp-case">
+        <span class="mcp-case-tag" style="--c:var(--jc-pucuk)">Cybersecurity</span>
+        <h4>Scoped, then evidenced</h4>
+        <p><span class="mono">pentest_scan</span> runs an authorized assessment, <span class="mono">sec_scan</span> and <span class="mono">sec_sbom</span> audit dependencies and artifacts, and <span class="mono">sec_findings</span> keeps the findings you can act on.</p>
+        <a class="text-action" href="#how">How it is governed <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="mcp-case">
+        <span class="mcp-case-tag" style="--c:var(--jc-ink)">Agentix foundry</span>
+        <h4>Draft, build, deploy a solution</h4>
+        <p><span class="mono">agentix_create</span> scaffolds, <span class="mono">agentix_deploy</span> ships it against an allowlist, and <span class="mono">agentix_from_mcp</span> wraps any configured server into a driver.</p>
+        <a class="text-action" href="#workbench">Open the foundry <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+
+    <div class="mcp-commands">
+      <div class="mcp-commands-head">
+        <h3>Run it yourself.</h3>
+        <p>Every line is a real CLI surface, checked against this build: no server needed for the first four, and the allowlist and gate are the ones the diagram above draws.</p>
       </div>
-      <div class="card c1">
-        <span class="stripe"></span>
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
-        <h3>Observable health</h3>
-        <p>jebat://metrics/tools exposes per-tool call counts, error counts, and p50/p95 latency — live, to any conforming client.</p>
+      <div class="code-wrap">
+        <button class="code-copy copy-button" type="button" onclick="copySnippet('mcp-commands',this)" aria-label="Copy MCP commands" aria-describedby="copy-feedback-mcp" data-feedback="copy-feedback-mcp"><span class="copy-label">Copy</span></button>
+        <pre class="code" id="mcp-commands"># every shared tool this checkout exposes, with what it does
+jebat tool list
+
+# the IDE config templates (prints them; does not connect anything)
+jebat mcp ide-config
+
+# detect installed IDEs and merge the JEBAT server in
+jebat mcp pair
+
+# serve over stdio, narrowing what may be called
+JEBAT_MCP_TOOLS_ALLOW=game_build,design_antislop_check,sec_scan jebat mcp serve --transport stdio</pre>
       </div>
-      <div class="card c3">
-        <span class="stripe"></span>
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
-        <h3>Deadlines on everything</h3>
-        <p>Declared execution limits return structured errors when exceeded. Use process isolation where hard termination of side effects is required.</p>
-      </div>
+      <p class="copy-feedback" id="copy-feedback-mcp"></p>
     </div>
   </div>
 </section>
@@ -476,22 +1143,22 @@ jebat agentix runs</pre>
 <section class="section updates-section" id="updates" aria-labelledby="updates-title">
   <div class="wrap">
     <div class="updates-heading">
-      <div><span class="release-version">JEBAT 8.5.0</span><h2 id="updates-title">Latest updates</h2></div>
+      <div><span class="release-version">JEBAT 9.0.0</span><h2 id="updates-title">Latest updates</h2></div>
       <p>New capabilities, with the implementation and verification behind them.</p>
     </div>
     <div class="updates-layout">
       <div class="update-list" role="tablist" aria-label="Latest JEBAT updates">
-        <button class="update-item on" role="tab" aria-selected="true" data-update="parallel"><span>Agentix</span><strong>Parallel orchestration</strong><small>2–3 workers · same model</small></button>
-        <button class="update-item" role="tab" aria-selected="false" data-update="comfy"><span>Local GPU</span><strong>ComfyUI bridge</strong><small>Workstation → VPS MCP</small></button>
-        <button class="update-item" role="tab" aria-selected="false" data-update="security"><span>Security</span><strong>Security-full</strong><small>Agent + MCP threat coverage</small></button>
-        <button class="update-item" role="tab" aria-selected="false" data-update="creative"><span>Creative</span><strong>Design + image-to-3D</strong><small>Domain-specific production</small></button>
+        <button class="update-item on" role="tab" aria-selected="true" data-update="mcp"><span>MCP</span><strong>The bus, in both directions</strong><small>5 revisions · 165 tools</small></button>
+        <button class="update-item" role="tab" aria-selected="false" data-update="studio"><span>Game Studio</span><strong>Prompt to playable</strong><small>Compile · playtest · release</small></button>
+        <button class="update-item" role="tab" aria-selected="false" data-update="design"><span>Design</span><strong>Critique before you ship</strong><small>Anti-slop gate · visual QA</small></button>
+        <button class="update-item" role="tab" aria-selected="false" data-update="webui"><span>WebUI</span><strong>The dashboard, wired</strong><small>Missions · memories · channels</small></button>
       </div>
       <article class="update-detail" id="update-detail" aria-live="polite">
-        <span class="update-detail-tag" id="update-detail-tag">Agentix</span>
-        <h3 id="update-detail-title">Split independent work. Keep one model.</h3>
-        <p id="update-detail-copy">Automatically decompose an objective across up to three concurrent workers with exact provider/model inheritance and isolated tool policies.</p>
-        <ul id="update-detail-facts"><li>Read-only parallel default</li><li>Recorded worker runs and consolidated results</li><li>Explicit failure without model substitution</li></ul>
-        <a class="inline-link" id="update-detail-link" href="#workbench">Explore Agentix</a>
+        <span class="update-detail-tag" id="update-detail-tag">MCP</span>
+        <h3 id="update-detail-title">One bus for every tool, in both directions.</h3>
+        <p id="update-detail-copy">JEBAT 9.0.0 speaks MCP 2024-11-05 through 2026-07-28 (stateless by default): its server exposes every registered tool and the client calls other MCP servers as native tools. Game Studio, Design and Cybersecurity ride the same governed path.</p>
+        <ul id="update-detail-facts"><li>165 tools registered, 161 callable at the default tiers</li><li>Allowlist and safety gate before anything runs</li><li>Every call recorded in the hash-chained ledger</li></ul>
+        <a class="inline-link inline-link-block" id="update-detail-link" href="#mcp">See the governed path</a>
       </article>
     </div>
   </div>
@@ -501,10 +1168,10 @@ jebat agentix runs</pre>
 <section class="section" id="mcp-deploy" style="border-top:1px solid var(--jc-line)">
   <div class="wrap">
     <div class="sec-head">
-      <span class="kicker">MCP DEPLOY</span>
+      <span class="kicker">MCP DEPLOY · JEBAT 9.0.0</span>
       <h2>Connect your IDE. Keep your workflow.</h2>
       <p>Use a local stdio process, a container, the npm launcher, or your authenticated HTTP endpoint. Tool availability depends on the installed capabilities and allowlist.</p>
-      <p><a class="inline-link" href="docs/JEBAT_MCP_KIRO_GUIDE.pdf" target="_blank" rel="noopener">Download the Kiro IDE automatic pairing guide (PDF)</a> — detect installed IDEs, merge MCP settings safely, and use JEBAT from Kiro Chat.</p>
+      <p><a class="inline-link" href="docs/JEBAT_MCP_KIRO_GUIDE.pdf" target="_blank" rel="noopener">Download the Kiro IDE automatic pairing guide (PDF)</a>, detect installed IDEs, merge MCP settings safely, and use JEBAT from Kiro Chat.</p>
     </div>
 
     <div class="split" style="align-items:stretch">
@@ -515,13 +1182,15 @@ jebat agentix runs</pre>
           <button class="jchip" id="install-tab-docker" data-install-method="docker" role="tab" aria-selected="false" onclick="switchInstall('docker',this)">Docker</button>
           <button class="jchip" id="install-tab-npx" data-install-method="npx" role="tab" aria-selected="false" onclick="switchInstall('npx',this)">npx</button>
           <button class="jchip" id="install-tab-remote" data-install-method="remote" role="tab" aria-selected="false" onclick="switchInstall('remote',this)">Remote HTTP</button>
+          <button class="jchip" id="install-tab-bunx" data-install-method="bunx" role="tab" aria-selected="false" onclick="switchInstall('bunx',this)">bunx</button>
         </div>
         <div class="tradeoffs" id="install-tradeoffs" aria-live="polite" aria-atomic="true">
           <div class="topt" data-for="cli"><b>Try locally: install on this machine</b><p><strong>Requires:</strong> Python 3.11+ with venv support, Git, curl, and Bash on Linux, macOS, or WSL. The installer downloads dependencies and may provision local inference; review the script before running it. Your IDE must be able to launch the installed <code>jebat</code> command.</p></div>
           <div class="topt" data-for="ide" hidden><b>Already installed: connect your IDE</b><p><strong>Requires:</strong> JEBAT installed with Python 3.11+ on the IDE’s machine and an MCP-capable IDE. Print the configuration for your client with <code>jebat mcp ide-config</code>. This option does not install JEBAT or configure a model provider.</p></div>
           <div class="topt" data-for="docker" hidden><b>Run a configured container</b><p><strong>Requires:</strong> Docker Engine with Compose, a JEBAT checkout, <code>.env.production</code> with a server API key, and the external network and data volume declared in the Compose file. Review the rendered configuration before starting services; keep the port private or put authenticated access behind TLS.</p></div>
           <div class="topt" data-for="npx" hidden><b>Try locally: use the npm launcher</b><p><strong>Requires:</strong> Node.js 18+ with npm/npx and Python 3.11+. First use may download the installer and dependencies; review the package and meet the installer’s platform prerequisites before granting tool access. No repository clone is needed before invoking the launcher.</p></div>
-          <div class="topt" data-for="remote" hidden><b>Use a server: connect to Remote HTTP</b><p><strong>Requires:</strong> A running MCP endpoint over HTTPS, the server API key from your administrator, and an IDE that supports HTTP MCP. No local Python installation is needed for this connection. Use the authentication header your gateway requires—<code>Authorization: Bearer</code> or <code>X-API-Key</code>—and restrict server access. Never paste real keys into shared examples.</p></div>
+          <div class="topt" data-for="bunx" hidden><b>Try locally: run with Bun</b><p><strong>Requires:</strong> Bun 1.0+ and Python 3.11+. Same launcher as npx, first use may download the installer and dependencies; review the package and meet the installer’s platform prerequisites before granting tool access. No global install needed.</p></div>
+          <div class="topt" data-for="remote" hidden><b>Use a server: connect to Remote HTTP</b><p><strong>Requires:</strong> A running MCP endpoint over HTTPS, the server API key from your administrator, and an IDE that supports HTTP MCP. No local Python installation is needed for this connection. Use the authentication header your gateway requires, <code>Authorization: Bearer</code> or <code>X-API-Key</code>, and restrict server access. Never paste real keys into shared examples.</p></div>
         </div>
 
         <div class="code-wrap">
@@ -546,7 +1215,7 @@ jebat workflow list</pre>
 jebat mcp ide-config</pre>
           </div>
           <p class="copy-feedback" id="copy-feedback-verify"></p>
-          <p class="learning-footnote" id="verify-local-note"><code>jebat doctor</code> checks the local Agentix registry, builds, and budgets—not model or network connectivity. <code>jebat mcp ide-config</code> prints templates; it does not connect your IDE. Paste the matching configuration, enable the server in your IDE, and confirm it can list tools before running agents.</p>
+          <p class="learning-footnote" id="verify-local-note"><code>jebat doctor</code> checks the local Agentix registry, builds, and budgets, not model or network connectivity. <code>jebat mcp ide-config</code> prints templates; it does not connect your IDE. Paste the matching configuration, enable the server in your IDE, and confirm it can list tools before running agents.</p>
           <p class="learning-footnote" id="verify-http-note" hidden>For the container or remote server, configure its endpoint and required authentication header in your IDE. Enable the server and confirm that authenticated tool discovery succeeds. Invalid credentials should be rejected. A listening port or printed configuration alone does not prove the MCP connection works.</p>
         </div>
 
@@ -557,6 +1226,8 @@ jebat mcp ide-config</pre>
           <button class="jchip on" onclick="switchIde('cursor',this)">Cursor</button>
           <button class="jchip" onclick="switchIde('vscode',this)">VS Code</button>
           <button class="jchip" onclick="switchIde('windsurf',this)">Windsurf</button>
+          <button class="jchip" onclick="switchIde('jetbrains',this)">JetBrains</button>
+          <button class="jchip" onclick="switchIde('http',this)">Remote HTTP</button>
         </div>
         <div class="code-wrap" style="flex:1">
           <button class="code-copy copy-button" type="button" onclick="copySnippet('ide-json',this)" aria-label="Copy selected IDE configuration" aria-describedby="copy-feedback-ide" data-feedback="copy-feedback-ide"><span class="copy-label">Copy</span></button>
@@ -579,6 +1250,40 @@ jebat mcp ide-config</pre>
       </div>
     </div>
 
+
+    <div class="panel" style="margin-top:16px">
+      <h3 style="margin-bottom:6px">Easiest path: assisted setup</h3>
+      <p class="learning-footnote" style="margin-bottom:12px">One command on Windows, macOS, or Linux. Detects Python and installed IDEs, shows a plan, asks before each step. On Windows it works without bash.</p>
+      <div class="code-wrap">
+        <button class="code-copy copy-button" type="button" onclick="copySnippet('setup-command',this)" aria-label="Copy assisted setup command" aria-describedby="copy-feedback-setup" data-feedback="copy-feedback-setup"><span class="copy-label">Copy</span></button>
+        <pre class="code" id="setup-command">npx @nusabyte/jebat setup
+# or with Bun:  bunx @nusabyte/jebat setup
+# preview only: npx @nusabyte/jebat setup --dry-run
+# CI, no prompts: npx @nusabyte/jebat setup --yes</pre>
+      </div>
+      <p class="copy-feedback" id="copy-feedback-setup"></p>
+    </div>
+    <div class="panel frontend-panel" style="margin-top:16px">
+      <h3 style="margin-bottom:6px">Use JEBAT from the agent frontends you already run</h3>
+      <p class="learning-footnote" style="margin-bottom:12px">JEBAT speaks standard MCP over stdio. A frontend that can launch a stdio MCP server can use JEBAT as a tool server. Nothing here is a native integration: the reverse direction, running JEBAT's engine inside these apps, does not exist yet.</p>
+      <div class="frontend-grid">
+        <div class="frontend-col">
+          <span class="frontend-tag">Agent frontend · MIT · <a href="https://github.com/stablyai/orca" target="_blank" rel="noopener">stablyai/orca</a></span>
+          <p class="frontend-name">Orca</p>
+          <p class="frontend-desc">Runs any CLI agent in parallel worktrees, with a mobile app and a remote runtime. Add JEBAT as a stdio MCP server and its tools are reachable from the agents you run there.</p>
+        </div>
+        <div class="frontend-col">
+          <span class="frontend-tag">Agent frontend · MIT · <a href="https://github.com/autonomous-ai/openharness" target="_blank" rel="noopener">autonomous-ai/openharness</a></span>
+          <p class="frontend-name">OpenHarness</p>
+          <p class="frontend-desc">Puts every agent and every machine in one window, each in its own tmux pane and worktree. Configure the same stdio server on any machine where you run agents, and JEBAT's tools are available there.</p>
+        </div>
+      </div>
+      <p class="learning-footnote">These are generic MCP stdio connections, not native integrations. The frontends are named because they can launch a stdio MCP server; each is bound by its own licence and privacy terms.</p>
+    </div>
+
+    <div class="panel" style="margin-top:16px;overflow-x:auto">
+      <img src="assets/install-flow.svg" alt="JEBAT assisted installation workflow: run the launcher, detect environment and IDEs, install the runtime if Python is missing, write MCP config after asking, verify with jebat doctor" style="max-width:100%;height:auto;display:block;" loading="lazy">
+    </div>
     <p class="learning-footnote">Installation snippets are commands/configuration examples, not evidence of a live connection. Check your server response, authentication, and project root before relying on it.</p>
   </div>
 </section>
@@ -597,11 +1302,11 @@ jebat mcp ide-config</pre>
     <div class="route-grid">
       <div class="route-card">
         <h4>Failover chain</h4>
-        <p><span class="mono">generate_with_failover()</span> walks providers in configured order. Local llama.cpp answers first; cloud keys only fire when you let them — and per-route policy gates apply to either.</p>
+        <p><span class="mono">generate_with_failover()</span> walks providers in configured order. Local llama.cpp answers first; cloud keys only fire when you let them, and per-route policy gates apply to either.</p>
       </div>
       <div class="route-card">
         <h4>Adaptive context budget</h4>
-        <p>Input is budgeted against the model's real context window (<span class="mono">input_token_budget()</span>) — prompts are truncated to tokens, not characters, so a 4k local model and a 128k cloud model both get valid input.</p>
+        <p>Input is budgeted against the model's real context window (<span class="mono">input_token_budget()</span>), prompts are truncated to tokens, not characters, so a 4k local model and a 128k cloud model both get valid input.</p>
       </div>
       <div class="route-card">
         <h4>Your existing model gateway</h4>
@@ -609,7 +1314,7 @@ jebat mcp ide-config</pre>
       </div>
       <div class="route-card">
         <h4>Per-call cost visibility</h4>
-        <p>Token usage is recorded per provider and per call (<span class="mono">token_usage.py</span>) — the WebUI surfaces spend, and local routes report cost as unmetered instead of hiding it.</p>
+        <p>Token usage is recorded per provider and per call (<span class="mono">token_usage.py</span>), the WebUI surfaces spend, and local routes report cost as unmetered instead of hiding it.</p>
       </div>
     </div>
       </div>
@@ -623,7 +1328,7 @@ jebat mcp ide-config</pre>
     <div class="sec-head">
       <span class="kicker">RETRIEVAL</span>
       <h2>How a memory query actually resolves.</h2>
-      <p>Implemented in <span class="mono" style="color:var(--jc-copper)">EnhancedMemorySystem.retrieve()</span> — every filter, weight, and fallback below is in the shipped code, not aspirational.</p>
+      <p>Implemented in <span class="mono" style="color:var(--jc-copper)">EnhancedMemorySystem.retrieve()</span>, every filter, weight, and fallback below is in the shipped code, not aspirational.</p>
     </div>
 
     <details class="technical-details" id="retrieval-details">
@@ -634,8 +1339,8 @@ jebat mcp ide-config</pre>
         <div class="ret-title mono">QUERY PIPELINE</div>
         <div class="rstep"><span class="rnum">1</span><div><b>Filter, before scoring</b><p>Candidates must pass every gate first: memory type, minimum strength, tag intersection, context match, time range. Cheap filters run before any embedding work.</p></div></div>
         <div class="rstep"><span class="rnum">2</span><div><b>Optional vector retrieval</b><p>When embeddings and the Ghost client are configured, retrieval can rank vector matches. Otherwise it uses local text similarity; neither path proves that a recalled fact is still correct.</p></div></div>
-        <div class="rstep"><span class="rnum">3</span><div><b>Weighted score</b><p>Vector path: <span class="mono">similarity×0.6 + strength×0.3 + activation×0.1</span>. N-gram path: <span class="mono">strength×0.6 + activation×0.3 + similarity×0.1</span> — recency and usage dominate when embeddings are unavailable.</p></div></div>
-        <div class="rstep"><span class="rnum">4</span><div><b>Linked traces ride along</b><p>Results pull their linked traces (<span class="mono">include_linked</span>) so a decision arrives with its evidence — one query, full context chain.</p></div></div>
+        <div class="rstep"><span class="rnum">3</span><div><b>Weighted score</b><p>Vector path: <span class="mono">similarity×0.6 + strength×0.3 + activation×0.1</span>. N-gram path: <span class="mono">strength×0.6 + activation×0.3 + similarity×0.1</span>, recency and usage dominate when embeddings are unavailable.</p></div></div>
+        <div class="rstep"><span class="rnum">4</span><div><b>Linked traces ride along</b><p>Results pull their linked traces (<span class="mono">include_linked</span>) so a decision arrives with its evidence, one query, full context chain.</p></div></div>
         <div class="rstep"><span class="rnum">5</span><div><b>Bounded injection</b><p>Recalled context enters the prompt under the same token budget as your task. Memory enriches; it never crowds out.</p></div></div>
       </div>
 
@@ -645,7 +1350,7 @@ jebat mcp ide-config</pre>
           <span class="fx">strength(t) = strength₀ · e<sup>−decay·Δt</sup> · (1 + reinforcement·0.5)</span>
           <span class="fsub">reinforcement = min(1, access_count·0.1 + consolidation_count·0.2)</span>
         </div>
-        <p class="ret-p">Memory strength changes with access, consolidation, and time. Retrieval can filter weak traces. This is a retention heuristic—not verification that a statement is true.</p>
+        <p class="ret-p">Memory strength changes with access, consolidation, and time. Retrieval can filter weak traces. This is a retention heuristic, not verification that a statement is true.</p>
 
         <div class="ret-title mono" style="margin-top:24px">TWO SCORE WEIGHT PROFILES</div>
         <table class="wt-table">
@@ -673,7 +1378,7 @@ jebat mcp ide-config</pre>
     <div class="sec-head">
       <span class="kicker">HONEST COMPARISON</span>
       <h2>Choose the operating responsibility.</h2>
-      <p>Self-hosting gives you control and gives you work. Compare the actual contract, provider settings, and recovery requirements—not a generic promise of sovereignty.</p>
+      <p>Self-hosting gives you control and gives you work. Compare the actual contract, provider settings, and recovery requirements, not a generic promise of sovereignty.</p>
     </div>
     <div class="cmp">
       <table>
@@ -692,15 +1397,15 @@ jebat mcp ide-config</pre>
 </section>
 
 <!-- 04 / DEPLOY -->
-<section class="section" id="deploy" style="padding-top:0">
+<section class="section" id="deploy">
   <div class="wrap">
-    <div class="band">
+    <div class="sec-head">
+      <h2>Deploy where your data belongs.</h2>
+      <p>Three governed surfaces, pick the boundary that matches your threat model.</p>
+    </div>
+    <div class="band deploy-band">
       <div class="orb-c"></div><div class="orb-d"></div>
       <div class="band-in">
-        <span class="kicker" style="color:var(--jc-bara)">DEPLOY</span>
-        <h2>Deploy where your data belongs.</h2>
-        <div class="grad-bar"></div>
-        <p>Three governed surfaces — pick the boundary that matches your threat model.</p>
         <div class="tiers">
           <div class="tier t1">
             <h4>Local</h4><span class="t-sub">LAPTOP / WORKSTATION</span>
@@ -738,6 +1443,33 @@ jebat mcp ide-config</pre>
   </div>
 </section>
 
+<!-- 04B / PAGES -- the sections that have their own destinations -->
+<section class="section" id="pages" aria-labelledby="pages-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="pages-title">Go deeper.</h2>
+      <p>Three threads continue past this page: what JEBAT learned, where it runs, and what shipped.</p>
+    </div>
+    <div class="page-links">
+      <a class="page-link" href="#learning">
+        <span class="page-link-tag">LEARNING</span>
+        <strong>What it learned from your projects</strong>
+        <span>The dream cycle, the knowledge base and the cited advisor -- on this page.</span>
+      </a>
+      <a class="page-link" href="#deploy">
+        <span class="page-link-tag">DEPLOY</span>
+        <strong>Where it runs</strong>
+        <span>Local, private VPS or managed -- and the air-gapped path below.</span>
+      </a>
+      <a class="page-link" href="news/index.html">
+        <span class="page-link-tag">NEWS</span>
+        <strong>What shipped, as it ships</strong>
+        <span>The news index: AI, tools, ideas, hands-on and CVEs, filterable by lane.</span>
+      </a>
+    </div>
+  </div>
+</section>
+
 <!-- 05 / FAQ -->
 <section class="section" id="faq" style="padding-top:0">
   <div class="wrap">
@@ -756,8 +1488,16 @@ jebat mcp ide-config</pre>
   </div>
 </section>
 
+<!-- Operator credit, contextual link to the studio that builds and runs JEBAT -->
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <p class="mono">Built and operated by <a class="inline-link" href="https://nusabyte.my/services">NusaByte IT Solutions, a Malaysian software house for custom SaaS and AI automation</a>. Deployments are scoped in 48 hours, and the source code is yours.</p>
+  </div>
+</section>
+
 </main>
 <footer>
+  <div class="wrap"><div class="keris-rule" aria-hidden="true"><span class="keris-diamond"></span></div></div>
   <div class="wrap foot">
     <a class="brand" href="#" style="font-size:14px">
       <span class="brand-logo" style="padding:6px 10px"><picture><source type="image/webp" srcset="assets/Jebat-Transparent-ink.webp"><img src="assets/Jebat-Transparent-ink.png" alt="JEBAT" width="60" height="40" style="width:44px"></picture></span>
@@ -776,7 +1516,318 @@ jebat mcp ide-config</pre>
   </div>
 </footer>
 
-<script src="assets/jebat-landing.js?v=20261030" defer></script>
+<script src="assets/jebat-landing.js?v=20261205a" defer></script>
 <script type="module" src="assets/jebat-hero-sticker.js"></script>
-</body>
-</html>
+<script>
+(function () {
+  var cveEl = document.getElementById('cve-list');
+  if (!cveEl) return;
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var AI_CATS = ['All', 'Research', 'Models', 'Security & safety', 'Industry', 'Products & tools'];
+  function storyLi(s) {
+    var h = '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' +
+      '<span class="meta">' + esc(s.source) + ' · ' + esc(s.date).slice(0, 10) + '</span>';
+    if (s.summary) h += '<span class="summary">' + esc(s.summary) + '</span>';
+    if (s.quote) h += '<span class="quote">“' + esc(s.quote) + '”</span>';
+    return h + '</li>';
+  }
+  function fill(listEl, items) {
+    listEl.innerHTML = items.map(storyLi).join('') || '<li class="meta">no stories</li>';
+  }
+  function wireTabs(barEl, listEl, pick) {
+    var tabs = barEl.querySelectorAll('[role="tab"]');
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (o) { o.classList.toggle('on', o === t); o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
+        fill(listEl, pick(t));
+      });
+    });
+  }
+  fetch('assets/news.json?v=3b46cbc', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      var u = d.updated || '';
+      document.getElementById('intel-updated').textContent = u ? 'Updated ' + u.replace('T', ' ').slice(0, 16) + ' UTC' : '';
+      cveEl.innerHTML = (d.cve || []).map(function (v) {
+        return '<li><a href="https://nvd.nist.gov/vuln/detail/' + esc(v.id) + '" target="_blank" rel="noopener">' + esc(v.id) + '</a>' +
+          '<span class="meta">' + esc(v.product) + ' · ' + esc(v.added) + '</span>' +
+          '<span class="desc">' + esc(v.desc) + '</span></li>';
+      }).join('') || '<li class="meta">no CVEs</li>';
+      var ai = d.ai || [];
+      var lanes = { news: d.news || [], tools: d.tools || [], ideas: d.ideas || [], hands_on: d.hands_on || [] };
+      var aiTabBar = document.getElementById('ai-tabs');
+      var aiList = document.getElementById('ai-list');
+      var aiTag = function (s) { return s.category; };
+      var counts = {};
+      ai.forEach(function (s) { counts[aiTag(s)] = (counts[aiTag(s)] || 0) + 1; });
+      var pickAi = function (t) { return t.dataset.cat === 'All' ? ai : ai.filter(function (s) { return aiTag(s) === t.dataset.cat; }); };
+      AI_CATS.forEach(function (c) {
+        var b = document.createElement('button');
+        b.className = 'intel-tab' + (c === 'All' ? ' on' : ''); b.type = 'button'; b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', c === 'All' ? 'true' : 'false'); b.dataset.cat = c;
+        b.textContent = c === 'All' ? 'All' : c + (counts[c] ? ' ' + counts[c] : '');
+        aiTabBar.appendChild(b);
+      });
+      fill(aiList, ai);
+      wireTabs(aiTabBar, aiList, pickAi);
+      var cyberBar = document.getElementById('cyber-tabs');
+      var cyberList = document.getElementById('cyber-list');
+      fill(cyberList, lanes.news);
+      wireTabs(cyberBar, cyberList, function (t) { return lanes[t.dataset.lane] || []; });
+    })
+    .catch(function (e) {
+      cveEl.innerHTML = '<li class="meta">intel feed unavailable (' + esc(e.message) + ')</li>';
+    });
+})();
+
+  (function () {
+    var grid = document.getElementById('specialist-grid');
+    var sdName = document.getElementById('sd-name');
+    var sdPurpose = document.getElementById('sd-purpose');
+    var cats = document.querySelectorAll('.cat-chip');
+    var cards = [];
+    function setActiveCard(el) {
+      cards.forEach(function (c) { c.setAttribute('aria-selected', 'false'); c.tabIndex = -1; });
+      if (!el) return;
+      el.setAttribute('aria-selected', 'true'); el.tabIndex = 0;
+      var name = el.querySelector('h4').textContent;
+      if (sdName) sdName.textContent = name;
+      if (sdPurpose) sdPurpose.textContent = el.querySelector('p').textContent;
+    }
+    fetch('assets/agentix-specialists.json?v=4b37faa', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('Catalog unavailable'); return r.json(); })
+      .then(function (data) {
+        var empty = grid.querySelector('.sd-empty'); if (empty) empty.remove();
+        data.specialists.forEach(function (sp) {
+          var catsFor = sp.category ? [sp.category] : [];
+          var card = document.createElement('article');
+          card.className = 'scard'; card.tabIndex = -1;
+          card.setAttribute('role', 'option'); card.setAttribute('aria-selected', 'false');
+          card.setAttribute('data-cat', ['all'].concat(catsFor).join(' '));
+          card.innerHTML = '<h4></h4><p></p>';
+          card.querySelector('h4').textContent = sp.name;
+          card.querySelector('p').textContent = sp.description;
+          grid.appendChild(card); cards.push(card);
+          card.addEventListener('click', function () { setActiveCard(card); });
+          card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveCard(card); }
+          });
+        });
+        setActiveCard(cards[0]);
+      })
+      .catch(function () {
+        var empty = grid.querySelector('.sd-empty');
+        if (empty) empty.textContent = 'Specialist catalog unavailable. Run jebat agentix templates.';
+      });
+    cats.forEach(function (cat) {
+      cat.addEventListener('click', function () {
+        cats.forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
+        cat.classList.add('on'); cat.setAttribute('aria-selected', 'true');
+        var c = cat.getAttribute('data-cat');
+        var first = null;
+        cards.forEach(function (card) {
+          var show = c === 'all' || card.getAttribute('data-cat').indexOf(c) !== -1;
+          card.style.display = show ? '' : 'none';
+          if (show && !first) first = card;
+        });
+        if (first && first.getAttribute('aria-selected') !== 'true') setActiveCard(first);
+      });
+    });
+  })();
+
+  // Hero governance figure: the packet walks one route per tier, like #mcp.
+  (function () {
+    var fig = document.querySelector('figure.orchestration');
+    var svg = fig && fig.querySelector('.mcp-flow');
+    var packet = svg && svg.querySelector('.mf-packet');
+    var status = document.getElementById('mf-status');
+    var name = document.getElementById('mf-status-name');
+    var note = document.getElementById('mf-status-note');
+    var mark = fig && fig.querySelector('.result-mark');
+    if (!fig || !svg || !packet || !status || !name || !mark) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var DWELL = 1500, OUT_DWELL = 3200, FADE = 320, SPEED = 0.22, MIN_TRAVEL = 260, MAX_TRAVEL = 1200, loop = 0, timer = null;
+    // The packet only ever appears on a drawn arrow: it fades in at the arrow's tail,
+    // slides to the head, then fades out. It never crosses a node box.
+    var A = {
+      a1: [[146, 74], [174, 74]],          // Agent -> Allowlist
+      a2: [[388, 74], [397, 74]],          // Allowlist -> Gate
+      auto: [[531, 74], [589, 74]],        // Gate -> tools/call
+      a4: [[760, 74], [799, 74]],          // tools/call -> Ledger
+      confirm: [[464, 125], [464, 173]],   // Gate -> Operator
+      approve: [[557, 190], [584, 190], [584, 160], [676, 160], [676, 111]], // Operator -> tools/call
+      deny: [[557, 216], [589, 216]]       // Operator -> Refused
+    };
+    var TIER_NOTE = { auto: 'tool is allowlisted, tier is AUTO', confirm: 'tool is allowlisted, tier is CONFIRM', dangerous: 'tool is allowlisted, tier is DANGEROUS' };
+    var GATE_NOTE = { auto: 'safety_tier AUTO: no prompt needed', confirm: 'safety_tier CONFIRM: pause for the operator', dangerous: 'safety_tier DANGEROUS: refuse unless approved' };
+    // step: the arrow the packet rides, the node it arrives at, and the caption for that arrival
+    function step(arrow, node, title, note) { return { arrow: arrow, node: node, title: title, note: note }; }
+    function route(tier) {
+      var head = [
+        step(null, 'agent', 'Agent request', 'allowlist + tier decide the route'),
+        step('a1', 'allowlist', 'Allowlist + tier', TIER_NOTE[tier]),
+        step('a2', 'gate', 'Gate', GATE_NOTE[tier])
+      ];
+      if (tier === 'auto') return head.concat([
+        step('auto', 'tools', 'tools/call', 'AUTO runs without an operator prompt'),
+        step('a4', 'ledger', 'Ledger appended', 'hash-chained evidence, governed MCP tools')
+      ]);
+      if (tier === 'confirm') return head.concat([
+        step('confirm', 'operator', 'Operator approves?', 'exact arguments shown, operator approves'),
+        step('approve', 'tools', 'tools/call', 'approved, call runs'),
+        step('a4', 'ledger', 'Ledger appended', 'approval and outcome are both recorded')
+      ]);
+      return head.concat([
+        step('confirm', 'operator', 'Operator approves?', 'exact arguments shown, operator declines'),
+        step('deny', 'refused', 'Refused', 'nothing executes, refusal is recorded')
+      ]);
+    }
+    var LOOP = ['auto', 'confirm', 'dangerous'];
+    function place(pts, ms) {
+      packet.style.transitionDuration = ms + 'ms, ' + FADE + 'ms';
+      packet.style.transform = 'translate(' + pts[0] + 'px,' + pts[1] + 'px)';
+    }
+    function caption(title, text, glyph, tone) {
+      name.textContent = title; note.textContent = text; mark.textContent = glyph;
+      status.setAttribute('data-tone', tone);
+    }
+    function clearLit() {
+      [].forEach.call(svg.querySelectorAll('[data-on]'), function (el) { el.removeAttribute('data-on'); });
+    }
+    function lit(arrow, node) {
+      var a = arrow && svg.querySelector('[data-arrow="' + arrow + '"]');
+      var n = svg.querySelector('[data-node="' + node + '"]');
+      if (a) a.setAttribute('data-on', '');
+      if (n) n.setAttribute('data-on', '');
+    }
+    function arrive(s, last, steps, i) {
+      var tone = s.node === 'refused' ? 'refused' : (s.node === 'operator' ? 'pending' : 'run');
+      caption(s.title, s.note, tone === 'refused' ? '✕' : (tone === 'pending' ? '?' : '✓'), tone);
+      lit(s.arrow, s.node);
+      timer = setTimeout(function () { packet.style.opacity = '0'; timer = setTimeout(function () { next(steps, i, last); }, FADE); }, last ? OUT_DWELL : DWELL);
+    }
+    function next(steps, i, last) {
+      if (last) { start(); return; }
+      var s = steps[i + 1], pts = A[s.arrow];
+      // jump to the tail while invisible, then fade in and slide to the head
+      packet.style.transitionDuration = '0ms, ' + FADE + 'ms';
+      place(pts[0], 0);
+      void packet.getBoundingClientRect();
+      packet.style.opacity = '1';
+      var rest = pts.slice(1), k = 0, cur = pts[0];
+      (function leg() {
+        var pt = rest[k]; k += 1;
+        var d = Math.hypot(pt[0] - cur[0], pt[1] - cur[1]); cur = pt;
+        var ms = Math.min(MAX_TRAVEL, Math.max(MIN_TRAVEL, Math.round(d / SPEED)));
+        place(pt, ms);
+        timer = setTimeout(function () { if (k < rest.length) leg(); else arrive(s, i + 1 === steps.length - 1, steps, i + 1); }, ms + 40);
+      })();
+    }
+    function start() {
+      clearTimeout(timer); clearLit(); packet.style.opacity = '0';
+      timer = setTimeout(function () {
+        var steps = route(LOOP[loop % LOOP.length]); loop += 1;
+        var s = steps[0]; // the request starts at the agent, no arrow ridden yet
+        var pts = A.a1; packet.style.transitionDuration = '0ms, ' + FADE + 'ms'; place(pts[0], 0);
+        void packet.getBoundingClientRect(); packet.style.opacity = '1';
+        arrive(s, false, steps, 0);
+      }, FADE);
+    }
+    function showStatic() {
+      clearLit(); lit('a4', 'ledger'); packet.style.transitionDuration = '0ms, 0ms'; place(A.a4[1], 0); packet.style.opacity = '1';
+      caption('Ledger appended', 'hash-chained evidence, governed MCP tools', '✓', 'run');
+    }
+    packet.style.opacity = '0';
+    if (reduce.matches) { showStatic(); return; }
+    // timers run only while the figure is on screen
+    function stop() { clearTimeout(timer); timer = null; }
+    var onScreen = true;
+    fig.addEventListener('jebat:replay', function () { loop = 0; if (!reduce.matches && onScreen) start(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          onScreen = en.isIntersecting;
+          if (onScreen) { if (timer === null) start(); } else stop();
+        });
+      }).observe(fig);
+    } else { start(); }
+  })();
+
+  (function () {
+    var fig = document.getElementById('mcp-travel');
+    var svg = fig && fig.querySelector('.mcp-anim');
+    var packet = fig && fig.querySelector('.ma-packet');
+    var status = document.getElementById('mcp-travel-status');
+    if (!fig || !svg || !packet || !status) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var STAGES = [
+      { x: 95,  name: 'Client',      note: 'IDE / CLI sends the call' },
+      { x: 295, name: 'Allowlist',   note: 'JEBAT_MCP_TOOLS_ALLOW filters the registry' },
+      { x: 480, name: 'Gate',        note: 'safety_tier decides the next move' },
+      { x: 675, name: 'tools/call', note: 'JSON-RPC to the server' },
+      { x: 875, name: 'Ledger',     note: 'hash-chained evidence' }
+    ];
+    var OUTCOMES = {
+      auto:      { x: 682, y: 170, name: 'AUTO',      note: 'runs without a prompt' },
+      confirm:   { x: 157, y: 208, name: 'CONFIRM',   note: 'approval_required, approve in the CLI, then retry' },
+      dangerous: { x: 730, y: 26,  name: 'DANGEROUS', note: 'refused, nothing executes' }
+    };
+    var LOOP = ['auto', 'confirm', 'dangerous'];
+    var DWELL = 2000, TRAVEL = 1600, START_DELAY = 900, OUT_DWELL = 3000, loop = 0, timer = null;
+    function caption(idx, tone, name, note) {
+      [].forEach.call(svg.querySelectorAll('[data-on]'), function (el) { el.removeAttribute('data-on'); });
+      [].forEach.call(svg.querySelectorAll('.ma-br'), function (b) { b.classList.remove('live'); });
+      var stage = svg.querySelector('.ma-stage[data-stage="' + idx + '"]');
+      if (stage) stage.setAttribute('data-on', '');
+      if (tone) status.setAttribute('data-tone', tone); else status.removeAttribute('data-tone');
+      status.querySelector('.mts-step').textContent = (idx + 1) + ' / 5';
+      status.querySelector('.mts-name').textContent = name;
+      status.querySelector('.mts-note').textContent = note;
+    }
+    function move(x, y) { packet.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+    function nextStage(i, outcome) {
+      var st = STAGES[i];
+      move(st.x, 112);
+      caption(i, null, st.name, st.note);
+      if (i < 2) { timer = setTimeout(function () { nextStage(i + 1, outcome); }, DWELL + TRAVEL); return; }
+      if (i === 2) { timer = setTimeout(function () { takeBranch(outcome); }, DWELL + TRAVEL); return; }
+      if (i === 3) { timer = setTimeout(function () { nextStage(4, outcome); }, DWELL + TRAVEL); return; }
+      timer = setTimeout(start, DWELL + TRAVEL + 600);
+    }
+    function takeBranch(kind) {
+      var o = OUTCOMES[kind];
+      var br = svg.querySelector('.ma-br[data-br="' + kind + '"]');
+      var out = svg.querySelector('.ma-out[data-out="' + kind + '"]');
+      move(o.x, o.y);
+      caption(2, kind, o.name, o.note);
+      if (br) br.classList.add('live');
+      if (out) out.setAttribute('data-on', '');
+      if (kind === 'auto') { timer = setTimeout(function () { nextStage(3, kind); }, DWELL + TRAVEL); return; }
+      timer = setTimeout(start, OUT_DWELL + TRAVEL);
+    }
+    function start() {
+      clearTimeout(timer);
+      var kind = LOOP[loop % LOOP.length];
+      loop += 1;
+      move(STAGES[0].x, 112);
+      timer = setTimeout(function () { nextStage(0, kind); }, reduce.matches ? 0 : START_DELAY);
+    }
+    if (reduce.matches) { move(STAGES[0].x, 112); caption(0, null, STAGES[0].name, STAGES[0].note); return; }
+    // timers run only while the figure is on screen
+    function stop() { clearTimeout(timer); timer = null; }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { if (timer === null) start(); }
+          else stop();
+        });
+      }).observe(fig);
+    } else { start(); }
+  })();
+ </script>
+ </body>
+ </html>

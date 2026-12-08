@@ -84,6 +84,12 @@ class MemoryManager:
         # Lazy init enhanced memory system
         self._enhanced_memory = None
 
+        # The legacy layer is only an in-process index -- the enhanced store
+        # is the durable one -- so it is capped per layer instead of growing
+        # forever (every store also scans a layer for dedup, so an unbounded
+        # list made writes slower over the session's lifetime).
+        self.legacy_layer_capacity = int(self.config.get("legacy_layer_capacity", 2000))
+
         logger.info("MemoryManager initialized with all memory layers")
 
     def _get_enhanced_memory(self):
@@ -186,7 +192,11 @@ class MemoryManager:
             heat=HeatScore(),
             created_at=datetime.now(timezone.utc),
         )
-        self.memories[layer].append(memory)
+        bucket = self.memories[layer]
+        bucket.append(memory)
+        if len(bucket) > self.legacy_layer_capacity:
+            # Oldest first: the enhanced store still has the full history.
+            del bucket[: len(bucket) - self.legacy_layer_capacity]
 
         # Also store in enhanced memory system
         enhanced = self._get_enhanced_memory()

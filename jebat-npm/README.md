@@ -1,4 +1,4 @@
-# JEBAT v8.5.0 — Agent CLI
+# JEBAT v9.0.0 — Agent CLI
 
 [![npm version](https://img.shields.io/npm/v/@nusabyte/jebat?style=flat-square&color=10b981)](https://www.npmjs.com/package/@nusabyte/jebat)
 [![License](https://img.shields.io/npm/l/@nusabyte/jebat?style=flat-square&color=71717a)](LICENSE)
@@ -28,18 +28,35 @@ npx @nusabyte/jebat repl
 npm install -g @nusabyte/jebat
 jebat repl
 
-# Bun is also supported
+# Bun: run without installing, or install once with Bun
 bunx @nusabyte/jebat repl
+bun install -g @nusabyte/jebat && jebat repl
 ```
 
 Upgrade the global launcher with:
 
 ```bash
-npm install -g @nusabyte/jebat@latest
+npm install -g @nusabyte/jebat@latest   # or: bun install -g @nusabyte/jebat@latest
 ```
 
 For Linux/macOS bootstrap, source installation, upgrades, and troubleshooting,
 see the [complete CLI guide](https://github.com/nusabyte-my/jebat-core/blob/main/docs/CLI_GUIDE.md).
+
+## Assisted setup (Windows / macOS / Linux)
+
+```bash
+npx @nusabyte/jebat setup
+```
+
+Detects Python and installed IDEs (Cursor, VS Code, Windsurf, Claude Desktop),
+shows a plan, and asks before each step. On Windows it works without bash —
+the pure-Python bootstrap mirrors `install.sh` (same `$JEBAT_HOME/venv` layout).
+
+```bash
+npx @nusabyte/jebat setup --dry-run    # preview only, changes nothing
+npx @nusabyte/jebat setup --yes        # no prompts (CI)
+npx @nusabyte/jebat setup --ide=cursor,vscode
+```
 
 ## First run
 

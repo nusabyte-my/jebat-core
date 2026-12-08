@@ -727,7 +727,7 @@ class JEBATCLI:
         yolo: bool = False,
     ):
         """Interactive REPL chat with AgentLoop tool-calling."""
-        from jebat.features.repl.repl import ReplLoop
+        from jebat.repl import ReplLoop
 
         # Build system prompt with optional skill context
         system_prompt = "You are JEBAT, a pragmatic engineering assistant. Be direct, use tools when appropriate, and keep responses actionable."
@@ -755,18 +755,17 @@ class JEBATCLI:
 
         # Set provider/model overrides on the REPL
         if provider_override:
-            repl._provider_override = provider_override
+            repl.provider_override = provider_override
         if model_override:
-            repl._model_override = model_override
-        
-        # YOLO mode — skip all tool approval prompts
-        if yolo:
-            from jebat.core.agent_loop import SafetyMode
-            repl._safety_mode = SafetyMode.DANGEROUS
-            self.print("  YOLO MODE ON — all tool calls auto-approved (dangerous)", "bold red")
+            repl.model_override = model_override
 
-        # The ReplLoop.run() is the main loop — it connects to AgentLoop
-        await repl.run()
+        # YOLO mode -- skip all tool approval prompts
+        if yolo:
+            repl.safety_mode = "dangerous"
+            self.print("  YOLO MODE ON -- all tool calls auto-approved (dangerous)", "bold red")
+
+        # The REPL's loop is the main loop -- it runs the AgentLoop
+        await repl.run_async()
 
     async def cmd_code(
         self,
@@ -1111,6 +1110,8 @@ async def main():
     mcp_serve.add_argument("--transport", default="stdio", choices=["stdio", "http", "streamable-http"], help="Transport mode (stdio for IDEs, http for remote, streamable-http for the latest MCP revision)")
     mcp_serve.add_argument("--port", type=int, default=8099, help="HTTP port (for http transport)")
     mcp_serve.add_argument("--host", default="127.0.0.1", help="HTTP host (for http transport)")
+    mcp_serve.add_argument("--pack", help="Expose one tool pack only: dev, seo, security, memory, agents, mcp, or all")
+    mcp_serve.add_argument("--profile", choices=["readonly", "assessor", "full"], help="A named set of the switches (readonly hides writing tools)")
     mcp_ide_config = mcp_subparsers.add_parser("ide-config", help="Print IDE configuration templates for JEBAT MCP")
 
     # Search command — web search from CLI
@@ -1456,9 +1457,9 @@ async def main():
 
     if not args.command:
         # Default: start the REPL directly (like Hermes, Claude Code, Codex)
-        from jebat.features.repl.repl import ReplLoop
+        from jebat.repl import ReplLoop
         repl = ReplLoop(ephemeral=False)
-        await repl.run()
+        await repl.run_async()
         return 0
 
     cli = JEBATCLI()
@@ -1640,7 +1641,7 @@ async def main():
                     cli.print(f"  {name} [{tier}] -- {desc}")
 
         elif args.command == "mcp":
-            from jebat.features.mcp.mcp_client import MCPClient
+            from jebat.mcp.client import MCPClient
             mgr = MCPClient()
             if args.mcp_command == "connect":
                 server_name = args.name or "dynamic"
@@ -1674,19 +1675,21 @@ async def main():
                 total_tools = len(mgr.list_discovered_tools())
                 cli.print(f"  All MCP servers started. Total tools: {total_tools}")
             elif args.mcp_command == "serve":
-                from jebat.features.mcp.mcp_server import MCPServer, TransportMode, run_server
-                from jebat.features.mcp.protocol import MCP_PROTOCOL_VERSION
+                from jebat.mcp.server import MCPServer, TransportMode, apply_selection, register_dev_tools, run_server
+                from jebat.mcp.protocol import MCP_PROTOCOL_VERSION
+                register_dev_tools()
+                apply_selection(pack=args.pack, profile=args.profile)
                 if args.transport == "streamable-http":
-                    from jebat.features.mcp.mcp_transport import StreamableHTTPTransport
+                    from jebat.mcp.transport import StreamableHTTPTransport
                     cli.print(f"  Starting JEBAT MCP server (Streamable HTTP, MCP {MCP_PROTOCOL_VERSION})...")
                     server = MCPServer(transport=TransportMode.HTTP, http_port=args.port, host=args.host)
                     transport = StreamableHTTPTransport(server, host=args.host, port=args.port)
                     await transport.run()
                 else:
                     cli.print(f"  Starting JEBAT MCP server ({args.transport} transport)...")
-                    run_server(transport=args.transport, port=args.port, host=args.host)
+                    run_server(transport=args.transport, port=args.port, host=args.host, pack=args.pack, profile=args.profile)
             elif args.mcp_command == "ide-config":
-                from jebat.features.mcp.mcp_server import print_ide_configs
+                from jebat.mcp.server import print_ide_configs
                 print_ide_configs()
             else:
                 mcp_parser.print_help()

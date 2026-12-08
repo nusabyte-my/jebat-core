@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="jebat-avatar-title">
+  <title id="jebat-avatar-title">Jebat avatar - wayang warrior with keris</title>
+  <style>
+    .jebat-avatar .bronze { fill: #C97A40; }
+    .jebat-avatar .ring { fill: none; stroke: #C97A40; stroke-width: 2.5; opacity: .4; }
+    .jebat-avatar .breath { animation: jb-breath 4s ease-in-out infinite; transform-origin: 128px 170px; }
+    .jebat-avatar .keris { animation: jb-keris 7s ease-in-out infinite; transform-origin: 92px 236px; }
+    .jebat-avatar .diamond { animation: jb-pulse 2.4s ease-in-out infinite; }
+    .jebat-avatar .glow { opacity: 0; transition: opacity .2s ease-out; }
+    .jebat-avatar .crack { stroke: #C24E4E; fill: none; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 80; stroke-dashoffset: 80; opacity: 0; }
+    .jebat-avatar.is-listening .glow { opacity: .9; }
+    .jebat-avatar.is-thinking .keris { animation: jb-keris-fast 1.2s linear infinite; }
+    .jebat-avatar.is-thinking .diamond { animation-duration: .9s; }
+    .jebat-avatar.is-acting .keris { animation: jb-keris-fast 2s linear infinite; }
+    .jebat-avatar.is-waiting .breath,
+    .jebat-avatar.is-waiting .keris,
+    .jebat-avatar.is-waiting .diamond { animation-play-state: paused; }
+    .jebat-avatar.is-waiting .glow { opacity: 1; }
+    .jebat-avatar.is-error .crack { opacity: 1; animation: jb-crack .5s ease-out forwards; }
+    .jebat-avatar.is-error .breath { animation-play-state: paused; }
+    @keyframes jb-breath { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+    @keyframes jb-keris { 0%,70%,100% { transform: rotate(0deg); } 80% { transform: rotate(-5deg); } 90% { transform: rotate(5deg); } }
+    @keyframes jb-keris-fast { 0% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } 100% { transform: rotate(-7deg); } }
+    @keyframes jb-pulse { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
+    @keyframes jb-crack { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .jebat-avatar * { animation: none !important; } }
+      .jebat-avatar * { animation: none !important; }
+  </style>
+
+  <g class="jebat-avatar">
+    <circle class="ring" cx="128" cy="128" r="118"/>
+    <circle class="ring glow" cx="128" cy="128" r="118" stroke-width="5"/>
+
+    <g class="breath">
+      <!-- wayang profile, filled silhouette facing left; eye is a hole -->
+      <path class="bronze" fill-rule="evenodd" d="
+        M136 44
+        C164 48 180 70 176 96
+        C172 122 163 144 151 160
+        L146 192 L114 192
+        C112 180 114 171 119 163
+        L109 158 L119 150 L109 142 L121 132
+        L82 121 L109 106 L115 90
+        C111 72 119 54 136 44 Z
+        M120 92 l12 10 -12 10 -12 -10 Z"/>
+
+      <!-- hood ornament -->
+      <path class="bronze" d="M136 44 L152 28 L160 50 Z"/>
+
+      <!-- shoulder -->
+      <path class="bronze" d="M114 192 L146 192 C158 204 165 218 168 230 L98 230 C102 217 107 204 114 192 Z"/>
+    </g>
+
+    <!-- keris held in front: deeper luk, proper ganja, hilt -->
+    <g class="keris">
+      <path class="bronze" d="
+        M92 150
+        C82 162 100 172 90 186
+        C80 200 98 210 88 224
+        C84 230 82 234 82 238
+        L102 238
+        C102 232 100 228 96 224
+        C106 210 88 200 98 186
+        C108 172 90 162 100 150 Z"/>
+      <path class="bronze" d="M80 142 L112 142 L106 152 L86 152 Z"/>
+      <rect class="bronze" x="92" y="130" width="8" height="14" rx="2"/>
+      <path class="bronze diamond" d="M96 112 l10 10 -10 10 -10 -10 Z"/>
+    </g>
+
+    
+    <path class="crack" d="M104 78l16 20-8 12 20 16-6 14 18 12"/>
+  </g>
+</svg>

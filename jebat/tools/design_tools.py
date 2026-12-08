@@ -113,7 +113,7 @@ async def design_preflight(path: str = ".") -> Dict[str, Any]:
 
     is_terse = False
     try:
-        from jebat.features.mcp.mcp_server import mcp_terse_mode
+        from jebat.mcp.server import mcp_terse_mode
         is_terse = mcp_terse_mode()
     except Exception:
         pass
@@ -331,7 +331,7 @@ async def ui_critique(markup: str, component_type: str = "generic") -> Dict[str,
     # Terse mode check
     is_terse = False
     try:
-        from jebat.features.mcp.mcp_server import mcp_terse_mode
+        from jebat.mcp.server import mcp_terse_mode
         is_terse = mcp_terse_mode()
     except Exception:
         pass
@@ -384,7 +384,7 @@ async def component_states(markup: str) -> Dict[str, Any]:
 
     is_terse = False
     try:
-        from jebat.features.mcp.mcp_server import mcp_terse_mode
+        from jebat.mcp.server import mcp_terse_mode
         is_terse = mcp_terse_mode()
     except Exception:
         pass

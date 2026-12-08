@@ -171,7 +171,7 @@ class EnhancedSystemTester:
             details.append("✓ ErrorRecoverySystem imports")
 
             try:
-                from jebat.mcp_registry.server import JEBATMCPServer as MCPProtocolServer
+                from jebat.mcp.server import MCPServer as MCPProtocolServer
             except ImportError:
                 from mcp.protocol_server import MCPProtocolServer
 

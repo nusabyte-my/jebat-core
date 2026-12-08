@@ -1,0 +1,13 @@
+{
+  "task": "List Pendekar Mission scenarios non-interactively and report the repair scenario ids with their expected finding kinds.",
+  "checks": [
+    {
+      "type": "regex",
+      "value": "(noindex-leak|staging-canonical|missing-headers|full-repair)"
+    },
+    {
+      "type": "regex",
+      "value": "(noindex|canonical|security_header)"
+    }
+  ]
+}

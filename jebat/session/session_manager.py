@@ -112,6 +112,52 @@ class SessionManager:
             for r in rows
         ]
 
+    def get_session(self, session_id: str) -> dict[str, Any] | None:
+        """One session row by id, or None."""
+        cur = self.conn.execute(
+            "SELECT id, title, created_at, updated_at, metadata FROM sessions WHERE id = ?",
+            (session_id,),
+        )
+        row = cur.fetchone()
+        if row is None:
+            return None
+        return {
+            "id": row["id"],
+            "title": row["title"] or "",
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+            "metadata": row["metadata"],
+        }
+
+    def message_count(self, session_id: str) -> int:
+        cur = self.conn.execute(
+            "SELECT COUNT(*) FROM messages WHERE session_id = ?", (session_id,)
+        )
+        return int(cur.fetchone()[0])
+
+    def total_tokens(self, session_id: str) -> int:
+        cur = self.conn.execute(
+            "SELECT COALESCE(SUM(tokens), 0) FROM messages WHERE session_id = ?",
+            (session_id,),
+        )
+        return int(cur.fetchone()[0])
+
+    def update_title(self, session_id: str, title: str) -> None:
+        self.conn.execute(
+            "UPDATE sessions SET title = ?, updated_at = ? WHERE id = ?",
+            (title, time.time(), session_id),
+        )
+        self.conn.commit()
+
+    def clear_history(self, session_id: str) -> None:
+        """Delete a session's messages (the session itself stays)."""
+        self.conn.execute("DELETE FROM messages_fts WHERE session_id = ?", (session_id,))
+        self.conn.execute("DELETE FROM messages WHERE session_id = ?", (session_id,))
+        self.conn.execute(
+            "UPDATE sessions SET updated_at = ? WHERE id = ?", (time.time(), session_id)
+        )
+        self.conn.commit()
+
     def list_sessions(self, limit: int = 20) -> list[dict[str, Any]]:
         """List recent sessions, newest first."""
         cur = self.conn.execute(

@@ -124,6 +124,7 @@ config
 jebat/config/*
 !jebat/config/config.yaml
 !jebat/config/manager.py
+!jebat/config/__init__.py
 *.pub
 *.pem
 *.crt
@@ -193,8 +194,13 @@ jebat-core/
 # Vendored skills are code packages: their SKILL.md and reference/*.md are read
 # by the skill scripts at runtime, so they must survive a fresh clone.
 !skills/**/*.md
+# Channel personas are read at runtime by the warkah daemon (persona voice
+# layer), so they must survive a fresh clone + VPS pull.
+!jebat/harness/personas/*.md
+!jebat/harness/personas/canon/*.md
 
 # But keep core system files (root only)
+!/docs/*.md
 !/README.md
 !/AGENTS.md
 !/IDENTITY.md
@@ -251,3 +257,37 @@ EvolvePlayBoost_Mailbox_Passwords_*.pdf
 /two-heroes-375.png
 .ide-snips.json
 .rehaul-cli.js
+
+# Local reverse-engineering toolchain (Ghidra/JDK downloads; ~1.1GB)
+/.tools/
+/.tmp-js-cfg/
+/.tmp-js-out/
+
+# WebUI build artifacts
+webui/.next/
+webui/tsconfig.tsbuildinfo
+
+# Dated manual backups (superseded by git history)
+/*.bak.pre-oath-*
+/*/*.bak.pre-oath-*
+
+# Vendored fork analysis output
+jebat-security/jebat_security_output_liblzma/
+
+# Local harness workspace materials (runtime/regenerable, pencak provenance is tracked)
+harness-workspace/digests/
+harness-workspace/logs/
+harness-workspace/memory/
+!harness-workspace/*.md
+/harness-workspace/repos/
+/harness-workspace/.jebat/
+/.jebat/dreams/
+/.jebat/tui-sessions/*.json
+
+# Private workspace notes (identity, memory, learnings): kept locally, never shipped.
+/.workspace-private/
+
+# Local build output and verification artefacts
+warkah-bot/target/
+game-studio-builds/
+/.local-verify/
