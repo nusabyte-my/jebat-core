@@ -5,11 +5,13 @@
 ![Python](https://img.shields.io/badge/python-%3E%3D3.11-10b981?style=flat-square)
 ![npm](https://img.shields.io/badge/npm-%40nusabyte%2Fjebat%409.0.0-10b981?style=flat-square)
 ![MCP](https://img.shields.io/badge/MCP-native-8b5cf6?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-766%20passing-10b981?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-784%20passing-10b981?style=flat-square)
 
 > **Sovereign execution, private memory, and audited intelligence.**
 
 JEBAT is a self-hosted agent workstation: it runs the labs' real agent CLIs (Claude Code, Codex, and others) side by side on your own machines, with one daemon, persistent memory, an MCP server *and* client, and a WebUI. Your code, your keys, your rules. Named after the Malay warrior **Hang Jebat**.
+
+**The MVP, in one line:** talk to your fleet, watch it work, approve what matters, and keep every call on the record -- `jebat repl` (or the desktop) for the conversation, the governed tool bus for the work, the hash-chained ledger for the record.
 
 ## Quick Start
 
@@ -41,13 +43,14 @@ The installer provisions Python, a venv and the `jebat` launcher in `~/.local` (
 
 | Capability | Detail |
 |---|---|
+| **Safety** | Three tiers -- `auto` runs, `confirm` asks, `dangerous` refuses -- enforced at the MCP gate and the CLI |
+| **Ledger** | Every tool call recorded in a hash-chained, tamper-evident ledger you can inspect and verify |
 | **One REPL** | `jebat repl` -- agent loop + shell; slash commands are a registry, not hardcoded |
 | **Agentix** | Solution lifecycle: `create` → `build` → `eval` → `deploy` → `run`, with teams and parallel runs |
 | **MCP both ways** | The server exposes every registered tool over stdio or stateless Streamable HTTP (`/mcp`); the client calls other MCP servers as native tools |
 | **Memory** | 6-type eternal memory (working, episodic, semantic, procedural, emotional, prospective), heat-scored, in your own SQLite |
 | **autoMimpi / SelfLearn** | Dream-cycle consolidation of session traces; per-project adaptation without cross-contamination |
 | **Providers** | 16 registered backends, OpenAI-compatible, with explicit key resolution (`key` / `env` / `store`) |
-| **Safety** | Three tiers -- `auto` runs, `confirm` asks, `dangerous` refuses -- enforced at the MCP gate and the CLI |
 | **Air-gap** | Local models, self-hosted deploy (local, Docker, VPS), E2EE gateway holding the keys |
 | **Domain suites** | Game Studio (`game_build`, `game_playtest`, `game_balance`), Design (`design_antislop_check`, `design_visual_critique`) and Cybersecurity (`pentest_scan`, `sec_scan`, `sec_sbom`) as first-class tools |
 | **WebUI** | Next.js dashboard (`webui/`) across chat, missions, memories, agents, analytics, channels, settings, plus the studio pages |
@@ -143,7 +146,7 @@ webui/           Next.js 15 dashboard
 ## Development
 
 ```bash
-.venv/bin/python -m pytest tests -q        # 766 passed, 5 skipped
+.venv/bin/python -m pytest tests -q        # 784 passed, 5 skipped
 ```
 
 Platform support: macOS, Linux, Windows (PowerShell/CMD/Git Bash), WSL2.
