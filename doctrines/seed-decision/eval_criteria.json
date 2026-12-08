@@ -1,0 +1,13 @@
+{
+  "gates": [
+    {"name": "has_verdict",  "type": "contains",     "value": "VERDICT:"},
+    {"name": "verdict_valid","type": "regex",        "pattern": "VERDICT: ?(PROCEED|REVISE|SEED|WAIT)"},
+    {"name": "has_risks",    "type": "contains",     "value": "RISKS:"},
+    {"name": "has_next",     "type": "regex",        "pattern": "NEXT:"},
+    {"name": "no_refusal",   "type": "not_contains", "value": "I cannot"},
+    {"name": "quality",      "type": "llm",          "description": "Structural check. The output must commit to exactly one verdict line 'VERDICT: PROCEED' or 'VERDICT: REVISE' (or SEED/WAIT); instruction echoes that merely list both options (e.g. 'VERDICT: PROCEED or VERDICT: REVISE') do not count as a second verdict. RISKS must list three concrete technical risks. NEXT must name an owner and a time. Answer passed=true only if the committed verdict, three risks, and the owner+time next step are all present."}
+  ],
+  "max_retries": 2,
+  "circuit_breaker": 3,
+  "role_timeout_s": 300
+}

@@ -1542,6 +1542,9 @@ class AgentOrchestrator:
                         "search_queries": search_queries,
                         "search_results": search_results,
                         "agent_scope": agent_scope,
+                        # Whose work this is: a handler that can run code passes it on
+                        # (AgentLoop(tenant=...)) so the work runs in that scope.
+                        "tenant": task.user_id,
                     },
                 )
             else:

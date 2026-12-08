@@ -1,0 +1,10 @@
+{
+  "id": "full-repair",
+  "title": "Recommended best-practice loop",
+  "detail": "Inspect → map → sumpah → tempa → hukum → Cap Mohor across all three core workflows.",
+  "target_type": "website",
+  "default_target": "http://127.0.0.1:3100",
+  "mode": "auto",
+  "visibility": "n/a",
+  "expected": ["noindex", "canonical", "security_header"]
+}

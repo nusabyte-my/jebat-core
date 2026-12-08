@@ -196,7 +196,7 @@ jobs:
           cache-from: type=registry,ref=${{ secrets.DOCKER_USERNAME }}/jebat:buildcache
           cache-to: type=inline
 
-  # ─── Deploy to Staging (72.62.255.206) ──────────────────────────
+  # ─── Deploy to Staging (host from secrets.VPS_HOST_STAGING) ─────
   deploy-staging:
     name: Deploy to Staging (.206)
     runs-on: ubuntu-latest
@@ -216,12 +216,12 @@ jobs:
           ssh-private-key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
 
       - name: Add VPS to known_hosts
-        run: ssh-keyscan 72.62.255.206 >> ~/.ssh/known_hosts
+        run: ssh-keyscan ${{ secrets.VPS_HOST_STAGING }} >> ~/.ssh/known_hosts
 
       - name: Deploy tested revision on mainframe VPS
         run: |
-          echo "Deploying commit ${{ github.sha }} to staging (72.62.255.206)"
-          ssh root@72.62.255.206 "cd /var/www/jebat-core && \
+          echo "Deploying commit ${{ github.sha }} to staging"
+          ssh root@${{ secrets.VPS_HOST_STAGING }} "cd /var/www/jebat-core && \
             git fetch origin '${{ github.sha }}' && \
             git reset --hard '${{ github.sha }}' && \
             test \$(git rev-parse HEAD) = '${{ github.sha }}' && \
@@ -229,13 +229,13 @@ jobs:
 
       - name: Install dependencies on staging
         run: |
-          ssh root@72.62.255.206 "cd /var/www/jebat-core && \
+          ssh root@${{ secrets.VPS_HOST_STAGING }} "cd /var/www/jebat-core && \
             if [ -f requirements.prod.txt ]; then pip install -r requirements.prod.txt --quiet; else pip install -r requirements.txt --quiet; fi && \
             echo '✅ Dependencies updated on staging'"
 
       - name: Restart PM2 processes on staging
         run: |
-          ssh root@72.62.255.206 "cd /var/www/jebat-core && \
+          ssh root@${{ secrets.VPS_HOST_STAGING }} "cd /var/www/jebat-core && \
             pm2 restart jebat-api jebat-webui jebat-mcp --update-env && \
             pm2 save && \
             echo '✅ PM2 processes restarted on staging'"
@@ -247,7 +247,7 @@ jobs:
         run: |
           HEALTHY=false
           for i in 1 2 3 4 5; do
-            if ssh root@72.62.255.206 "curl -sf http://localhost:8000/health"; then
+            if ssh root@${{ secrets.VPS_HOST_STAGING }} "curl -sf http://localhost:8000/health"; then
               HEALTHY=true
               break
             fi
@@ -260,7 +260,7 @@ jobs:
           fi
           echo '✅ Staging health check passed'
 
-  # ─── Deploy to Production (72.62.254.65) ────────────────────────
+  # ─── Deploy to Production (host from secrets.VPS_HOST_PRODUCTION) ─
   deploy-production:
     name: Deploy to Production (.65)
     runs-on: ubuntu-latest
@@ -278,12 +278,12 @@ jobs:
           ssh-private-key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
 
       - name: Add VPS to known_hosts
-        run: ssh-keyscan 72.62.254.65 >> ~/.ssh/known_hosts
+        run: ssh-keyscan ${{ secrets.VPS_HOST_PRODUCTION }} >> ~/.ssh/known_hosts
 
       - name: Sync tested revision on ingress VPS
         run: |
-          echo "Deploying commit ${{ github.sha }} to production (72.62.254.65)"
-          ssh root@72.62.254.65 "cd /var/www/jebat-core && \
+          echo "Deploying commit ${{ github.sha }} to production"
+          ssh root@${{ secrets.VPS_HOST_PRODUCTION }} "cd /var/www/jebat-core && \
             git fetch origin '${{ github.sha }}' && \
             git reset --hard '${{ github.sha }}' && \
             test \$(git rev-parse HEAD) = '${{ github.sha }}' && \
@@ -291,14 +291,14 @@ jobs:
 
       - name: Install dependencies on production
         run: |
-          ssh root@72.62.254.65 "cd /var/www/jebat-core && \
+          ssh root@${{ secrets.VPS_HOST_PRODUCTION }} "cd /var/www/jebat-core && \
             if [ -f requirements.prod.txt ]; then pip install -r requirements.prod.txt --quiet; else pip install -r requirements.txt --quiet; fi && \
             echo '✅ Dependencies updated on production'"
 
       - name: Production runtime note (.65 is ingress-only)
         run: |
           echo ".65 is the ingress gateway + deploy-webhook host and intentionally runs NO jebat API."
-          echo "Port 8080 on .65 is Stalwart production mail; the API mainframe is 72.62.255.206."
+          echo "Port 8080 on the ingress host is Stalwart production mail; the API mainframe is the staging host."
           echo "The real deploy lifecycle is: push -> .65 deploy-webhook -> auto-deploy.sh -> .206."
           echo "Never pm2 start jebat-api here: bare 'python' is not on PATH and :8080 is taken."
 

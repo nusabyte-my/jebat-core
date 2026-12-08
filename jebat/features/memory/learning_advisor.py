@@ -39,6 +39,8 @@ class LearningAdvisor:
         analysis = analysis if analysis is not None else SelfLearn(self.memory).analyze(self.project, self.project_root)
         traces = {t.trace_id: t for t in project_traces(self.memory, self.project, self.project_root)}
         feedback = self.kb.advice_feedback(self.project_root)
+        by_record = feedback["by_record"]
+        by_title = feedback["by_title"]
         recommendations, suppressed = [], 0
         for item in analysis["recommendations"]:
             evidence = [traces[tid] for tid in item["evidence_ids"] if tid in traces]
@@ -47,7 +49,11 @@ class LearningAdvisor:
             if focus and not any(focus.casefold() in t.content.casefold() or any(focus.casefold() in tag.casefold() for tag in t.tags) for t in evidence):
                 continue
             # A decision applies to this evidence version, not all future occurrences.
-            source = json.dumps([item["type"], item["action"], item["evidence_count"], [
+            # Hash ONLY the evidence snapshot — not the volatile global evidence_count.
+            # The count rises whenever any memory accrues anywhere, so including it made
+            # every advise() run mint a new source_id (and a new KB row) for identical
+            # advice: 117 rows for 4 distinct recommendations before this fix.
+            source = json.dumps([item["type"], item["action"], [
                 [t.trace_id, t.content, t.confidence, t.created_at.isoformat(), t.last_accessed.isoformat()]
                 for t in evidence
             ]], sort_keys=True)
@@ -63,7 +69,7 @@ class LearningAdvisor:
             }
             record_id = self.kb.record_learning(self.project_root, "advice", source_id, title,
                                                 title + "\nProposed action: " + item["action"], payload, payload["evidence_ids"])
-            outcome = feedback.get(record_id)
+            outcome = by_record.get(record_id) or by_title.get(title)
             if outcome in {"unhelpful", "dismissed"}:
                 suppressed += 1
                 continue

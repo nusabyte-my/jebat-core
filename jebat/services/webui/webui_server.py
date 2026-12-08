@@ -15,6 +15,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 from fastapi import (
     APIRouter,
@@ -631,6 +632,188 @@ async def get_public_chat():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+# ==================== Warkah Cockpit (proxy + page) ====================
+# The browser NEVER sees the warkah bearer token: the webui holds it
+# (WARKAH_URL + WARKAH_TOKEN env) and forwards a limited, read-mostly
+# subset of the daemon API. This keeps the public cockpit usable
+# without leaking a root-equivalent secret into client JS.
+
+_WARKAH_URL = os.environ.get("WARKAH_URL", "http://127.0.0.1:8791").rstrip("/")
+_WARKAH_TOKEN = os.environ.get("WARKAH_TOKEN", "")
+
+
+async def _warkah_get(path: str) -> Any:
+    """Proxy GET to the warkah daemon with the server-side token."""
+    import urllib.request
+
+    req = urllib.request.Request(
+        _WARKAH_URL + path,
+        headers={"Authorization": f"Bearer {_WARKAH_TOKEN}"} if _WARKAH_TOKEN else {},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return json.loads(r.read() or b"{}")
+    except Exception as exc:  # noqa: BLE001 — degrade, never crash the webui
+        raise HTTPException(status_code=502, detail=f"warkah unreachable: {exc}")
+
+
+@webui_router.get("/webui/warkah", response_class=HTMLResponse)
+@webui_router.get("/webui/warkah/", response_class=HTMLResponse)
+async def get_warkah_cockpit():
+    """The Warkah Cockpit — one page for missions, ledger, routines,
+    channels, harness library, and the MCP tool plane."""
+    return FileResponse(STATIC_DIR / "warkah.html")
+
+
+@webui_router.get("/webui/bot", response_class=HTMLResponse)
+@webui_router.get("/webui/bot/", response_class=HTMLResponse)
+async def get_bot_panel():
+    """The Hang Tuah bot panel — bot status, fleet, capabilities, setup."""
+    return FileResponse(STATIC_DIR / "bot.html")
+
+
+@webui_router.get("/webui/api/bot/overview")
+async def bot_overview():
+    """One call: full bot state — snapshot, TG/WA pairing, box, compute."""
+    snap = await _warkah_get("/api/snapshot")
+    box = await _warkah_get("/api/box")
+    extras: dict[str, dict] = {}
+    for key in ("tg", "wa", "compute"):
+        try:
+            extras[key] = await _warkah_get(f"/api/{key}")
+        except HTTPException:
+            extras[key] = {}
+    return {
+        "version": snap.get("version"),
+        "mission": (snap.get("mission") or "")[:200],
+        "ledger": snap.get("ledger"),
+        "memory": snap.get("memory"),
+        "runs": snap.get("runs", [])[:10],
+        "box": box,
+        "telegram": extras["tg"],
+        "whatsapp": extras["wa"],
+        "compute": extras["compute"],
+    }
+
+
+@webui_router.post("/webui/api/bot/pair")
+async def bot_mint_pair():
+    """Mint a Telegram pairing code through the proxy (bot panel button)."""
+    import urllib.request
+
+    req = urllib.request.Request(
+        _WARKAH_URL + "/api/tg/pair", data=b"", method="POST",
+        headers={"Authorization": f"Bearer {_WARKAH_TOKEN}"} if _WARKAH_TOKEN else {},
+    )
+    loop = asyncio.get_event_loop()
+    try:
+        r = await loop.run_in_executor(None, urllib.request.urlopen, req)
+        return json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as exc:
+        raise HTTPException(status_code=exc.code, detail=exc.read().decode(errors="replace")[:200])
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=f"warkah unreachable: {exc}")
+
+
+@webui_router.get("/webui/api/warkah/overview")
+async def warkah_overview():
+    """One call: snapshot + channel states + box status for the cockpit."""
+    snap = await _warkah_get("/api/snapshot")
+    box = await _warkah_get("/api/box")
+    try:
+        tg = await _warkah_get("/api/tg")
+    except HTTPException:
+        tg = {"telegram": "unknown"}
+    return {
+        "version": snap.get("version"),
+        "ledger": snap.get("ledger"),
+        "mission": (snap.get("mission") or "")[:200],
+        "runs": snap.get("runs", [])[:10],
+        "box": box,
+        "telegram": tg,
+    }
+
+
+@webui_router.get("/webui/api/warkah/runs")
+async def warkah_runs():
+    return await _warkah_get("/api/runs")
+
+
+@webui_router.get("/webui/api/warkah/run")
+async def warkah_run(run_id: str):
+    return await _warkah_get(f"/api/run?id={run_id}")
+
+
+@webui_router.get("/webui/api/warkah/box-check")
+async def warkah_box_check():
+    """The 7-invariant bot-box self-check, proxied."""
+    return await _warkah_get("/api/box/check")
+
+
+@webui_router.get("/webui/api/warkah/compute")
+async def warkah_compute():
+    return await _warkah_get("/api/compute")
+
+
+@webui_router.get("/webui/api/warkah/events")
+async def warkah_events():
+    """SSE proxy: the daemon's /api/events stream, token attached
+    server-side. The browser connects with EventSource to THIS route —
+    the warkah bearer token never reaches client JS."""
+    import urllib.request
+
+    req = urllib.request.Request(
+        _WARKAH_URL + "/api/events",
+        headers={"Authorization": f"Bearer {_WARKAH_TOKEN}"} if _WARKAH_TOKEN else {},
+    )
+
+    async def gen():
+        loop = asyncio.get_event_loop()
+        try:
+            r = await loop.run_in_executor(None, urllib.request.urlopen, req)
+        except Exception as exc:  # noqa: BLE001
+            yield f"event: error\ndata: {json.dumps({'error': str(exc)})}\n\n"
+            return
+        try:
+            while True:
+                chunk = await loop.run_in_executor(None, r.read1, 4096)
+                if not chunk:
+                    break
+                yield chunk.decode(errors="replace")
+        finally:
+            r.close()
+
+    return StreamingResponse(gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache",
+                                      "X-Accel-Buffering": "no"})
+
+
+@webui_router.post("/webui/api/warkah/run")
+async def warkah_fire_run(request: Request):
+    """Fire a mission through the proxy (cockpit button). Read-mostly
+    posture is kept by limiting to /api/run with a capped payload."""
+    body = await request.json()
+    path = body.get("path", "/api/run")
+    if path != "/api/run":
+        raise HTTPException(status_code=403, detail="proxy allows /api/run only")
+    payload = body.get("body", {})
+    payload["task"] = str(payload.get("task", ""))[:500]
+    data = json.dumps(payload).encode()
+    import urllib.request
+
+    req = urllib.request.Request(
+        _WARKAH_URL + "/api/run", data=data, method="POST",
+        headers={"Content-Type": "application/json",
+                 "Authorization": f"Bearer {_WARKAH_TOKEN}"} if _WARKAH_TOKEN else {},
+    )
+    loop = asyncio.get_event_loop()
+    try:
+        r = await loop.run_in_executor(None, urllib.request.urlopen, req)
+        return json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as exc:
+        raise HTTPException(status_code=exc.code, detail=exc.read().decode(errors="replace")[:200])
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=f"warkah unreachable: {exc}")
 @webui_router.get("/webui/api/status")
 async def get_status():
     """Get system status"""
@@ -1691,13 +1874,17 @@ async def skills_import(payload: dict):
 @webui_router.websocket("/webui/ws/{user_id}")
 async def websocket_endpoint(websocket: WebSocket, user_id: str):
     """WebSocket endpoint for real-time communication"""
+    # A browser WebSocket is not bound by CORS: any page the user visits can
+    # open this one, so the Origin must be ours (or absent, for non-browser
+    # clients). Same shape as the MCP server's origin guard.
+    origin = websocket.headers.get("origin", "")
+    if origin and urlsplit(origin).hostname not in {"localhost", "127.0.0.1", "::1", "0.0.0.0"}:
+        await websocket.close(code=4403, reason="cross-origin websocket refused")
+        return
     configured_key = os.getenv("JEBAT_API_KEY", "")
     if configured_key:
-        provided_key = (
-            websocket.query_params.get("api_key")
-            or websocket.headers.get("x-api-key")
-            or ""
-        )
+        # Header only: a key in the URL lands in proxy and access logs.
+        provided_key = websocket.headers.get("x-api-key", "")
         if not provided_key:
             auth_header = websocket.headers.get("authorization", "")
             if auth_header.lower().startswith("bearer "):
@@ -1724,7 +1911,14 @@ async def websocket_endpoint(websocket: WebSocket, user_id: str):
 
         while True:
             data = await websocket.receive_text()
-            message_data = json.loads(data)
+            try:
+                message_data = json.loads(data)
+            except json.JSONDecodeError:
+                await websocket.send_json({"type": "error", "error": "invalid JSON frame"})
+                continue
+            if not isinstance(message_data, dict):
+                await websocket.send_json({"type": "error", "error": "expected a JSON object"})
+                continue
 
             if message_data.get("type") == "chat":
                 try:
@@ -1771,7 +1965,9 @@ async def websocket_endpoint(websocket: WebSocket, user_id: str):
     except Exception as e:
         logger.error(f"WebSocket error: {e}")
     finally:
-        if user_id in active_connections:
+        # Only remove our own entry: a newer tab for the same user may have
+        # overwritten the registry entry, and deleting by key alone unlisted it.
+        if active_connections.get(user_id) is websocket:
             del active_connections[user_id]
 
 

@@ -107,6 +107,7 @@ PROVIDER_KINDS = [
     ("zenmux",          "ZenMux",          "",                                              "zenmux/default",         True,  "ZenMux token-multiplexing router (OpenAI-compatible)"),
     ("tokerrouter",     "TokerRouter",     "",                                              "tokerrouter/default",    True,  "TokerRouter token-usage router (OpenAI-compatible)"),
     ("agent_router",    "Agent Router",    "",                                              "agent-router/default",   True,  "Agent Router orchestration, SSO/OAuth (OpenAI-compatible)"),
+    ("omp",             "OMP",               "",                                              "",                       True,  "OMP model gateway (OpenAI-compatible)"),
     ("rootsys_cloud",    "rootsys cloud",   "",                                              "claude-opus-5",          True,  "rootsys cloud gateway (OpenAI-compatible)"),
 ]
 
@@ -257,6 +258,14 @@ MODEL_CATALOG = {
         ("qwen3.8-omni-flash", "Qwen3.8 Omni Flash", 128000, 8192, 0, 0, ["code", "vision", "free"]),
         ("kimi-k3", "Kimi K3", 256000, 8192, 0, 0, ["code", "vision", "free"]),
         ("kimi-for-coding-highspeed", "Kimi for Coding Highspeed", 256000, 8192, 0, 0, ["code", "vision", "free"]),
+        ("claude-opus-4.6-thinking", "Claude Opus 4.6 Thinking", 200000, 64000, 0, 0, ["code", "vision"]),
+        ("claude-opus-5.5", "Claude Opus 5.5", 200000, 64000, 0, 0, ["code", "vision"]),
+        ("claude-sonnet-5.5", "Claude Sonnet 5.5", 200000, 64000, 0, 0, ["code", "vision"]),
+        ("claude-haiku-5.5", "Claude Haiku 5.5", 200000, 128000, 0, 0, ["code", "vision"]),
+        ("gemini-4-argon", "Gemini 4 Argon", 1048576, 65536, 0, 0, ["code", "vision"]),
+        ("kimi-k3.1-pro", "Kimi K3.1 Pro", 1048576, 131072, 0, 0, ["code", "vision"]),
+        ("minimax-m3", "MiniMax M3", 1048576, 131072, 0, 0, ["code", "vision"]),
+        ("muse-spark-1.3", "Muse Spark 1.3", 1048576, 131072, 0, 0, ["code", "vision"]),
         ("kimi-for-coding", "Kimi for Coding", 256000, 8192, 0, 0, ["code", "vision", "free"]),
         ("kimi-k2.6", "Kimi K2.6", 256000, 8192, 0, 0, ["code", "vision", "free"]),
         ("kimi-k2.7", "Kimi K2.7", 256000, 8192, 0, 0, ["code", "vision", "free"]),
@@ -301,28 +310,43 @@ MODEL_CATALOG = {
         ("agent-router/default",       "Agent Router Default", 128000, 8192, 0, 0, ["code"]),
         ("agent-router/orchestrator",  "Agent Router Orchestrator", 128000, 8192, 0, 0, ["code"]),
     ],
-    # rootsys mirrors the osiris-code marketplace (all models FREE, 0 cost).
-    # rootsys cloud model gateway (OpenAI-compatible). All models FREE
-    # with a "free" tag, sourced from the rootsys marketplace listing.
+    # omp — placeholder catalog; replaced by live /v1/models fetch. Set OMP_BASE_URL + OMP_API_KEY.
+    "omp": [
+        ("omp/default",              "OMP Default",  128000, 8192, 0, 0, ["code"]),
+        ("omp/pro",                  "OMP Pro",      128000, 8192, 0, 0, ["code", "1m"]),
+    ],
+    # rootsys.cloud gateway catalog (live /v1/models, 28 ids). Only the hy4free
+    # pair is $0; the rest are listed at 0 cost because the gateway is a flat
+    # subscription -- pricing is not metered per token.
     "rootsys_cloud": [
-        ("glm-5.1", "GLM 5.1", 128000, 8192, 0, 0, ['code', 'standard']),
-        ("glm-5.2", "GLM 5.2", 1048576, 65536, 0, 0, ['code', '1m']),
-        ("glm-5.3", "GLM 5.3", 1048576, 65536, 0, 0, ['code', '1m']),
-        ("glm-5.3-flash", "GLM 5.3 Flash", 1048576, 65536, 0, 0, ['code', 'vision', '1m']),
-        ("glm-5.3-flashx", "GLM 5.3 FlashX", 1048576, 65536, 0, 0, ['code', 'vision', '1m']),
-        ("deepseek-v4-flash", "DeepSeek V4 Flash", 1048576, 65536, 0, 0, ['code', '1m']),
-        ("deepseek-v4-pro", "DeepSeek V4 Pro", 1048576, 65536, 0, 0, ['code', '1m']),
-        ("deepseek-v4.1-flash", "DeepSeek V4.1 Flash", 1048576, 65536, 0, 0, ['code', 'vision', '1m']),
-        ("kimi-k2.7", "Kimi K2.7", 128000, 8192, 0, 0, ['code', 'vision']),
-        ("kimi-k3", "Kimi K3", 1048576, 65536, 0, 0, ['code', 'vision', '1m']),
-        ("kimi-k3.1-pro", "Kimi K3.1 Pro", 1048576, 65536, 0, 0, ['code', 'vision', '1m']),
-        ("minimax-m3", "MiniMax M3", 1048576, 65536, 0, 0, ['code', 'vision', '1m']),
-        ("minimax-m3.1-flash", "MiniMax M3.1 Flash", 1048576, 65536, 0, 0, ['code', 'vision', '1m', 'new']),
-        ("mimo-v2.6-pro", "Mimo V2.6 Pro", 1048576, 65536, 0, 0, ['code', 'vision', '1m', 'new']),
-        ("hy3-tencent", "Hy3 Tencent", 128000, 8192, 0, 0, ['code', 'vision', 'basic']),
-        ("hy4-preview", "Hy4 Preview", 1048576, 65536, 0, 0, ['code', 'preview', '1m']),
-        ("step-5-preview", "Step 5 Preview", 1048576, 65536, 0, 0, ['code', '1m']),
-        ("space-bunny", "Space Bunny", 1048576, 65536, 0, 0, ['code', '1m']),
+        ("glm-5.2", "GLM 5.2", 1000000, 128000, 0, 0, ['code', '1m']),
+        ("glm-5.2-mod", "GLM 5.2 Mod", 1000000, 128000, 0, 0, ['code', '1m']),
+        ("glm-5.3", "GLM 5.3", 1000000, 128000, 0, 0, ['code', '1m']),
+        ("glm-5.3-mod", "GLM 5.3 Mod", 1000000, 128000, 0, 0, ['code', '1m']),
+        ("glm-5.3-flash", "GLM 5.3 Flash", 1000000, 128000, 0, 0, ['code', '1m']),
+        ("glm-5.3-flash-mod", "GLM 5.3 Flash Mod", 1000000, 128000, 0, 0, ['code', '1m']),
+        ("glm-5.3-flashx", "GLM 5.3 FlashX", 1000000, 128000, 0, 0, ['code', '1m']),
+        ("kimi-k2.7", "Kimi K2.7", 256000, 64000, 0, 0, ['code', '1m']),
+        ("kimi-k3", "Kimi K3", 1000000, 65536, 0, 0, ['code', '1m']),
+        ("kimi-k3.1-pro", "Kimi K3.1 Pro", 1000000, 65536, 0, 0, ['code', '1m']),
+        ("deepseek-v4-flash", "DeepSeek V4 Flash", 1000000, 131072, 0, 0, ['code', '1m']),
+        ("deepseek-v4-pro", "DeepSeek V4 Pro", 1000000, 131072, 0, 0, ['code', '1m']),
+        ("deepseek-v4-pro-mod", "DeepSeek V4 Pro Mod", 1000000, 131072, 0, 0, ['code', '1m']),
+        ("deepseek-v4.1-flash", "DeepSeek V4.1 Flash", 1000000, 131072, 0, 0, ['code', '1m']),
+        ("deepseek-v4.1-flash-mod", "DeepSeek V4.1 Flash Mod", 1000000, 131072, 0, 0, ['code', '1m']),
+        ("minimax-m3", "MiniMax M3", 1000000, 65536, 0, 0, ['code', '1m']),
+        ("minimax-m3.1-flash", "MiniMax M3.1 Flash", 1000000, 65536, 0, 0, ['code', '1m']),
+        ("minimax-m3.1-flash-mod", "MiniMax M3.1 Flash Mod", 1000000, 65536, 0, 0, ['code', '1m']),
+        ("mimo-v2.6-pro", "MiMo V2.6 Pro", 1000000, 65536, 0, 0, ['code', '1m']),
+        ("mimo-v2.6-pro-mod", "MiMo V2.6 Pro Mod", 1000000, 65536, 0, 0, ['code', '1m']),
+        ("hy3-tencent", "HY3 Tencent", 262000, 65536, 0, 0, ['code', '1m']),
+        ("hy4-preview", "HY4 Preview", 960000, 65536, 0, 0, ['code', '1m']),
+        ("hy4free", "HY4 Free", 960000, 65536, 0, 0, ['code', '1m', 'free']),
+        ("hy4free-mod", "HY4 Free Mod", 960000, 65536, 0, 0, ['code', '1m', 'free']),
+        ("step-5-preview", "Step 5 Preview", 1000000, 65536, 0, 0, ['code', '1m']),
+        ("step-5-preview-mod", "Step 5 Preview Mod", 1000000, 65536, 0, 0, ['code', '1m']),
+        ("space-bunny", "Space Bunny", 1000000, 65536, 0, 0, ['code', '1m']),
+        ("space-bunny-mod", "Space Bunny Mod", 1000000, 65536, 0, 0, ['code', '1m']),
     ],
 }
 
@@ -645,17 +669,32 @@ def estimate_cost(model: str, tokens: int) -> float:
 # MEMORY SYSTEM
 # ═══════════════════════════════════════════════════════════════════
 
+_MEMORY_LOAD_FAILED = False  # set by _load_global_memory, honoured by _save_global_memory
+
+
 def _load_global_memory():
+    global _MEMORY_LOAD_FAILED
     if MEMORY_FILE.exists():
         try:
-            return json.loads(MEMORY_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            pass
+            data = json.loads(MEMORY_FILE.read_text(encoding="utf-8"))
+            _MEMORY_LOAD_FAILED = False
+            return data
+        except Exception as e:
+            # A corrupt file must not be silently replaced by the next store:
+            # the caller gets an empty dict, so remember the failure here.
+            _MEMORY_LOAD_FAILED = True
+            print(f"memory: could not read {MEMORY_FILE} ({e}); writes are disabled until it is fixed")
     return {}
 
 
 def _save_global_memory(data):
-    MEMORY_FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    if _MEMORY_LOAD_FAILED:
+        raise RuntimeError(
+            f"refusing to overwrite {MEMORY_FILE}: it failed to load (fix or remove it first)"
+        )
+    tmp = MEMORY_FILE.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, MEMORY_FILE)  # atomic: a crash never leaves a half-written store
 
 
 def _load_workspace_memory():
@@ -814,7 +853,7 @@ class TaskDB:
 
     def load_sessions(self):
         sessions = []
-        for f in sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)[:10]:
+        for f in _session_files(limit=10):
             try:
                 data = json.loads(f.read_text(encoding="utf-8"))
                 sessions.append({"file": f.name, "messages": len(data)})
@@ -890,10 +929,11 @@ def execute_tool(name: str, args: Dict[str, Any], yolo: bool = False) -> str:
                             cprint(f"  {C.DIM}... {len(diff_lines) - 40} more lines{C.RESET}")
                         cprint(f"  {C.BORDER}{'─' * 70}{C.RESET}")
                         try:
-                            choice = input(f"  {C.NEON_AMBER}Apply?{C.RESET} [{C.GREEN}a{C.RESET}]pply / [{C.RED}r{C.RESET}]eject: ").strip().lower()
-                            if choice not in ('a', 'apply', 'y', 'yes', ''):
+                            from jebat_cli_new.safety import confirm_action
+
+                            if not confirm_action(f"Apply changes to {path}", f"+{adds} -{dels}"):
                                 return f"REJECTED: write to {path} cancelled by user"
-                        except (EOFError, KeyboardInterrupt):
+                        except Exception:
                             return f"REJECTED: write to {path} cancelled"
                 except Exception:
                     pass  # Fall through to write if diff fails
@@ -980,7 +1020,18 @@ def execute_tool(name: str, args: Dict[str, Any], yolo: bool = False) -> str:
         elif name == "export_backup":
             return tool_export_backup(args.get("output"))
 
-        return f"Unknown tool: {name}"
+        # Not one of the built-ins above: it may live in the shared registry
+        # (feature tools such as agent_sandbox), which the module-level
+        # executor knows how to reach.
+        from jebat_cli_new.tools import execute_tool as _execute_shared
+
+        out = _execute_shared(name, args, yolo=yolo)
+        if out.startswith("Unknown shared tool") and name in ("shell", "bash", "terminal", "run_command", "exec"):
+            return (
+                f"There is no `{name}` tool. To run a command, call agent_sandbox with "
+                'agent_id="<your agent id>" and shell="<the command>".'
+            )
+        return out
 
     except Exception as e:
         return f"Error: {e}"
@@ -1130,9 +1181,19 @@ def _fork_session(messages) -> str:
     return str(path)
 
 
+def _session_files(limit: int | None = None) -> list:
+    """Session files, newest first -- the one place the glob lives.
+
+    Eight copies of `sorted(SESSIONS_DIR.glob(...), reverse=True)` meant a
+    change to the naming or the directory had to be made in eight places.
+    """
+    files = sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)
+    return files[:limit] if limit else files
+
+
 def _load_session_by_id(session_id: str) -> list:
     """Load a session by filename or partial match."""
-    for f in sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True):
+    for f in _session_files():
         if session_id in f.name or session_id in f.stem:
             try:
                 data = json.loads(f.read_text(encoding="utf-8"))
@@ -1954,6 +2015,8 @@ class AgentStep:
     prompt: str
     response: CompletionResponse
     tool_actions: List[str] = field(default_factory=list)
+    # One record per tool call, for hosts that show the work as it happened.
+    tool_log: List[dict] = field(default_factory=list)
     plan: Optional[str] = None
     observation: Optional[str] = None
     steps: List[str] = field(default_factory=list)
@@ -1962,6 +2025,29 @@ class AgentStep:
 
 
 def _parse_tool_calls(text: str) -> List[dict]:
+    # Fully closed `<tool_call>name<arg_key>k</arg_key><arg_value>v</arg_value>…</tool_call>`:
+    # read it strictly first, so one argument can never swallow the next.
+    strict = []
+    for m in re.finditer(
+        r"<tool_call>\s*([A-Za-z_][A-Za-z0-9_]*)\s*((?:<arg_key>.*?</arg_key>\s*<arg_value>.*?</arg_value>\s*)+)\s*</tool_call>",
+        text, re.S,
+    ):
+        pairs = re.findall(r"<arg_key>(.*?)</arg_key>\s*<arg_value>(.*?)</arg_value>", m.group(2), re.S)
+        if pairs:
+            strict.append({"tool": m.group(1), "args": {k.strip(): v.strip() for k, v in pairs}})
+    if strict:
+        return strict
+    # The agent module's parser understands every call shape the system prompt
+    # asks for, including `<tool_call>name<arg_key>k</arg_key><arg_value>v</arg_value>`.
+    # Try it first; the JSON-only reader below stays as the fallback.
+    try:
+        from jebat_cli_new.agent import _parse_tool_calls as _rich_parse
+
+        rich = [c for c in _rich_parse(text) if c.get("tool")]
+        if rich:
+            return rich
+    except Exception:
+        pass
     calls = []
     in_block = False
     lines = []
@@ -2312,10 +2398,44 @@ class Agent:
         self.iterations = 0
 
     def _estimate_context_tokens(self, messages):
-        total_chars = sum(len(m.get("content", "")) for m in messages)
+        total_chars = sum(
+            len(m.get("content", "") or "") if isinstance(m, dict) else len(getattr(m, "content", "") or "")
+            for m in messages
+        )
         return total_chars // 4
 
-    def _call_llm(self, messages, provider=None, model=None):
+    def _provider_impl(self, cfg) -> Any:
+        """The implementation class for a provider config's kind."""
+        kind = cfg.kind.lower()
+        if kind == "ollama":
+            return OllamaProviderImpl(cfg)
+        if kind == "openai":
+            return OpenAIProviderImpl(cfg)
+        if kind == "anthropic":
+            return AnthropicProviderImpl(cfg)
+        if kind == "gemini":
+            return GeminiProviderImpl(cfg)
+        if kind == "github":
+            return GitHubModelsProviderImpl(cfg)
+        if kind in CUSTOM_PROVIDER_IDS or kind in OPENAI_COMPAT_KINDS:
+            return OpenAIProviderImpl(cfg)
+        return OllamaProviderImpl(cfg)
+
+    def _complete_with(self, cfg, prompt, model, on_token=None) -> CompletionResponse:
+        req = CompletionRequest(
+            provider=cfg.kind, model=model or cfg.model,
+            prompt=prompt, temperature=0.2,
+            max_tokens=getattr(self, "max_output_tokens", 16000)
+        )
+        impl = self._provider_impl(cfg)
+        # Providers that can stream do so when a host asked for live text;
+        # everyone else keeps the one-shot path.
+        stream_fn = getattr(impl, "complete_stream", None)
+        if on_token is not None and stream_fn is not None:
+            return stream_fn(req, on_token=on_token)
+        return impl.complete(req)
+
+    def _call_llm(self, messages, provider=None, model=None, fallback=None, on_token=None) -> CompletionResponse:
         cfg = self.registry.get_active()
         if provider:
             cfg = self.registry.configs.get(provider)
@@ -2323,35 +2443,29 @@ class Agent:
             return CompletionResponse(text="Error: no provider configured.", model="", provider="")
         self.spinner.start("JEBAT thinking")
         try:
-            kind = cfg.kind.lower()
             # Prepend mode system prompt
             mode_info = MODES.get(self.mode, MODES["code"])
             mode_prefix = mode_info.get("system", "") + "\n\n" if self.mode != "code" else ""
             prompt = mode_prefix + (messages[-1]["content"] if messages else "")
-            req = CompletionRequest(
-                provider=cfg.kind, model=model or cfg.model,
-                prompt=prompt, temperature=0.2, max_tokens=4096
-            )
-            if kind == "ollama":
-                provider_impl = OllamaProviderImpl(cfg)
-            elif kind == "openai":
-                provider_impl = OpenAIProviderImpl(cfg)
-            elif kind == "anthropic":
-                provider_impl = AnthropicProviderImpl(cfg)
-            elif kind == "gemini":
-                provider_impl = GeminiProviderImpl(cfg)
-            elif kind == "github":
-                provider_impl = GitHubModelsProviderImpl(cfg)
-            elif kind in CUSTOM_PROVIDER_IDS or kind in OPENAI_COMPAT_KINDS:
-                provider_impl = OpenAIProviderImpl(cfg)
-            else:
-                provider_impl = OllamaProviderImpl(cfg)
-            resp = provider_impl.complete(req)
-        except Exception as e:
+            try:
+                return self._complete_with(cfg, prompt, model, on_token=on_token)
+            except Exception as primary_exc:
+                # A provider outage or dead key should degrade to the configured
+                # fallback model, not end the turn.
+                fb = fallback if isinstance(fallback, dict) else {}
+                fb_model = str(fb.get("model") or "").strip()
+                fb_cfg = self.registry.configs.get(str(fb.get("provider") or "")) if fb.get("provider") else cfg
+                if not (fb_model and fb_cfg and (fb_cfg.id != cfg.id or fb_model != (model or cfg.model))):
+                    raise ProviderError(f"{type(primary_exc).__name__}: {primary_exc}") from primary_exc
+                try:
+                    return self._complete_with(fb_cfg, prompt, fb_model, on_token=on_token)
+                except Exception as fb_exc:
+                    raise ProviderError(
+                        f"{type(primary_exc).__name__}: {primary_exc}; "
+                        f"fallback {fb_cfg.id}/{fb_model} failed: {fb_exc}"
+                    ) from fb_exc
+        finally:
             self.spinner.stop()
-            raise ProviderError(f"{type(e).__name__}: {e}") from e
-        self.spinner.stop()
-        return resp
 
     def _get_relevant_memory(self, task):
         """Context memory loop — retrieve relevant memories before each task."""
@@ -2378,6 +2492,14 @@ class Agent:
 
     def _auto_memory(self, task, answer):
         """Extract and store decisions/patterns after each run. Context memory loop."""
+        try:
+            self._auto_memory_unsafe(task, answer)
+        except Exception as e:
+            # A corrupt store refuses writes (see _save_global_memory): that
+            # must cost the memory entry, never the answer the user waited for.
+            print(f"memory: auto-store skipped ({e})")
+
+    def _auto_memory_unsafe(self, task, answer):
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         keywords = ["decision", "pattern", "convention", "preference", "approach", "strategy",
                      "approach", "learned", "discovered", "fixed", "resolved", "best"]
@@ -2394,7 +2516,7 @@ class Agent:
                 "answer_preview": answer[:300],
                 "mode": self.mode,
                 "model": self.registry.get_active().model if self.registry.get_active() else "?",
-                "tools_used": len([m for m in self.messages if m.role == "user" and "TOOL_RESULT" in m.get("content", "")]),
+                "tools_used": len([m for m in self.messages if getattr(m, "role", None) == "user" and "TOOL_RESULT" in str(m.get("content", "") if isinstance(m, dict) else getattr(m, "content", ""))]),
             }))
         # Store file context
         for m in self.messages:
@@ -2460,7 +2582,8 @@ class Agent:
                     prompt += f"Assistant: {m['content']}\n"
             req = CompletionRequest(
                 provider=cfg.kind, model=cfg.model,
-                prompt=prompt, temperature=0.2, max_tokens=4096
+                prompt=prompt, temperature=0.2,
+                max_tokens=getattr(self, "max_output_tokens", 16000)
             )
             if kind == "ollama":
                 provider_impl = OllamaProviderImpl(cfg)
@@ -2479,10 +2602,11 @@ class Agent:
         self.spinner.stop()
         return resp
 
-    def step(self, task: str, provider=None, model=None) -> AgentStep:
+    def step(self, task: str, provider=None, model=None, fallback=None, on_token=None) -> AgentStep:
         """Execute a single task with tool loop."""
         self.iterations = 0
         tool_actions = []
+        tool_log = []
         start_time = time.time()
         cfg = self.registry.get_active()
         if provider:
@@ -2507,7 +2631,9 @@ class Agent:
 
         while self.iterations < 10:
             self.iterations += 1
-            resp = self._call_llm(messages, provider=provider, model=model)
+            resp = self._call_llm(messages, provider=provider, model=model, fallback=fallback, on_token=on_token)
+            # A fallback call answers under its own model id; report what ran.
+            model_str = resp.model or model_str
             text = resp.text
             self.total_tokens += resp.tokens_used
             self.total_latency += resp.latency_ms
@@ -2537,6 +2663,14 @@ class Agent:
                 if len(_TOOL_LOG) > 50:
                     _TOOL_LOG.pop(0)
                 tool_actions.append(f"{name}({self._summarize_tool_args(name, args)})")
+                # Structured twin of the line above, for hosts that show each
+                # call as it happened.
+                tool_log.append({
+                    "tool": name, "args": args if isinstance(args, dict) else {},
+                    "ms": int(tool_ms),
+                    "ok": not (result.startswith(("[TOOL_SCHEMA_ERROR", "Unknown", "There is no `")) or result[:20].startswith("Error")),
+                    "out": result[:600],
+                })
                 messages.append({"role": "assistant", "content": text})
                 messages.append({"role": "user", "content": f"TOOL_RESULT[{name}]: {result[:2000]}"})
 
@@ -2574,6 +2708,7 @@ class Agent:
             response=CompletionResponse(text=final_answer, model=model_str, provider=cfg.kind if cfg else "",
                                        tokens_used=self.total_tokens, latency_ms=elapsed_ms),
             tool_actions=tool_actions,
+            tool_log=tool_log,
             tokens=self.total_tokens,
             latency_ms=elapsed_ms,
         )
@@ -3040,7 +3175,7 @@ def _save_session_history(messages, taskdb):
 def _load_session_history():
     """Load recent session history."""
     sessions = []
-    for f in sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)[:10]:
+    for f in _session_files(limit=10):
         try:
             data = json.loads(f.read_text(encoding="utf-8"))
             sessions.append({"file": f.name, "count": len(data)})
@@ -3847,7 +3982,7 @@ def repl(registry, taskdb, skills, agent=None, persist_session=True):
                     cprint(f"  {C.DIM}No conversation to fork.{C.RESET}")
 
             elif cmd == "/continue":
-                sessions = sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)
+                sessions = _session_files()
                 if arg:
                     loaded = _load_session_by_id(arg)
                     if loaded:
@@ -4400,7 +4535,7 @@ def main():
             if resume_session:
                 loaded = _load_session_by_id(resume_session)
             else:
-                sessions = sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)
+                sessions = _session_files()
                 loaded = _load_session_by_id(sessions[0].stem) if sessions else []
             if loaded:
                 agent.messages = loaded
@@ -4463,6 +4598,8 @@ def main():
 
     if args[0] == "learning":
 
+        from jebat_cli_new.learning_command import run_learning_command
+
         return run_learning_command(args[1:])
 
     if args[0] == "workflow":
@@ -4482,6 +4619,19 @@ def main():
         from jebat_cli_new.agentix import run_agentix_command
 
         return run_agentix_command(args[1:])
+
+    if args[0] == "harness":
+        # Ultra-harness (Pencak): mission loop, ledger, gates, MCP probe.
+        from jebat_cli_new.harness_command import run_harness_command
+
+        return run_harness_command(args[1:])
+
+    if args[0] == "warkah":
+        # Sovereign agent workstation daemon: serve/status/runs/run/trace.
+        from jebat_cli_new.warkah_command import run_warkah_command
+
+        return run_warkah_command(args[1:])
+
 
     if args[0] == "config":
         # Config import (and future config subcommands) — standalone parser
@@ -4673,7 +4823,7 @@ def main():
                 deployed = 0
         runs = runs_dir()
         run_count = len([p for p in runs.iterdir() if p.is_dir()]) if runs.is_dir() else 0
-        sessions = len(list(SESSIONS_DIR.glob("session_*.json"))) if SESSIONS_DIR.is_dir() else 0
+        sessions = len(_session_files())
         print(f"  JEBAT v{VERSION}")
         print(f"  providers    {provider_count} configured · active: {active}")
         print(f"  agentix      {deployed} deployed solutions · {run_count} recorded runs")
@@ -4681,8 +4831,8 @@ def main():
         return 0
 
     elif args[0] == "webui":
-        # Serve the main app (webui router included) locally — the same app
-        # the production jebat-webui service runs, on the advertised port.
+        # Serve the installed WebUI app; fall back to the repo-root API app
+        # (main.py) which only exists in a source checkout.
         port = 8787
         for token in args[1:]:
             if token.isdigit():
@@ -4693,8 +4843,15 @@ def main():
         except ImportError:
             print("  webui needs uvicorn: pip install uvicorn", file=sys.stderr)
             return 1
+        target = "jebat.services.webui.launch:app"
+        try:
+            import importlib
+
+            importlib.import_module("jebat.services.webui.launch")
+        except Exception:
+            target = "main:app"
         print(f"  ⚔ JEBAT WebUI → http://127.0.0.1:{port}/webui/")
-        uvicorn.run("main:app", host="127.0.0.1", port=port, log_level="warning")
+        uvicorn.run(target, host="127.0.0.1", port=port, log_level="warning")
         return 0
 
     else:

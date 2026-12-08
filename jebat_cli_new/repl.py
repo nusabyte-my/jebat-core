@@ -126,6 +126,22 @@ class REPL:
                 self.model = args.split()[0]
             print(f"  model: {self.model}")
             return True
+        if cmd.name == "harness":
+            from jebat_cli_new.harness_command import run_harness_command
+
+            tokens = args.split() if args else ["status"]
+            rc = run_harness_command(tokens)
+            if rc != 0:
+                TerminalUX.warn(f"harness exited with code {rc}")
+            return True
+        if cmd.name == "warkah":
+            from jebat_cli_new.warkah_command import run_warkah_command
+
+            tokens = args.split() if args else ["status"]
+            rc = run_warkah_command(tokens)
+            if rc != 0:
+                TerminalUX.warn(f"warkah exited with code {rc}")
+            return True
 
         if cmd.name == "preset":
             key = (args or self.preset).strip()

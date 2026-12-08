@@ -201,3 +201,50 @@ def test_recreating_a_soft_deleted_page_indexes_it_again() -> None:
 
         assert reopened.get_stats()["page_count"] == 1
         assert reopened.read_page("phoenix")["content"] == "second"
+
+
+def test_record_learning_is_idempotent_for_same_source() -> None:
+    """Same (project, kind, source_id) updates in place instead of minting a row."""
+    with tempfile.TemporaryDirectory() as tmp:
+        wiki = WikiStore(wiki_dir=os.path.join(tmp, "wiki"))
+        payload = {"action": "revalidate_sources", "evidence_count": 5}
+        rid1 = wiki.record_learning(r"D:\proj", "advice", "src-1", "Revalidate stale evidence",
+                                    "Revalidate stale evidence", payload, ["m1"])
+        # evidence_count moved 5 -> 635 (the historic dup driver); source_id unchanged
+        rid2 = wiki.record_learning(r"D:\proj", "advice", "src-1", "Revalidate stale evidence",
+                                    "Revalidate stale evidence", {**payload, "evidence_count": 635}, ["m1"])
+        assert rid1 == rid2
+        records = wiki.search_learning(r"D:\proj", "revalidate", kind="advice")["records"]
+        assert len(records) == 1
+        assert records[0]["payload"]["evidence_count"] == 635
+
+
+def test_record_learning_distinguishes_different_evidence_versions() -> None:
+    """A genuinely different evidence snapshot is a distinct decision record."""
+    with tempfile.TemporaryDirectory() as tmp:
+        wiki = WikiStore(wiki_dir=os.path.join(tmp, "wiki"))
+        wiki.record_learning(r"D:\proj", "advice", "src-a", "Revalidate stale evidence",
+                             "Revalidate stale evidence", {}, ["m1", "m2"])
+        wiki.record_learning(r"D:\proj", "advice", "src-b", "Revalidate stale evidence",
+                             "Revalidate stale evidence", {}, ["m1", "m3"])
+        records = wiki.search_learning(r"D:\proj", "revalidate", kind="advice")["records"]
+        assert len(records) == 2
+        assert len({r["record_id"] for r in records}) == 2
+
+
+def test_feedback_survives_evidence_version_remint() -> None:
+    """A verdict binds to the advice class, not just one evidence-version record."""
+    with tempfile.TemporaryDirectory() as tmp:
+        wiki = WikiStore(wiki_dir=os.path.join(tmp, "wiki"))
+        rid1 = wiki.record_learning(r"D:\proj", "advice", "src-a", "Revalidate stale evidence",
+                                    "Revalidate stale evidence", {}, ["m1"])
+        wiki.learning_feedback(r"D:\proj", rid1, "dismissed", "Reviewer dismissed this class of advice.")
+
+        # New evidence version mints a new record_id for the same advice class.
+        rid2 = wiki.record_learning(r"D:\proj", "advice", "src-b", "Revalidate stale evidence",
+                                    "Revalidate stale evidence", {}, ["m1", "m2"])
+        assert rid2 != rid1
+
+        feedback = wiki.advice_feedback(r"D:\proj")
+        assert feedback["by_record"][rid1] == "dismissed"
+        assert feedback["by_title"]["Revalidate stale evidence"] == "dismissed"

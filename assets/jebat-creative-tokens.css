@@ -1,7 +1,11 @@
 /* JEBAT original Malam / Tembaga / Pucuk palette; accessible action shades. */
-@font-face{font-family:'Space Grotesk';src:url('fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url('fonts/inter.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:'Geist Mono';src:url('fonts/geist-mono.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Poppins';src:url('fonts/poppins-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Poppins';src:url('fonts/poppins-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Poppins';src:url('fonts/poppins-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Lato';src:url('fonts/lato-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Lato';src:url('fonts/lato-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/ibm-plex-mono-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
 :root{
   color-scheme:light;
   --jc-paper:#F7F4EE;--jc-card:#FFFFFF;--jc-ink:#141816;--jc-slate:#5B6560;
@@ -13,7 +17,7 @@
   --jc-success-on-dark:#8FD3B8;--jc-error-on-dark:#FFAB9E;--jc-dark-accent:#E1A06F;
   --jc-glass:rgba(247,244,238,.78);--jc-glass-dark:rgba(240,234,223,.08);
   --jc-orb-copper:rgba(201,122,64,.28);--jc-orb-green:rgba(47,111,85,.18);
-  --jc-display:'Space Grotesk',sans-serif;--jc-body:'Inter',sans-serif;--jc-mono:'Geist Mono',monospace;
+  --jc-display:'Poppins',sans-serif;--jc-body:Lato,sans-serif;--jc-mono:'IBM Plex Mono',monospace;
   --jc-rad:16px;--jc-rad-sm:8px;--jc-button-radius:12px;--jc-pill:999px;
   --jc-s1:8px;--jc-s2:16px;--jc-s3:24px;--jc-s4:32px;--jc-s5:48px;--jc-s6:64px;--jc-s7:96px;
   --jc-max:1160px;--jc-ease:cubic-bezier(.22,.61,.36,1);--jc-dur:140ms;
@@ -29,4 +33,18 @@
   --jc-copper-soft:rgba(201,122,64,.10);--jc-copper-glow:rgba(201,122,64,.30);--jc-pucuk-soft:rgba(47,111,85,.10);
   --jebat-malam:var(--jc-dark);--jebat-besi:var(--jc-ink);--jebat-tulang:var(--jc-on-dark);
   --jebat-tembaga:var(--jc-copper);--jebat-bara:var(--jc-bara);--jebat-keluli:var(--jc-dark-muted);--jebat-pucuk:var(--jc-pucuk);
+  /* the keris rule: the signature mark -- a thin rule with a centered diamond */
+  --jc-keris:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 1 L9.2 6 L6 11 L2.8 6 Z' fill='%23C97A40'/%3E%3C/svg%3E");
 }
+
+/* The keris rule (BRAND_ASSETS.md): a hairline with one small centered diamond.
+   Used as a section divider, a key-item marker and the live status dot -- never
+   as decoration over content. */
+.keris-rule{display:flex;align-items:center;gap:12px;color:var(--jc-accent)}
+.keris-rule::before,.keris-rule::after{content:"";flex:1;height:1px;background:var(--jc-line)}
+.keris-rule::after{content:""}
+.keris-diamond{display:inline-block;width:10px;height:10px;flex:none;background:var(--jc-keris) center/contain no-repeat}
+.console-status i,.keris-dot{width:7px;height:7px;border-radius:0;background:var(--jc-keris) center/contain no-repeat;box-shadow:none}
+.console-status i{animation:keris-pulse 2.4s ease-in-out infinite}
+@keyframes keris-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.console-status i{animation:none;opacity:.85}}

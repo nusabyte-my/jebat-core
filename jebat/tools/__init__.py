@@ -7,6 +7,7 @@ Plugins add tools by appending to TOOL_REGISTRY.
 
 from __future__ import annotations
 
+import inspect
 import json
 from dataclasses import dataclass, field
 from typing import Any, Callable, Coroutine
@@ -91,12 +92,19 @@ def list_tools(category: str | None = None) -> list[ToolDef]:
 async def call_tool(name: str, **params: Any) -> Any:
     """Find and execute a tool by name with the given parameters.
 
+    Handlers may be sync or async (registered tools include both, e.g.
+    ``check_docker_available`` is a plain function), so await only when the
+    handler actually returned an awaitable.
+
     Returns the raw result from the handler. Raises KeyError if tool not found.
     """
     tool = get_tool(name)
     if tool is None:
         raise KeyError(f"Tool '{name}' not found in registry")
-    return await tool.handler(**params)
+    result = tool.handler(**params)
+    if inspect.isawaitable(result):
+        result = await result
+    return result
 
 
 # ── Safety Classification ────────────────────────────────────────────────
@@ -143,7 +151,9 @@ def classify_tool_call(tool_name: str, params: dict[str, Any]) -> str:
     base_tier = tool.safety_tier
     if base_tier != "auto":
         return base_tier
-    # For terminal commands, check the actual command string
-    if tool_name in ("terminal", "exec") and "command" in params:
+    # Anything that runs a caller-supplied command is classified by that
+    # command, not by its name: shell_exec was registered at the default
+    # 'auto' tier and so bypassed the gate entirely.
+    if tool_name in ("terminal", "exec", "shell_exec") and "command" in params:
         return classify_command(params["command"])
     return "auto"

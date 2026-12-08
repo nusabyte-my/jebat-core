@@ -5,7 +5,7 @@ and OpenClaude-style UX for coding tasks.
 
 from __future__ import annotations
 
-import json, re, textwrap, time
+import json, logging, re, textwrap, time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -14,6 +14,8 @@ from jebat_cli_new.providers import ProviderRegistry
 from jebat_cli_new.tools import TOOL_DEFINITIONS, execute_tool
 from jebat_cli_new.ux import TerminalUX
 from jebat.llm.token_usage import budget_input, usage_from_texts
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -28,6 +30,9 @@ class AgentStep:
     prompt: str
     response: CompletionResponse
     tool_actions: List[str] = field(default_factory=list)
+    # One record per tool call, for hosts that show the work as it happened:
+    # what ran, for how long, whether it worked, and the start of its output.
+    tool_log: List[dict] = field(default_factory=list)
     plan: Optional[str] = None
     observation: Optional[str] = None
     steps: List[str] = field(default_factory=list)
@@ -662,6 +667,8 @@ class AgentLoop:
         self.model = model
         self.messages: List[AgentMessage] = []
         self.max_iterations = 8
+        # Output tokens per completion; a host may raise it per call.
+        self.max_output_tokens = 16000
         self.yolo = yolo
         self.auto_commit = auto_commit
         self.style = style  # "jebat" or "openmanus"
@@ -676,45 +683,77 @@ class AgentLoop:
             [f"{m.role.upper()}: {m.content}" for m in self.messages[-limit:]]
         )
 
+    def _complete_once(self, provider: str, model: str, prompt: str,
+                       temperature: float, budget: int,
+                       on_token=None) -> CompletionResponse:
+        impl = self.registry.get(provider)
+        if impl is None:
+            raise RuntimeError(f"unknown provider: {provider}")
+        req = CompletionRequest(provider=provider, model=model, prompt=prompt,
+                                temperature=temperature, max_tokens=budget)
+        # Stream when the host asked for live text and the provider can.
+        stream_fn = getattr(impl, "complete_stream", None)
+        if on_token is not None and stream_fn is not None:
+            response = stream_fn(req, on_token=on_token)
+        else:
+            response = impl.complete(req)
+        reported_tokens = getattr(response, "tokens_used", 0)
+        usage = usage_from_texts(
+            prompt,
+            response.text,
+            model=model,
+            provider=provider,
+            raw_usage={"total_tokens": reported_tokens} if reported_tokens else None,
+        )
+        return CompletionResponse(
+            text=response.text,
+            model=response.model,
+            provider=response.provider,
+            tokens_used=usage.total_tokens,
+            latency_ms=response.latency_ms,
+        )
+
     def _call_provider(self, prompt: str, provider: str, model: str,
-                        temperature: float = 0.2, max_tokens: int = 4096) -> CompletionResponse:
-        """Call the provider through the registry or fallback to ollama runner."""
+                        temperature: float = 0.2, max_tokens: int | None = None,
+                        fallback: Optional[dict] = None,
+                        on_token=None) -> CompletionResponse:
+        """Call the provider through the registry or fallback to ollama runner.
+
+        `fallback` is `{provider?, model}`: a second model to try when the
+        first call raises - a provider outage or a dead key should degrade,
+        not end the turn.
+        """
+        budget = max_tokens if max_tokens is not None else self.max_output_tokens
         bounded = budget_input(
             prompt,
             context_window=self.context_window,
-            max_output_tokens=max_tokens,
+            max_output_tokens=budget,
             model=model,
             provider=provider,
         )
         impl = self.registry.get(provider)
         if impl:
-            req = CompletionRequest(provider=provider, model=model, prompt=bounded.prompt,
-                                    temperature=temperature, max_tokens=max_tokens)
             try:
-                response = impl.complete(req)
-                reported_tokens = getattr(response, "tokens_used", 0)
-                usage = usage_from_texts(
-                    bounded.prompt,
-                    response.text,
-                    model=model,
-                    provider=provider,
-                    raw_usage={"total_tokens": reported_tokens} if reported_tokens else None,
-                )
-                return CompletionResponse(
-                    text=response.text,
-                    model=response.model,
-                    provider=response.provider,
-                    tokens_used=usage.total_tokens,
-                    latency_ms=response.latency_ms,
-                )
+                return self._complete_once(provider, model, bounded.prompt, temperature, budget, on_token=on_token)
             except Exception as exc:
+                fb_provider = str((fallback or {}).get("provider") or provider).strip()
+                fb_model = str((fallback or {}).get("model") or "").strip()
+                if fb_model and (fb_provider != provider or fb_model != model) \
+                        and self.registry.get(fb_provider):
+                    try:
+                        return self._complete_once(fb_provider, fb_model, bounded.prompt, temperature, budget, on_token=on_token)
+                    except Exception as fb_exc:
+                        return CompletionResponse(
+                            text=f"[JEBAT provider error: {exc}; fallback {fb_provider}/{fb_model} failed: {fb_exc}]",
+                            model=model, provider=provider,
+                        )
                 return CompletionResponse(text=f"[JEBAT provider error: {exc}]",
                                         model=model, provider=provider)
         # Fallback to ollama runner directly
         try:
             from jebat_cli_new.runner import ollama_complete
             text, latency_ms = ollama_complete(model=model, prompt=bounded.prompt,
-                                               temperature=temperature, max_tokens=max_tokens)
+                                               temperature=temperature, max_tokens=budget)
             usage = usage_from_texts(bounded.prompt, text, model=model, provider=provider)
             return CompletionResponse(text=text, model=model, provider=provider,
                                      tokens_used=usage.total_tokens, latency_ms=latency_ms)
@@ -723,7 +762,8 @@ class AgentLoop:
                                     model=model, provider=provider)
 
     def step(self, prompt: str, provider: Optional[str] = None,
-              model: Optional[str] = None, plan: bool = False) -> AgentStep:
+              model: Optional[str] = None, plan: bool = False,
+              fallback: Optional[dict] = None, on_token=None) -> AgentStep:
         provider_name = provider or self.default_provider
         model_name = model or self.model
 
@@ -746,6 +786,7 @@ class AgentLoop:
 
         iteration = 0
         all_tool_actions: List[str] = []
+        all_tool_log: List[dict] = []
         total_tokens = 0
         last_text = ""
         final_answer: Optional[str] = None
@@ -788,6 +829,8 @@ class AgentLoop:
                 provider_name,
                 model_name,
                 temperature=0.2 if not plan else 0.4,
+                fallback=fallback,
+                on_token=on_token,
             )
             total_tokens += resp.tokens_used
             last_text = resp.text
@@ -842,7 +885,14 @@ class AgentLoop:
                 t_start = time.time()
                 raw_result = self.tool_executor(tool_name, tool_args, yolo=self.yolo)
                 lat_ms = (time.time() - t_start) * 1000
-                is_err = raw_result.startswith("[TOOL_SCHEMA_ERROR") or "Error" in raw_result[:20]
+                is_err = raw_result.startswith(("[TOOL_SCHEMA_ERROR", "Unknown", "There is no `")) or "Error" in raw_result[:20]
+                all_tool_log.append({
+                    "tool": tool_name,
+                    "args": tool_args if isinstance(tool_args, dict) else {},
+                    "ms": int(lat_ms),
+                    "ok": not is_err,
+                    "out": raw_result[:600],
+                })
 
                 # ── Autonomous AGI Reflexion Gate ──
                 try:
@@ -855,8 +905,10 @@ class AgentLoop:
                             f"{raw_result}\n\n"
                             f"{reflexion.actionable_feedback}"
                         )
-                except Exception:
-                    pass
+                except Exception as exc:
+                    # The gate is advisory: its failure must not change the
+                    # tool result, but it must not be invisible either.
+                    logger.warning("reflexion gate failed for %s: %s", tool_name, exc)
                 if self.verbose:
                     TerminalUX.tool_card(tool_name, tool_args, raw_result, latency_ms=lat_ms, is_error=is_err)
 
@@ -887,7 +939,7 @@ class AgentLoop:
                 "citing only what you verified, and state explicitly what you could "
                 "not check."
             )
-            wrap_resp = self._call_provider(wrap_prompt, provider_name, model_name, temperature=0.2)
+            wrap_resp = self._call_provider(wrap_prompt, provider_name, model_name, temperature=0.2, fallback=fallback, on_token=on_token)
             total_tokens += wrap_resp.tokens_used
             last_text = wrap_resp.text
             if "FINAL_ANSWER:" in last_text:
@@ -902,7 +954,7 @@ class AgentLoop:
                 f"{working_conversation}\n\n"
                 "You have reached the maximum step limit. Summarize your findings and provide your FINAL_ANSWER:"
             )
-            wrap_resp = self._call_provider(wrap_prompt, provider_name, model_name, temperature=0.2)
+            wrap_resp = self._call_provider(wrap_prompt, provider_name, model_name, temperature=0.2, fallback=fallback, on_token=on_token)
             total_tokens += wrap_resp.tokens_used
             last_text = wrap_resp.text
             if "FINAL_ANSWER:" in last_text:
@@ -938,6 +990,7 @@ class AgentLoop:
                 latency_ms=last_latency,
             ),
             tool_actions=all_tool_actions,
+            tool_log=all_tool_log,
             plan=last_text if plan else None,
             observation=final_answer,
             steps=_extract_steps(last_text) if plan else [],

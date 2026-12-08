@@ -56,6 +56,7 @@ class SubagentConfig:
     provider: str = ""
     max_iterations: int = 10
     timeout: int = 120
+    tenant: str = ""
 
 
 @dataclass
@@ -129,17 +130,23 @@ class DelegationManager:
         provider = config.provider or self._config.get("model.provider", "openai")
 
         try:
-            result = await asyncio.wait_for(
-                self._run_isolated_loop(
-                    subagent_id=subagent_id,
-                    system_prompt=system_prompt,
-                    allowed_tools=allowed_tools,
-                    model=model,
-                    provider=provider,
-                    max_iterations=config.max_iterations,
-                ),
-                timeout=config.timeout,
+            run = self._run_isolated_loop(
+                subagent_id=subagent_id,
+                system_prompt=system_prompt,
+                allowed_tools=allowed_tools,
+                model=model,
+                provider=provider,
+                max_iterations=config.max_iterations,
             )
+            if config.tenant:
+                # The subagent's tools run as its tenant: own cwd, own env,
+                # restored afterwards -- never the daemon's or another's.
+                from jebat.core.execution_isolation import execution_scope, run_scoped
+
+                scope = execution_scope(config.tenant)
+                result = await asyncio.wait_for(run_scoped(scope, lambda: run), timeout=config.timeout)
+            else:
+                result = await asyncio.wait_for(run, timeout=config.timeout)
         except asyncio.TimeoutError:
             logger.warning("Subagent %s timed out after %ss", subagent_id, config.timeout)
             # Cancel the underlying task if still running
@@ -542,6 +549,10 @@ DELEGATE_TOOL_SCHEMA: dict[str, Any] = {
             "minimum": 10,
             "maximum": 600,
         },
+        "tenant": {
+            "type": "string",
+            "description": "Run the subagent inside this tenant's execution scope (its own cwd and env). Empty = the daemon's.",
+        },
         "parallel_tasks": {
             "type": "array",
             "items": {
@@ -584,6 +595,7 @@ async def delegate_task_handler(
     timeout: int = 120,
     parallel_tasks: list[dict[str, Any]] | None = None,
     max_concurrent: int = 3,
+    tenant: str = "",
 ) -> dict[str, Any]:
     """Handle delegate_task tool calls.
 
@@ -601,6 +613,7 @@ async def delegate_task_handler(
         provider=provider,
         max_iterations=max_iterations,
         timeout=timeout,
+        tenant=tenant,
     )
 
     if parallel_tasks:
@@ -615,6 +628,7 @@ async def delegate_task_handler(
                 provider=provider,
                 max_iterations=max_iterations,
                 timeout=timeout,
+                tenant=tenant,
             ))
 
         results = await manager.spawn_parallel(configs, max_concurrent=max_concurrent)
