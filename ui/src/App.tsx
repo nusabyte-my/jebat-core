@@ -682,7 +682,6 @@ function Rail(props: {
         <button class="btn btn-quiet rail-settings" title="Settings" onClick={props.onSettings}>
           ⚙
         </button>
-        <code class="rail-model">{props.activeModel}</code>
       </div>
     </nav>
   );
@@ -3444,22 +3443,30 @@ function CanvasPanel() {
       </div>
 
       <div class="cv-section">
-        <div class="cv-title">Steps</div>
+        <div class="cv-title">
+          Steps
+          <Show when={steps().length}>
+            <span class="cv-count">{steps().length}</span>
+          </Show>
+        </div>
         <Show when={steps().length} fallback={<p class="muted small">no tool has run yet</p>}>
-          <For each={steps().slice(0, 12)}>
+          {/* A summary, not a second transcript: the cards live in the thread. */}
+          <For each={steps().slice(0, 8)}>
             {(s) => (
-              <div class="cv-step">
-                <span class="muted small">{resolveAgent(s.agentId)?.name ?? s.agentId}</span>
-                <ToolCard tool={s.tool} agentId={s.agentId} />
+              <div class="cv-step-row" title={`${s.tool.tool} ${s.tool.arg}`}>
+                <span class="cv-step-agent">{resolveAgent(s.agentId)?.name ?? s.agentId}</span>
+                <span class="cv-step-tool">{s.tool.tool}</span>
+                <span class="cv-step-arg">{s.tool.arg}</span>
+                <span class={`verdict verdict-${s.tool.verdict.toLowerCase()}`}>{s.tool.verdict}</span>
               </div>
             )}
           </For>
         </Show>
       </div>
 
-      <div class="cv-section">
-        <div class="cv-title">From the specialists</div>
-        <Show when={briefs().length} fallback={<p class="muted small">replies appear here as each one finishes</p>}>
+      <Show when={briefs().length > 0}>
+        <div class="cv-section">
+          <div class="cv-title">From the specialists</div>
           <For each={briefs()}>
             {(b) => (
               <details class="cv-brief">
@@ -3467,16 +3474,16 @@ function CanvasPanel() {
                   <span class="cv-strong">{resolveAgent(b.h.to)?.name ?? b.h.to}</span>
                   <span class="muted small">{b.h.task}</span>
                 </summary>
-                <pre>{b.text.replace(/```[\s\S]*?```/g, "[code shown under Files]").replace(/\*\*(.+?)\*/g, "$1").trim().slice(0, 2500)}</pre>
+                <pre>{b.text.replace(/```[\s\S]*?```/g, "[code shown under Files]").replace(/\*\*(.+?)\*\*/g, "$1").trim().slice(0, 2500)}</pre>
               </details>
             )}
           </For>
-        </Show>
-      </div>
+        </div>
+      </Show>
 
-      <div class="cv-section">
-        <div class="cv-title">Files on their computers</div>
-        <Show when={workFiles().length} fallback={<p class="muted small">no files yet</p>}>
+      <Show when={workFiles().length > 0}>
+        <div class="cv-section">
+          <div class="cv-title">Files on their computers</div>
           <For each={workFiles()}>
             {(f) => (
               <button class="cv-file" disabled={workBusy() === f.name} onClick={() => openWorkFile(f)}>
@@ -3485,15 +3492,12 @@ function CanvasPanel() {
               </button>
             )}
           </For>
-        </Show>
-      </div>
+        </div>
+      </Show>
 
-      <div class="cv-section">
-        <div class="cv-title">Canvas</div>
-        <Show
-          when={artifacts().length > 0}
-          fallback={<p class="muted small">pages and code open here</p>}
-        >
+      <Show when={artifacts().length > 0}>
+        <div class="cv-section">
+          <div class="cv-title">Canvas</div>
           <div class="canvas-list">
             <For each={[...artifacts()].reverse().slice(0, 20)}>
               {(a) => (
@@ -3518,8 +3522,8 @@ function CanvasPanel() {
               </>
             )}
           </Show>
-        </Show>
-      </div>
+        </div>
+      </Show>
     </div>
   );
 }
