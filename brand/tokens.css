@@ -1,5 +1,7 @@
 :root {
-  /* JEBAT Desktop tokens - canonical (bronze). Source: brand/BRAND.md */
+  /* JEBAT Desktop tokens - canonical (bronze). Source: brand/BRAND.md
+     Dark only: components assume these surfaces, so there is no light skin. */
+  color-scheme: dark;
   --canvas: #101112;
   --surface: #17181A;
   --surface-2: #1D1E21;
@@ -8,6 +10,7 @@
   --text-muted: #9A9893;
   --accent: #C97A40;
   --accent-bright: #E0904F;
+  --focus: #C97A40;
   --paper: #F4F1EA;
   --ink: #1B1A17;
   --ok: #4E9F6E;
@@ -31,17 +34,6 @@
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --canvas: var(--paper);
-    --surface: #FFFFFF;
-    --surface-2: #ECE7DB;
-    --border: #E3DED2;
-    --text: var(--ink);
-    --text-muted: #6B655B;
-  }
 }
 
 * { box-sizing: border-box; }
