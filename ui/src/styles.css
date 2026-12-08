@@ -530,7 +530,6 @@
 .composer-menu-item code { color: var(--accent); font-family: var(--font-mono); font-size: 11px; min-width: 72px; }
 .composer-menu-item .small { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .composer-menu-name { font-size: 12px; }
-.composer-hint { font-size: 11px; color: color-mix(in srgb, var(--text) 55%, var(--text-muted)); white-space: nowrap; }
 .composer-mic { padding: 2px 8px; font-size: 12px; color: var(--text-muted); }
 .composer-mic:hover { color: var(--accent); }
 .composer-mic.is-live { color: var(--danger); animation: mic-pulse 1.4s ease-out infinite; }
@@ -538,8 +537,6 @@
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 45%, transparent); }
   50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 0%, transparent); }
 }
-@media (max-width: 900px) { .composer-hint { display: none; } }
-
 /* ---------- context panel ---------- */
 .context { position: relative; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 /* Drag strips on the rail and canvas edges: resize a column, clamped in App. */
@@ -728,13 +725,15 @@ body.is-resizing * { user-select: none !important; }
 }
 .set-card-head { display: flex; align-items: center; gap: var(--space-2); font-size: 13px; }
 .set-field { display: flex; align-items: center; gap: var(--space-2); font-size: 12px; }
-.set-field > span { color: var(--text-muted); min-width: 56px; }
+/* One column for every label, so every control starts at the same edge. */
+.set-field > span { color: var(--text-muted); width: 140px; flex: none; }
 .set-field input[type="text"], .set-field input:not([type]), .set-field input[type="password"] {
   flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--border);
   color: var(--text); border-radius: var(--radius-control); padding: 6px 10px;
   font: inherit; outline: none;
 }
 .set-field input:focus { border-color: var(--accent); }
+.set-field input[type="checkbox"] { margin: 0; accent-color: var(--accent); }
 .set-field code { color: var(--text-muted); }
 .set-chips { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .chip {

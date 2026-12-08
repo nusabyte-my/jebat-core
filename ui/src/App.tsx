@@ -26,6 +26,7 @@ import {
 } from "./bridge";
 import { SettingsModal, type Tab } from "./Settings";
 import { suggestChips, unclosedFence } from "./suggest";
+import { toolCards } from "./cards";
 import {
   addAgent,
   loadAlwaysApproved,
@@ -806,36 +807,6 @@ function toBase64(text: string): string {
   return btoa(bin);
 }
 
-function toolCards(names: unknown, log?: unknown): ToolCall[] | undefined {
-  // With the runtime's log each card is the real call: command, duration, result.
-  if (Array.isArray(log) && log.length) {
-    return log.map((entry, i) => {
-      const e = (entry ?? {}) as { tool?: string; args?: Record<string, unknown>; ms?: number; ok?: boolean; out?: string };
-      const args = e.args ?? {};
-      const command = [args.shell, args.cmd, args.command, args.code, args.path]
-        .find((v) => typeof v === "string" && v.trim()) as string | undefined;
-      return {
-        id: `tc${Date.now()}${i}`,
-        tool: String(e.tool ?? "tool"),
-        arg: command ? command.trim().split("\n")[0].slice(0, 160) : JSON.stringify(args).slice(0, 160),
-        verdict: e.ok === false ? "FAIL" : "PASS",
-        sandbox: e.tool === "agent_sandbox" ? "docker" : "bwrap",
-        ms: e.ms ?? 0,
-        out: e.out,
-      };
-    });
-  }
-  if (!Array.isArray(names) || names.length === 0) return undefined;
-  return names.map((n, i) => ({
-    id: `tc${Date.now()}${i}`,
-    tool: String(n),
-    arg: "",
-    verdict: "PASS",
-    sandbox: "bwrap",
-    ms: 0,
-  }));
-}
-
 /** Long or many-file tasks plan before acting - the toggle can only add to this, never undo it. */
 const wantsPlan = (text: string) =>
   text.length > 240 || (text.match(/[\w./-]+\.[a-z0-9]{1,6}\b/gi)?.length ?? 0) > 2;
@@ -1572,7 +1543,7 @@ function HandshakeCard(props: { h: Handshake; onAccept: () => void; onAlways: ()
         <span class="hs-role">{role()}</span>
         <span class="hs-status">
           {props.h.status}
-          <Show when={elapsed()}>
+          <Show when={!stalled() && elapsed()}>
             <span class="hs-status-time"> · {elapsed()}</span>
           </Show>
           <Show when={stalled()}>
@@ -2996,7 +2967,7 @@ function Conversation(props: {
 
       <footer class="composer">
         <Avatar state={busy() ? "thinking" : "listening"} size={28} />
-        <div class="composer-field">
+        <div class="composer-field" title="⌘K commands · @ mention an agent · ⇧⏎ new line">
           <input
             ref={inputEl}
             value={draft()}
@@ -3158,7 +3129,7 @@ function Conversation(props: {
             </div>
           </Show>
         </div>
-        <Show when={inflightPrompts() > 0} fallback={<span class="composer-hint">⌘K · @ · ⇧⏎</span>}>
+        <Show when={inflightPrompts() > 0}>
           <button class="btn btn-quiet composer-stop" title="stop the running prompt" onClick={() => void stopPrompt()}>
             ■ stop
           </button>
@@ -4228,7 +4199,6 @@ function StatusBar(props: { activeModel: string; runtimeUp: boolean; working: ()
       </div>
       <div class="statusbar-gauge">
         <span class="statusbar-bar" aria-hidden="true">{bar()}</span>
-        <span class="muted small">ctx {tokens()} / {CONTEXT_WINDOW / 1000}K</span>
           <span
             class="status-mcp is-under-pct"
             title={
