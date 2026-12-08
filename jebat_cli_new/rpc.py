@@ -88,6 +88,9 @@ class RPCServer:
         self.agent = None
         self._compute = None
         self._approval_seq = 0
+        # Who is asking, set by the prompt being served: an approval can then
+        # say which agent wants the tool. Only meaningful mid-prompt.
+        self._prompt_agent: Optional[str] = None
         # Requests are queued by the stdin reader and run on the main thread,
         # one at a time - the thread that owns the state opened at startup.
         self._requests: "queue.Queue[Optional[dict]]" = queue.Queue()
@@ -150,11 +153,14 @@ class RPCServer:
         approval_id = f"approval-{self._approval_seq}"
         waiter: Dict[str, Any] = {"id": approval_id, "approved": False, "event": threading.Event()}
         self._approval_pending = waiter
+        payload: Dict[str, Any] = {"action": action, "details": details}
+        if self._prompt_agent:
+            payload["agent"] = self._prompt_agent
         _emit({
             "jsonrpc": "2.0",
             "id": approval_id,
             "method": "approval_request",
-            "params": {"action": action, "details": details},
+            "params": payload,
         })
         # serve() owns stdin and hands the verdict over when it arrives.
         waiter["event"].wait()
@@ -201,6 +207,9 @@ class RPCServer:
         if not text:
             raise ValueError("params.prompt is required")
         agent = self._agent()
+        # The desktop names the agent behind this prompt; approvals echo it.
+        who = params.get("agent")
+        self._prompt_agent = str(who) if who else None
         provider = params.get("provider")
         model = params.get("model")
         # Model to retry with when the primary call fails: {provider?, model}.

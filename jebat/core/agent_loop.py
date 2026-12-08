@@ -970,6 +970,9 @@ class AgentLoop:
         self._tool_steps = []
         self._tool_observations = []
         self._working_memory = WorkingMemory()
+        # One retry nudge per run: a failed tool call gets an explicit second
+        # chance, not five silent ones.
+        self._retry_nudged = False
         iterations = 0
         all_responses: list[str] = []
         total_tokens: dict[str, int] = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
@@ -1210,6 +1213,7 @@ class AgentLoop:
             # Execute tool calls
             observation_parts = []
             consecutive_failures = 0
+            had_error = False
             for tool_name, params in tool_calls:
                 step = await self._execute_tool_call(tool_name, params)
                 self._tool_steps.append(step)
@@ -1220,8 +1224,17 @@ class AgentLoop:
 
                 if step.error:
                     consecutive_failures += 1
+                    had_error = True
                 else:
                     consecutive_failures = 0
+
+            # A failure is already visible in the observation; this is the one
+            # explicit nudge to act on it instead of repeating the same call.
+            if had_error and not self._retry_nudged:
+                self._retry_nudged = True
+                observation_parts.append(
+                    "Hint: a tool call failed. Read its error, correct the arguments if you can, and retry it once before giving up."
+                )
 
             # Break if model is stuck in a hallucination loop (5+ consecutive tool failures)
             if consecutive_failures >= 5:
