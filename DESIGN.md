@@ -25,26 +25,28 @@ This is the governing design system for JEBAT product work. `jebat-creative` sup
 
 ## Semantic color tokens
 
-Use semantic tokens in components; raw palette values belong only in token definitions.
+`jebat-desktop/brand/tokens.css` is the source of truth: the names and values below are the ones the app actually compiles against. A design that invents `--text-primary` or `--surface-1` renders nothing - use these names verbatim.
 
 | Token | Value | Use |
 |---|---|---|
 | `--canvas` | `#101112` | Primary work surface |
-| `--surface-1` | `#151719` | Panels and navigation |
-| `--surface-2` | `#1A1D1F` | Raised/active surfaces |
-| `--surface-3` | `#222629` | Hover and selected controls |
-| `--border-subtle` | `rgba(255,255,255,.08)` | Structural separation |
-| `--text-primary` | `#EDEFEF` | Main content |
-| `--text-secondary` | `#A8AEAF` | Supporting content |
-| `--text-muted` | `#7D8486` | Metadata; never disabled text |
-| `--accent` | `#D1FE17` | Primary action, selection, live state |
-| `--accent-ink` | `#141A02` | Text on accent |
-| `--danger` | `#FF8D78` | Error/destructive |
-| `--warning` | `#F3C969` | Warning |
-| `--success` | `#72D6A0` | Confirmed success |
-| `--focus` | `#D1FE17` | Focus-visible ring |
+| `--surface` | `#17181A` | Panels and navigation |
+| `--surface-2` | `#1D1E21` | Raised, hover and selected surfaces |
+| `--border` | `#26282B` | Structural separation |
+| `--text` | `#E8E6E1` | Main content |
+| `--text-muted` | `#9A9893` | Supporting content and metadata (passes AA on canvas: 6.6:1) |
+| `--accent` | `#C97A40` | Primary action, current selection, live state |
+| `--accent-bright` | `#E0904F` | Hover on accent |
+| `--ok` | `#7FB069` | Confirmed success |
+| `--warn` | `#D9B64A` | Warning, pending decision |
+| `--danger` | `#C24E4E` | Destructive action |
+| `--err` | `#E2726E` | Inline error text, failed command output |
 
-Dark surfaces are appropriate for media, code, and operational tools. Content-heavy reading surfaces may introduce a light semantic theme using the same tokens; do not force dark mode on documents.
+Status tones (`--ok`, `--warn`, `--err`) are defined beside the app sheet; promote them into `brand/tokens.css` when the palette settles.
+
+The palette is bronze, not lime, and the desktop ships dark only: `brand/tokens.css` sets `color-scheme: dark` and has no light skin, because components assume these surfaces. A light theme is a rebuild, not a media query - content-heavy reading surfaces (documents, exported reports) may carry their own light styling outside the app shell.
+
+Accent is a budget, not a tint: primary action, current selection, live state. Tool names, tags, counts and metadata use `--text` or `--text-muted`, or the accent stops meaning "act here".
 
 ## Typography
 
