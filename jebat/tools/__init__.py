@@ -151,7 +151,9 @@ def classify_tool_call(tool_name: str, params: dict[str, Any]) -> str:
     base_tier = tool.safety_tier
     if base_tier != "auto":
         return base_tier
-    # For terminal commands, check the actual command string
-    if tool_name in ("terminal", "exec") and "command" in params:
+    # Anything that runs a caller-supplied command is classified by that
+    # command, not by its name: shell_exec was registered at the default
+    # 'auto' tier and so bypassed the gate entirely.
+    if tool_name in ("terminal", "exec", "shell_exec") and "command" in params:
         return classify_command(params["command"])
     return "auto"
