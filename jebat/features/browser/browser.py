@@ -326,7 +326,21 @@ async def browser_click(ref: str) -> dict[str, Any]:
             role, _, label = selector[5:].partition("[name=\"")
             name = label.removesuffix('"i]')
             locator = page.get_by_role(role, name=name, exact=True).first
-        await locator.click(timeout=10000)
+        # A click can lose a race with a re-render (the element is detached
+        # between snapshot and click). One retry resolves the locator again
+        # from scratch instead of failing the whole call.
+        last_error = None
+        for attempt in range(2):
+            try:
+                await locator.click(timeout=10000)
+                break
+            except Exception as exc:
+                last_error = exc
+                if attempt == 0:
+                    await page.wait_for_timeout(250)
+                    locator = page.get_by_role(role, name=name, exact=True).first
+        else:
+            raise last_error
         await page.wait_for_timeout(500)
         title = await page.title()
         return {
