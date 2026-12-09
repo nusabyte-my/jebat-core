@@ -36,10 +36,15 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
+import time
 
 import numpy as np
-from sklearn.ensemble import IsolationForest
-from sklearn.preprocessing import StandardScaler
+try:  # optional: without scikit-learn, anomaly detection degrades, nothing else
+    from sklearn.ensemble import IsolationForest
+    from sklearn.preprocessing import StandardScaler
+except ImportError:  # pragma: no cover - exercised only on a bare install
+    IsolationForest = None  # type: ignore[assignment]
+    StandardScaler = None  # type: ignore[assignment]
 
 from jebat.database.repositories import SecurityEventRepository, SecurityPolicyRepository, AuditLogRepository, UserRepository
 from jebat.database.models import SecurityEvent, SecurityPolicy, AuditLog, User
@@ -76,7 +81,12 @@ class SecurityEventType(str, Enum):
 
 
 class SecuritySeverity(str, Enum):
-    """Security severity enumeration"""
+    """Security severity enumeration.
+
+    Ordered by rank, not alphabetically: as a plain str-Enum `"info" <
+    "critical"` is False, so every `severity < X` check in the detection code
+    silently skipped its branch.
+    """
 
     INFO = "info"
     LOW = "low"
@@ -84,6 +94,22 @@ class SecuritySeverity(str, Enum):
     HIGH = "high"
     CRITICAL = "critical"
     FATAL = "fatal"
+
+    @property
+    def _rank(self) -> int:
+        return list(type(self)).index(self)
+
+    def __lt__(self, other: object) -> bool:
+        return self._rank < other._rank if isinstance(other, SecuritySeverity) else NotImplemented
+
+    def __le__(self, other: object) -> bool:
+        return self._rank <= other._rank if isinstance(other, SecuritySeverity) else NotImplemented
+
+    def __gt__(self, other: object) -> bool:
+        return self._rank > other._rank if isinstance(other, SecuritySeverity) else NotImplemented
+
+    def __ge__(self, other: object) -> bool:
+        return self._rank >= other._rank if isinstance(other, SecuritySeverity) else NotImplemented
 
 
 class ThreatType(str, Enum):
@@ -97,6 +123,10 @@ class ThreatType(str, Enum):
     DATA_BREACH = "data_breach"
     API_ABUSE = "api_abuse"
     AUTHENTICATION_ATTACK = "authentication_attack"
+    SQL_INJECTION_ATTEMPT = "sql_injection_attempt"
+    XSS_ATTEMPT = "xss_attempt"
+    CSRF_ATTEMPT = "csrf_attempt"
+    MALICIOUS_INPUT = "malicious_input"
     UNKNOWN = "unknown"
 
 
@@ -164,6 +194,21 @@ class ThreatAssessment:
     model_version: str = "1.0.0"
     assessed_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
+    def to_dict(self) -> Dict[str, Any]:
+        """Plain JSON-safe view -- execute() returns this, so without it the
+        whole assessment was silently dropped ({})."""
+        return {
+            "threat_detected": self.threat_detected,
+            "threat_type": self.threat_type.value if self.threat_type else None,
+            "severity": self.severity.value if self.severity else None,
+            "confidence_score": self.confidence_score,
+            "risk_score": self.risk_score,
+            "recommended_action": self.recommended_action.value if self.recommended_action else None,
+            "indicators": list(self.indicators),
+            "details": self.details,
+            "assessed_at": self.assessed_at.isoformat() if self.assessed_at else None,
+        }
+
 
 @dataclass
 class AnomalyScore:
@@ -180,6 +225,17 @@ class AnomalyScore:
     baseline: Optional[float] = None
     deviation: Optional[float] = None
     detected_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "is_anomalous": self.is_anomalous,
+            "anomaly_type": self.anomaly_type,
+            "score": self.score,
+            "threshold": self.threshold,
+            "baseline": self.baseline,
+            "deviation": self.deviation,
+            "detected_at": self.detected_at.isoformat() if self.detected_at else None,
+        }
 
 
 @dataclass
@@ -603,7 +659,7 @@ class SecurityAnalyzeSkill(BaseSkill):
                 logger.warning(f"Malicious input patterns detected: {context.user_id}")
 
             # 6. Data Exfiltration Detection
-            exfiltration_indicators = await self._detect_data_exfiltration(context)
+            exfiltration_indicators = await self._detect_data_exfiltration(context, input_data)
             if exfiltration_indicators:
                 indicators.extend(exfiltration_indicators)
                 threat_detected = True
@@ -662,7 +718,7 @@ class SecurityAnalyzeSkill(BaseSkill):
                         r"('|\").*\s*(OR|AND|XOR)\s*(=|LIKE)\s*",  # Union-based injection
                         r"(\;\s*DROP\s+)",  # Stacked queries
                         r"\bUNION\b.*\s*SELECT\b",  # UNION-based injection
-                        r"('\).*\s*(EXEC|EXEC|EXECUTE)\s*",  # Time-based injection
+                        r"('\).*\s*(EXEC|EXECUTE)\s*)",  # Time-based injection
                         r"\bEXEC\b.*\s*(xp_cmdshell|master..dbo)\s*",  # Stored procedure injection
                     ]
 
@@ -838,39 +894,40 @@ class SecurityAnalyzeSkill(BaseSkill):
             logger.error(f"Error detecting malicious patterns: {e}")
             return []
 
-    async def _detect_data_exfiltration(self, context: SecurityContext) -> List[str]:
+    async def _detect_data_exfiltration(self, context: SecurityContext, input_data: Dict[str, Any]) -> List[str]:
         """Detect data exfiltration attempts."""
         indicators = []
 
-        try:
-            # Check for large data transfers
-            if 'data_volume' in context.metadata:
-                data_volume = context.metadata.get('data_volume', 0)
+        one_hour_ago = context.timestamp - timedelta(hours=1)
 
-                # Calculate typical user data volume
-                one_hour_ago = context.timestamp - timedelta(hours=1)
+        # Check for large data transfers (needs the event store -- degrade if it is not there)
+        if 'data_volume' in context.metadata:
+            data_volume = context.metadata.get('data_volume', 0)
+            try:
                 typical_volume = await self._calculate_data_volume(context.user_id, one_hour_ago)
-
-                # Check if current volume is significantly above typical
                 if typical_volume > 0 and data_volume > typical_volume * 10:
                     indicators.append(f"Suspicious data volume: {data_volume:.2f}MB vs typical {typical_volume:.2f}MB")
+            except Exception as e:
+                logger.warning(f"Data volume check skipped: {e}")
 
-            # Check for unusual data types being accessed
-            if 'request_paths' in input_data:
-                paths = input_data['request_paths']
-                sensitive_paths = [
-                    '/api/users/export',
-                    '/api/database/dump',
-                    '/api/backup/download',
-                    '/api/keys/list',
-                ]
+        # Check for unusual data types being accessed -- pure input inspection,
+        # so it must run even when no database is configured.
+        if 'request_paths' in input_data:
+            paths = input_data['request_paths']
+            sensitive_paths = [
+                '/api/users/export',
+                '/api/database/dump',
+                '/api/backup/download',
+                '/api/keys/list',
+            ]
 
-                for path in paths:
-                    if path in paths:
-                        indicators.append(f"Sensitive path accessed: {path}")
+            for path in paths:
+                if path in sensitive_paths:
+                    indicators.append(f"Sensitive path accessed: {path}")
 
-            # Check for high-frequency data access
-            if context.user_id:
+        # Check for high-frequency data access
+        if context.user_id:
+            try:
                 data_access_events = await self.security_event_repo.query(
                     filters={
                         "user_id": context.user_id,
@@ -885,12 +942,10 @@ class SecurityAnalyzeSkill(BaseSkill):
 
                 if len(data_access_events) > 50:
                     indicators.append(f"High frequency data access: {len(data_access_events)} events/hour")
+            except Exception as e:
+                logger.warning(f"Data access frequency check skipped: {e}")
 
-            return indicators
-
-        except Exception as e:
-            logger.error(f"Error detecting data exfiltration: {e}")
-            return []
+        return indicators
 
     async def _detect_anomalies(self, context: SecurityContext, input_data: Dict[str, Any]) -> AnomalyScore:
         """
@@ -994,6 +1049,7 @@ class SecurityAnalyzeSkill(BaseSkill):
                 if len(response_times) > 10:
                     q1 = np.percentile(response_times, 25)
                     q3 = np.percentile(response_times, 75)
+                    q2 = np.percentile(response_times, 50)
                     iqr = q3 - q1
 
                     current_time = response_times[-1]
@@ -1337,7 +1393,9 @@ class SecurityAnalyzeSkill(BaseSkill):
             # Threat detection
             threat_assessment = await self._detect_threats(context, input_data)
 
-            # Anomaly detection
+            # Anomaly detection (the score exists even when it is not run: the
+            # risk calculation below reads it unconditionally)
+            anomaly_score = AnomalyScore()
             if analyze_type in ['both', 'anomaly']:
                 anomaly_score = await self._detect_anomalies(context, input_data)
 
@@ -2036,263 +2094,11 @@ async def example_usage():
         print(f"Final Statistics: {stats}")
 
 
+# Alias for compatibility: the package exports the short name.
+Sentinel = SentinelSecuritySystem
+
+
 if __name__ == "__main__":
     import asyncio
 
     asyncio.run(example_usage())
-# - Integration with Error Recovery for security-related issues
-# - Hidden security layer for sophisticated threat detection
-# - Security metrics and monitoring
-# - Real-time threat scoring and risk assessment
-#
-# This is a production-grade security system designed to protect JEBAT from:
-# - SQL Injection attacks
-# - XSS (Cross-Site Scripting) attacks
-# - CSRF (Cross-Site Request Forgery) attacks
-# - Rate limiting abuse
-# - Unauthorized access attempts
-# - Data exfiltration attempts
-# - Behavioral anomalies
-# - Malicious input patterns
-
-import asyncio
-import hashlib
-import ipaddress
-import json
-import logging
-import re
-from collections import deque
-from dataclasses import dataclass, field
-from datetime import datetime, timezone, timedelta
-from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
-
-import numpy as np
-from sklearn.ensemble import IsolationForest
-from sklearn.preprocessing import StandardScaler
-
-from jebat.database.repositories import SecurityEventRepository, SecurityPolicyRepository, AuditLogRepository, UserRepository
-from jebat.database.models import SecurityEvent, SecurityPolicy, AuditLog, User
-from jebat.core.decision.engine import DecisionEngine
-try:
-    from jebat.error_recovery.system import ErrorRecoverySystem
-except ImportError:
-    ErrorRecoverySystem = None
-from jebat.core.cache.smart_cache import CacheManager
-from jebat.skills.base_skill import BaseSkill, SkillResult, SkillParameter, SkillCapability, skill
-
-# Configure logging
-logger = logging.getLogger(__name__)
-
-
-# ==================== Enums ====================
-
-class SecurityEventType(str, Enum):
-    """Security event type enumeration"""
-
-    ANOMALY_DETECTED = "anomaly_detected"
-    THREAT_BLOCKED = "threat_blocked"
-    UNAUTHORIZED_ACCESS = "unauthorized_access"
-    RATE_LIMIT_EXCEEDED = "rate_limit_exceeded"
-    MALICIOUS_INPUT = "malicious_input"
-    SQL_INJECTION_ATTEMPT = "sql_injection_attempt"
-    XSS_ATTEMPT = "xss_attempt"
-    CSRF_ATTEMPT = "csrf_attempt"
-    DATA_EXFILTRATION_ATTEMPT = "data_exfiltration_attempt"
-    POLICY_VIOLATION = "policy_violation"
-    AUTHENTICATION_FAILURE = "authentication_failure"
-    SUSPICIOUS_BEHAVIOR = "suspicious_behavior"
-    SECURITY_ALERT = "security_alert"
-
-
-class SecuritySeverity(str, Enum):
-    """Security severity enumeration"""
-
-    INFO = "info"
-    LOW = "low"
-    MEDIUM = "medium"
-    HIGH = "high"
-    CRITICAL = "critical"
-    FATAL = "fatal"
-
-
-class ThreatType(str, Enum):
-    """Threat type enumeration"""
-
-    MALWARE = "malware"
-    PHISHING = "phishing"
-    SOCIAL_ENGINEERING = "social_engineering"
-    INSIDER_THREAT = "insider_threat"
-    DDOS = "ddos"
-    DATA_BREACH = "data_breach"
-    API_ABUSE = "api_abuse"
-    AUTHENTICATION_ATTACK = "authentication_attack"
-    UNKNOWN = "unknown"
-
-
-class PolicyType(str, Enum):
-    """Security policy type enumeration"""
-
-    RATE_LIMITING = "rate_limiting"
-    CONTENT_FILTERING = "content_filtering"
-    ACCESS_CONTROL = "access_control"
-    DATA_RETENTION = "data_retention"
-    INPUT_VALIDATION = "input_validation"
-    AUTHENTICATION = "authentication"
-    SESSION_MANAGEMENT = "session_management"
-
-
-class ResponseAction(str, Enum):
-    """Security response action enumeration"""
-
-    BLOCK = "block"
-    THROTTLE = "throttle"
-    CHALLENGE = "challenge"
-    LOG_ONLY = "log_only"
-    NOTIFY = "notify"
-    TERMINATE_SESSION = "terminate_session"
-    REVOKE_ACCESS = "revoke_access"
-    ALERT_ADMIN = "alert_admin"
-
-
-# ==================== Data Classes ====================
-
-@dataclass
-class SecurityContext:
-    """
-    Security context for security analysis.
-
-    Contains user information, request details, and environmental context.
-    """
-    user_id: Optional[str] = None
-    session_id: Optional[str] = None
-    ip_address: Optional[str] = None
-    user_agent: Optional[str] = None
-    request_path: Optional[str] = None
-    request_method: Optional[str] = None
-    request_headers: Dict[str, str] = field(default_factory=dict)
-    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    environment: str = "production"
-    metadata: Dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class ThreatAssessment:
-    """
-    Threat assessment result.
-
-    Contains threat detection results, risk scores, and recommended actions.
-    """
-    threat_detected: bool = False
-    threat_type: Optional[ThreatType] = None
-    severity: SecuritySeverity = SecuritySeverity.INFO
-    confidence_score: float = 0.0  # 0.0 to 1.0
-    risk_score: float = 0.0  # 0.0 to 100.0
-    recommended_action: Optional[ResponseAction] = None
-    details: Dict[str, Any] = field(default_factory=dict)
-    indicators: List[str] = field(default_factory=list)
-    model_version: str = "1.0.0"
-    assessed_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-
-
-@dataclass
-class AnomalyScore:
-    """
-    Anomaly detection result.
-
-    Contains behavioral anomaly detection results with statistical analysis.
-    """
-    is_anomalous: bool = False
-    anomaly_type: Optional[str] = None
-    score: float = 0.0  # Higher means more anomalous
-    threshold: float = 0.0
-    features: Dict[str, float] = field(default_factory=dict)
-    baseline: Optional[float] = None
-    deviation: Optional[float] = None
-    detected_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-
-
-@dataclass
-class SecurityMetrics:
-    """
-    Security system metrics.
-
-    Tracks overall security performance and threat statistics.
-    """
-    total_events: int = 0
-    events_by_type: Dict[str, int] = field(default_factory=dict)
-    events_by_severity: Dict[str, int] = field(default_factory=dict)
-    threats_blocked: int = 0
-    threats_detected: int = 0
-    anomalies_detected: int = 0
-    policies_enforced: int = 0
-    avg_response_time_ms: float = 0.0
-    false_positives: int = 0
-    false_negatives: int = 0
-    uptime_seconds: float = 0.0
-    last_threat_time: Optional[datetime] = None
-    start_time: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-
-
-# ==================== Security Skills ====================
-
-@skill
-class SecurityAnalyzeSkill(BaseSkill):
-    """
-    Security analysis skill for detecting threats and anomalies.
-
-    Performs comprehensive security analysis using ML models and statistical methods.
-    """
-
-    name = "security_analyze"
-    skill_type = "analyze"
-    description = "Comprehensive security analysis with threat detection, anomaly detection, and risk assessment"
-    version = "1.0.0"
-    timeout_seconds = 60
-    max_retries = 2
-
-    parameters = [
-        SkillParameter(
-            name="input_data",
-            type=dict,
-            description="Input data to analyze (request, user context, etc.)",
-            required=True,
-        ),
-        SkillParameter(
-            name="analyze_type",
-            type=str,
-            description="Type of analysis to perform (threat, anomaly, both)",
-            default="both",
-        ),
-        SkillParameter(
-            name="strict_mode",
-            type=bool,
-            description="Enable strict security mode (block more threats)",
-            default=False,
-        ),
-    ]
-
-    capabilities = [
-        SkillCapability(
-            name="threat_detection",
-            description="Detect various types of cyber threats",
-            enabled=True,
-        ),
-        SkillCapability(
-            name="anomaly_detection",
-            description="Detect behavioral anomalies using ML",
-            enabled=True,
-        ),
-        SkillCapability(
-            name="input_validation",
-            description="Validate input for malicious patterns",
-            enabled=True,
-        ),
-            ]
-
-
-# End of Sentinel class
-
-
-# Alias for compatibility
-Sentinel = SentinelSecuritySystem
