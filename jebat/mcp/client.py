@@ -17,6 +17,8 @@ import asyncio
 import json
 import logging
 import os
+import re
+import shutil
 import subprocess
 import uuid
 from dataclasses import dataclass, field
@@ -115,15 +117,27 @@ def _is_error_response(response: Dict[str, Any]) -> bool:
 
 
 def _extract_result(response: Dict[str, Any]) -> Any:
-    """Extract the result field from a JSON-RPC response."""
+    """Extract the result field from a JSON-RPC response.
+
+    Returns ``{}`` rather than None when the server sends a well-formed but
+    result-less response. Several live MCP servers answer notifications and
+    even initialize with an empty body; returning None pushed every caller
+    into an ``AttributeError: 'NoneType' object has no attribute 'get'``.
+    """
     if _is_error_response(response):
         err = response["error"]
-        raise MCPError(
-            code=err.get("code", -1),
-            message=err.get("message", "Unknown MCP error"),
-            data=err.get("data"),
-        )
-    return response.get("result")
+        # JSON-RPC 2.0 says error is an object, but several live servers send
+        # a bare string. Falling through to err.get() crashed the whole
+        # connection instead of surfacing a readable message.
+        if isinstance(err, dict):
+            raise MCPError(
+                code=err.get("code", -1),
+                message=err.get("message", "Unknown MCP error"),
+                data=err.get("data"),
+            )
+        raise MCPError(code=-1, message=str(err))
+    result = response.get("result")
+    return {} if result is None else result
 
 
 class MCPError(Exception):
@@ -137,6 +151,26 @@ class MCPError(Exception):
 
 
 # ── Transport: stdio ───────────────────────────────────────────────────────
+
+def _resolve_stdio_command(command: str) -> str:
+    """Resolve a bare command to something create_subprocess_exec can launch.
+
+    On Windows the npm/pip shims (`npx`, `uvx`, `pnpm`) are `.cmd` batch files.
+    `asyncio.create_subprocess_exec` passes argv straight to CreateProcess,
+    which does NOT perform PATHEXT resolution for these — it raises
+    FileNotFoundError even though the command exists. shutil.which() does
+    perform PATHEXT resolution, so it returns the real `npx.cmd` path.
+
+    An absolute path is returned untouched: the caller may deliberately point
+    at a specific .exe (scrapling, uvx, node) and must not be second-guessed.
+    """
+    if not command:
+        return command
+    if os.path.isabs(command) or os.sep in command or (os.altsep and os.altsep in command):
+        return command
+    found = shutil.which(command)
+    return found or command
+
 
 class StdioTransport:
     """Communicate with an MCP server over subprocess stdin/stdout.
@@ -154,7 +188,7 @@ class StdioTransport:
 
     async def start(self) -> None:
         """Launch the subprocess."""
-        cmd = [self.config.command] + self.config.args
+        cmd = [_resolve_stdio_command(self.config.command)] + self.config.args
         env = {**os.environ, **self.config.env}
 
         logger.info(f"Starting MCP stdio server '{self.config.name}': {cmd}")
@@ -327,10 +361,23 @@ class HTTPTransport:
         """Initialize the HTTP client connection."""
         logger.info(f"Connecting to MCP HTTP server '{self.config.name}' at {self.config.url}")
 
+        # MCP StreamableHTTP requires the client to advertise BOTH content
+        # types; servers reject the request with -32000 otherwise. Merge
+        # rather than overwrite so a caller-supplied Accept still wins.
+        headers = {
+            "Accept": "application/json, text/event-stream",
+            **self.config.headers,
+        }
+
         self.client = httpx.AsyncClient(
             base_url=self.config.url,
-            headers=self.config.headers,
+            headers=headers,
             timeout=httpx.Timeout(self.config.timeout, connect=10.0),
+            # MCP servers commonly redirect the bare endpoint to its canonical
+            # path with a 307. httpx does not follow redirects by default, and
+            # an unfollowed POST redirect yields an empty body — which surfaces
+            # as "Expecting value: line 1 column 1" from the JSON parser.
+            follow_redirects=True,
         )
 
     async def stop(self) -> None:
@@ -354,7 +401,7 @@ class HTTPTransport:
         if request_id is None:
             # Notification — send but don't wait
             try:
-                await self.client.post("/", json=request)
+                await self.client.post(self.config.url, json=request)
             except Exception as e:
                 logger.warning(f"Failed to send notification to '{self.config.name}': {e}")
             return {}
@@ -364,7 +411,11 @@ class HTTPTransport:
             headers["Mcp-Session-Id"] = self._session_id
 
         try:
-            response = await self.client.post("/", json=request, headers=headers)
+            # POST the absolute URL. Both "" and "/" get joined onto base_url
+            # by httpx in a way that appends a trailing slash — "…/mcp" turns
+            # into "…/mcp/", which many MCP servers answer with 404 (Stitch) or
+            # a 307 that loses the POST body. The absolute form is sent verbatim.
+            response = await self.client.post(self.config.url, json=request, headers=headers)
 
             # Capture session id if provided
             new_session = response.headers.get("Mcp-Session-Id")
@@ -378,7 +429,15 @@ class HTTPTransport:
                 # SSE response — parse events to find our result
                 return await self._parse_sse_response(response, request_id)
             else:
-                # Direct JSON response
+                # A non-2xx with a non-JSON body (gateway HTML, 401 challenge)
+                # makes response.json() raise a bare "Expecting value" that
+                # hides the actual status. Surface it instead.
+                if response.status_code >= 400:
+                    snippet = (response.text or "").strip().replace("\n", " ")[:180]
+                    raise MCPError(
+                        -1,
+                        f"HTTP {response.status_code} from '{self.config.name}': {snippet}",
+                    )
                 return response.json()
 
         except httpx.TimeoutException:
@@ -420,6 +479,28 @@ class HTTPTransport:
 
 
 # ── MCPClient — the main client orchestrator ────────────────────────────────
+
+def _expand_env_value(value: Any) -> str:
+    """Expand environment references in a config value.
+
+    Accepts both template spellings because the config sources differ:
+      ${VAR}   — JEBAT's own convention (also written by `jebat config import`)
+      {env:VAR}— omp / opencode convention, common in imported header maps
+
+    An undefined variable expands to "" rather than the raw placeholder: a
+    literal "{env:FOO}" in an Authorization header produces a confusing 401
+    from the far end instead of an obvious missing credential.
+    """
+    if not isinstance(value, str):
+        return str(value)
+
+    def _sub(match: re.Match[str]) -> str:
+        return os.environ.get(match.group(1), "")
+
+    out = re.sub(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}", _sub, value)
+    out = re.sub(r"\{env:([A-Za-z_][A-Za-z0-9_]*)\}", _sub, out)
+    return out
+
 
 class MCPClient:
     """MCP Client that connects to MCP servers, discovers tools,
@@ -480,15 +561,11 @@ class MCPClient:
         transport_str = raw.get("transport", "stdio").lower()
         transport = TransportType(transport_str)
 
-        env_overrides = raw.get("env", {})
-        # Expand env values that reference os.environ (e.g. "${HOME}")
-        resolved_env = {}
-        for k, v in env_overrides.items():
-            if isinstance(v, str) and v.startswith("${") and v.endswith("}"):
-                env_key = v[2:-1]
-                resolved_env[k] = os.environ.get(env_key, "")
-            else:
-                resolved_env[k] = str(v)
+        env_overrides = raw.get("env", {}) or raw.get("environment", {})
+        resolved_env = {k: _expand_env_value(v) for k, v in env_overrides.items()}
+        resolved_headers = {
+            str(k): _expand_env_value(v) for k, v in (raw.get("headers") or {}).items()
+        }
 
         return MCPServerConfig(
             name=raw.get("name", "unnamed"),
@@ -497,7 +574,7 @@ class MCPClient:
             args=raw.get("args", []),
             env=resolved_env,
             url=raw.get("url", ""),
-            headers=raw.get("headers", {}),
+            headers=resolved_headers,
             enabled=raw.get("enabled", True),
             timeout=raw.get("timeout", 30),
         )
@@ -537,11 +614,24 @@ class MCPClient:
         # Discover tools
         await self._discover_tools(name)
 
-        # Discover resources
-        try:
-            await self._discover_resources(name)
-        except Exception as e:
-            logger.warning(f"Failed to discover resources from '{name}': {e}")
+        # Discover resources, but only if the server said it has any.
+        # MCP lets a server answer resources/list with -32601 Method not found
+        # when it does not implement resources; that is a capability absence,
+        # not a failure, so probing unconditionally logged a warning for every
+        # tools-only server. Check the advertised capabilities first.
+        caps = (self._server_info.get(name) or {}).get("capabilities") or {}
+        if isinstance(caps, dict) and ("resources" in caps or not caps):
+            try:
+                await self._discover_resources(name)
+            except MCPError as e:
+                if e.code == -32601:  # not implemented — expected, stay quiet
+                    logger.debug("Server '%s' does not implement resources", name)
+                else:
+                    logger.warning("Failed to discover resources from '%s': %s", name, e)
+            except Exception as e:
+                logger.warning("Failed to discover resources from '%s': %s", name, e)
+        else:
+            logger.debug("Server '%s' advertises no resources; skipping", name)
 
         logger.info(f"MCP server '{name}' started and tools registered")
 
@@ -613,11 +703,28 @@ class MCPClient:
         response = await transport.send_request(request)
         result = _extract_result(response)
 
+        # A server that answers initialize with an empty body is non-conformant
+        # but still reachable. Treat it as "no capabilities advertised" rather
+        # than crashing on result.get() — the tool discovery step that follows
+        # is what actually proves the server works.
+        if not isinstance(result, dict):
+            logger.warning(
+                "MCP server '%s' returned an empty initialize result (%s); "
+                "continuing without capability negotiation",
+                server_name,
+                type(result).__name__,
+            )
+            result = {}
+
         self._server_info[server_name] = result
 
-        logger.info(f"Initialized MCP server '{server_name}': "
-                     f"protocol={result.get('protocolVersion')}, "
-                     f"server={result.get('serverInfo', {}).get('name', 'unknown')}")
+        server_info = result.get("serverInfo") or {}
+        logger.info(
+            "Initialized MCP server '%s': protocol=%s, server=%s",
+            server_name,
+            result.get("protocolVersion", "unknown"),
+            server_info.get("name", "unknown") if isinstance(server_info, dict) else "unknown",
+        )
 
         # Send initialized notification
         notification = _make_notification("notifications/initialized")
