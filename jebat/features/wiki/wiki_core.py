@@ -754,6 +754,77 @@ class WikiStore:
             out.append(d)
         return out
 
+    def _search_pages(self, root: str, terms: list[str], limit: int) -> list[dict[str, Any]]:
+        """Wiki pages from ``pages_fts``, shaped like learning records.
+
+        ``pages`` has no project column, so the wiki index is shared across every
+        project in this KB. Results are narrowed to the caller's project by
+        filename/title prefix: a page belongs to a project when its filename or
+        title names that project (e.g. ``erawan-*``). Any page that names NO
+        project is treated as workspace-general and kept — dropping it would
+        hide legitimate cross-cutting notes.
+
+        Without this filter a search for "voucher jobsheet" in Erawan returned a
+        Vendor Portal page, which is a different product entirely.
+        """
+        try:
+            with closing(self._get_conn()) as conn:
+                conn.row_factory = sqlite3.Row
+                if terms:
+                    # OR, not AND: a multi-word query should still surface a page
+                    # that discusses any of the terms (AND would return nothing
+                    # for "refund discount" on a page that says only "refund").
+                    match = " OR ".join('"' + term + '"' for term in terms)
+                    rows = conn.execute("""
+                        SELECT p.title, p.filename, p.size_bytes, p.created_at, p.updated_at,
+                               snippet(pages_fts, 1, '', '', '...', 32) AS snippet
+                        FROM pages_fts
+                        JOIN pages p ON pages_fts.rowid = p.rowid
+                        WHERE pages_fts MATCH ?
+                        ORDER BY pages_fts.rank LIMIT ?
+                    """, (match, limit * 4)).fetchall()
+                else:
+                    rows = conn.execute("""
+                        SELECT title, filename, size_bytes, created_at, updated_at, '' AS snippet
+                        FROM pages ORDER BY updated_at DESC LIMIT ?
+                    """, (limit * 4,)).fetchall()
+        except sqlite3.OperationalError:
+            # Wiki tables absent in this KB build — degrade to learning-only.
+            return []
+
+        # Projects are known by more than one name: an Erawan page may be filed as
+        # `erawan-qpos-*` while the repo folder is `Erawan-QSys`. Compare on a
+        # stable FAMILY stem so both resolve to the same owner.
+        FAMILY_STEMS = ("erawan", "jebat", "aland", "richkey", "cetak",
+                        "wirasiber", "perkasa", "aether", "serambi", "skillpro",
+                        "kenari", "tunas", "pilotbridge", "evolvepayboost",
+                        "vendor", "vdts")
+        needle_full = Path(root).name.lower()
+        family = next((s for s in FAMILY_STEMS if s in needle_full), needle_full)
+
+        # Attribution tokens: a page belongs to whoever its filename/title names.
+        OWNERS = {s: s for s in FAMILY_STEMS}
+
+        out = []
+        for row in rows:
+            d = dict(row)
+            haystack = f"{d.get('filename', '')} {d.get('title', '')}".lower()
+            owner = next((o for token, o in OWNERS.items() if token in haystack), None)
+            if owner is not None and owner != family:
+                continue  # explicitly another project's page
+            d.update({
+                "record_id": f"page:{d['filename']}",
+                "kind": "page",
+                "content": d.get("snippet") or d.get("title") or "",
+                "payload": {"filename": d["filename"], "size_bytes": d["size_bytes"]},
+                "evidence_ids": [],
+                "project_root": root,
+            })
+            out.append(d)
+            if len(out) >= limit:
+                break
+        return out
+
     def learning_feedback(self, project_root: str, record_id: str, outcome: str, evidence: str) -> dict[str, Any]:
         """Explicit reviewer feedback, not an inferred task-success probability."""
         root = self._learning_root(project_root)

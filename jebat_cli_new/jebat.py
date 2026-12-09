@@ -1208,6 +1208,17 @@ def _load_session_by_id(session_id: str) -> list:
 # ═══════════════════════════════════════════════════════════════════
 
 _DETAIL_MODE = False  # toggled by /details
+
+# Skills selected by --skills. Process-wide because every entry path (one-shot,
+# repl, chat, code) builds its own Agent and none of them share a constructor.
+ACTIVE_SKILLS: List[str] = []
+
+
+def set_active_skills(names) -> None:
+    """Record the --skills selection for every Agent built after this point."""
+    global ACTIVE_SKILLS
+    ACTIVE_SKILLS = list(names or [])
+
 _TOOL_LOG: List[Dict] = []  # ring buffer of recent tool outputs
 
 
@@ -2396,6 +2407,9 @@ class Agent:
         self.total_tokens = 0
         self.total_latency = 0
         self.iterations = 0
+        # Names selected by --skills; the bodies are injected per step in
+        # _skill_context so they never leak into later compaction windows.
+        self.active_skill_names: List[str] = list(ACTIVE_SKILLS)
 
     def _estimate_context_tokens(self, messages):
         total_chars = sum(
@@ -2435,6 +2449,20 @@ class Agent:
             return stream_fn(req, on_token=on_token)
         return impl.complete(req)
 
+    def _skill_context(self) -> str:
+        """Render the --skills selection into the system prompt.
+
+        Without this the flag only filtered a name list nobody read, so
+        `--skills security-audit` silently ran with no skill at all.
+        """
+        if not self.active_skill_names or self.skills is None:
+            return ""
+        try:
+            body = self.skills.render_context(self.active_skill_names)
+        except Exception:
+            return ""
+        return "\n\n## Active skills\n" + body if body else ""
+
     def _call_llm(self, messages, provider=None, model=None, fallback=None, on_token=None) -> CompletionResponse:
         cfg = self.registry.get_active()
         if provider:
@@ -2446,7 +2474,11 @@ class Agent:
             # Prepend mode system prompt
             mode_info = MODES.get(self.mode, MODES["code"])
             mode_prefix = mode_info.get("system", "") + "\n\n" if self.mode != "code" else ""
-            prompt = mode_prefix + (messages[-1]["content"] if messages else "")
+            # Providers take one prompt string, so the system message has to be
+            # flattened in — sending only messages[-1] dropped the whole system
+            # prompt, including any injected skill bodies.
+            system = next((m["content"] for m in messages if m.get("role") == "system"), "")
+            prompt = mode_prefix + (system + "\n\n" if system else "") + (messages[-1]["content"] if messages else "")
             try:
                 return self._complete_with(cfg, prompt, model, on_token=on_token)
             except Exception as primary_exc:
@@ -2620,7 +2652,7 @@ class Agent:
             mem_str = "\nRelevant memory:\n" + "\n".join(f"- {k}: {v}" for k, v in list(mem_ctx.items())[:5])
 
         messages = [
-            {"role": "system", "content": SYSTEM_PROMPT + mem_str},
+            {"role": "system", "content": SYSTEM_PROMPT + self._skill_context() + mem_str},
             {"role": "user", "content": task}
         ]
 
@@ -2716,7 +2748,7 @@ class Agent:
     def chat(self, prompt: str, provider=None, model=None) -> str:
         """Simple chat, no tools."""
         messages = [
-            {"role": "system", "content": "You are JEBAT, a helpful coding assistant."},
+            {"role": "system", "content": "You are JEBAT, a helpful coding assistant." + self._skill_context()},
             {"role": "user", "content": prompt}
         ]
         resp = self._call_llm(messages, provider=provider, model=model)
@@ -2729,6 +2761,10 @@ class Agent:
 
 class SkillManager:
     _WORKSPACE_DIR = Path(__file__).parent.parent
+
+    # Injected skill bodies are context, not a request. Cap the total so a
+    # handful of large skills cannot crowd out the actual task.
+    BUDGET_CHARS = 24000
 
     def __init__(self):
         self.skills_dir = Path.home() / ".jebat" / "skills"
@@ -2784,6 +2820,30 @@ class SkillManager:
                     k, v = line.split(":", 1)
                     info[k.strip()] = v.strip().strip("'").strip('"')
         return info
+
+    def render_context(self, names) -> str:
+        """Skill bodies for the system prompt.
+
+        Strip the YAML frontmatter: it is loader metadata, and the body is the
+        only part that carries instructions. Stop at the budget rather than
+        truncating a skill mid-rule.
+        """
+        if not names:
+            return ""
+        chunks, used = [], 0
+        for name in names:
+            text = self.get_skill(name)
+            if not text:
+                continue
+            if text.startswith("---"):
+                parts = text.split("---", 2)
+                text = parts[2] if len(parts) > 2 else text
+            text = text.strip()
+            if not text or used + len(text) > self.BUDGET_CHARS:
+                continue
+            chunks.append(f"<skill name=\"{name}\">\n{text}\n</skill>")
+            used += len(text)
+        return "\n\n".join(chunks)
 
     def recommend_for_file(self, filename):
         """Recommend skills based on file type."""
@@ -3680,11 +3740,13 @@ def repl(registry, taskdb, skills, agent=None, persist_session=True):
 
             elif cmd == "/skill":
                 if not arg:
-                    cprint(f"  {C.DIM}Usage: /skill <name>{C.RESET}")
+                    cprint(f"  {C.DIM}Usage: /skill <name> — loads it into this session{C.RESET}")
                 else:
                     info = skills.get_skill_info(arg)
                     if info:
-                        cprint(f"  {C.CYAN}{info.get('name', arg)}{C.RESET} ({info.get('source', '?')})")
+                        if info.get("name", arg) not in agent.active_skill_names:
+                            agent.active_skill_names.append(info.get("name", arg))
+                        cprint(f"  {C.GREEN}✓{C.RESET} {C.CYAN}{info.get('name', arg)}{C.RESET} ({info.get('source', '?')}) {C.DIM}loaded{C.RESET}")
                         desc = info.get("description", "")
                         if desc:
                             cprint(f"  {C.DIM}{desc}{C.RESET}")
@@ -4398,8 +4460,6 @@ def _run_one_shot(ns, registry, taskdb, skills, prompt, cfg):
         agent.spinner = _NullSpinner()
     if ns.thinking:
         agent.thinking_level = ns.thinking
-    if ns.keep_skills:
-        agent.active_skill_names = ns.keep_skills
     if ns.role_models:
         agent.role_models = ns.role_models
 
@@ -4471,6 +4531,10 @@ def main():
     ns, args = cli_mod.parse(sys.argv[1:])
     if ns.handled:
         return 0
+
+    # Before any Agent exists: every entry path (one-shot, repl, chat, code)
+    # builds its own Agent, so the selection has to be process-wide.
+    set_active_skills(ns.keep_skills)
 
     # Banner style is process-wide; quiet/json/rpc never show art.
     global _BANNER_STYLE
@@ -4597,6 +4661,7 @@ def main():
         return
 
     if args[0] == "learning":
+        from jebat_cli_new.learning_command import run_learning_command
 
         from jebat_cli_new.learning_command import run_learning_command
 
@@ -4632,6 +4697,11 @@ def main():
 
         return run_warkah_command(args[1:])
 
+    if args[0] == "sync":
+        # omp -> opencode + jebat mirror. Standalone: no REPL state needed.
+        from jebat_cli_new.sync_mirror import run_sync_command
+
+        return run_sync_command(args[1:])
 
     if args[0] == "config":
         # Config import (and future config subcommands) — standalone parser
