@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09T10:09:40+00:00",
+  "updated": "2026-12-09T16:09:35+00:00",
   "cve": [
     {
       "id": "CVE-2026-145693",
@@ -74,6 +74,42 @@
   ],
   "ai": [
     {
+      "title": "A landmark report forecast AI doom by 2030. We checked if it\u2019s on track",
+      "url": "https://www.technologyreview.com/2026/12/09/1151901/ai-2027-report-checked-if-on-track/",
+      "source": "MIT Technology Review",
+      "date": "2026-12-09T14:54+00:00",
+      "category": "Models",
+      "quote": "Its lead author Daniel Kokotajlo was a former OpenAI researcher whose previous attempt at prediction, \u201cWhat 2026 Looks\u2026",
+      "summary": ""
+    },
+    {
+      "title": "The Verge\u2019s 2026 in review",
+      "url": "https://www.theverge.com/tech/1051634/2026-in-review-ai-elon-musk-gta-6-foldables",
+      "source": "The Verge AI",
+      "date": "2026-12-09T14:38+00:00",
+      "category": "Research",
+      "quote": "2026 was a year worth remembering, for better or worse.",
+      "summary": "The Verge will publish year-end reflections on tech, political, and cultural trends from 2026."
+    },
+    {
+      "title": "Fraud prevention as a catalyst for growth",
+      "url": "https://www.technologyreview.com/2026/12/09/1148896/fraud-prevention-as-a-catalyst-for-growth/",
+      "source": "MIT Technology Review",
+      "date": "2026-12-09T14:22+00:00",
+      "category": "Security & safety",
+      "quote": "At financing platform Fundwell, the organization wanted to go beyond lending to build a full suite of digital and financial tools that could help businesses manage money more efficiently.",
+      "summary": "Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system."
+    },
+    {
+      "title": "New York governor says she made \u2018over 500\u2019 reforms with the help of AI",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1052708/new-york-governor-kathy-hochul-ai-reforms",
+      "source": "The Verge AI",
+      "date": "2026-12-09T11:21+00:00",
+      "category": "Industry",
+      "quote": "In a draft document shared with The Verge, Hochul's office outlined 516 proposed regulatory changes across [\u2026]",
+      "summary": "New York Governor Kathy Hochul announced over 500 regulatory reforms with AI assistance."
+    },
+    {
       "title": "Unclear ownership and superficial security checks leave companies weeks behind AI-driven attackers, SACR finds",
       "url": "https://the-decoder.com/unclear-ownership-and-superficial-security-checks-leave-companies-weeks-behind-ai-driven-attackers-sacr-finds/",
       "source": "The Decoder",
@@ -98,7 +134,16 @@
       "date": "2026-12-09T04:01+00:00",
       "category": "Products & tools",
       "quote": "dbshare.town by Alex Garcia is a neat new platform for sharing SQLite databases on top of Bluesky's AT Protocol distributed social network.",
-      "summary": ""
+      "summary": "dbshare.town publishes SQLite databases via AT Protocol and Bluesky's distributed network."
+    },
+    {
+      "title": "Google is rolling out its Gemini AI agent for work",
+      "url": "https://www.theverge.com/tech/1052532/google-gemini-ai-agent-work-minis",
+      "source": "The Verge AI",
+      "date": "2026-12-09T02:28+00:00",
+      "category": "Models",
+      "quote": "The Gemini agent runs in the cloud, meaning [\u2026]",
+      "summary": "Google is globally rolling out its Gemini AI agent for work tasks across Google Workspace and connected services."
     },
     {
       "title": "Odyssey\u2019s path to real-time world model inference on Amazon EC2 P6-B200",
@@ -110,33 +155,6 @@
       "summary": ""
     },
     {
-      "title": "Anthropic blocks Claude from cybersecurity research that could crack encryption",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1052360/anthropic-claude-cryptography-encryption-research",
-      "source": "The Verge AI",
-      "date": "2026-12-08T21:31+00:00",
-      "category": "Research",
-      "quote": "Anthropic will now prevent Claude from developing new or improved ways to break cryptography - the backbone of internet security.",
-      "summary": "Anthropic restricts Claude from working on cybersecurity research involving encryption."
-    },
-    {
-      "title": "Anthropic bans cryptanalysis with Claude as its own mathematician claims breakthroughs in number theory",
-      "url": "https://the-decoder.com/anthropic-bans-cryptanalysis-with-claude-as-its-own-mathematician-claims-breakthroughs-in-number-theory/",
-      "source": "The Decoder",
-      "date": "2026-12-08T21:03+00:00",
-      "category": "Models",
-      "quote": "Anthropic now bars the use of Claude for cryptanalysis after reports that AI models found a weakness in widely used internet encryption.",
-      "summary": ""
-    },
-    {
-      "title": "How CentralSquare builds and tests software with AI-driven development",
-      "url": "https://aws.amazon.com/blogs/machine-learning/how-centralsquare-builds-and-tests-software-with-ai-driven-development/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-08T19:52+00:00",
-      "category": "Models",
-      "quote": "CentralSquare Technologies applied the AI-Driven Development Lifecycle across five hands-on AWS workshops, using Kiro and Claude Code with Anthropic Claude models on Amazon Bedrock.",
-      "summary": "CentralSquare Technologies conducted five AWS workshops applying AI-driven development methods using Kiro, Claude Code, and Amazon Bedrock."
-    },
-    {
       "title": "New York Times sues SpaceX over Grok copyright infringement",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1051811/nyt-sues-elon-musks-spacex-grok-copyright",
       "source": "The Verge AI",
@@ -144,119 +162,110 @@
       "category": "Industry",
       "quote": "The New York Times is suing Elon Musk's SpaceX for copyright infringement, claiming the company unlawfully used its news articles to train and run its AI chatbot Grok.",
       "summary": "The New York Times sued SpaceX over alleged copyright infringement by using its articles to train AI chatbot Grok."
-    },
-    {
-      "title": "Join Google and Kaggle\u2019s new AI Evaluation Intensive",
-      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027/",
-      "source": "Google AI",
-      "date": "2026-12-07T18:00+00:00",
-      "category": "Industry",
-      "quote": "",
-      "summary": "Google and Kaggle launch a new AI Evaluation Intensive program."
-    },
-    {
-      "title": "Enforce content safety with guardrails with Policy in Amazon Bedrock AgentCore",
-      "url": "https://aws.amazon.com/blogs/machine-learning/enforce-content-safety-with-guardrails-with-policy-in-amazon-bedrock-agentcore/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-07T16:22+00:00",
-      "category": "Security & safety",
-      "quote": "Learn how to enforce content safety on an agent and a tool behind an Amazon Bedrock AgentCore Gateway.",
-      "summary": "Amazon Bedrock uses policies and guardrails to enforce content safety by evaluating and blocking harmful requests and outputs at the gateway boundary."
     }
   ],
   "news": [
     {
-      "title": "Enterprise Patch Tuesday: Adobe, Fortra, Ivanti, Nvidia Fix Vulnerabilities",
-      "url": "https://www.securityweek.com/enterprise-patch-tuesday-adobe-fortra-ivanti-nvidia-fix-vulnerabilities/",
-      "source": "SecurityWeek",
-      "date": "2026-12-09T09:11+00:00",
-      "category": "",
-      "quote": "Adobe, Arista, Fortra, Ivanti, Nvidia, and WatchGuard released their Patch Tuesday security advisories.",
-      "summary": ""
-    },
-    {
-      "title": "IIS2Bleed: Researchers Turn 7.5-Rated Windows Flaw Into Unauthenticated RCE on IIS Servers",
-      "url": "https://thehackernews.com/2026/12/iis2bleed-researchers-turn-75-rated.html",
-      "source": "The Hacker News",
-      "date": "2026-12-09T07:04+00:00",
-      "category": "",
-      "quote": "A flaw in HTTP.sys, the Windows driver that answers web requests for IIS, can leak a server's memory to anyone who can reach it over the network.",
-      "summary": ""
-    },
-    {
-      "title": "Microsoft Patches Critical ASP.NET Flaw (9.8) Enabling Unauthenticated RCE via One HTTP Request",
-      "url": "https://thehackernews.com/2026/12/critical-microsoft-aspnet-flaw-enables.html",
-      "source": "The Hacker News",
-      "date": "2026-12-09T06:42+00:00",
-      "category": "",
-      "quote": "Microsoft fixed the flaw, tracked as CVE-2026-142748 and called NemesIIS, in yesterday's monthly security updates.",
-      "summary": ""
-    },
-    {
-      "title": "Microsoft Patches Record 1,329 Security Flaws as Hackers Actively Exploit Two of Them",
-      "url": "https://thehackernews.com/2026/12/microsoft-patches-record-1329-security.html",
-      "source": "The Hacker News",
-      "date": "2026-12-09T06:22+00:00",
-      "category": "",
-      "quote": "Microsoft closed out 2026 with fixes for a record 1,329 security flaws in its products, including two vulnerabilities that have been flagged as publicly known at the time of the release.",
-      "summary": ""
-    },
-    {
-      "title": "Ivanti, SAP, and WatchGuard Patch Critical Flaws, Including Three CVSS 10.0 Bugs Requiring No Login",
-      "url": "https://thehackernews.com/2026/12/ivanti-sap-and-watchguard-patch.html",
-      "source": "The Hacker News",
-      "date": "2026-12-09T06:22+00:00",
-      "category": "",
-      "quote": "Ivanti, SAP, and WatchGuard released patches yesterday for critical flaws in their enterprise software and firewalls, including three rated a maximum 10.0 on the CVSS scale that need no login to exploit.",
-      "summary": ""
-    },
-    {
-      "title": "OpenWrt shrinks security support window, citing its small and part-time team",
-      "url": "https://www.theregister.com/security/2026/12/09/openwrt-shrinks-security-support-window-citing-its-small-and-part-time-team/5315472",
-      "source": "The Register",
-      "date": "2026-12-09T06:17+00:00",
-      "category": "",
-      "quote": "This is not great news, given the open-source router OS is widely used by commercial vendors",
-      "summary": ""
-    },
-    {
-      "title": "Anthropic Bans Use of Claude AI to Develop New Attacks on Widely Used Cryptography",
-      "url": "https://thehackernews.com/2026/12/anthropic-bans-use-of-claude-ai-to.html",
-      "source": "The Hacker News",
-      "date": "2026-12-09T04:52+00:00",
-      "category": "",
-      "quote": "Anthropic on Tuesday announced new safeguards and updated its usage policy to bar its Claude artificial intelligence (AI) models from being used to develop new methods that could be used to break cryptography.",
-      "summary": ""
-    },
-    {
-      "title": "South Korea, Singapore, Hong Kong Scramble Following Financial Breaches",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/south-korea-singapore-hong-kong-scramble-financial-breaches",
+      "title": "Linux Bug Enables Sandbox Escape in Claude Cowork",
+      "url": "https://www.darkreading.com/vulnerabilities-threats/linux-bug-sandbox-escape-claude-cowork",
       "source": "Dark Reading",
-      "date": "2026-12-09T02:00+00:00",
+      "date": "2026-12-09T15:41+00:00",
       "category": "",
-      "quote": "Threat actors hit three Asian financial centers within days, prompting regulators to urge banks and consumers to shore up security.",
+      "quote": "Your AI agent can be just as useful to an attacker as it is to you, allowing them to quietly run code on your machine while you're not looking.",
+      "summary": "A bug in Linux allows sandbox escape, enabling attackers to run code silently."
+    },
+    {
+      "title": "Hackers Target Ivanti ITSM a Day After Max-Severity Flaw Comes to Light",
+      "url": "https://www.securityweek.com/hackers-target-ivanti-itsm-a-day-after-max-severity-flaw-comes-to-light/",
+      "source": "SecurityWeek",
+      "date": "2026-12-09T14:23+00:00",
+      "category": "",
+      "quote": "A honeypot captured an Ivanti ITSM exploit attempt a day after a CVSS 10 flaw was disclosed, but the targeted bug remains unclear.",
       "summary": ""
     },
     {
-      "title": "AI may have become dangerously radioactive, Microsoft president warns",
-      "url": "https://www.theregister.com/ai-and-ml/2026/12/09/ai-may-have-become-dangerously-radioactive-microsoft-president-warns/5315457",
+      "title": "The UK Plans to Arm Police With \u00a3120 Million Worth of Weapons",
+      "url": "https://www.wired.com/story/the-uk-plans-to-arm-police-with-120-million-pounds-worth-of-weapons/",
+      "source": "Wired",
+      "date": "2026-12-09T14:02+00:00",
+      "category": "",
+      "quote": "Small-caliber impact launchers and pepper balls are among the so-called \u201cless lethal weaponry\u201d being stocked across the country.",
+      "summary": ""
+    },
+    {
+      "title": "Australia Post Data Breach Impacts 5.3 Million People",
+      "url": "https://www.securityweek.com/australia-post-data-breach-impacts-5-3-million-people/",
+      "source": "SecurityWeek",
+      "date": "2026-12-09T13:59+00:00",
+      "category": "",
+      "quote": "The hackers accessed personal, contact, and employment information, but no banking or credit card details.",
+      "summary": ""
+    },
+    {
+      "title": "ICS Patch Tuesday: Siemens, Schneider Close Out the Year",
+      "url": "https://www.securityweek.com/ics-patch-tuesday-siemens-schneider-close-out-the-year/",
+      "source": "SecurityWeek",
+      "date": "2026-12-09T13:39+00:00",
+      "category": "",
+      "quote": "Siemens and Schneider Electric published over a dozen advisories on December\u2019s Patch Tuesday, with some Siemens flaws still unpatched.",
+      "summary": ""
+    },
+    {
+      "title": "Microsoft issues a hotpatch for a hotpatch on the same day",
+      "url": "https://www.theregister.com/on-prem/2026/12/09/microsoft-issues-a-hotpatch-for-a-hotpatch-on-the-same-day/5315494",
       "source": "The Register",
-      "date": "2026-12-09T01:55+00:00",
+      "date": "2026-12-09T13:23+00:00",
       "category": "",
-      "quote": "Calls for government to take over research and cloudy rivals to vet users",
+      "quote": "October certificate update left some Windows Server 2025 systems without December's RCE fix",
       "summary": ""
     },
     {
-      "title": "Microsoft Patches 1,300+ Flaws, Warns of Exchange Zero-Day",
-      "url": "https://krebsonsecurity.com/2026/12/microsoft-patches-1300-flaws-warns-of-exchange-zero-day/",
-      "source": "Krebs on Security",
-      "date": "2026-12-09T00:42+00:00",
+      "title": "The Malware Iran Used to Hack US Water Utilities Was Disruptive, Simple, and Likely AI-Coded",
+      "url": "https://www.wired.com/story/the-malware-iran-used-to-hack-us-water-utilities-was-disruptive-simple-and-likely-ai-coded/",
+      "source": "Wired",
+      "date": "2026-12-09T13:00+00:00",
       "category": "",
-      "quote": "Microsoft today released updates to plug more than 1,300 security holes in Windows and related software, the second-largest Patch Tuesday ever for Redmond.",
+      "quote": "Security firm Dragos has uncovered Turntag, unsophisticated malware that nonetheless caused significant disruption as part of Iran\u2019s hacking campaign against more than a hundred US water utilities.",
+      "summary": ""
+    },
+    {
+      "title": "Cobalt Strike Licenses Revoked After Mysterious Fortra Security Incident",
+      "url": "https://www.securityweek.com/cobalt-strike-licenses-revoked-after-mysterious-fortra-security-incident/",
+      "source": "SecurityWeek",
+      "date": "2026-12-09T12:41+00:00",
+      "category": "",
+      "quote": "The incident, which Fortra describes as AI-driven, also forced it to take email security and brand protection services offline.",
+      "summary": ""
+    },
+    {
+      "title": "Researchers Chain Four gVisor Flaws to Escape Container Sandbox and Gain Host Root",
+      "url": "https://thehackernews.com/2026/12/researchers-chain-four-gvisor-flaws-to.html",
+      "source": "The Hacker News",
+      "date": "2026-12-09T12:40+00:00",
+      "category": "",
+      "quote": "The escape worked in gVisor's default configuration, and the last fix was shipped last week.",
+      "summary": ""
+    },
+    {
+      "title": "AI\u2019s Cryptography Breakthroughs Present a Danger\u2014and an Opportunity",
+      "url": "https://www.schneier.com/blog/archives/2026/12/ais-cryptography-breakthroughs-present-a-danger-and-an-opportunity.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-09T12:03+00:00",
+      "category": "",
+      "quote": "This essay originally appeared in The Guardian .",
       "summary": ""
     }
   ],
   "tools": [
+    {
+      "title": "Caspian Raven Targets Energy and Defense Across the Caucasus",
+      "url": "https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/",
+      "source": "Check Point Research",
+      "date": "2026-12-09T14:00+00:00",
+      "category": "",
+      "quote": "Key Notes Introduction Check Point Research first identified Caspian Raven in October 2026 while tracking the use of tunneling techniques, including SSH tunnels established with PuTTY\u2019s Plink utility.",
+      "summary": ""
+    },
     {
       "title": "Microsoft Patch Tuesday for December 2026 \u2014 Snort rules and prominent vulnerabilities",
       "url": "https://blog.talosintelligence.com/microsoft-patch-tuesday-for-december-2026/",
@@ -337,15 +346,6 @@
       "category": "",
       "quote": "Who can resist skipping straight to the \"Good Chocolate\" in an advent calendar?",
       "summary": "Hazel and Nick Biasini demonstrate practical methods for using guardrails and deception to improve security."
-    },
-    {
-      "title": "Countering AI with AI: Reconstructing UAT-10147\u2019s observed operational attack chain",
-      "url": "https://blog.talosintelligence.com/countering-ai-with-ai-reconstructing-uat-10147s-observed-operational-attack-chain/",
-      "source": "Talos",
-      "date": "2026-12-03T11:00+00:00",
-      "category": "",
-      "quote": "Talos reconstructed a UAT-10147 operation against a Vietnamese government server, tracing the actor\u2019s reconnaissance, credential attacks, and attempts to exploit web applications and ArcGIS services.",
-      "summary": "Talos reconstructed an operation by an unknown actor targeting a Vietnamese government server using AI techniques."
     }
   ],
   "ideas": [
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "NemesIIS - patch your Microsoft IIS servers immediately",
+      "url": "https://isc.sans.edu/diary/rss/33592",
+      "source": "SANS ISC",
+      "date": "2026-12-09T15:34+00:00",
+      "category": "",
+      "quote": "EDIT: since the full RCE exploit is out, and this can be easily made wormable, we are raising Infocon to YELLOW .",
+      "summary": ""
+    },
+    {
       "title": "Microsoft Patch Tuesday: December 2026",
       "url": "https://isc.sans.edu/diary/rss/33588",
       "source": "SANS ISC",
@@ -521,15 +530,6 @@
       "category": "",
       "quote": "About two weeks ago, the \"Java4Shell\" vulnerability was announced and patched (CVE-2026-114938).",
       "summary": "A Keycloak server was exposed to the internet, potentially making it vulnerable to the \"Java4Shell\" exploit."
-    },
-    {
-      "title": "Update: search-for-compression.py Version 0.0.9",
-      "url": "https://blog.didierstevens.com/2026/12/04/update-search-for-compression-py-version-0-0-9/",
-      "source": "Didier Stevens",
-      "date": "2026-12-04T11:10+00:00",
-      "category": "",
-      "quote": "This update adds predefined YARA rules to search-for-compression.py #p#vba uses predefined rules to detect VBA source code and VBA Project DIR streams.",
-      "summary": "A new update has been released for search-for-compression.py, adding predefined YARA rules for detecting VBA source code and VBA Project DIR streams, as well as OLE files."
     }
   ]
 }
