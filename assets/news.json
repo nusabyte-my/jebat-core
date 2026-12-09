@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T22:09:32+00:00",
+  "updated": "2026-12-09T04:09:35+00:00",
   "cve": [
     {
       "id": "CVE-2026-145693",
@@ -74,6 +74,15 @@
   ],
   "ai": [
     {
+      "title": "The Datasette JSON API (Datasette Advent Day 8)",
+      "url": "https://simonwillison.net/2026/Dec/8/the-datasette-json-api/",
+      "source": "Simon Willison",
+      "date": "2026-12-08T23:58+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "A video introduces Datasette 1.0 alpha JSON API for reading and modifying data with API key authentication."
+    },
+    {
       "title": "Odyssey\u2019s path to real-time world model inference on Amazon EC2 P6-B200",
       "url": "https://aws.amazon.com/blogs/machine-learning/odysseys-path-to-real-time-world-model-inference-on-amazon-ec2-p6-b200/",
       "source": "AWS Machine Learning",
@@ -107,7 +116,7 @@
       "date": "2026-12-08T19:52+00:00",
       "category": "Models",
       "quote": "CentralSquare Technologies applied the AI-Driven Development Lifecycle across five hands-on AWS workshops, using Kiro and Claude Code with Anthropic Claude models on Amazon Bedrock.",
-      "summary": ""
+      "summary": "CentralSquare Technologies conducted five AWS workshops applying AI-driven development methods using Kiro, Claude Code, and Amazon Bedrock."
     },
     {
       "title": "Microsoft president says AI models converse using \"language\" humans don't understand",
@@ -117,15 +126,6 @@
       "category": "Products & tools",
       "quote": "Executive floats pre-release testing or halting of models \"deemed too dangerous.\"",
       "summary": ""
-    },
-    {
-      "title": "Deploy AI agents with layered, policy-governed isolation using Strands Box on Amazon Bedrock AgentCore runtime",
-      "url": "https://aws.amazon.com/blogs/machine-learning/deploy-ai-agents-with-layered-policy-governed-isolation-using-strands-box-on-amazon-bedrock-agentcore-runtime/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-08T19:17+00:00",
-      "category": "Products & tools",
-      "quote": "Strands Box now runs on Amazon Bedrock AgentCore, so you can run your agent in the same policy-governed sandbox locally and in production.",
-      "summary": "Strands Box now runs on Amazon Bedrock AgentCore, enabling policy-governed isolation for AI agents both locally and in production."
     },
     {
       "title": "New York Times sues SpaceX over Grok copyright infringement",
@@ -165,6 +165,51 @@
     }
   ],
   "news": [
+    {
+      "title": "South Korea, Singapore, Hong Kong Scramble Following Financial Breaches",
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/south-korea-singapore-hong-kong-scramble-financial-breaches",
+      "source": "Dark Reading",
+      "date": "2026-12-09T02:00+00:00",
+      "category": "",
+      "quote": "Threat actors hit three Asian financial centers within days, prompting regulators to urge banks and consumers to shore up security.",
+      "summary": ""
+    },
+    {
+      "title": "AI may have become dangerously radioactive, Microsoft president warns",
+      "url": "https://www.theregister.com/ai-and-ml/2026/12/09/ai-may-have-become-dangerously-radioactive-microsoft-president-warns/5315457",
+      "source": "The Register",
+      "date": "2026-12-09T01:55+00:00",
+      "category": "",
+      "quote": "Calls for government to take over research and cloudy rivals to vet users",
+      "summary": ""
+    },
+    {
+      "title": "Microsoft Patches 1,300+ Flaws, Warns of Exchange Zero-Day",
+      "url": "https://krebsonsecurity.com/2026/12/microsoft-patches-1300-flaws-warns-of-exchange-zero-day/",
+      "source": "Krebs on Security",
+      "date": "2026-12-09T00:42+00:00",
+      "category": "",
+      "quote": "Microsoft today released updates to plug more than 1,300 security holes in Windows and related software, the second-largest Patch Tuesday ever for Redmond.",
+      "summary": ""
+    },
+    {
+      "title": "Microsoft Closes 2026 With 1,300+ Patch Tuesday Fixes",
+      "url": "https://www.darkreading.com/vulnerabilities-threats/microsoft-2026-1300-patch-tuesday-fixes",
+      "source": "Dark Reading",
+      "date": "2026-12-08T22:35+00:00",
+      "category": "",
+      "quote": "December's release included patches for two zero-days under active exploitation and a critical .Net flaw dubbed \"NemesIIS.\"",
+      "summary": ""
+    },
+    {
+      "title": "Final Patch Tuesday of 2026 puts Microsoft on the naughty list with 1,329 CVEs, 2 zero-days",
+      "url": "https://www.theregister.com/patches/2026/12/08/final-patch-tuesday-of-2026-puts-microsoft-on-the-naughty-list-with-1329-cves-2-zero-days/5315419",
+      "source": "The Register",
+      "date": "2026-12-08T21:46+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Microsoft released patches for 1,329 vulnerabilities in its final Patch Tuesday update of 2026."
+    },
     {
       "title": "Insecure, Vibe-Coded MCP Servers Are Jeopardizing the AI Ecosystem",
       "url": "https://www.darkreading.com/vulnerabilities-threats/insecure-vibe-coded-mcp-servers-jeopardizing-ai-ecosystem",
@@ -208,51 +253,6 @@
       "date": "2026-12-08T18:37+00:00",
       "category": "",
       "quote": "Amid mounting outages and increased downtime, cybersecurity professionals weigh in on how security operations teams can keep pace with the velocity of this new normal.",
-      "summary": ""
-    },
-    {
-      "title": "Fortra pulls Cobalt Strike licenses after suspected AI-powered intrusion",
-      "url": "https://www.theregister.com/security/2026/12/08/fortra-pulls-cobalt-strike-licenses-after-suspected-ai-powered-intrusion/5315353",
-      "source": "The Register",
-      "date": "2026-12-08T16:46+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Fortra revoked Cobalt Strike licenses following a suspected AI-powered intrusion."
-    },
-    {
-      "title": "531 Websites Try to Trick AI Coding Agents Into Handing Over Entire Git Repositories",
-      "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html",
-      "source": "The Hacker News",
-      "date": "2026-12-08T16:41+00:00",
-      "category": "",
-      "quote": "Cybersecurity researchers have disclosed details of an indirect prompt injection (IDPI) campaign spanning 531 domains that transmits Git repository data from a developer machine to a third-party domain.",
-      "summary": ""
-    },
-    {
-      "title": "Kora Security Emerges From Stealth Mode With $20 Million in Funding",
-      "url": "https://www.securityweek.com/kora-security-emerges-from-stealth-mode-with-20-million-in-funding/",
-      "source": "SecurityWeek",
-      "date": "2026-12-08T16:29+00:00",
-      "category": "",
-      "quote": "The cybersecurity startup combines forward-deployed engineers with a specialized AI agent builder and evaluation infrastructure.",
-      "summary": ""
-    },
-    {
-      "title": "Cyberattacks on Our Food Supply: Refrigeration Hacks, AI & Agricultural Cybersecurity",
-      "url": "https://www.securityweek.com/cyberattacks-on-our-food-supply-refrigeration-hacks-ai-agricultural-cybersecurity/",
-      "source": "SecurityWeek",
-      "date": "2026-12-08T16:00+00:00",
-      "category": "",
-      "quote": "As agriculture becomes increasingly connected and automated, cybersecurity is no longer simply an IT concern.",
-      "summary": ""
-    },
-    {
-      "title": "Mirai's IoT/OT Threat Dominance Exposes Persistent Security Gaps",
-      "url": "https://www.darkreading.com/ics-ot-security/mirais-iot-ot-threat-dominance-security-gaps",
-      "source": "Dark Reading",
-      "date": "2026-12-08T15:35+00:00",
-      "category": "",
-      "quote": "The decade-old botnet accounted for 92.9% of unique payloads against edge devices in a recent 12-month period, demonstrating fundamental weaknesses in the ecosystem.",
       "summary": ""
     }
   ],
@@ -445,7 +445,7 @@
       "title": "Microsoft Patch Tuesday: December 2026",
       "url": "https://isc.sans.edu/diary/rss/33588",
       "source": "SANS ISC",
-      "date": "2026-12-08T21:45+00:00",
+      "date": "2026-12-08T22:19+00:00",
       "category": "",
       "quote": "Microsoft today published patches for 1,329 vulnerabilities.",
       "summary": ""
