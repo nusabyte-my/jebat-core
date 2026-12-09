@@ -38,6 +38,8 @@ async def test_playwright_user_interaction_smoke():
     typed = await browser.browser_type(field, "JEBAT browser test")
     clicked = await browser.browser_click(button)
     assert typed["typed_into"] == field
+    # browser_click reports a failure as {"error": ...}: surface it, don't KeyError.
+    assert "error" not in clicked, clicked.get("error")
     assert clicked["clicked"] == button
     assert await page.locator("#out").inner_text() == "JEBAT browser test"
     await browser.browser_cleanup()
