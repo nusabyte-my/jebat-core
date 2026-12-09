@@ -14,6 +14,9 @@ from typing import Any, Dict, Optional
 from jebat_cli_new import __version__
 
 RELEASE_URL = "https://api.github.com/repos/nusabyte-my/jebat-core/releases/latest"
+# The runtime is distributed through the npm launcher; the registry is the
+# one source that is always current when no GitHub release exists yet.
+NPM_URL = "https://registry.npmjs.org/@nusabyte/jebat/latest"
 CACHE_TTL = 3600
 
 
@@ -21,17 +24,42 @@ def cache_path() -> Path:
     return Path.home() / ".jebat" / "latest-release.json"
 
 
-def fetch_latest_release(timeout: float = 3.0) -> Optional[Dict[str, Any]]:
-    request = urllib.request.Request(RELEASE_URL, headers={"Accept": "application/vnd.github+json", "User-Agent": "JEBAT-CLI"})
+def _get_json(url: str, timeout: float, headers: Optional[Dict[str, str]] = None) -> Any:
+    request = urllib.request.Request(url, headers={"User-Agent": "JEBAT-CLI", **(headers or {})})
     with urllib.request.urlopen(request, timeout=timeout) as response:
-        response.sock.settimeout(timeout) if getattr(response, "sock", None) else None
-        data = json.loads(response.read().decode("utf-8"))
+        return json.loads(response.read().decode("utf-8"))
+
+
+def fetch_latest_release(timeout: float = 3.0) -> Optional[Dict[str, Any]]:
+    """The newest published version, from the first source that answers.
+
+    GitHub releases first (they carry notes and a link), then the npm
+    registry (always current for the launcher). No source answering returns
+    None and the caller falls back to the cache -- an update notice must never
+    be a reason the app fails to start.
+    """
+    try:
+        data = _get_json(RELEASE_URL, timeout, {"Accept": "application/vnd.github+json"})
+        return {
+            "version": str(data.get("tag_name", "")).lstrip("v"),
+            "name": data.get("name") or data.get("tag_name"),
+            "url": data.get("html_url"),
+            "published_at": data.get("published_at"),
+            "body": data.get("body") or "",
+            "source": "github",
+            "checked_at": time.time(),
+        }
+    except Exception:
+        pass
+    data = _get_json(NPM_URL, timeout)
+    version = str(data.get("version", ""))
     return {
-        "version": str(data.get("tag_name", "")).lstrip("v"),
-        "name": data.get("name") or data.get("tag_name"),
-        "url": data.get("html_url"),
-        "published_at": data.get("published_at"),
-        "body": data.get("body") or "",
+        "version": version,
+        "name": f"@nusabyte/jebat {version}",
+        "url": "https://www.npmjs.com/package/@nusabyte/jebat",
+        "published_at": None,
+        "body": "",
+        "source": "npm",
         "checked_at": time.time(),
     }
 

@@ -78,7 +78,7 @@ class PromptCancelled(BaseException):
 
 class RPCServer:
     # Only these are dispatchable. Built per instance so bound methods resolve.
-    _METHOD_NAMES = ("initialize", "prompt", "tool", "models", "skills", "tools", "mcp", "sandbox")
+    _METHOD_NAMES = ("initialize", "prompt", "tool", "models", "skills", "tools", "mcp", "sandbox", "update")
 
     def __init__(self, ns) -> None:
         self.ns = ns
@@ -292,6 +292,25 @@ class RPCServer:
         from jebat_cli_new.tools import TOOL_DEFINITIONS
 
         return {"tools": [d.get("name") for d in TOOL_DEFINITIONS]}
+
+    def update(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """Report the latest release; the desktop shows the notice.
+
+        Cached for an hour, so a UI poll is cheap. Never raises: an offline
+        machine answers with the cached state or 'unknown', and the app keeps
+        working -- an update notice is a convenience, not a dependency.
+        """
+        from jebat_cli_new.load_jebat import latest_release, update_summary
+
+        release = latest_release(allow_network=True)
+        summary = update_summary(release=release)
+        return {
+            "current": summary["current"],
+            "latest": summary["latest"],
+            "update_available": summary["update_available"],
+            "url": (release or {}).get("url"),
+            "published_at": (release or {}).get("published_at"),
+        }
 
     # ── mcp / plugins ──────────────────────────────────────────────────────
 
