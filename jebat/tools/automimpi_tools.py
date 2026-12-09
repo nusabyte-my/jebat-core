@@ -231,7 +231,7 @@ async def mimpi_status(project: Optional[str] = None, project_root: Optional[str
     try:
         return {"status": "ok", **engine.get_status(), "counter_scope": "shared memory store",
                 "project": name, "project_root": root,
-                "kb": await learning_kb_status(project=name, project_root=root)}
+                "kb": await learning_kb_status(project_root=root)}
     except Exception as e:
         return {"status": "error", "error": f"{type(e).__name__}: {e}"}
 
