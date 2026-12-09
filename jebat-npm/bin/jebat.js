@@ -18,7 +18,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const PACKAGE_NAME = 'jebat';
-const JEBAT_VERSION = '9.0.0';
+// One source for the version: the published package.json. A second literal
+// here is how the launcher drifts from the package it ships in.
+const JEBAT_VERSION = JSON.parse(fs.readFileSync(resolve(__dirname, '..', 'package.json'), 'utf8')).version;
 
 // Canonical bootstrap script. The raw GitHub URL ALWAYS serves the script as
 // plaintext, so it is the reliable default for both humans and agents.
@@ -190,7 +192,15 @@ async function installJebatNoBash() {
 
   let t = step(1, TOTAL, 'downloading source zipball');
   const zipPath = resolve(os.tmpdir(), `jebat-source-${Date.now()}.zip`);
-  const buf = await fetchBuffer('https://github.com/nusabyte-my/jebat-core/archive/refs/heads/main.zip');
+  // Install the version this launcher claims: the release tag first, main
+  // only as a fallback (a tag that is not pushed yet must not brick install).
+  const srcUrl = (ref) => `https://github.com/nusabyte-my/jebat-core/archive/refs/${ref}.zip`;
+  let buf = await fetchBuffer(srcUrl(`tags/v${JEBAT_VERSION}`));
+  let srcDir = `jebat-core-${JEBAT_VERSION}`;
+  if (!buf) {
+    buf = await fetchBuffer(srcUrl('heads/main'));
+    srcDir = 'jebat-core-main';
+  }
   if (!buf) error('Failed to download the JEBAT source zipball (network). Retry, or install bash and run: npx @nusabyte/jebat update');
   fs.writeFileSync(zipPath, buf);
   stepDone(t, `${(buf.length / 1024 / 1024).toFixed(1)} MB`);
@@ -214,7 +224,7 @@ async function installJebatNoBash() {
   fs.unlinkSync(zipPath);
 
   t = step(4, TOTAL, 'installing jebat CLI (editable + security,channels extras)');
-  const src = [resolve(installDir, 'jebat-core-main'), installDir].find((p) => fs.existsSync(resolve(p, 'pyproject.toml')));
+  const src = [resolve(installDir, srcDir), installDir].find((p) => fs.existsSync(resolve(p, 'pyproject.toml')));
   if (!src) error(`Source checkout with pyproject.toml not found under ${installDir}`);
   const r = spawnSync(vpy, ['-m', 'pip', 'install', '--quiet', '-e', `${src}[security,channels]`], {
     stdio: 'inherit',
