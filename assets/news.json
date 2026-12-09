@@ -1,6 +1,48 @@
 {
-  "updated": "2026-12-09T16:09:35+00:00",
+  "updated": "2026-12-09T22:09:29+00:00",
   "cve": [
+    {
+      "id": "CVE-2026-23871",
+      "product": "Meta Platforms WhatsApp",
+      "name": "Meta Platforms WhatsApp Improper Input Validation Vulnerability",
+      "added": "2026-12-09",
+      "desc": "Meta Platforms WhatsApp contains an improper input validation that could have caused a target's device to reveal its IP information to an attacker if an attacker sent media from an attacker-controlled URL when a crafted Click to WhatsApp ad"
+    },
+    {
+      "id": "CVE-2026-52910",
+      "product": "Linux Kernel",
+      "name": "Linux Kernel BPF Reuseport Race Condition Vulnerability",
+      "added": "2026-12-09",
+      "desc": "Linux Kernel contains a race condition in the BPF reuseport mechanism due to improper synchronization when a cBPF program is detached while existing readers may still access it. This condition can result in use-after-free and memory corrupt"
+    },
+    {
+      "id": "CVE-2026-142748",
+      "product": "Microsoft .NET Framework",
+      "name": "Microsoft .NET Framework Code Injection Vulnerability",
+      "added": "2026-12-09",
+      "desc": "Microsoft .NET Framework contains a code injection vulnerability in the ASP.NET dynamic compilation pipeline that allows an unauthenticated attacker to execute arbitrary code via a specially crafted HTTP request path processed by an affecte"
+    },
+    {
+      "id": "CVE-2026-145717",
+      "product": "F5 BIG-IP APM",
+      "name": "F5 BIG-IP APM Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection') Vulnerability",
+      "added": "2026-12-09",
+      "desc": "F5 BIG-IP Access Policy Manager (APM) contains an improper neutralization of directives in dynamically evaluated code vulnerability when APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. An unauthenticated"
+    },
+    {
+      "id": "CVE-2026-144435",
+      "product": "F5 AI Guardrails and Red Team",
+      "name": "F5 AI Guardrails and Red Team Server-Side Request Forgery Vulnerability",
+      "added": "2026-12-09",
+      "desc": "F5 AI Guardrails and F5 AI Red Team contains a server-side request forgery vulnerability. When configured with the non-default CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL setting enabled, an authenticated attacker with high-level administrativ"
+    },
+    {
+      "id": "CVE-2026-131530",
+      "product": "Cisco Secure Email Gateway",
+      "name": "Cisco Secure Email Gateway Improper Neutralization of Directives in Dynamically Evaluated Code Vulnerability",
+      "added": "2026-12-09",
+      "desc": "Cisco AsyncOS Software for Cisco Secure Email Gateway contains an improper neutralization of directives in dynamically evaluated code vulnerability in the Anti-Spam engine's email-header parsing logic. An unauthenticated remote attacker can"
+    },
     {
       "id": "CVE-2026-145693",
       "product": "Microsoft Exchange Server",
@@ -28,77 +70,80 @@
       "name": "Ping Identity PingIDM Improper Preservation of Permissions Vulnerability",
       "added": "2026-12-04",
       "desc": "Ping Identity PingIDM contains an improper preservation of permissions vulnerability that allows a lower privileged user to bypass field-level access controls through managed object copying. This could allow a user to obtain elevated privil"
-    },
-    {
-      "id": "CVE-2026-87887",
-      "product": "Acronis Acronis Backup",
-      "name": "Acronis Acronis Backup Incorrect Authorization Vulnerability",
-      "added": "2026-12-03",
-      "desc": "Acronis Backup plugin for cPanel & WHM and Acronis Backup extension for Plesk contain an incorrect authorization vulnerability that allows for sensitive information disclosure."
-    },
-    {
-      "id": "CVE-2026-125160",
-      "product": "TYPO3 TYPO3 CMS",
-      "name": "TYPO3 CMS Information Disclosure Vulnerability",
-      "added": "2026-11-30",
-      "desc": "TYPO3 CMS contains a generation of error message containing sensitive information vulnerability that could allow an unauthenticated remote attacker to disclose upload storage paths and determine the public URL of attacker-uploaded files, po"
-    },
-    {
-      "id": "CVE-2026-61500",
-      "product": "Rejetto HTTP File Server (HFS)",
-      "name": "Rejetto HTTP File Server (HFS) Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG) Vulnerability",
-      "added": "2026-11-30",
-      "desc": "Rejetto HTTP File Server (HFS) contains a use of cryptographically weak pseudo-random number generator vulnerability that allows an unauthenticated remote attacker to recover the session-cookie signing key from predictable values in login r"
-    },
-    {
-      "id": "CVE-2026-120705",
-      "product": "OSGeo GeoServer",
-      "name": "OSGeo GeoServer XML Injection Vulnerability",
-      "added": "2026-11-27",
-      "desc": "OsGeo GeoServer contains an XML injection vulnerability that allows an unauthenticated remote attacker to cause the server to read local text files accessible to the GeoServer process or fetch attacker-specified HTTP or HTTPS URLs via a cra"
-    },
-    {
-      "id": "CVE-2026-129243",
-      "product": "OSGeo GeoServer",
-      "name": "OSGeo GeoServer Incorrect Authorization Vulnerability",
-      "added": "2026-11-27",
-      "desc": "GeoServer contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to bypass service-level role checks and invoke operations protected solely by those checks via a request with a prefixed service para"
-    },
-    {
-      "id": "CVE-2026-136716",
-      "product": "Drupal Core",
-      "name": "Drupal Core Improper Check for Unusual or Exceptional Conditions Vulnerability",
-      "added": "2026-11-27",
-      "desc": "Drupal Core contains an improper check for unusual or exceptional conditions vulnerability that allows an unauthenticated remote attacker to take over a site via the exposed Drupal installer when the site is in one of the affected unusual o"
     }
   ],
   "ai": [
     {
-      "title": "A landmark report forecast AI doom by 2030. We checked if it\u2019s on track",
-      "url": "https://www.technologyreview.com/2026/12/09/1151901/ai-2027-report-checked-if-on-track/",
-      "source": "MIT Technology Review",
-      "date": "2026-12-09T14:54+00:00",
-      "category": "Models",
-      "quote": "Its lead author Daniel Kokotajlo was a former OpenAI researcher whose previous attempt at prediction, \u201cWhat 2026 Looks\u2026",
+      "title": "Unsealed texts show Alice Huang\u2019s alleged role in smuggling Nvidia chips to China",
+      "url": "https://arstechnica.com/tech-policy/2026/12/unsealed-texts-show-alice-huangs-alleged-role-in-smuggling-nvidia-chips-to-china/",
+      "source": "Ars Technica",
+      "date": "2026-12-09T21:15+00:00",
+      "category": "Research",
+      "quote": "First US charges of Nvidia chip smugglers tiptoe around Jensen Huang\u2019s missteps.",
       "summary": ""
     },
     {
-      "title": "The Verge\u2019s 2026 in review",
-      "url": "https://www.theverge.com/tech/1051634/2026-in-review-ai-elon-musk-gta-6-foldables",
-      "source": "The Verge AI",
-      "date": "2026-12-09T14:38+00:00",
-      "category": "Research",
-      "quote": "2026 was a year worth remembering, for better or worse.",
-      "summary": "The Verge will publish year-end reflections on tech, political, and cultural trends from 2026."
+      "title": "OpenAI's ChatGPT text watermark is too unreliable for everyday use",
+      "url": "https://the-decoder.com/openais-chatgpt-text-watermark-is-too-unreliable-for-everyday-use/",
+      "source": "The Decoder",
+      "date": "2026-12-09T20:27+00:00",
+      "category": "Models",
+      "quote": "OpenAI\u2019s textGrain detects its watermark in about 90 percent of unedited, watermarked GPT-5.4 samples.",
+      "summary": "OpenAI's watermark in ChatGPT can be easily removed or reduced, making it unreliable for routine use."
     },
     {
-      "title": "Fraud prevention as a catalyst for growth",
-      "url": "https://www.technologyreview.com/2026/12/09/1148896/fraud-prevention-as-a-catalyst-for-growth/",
-      "source": "MIT Technology Review",
-      "date": "2026-12-09T14:22+00:00",
+      "title": "The CIA is reportedly sharing top-secret intelligence with private US AI companies for the first time",
+      "url": "https://the-decoder.com/the-cia-is-reportedly-sharing-top-secret-intelligence-with-private-us-ai-companies-for-the-first-time/",
+      "source": "The Decoder",
+      "date": "2026-12-09T19:14+00:00",
+      "category": "Models",
+      "quote": "The CIA is sharing top-secret intelligence on China\u2019s AI research with leading US companies like OpenAI, Anthropic, and Google, according to The Washington Post.",
+      "summary": "The CIA is sharing classified intelligence with private US AI companies like OpenAI and Anthropic for the first time, focusing on China\u2019s AI research."
+    },
+    {
+      "title": "Matthew Prince\u2019s security warning has turned X into crypto vs. Cloudflare",
+      "url": "https://www.theverge.com/tech/1052926/matthew-prince-x-crypto-vs-cloudflare",
+      "source": "The Verge AI",
+      "date": "2026-12-09T18:20+00:00",
       "category": "Security & safety",
-      "quote": "At financing platform Fundwell, the organization wanted to go beyond lending to build a full suite of digital and financial tools that could help businesses manage money more efficiently.",
-      "summary": "Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system."
+      "quote": "Cloudflare CEO Matthew Prince has ignited a firestorm on X, turning the crypto community against him after vaguely alluding to security flaws in Bitcoin.",
+      "summary": "Cloudflare CEO Matthew Prince sparked debate on X by alluding to security flaws in Bitcoin, drawing criticism from crypto users."
+    },
+    {
+      "title": "AgentCore payments now supports agentic commerce, with Stripe, PayPal and Amazon Pay",
+      "url": "https://aws.amazon.com/blogs/machine-learning/agentcore-payments-now-supports-agentic-commerce-with-stripe-paypal-and-amazon-pay/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-09T17:59+00:00",
+      "category": "Products & tools",
+      "quote": "AgentCore payments, a capability of Amazon Bedrock AgentCore, now supports agentic commerce.",
+      "summary": "AgentCore payments now supports agentic commerce with integration options for Stripe, PayPal, and Amazon Pay."
+    },
+    {
+      "title": "Enable safe agentic payments through your agent with AgentCore payments",
+      "url": "https://aws.amazon.com/blogs/machine-learning/enable-safe-agentic-payments-through-your-agent-with-agentcore-payments/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-09T17:59+00:00",
+      "category": "Security & safety",
+      "quote": "Amazon Bedrock AgentCore payments brings agentic checkout to your shopping agent.",
+      "summary": ""
+    },
+    {
+      "title": "The transition to post-quantum cryptography is urgent but confusing",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1052977/the-transition-to-post-quantum-cryptography-is-urgent-but-confusing",
+      "source": "The Verge AI",
+      "date": "2026-12-09T17:34+00:00",
+      "category": "Research",
+      "quote": "The security of much of the internet rests on the assumption that some mathematical problems are just too hard to solve.",
+      "summary": "The NSA urges immediate acceleration of the transition to post-quantum cryptography due to potential quantum computing threats."
+    },
+    {
+      "title": "Agents That Wake Up: How CUGA Listens, Acts and Reports Back",
+      "url": "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up",
+      "source": "Hugging Face",
+      "date": "2026-12-09T17:04+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "CUGA wakes up, listens, acts, and reports back."
     },
     {
       "title": "New York governor says she made \u2018over 500\u2019 reforms with the help of AI",
@@ -110,61 +155,52 @@
       "summary": "New York Governor Kathy Hochul announced over 500 regulatory reforms with AI assistance."
     },
     {
-      "title": "Unclear ownership and superficial security checks leave companies weeks behind AI-driven attackers, SACR finds",
-      "url": "https://the-decoder.com/unclear-ownership-and-superficial-security-checks-leave-companies-weeks-behind-ai-driven-attackers-sacr-finds/",
-      "source": "The Decoder",
-      "date": "2026-12-09T09:49+00:00",
-      "category": "Security & safety",
-      "quote": "Autonomous AI agents have turned vulnerability discovery into a commodity, but companies are still weeks behind on fixes.",
-      "summary": "SACR reports companies are weeks behind AI-driven attackers due to unclear ownership and superficial security checks."
-    },
-    {
-      "title": "datasette 1.0a48",
-      "url": "https://simonwillison.net/2026/Dec/9/datasette/",
-      "source": "Simon Willison",
-      "date": "2026-12-09T05:52+00:00",
-      "category": "Products & tools",
-      "quote": "Release: datasette 1.0a48 Another substantial feature release for the Datasette alpha series: A new table filter form, which now includes autocomplete search against foreign keys and common values.",
-      "summary": "Datasette 1.0a48 released with new features including improved table filtering, API token creation, and CSV import options."
-    },
-    {
-      "title": "dbshare.town publishes SQLite databases via AT Protocol and Bluesky",
-      "url": "https://simonwillison.net/2026/Dec/9/dbshare-town/",
-      "source": "Simon Willison",
-      "date": "2026-12-09T04:01+00:00",
-      "category": "Products & tools",
-      "quote": "dbshare.town by Alex Garcia is a neat new platform for sharing SQLite databases on top of Bluesky's AT Protocol distributed social network.",
-      "summary": "dbshare.town publishes SQLite databases via AT Protocol and Bluesky's distributed network."
-    },
-    {
-      "title": "Google is rolling out its Gemini AI agent for work",
-      "url": "https://www.theverge.com/tech/1052532/google-gemini-ai-agent-work-minis",
-      "source": "The Verge AI",
-      "date": "2026-12-09T02:28+00:00",
-      "category": "Models",
-      "quote": "The Gemini agent runs in the cloud, meaning [\u2026]",
-      "summary": "Google is globally rolling out its Gemini AI agent for work tasks across Google Workspace and connected services."
-    },
-    {
-      "title": "Odyssey\u2019s path to real-time world model inference on Amazon EC2 P6-B200",
-      "url": "https://aws.amazon.com/blogs/machine-learning/odysseys-path-to-real-time-world-model-inference-on-amazon-ec2-p6-b200/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-08T21:36+00:00",
-      "category": "Research",
-      "quote": "World models demand real-time inference, making latency a product constraint.",
-      "summary": ""
-    },
-    {
-      "title": "New York Times sues SpaceX over Grok copyright infringement",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1051811/nyt-sues-elon-musks-spacex-grok-copyright",
-      "source": "The Verge AI",
-      "date": "2026-12-08T13:09+00:00",
+      "title": "Join Google and Kaggle\u2019s new AI Evaluation Intensive",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027/",
+      "source": "Google AI",
+      "date": "2026-12-07T18:00+00:00",
       "category": "Industry",
-      "quote": "The New York Times is suing Elon Musk's SpaceX for copyright infringement, claiming the company unlawfully used its news articles to train and run its AI chatbot Grok.",
-      "summary": "The New York Times sued SpaceX over alleged copyright infringement by using its articles to train AI chatbot Grok."
+      "quote": "",
+      "summary": "Google and Kaggle launch a new AI Evaluation Intensive program."
     }
   ],
   "news": [
+    {
+      "title": "Fortra Confirms Cobalt Strike Disruption Was a Cyberattack",
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/fortra-confirms-cobalt-strike-disruption-cyberattack",
+      "source": "Dark Reading",
+      "date": "2026-12-09T21:14+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Fortra confirmed a disruption of Cobalt Strike access was due to a cyberattack involving AI assistance."
+    },
+    {
+      "title": "Hargreaves Lansdown breach exposes investor details and holdings balances",
+      "url": "https://www.theregister.com/security/2026/12/09/hargreaves-lansdown-breach-exposes-investor-details-and-holdings-balances/5315649",
+      "source": "The Register",
+      "date": "2026-12-09T17:59+00:00",
+      "category": "",
+      "quote": "Investment platform says funds are safe, but won't say how many clients were affected",
+      "summary": "Hargreaves Lansdown reports a data breach exposing investor details and holdings, affecting an unspecified number of clients."
+    },
+    {
+      "title": "Russia-Linked Caspian Raven Hackers Target 36 Entities in Cyber Espionage Campaign",
+      "url": "https://thehackernews.com/2026/12/russia-linked-caspian-raven-hackers.html",
+      "source": "The Hacker News",
+      "date": "2026-12-09T17:28+00:00",
+      "category": "",
+      "quote": "Cybersecurity researchers have disclosed details of a cyber espionage campaign targeting energy, defense, government, and aviation organizations across Central Asia and the Caucasus.",
+      "summary": "Cyber espionage campaign, dubbed Caspian Raven, targets 36 entities in Central Asia and the Caucasus, linked to Russia."
+    },
+    {
+      "title": "'Dolos' AI Attack Hides Malicious Instructions Inside Images",
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/dolos-ai-attack-malicious-instructions-images",
+      "source": "Dark Reading",
+      "date": "2026-12-09T16:58+00:00",
+      "category": "",
+      "quote": "The steganographic threat vector represents the next, obfuscated phase of prompt-injection-style attacks that can derail AI agents.",
+      "summary": "A new attack method hides malicious instructions inside images to bypass AI security."
+    },
     {
       "title": "Linux Bug Enables Sandbox Escape in Claude Cowork",
       "url": "https://www.darkreading.com/vulnerabilities-threats/linux-bug-sandbox-escape-claude-cowork",
@@ -175,13 +211,31 @@
       "summary": "A bug in Linux allows sandbox escape, enabling attackers to run code silently."
     },
     {
+      "title": "26-Year-Old glibc Flaw Could Let Local Attackers Escalate Privileges on Ubuntu and Debian",
+      "url": "https://thehackernews.com/2026/12/26-year-old-glibc-flaw-could-let-local.html",
+      "source": "The Hacker News",
+      "date": "2026-12-09T14:54+00:00",
+      "category": "",
+      "quote": "A flaw in the GNU C Library (glibc) that has existed since November 2000 could allow a local attacker to gain elevated privileges through setuid programs, the library's maintainers disclosed yesterday.",
+      "summary": "A flaw in glibc since 2000 could let local attackers gain elevated privileges on affected Ubuntu and Debian systems."
+    },
+    {
+      "title": "New TURNTAG Malware Alters Alarm and Safety Settings on Internet-Exposed Rockwell PLCs",
+      "url": "https://thehackernews.com/2026/12/new-turntag-malware-alters-alarm-and.html",
+      "source": "The Hacker News",
+      "date": "2026-12-09T14:27+00:00",
+      "category": "",
+      "quote": "The malware has been codenamed TURNTAG by Dragos, which attributed the artifact to a threat group it calls",
+      "summary": "Cybersecurity researchers disclosed details of TURNTAG malware, which alters alarm and safety settings on internet-exposed Rockwell PLCs."
+    },
+    {
       "title": "Hackers Target Ivanti ITSM a Day After Max-Severity Flaw Comes to Light",
       "url": "https://www.securityweek.com/hackers-target-ivanti-itsm-a-day-after-max-severity-flaw-comes-to-light/",
       "source": "SecurityWeek",
       "date": "2026-12-09T14:23+00:00",
       "category": "",
       "quote": "A honeypot captured an Ivanti ITSM exploit attempt a day after a CVSS 10 flaw was disclosed, but the targeted bug remains unclear.",
-      "summary": ""
+      "summary": "Hackers attempted to exploit Ivanti ITSM software a day after a max-severity flaw was disclosed."
     },
     {
       "title": "The UK Plans to Arm Police With \u00a3120 Million Worth of Weapons",
@@ -190,7 +244,7 @@
       "date": "2026-12-09T14:02+00:00",
       "category": "",
       "quote": "Small-caliber impact launchers and pepper balls are among the so-called \u201cless lethal weaponry\u201d being stocked across the country.",
-      "summary": ""
+      "summary": "The UK is acquiring \u00a3120 million worth of police weapons including small-caliber impact launchers and pepper balls."
     },
     {
       "title": "Australia Post Data Breach Impacts 5.3 Million People",
@@ -199,64 +253,19 @@
       "date": "2026-12-09T13:59+00:00",
       "category": "",
       "quote": "The hackers accessed personal, contact, and employment information, but no banking or credit card details.",
-      "summary": ""
-    },
-    {
-      "title": "ICS Patch Tuesday: Siemens, Schneider Close Out the Year",
-      "url": "https://www.securityweek.com/ics-patch-tuesday-siemens-schneider-close-out-the-year/",
-      "source": "SecurityWeek",
-      "date": "2026-12-09T13:39+00:00",
-      "category": "",
-      "quote": "Siemens and Schneider Electric published over a dozen advisories on December\u2019s Patch Tuesday, with some Siemens flaws still unpatched.",
-      "summary": ""
-    },
-    {
-      "title": "Microsoft issues a hotpatch for a hotpatch on the same day",
-      "url": "https://www.theregister.com/on-prem/2026/12/09/microsoft-issues-a-hotpatch-for-a-hotpatch-on-the-same-day/5315494",
-      "source": "The Register",
-      "date": "2026-12-09T13:23+00:00",
-      "category": "",
-      "quote": "October certificate update left some Windows Server 2025 systems without December's RCE fix",
-      "summary": ""
-    },
-    {
-      "title": "The Malware Iran Used to Hack US Water Utilities Was Disruptive, Simple, and Likely AI-Coded",
-      "url": "https://www.wired.com/story/the-malware-iran-used-to-hack-us-water-utilities-was-disruptive-simple-and-likely-ai-coded/",
-      "source": "Wired",
-      "date": "2026-12-09T13:00+00:00",
-      "category": "",
-      "quote": "Security firm Dragos has uncovered Turntag, unsophisticated malware that nonetheless caused significant disruption as part of Iran\u2019s hacking campaign against more than a hundred US water utilities.",
-      "summary": ""
-    },
-    {
-      "title": "Cobalt Strike Licenses Revoked After Mysterious Fortra Security Incident",
-      "url": "https://www.securityweek.com/cobalt-strike-licenses-revoked-after-mysterious-fortra-security-incident/",
-      "source": "SecurityWeek",
-      "date": "2026-12-09T12:41+00:00",
-      "category": "",
-      "quote": "The incident, which Fortra describes as AI-driven, also forced it to take email security and brand protection services offline.",
-      "summary": ""
-    },
-    {
-      "title": "Researchers Chain Four gVisor Flaws to Escape Container Sandbox and Gain Host Root",
-      "url": "https://thehackernews.com/2026/12/researchers-chain-four-gvisor-flaws-to.html",
-      "source": "The Hacker News",
-      "date": "2026-12-09T12:40+00:00",
-      "category": "",
-      "quote": "The escape worked in gVisor's default configuration, and the last fix was shipped last week.",
-      "summary": ""
-    },
-    {
-      "title": "AI\u2019s Cryptography Breakthroughs Present a Danger\u2014and an Opportunity",
-      "url": "https://www.schneier.com/blog/archives/2026/12/ais-cryptography-breakthroughs-present-a-danger-and-an-opportunity.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-09T12:03+00:00",
-      "category": "",
-      "quote": "This essay originally appeared in The Guardian .",
-      "summary": ""
+      "summary": "A data breach at Australia Post affected 5.3 million people."
     }
   ],
   "tools": [
+    {
+      "title": "How Agentic AI Is Changing the Healthcare Cyberthreat Landscape",
+      "url": "https://unit42.paloaltonetworks.com/agentic-ai-healthcare-landscape/",
+      "source": "Unit 42",
+      "date": "2026-12-09T17:40+00:00",
+      "category": "",
+      "quote": "Adversaries use agentic AI to target healthcare at machine speed.",
+      "summary": ""
+    },
     {
       "title": "Caspian Raven Targets Energy and Defense Across the Caucasus",
       "url": "https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/",
@@ -337,18 +346,45 @@
       "category": "",
       "quote": "Automated rules re-sending personal email to corporate inboxes can allow phishing messages to bypass secure email gateways.",
       "summary": "Automated rules are sending consumer emails directly to corporate inboxes, potentially allowing phishing messages through security gates."
-    },
-    {
-      "title": "The Good Chocolate",
-      "url": "https://blog.talosintelligence.com/the-good-chocolate/",
-      "source": "Talos",
-      "date": "2026-12-03T19:00+00:00",
-      "category": "",
-      "quote": "Who can resist skipping straight to the \"Good Chocolate\" in an advent calendar?",
-      "summary": "Hazel and Nick Biasini demonstrate practical methods for using guardrails and deception to improve security."
     }
   ],
   "ideas": [
+    {
+      "title": "Congress Can Take Action Now To Restore Strong Patent Reviews",
+      "url": "https://www.eff.org/deeplinks/2026/12/congress-can-take-action-now-restore-strong-patent-reviews",
+      "source": "EFF",
+      "date": "2026-12-09T18:01+00:00",
+      "category": "",
+      "quote": "Small business owners and independent software developers are already beset by the thousands of bad software patents that get asserted every year.",
+      "summary": ""
+    },
+    {
+      "title": "\ud83d\udd1e New Year, New Age Gates | EFFector 38.22",
+      "url": "https://www.eff.org/deeplinks/2026/12/new-year-new-age-gates-effector-3822",
+      "source": "EFF",
+      "date": "2026-12-09T17:02+00:00",
+      "category": "",
+      "quote": "Come January 2027, everyday social media browsing in two of the country's largest states will look noticeably different.",
+      "summary": ""
+    },
+    {
+      "title": "EFF and 11 Civil Society Groups Urge Government to Protect Transparency as UK Launches \u201cBritish FBI\u201d",
+      "url": "https://www.eff.org/deeplinks/2026/12/eff-and-11-civil-society-groups-urge-government-protect-transparency-uk-launches",
+      "source": "EFF",
+      "date": "2026-12-09T16:36+00:00",
+      "category": "",
+      "quote": "We urged the Home Secretary to make an immediate public commitment to ensure this does not happen.",
+      "summary": ""
+    },
+    {
+      "title": "Silencing the Truth: Fake Copyright Claims Filed to Target Journalism",
+      "url": "https://citizenlab.ca/silencing-the-truth-fake-copyright-claims-filed-to-target-journalism/",
+      "source": "The Citizen Lab",
+      "date": "2026-12-09T16:09+00:00",
+      "category": "",
+      "quote": "Senior researcher Alberto Fittarelli spoke to Josimar Football about the increasing threat of fake copyright violation claims to silence reporters.",
+      "summary": ""
+    },
     {
       "title": "Keeping the Public in the Dark? There\u2019s an Award for That.",
       "url": "https://www.eff.org/deeplinks/2026/12/keeping-public-dark-theres-award",
@@ -402,42 +438,6 @@
       "category": "",
       "quote": "EFF found that, with a few exceptions, the apps did not detect the two hidden cameras installed for the test.",
       "summary": ""
-    },
-    {
-      "title": "We Tested 20 Apps That Claim to Find Hidden Cameras: They Were Confusing, Often Unreliable, and Sometimes Useless",
-      "url": "https://www.eff.org/deeplinks/2026/12/we-tested-20-apps-claim-find-hidden-cameras-they-were-confusing-often-unreliable",
-      "source": "EFF",
-      "date": "2026-12-07T04:25+00:00",
-      "category": "",
-      "quote": "While surveillance is widespread in public spaces , most people expect privacy in their own homes, or in places they stay temporarily.",
-      "summary": ""
-    },
-    {
-      "title": "Data breach at Woolworths may be Australia\u2019s biggest ever \u2013 up to 14 million customers exposed",
-      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/data-breach-woolworths-australia-14-million-customers-exposed",
-      "source": "Graham Cluley",
-      "date": "2026-12-05T12:11+00:00",
-      "category": "",
-      "quote": "Hackers have stolen names, dates of birth, addresses and more from a Woolworths database holding up to 14 million Everyday Rewards members' details.",
-      "summary": "Hackers stole personal data from up to 14 million Woolworths customers."
-    },
-    {
-      "title": "Congress Could Put Encrypted Messaging at Risk in Next Week\u2019s Defense Vote",
-      "url": "https://www.eff.org/deeplinks/2026/12/congress-could-put-encrypted-messaging-risk-next-weeks-defense-vote",
-      "source": "EFF",
-      "date": "2026-12-05T00:04+00:00",
-      "category": "",
-      "quote": "Congress is likely to vote next week on \u201cmust-pass\u201d legislation that could include the STOP CSAM Act , a bill that threatens the privacy and security of anyone who uses encrypted messaging.",
-      "summary": "Congress may include the STOP CSAM Act in next week's defense vote, potentially impacting encrypted messaging privacy."
-    },
-    {
-      "title": "How EFF and Certbot Are Working to Protect Websites",
-      "url": "https://www.eff.org/deeplinks/2026/12/how-eff-and-certbot-are-working-protect-websites",
-      "source": "EFF",
-      "date": "2026-12-04T23:38+00:00",
-      "category": "",
-      "quote": "Earlier this week, news broke about encryption algorithms that will require an urgent push from industry to remedy.",
-      "summary": "EFF and Certbot are working to protect websites by updating encryption algorithms to ensure privacy and security."
     }
   ],
   "hands_on": [
@@ -445,10 +445,28 @@
       "title": "NemesIIS - patch your Microsoft IIS servers immediately",
       "url": "https://isc.sans.edu/diary/rss/33592",
       "source": "SANS ISC",
-      "date": "2026-12-09T15:34+00:00",
+      "date": "2026-12-09T18:20+00:00",
       "category": "",
       "quote": "EDIT: since the full RCE exploit is out, and this can be easily made wormable, we are raising Infocon to YELLOW .",
       "summary": ""
+    },
+    {
+      "title": "Threat Hunting With Cloudflare's GraphQL Analytics API",
+      "url": "https://isc.sans.edu/diary/rss/33594",
+      "source": "SANS ISC",
+      "date": "2026-12-09T18:12+00:00",
+      "category": "",
+      "quote": "How can you know if you are being targeted with attacks like NemesIIS if you have a CloudFlare Web Application Firewall (WAF)?",
+      "summary": ""
+    },
+    {
+      "title": "2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/09/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-09T13:56+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
     },
     {
       "title": "Microsoft Patch Tuesday: December 2026",
@@ -512,24 +530,6 @@
       "category": "",
       "quote": "",
       "summary": "Wireshark 5.0.0 has been released."
-    },
-    {
-      "title": "Trinitite",
-      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
-      "source": "Didier Stevens",
-      "date": "2026-12-05T00:00+00:00",
-      "category": "",
-      "quote": "I bought a very small piece of trinitite.",
-      "summary": "A small piece of trinitite, formed from the 1945 Trinity nuclear bomb test, was purchased."
-    },
-    {
-      "title": "Exposing a Vulnerable Keycloak Server to the Internet",
-      "url": "https://isc.sans.edu/diary/rss/33576",
-      "source": "SANS ISC",
-      "date": "2026-12-04T17:26+00:00",
-      "category": "",
-      "quote": "About two weeks ago, the \"Java4Shell\" vulnerability was announced and patched (CVE-2026-114938).",
-      "summary": "A Keycloak server was exposed to the internet, potentially making it vulnerable to the \"Java4Shell\" exploit."
     }
   ]
 }
