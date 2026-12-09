@@ -13,6 +13,33 @@ from jebat_cli_new.slash_commands import match_command, render_help
 from jebat_cli_new.ux import TerminalUX, streaming_print
 
 
+def _announce_update() -> None:
+    """Print an update notice when a newer release exists -- never blocks.
+
+    The check is cached for an hour and runs on a daemon thread, so an offline
+    machine or a slow API costs the REPL nothing; the notice appears above the
+    next prompt if (and only if) the answer says there is something newer.
+    """
+    import threading
+
+    def check() -> None:
+        try:
+            from jebat_cli_new.load_jebat import latest_release, update_summary
+
+            summary = update_summary(release=latest_release(allow_network=True))
+            if summary["update_available"]:
+                release = summary["release"] or {}
+                print(
+                    f"  Update available: {summary['current']} -> {summary['latest']}"
+                    + (f" ({release['url']})" if release.get("url") else "")
+                    + ". Run: jebat load-jebat"
+                )
+        except Exception:
+            pass  # a notice is a convenience; its failure is not the session's
+
+    threading.Thread(target=check, name="update-check", daemon=True).start()
+
+
 PRESETS = {
     "fast": {"temperature": 0.1, "max_tokens": 2048},
     "deliberate": {"temperature": 0.2, "max_tokens": 4096},
@@ -69,6 +96,7 @@ class REPL:
         """Start the interactive REPL with OMP style."""
         TerminalUX.banner(provider=self.provider, model=self.model)
         TerminalUX.info("Commands: /help, /plan, /provider, /model, /preset, /yolo, /clear, /exit")
+        _announce_update()
         print()
         while True:
             try:
