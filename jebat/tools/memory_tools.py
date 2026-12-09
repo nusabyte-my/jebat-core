@@ -10,8 +10,12 @@ import asyncio
 from pathlib import Path
 from typing import Any
 
-from jebat.core.memory import MemoryLayer, MemoryManager
+from jebat.core.memory import MemoryImportance, MemoryLayer, MemoryManager, MemoryMetadata
 from jebat.tools import register_tool
+
+# Shared with AutoMimpi: traces must carry this tag to be seen by the project's
+# own dream/analyze cycle (see jebat/tools/automimpi_tools.py PROJECT_TAG).
+PROJECT_TAG = "project"
 
 MEMORY_BASE_DIR = Path.home() / ".jebat" / "memory"
 
@@ -74,16 +78,38 @@ async def memory_store(
     }
     layer = layer_map.get(category, MemoryLayer.M2_SEMANTIC)
 
+    # Project-scope the fact. AutoMimpi's dream/analyze read only traces tagged
+    # `project:<name>` (and matching `context.project_root`), so an untagged
+    # fact was invisible to the project's own consolidation while still leaking
+    # into every other project's global reads. Mirror project_remember.
+    project_root = Path.cwd().resolve()
+    project = project_root.name or "workspace"
+    importance_enum = {
+        "critical": MemoryImportance.CRITICAL,
+        "high": MemoryImportance.HIGH,
+        "medium": MemoryImportance.MEDIUM,
+        "low": MemoryImportance.LOW,
+    }.get(importance, MemoryImportance.MEDIUM)
+    metadata = MemoryMetadata(
+        user_id="default",
+        source="memory_store",
+        tags=[PROJECT_TAG, f"project:{project}", f"category:{category}"],
+        importance=importance_enum,
+        context={"project_root": str(project_root)},
+    )
+
     try:
         memory_id = await mgr.store(
             content=content,
             layer=layer,
+            metadata=metadata,
         )
         return {
             "status": "stored",
             "memory_id": memory_id,
             "category": category,
             "layer": layer.value,
+            "project": project,
             "quality": 1.0,
             "content_preview": content[:100],
         }
