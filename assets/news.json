@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09T04:09:35+00:00",
+  "updated": "2026-12-09T10:09:40+00:00",
   "cve": [
     {
       "id": "CVE-2026-145693",
@@ -74,13 +74,31 @@
   ],
   "ai": [
     {
-      "title": "The Datasette JSON API (Datasette Advent Day 8)",
-      "url": "https://simonwillison.net/2026/Dec/8/the-datasette-json-api/",
+      "title": "Unclear ownership and superficial security checks leave companies weeks behind AI-driven attackers, SACR finds",
+      "url": "https://the-decoder.com/unclear-ownership-and-superficial-security-checks-leave-companies-weeks-behind-ai-driven-attackers-sacr-finds/",
+      "source": "The Decoder",
+      "date": "2026-12-09T09:49+00:00",
+      "category": "Security & safety",
+      "quote": "Autonomous AI agents have turned vulnerability discovery into a commodity, but companies are still weeks behind on fixes.",
+      "summary": "SACR reports companies are weeks behind AI-driven attackers due to unclear ownership and superficial security checks."
+    },
+    {
+      "title": "datasette 1.0a48",
+      "url": "https://simonwillison.net/2026/Dec/9/datasette/",
       "source": "Simon Willison",
-      "date": "2026-12-08T23:58+00:00",
+      "date": "2026-12-09T05:52+00:00",
       "category": "Products & tools",
-      "quote": "",
-      "summary": "A video introduces Datasette 1.0 alpha JSON API for reading and modifying data with API key authentication."
+      "quote": "Release: datasette 1.0a48 Another substantial feature release for the Datasette alpha series: A new table filter form, which now includes autocomplete search against foreign keys and common values.",
+      "summary": "Datasette 1.0a48 released with new features including improved table filtering, API token creation, and CSV import options."
+    },
+    {
+      "title": "dbshare.town publishes SQLite databases via AT Protocol and Bluesky",
+      "url": "https://simonwillison.net/2026/Dec/9/dbshare-town/",
+      "source": "Simon Willison",
+      "date": "2026-12-09T04:01+00:00",
+      "category": "Products & tools",
+      "quote": "dbshare.town by Alex Garcia is a neat new platform for sharing SQLite databases on top of Bluesky's AT Protocol distributed social network.",
+      "summary": ""
     },
     {
       "title": "Odyssey\u2019s path to real-time world model inference on Amazon EC2 P6-B200",
@@ -119,15 +137,6 @@
       "summary": "CentralSquare Technologies conducted five AWS workshops applying AI-driven development methods using Kiro, Claude Code, and Amazon Bedrock."
     },
     {
-      "title": "Microsoft president says AI models converse using \"language\" humans don't understand",
-      "url": "https://arstechnica.com/security/2026/12/msft-president-says-ai-models-converse-using-language-humans-dont-understand/",
-      "source": "Ars Technica",
-      "date": "2026-12-08T19:44+00:00",
-      "category": "Products & tools",
-      "quote": "Executive floats pre-release testing or halting of models \"deemed too dangerous.\"",
-      "summary": ""
-    },
-    {
       "title": "New York Times sues SpaceX over Grok copyright infringement",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1051811/nyt-sues-elon-musks-spacex-grok-copyright",
       "source": "The Verge AI",
@@ -153,18 +162,72 @@
       "category": "Security & safety",
       "quote": "Learn how to enforce content safety on an agent and a tool behind an Amazon Bedrock AgentCore Gateway.",
       "summary": "Amazon Bedrock uses policies and guardrails to enforce content safety by evaluating and blocking harmful requests and outputs at the gateway boundary."
-    },
-    {
-      "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
-      "url": "https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/",
-      "source": "Ars Technica",
-      "date": "2026-12-04T20:37+00:00",
-      "category": "Security & safety",
-      "quote": "Co-founder\u2019s lawsuit accuses Foundation\u2019s CEO of being a \u201cserial fraudster.\u201d",
-      "summary": "Co-founder sues former CEO of Foundation for serial fraud following company collapse."
     }
   ],
   "news": [
+    {
+      "title": "Enterprise Patch Tuesday: Adobe, Fortra, Ivanti, Nvidia Fix Vulnerabilities",
+      "url": "https://www.securityweek.com/enterprise-patch-tuesday-adobe-fortra-ivanti-nvidia-fix-vulnerabilities/",
+      "source": "SecurityWeek",
+      "date": "2026-12-09T09:11+00:00",
+      "category": "",
+      "quote": "Adobe, Arista, Fortra, Ivanti, Nvidia, and WatchGuard released their Patch Tuesday security advisories.",
+      "summary": ""
+    },
+    {
+      "title": "IIS2Bleed: Researchers Turn 7.5-Rated Windows Flaw Into Unauthenticated RCE on IIS Servers",
+      "url": "https://thehackernews.com/2026/12/iis2bleed-researchers-turn-75-rated.html",
+      "source": "The Hacker News",
+      "date": "2026-12-09T07:04+00:00",
+      "category": "",
+      "quote": "A flaw in HTTP.sys, the Windows driver that answers web requests for IIS, can leak a server's memory to anyone who can reach it over the network.",
+      "summary": ""
+    },
+    {
+      "title": "Microsoft Patches Critical ASP.NET Flaw (9.8) Enabling Unauthenticated RCE via One HTTP Request",
+      "url": "https://thehackernews.com/2026/12/critical-microsoft-aspnet-flaw-enables.html",
+      "source": "The Hacker News",
+      "date": "2026-12-09T06:42+00:00",
+      "category": "",
+      "quote": "Microsoft fixed the flaw, tracked as CVE-2026-142748 and called NemesIIS, in yesterday's monthly security updates.",
+      "summary": ""
+    },
+    {
+      "title": "Microsoft Patches Record 1,329 Security Flaws as Hackers Actively Exploit Two of Them",
+      "url": "https://thehackernews.com/2026/12/microsoft-patches-record-1329-security.html",
+      "source": "The Hacker News",
+      "date": "2026-12-09T06:22+00:00",
+      "category": "",
+      "quote": "Microsoft closed out 2026 with fixes for a record 1,329 security flaws in its products, including two vulnerabilities that have been flagged as publicly known at the time of the release.",
+      "summary": ""
+    },
+    {
+      "title": "Ivanti, SAP, and WatchGuard Patch Critical Flaws, Including Three CVSS 10.0 Bugs Requiring No Login",
+      "url": "https://thehackernews.com/2026/12/ivanti-sap-and-watchguard-patch.html",
+      "source": "The Hacker News",
+      "date": "2026-12-09T06:22+00:00",
+      "category": "",
+      "quote": "Ivanti, SAP, and WatchGuard released patches yesterday for critical flaws in their enterprise software and firewalls, including three rated a maximum 10.0 on the CVSS scale that need no login to exploit.",
+      "summary": ""
+    },
+    {
+      "title": "OpenWrt shrinks security support window, citing its small and part-time team",
+      "url": "https://www.theregister.com/security/2026/12/09/openwrt-shrinks-security-support-window-citing-its-small-and-part-time-team/5315472",
+      "source": "The Register",
+      "date": "2026-12-09T06:17+00:00",
+      "category": "",
+      "quote": "This is not great news, given the open-source router OS is widely used by commercial vendors",
+      "summary": ""
+    },
+    {
+      "title": "Anthropic Bans Use of Claude AI to Develop New Attacks on Widely Used Cryptography",
+      "url": "https://thehackernews.com/2026/12/anthropic-bans-use-of-claude-ai-to.html",
+      "source": "The Hacker News",
+      "date": "2026-12-09T04:52+00:00",
+      "category": "",
+      "quote": "Anthropic on Tuesday announced new safeguards and updated its usage policy to bar its Claude artificial intelligence (AI) models from being used to develop new methods that could be used to break cryptography.",
+      "summary": ""
+    },
     {
       "title": "South Korea, Singapore, Hong Kong Scramble Following Financial Breaches",
       "url": "https://www.darkreading.com/cyberattacks-data-breaches/south-korea-singapore-hong-kong-scramble-financial-breaches",
@@ -190,69 +253,6 @@
       "date": "2026-12-09T00:42+00:00",
       "category": "",
       "quote": "Microsoft today released updates to plug more than 1,300 security holes in Windows and related software, the second-largest Patch Tuesday ever for Redmond.",
-      "summary": ""
-    },
-    {
-      "title": "Microsoft Closes 2026 With 1,300+ Patch Tuesday Fixes",
-      "url": "https://www.darkreading.com/vulnerabilities-threats/microsoft-2026-1300-patch-tuesday-fixes",
-      "source": "Dark Reading",
-      "date": "2026-12-08T22:35+00:00",
-      "category": "",
-      "quote": "December's release included patches for two zero-days under active exploitation and a critical .Net flaw dubbed \"NemesIIS.\"",
-      "summary": ""
-    },
-    {
-      "title": "Final Patch Tuesday of 2026 puts Microsoft on the naughty list with 1,329 CVEs, 2 zero-days",
-      "url": "https://www.theregister.com/patches/2026/12/08/final-patch-tuesday-of-2026-puts-microsoft-on-the-naughty-list-with-1329-cves-2-zero-days/5315419",
-      "source": "The Register",
-      "date": "2026-12-08T21:46+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Microsoft released patches for 1,329 vulnerabilities in its final Patch Tuesday update of 2026."
-    },
-    {
-      "title": "Insecure, Vibe-Coded MCP Servers Are Jeopardizing the AI Ecosystem",
-      "url": "https://www.darkreading.com/vulnerabilities-threats/insecure-vibe-coded-mcp-servers-jeopardizing-ai-ecosystem",
-      "source": "Dark Reading",
-      "date": "2026-12-08T21:38+00:00",
-      "category": "",
-      "quote": "Researchers found more than 100 vulnerabilities in widely used MCP servers, which can give threat actors the ability to manipulate AI systems and infiltrate corporate networks.",
-      "summary": ""
-    },
-    {
-      "title": "Massive GitHub Infostealer Campaign Faked Legitimacy for Months",
-      "url": "https://www.darkreading.com/application-security/github-infostealer-campaign-faked-legitimacy-months",
-      "source": "Dark Reading",
-      "date": "2026-12-08T21:19+00:00",
-      "category": "",
-      "quote": "A sprawling Mops Stealer campaign spent months building up fake GitHub activity before unleashing more than 3,500 malicious repositories in less than a day.",
-      "summary": ""
-    },
-    {
-      "title": "Microsoft\u2019s December Patches Fix 1,300 Flaws but Not the Exchange Zero-Day",
-      "url": "https://www.securityweek.com/microsofts-december-patches-fix-1300-flaws-but-not-the-exchange-zero-day/",
-      "source": "SecurityWeek",
-      "date": "2026-12-08T18:58+00:00",
-      "category": "",
-      "quote": "Two of the vulnerabilities fixed with the latest Patch Tuesday updates have been publicly disclosed.",
-      "summary": ""
-    },
-    {
-      "title": "Nine-year-old Linux kernel bug could let attackers snoop, hijack network traffic",
-      "url": "https://www.theregister.com/security/2026/12/08/nine-year-old-linux-kernel-bug-could-let-attackers-snoop-hijack-network-traffic/5315371",
-      "source": "The Register",
-      "date": "2026-12-08T18:46+00:00",
-      "category": "",
-      "quote": "Here's hoping you're in a kernel update-level holiday lull right about now",
-      "summary": ""
-    },
-    {
-      "title": "Ready, Set, Remediate! Lessons From the Outlook Outage & Beyond",
-      "url": "https://www.darkreading.com/cybersecurity-operations/lessons-outlook-outage-remediate-fast",
-      "source": "Dark Reading",
-      "date": "2026-12-08T18:37+00:00",
-      "category": "",
-      "quote": "Amid mounting outages and increased downtime, cybersecurity professionals weigh in on how security operations teams can keep pace with the velocity of this new normal.",
       "summary": ""
     }
   ],
