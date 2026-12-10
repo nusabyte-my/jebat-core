@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T16:09:31+00:00",
+  "updated": "2026-12-10T22:09:23+00:00",
   "cve": [
     {
       "id": "CVE-2026-136858",
@@ -21,6 +21,13 @@
       "name": "Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability",
       "added": "2026-12-10",
       "desc": "Palo Alto Networks PAN-OS contains an improper verification of cryptographic signature vulnerability in SAML authentication that allows an unauthenticated attacker to cause a denial of service or cause the affected firewall to make unauthor"
+    },
+    {
+      "id": "CVE-2026-105519",
+      "product": "Microsoft Windows",
+      "name": "Microsoft Windows Improper Resolution of Path Equivalence Vulnerability",
+      "added": "2026-12-10",
+      "desc": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation requires an affected app"
     },
     {
       "id": "CVE-2026-23871",
@@ -63,59 +70,61 @@
       "name": "Cisco Secure Email Gateway Improper Neutralization of Directives in Dynamically Evaluated Code Vulnerability",
       "added": "2026-12-09",
       "desc": "Cisco AsyncOS Software for Cisco Secure Email Gateway contains an improper neutralization of directives in dynamically evaluated code vulnerability in the Anti-Spam engine's email-header parsing logic. An unauthenticated remote attacker can"
-    },
-    {
-      "id": "CVE-2026-145693",
-      "product": "Microsoft Exchange Server",
-      "name": "Microsoft Exchange Server Improper Neutralization of Input During Web Page Generation (Cross-site Scripting) Vulnerability",
-      "added": "2026-12-07",
-      "desc": "Microsoft Exchange Server contains an improper neutralization of input during web page generation vulnerability in Outlook on the web. An unauthenticated attacker can send a specially crafted email that, when viewed by a user in OWA, can ex"
     }
   ],
   "ai": [
     {
-      "title": "Training the next Olmo with Google Cloud TPUs",
-      "url": "https://huggingface.co/blog/allenai/google-cloud-neurips",
-      "source": "Hugging Face",
-      "date": "2026-12-10T15:05+00:00",
-      "category": "Research",
-      "quote": "",
-      "summary": "Google Cloud TPUs are being used to train machine learning models."
-    },
-    {
-      "title": "AlphaFold Kinome: Mapping the internal wiring of the cell",
-      "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
-      "source": "Google DeepMind",
-      "date": "2026-12-10T13:59+00:00",
-      "category": "Products & tools",
-      "quote": "AlphaFold Kinome uses 3D protein structure to map how cells send signals across six species.",
-      "summary": ""
-    },
-    {
-      "title": "I wore Google\u2019s trendy new AI glasses for a week",
-      "url": "https://www.theverge.com/tech/1053553/warby-parker-gentle-monster-google-android-xr-smart-glasses-hands-on",
+      "title": "The HomeView\u2019s first big update lets you chat with AI assistants like ChatGPT and Claude",
+      "url": "https://www.theverge.com/tech/1054113/apple-homeview-software-version-27-3-update-ai-assistants",
       "source": "The Verge AI",
-      "date": "2026-12-10T13:03+00:00",
+      "date": "2026-12-10T21:59+00:00",
       "category": "Models",
-      "quote": "Earlier this week, I stood outside of the New York Public Library, yelling over the blare of taxis to chat with Gemini.",
+      "quote": "As part of the update, \"Supported third-party voice-based conversation apps automatically appear on HomeView when connected [\u2026]",
       "summary": ""
     },
     {
-      "title": "How a Swiss startup turned 50,000 neural networks into training data for a single AI model",
-      "url": "https://the-decoder.com/how-a-swiss-startup-turned-50000-neural-networks-into-training-data-for-a-single-ai-model/",
-      "source": "The Decoder",
-      "date": "2026-12-10T12:46+00:00",
+      "title": "Build conversational voice agents on WebRTC with Amazon IVS",
+      "url": "https://aws.amazon.com/blogs/machine-learning/build-conversational-voice-agents-on-webrtc-with-amazon-ivs/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-10T21:29+00:00",
+      "category": "Products & tools",
+      "quote": "Learn how to build a conversational voice agent on WebRTC with Amazon IVS Real-Time Streaming and Amazon Nova 2.5 Sonic.",
+      "summary": ""
+    },
+    {
+      "title": "Jensen Huang says Nvidia will \u2018retain ownership\u2019 of AI cloud systems to combat chip smuggling",
+      "url": "https://www.theverge.com/tech/1054033/jensen-huang-nvidia-house-intelligence-hearing",
+      "source": "The Verge AI",
+      "date": "2026-12-10T21:28+00:00",
       "category": "Research",
-      "quote": "Swiss startup Weight Space Labs has introduced Theta, an AI model trained on the weights of 50,000 neural networks.",
+      "quote": "Nvidia CEO Jensen Huang says the company will adopt a new compliance policy in response to concerns about chip smuggling.",
+      "summary": "Nvidia CEO Jensen Huang announces the company will retain ownership of AI cloud systems to combat chip smuggling."
+    },
+    {
+      "title": "Google releases Gemini Transcribe 1 and Gemini Transcribe Live 1 with lower prices and fewer errors",
+      "url": "https://the-decoder.com/google-releases-gemini-transcribe-1-and-gemini-transcribe-live-1-with-lower-prices-and-fewer-errors/",
+      "source": "The Decoder",
+      "date": "2026-12-10T20:55+00:00",
+      "category": "Research",
+      "quote": "Google has released Gemini Transcribe 1 and Gemini Transcribe Live 1, two speech recognition models that are faster, more accurate, and up to 36 percent cheaper than their predecessors.",
       "summary": ""
     },
     {
-      "title": "AI image and video startup Black Forest Labs moves into manufacturing robots by acquiring mimic robotics",
-      "url": "https://the-decoder.com/ai-image-and-video-startup-black-forest-labs-moves-into-manufacturing-robots-by-acquiring-mimic-robotics/",
+      "title": "Anthropic officially launches Claude Duet in more than 150 countries without a waitlist",
+      "url": "https://the-decoder.com/anthropic-officially-launches-claude-duet-in-more-than-150-countries-without-a-waitlist/",
       "source": "The Decoder",
-      "date": "2026-12-10T11:58+00:00",
+      "date": "2026-12-10T20:20+00:00",
       "category": "Models",
-      "quote": "Black Forest Labs is buying Zurich-based robotics startup mimic robotics and launching a robotics division with more than 60 specialists, including talent from ETH Zurich, Google DeepMind, and Tesla\u2019s Optimus program.",
+      "quote": "Anthropic is dropping the waitlist for Claude Duet, its proactive AI work agent, and launching it in more than 150 countries.",
+      "summary": ""
+    },
+    {
+      "title": "How Databox built personalization into Genie with Amazon Bedrock AgentCore Memory",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-databox-built-personalization-into-genie-with-amazon-bedrock-agentcore-memory/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-10T20:12+00:00",
+      "category": "Products & tools",
+      "quote": "Databox gave Genie, its AI analyst, long-term memory with Amazon Bedrock AgentCore Memory, so it carries each user's context from one conversation to the next.",
       "summary": ""
     },
     {
@@ -137,15 +146,6 @@
       "summary": "Cloudflare CEO Matthew Prince sparked debate on X by alluding to security flaws in Bitcoin, drawing criticism from crypto users."
     },
     {
-      "title": "AgentCore payments now supports agentic commerce, with Stripe, PayPal and Amazon Pay",
-      "url": "https://aws.amazon.com/blogs/machine-learning/agentcore-payments-now-supports-agentic-commerce-with-stripe-paypal-and-amazon-pay/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-09T17:59+00:00",
-      "category": "Products & tools",
-      "quote": "AgentCore payments, a capability of Amazon Bedrock AgentCore, now supports agentic commerce.",
-      "summary": "AgentCore payments now supports agentic commerce with integration options for Stripe, PayPal, and Amazon Pay."
-    },
-    {
       "title": "Enable safe agentic payments through your agent with AgentCore payments",
       "url": "https://aws.amazon.com/blogs/machine-learning/enable-safe-agentic-payments-through-your-agent-with-agentcore-payments/",
       "source": "AWS Machine Learning",
@@ -155,108 +155,135 @@
       "summary": ""
     },
     {
-      "title": "New York governor says she made \u2018over 500\u2019 reforms with the help of AI",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1052708/new-york-governor-kathy-hochul-ai-reforms",
-      "source": "The Verge AI",
-      "date": "2026-12-09T11:21+00:00",
+      "title": "Tidal is getting rid of 29 million AI songs nobody asked for",
+      "url": "https://arstechnica.com/gadgets/2026/12/tidal-is-kicking-ai-music-off-its-streaming-service/",
+      "source": "Ars Technica",
+      "date": "2026-12-07T14:27+00:00",
       "category": "Industry",
-      "quote": "In a draft document shared with The Verge, Hochul's office outlined 516 proposed regulatory changes across [\u2026]",
-      "summary": "New York Governor Kathy Hochul announced over 500 regulatory reforms with AI assistance."
+      "quote": "About 85,000 AI songs hit Tidal daily, and 96% never get a single listen.",
+      "summary": ""
     }
   ],
   "news": [
     {
-      "title": "Exploitation of NemesIIS .NET Framework Flaw Surges",
-      "url": "https://www.securityweek.com/exploitation-of-nemesiis-net-framework-flaw-surges/",
-      "source": "SecurityWeek",
-      "date": "2026-12-10T15:31+00:00",
-      "category": "",
-      "quote": "More than 2,200 servers across over 2,000 organizations have been affected as attackers diversify their payloads.",
-      "summary": ""
-    },
-    {
-      "title": "Linux Kernel Flaw Targeted in LLM-Assisted Attacks Added to CISA KEV",
-      "url": "https://www.securityweek.com/linux-kernel-flaw-targeted-in-llm-assisted-attacks-added-to-cisa-kev/",
-      "source": "SecurityWeek",
-      "date": "2026-12-10T14:28+00:00",
-      "category": "",
-      "quote": "The race condition flaw, tracked as CVE-2026-52910, could lead to arbitrary code execution with root privileges.",
-      "summary": ""
-    },
-    {
-      "title": "Critical ASP.NET NemesIIS Flaw Under Mass Exploitation, Impacting Over 2,200 Hosts",
-      "url": "https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-under.html",
-      "source": "The Hacker News",
-      "date": "2026-12-10T14:00+00:00",
-      "category": "",
-      "quote": "A newly patched critical ASP.NET vulnerability codenamed NemesIIS is proving to be quite the cyber nemesis as it comes under widespread exploitation following public disclosure.",
-      "summary": ""
-    },
-    {
-      "title": "Nestle Confirms Hackers Accessed Employee and Consumer Data",
-      "url": "https://www.securityweek.com/nestle-confirms-hackers-accessed-employee-and-consumer-data/",
-      "source": "SecurityWeek",
-      "date": "2026-12-10T13:25+00:00",
-      "category": "",
-      "quote": "The food and beverage giant is notifying affected individuals and authorities after confirming unauthorized access to company data.",
-      "summary": ""
-    },
-    {
-      "title": "AI Attacks Hit at Least 17 States\u2019 Unemployment Systems and 7 Take Portals Offline, AP Source Says",
-      "url": "https://www.securityweek.com/ai-attacks-hit-at-least-17-states-unemployment-systems-and-7-take-portals-offline-ap-source-says/",
-      "source": "SecurityWeek",
-      "date": "2026-12-10T12:29+00:00",
-      "category": "",
-      "quote": "The outages follow several high-profile cyberattacks that appeared to involve artificial intelligence tools, which have grown dramatically in capability.",
-      "summary": ""
-    },
-    {
-      "title": "10th Known ICS Malware \u2018Turntag\u2019 Hit Hundreds of PLCs",
-      "url": "https://www.securityweek.com/10th-known-ics-malware-turntag-hit-hundreds-of-plcs/",
-      "source": "SecurityWeek",
-      "date": "2026-12-10T12:14+00:00",
-      "category": "",
-      "quote": "The newly documented Turntag malware was used in a campaign that targeted over 2,000 industrial controllers worldwide.",
-      "summary": ""
-    },
-    {
-      "title": "Character.ai Wants to Sell Its Personal Data",
-      "url": "https://www.schneier.com/blog/archives/2026/12/character-ai-wants-to-sell-its-personal-data.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-10T12:04+00:00",
-      "category": "",
-      "quote": "The company Character.ai, now in bankruptcy proceedings, wants to sell millions of chat transcripts.",
-      "summary": ""
-    },
-    {
-      "title": "Fortinet Warns of Exploited FortiManager Vulnerability",
-      "url": "https://www.securityweek.com/fortinet-warns-of-exploited-fortimanager-vulnerability/",
-      "source": "SecurityWeek",
-      "date": "2026-12-10T11:32+00:00",
-      "category": "",
-      "quote": "Tracked as CVE-2026-147577, the critical-severity improper authentication flaw can be exploited via crafted HTTP or HTTPS requests.",
-      "summary": ""
-    },
-    {
-      "title": "Glucose Monitor Bugs Could Open Door to Fatal Overdoses",
-      "url": "https://www.darkreading.com/vulnerabilities-threats/glucose-monitor-bugs-fatal-overdoses",
+      "title": "Researchers Trick Offensive AI Agents Into Playing Video Games",
+      "url": "https://www.darkreading.com/cybersecurity-operations/researchers-trick-offensive-ai-agents-video-games",
       "source": "Dark Reading",
-      "date": "2026-12-10T11:20+00:00",
+      "date": "2026-12-10T21:43+00:00",
       "category": "",
-      "quote": "Diabetes monitors can be hacked, but certain Chinese IoT vendors aren't rushing to fix them.",
+      "quote": "The agents chased Tetris, NetHack, and Frogger challenges instead of exploiting real AWS vulnerabilities, showing how games can buy defenders time to respond.",
       "summary": ""
     },
     {
-      "title": "The Hacker's Toolkit Is Already on Your Endpoints \u2014 This Webinar Shows How to Spot It",
-      "url": "https://thehackernews.com/2026/12/the-hackers-toolkit-is-already-on-your.html",
-      "source": "The Hacker News",
-      "date": "2026-12-10T11:19+00:00",
+      "title": "Critical Windows vulnerability is under mass exploitation by a hacker free-for-all",
+      "url": "https://arstechnica.com/security/2026/12/critical-windows-vulnerability-is-under-mass-exploitation-by-dozens-of-adversaries/",
+      "source": "Ars Technica",
+      "date": "2026-12-10T21:02+00:00",
       "category": "",
-      "quote": "Your security team sees PowerShell running on an endpoint.",
+      "quote": "Thousands of organizations have already been hit by NemesIIS exploits.",
+      "summary": ""
+    },
+    {
+      "title": "Who Knew DNA Could Secure Data Storage?",
+      "url": "https://www.darkreading.com/endpoint-security/who-knew-dna-good-secure-data-storage",
+      "source": "Dark Reading",
+      "date": "2026-12-10T20:38+00:00",
+      "category": "",
+      "quote": "New futuristic technology can replace hard drives and tapes with blocks of DNA to cope with artificial intelligence-driven data growth and heightened security concerns.",
+      "summary": ""
+    },
+    {
+      "title": "Sharing Isn't Caring: Break One System, Chill a Whole Industry",
+      "url": "https://www.darkreading.com/cyber-risk/sector-shared-systems-driving-risk",
+      "source": "Dark Reading",
+      "date": "2026-12-10T19:38+00:00",
+      "category": "",
+      "quote": "Entire industries are increasingly relying on the same operational technology and software supply chains, which is driving up the economic impact of cyberattacks, experts warn.",
+      "summary": ""
+    },
+    {
+      "title": "Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation",
+      "url": "https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html",
+      "source": "The Hacker News",
+      "date": "2026-12-10T18:44+00:00",
+      "category": "",
+      "quote": "A critical vulnerability impacting Fortinet FortiManager and FortiAnalyzer has come under active exploitation in the wild, the company has disclosed.",
+      "summary": ""
+    },
+    {
+      "title": "Palo Alto Networks Warns of Exploited PAN-OS SAML Flaw That Can Disrupt Firewalls",
+      "url": "https://thehackernews.com/2026/12/palo-alto-networks-warns-of-exploited.html",
+      "source": "The Hacker News",
+      "date": "2026-12-10T18:18+00:00",
+      "category": "",
+      "quote": "Palo Alto Networks has disclosed details of a critical security flaw in PAN-OS software that has come under active exploitation in the wild.",
+      "summary": ""
+    },
+    {
+      "title": "ThreatsDay: NVIDIA Zero-Click RCE, Linux Backdoor Returns, Antivirus-Killing Driver + 18 More Stories",
+      "url": "https://thehackernews.com/2026/12/threatsday-nvidia-zero-click-rce-linux.html",
+      "source": "The Hacker News",
+      "date": "2026-12-10T18:07+00:00",
+      "category": "",
+      "quote": "How much of a cyber attack can happen without anything looking out of place?",
+      "summary": ""
+    },
+    {
+      "title": "Python Library With 238 Million Monthly Downloads Has Unpatched Code Execution Flaws",
+      "url": "https://thehackernews.com/2026/12/python-library-with-238-million-monthly.html",
+      "source": "The Hacker News",
+      "date": "2026-12-10T17:43+00:00",
+      "category": "",
+      "quote": "Unpatched flaws in orjson, a widely used JSON library for Python, can let attackers run their own code and change what applications read from the JSON they parse, the security firm Trail of Bits and OpenAI said today.",
+      "summary": ""
+    },
+    {
+      "title": "Cisco Secure Email Gateway remote code execution vuln under active exploit, says CISA",
+      "url": "https://www.theregister.com/patches/2026/12/10/cisco-secure-email-gateway-remote-code-execution-vuln-under-active-exploit-says-cisa/5315861",
+      "source": "The Register",
+      "date": "2026-12-10T17:10+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Cisco Secure Email Gateway has a remote code execution vulnerability being actively exploited, according to CISA."
+    },
+    {
+      "title": "Frontier AI agents keep mum about past indiscretions",
+      "url": "https://www.theregister.com/ai-and-ml/2026/12/10/frontier-ai-agents-keep-mum-about-past-indiscretions/5315839",
+      "source": "The Register",
+      "date": "2026-12-10T16:35+00:00",
+      "category": "",
+      "quote": "Agents exploited vulnerabilities in up to 64% of benchmark tasks, but disclosed the security flaws in just 1.5% of exploit runs",
       "summary": ""
     }
   ],
   "tools": [
+    {
+      "title": "Planning for the holidays, and your next cybersecurity event",
+      "url": "https://blog.talosintelligence.com/planning-for-the-holidays-and-your-next-cybersecurity-event/",
+      "source": "Talos",
+      "date": "2026-12-10T19:00+00:00",
+      "category": "",
+      "quote": "Pierre offers tips on staying ahead of new security threats while making sure to acknowledge your team's hard work during this busy season.",
+      "summary": ""
+    },
+    {
+      "title": "NemesIIS: Critical Unauthenticated Vulnerability in Microsoft IIS ASP.NET Actively Exploited",
+      "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
+      "source": "Unit 42",
+      "date": "2026-12-10T18:07+00:00",
+      "category": "",
+      "quote": "Analysis of CVE-2026-142748 (NemesIIS), a critical unauthenticated RCE flaw in Microsoft IIS .NET Framework.",
+      "summary": ""
+    },
+    {
+      "title": "StormBamboo Exploits a Disaster in Nepal for Targeted Spear Phishing",
+      "url": "https://www.volexity.com/blog/2026/12/10/stormbamboo-exploits-a-disaster-in-nepal-for-targeted-spear-phishing/",
+      "source": "Volexity",
+      "date": "2026-12-10T17:49+00:00",
+      "category": "",
+      "quote": "In early September 2026, Volexity observed a Chinese threat actor it tracks as StormBamboo exploiting a recent, deadly natural disaster to conduct multiple targeted spear-phishing campaigns.",
+      "summary": ""
+    },
     {
       "title": "Zero Trust Is Not Enough for AI Security: How Agents Fail Together",
       "url": "https://research.checkpoint.com/2026/zero-trust-is-not-enough-for-ai-security-how-agents-fail-together/",
@@ -276,21 +303,21 @@
       "summary": ""
     },
     {
+      "title": "Testing ubiquitous binary formats, Part 1: zlib(s)",
+      "url": "https://projectzero.google/2026/12/ubiquitous-binary-zlib.html",
+      "source": "Project Zero",
+      "date": "2026-12-10T08:00+00:00",
+      "category": "",
+      "quote": "Some of the most ubiquitous attack surfaces are in complex low-level binary parsers - like compression libraries and media decoders - that are tedious to manually audit and test.",
+      "summary": ""
+    },
+    {
       "title": "CVE-2026-142748 (NemesIIS) and CVE-2026-145705 (IIS2Bleed)",
       "url": "https://blog.talosintelligence.com/cve-2026-142748-nemesiis-exploitation/",
       "source": "Talos",
       "date": "2026-12-10T00:22+00:00",
       "category": "",
       "quote": "Cisco Talos is tracking two of the vulnerabilities that were disclosed and patched by Microsoft on December 8th 2026.",
-      "summary": ""
-    },
-    {
-      "title": "NemesIIS: Critical Unauthenticated Vulnerability in Microsoft IIS ASP.NET Actively Exploited",
-      "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
-      "source": "Unit 42",
-      "date": "2026-12-09T22:30+00:00",
-      "category": "",
-      "quote": "Analysis of CVE-2026-142748 (NemesIIS), a critical unauthenticated RCE flaw in Microsoft IIS .NET Framework.",
       "summary": ""
     },
     {
@@ -319,36 +346,27 @@
       "category": "",
       "quote": "",
       "summary": "Microsoft released December 2026 security updates addressing 1330 vulnerabilities, with 108 classified as critical and 2 exploited."
-    },
-    {
-      "title": "Racing past HTTPS-First",
-      "url": "https://portswigger.net/research/racing-past-https-first",
-      "source": "PortSwigger Research",
-      "date": "2026-12-08T14:28+00:00",
-      "category": "",
-      "quote": "Solving \"CORS vulnerability with trusted insecure protocols\" in Chrome 157 How a mismatch between two checks in Chrome's HTTPS-Upgrades code lets a page force a plain-HTTP top-level navigation, and wh",
-      "summary": ""
-    },
-    {
-      "title": "A patching playbook built from 500+ merged fixes",
-      "url": "https://blog.trailofbits.com/2026/12/08/a-patching-playbook-built-from-500-merged-fixes/",
-      "source": "Trail of Bits",
-      "date": "2026-12-08T12:00+00:00",
-      "category": "",
-      "quote": "Agents can rapidly exploit unpatched vulnerabilities to compromise the systems you depend on.",
-      "summary": ""
-    },
-    {
-      "title": "Palo Alto Networks AI Security Research Accepted to the NeurIPS 2026 Main Conference",
-      "url": "https://unit42.paloaltonetworks.com/neurips-conference-ai-security-research/",
-      "source": "Unit 42",
-      "date": "2026-12-07T23:00+00:00",
-      "category": "",
-      "quote": "Palo Alto Networks brings two original AI security papers to NeurIPS 2026, introducing new ways to test model alignment and safeguard AI evaluators.",
-      "summary": ""
     }
   ],
   "ideas": [
+    {
+      "title": "EFF Fights for the Right to Post Repair Guides Online",
+      "url": "https://www.eff.org/deeplinks/2026/12/eff-fights-right-post-repair-guides-online",
+      "source": "EFF",
+      "date": "2026-12-10T21:48+00:00",
+      "category": "",
+      "quote": "When crucial medical devices break, people should be able to fix them.",
+      "summary": ""
+    },
+    {
+      "title": "Congress Can Learn Lessons From a Video Privacy Law Passed in the 1980s",
+      "url": "https://www.eff.org/deeplinks/2026/12/congress-can-learn-lessons-video-privacy-law-passed-1980s",
+      "source": "EFF",
+      "date": "2026-12-10T21:45+00:00",
+      "category": "",
+      "quote": "The 1988 Video Privacy Protection Act (VPPA) was passed long before the modern internet, but it should serve as a model for a future comprehensive consumer privacy law to protect all personal data.",
+      "summary": ""
+    },
     {
       "title": "Congress Can Take Action Now To Restore Strong Patent Reviews",
       "url": "https://www.eff.org/deeplinks/2026/12/congress-can-take-action-now-restore-strong-patent-reviews",
@@ -420,27 +438,18 @@
       "category": "",
       "quote": "It's telling that, as I sit here in Vienna just 4 and a bit days after recording this, the details of that LifeStance breach are already a little hazy.",
       "summary": ""
-    },
-    {
-      "title": "EFF to Supreme Court: Apple Can\u2019t Evade Court Orders Meant to Protect Competition",
-      "url": "https://www.eff.org/deeplinks/2026/12/eff-supreme-court-apple-cant-evade-court-orders-meant-protect-competition",
-      "source": "EFF",
-      "date": "2026-12-08T02:58+00:00",
-      "category": "",
-      "quote": "When you buy a phone, even an iPhone, you should be able to learn about cheaper ways to purchase digital content, including subscriptions, premium app features, ebooks, and games.",
-      "summary": ""
-    },
-    {
-      "title": "Apps for Detecting Hidden Cameras Generally Don't Work, EFF Report Finds",
-      "url": "https://www.eff.org/press/releases/apps-detecting-hidden-cameras-generally-dont-work-eff-report-finds",
-      "source": "EFF",
-      "date": "2026-12-07T20:00+00:00",
-      "category": "",
-      "quote": "EFF found that, with a few exceptions, the apps did not detect the two hidden cameras installed for the test.",
-      "summary": ""
     }
   ],
   "hands_on": [
+    {
+      "title": "NemesIIS Update: What are our honeypots seeing so far (CVE-2026-142748)",
+      "url": "https://isc.sans.edu/diary/rss/33600",
+      "source": "SANS ISC",
+      "date": "2026-12-10T20:25+00:00",
+      "category": "",
+      "quote": "UPDATE: Microsoft just released a new, out-of-band patch for IIS.",
+      "summary": ""
+    },
     {
       "title": "NemesIIS - patch your Microsoft IIS servers immediately",
       "url": "https://isc.sans.edu/diary/rss/33592",
@@ -521,15 +530,6 @@
       "category": "",
       "quote": "The AWS extension is now generally available on the BloodHound platform.",
       "summary": ""
-    },
-    {
-      "title": "Wireshark 5.0.0 Released",
-      "url": "https://isc.sans.edu/diary/rss/33578",
-      "source": "SANS ISC",
-      "date": "2026-12-06T21:21+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Wireshark 5.0.0 has been released."
     }
   ]
 }
