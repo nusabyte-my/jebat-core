@@ -1,6 +1,27 @@
 {
-  "updated": "2026-12-10T10:09:29+00:00",
+  "updated": "2026-12-10T16:09:31+00:00",
   "cve": [
+    {
+      "id": "CVE-2026-136858",
+      "product": "JetBrains TeamCity",
+      "name": "JetBrains TeamCity Authorization Bypass Through User-Controlled Key Vulnerability",
+      "added": "2026-12-10",
+      "desc": "JetBrains TeamCity On-Premises contains an authorization bypass through user-controlled key vulnerability in build-agent registration that allows an unauthenticated remote attacker to impersonate and take over an authorized build agent. Suc"
+    },
+    {
+      "id": "CVE-2026-147577",
+      "product": "Fortinet FortiAnalyzer and FortiManager",
+      "name": "Fortinet FortiAnalyzer and FortiManager Improper Authentication Vulnerability",
+      "added": "2026-12-10",
+      "desc": "Fortinet FortiAnalyzer and FortiManager contain an improper authentication vulnerability that allows an unauthenticated attacker to execute administrative commands on the affected device via crafted HTTP or HTTPS requests."
+    },
+    {
+      "id": "CVE-2026-0342",
+      "product": "Palo Alto Networks PAN-OS",
+      "name": "Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability",
+      "added": "2026-12-10",
+      "desc": "Palo Alto Networks PAN-OS contains an improper verification of cryptographic signature vulnerability in SAML authentication that allows an unauthenticated attacker to cause a denial of service or cause the affected firewall to make unauthor"
+    },
     {
       "id": "CVE-2026-23871",
       "product": "Meta Platforms WhatsApp",
@@ -49,65 +70,62 @@
       "name": "Microsoft Exchange Server Improper Neutralization of Input During Web Page Generation (Cross-site Scripting) Vulnerability",
       "added": "2026-12-07",
       "desc": "Microsoft Exchange Server contains an improper neutralization of input during web page generation vulnerability in Outlook on the web. An unauthenticated attacker can send a specially crafted email that, when viewed by a user in OWA, can ex"
-    },
-    {
-      "id": "CVE-2026-139934",
-      "product": "Microsoft Azure API Management (APIM)",
-      "name": "Microsoft Azure API Management Incorrect Authorization Vulnerability",
-      "added": "2026-12-04",
-      "desc": "Microsoft Azure API Management contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to send specially crafted requests to affected APIM Classic instances and perform unauthorized administrative op"
-    },
-    {
-      "id": "CVE-2026-80325",
-      "product": "Ping Identity PingIDM",
-      "name": "Ping Identity PingIDM Incorrect Permission Assignment for Critical Resource Vulnerability",
-      "added": "2026-12-04",
-      "desc": "Ping Identity PingIDM contains an incorrect permission assignment for critical resource vulnerability that allows an authenticated user to use policy object validation to execute arbitrary scripts on the IDM server. This could allow a user "
-    },
-    {
-      "id": "CVE-2026-80326",
-      "product": "Ping Identity PingIDM",
-      "name": "Ping Identity PingIDM Improper Preservation of Permissions Vulnerability",
-      "added": "2026-12-04",
-      "desc": "Ping Identity PingIDM contains an improper preservation of permissions vulnerability that allows a lower privileged user to bypass field-level access controls through managed object copying. This could allow a user to obtain elevated privil"
     }
   ],
   "ai": [
     {
-      "title": "Anthropic's unreleased internal model reasoned about how its answers would change future training updates before post-training even started",
-      "url": "https://the-decoder.com/anthropics-unreleased-internal-model-reasoned-about-how-its-answers-would-change-future-training-updates-before-post-training-even-started/",
-      "source": "The Decoder",
-      "date": "2026-12-10T09:27+00:00",
+      "title": "Training the next Olmo with Google Cloud TPUs",
+      "url": "https://huggingface.co/blog/allenai/google-cloud-neurips",
+      "source": "Hugging Face",
+      "date": "2026-12-10T15:05+00:00",
       "category": "Research",
-      "quote": "A new Anthropic study finds that problematic AI behavior emerges as early as pretraining.",
-      "summary": "Anthropic's internal study found that problematic AI behavior can emerge during pretraining, not just after."
+      "quote": "",
+      "summary": "Google Cloud TPUs are being used to train machine learning models."
     },
     {
-      "title": "Meta brings the foundation model approach behind modern AI to brain research",
-      "url": "https://the-decoder.com/meta-brings-the-foundation-model-approach-behind-modern-ai-to-brain-research/",
-      "source": "The Decoder",
-      "date": "2026-12-10T08:32+00:00",
-      "category": "Research",
-      "quote": "Meta FAIR is breaking down device silos in brain research with its new Universal Brain Model, a single foundation model that combines five previously separate recording methods.",
+      "title": "AlphaFold Kinome: Mapping the internal wiring of the cell",
+      "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+      "source": "Google DeepMind",
+      "date": "2026-12-10T13:59+00:00",
+      "category": "Products & tools",
+      "quote": "AlphaFold Kinome uses 3D protein structure to map how cells send signals across six species.",
       "summary": ""
     },
     {
-      "title": "OpenAI says ChatGPT has new interventions for conversations involving a \u2018risk of violence\u2019 to others",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1053443/openai-chatgpt-violent-conversations",
+      "title": "I wore Google\u2019s trendy new AI glasses for a week",
+      "url": "https://www.theverge.com/tech/1053553/warby-parker-gentle-monster-google-android-xr-smart-glasses-hands-on",
       "source": "The Verge AI",
-      "date": "2026-12-09T23:19+00:00",
+      "date": "2026-12-10T13:03+00:00",
       "category": "Models",
-      "quote": "It claims that in testing, accounts with the protections enabled sent 43 percent fewer messages deemed as \"indicating a potential risk of harm to others.\" The [\u2026]",
-      "summary": "OpenAI implemented new safeguards in ChatGPT to reduce conversations involving violence, including warnings, ending chats, and pausing accounts."
+      "quote": "Earlier this week, I stood outside of the New York Public Library, yelling over the blare of taxis to chat with Gemini.",
+      "summary": ""
     },
     {
-      "title": "datasette-llama-server-mac 1.1.1a0",
-      "url": "https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/",
-      "source": "Simon Willison",
-      "date": "2026-12-09T22:58+00:00",
+      "title": "How a Swiss startup turned 50,000 neural networks into training data for a single AI model",
+      "url": "https://the-decoder.com/how-a-swiss-startup-turned-50000-neural-networks-into-training-data-for-a-single-ai-model/",
+      "source": "The Decoder",
+      "date": "2026-12-10T12:46+00:00",
+      "category": "Research",
+      "quote": "Swiss startup Weight Space Labs has introduced Theta, an AI model trained on the weights of 50,000 neural networks.",
+      "summary": ""
+    },
+    {
+      "title": "AI image and video startup Black Forest Labs moves into manufacturing robots by acquiring mimic robotics",
+      "url": "https://the-decoder.com/ai-image-and-video-startup-black-forest-labs-moves-into-manufacturing-robots-by-acquiring-mimic-robotics/",
+      "source": "The Decoder",
+      "date": "2026-12-10T11:58+00:00",
       "category": "Models",
+      "quote": "Black Forest Labs is buying Zurich-based robotics startup mimic robotics and launching a robotics division with more than 60 specialists, including talent from ETH Zurich, Google DeepMind, and Tesla\u2019s Optimus program.",
+      "summary": ""
+    },
+    {
+      "title": "Open, Standardized Reporting for the EU AI Office\u2019s Harmful Manipulation Evaluations",
+      "url": "https://huggingface.co/blog/evaleval-eu-ai-office",
+      "source": "Hugging Face",
+      "date": "2026-12-10T00:00+00:00",
+      "category": "Industry",
       "quote": "",
-      "summary": "datasette-llama-server-mac 1.1.1a0 released, bundling a macOS binary of llama-server for easy model deployment with Datasette."
+      "summary": "The EU AI Office will use standardized reporting for evaluating harmful manipulations."
     },
     {
       "title": "Matthew Prince\u2019s security warning has turned X into crypto vs. Cloudflare",
@@ -137,15 +155,6 @@
       "summary": ""
     },
     {
-      "title": "Agents That Wake Up: How CUGA Listens, Acts and Reports Back",
-      "url": "https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up",
-      "source": "Hugging Face",
-      "date": "2026-12-09T17:04+00:00",
-      "category": "Products & tools",
-      "quote": "",
-      "summary": "CUGA wakes up, listens, acts, and reports back."
-    },
-    {
       "title": "New York governor says she made \u2018over 500\u2019 reforms with the help of AI",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1052708/new-york-governor-kathy-hochul-ai-reforms",
       "source": "The Verge AI",
@@ -153,117 +162,126 @@
       "category": "Industry",
       "quote": "In a draft document shared with The Verge, Hochul's office outlined 516 proposed regulatory changes across [\u2026]",
       "summary": "New York Governor Kathy Hochul announced over 500 regulatory reforms with AI assistance."
-    },
-    {
-      "title": "Join Google and Kaggle\u2019s new AI Evaluation Intensive",
-      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027/",
-      "source": "Google AI",
-      "date": "2026-12-07T18:00+00:00",
-      "category": "Industry",
-      "quote": "",
-      "summary": "Google and Kaggle launch a new AI Evaluation Intensive program."
     }
   ],
   "news": [
     {
-      "title": "The Passport Data of World Leaders Was Exposed by Flaws in Border Systems",
-      "url": "https://www.wired.com/story/passport-data-for-world-leaders-and-top-executives-exposed-by-flaws-in-6-countries-border-systems/",
-      "source": "Wired",
-      "date": "2026-12-10T08:00+00:00",
-      "category": "",
-      "quote": "The vulnerabilities exposed highly sensitive data of millions of travelers, including government officials, top executives, and celebrities\u2014and in some cases could have allowed attackers to alter information.",
-      "summary": ""
-    },
-    {
-      "title": "Cisco Warns of Another Exploited Secure Email Gateway Vulnerability",
-      "url": "https://www.securityweek.com/cisco-warns-of-another-exploited-secure-email-gateway-vulnerability/",
+      "title": "Exploitation of NemesIIS .NET Framework Flaw Surges",
+      "url": "https://www.securityweek.com/exploitation-of-nemesiis-net-framework-flaw-surges/",
       "source": "SecurityWeek",
-      "date": "2026-12-10T07:40+00:00",
+      "date": "2026-12-10T15:31+00:00",
       "category": "",
-      "quote": "The vulnerability, tracked as CVE-2026-131530, can be exploited by an unauthenticated remote attacker to execute arbitrary code with root privileges.",
+      "quote": "More than 2,200 servers across over 2,000 organizations have been affected as attackers diversify their payloads.",
       "summary": ""
     },
     {
-      "title": "Apache Patches Critical HTTP/2 Flaw That Could Allow RCE on Servers Using Reverse DNS Lookups",
-      "url": "https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html",
-      "source": "The Hacker News",
-      "date": "2026-12-10T07:27+00:00",
-      "category": "",
-      "quote": "A critical flaw in Apache HTTP Server's HTTP/2 module allows a remote attacker to corrupt the server's memory, crash one of its child processes, and potentially lead to remote code execution.",
-      "summary": ""
-    },
-    {
-      "title": "Attackers Target Ivanti ITSM Just One Day After Patch Released for CVSS 10.0 RCE Flaw",
-      "url": "https://thehackernews.com/2026/12/attackers-target-ivanti-itsm-just-one.html",
-      "source": "The Hacker News",
-      "date": "2026-12-10T06:41+00:00",
-      "category": "",
-      "quote": "Threat actors have been observed attempting to break into Ivanti IT Service Management (ITSM) and execute arbitrary code, according to telemetry data from Previdian.",
-      "summary": ""
-    },
-    {
-      "title": "F5 Warns of Two Actively Exploited Flaws, Including Critical BIG-IP RCE Vulnerability",
-      "url": "https://thehackernews.com/2026/12/f5-warns-of-two-actively-exploited.html",
-      "source": "The Hacker News",
-      "date": "2026-12-10T06:25+00:00",
-      "category": "",
-      "quote": "Two security vulnerabilities impacting F5 BIG-IP Access Policy Manager (APM), AI Guardrails, and AI Red Team have come under active exploitation, F5 said Wednesday.",
-      "summary": ""
-    },
-    {
-      "title": "Hackers Exploit Cisco Secure Email Gateway Flaw That Can Grant Full Root Access",
-      "url": "https://thehackernews.com/2026/12/hackers-exploit-cisco-secure-email.html",
-      "source": "The Hacker News",
-      "date": "2026-12-10T06:20+00:00",
-      "category": "",
-      "quote": "Cisco has released security updates for a Critical-severity security flaw impacting Secure Email Gateway that has come under active exploitation in the wild.",
-      "summary": ""
-    },
-    {
-      "title": "Australian minister likens cyberattacks to wildfires: manageable but inevitable",
-      "url": "https://www.theregister.com/security/2026/12/10/australian-minister-likens-cyberattacks-to-wildfires-manageable-but-inevitable/5315760",
-      "source": "The Register",
-      "date": "2026-12-10T02:21+00:00",
-      "category": "",
-      "quote": "More hacks roil nation after Woolworths closed web stores and told people to shop with DoorDash \u2026 which got attacked",
-      "summary": ""
-    },
-    {
-      "title": "Nvidia blames ransomware gang's leak on third-party supplier",
-      "url": "https://www.theregister.com/security/2026/12/10/nvidia-blames-ransomware-gangs-leak-on-third-party-supplier/5315739",
-      "source": "The Register",
-      "date": "2026-12-10T00:08+00:00",
-      "category": "",
-      "quote": "The Gentlemen came calling and the AI chipmaker didn't answer",
-      "summary": ""
-    },
-    {
-      "title": "The Hidden Cost of Bias in Cybersecurity",
-      "url": "https://www.securityweek.com/the-hidden-cost-of-bias-in-cybersecurity/",
+      "title": "Linux Kernel Flaw Targeted in LLM-Assisted Attacks Added to CISA KEV",
+      "url": "https://www.securityweek.com/linux-kernel-flaw-targeted-in-llm-assisted-attacks-added-to-cisa-kev/",
       "source": "SecurityWeek",
-      "date": "2026-12-09T23:00+00:00",
+      "date": "2026-12-10T14:28+00:00",
       "category": "",
-      "quote": "Incomplete telemetry, untested controls, and headline-driven priorities can give security teams false confidence and divert resources from the risks their organizations actually face.",
+      "quote": "The race condition flaw, tracked as CVE-2026-52910, could lead to arbitrary code execution with root privileges.",
       "summary": ""
     },
     {
-      "title": "Critical Microsoft 'NemesIIS' Flaw Under Active Exploitation",
-      "url": "https://www.darkreading.com/vulnerabilities-threats/critical-microsoft-nemesiis-flaw-active-exploitation",
+      "title": "Critical ASP.NET NemesIIS Flaw Under Mass Exploitation, Impacting Over 2,200 Hosts",
+      "url": "https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-under.html",
+      "source": "The Hacker News",
+      "date": "2026-12-10T14:00+00:00",
+      "category": "",
+      "quote": "A newly patched critical ASP.NET vulnerability codenamed NemesIIS is proving to be quite the cyber nemesis as it comes under widespread exploitation following public disclosure.",
+      "summary": ""
+    },
+    {
+      "title": "Nestle Confirms Hackers Accessed Employee and Consumer Data",
+      "url": "https://www.securityweek.com/nestle-confirms-hackers-accessed-employee-and-consumer-data/",
+      "source": "SecurityWeek",
+      "date": "2026-12-10T13:25+00:00",
+      "category": "",
+      "quote": "The food and beverage giant is notifying affected individuals and authorities after confirming unauthorized access to company data.",
+      "summary": ""
+    },
+    {
+      "title": "AI Attacks Hit at Least 17 States\u2019 Unemployment Systems and 7 Take Portals Offline, AP Source Says",
+      "url": "https://www.securityweek.com/ai-attacks-hit-at-least-17-states-unemployment-systems-and-7-take-portals-offline-ap-source-says/",
+      "source": "SecurityWeek",
+      "date": "2026-12-10T12:29+00:00",
+      "category": "",
+      "quote": "The outages follow several high-profile cyberattacks that appeared to involve artificial intelligence tools, which have grown dramatically in capability.",
+      "summary": ""
+    },
+    {
+      "title": "10th Known ICS Malware \u2018Turntag\u2019 Hit Hundreds of PLCs",
+      "url": "https://www.securityweek.com/10th-known-ics-malware-turntag-hit-hundreds-of-plcs/",
+      "source": "SecurityWeek",
+      "date": "2026-12-10T12:14+00:00",
+      "category": "",
+      "quote": "The newly documented Turntag malware was used in a campaign that targeted over 2,000 industrial controllers worldwide.",
+      "summary": ""
+    },
+    {
+      "title": "Character.ai Wants to Sell Its Personal Data",
+      "url": "https://www.schneier.com/blog/archives/2026/12/character-ai-wants-to-sell-its-personal-data.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-10T12:04+00:00",
+      "category": "",
+      "quote": "The company Character.ai, now in bankruptcy proceedings, wants to sell millions of chat transcripts.",
+      "summary": ""
+    },
+    {
+      "title": "Fortinet Warns of Exploited FortiManager Vulnerability",
+      "url": "https://www.securityweek.com/fortinet-warns-of-exploited-fortimanager-vulnerability/",
+      "source": "SecurityWeek",
+      "date": "2026-12-10T11:32+00:00",
+      "category": "",
+      "quote": "Tracked as CVE-2026-147577, the critical-severity improper authentication flaw can be exploited via crafted HTTP or HTTPS requests.",
+      "summary": ""
+    },
+    {
+      "title": "Glucose Monitor Bugs Could Open Door to Fatal Overdoses",
+      "url": "https://www.darkreading.com/vulnerabilities-threats/glucose-monitor-bugs-fatal-overdoses",
       "source": "Dark Reading",
-      "date": "2026-12-09T22:52+00:00",
+      "date": "2026-12-10T11:20+00:00",
       "category": "",
-      "quote": "CVE-2026-142748, a remote code execution flaw affecting Microsoft's Internet Information Services (IIS), could have a broad reach across the tech ecosystem.",
+      "quote": "Diabetes monitors can be hacked, but certain Chinese IoT vendors aren't rushing to fix them.",
+      "summary": ""
+    },
+    {
+      "title": "The Hacker's Toolkit Is Already on Your Endpoints \u2014 This Webinar Shows How to Spot It",
+      "url": "https://thehackernews.com/2026/12/the-hackers-toolkit-is-already-on-your.html",
+      "source": "The Hacker News",
+      "date": "2026-12-10T11:19+00:00",
+      "category": "",
+      "quote": "Your security team sees PowerShell running on an endpoint.",
       "summary": ""
     }
   ],
   "tools": [
+    {
+      "title": "Zero Trust Is Not Enough for AI Security: How Agents Fail Together",
+      "url": "https://research.checkpoint.com/2026/zero-trust-is-not-enough-for-ai-security-how-agents-fail-together/",
+      "source": "Check Point Research",
+      "date": "2026-12-10T15:38+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Interconnected AI systems require more than individual zero trust security; systemic vulnerabilities can arise from agent interactions."
+    },
+    {
+      "title": "Unpatched critical vulnerabilities in orjson",
+      "url": "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/",
+      "source": "Trail of Bits",
+      "date": "2026-12-10T12:00+00:00",
+      "category": "",
+      "quote": "Trail of Bits and OpenAI independently found vulnerabilities in the library, and both teams demonstrated code execution in their tests.",
+      "summary": ""
+    },
     {
       "title": "CVE-2026-142748 (NemesIIS) and CVE-2026-145705 (IIS2Bleed)",
       "url": "https://blog.talosintelligence.com/cve-2026-142748-nemesiis-exploitation/",
       "source": "Talos",
       "date": "2026-12-10T00:22+00:00",
       "category": "",
-      "quote": "Cisco Talos is tracking two of the vulnerabilities that were disclosed and patched by Microsoft on December 8 th 2026.",
+      "quote": "Cisco Talos is tracking two of the vulnerabilities that were disclosed and patched by Microsoft on December 8th 2026.",
       "summary": ""
     },
     {
@@ -327,24 +345,6 @@
       "date": "2026-12-07T23:00+00:00",
       "category": "",
       "quote": "Palo Alto Networks brings two original AI security papers to NeurIPS 2026, introducing new ways to test model alignment and safeguard AI evaluators.",
-      "summary": ""
-    },
-    {
-      "title": "7th December\u2013 Threat Intelligence Report",
-      "url": "https://research.checkpoint.com/2026/7th-december-threat-intelligence-report/",
-      "source": "Check Point Research",
-      "date": "2026-12-07T15:08+00:00",
-      "category": "",
-      "quote": "For the latest discoveries in cyber research for the week of 7th December, please download our Threat Intelligence Bulletin.",
-      "summary": ""
-    },
-    {
-      "title": "Age of Entitlement: Securing Entra's access packages",
-      "url": "https://securitylabs.datadoghq.com/articles/entra-access-packages-part-3-security/",
-      "source": "Datadog Security Labs",
-      "date": "2026-12-07T00:00+00:00",
-      "category": "",
-      "quote": "This post concludes our series on Entra's ID Governance access packages by outlining the steps a team can take in their Entra tenant to reduce the likelihood of privilege escalation through access packages.",
       "summary": ""
     }
   ],
@@ -442,6 +442,24 @@
   ],
   "hands_on": [
     {
+      "title": "NemesIIS - patch your Microsoft IIS servers immediately",
+      "url": "https://isc.sans.edu/diary/rss/33592",
+      "source": "SANS ISC",
+      "date": "2026-12-09T18:20+00:00",
+      "category": "",
+      "quote": "EDIT: since the full RCE exploit is out, and this can be easily made wormable, we are raising Infocon to YELLOW .",
+      "summary": ""
+    },
+    {
+      "title": "Threat Hunting With Cloudflare's GraphQL Analytics API",
+      "url": "https://isc.sans.edu/diary/rss/33594",
+      "source": "SANS ISC",
+      "date": "2026-12-09T18:12+00:00",
+      "category": "",
+      "quote": "How can you know if you are being targeted with attacks like NemesIIS if you have a CloudFlare Web Application Firewall (WAF)?",
+      "summary": ""
+    },
+    {
       "title": "2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware",
       "url": "https://www.malware-traffic-analysis.net/2026/12/09/index.html",
       "source": "Malware-Traffic-Analysis",
@@ -449,6 +467,15 @@
       "category": "",
       "quote": "",
       "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
+    },
+    {
+      "title": "Microsoft Patch Tuesday: December 2026",
+      "url": "https://isc.sans.edu/diary/rss/33588",
+      "source": "SANS ISC",
+      "date": "2026-12-08T22:19+00:00",
+      "category": "",
+      "quote": "Microsoft today published patches for 1,329 vulnerabilities.",
+      "summary": ""
     },
     {
       "title": "Introducing Attack Path Management for HashiCorp Vault",
@@ -469,6 +496,24 @@
       "summary": ""
     },
     {
+      "title": "Shoulders I Have Stood Upon",
+      "url": "https://isc.sans.edu/diary/rss/33584",
+      "source": "SANS ISC",
+      "date": "2026-12-07T21:49+00:00",
+      "category": "",
+      "quote": "All of us have an origin story and some of those are interesting to others.",
+      "summary": ""
+    },
+    {
+      "title": "One Does Not Simply Panic About Agentic AI",
+      "url": "https://isc.sans.edu/diary/rss/33582",
+      "source": "SANS ISC",
+      "date": "2026-12-07T20:05+00:00",
+      "category": "",
+      "quote": "Every vendor has a story about autonomous AI attackers and the dangers they pose, and every story ends with a product.",
+      "summary": ""
+    },
+    {
       "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
       "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
       "source": "SpecterOps",
@@ -478,58 +523,13 @@
       "summary": ""
     },
     {
-      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-06T15:46+00:00",
+      "title": "Wireshark 5.0.0 Released",
+      "url": "https://isc.sans.edu/diary/rss/33578",
+      "source": "SANS ISC",
+      "date": "2026-12-06T21:21+00:00",
       "category": "",
       "quote": "",
-      "summary": "Seven days of scans, probes, and traffic hit a web server."
-    },
-    {
-      "title": "2026-12-01: Pcap of DowntheDRAIN infostealer infection from Macfinger ClickFix campaign",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-06T15:44+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Pcap shows DowntheDRAIN infostealer infection in Macfinger ClickFix campaign."
-    },
-    {
-      "title": "Trinitite",
-      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
-      "source": "Didier Stevens",
-      "date": "2026-12-05T00:00+00:00",
-      "category": "",
-      "quote": "I bought a very small piece of trinitite.",
-      "summary": ""
-    },
-    {
-      "title": "Update: search-for-compression.py Version 0.0.9",
-      "url": "https://blog.didierstevens.com/2026/12/04/update-search-for-compression-py-version-0-0-9/",
-      "source": "Didier Stevens",
-      "date": "2026-12-04T11:10+00:00",
-      "category": "",
-      "quote": "This update adds predefined YARA rules to search-for-compression.py #p#vba uses predefined rules to detect VBA source code and VBA Project DIR streams.",
-      "summary": ""
-    },
-    {
-      "title": "Overview of Content Published in November",
-      "url": "https://blog.didierstevens.com/2026/12/03/overview-of-content-published-in-november-12/",
-      "source": "Didier Stevens",
-      "date": "2026-12-03T00:00+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Content published in November includes several blog posts, updates, and diary entries."
-    },
-    {
-      "title": "Rad Pro Random Number Generator",
-      "url": "https://blog.didierstevens.com/2026/11/27/rad-pro-random-number-generator/",
-      "source": "Didier Stevens",
-      "date": "2026-11-27T13:05+00:00",
-      "category": "",
-      "quote": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a random number generator.",
-      "summary": ""
+      "summary": "Wireshark 5.0.0 has been released."
     }
   ]
 }
