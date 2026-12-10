@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09T22:09:29+00:00",
+  "updated": "2026-12-10T04:09:45+00:00",
   "cve": [
     {
       "id": "CVE-2026-23871",
@@ -74,31 +74,31 @@
   ],
   "ai": [
     {
+      "title": "OpenAI says ChatGPT has new interventions for conversations involving a \u2018risk of violence\u2019 to others",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1053443/openai-chatgpt-violent-conversations",
+      "source": "The Verge AI",
+      "date": "2026-12-09T23:19+00:00",
+      "category": "Models",
+      "quote": "It claims that in testing, accounts with the protections enabled sent 43 percent fewer messages deemed as \"indicating a potential risk of harm to others.\" The [\u2026]",
+      "summary": "OpenAI implemented new safeguards in ChatGPT to reduce conversations involving violence, including warnings, ending chats, and pausing accounts."
+    },
+    {
+      "title": "datasette-llama-server-mac 1.1.1a0",
+      "url": "https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/",
+      "source": "Simon Willison",
+      "date": "2026-12-09T22:58+00:00",
+      "category": "Models",
+      "quote": "",
+      "summary": "datasette-llama-server-mac 1.1.1a0 released, bundling a macOS binary of llama-server for easy model deployment with Datasette."
+    },
+    {
       "title": "Unsealed texts show Alice Huang\u2019s alleged role in smuggling Nvidia chips to China",
       "url": "https://arstechnica.com/tech-policy/2026/12/unsealed-texts-show-alice-huangs-alleged-role-in-smuggling-nvidia-chips-to-china/",
       "source": "Ars Technica",
       "date": "2026-12-09T21:15+00:00",
       "category": "Research",
       "quote": "First US charges of Nvidia chip smugglers tiptoe around Jensen Huang\u2019s missteps.",
-      "summary": ""
-    },
-    {
-      "title": "OpenAI's ChatGPT text watermark is too unreliable for everyday use",
-      "url": "https://the-decoder.com/openais-chatgpt-text-watermark-is-too-unreliable-for-everyday-use/",
-      "source": "The Decoder",
-      "date": "2026-12-09T20:27+00:00",
-      "category": "Models",
-      "quote": "OpenAI\u2019s textGrain detects its watermark in about 90 percent of unedited, watermarked GPT-5.4 samples.",
-      "summary": "OpenAI's watermark in ChatGPT can be easily removed or reduced, making it unreliable for routine use."
-    },
-    {
-      "title": "The CIA is reportedly sharing top-secret intelligence with private US AI companies for the first time",
-      "url": "https://the-decoder.com/the-cia-is-reportedly-sharing-top-secret-intelligence-with-private-us-ai-companies-for-the-first-time/",
-      "source": "The Decoder",
-      "date": "2026-12-09T19:14+00:00",
-      "category": "Models",
-      "quote": "The CIA is sharing top-secret intelligence on China\u2019s AI research with leading US companies like OpenAI, Anthropic, and Google, according to The Washington Post.",
-      "summary": "The CIA is sharing classified intelligence with private US AI companies like OpenAI and Anthropic for the first time, focusing on China\u2019s AI research."
+      "summary": "Unsealed texts suggest Alice Huang was involved in smuggling Nvidia chips to China."
     },
     {
       "title": "Matthew Prince\u2019s security warning has turned X into crypto vs. Cloudflare",
@@ -166,6 +166,42 @@
   ],
   "news": [
     {
+      "title": "Australian minister likens cyberattacks to wildfires: manageable but inevitable",
+      "url": "https://www.theregister.com/security/2026/12/10/australian-minister-likens-cyberattacks-to-wildfires-manageable-but-inevitable/5315760",
+      "source": "The Register",
+      "date": "2026-12-10T02:21+00:00",
+      "category": "",
+      "quote": "More hacks roil nation after Woolworths closed web stores and told people to shop with DoorDash \u2026 which got attacked",
+      "summary": ""
+    },
+    {
+      "title": "Nvidia blames ransomware gang's leak on third-party supplier",
+      "url": "https://www.theregister.com/security/2026/12/10/nvidia-blames-ransomware-gangs-leak-on-third-party-supplier/5315739",
+      "source": "The Register",
+      "date": "2026-12-10T00:08+00:00",
+      "category": "",
+      "quote": "The Gentlemen came calling and the AI chipmaker didn't answer",
+      "summary": ""
+    },
+    {
+      "title": "The Hidden Cost of Bias in Cybersecurity",
+      "url": "https://www.securityweek.com/the-hidden-cost-of-bias-in-cybersecurity/",
+      "source": "SecurityWeek",
+      "date": "2026-12-09T23:00+00:00",
+      "category": "",
+      "quote": "Incomplete telemetry, untested controls, and headline-driven priorities can give security teams false confidence and divert resources from the risks their organizations actually face.",
+      "summary": ""
+    },
+    {
+      "title": "Critical Microsoft 'NemesIIS' Flaw Under Active Exploitation",
+      "url": "https://www.darkreading.com/vulnerabilities-threats/critical-microsoft-nemesiis-flaw-active-exploitation",
+      "source": "Dark Reading",
+      "date": "2026-12-09T22:52+00:00",
+      "category": "",
+      "quote": "CVE-2026-142748, a remote code execution flaw affecting Microsoft's Internet Information Services (IIS), could have a broad reach across the tech ecosystem.",
+      "summary": ""
+    },
+    {
       "title": "Fortra Confirms Cobalt Strike Disruption Was a Cyberattack",
       "url": "https://www.darkreading.com/cyberattacks-data-breaches/fortra-confirms-cobalt-strike-disruption-cyberattack",
       "source": "Dark Reading",
@@ -218,45 +254,27 @@
       "category": "",
       "quote": "A flaw in the GNU C Library (glibc) that has existed since November 2000 could allow a local attacker to gain elevated privileges through setuid programs, the library's maintainers disclosed yesterday.",
       "summary": "A flaw in glibc since 2000 could let local attackers gain elevated privileges on affected Ubuntu and Debian systems."
-    },
-    {
-      "title": "New TURNTAG Malware Alters Alarm and Safety Settings on Internet-Exposed Rockwell PLCs",
-      "url": "https://thehackernews.com/2026/12/new-turntag-malware-alters-alarm-and.html",
-      "source": "The Hacker News",
-      "date": "2026-12-09T14:27+00:00",
-      "category": "",
-      "quote": "The malware has been codenamed TURNTAG by Dragos, which attributed the artifact to a threat group it calls",
-      "summary": "Cybersecurity researchers disclosed details of TURNTAG malware, which alters alarm and safety settings on internet-exposed Rockwell PLCs."
-    },
-    {
-      "title": "Hackers Target Ivanti ITSM a Day After Max-Severity Flaw Comes to Light",
-      "url": "https://www.securityweek.com/hackers-target-ivanti-itsm-a-day-after-max-severity-flaw-comes-to-light/",
-      "source": "SecurityWeek",
-      "date": "2026-12-09T14:23+00:00",
-      "category": "",
-      "quote": "A honeypot captured an Ivanti ITSM exploit attempt a day after a CVSS 10 flaw was disclosed, but the targeted bug remains unclear.",
-      "summary": "Hackers attempted to exploit Ivanti ITSM software a day after a max-severity flaw was disclosed."
-    },
-    {
-      "title": "The UK Plans to Arm Police With \u00a3120 Million Worth of Weapons",
-      "url": "https://www.wired.com/story/the-uk-plans-to-arm-police-with-120-million-pounds-worth-of-weapons/",
-      "source": "Wired",
-      "date": "2026-12-09T14:02+00:00",
-      "category": "",
-      "quote": "Small-caliber impact launchers and pepper balls are among the so-called \u201cless lethal weaponry\u201d being stocked across the country.",
-      "summary": "The UK is acquiring \u00a3120 million worth of police weapons including small-caliber impact launchers and pepper balls."
-    },
-    {
-      "title": "Australia Post Data Breach Impacts 5.3 Million People",
-      "url": "https://www.securityweek.com/australia-post-data-breach-impacts-5-3-million-people/",
-      "source": "SecurityWeek",
-      "date": "2026-12-09T13:59+00:00",
-      "category": "",
-      "quote": "The hackers accessed personal, contact, and employment information, but no banking or credit card details.",
-      "summary": "A data breach at Australia Post affected 5.3 million people."
     }
   ],
   "tools": [
+    {
+      "title": "CVE-2026-142748 (NemesIIS) and CVE-2026-145705 (IIS2Bleed)",
+      "url": "https://blog.talosintelligence.com/cve-2026-142748-nemesiis-exploitation/",
+      "source": "Talos",
+      "date": "2026-12-10T00:22+00:00",
+      "category": "",
+      "quote": "Cisco Talos is tracking two of the vulnerabilities that were disclosed and patched by Microsoft on December 8 th 2026.",
+      "summary": ""
+    },
+    {
+      "title": "NemesIIS: Critical Unauthenticated Vulnerability in Microsoft IIS ASP.NET Actively Exploited",
+      "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
+      "source": "Unit 42",
+      "date": "2026-12-09T22:30+00:00",
+      "category": "",
+      "quote": "Analysis of CVE-2026-142748 (NemesIIS), a critical unauthenticated RCE flaw in Microsoft IIS .NET Framework.",
+      "summary": ""
+    },
     {
       "title": "How Agentic AI Is Changing the Healthcare Cyberthreat Landscape",
       "url": "https://unit42.paloaltonetworks.com/agentic-ai-healthcare-landscape/",
@@ -328,24 +346,6 @@
       "category": "",
       "quote": "This post concludes our series on Entra's ID Governance access packages by outlining the steps a team can take in their Entra tenant to reduce the likelihood of privilege escalation through access packages.",
       "summary": ""
-    },
-    {
-      "title": "Hidden Infostealers in Browser Extensions: A YouTube Campaign Targeting Roblox Players",
-      "url": "https://research.checkpoint.com/2026/hidden-infostealers-in-browser-extensions-a-youtube-campaign-targeting-roblox-players/",
-      "source": "Check Point Research",
-      "date": "2026-12-04T14:00+00:00",
-      "category": "",
-      "quote": "Research by: Alexey Bukhteyev Key Takeaways Introduction Roblox is one of the world\u2019s largest online gaming platforms, where users can play games and create their own.",
-      "summary": "A YouTube campaign targeting Roblox players has been found to include hidden infostealers in browser extensions, potentially compromising user data."
-    },
-    {
-      "title": "The Risk of Consumer-to-Corporate Re-Sent Emails",
-      "url": "https://unit42.paloaltonetworks.com/resent-email-phishing-bypass/",
-      "source": "Unit 42",
-      "date": "2026-12-03T23:00+00:00",
-      "category": "",
-      "quote": "Automated rules re-sending personal email to corporate inboxes can allow phishing messages to bypass secure email gateways.",
-      "summary": "Automated rules are sending consumer emails directly to corporate inboxes, potentially allowing phishing messages through security gates."
     }
   ],
   "ideas": [
