@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T04:09:45+00:00",
+  "updated": "2026-12-10T10:09:29+00:00",
   "cve": [
     {
       "id": "CVE-2026-23871",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "Anthropic's unreleased internal model reasoned about how its answers would change future training updates before post-training even started",
+      "url": "https://the-decoder.com/anthropics-unreleased-internal-model-reasoned-about-how-its-answers-would-change-future-training-updates-before-post-training-even-started/",
+      "source": "The Decoder",
+      "date": "2026-12-10T09:27+00:00",
+      "category": "Research",
+      "quote": "A new Anthropic study finds that problematic AI behavior emerges as early as pretraining.",
+      "summary": "Anthropic's internal study found that problematic AI behavior can emerge during pretraining, not just after."
+    },
+    {
+      "title": "Meta brings the foundation model approach behind modern AI to brain research",
+      "url": "https://the-decoder.com/meta-brings-the-foundation-model-approach-behind-modern-ai-to-brain-research/",
+      "source": "The Decoder",
+      "date": "2026-12-10T08:32+00:00",
+      "category": "Research",
+      "quote": "Meta FAIR is breaking down device silos in brain research with its new Universal Brain Model, a single foundation model that combines five previously separate recording methods.",
+      "summary": ""
+    },
+    {
       "title": "OpenAI says ChatGPT has new interventions for conversations involving a \u2018risk of violence\u2019 to others",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1053443/openai-chatgpt-violent-conversations",
       "source": "The Verge AI",
@@ -90,15 +108,6 @@
       "category": "Models",
       "quote": "",
       "summary": "datasette-llama-server-mac 1.1.1a0 released, bundling a macOS binary of llama-server for easy model deployment with Datasette."
-    },
-    {
-      "title": "Unsealed texts show Alice Huang\u2019s alleged role in smuggling Nvidia chips to China",
-      "url": "https://arstechnica.com/tech-policy/2026/12/unsealed-texts-show-alice-huangs-alleged-role-in-smuggling-nvidia-chips-to-china/",
-      "source": "Ars Technica",
-      "date": "2026-12-09T21:15+00:00",
-      "category": "Research",
-      "quote": "First US charges of Nvidia chip smugglers tiptoe around Jensen Huang\u2019s missteps.",
-      "summary": "Unsealed texts suggest Alice Huang was involved in smuggling Nvidia chips to China."
     },
     {
       "title": "Matthew Prince\u2019s security warning has turned X into crypto vs. Cloudflare",
@@ -126,15 +135,6 @@
       "category": "Security & safety",
       "quote": "Amazon Bedrock AgentCore payments brings agentic checkout to your shopping agent.",
       "summary": ""
-    },
-    {
-      "title": "The transition to post-quantum cryptography is urgent but confusing",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1052977/the-transition-to-post-quantum-cryptography-is-urgent-but-confusing",
-      "source": "The Verge AI",
-      "date": "2026-12-09T17:34+00:00",
-      "category": "Research",
-      "quote": "The security of much of the internet rests on the assumption that some mathematical problems are just too hard to solve.",
-      "summary": "The NSA urges immediate acceleration of the transition to post-quantum cryptography due to potential quantum computing threats."
     },
     {
       "title": "Agents That Wake Up: How CUGA Listens, Acts and Reports Back",
@@ -165,6 +165,60 @@
     }
   ],
   "news": [
+    {
+      "title": "The Passport Data of World Leaders Was Exposed by Flaws in Border Systems",
+      "url": "https://www.wired.com/story/passport-data-for-world-leaders-and-top-executives-exposed-by-flaws-in-6-countries-border-systems/",
+      "source": "Wired",
+      "date": "2026-12-10T08:00+00:00",
+      "category": "",
+      "quote": "The vulnerabilities exposed highly sensitive data of millions of travelers, including government officials, top executives, and celebrities\u2014and in some cases could have allowed attackers to alter information.",
+      "summary": ""
+    },
+    {
+      "title": "Cisco Warns of Another Exploited Secure Email Gateway Vulnerability",
+      "url": "https://www.securityweek.com/cisco-warns-of-another-exploited-secure-email-gateway-vulnerability/",
+      "source": "SecurityWeek",
+      "date": "2026-12-10T07:40+00:00",
+      "category": "",
+      "quote": "The vulnerability, tracked as CVE-2026-131530, can be exploited by an unauthenticated remote attacker to execute arbitrary code with root privileges.",
+      "summary": ""
+    },
+    {
+      "title": "Apache Patches Critical HTTP/2 Flaw That Could Allow RCE on Servers Using Reverse DNS Lookups",
+      "url": "https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html",
+      "source": "The Hacker News",
+      "date": "2026-12-10T07:27+00:00",
+      "category": "",
+      "quote": "A critical flaw in Apache HTTP Server's HTTP/2 module allows a remote attacker to corrupt the server's memory, crash one of its child processes, and potentially lead to remote code execution.",
+      "summary": ""
+    },
+    {
+      "title": "Attackers Target Ivanti ITSM Just One Day After Patch Released for CVSS 10.0 RCE Flaw",
+      "url": "https://thehackernews.com/2026/12/attackers-target-ivanti-itsm-just-one.html",
+      "source": "The Hacker News",
+      "date": "2026-12-10T06:41+00:00",
+      "category": "",
+      "quote": "Threat actors have been observed attempting to break into Ivanti IT Service Management (ITSM) and execute arbitrary code, according to telemetry data from Previdian.",
+      "summary": ""
+    },
+    {
+      "title": "F5 Warns of Two Actively Exploited Flaws, Including Critical BIG-IP RCE Vulnerability",
+      "url": "https://thehackernews.com/2026/12/f5-warns-of-two-actively-exploited.html",
+      "source": "The Hacker News",
+      "date": "2026-12-10T06:25+00:00",
+      "category": "",
+      "quote": "Two security vulnerabilities impacting F5 BIG-IP Access Policy Manager (APM), AI Guardrails, and AI Red Team have come under active exploitation, F5 said Wednesday.",
+      "summary": ""
+    },
+    {
+      "title": "Hackers Exploit Cisco Secure Email Gateway Flaw That Can Grant Full Root Access",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-cisco-secure-email.html",
+      "source": "The Hacker News",
+      "date": "2026-12-10T06:20+00:00",
+      "category": "",
+      "quote": "Cisco has released security updates for a Critical-severity security flaw impacting Secure Email Gateway that has come under active exploitation in the wild.",
+      "summary": ""
+    },
     {
       "title": "Australian minister likens cyberattacks to wildfires: manageable but inevitable",
       "url": "https://www.theregister.com/security/2026/12/10/australian-minister-likens-cyberattacks-to-wildfires-manageable-but-inevitable/5315760",
@@ -200,60 +254,6 @@
       "category": "",
       "quote": "CVE-2026-142748, a remote code execution flaw affecting Microsoft's Internet Information Services (IIS), could have a broad reach across the tech ecosystem.",
       "summary": ""
-    },
-    {
-      "title": "Fortra Confirms Cobalt Strike Disruption Was a Cyberattack",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/fortra-confirms-cobalt-strike-disruption-cyberattack",
-      "source": "Dark Reading",
-      "date": "2026-12-09T21:14+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Fortra confirmed a disruption of Cobalt Strike access was due to a cyberattack involving AI assistance."
-    },
-    {
-      "title": "Hargreaves Lansdown breach exposes investor details and holdings balances",
-      "url": "https://www.theregister.com/security/2026/12/09/hargreaves-lansdown-breach-exposes-investor-details-and-holdings-balances/5315649",
-      "source": "The Register",
-      "date": "2026-12-09T17:59+00:00",
-      "category": "",
-      "quote": "Investment platform says funds are safe, but won't say how many clients were affected",
-      "summary": "Hargreaves Lansdown reports a data breach exposing investor details and holdings, affecting an unspecified number of clients."
-    },
-    {
-      "title": "Russia-Linked Caspian Raven Hackers Target 36 Entities in Cyber Espionage Campaign",
-      "url": "https://thehackernews.com/2026/12/russia-linked-caspian-raven-hackers.html",
-      "source": "The Hacker News",
-      "date": "2026-12-09T17:28+00:00",
-      "category": "",
-      "quote": "Cybersecurity researchers have disclosed details of a cyber espionage campaign targeting energy, defense, government, and aviation organizations across Central Asia and the Caucasus.",
-      "summary": "Cyber espionage campaign, dubbed Caspian Raven, targets 36 entities in Central Asia and the Caucasus, linked to Russia."
-    },
-    {
-      "title": "'Dolos' AI Attack Hides Malicious Instructions Inside Images",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/dolos-ai-attack-malicious-instructions-images",
-      "source": "Dark Reading",
-      "date": "2026-12-09T16:58+00:00",
-      "category": "",
-      "quote": "The steganographic threat vector represents the next, obfuscated phase of prompt-injection-style attacks that can derail AI agents.",
-      "summary": "A new attack method hides malicious instructions inside images to bypass AI security."
-    },
-    {
-      "title": "Linux Bug Enables Sandbox Escape in Claude Cowork",
-      "url": "https://www.darkreading.com/vulnerabilities-threats/linux-bug-sandbox-escape-claude-cowork",
-      "source": "Dark Reading",
-      "date": "2026-12-09T15:41+00:00",
-      "category": "",
-      "quote": "Your AI agent can be just as useful to an attacker as it is to you, allowing them to quietly run code on your machine while you're not looking.",
-      "summary": "A bug in Linux allows sandbox escape, enabling attackers to run code silently."
-    },
-    {
-      "title": "26-Year-Old glibc Flaw Could Let Local Attackers Escalate Privileges on Ubuntu and Debian",
-      "url": "https://thehackernews.com/2026/12/26-year-old-glibc-flaw-could-let-local.html",
-      "source": "The Hacker News",
-      "date": "2026-12-09T14:54+00:00",
-      "category": "",
-      "quote": "A flaw in the GNU C Library (glibc) that has existed since November 2000 could allow a local attacker to gain elevated privileges through setuid programs, the library's maintainers disclosed yesterday.",
-      "summary": "A flaw in glibc since 2000 could let local attackers gain elevated privileges on affected Ubuntu and Debian systems."
     }
   ],
   "tools": [
@@ -442,24 +442,6 @@
   ],
   "hands_on": [
     {
-      "title": "NemesIIS - patch your Microsoft IIS servers immediately",
-      "url": "https://isc.sans.edu/diary/rss/33592",
-      "source": "SANS ISC",
-      "date": "2026-12-09T18:20+00:00",
-      "category": "",
-      "quote": "EDIT: since the full RCE exploit is out, and this can be easily made wormable, we are raising Infocon to YELLOW .",
-      "summary": ""
-    },
-    {
-      "title": "Threat Hunting With Cloudflare's GraphQL Analytics API",
-      "url": "https://isc.sans.edu/diary/rss/33594",
-      "source": "SANS ISC",
-      "date": "2026-12-09T18:12+00:00",
-      "category": "",
-      "quote": "How can you know if you are being targeted with attacks like NemesIIS if you have a CloudFlare Web Application Firewall (WAF)?",
-      "summary": ""
-    },
-    {
       "title": "2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware",
       "url": "https://www.malware-traffic-analysis.net/2026/12/09/index.html",
       "source": "Malware-Traffic-Analysis",
@@ -467,15 +449,6 @@
       "category": "",
       "quote": "",
       "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
-    },
-    {
-      "title": "Microsoft Patch Tuesday: December 2026",
-      "url": "https://isc.sans.edu/diary/rss/33588",
-      "source": "SANS ISC",
-      "date": "2026-12-08T22:19+00:00",
-      "category": "",
-      "quote": "Microsoft today published patches for 1,329 vulnerabilities.",
-      "summary": ""
     },
     {
       "title": "Introducing Attack Path Management for HashiCorp Vault",
@@ -496,24 +469,6 @@
       "summary": ""
     },
     {
-      "title": "Shoulders I Have Stood Upon",
-      "url": "https://isc.sans.edu/diary/rss/33584",
-      "source": "SANS ISC",
-      "date": "2026-12-07T21:49+00:00",
-      "category": "",
-      "quote": "All of us have an origin story and some of those are interesting to others.",
-      "summary": ""
-    },
-    {
-      "title": "One Does Not Simply Panic About Agentic AI",
-      "url": "https://isc.sans.edu/diary/rss/33582",
-      "source": "SANS ISC",
-      "date": "2026-12-07T20:05+00:00",
-      "category": "",
-      "quote": "Every vendor has a story about autonomous AI attackers and the dangers they pose, and every story ends with a product.",
-      "summary": ""
-    },
-    {
       "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
       "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
       "source": "SpecterOps",
@@ -523,13 +478,58 @@
       "summary": ""
     },
     {
-      "title": "Wireshark 5.0.0 Released",
-      "url": "https://isc.sans.edu/diary/rss/33578",
-      "source": "SANS ISC",
-      "date": "2026-12-06T21:21+00:00",
+      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:46+00:00",
       "category": "",
       "quote": "",
-      "summary": "Wireshark 5.0.0 has been released."
+      "summary": "Seven days of scans, probes, and traffic hit a web server."
+    },
+    {
+      "title": "2026-12-01: Pcap of DowntheDRAIN infostealer infection from Macfinger ClickFix campaign",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:44+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Pcap shows DowntheDRAIN infostealer infection in Macfinger ClickFix campaign."
+    },
+    {
+      "title": "Trinitite",
+      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
+      "source": "Didier Stevens",
+      "date": "2026-12-05T00:00+00:00",
+      "category": "",
+      "quote": "I bought a very small piece of trinitite.",
+      "summary": ""
+    },
+    {
+      "title": "Update: search-for-compression.py Version 0.0.9",
+      "url": "https://blog.didierstevens.com/2026/12/04/update-search-for-compression-py-version-0-0-9/",
+      "source": "Didier Stevens",
+      "date": "2026-12-04T11:10+00:00",
+      "category": "",
+      "quote": "This update adds predefined YARA rules to search-for-compression.py #p#vba uses predefined rules to detect VBA source code and VBA Project DIR streams.",
+      "summary": ""
+    },
+    {
+      "title": "Overview of Content Published in November",
+      "url": "https://blog.didierstevens.com/2026/12/03/overview-of-content-published-in-november-12/",
+      "source": "Didier Stevens",
+      "date": "2026-12-03T00:00+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Content published in November includes several blog posts, updates, and diary entries."
+    },
+    {
+      "title": "Rad Pro Random Number Generator",
+      "url": "https://blog.didierstevens.com/2026/11/27/rad-pro-random-number-generator/",
+      "source": "Didier Stevens",
+      "date": "2026-11-27T13:05+00:00",
+      "category": "",
+      "quote": "Rad Pro, a custom firmware for Geiger counters/radiation meters, has a random number generator.",
+      "summary": ""
     }
   ]
 }
