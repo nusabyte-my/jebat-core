@@ -35,6 +35,7 @@ import json
 import queue
 import sys
 import threading
+from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -78,7 +79,8 @@ class PromptCancelled(BaseException):
 
 class RPCServer:
     # Only these are dispatchable. Built per instance so bound methods resolve.
-    _METHOD_NAMES = ("initialize", "prompt", "tool", "models", "skills", "tools", "mcp", "sandbox", "update")
+    _METHOD_NAMES = ("initialize", "prompt", "tool", "models", "skills", "tools", "mcp", "sandbox", "update",
+                     "session", "worktree", "orchestrate", "bot")
 
     def __init__(self, ns) -> None:
         self.ns = ns
@@ -202,6 +204,167 @@ class RPCServer:
             "capabilities": {"prompt": True, "tool": True, "streaming": True},
         }
 
+    # ── workbench: sessions, worktrees, orchestration, bots ────────────────
+
+    def _session_store(self):
+        from jebat.workbench.sessions import SessionStore
+
+        if getattr(self, "_store", None) is None:
+            self._store = SessionStore()
+        return self._store
+
+    def session(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """create | list | get | resume | rename | delete | export | history."""
+        store = self._session_store()
+        action = params.get("action") or "list"
+        sid = str(params.get("id") or "")
+        if action == "create":
+            return store.create(title=str(params.get("title") or ""), surface=str(params.get("surface") or "desktop"),
+                                cwd=str(params.get("cwd") or ""), meta=params.get("meta") or {})
+        if action == "list":
+            return {"sessions": store.list(limit=int(params.get("limit") or 20), surface=params.get("surface") or None)}
+        if action == "get":
+            return store.get(sid) or {}
+        if action == "resume":
+            return store.resume(sid, str(params.get("surface") or "desktop"))
+        if action == "rename":
+            return store.rename(sid, str(params.get("title") or ""))
+        if action == "delete":
+            return {"deleted": store.delete(sid)}
+        if action == "export":
+            return store.export(sid)
+        if action == "history":
+            return {"messages": store.history(sid, limit=int(params.get("limit") or 40))}
+        raise ValueError(f"unknown session action: {action}")
+
+    def worktree(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """create | list | get | diff | commit | merge | remove."""
+        from jebat.workbench import worktrees
+
+        action = params.get("action") or "list"
+        wid = str(params.get("id") or "")
+        if action == "create":
+            return worktrees.create(str(params.get("repo") or "."), task=str(params.get("task") or ""),
+                                    base=str(params.get("base") or "HEAD"), worktree_id=params.get("worktree_id") or None)
+        if action == "list":
+            return {"worktrees": worktrees.list_worktrees(params.get("repo") or None, bool(params.get("include_removed")))}
+        if action == "get":
+            return worktrees.get(wid)
+        if action == "diff":
+            return {"diff": worktrees.diff(wid, stat_only=bool(params.get("stat_only")))}
+        if action == "commit":
+            return {"commit": worktrees.commit(wid, params.get("message") or None)}
+        if action == "merge":
+            return worktrees.merge(wid, str(params.get("into") or ""))
+        if action == "remove":
+            return worktrees.remove(wid, delete_branch=bool(params.get("delete_branch")))
+        raise ValueError(f"unknown worktree action: {action}")
+
+    def orchestrate(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """plan | run | status | list | collect.
+
+        `run` executes each slice through the real agent loop in its own
+        worktree; `plan` only decomposes with the active provider.
+        """
+        from jebat.workbench import orchestrator
+
+        action = params.get("action") or "list"
+        if action == "plan":
+            self._ensure()
+            provider_name = params.get("provider") or self.registry.active_id
+            cfg = self.registry.get(provider_name)
+            if cfg is None:
+                raise ValueError(f"provider {provider_name!r} is not configured")
+            model_name = params.get("model") or cfg.model
+
+            def complete(prompt_text: str) -> str:
+                from jebat_cli_new.models import CompletionRequest
+
+                resp = cfg.complete(CompletionRequest(provider=provider_name, model=model_name,
+                                                      prompt=prompt_text, temperature=0.2, max_tokens=4096))
+                return resp.text or ""
+
+            return {"tasks": orchestrator.decompose(str(params.get("objective") or ""),
+                                                    int(params.get("workers") or 3), complete=complete)}
+        if action == "run":
+            objective = str(params.get("objective") or "")
+            workers = int(params.get("workers") or 3)
+            tasks = params.get("tasks")
+            if tasks is None:
+                planned = self.orchestrate({"action": "plan", "objective": objective, "workers": workers,
+                                            "provider": params.get("provider"), "model": params.get("model")})
+                tasks = planned["tasks"]
+
+            def runner(task: str, ctx: Dict[str, Any]) -> str:
+                from jebat_cli_new.agentix_llm import run_with_agent_loop
+
+                self._ensure()
+                answer, _info = run_with_agent_loop(
+                    Path(ctx["worktree"]["path"]), task, yolo=self.ns.yolo,
+                    provider=params.get("provider"), model=params.get("model"),
+                    registry=self.registry, workspace_override=ctx["worktree"]["path"],
+                )
+                return answer or ""
+
+            return orchestrator.start(params.get("repo") or ".", objective, runner=runner,
+                                      tasks=list(tasks), workers=workers,
+                                      deadline_seconds=params.get("deadline_seconds"))
+        if action == "status":
+            return orchestrator.status(str(params.get("run_id") or ""))
+        if action == "list":
+            return {"runs": orchestrator.list_runs(int(params.get("limit") or 20))}
+        if action == "collect":
+            return orchestrator.collect(str(params.get("run_id") or ""), merge=bool(params.get("merge")))
+        raise ValueError(f"unknown orchestrate action: {action}")
+
+    def bot(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """create | list | get | prompt | remember | schedule | trigger | intake | drain | due | ran."""
+        from jebat.workbench import bots
+
+        action = params.get("action") or "list"
+        slug = str(params.get("slug") or "")
+        if action == "create":
+            return bots.create(str(params.get("name") or "Bot"), slug=params.get("slug") or None,
+                               model=str(params.get("model") or ""), channel=str(params.get("channel") or ""))
+        if action == "list":
+            return {"bots": bots.list_bots()}
+        if action == "get":
+            return bots.load(slug)
+        if action == "prompt":
+            return {"system": bots.system_prompt(slug, str(params.get("extra") or ""))}
+        if action == "remember":
+            return bots.remember(slug, str(params.get("note") or ""))
+        if action == "schedule":
+            return bots.set_schedule(slug, params.get("every") or None, str(params.get("prompt") or ""))
+        if action == "trigger":
+            return bots.add_trigger(slug, str(params.get("source") or ""), str(params.get("event") or ""),
+                                    str(params.get("prompt") or ""))
+        if action == "intake":
+            return bots.intake(slug, str(params.get("source") or ""), str(params.get("event") or ""),
+                               params.get("payload") or {})
+        if action == "drain":
+            return {"items": bots.drain(slug, int(params.get("limit") or 10))}
+        if action == "due":
+            return {"bots": bots.due_scheduled()}
+        if action == "ran":
+            return bots.mark_ran(slug)
+        if action in ("run_due", "work"):
+            def run(prompt_text: str) -> str:
+                from jebat_cli_new.agentix_llm import run_with_agent_loop
+
+                self._ensure()
+                answer, _info = run_with_agent_loop(
+                    Path.cwd(), prompt_text, yolo=self.ns.yolo,
+                    provider=params.get("provider"), model=params.get("model"),
+                    registry=self.registry,
+                )
+                return answer or ""
+
+            if action == "run_due":
+                return {"outcomes": bots.run_due(run, limit=int(params.get("limit") or 5))}
+            return {"outcomes": bots.work(slug, run, limit=int(params.get("limit") or 10))}
+        raise ValueError(f"unknown bot action: {action}")
+
     def prompt(self, params: Dict[str, Any]) -> Dict[str, Any]:
         text = (params.get("prompt") or "").strip()
         if not text:
@@ -250,6 +413,15 @@ class RPCServer:
 
         step = agent.step(text, provider=provider, model=model, fallback=fallback,
                           on_token=token_sink)
+        # Persist the turn when the client names a session: the desktop and the
+        # CLI then resume the same conversation from the shared store.
+        session_id = str(params.get("session_id") or "")
+        if session_id:
+            store = self._session_store()
+            store.append(session_id, "user", text)
+            store.append(session_id, "assistant", step.response.text,
+                         meta={"provider": step.response.provider, "model": step.response.model,
+                               "tokens": step.tokens})
         return {
             "text": step.response.text,
             "provider": step.response.provider,
