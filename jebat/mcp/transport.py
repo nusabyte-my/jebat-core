@@ -351,6 +351,8 @@ class StreamableHTTPTransport:
         self.mcp_server._progress_manager = pm
 
         def check_auth(request) -> Optional[Response]:
+            from .server import request_authorized
+
             # Same policy as the SSE transport (and check_bind): the MCP token
             # is the gate, then the API key if one is configured. Checking only
             # JEBAT_API_KEY here left a /mcp deployment open when the operator
