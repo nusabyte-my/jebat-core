@@ -70,13 +70,17 @@ async def worktree_manage(**kwargs: Any) -> Dict[str, Any]:
     schema={
         "type": "object",
         "properties": {
-            "action": {"type": "string", "enum": ["plan", "run", "status", "list", "collect"]},
+            "action": {"type": "string", "enum": ["plan", "run", "status", "list", "collect",
+                                                  "merge_enqueue", "merge_process", "merge_list", "merge_clear"]},
             "objective": {"type": "string", "description": "The whole task, for plan/run"},
             "repo": {"type": "string", "description": "Repository path (default: cwd)"},
             "workers": {"type": "integer", "minimum": 2, "maximum": 8},
             "tasks": {"type": "array", "items": {"type": "string"}, "description": "Skip planning: exact slices"},
             "run_id": {"type": "string"},
             "merge": {"type": "boolean", "description": "collect: merge finished worktrees"},
+            "worktree": {"type": "string", "description": "merge_enqueue: worktree id"},
+            "into": {"type": "string", "description": "merge_enqueue: target branch (default: current)"},
+            "checks": {"type": "string", "description": "merge_enqueue: shell command that must exit 0 before merging"},
         },
         "required": ["action"],
     },
@@ -84,21 +88,22 @@ async def worktree_manage(**kwargs: Any) -> Dict[str, Any]:
     timeout=300,
     description="Coordinator -> workers orchestration: plan splits an objective into "
                 "independent slices, run executes each in its own worktree in parallel, "
-                "status/list/collect return the results (optionally merging them).",
+                "status/list/collect return the results (optionally merging them). "
+                "merge_* land worktrees one at a time in order: enqueue, process, list, clear.",
 )
 async def orchestrate_run(**kwargs: Any) -> Dict[str, Any]:
     from jebat_cli_new.rpc import RPCServer
     from jebat.workbench import orchestrator
 
     action = kwargs.get("action") or "list"
-    if action == "list":
-        return {"runs": orchestrator.list_runs()}
-    if action == "status":
-        return orchestrator.status(str(kwargs.get("run_id") or ""))
-    if action == "collect":
+    if action in ("list", "status", "collect"):
+        if action == "list":
+            return {"runs": orchestrator.list_runs()}
+        if action == "status":
+            return orchestrator.status(str(kwargs.get("run_id") or ""))
         return orchestrator.collect(str(kwargs.get("run_id") or ""), merge=bool(kwargs.get("merge")))
-    # plan/run need the provider registry and the agent loop: reuse the RPC
-    # implementation so both surfaces share one code path.
+    # plan/run/merge_* need the provider registry or the merge lock: reuse the
+    # RPC implementation so both surfaces share one code path.
     class _NS:
         yolo = False
         plan = False
@@ -106,7 +111,8 @@ async def orchestrate_run(**kwargs: Any) -> Dict[str, Any]:
     server = RPCServer(_NS())
     params = {"action": action, "objective": kwargs.get("objective") or "",
               "workers": kwargs.get("workers") or 3, "tasks": kwargs.get("tasks"),
-              "repo": kwargs.get("repo") or "."}
+              "repo": kwargs.get("repo") or ".", "worktree": kwargs.get("worktree") or "",
+              "into": kwargs.get("into") or "", "checks": kwargs.get("checks") or ""}
     return server.orchestrate(params)
 
 
