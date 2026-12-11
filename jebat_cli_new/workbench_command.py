@@ -56,6 +56,14 @@ def _parser() -> argparse.ArgumentParser:
     orch.add_argument("--run-id", default="")
     orch.add_argument("--merge", action="store_true")
 
+    mq = groups.add_parser("merge", help="land worktrees one at a time, in order")
+    mq.add_argument("action", choices=["enqueue", "process", "list", "clear"])
+    mq.add_argument("worktree", nargs="?", default="")
+    mq.add_argument("--repo", default=".")
+    mq.add_argument("--into", default="")
+    mq.add_argument("--checks", default="", help="shell command that must exit 0 before merging")
+    mq.add_argument("--limit", type=int, default=20)
+
     sess = groups.add_parser("session", help="shared conversations across surfaces")
     sess.add_argument("action", choices=["create", "list", "get", "resume", "rename", "delete", "export", "history"])
     sess.add_argument("id", nargs="?", default="")
@@ -89,6 +97,11 @@ def run_workbench_command(argv: List[str]) -> int:
             _print(server.orchestrate({
                 "action": args.action, "objective": args.objective, "repo": args.repo,
                 "workers": args.workers, "run_id": args.run_id, "merge": args.merge,
+            }))
+        elif args.group == "merge":
+            _print(server.orchestrate({
+                "action": f"merge_{args.action}", "repo": args.repo, "worktree": args.worktree,
+                "into": args.into, "checks": args.checks, "limit": args.limit,
             }))
         elif args.group == "session":
             _print(server.session({
