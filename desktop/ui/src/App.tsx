@@ -25,6 +25,7 @@ import {
   type PromptReply,
 } from "./bridge";
 import { SettingsModal, type Tab } from "./Settings";
+import Workbench from "./Workbench";
 import { suggestChips, unclosedFence } from "./suggest";
 import { toolCards } from "./cards";
 import {
@@ -67,7 +68,7 @@ type ApprovalRequest = {
 const [approvals, setApprovals] = createSignal<ApprovalRequest[]>([]);
 
 /* Overlay panels live in the left rail; the right side is canvas only. */
-type OverlayPanel = "inbox" | "routines" | "forge" | "memory" | "ledger";
+type OverlayPanel = "inbox" | "routines" | "forge" | "memory" | "ledger" | "workbench";
 const [overlayPanel, setOverlayPanel] = createSignal<OverlayPanel | null>(null);
 /* Narrow windows hide the canvas column; this toggle slides it back over the chat. */
 const [canvasOpen, setCanvasOpen] = createSignal(false);
@@ -77,6 +78,7 @@ const PANELS: { id: OverlayPanel; label: string; icon: string }[] = [
   { id: "forge", label: "Forge", icon: "⚒" },
   { id: "memory", label: "Memory", icon: "◈" },
   { id: "ledger", label: "Ledger", icon: "⛓" },
+  { id: "workbench", label: "Workbench", icon: "⌂" },
 ];
 
 /* ---------- activity + usage, shared with the bottom status bar ---------- */
@@ -4121,6 +4123,7 @@ function PanelOverlay(props: { runtimeUp: boolean; onClose: () => void }) {
           <Show when={panel() === "forge"}><ForgePanel runtimeUp={props.runtimeUp} /></Show>
           <Show when={panel() === "memory"}><MemoryPanel /></Show>
           <Show when={panel() === "ledger"}><LedgerPanel /></Show>
+          <Show when={panel() === "workbench"}><Workbench /></Show>
         </div>
       </div>
     </Show>

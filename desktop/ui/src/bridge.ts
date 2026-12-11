@@ -74,9 +74,14 @@ export const mcp = (params?: Record<string, unknown>) =>
 /** Compute plane: { action: status | create | run | put | get | preview | stop } */
 export const sandbox = (params: Record<string, unknown>) =>
   invoke<Record<string, unknown>>("sandbox", { params });
+
+/** Workbench: worktrees, orchestration, sessions and bots.
+ *  method: "worktree" | "orchestrate" | "session" | "bot" */
+export const workbench = (method: string, params: Record<string, unknown> = {}) =>
+  invoke<Record<string, unknown>>("workbench", { method, params });
 export const sendPrompt = (
   text: string,
-  opts?: { provider?: string; model?: string; maxIterations?: number; planFirst?: boolean; maxTokens?: number; fallback?: { provider?: string; model: string }; stream?: boolean; clientId?: string; agent?: string },
+  opts?: { provider?: string; model?: string; maxIterations?: number; planFirst?: boolean; maxTokens?: number; fallback?: { provider?: string; model: string }; stream?: boolean; clientId?: string; agent?: string; sessionId?: string },
 ) =>
   invoke<PromptReply>("prompt", {
     text,
@@ -89,6 +94,7 @@ export const sendPrompt = (
     stream: opts?.stream,
     client_id: opts?.clientId,
     agent: opts?.agent,
+    session_id: opts?.sessionId,
   });
 
 export interface StreamDelta {
@@ -252,6 +258,72 @@ async function mockInvoke<T>(cmd: string, args?: Record<string, unknown>): Promi
         ],
         config: "~/.jebat/config.yaml",
       } as T;
+    case "workbench": {
+      // Browser preview: canned records so every tab renders real rows.
+      const method = String(args?.method ?? "");
+      const params = (args?.params ?? {}) as Record<string, unknown>;
+      const now = Date.now() / 1000;
+      if (method === "worktree") {
+        if (params.action === "list") {
+          return {
+            worktrees: [
+              { id: "20261212-021500-a1b2c3", path: ".jebat/worktrees/20261212-021500-a1b2c3", branch: "jebat/20261212-021500-a1b2c3", task: "fix the parser", state: "active", agent: { status: "idle" } },
+              { id: "20261212-020130-d4e5f6", path: ".jebat/worktrees/20261212-020130-d4e5f6", branch: "jebat/20261212-020130-d4e5f6", task: "write migration tests", state: "merged", agent: { status: "done" } },
+            ],
+          } as T;
+        }
+        if (params.action === "create") {
+          return { id: "20261212-new", path: ".jebat/worktrees/new", branch: "jebat/new", task: String(params.task ?? ""), state: "active" } as T;
+        }
+        return { ok: true } as T;
+      }
+      if (method === "orchestrate") {
+        if (params.action === "plan") {
+          await new Promise<void>((r) => setTimeout(r, 500));
+          return { tasks: ["slice 1: audit the parser entry points", "slice 2: write the failing tests", "slice 3: patch the error paths"] } as T;
+        }
+        if (params.action === "run") {
+          await new Promise<void>((r) => setTimeout(r, 1200));
+          return {
+            run_id: "20261212-021500-mock",
+            status: "completed",
+            workers: [
+              { index: 0, task: "slice 1", status: "completed", diff_stat: " 2 files changed, 14 insertions(+)", answer: "audited the parser entry points" },
+              { index: 1, task: "slice 2", status: "completed", diff_stat: " 1 file changed, 40 insertions(+)", answer: "wrote 6 failing tests" },
+              { index: 2, task: "slice 3", status: "completed", diff_stat: " 1 file changed, 9 insertions(+)", answer: "patched the error paths" },
+            ],
+          } as T;
+        }
+        return { runs: [] } as T;
+      }
+      if (method === "session") {
+        if (params.action === "list") {
+          return {
+            sessions: [
+              { id: "6b1b6e3b77a049e4", title: "write a parser for me", surface: "cli", updated_at: now - 300 },
+              { id: "c2d9f4a1e8b7a310", title: "audit the nginx vhost", surface: "desktop", updated_at: now - 3600 },
+            ],
+          } as T;
+        }
+        return { ok: true } as T;
+      }
+      if (method === "bot") {
+        if (params.action === "list") {
+          return {
+            bots: [
+              { slug: "review-bot", name: "Review Bot", schedule: { every: "15m" }, triggers: [{ source: "slack", event: "app_mention" }], memory_bytes: 1536 },
+              { slug: "ops-bot", name: "Ops Bot", schedule: null, triggers: [{ source: "linear", event: "issue_created" }, { source: "github", event: "check_failed" }], memory_bytes: 4096 },
+            ],
+          } as T;
+        }
+        if (params.action === "run_due" || params.action === "work") {
+          await new Promise<void>((r) => setTimeout(r, 700));
+          return { outcomes: [{ slug: String(params.slug ?? "review-bot"), status: "completed", answer: "checked the queue: nothing needs you", elapsed: 0.7 }] } as T;
+        }
+        return { ok: true } as T;
+      }
+      return {} as T;
+    }
     case "run_tool": {
       await new Promise((r) => setTimeout(r, 400));
       const name = String(args?.name ?? "");

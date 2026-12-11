@@ -73,6 +73,19 @@ async fn mcp(
     call(&runtime, "mcp", p, Duration::from_secs(30)).await
 }
 
+/// Workbench surfaces (worktrees, orchestration, sessions, bots) over the
+/// runtime's `session` / `worktree` / `orchestrate` / `bot` RPC methods.
+#[tauri::command]
+async fn workbench(
+    runtime: State<'_, Runtime>,
+    method: String,
+    params: Option<serde_json::Value>,
+) -> Result<serde_json::Value, String> {
+    let p = params.unwrap_or_else(|| serde_json::json!({}));
+    let timeout = if method == "orchestrate" { Duration::from_secs(1800) } else { Duration::from_secs(120) };
+    call(&runtime, &method, p, timeout).await
+}
+
 #[tauri::command]
 async fn prompt(
     runtime: State<'_, Runtime>,
@@ -85,6 +98,7 @@ async fn prompt(
     fallback: Option<serde_json::Value>,
     stream: Option<bool>,
     client_id: Option<String>,
+    session_id: Option<String>,
 ) -> Result<serde_json::Value, String> {
     // The runtime's `prompt` honours these; dropping them silently made the
     // per-agent model picker and tool-hop/plan settings decorative.
@@ -107,6 +121,11 @@ async fn prompt(
     }
     if let Some(v) = fallback.filter(|v| !v.is_null()) {
         params.insert("fallback".into(), v);
+    }
+    // Names the shared session this turn belongs to, so it is resumable
+    // from the CLI or another surface.
+    if let Some(v) = session_id.filter(|v| !v.trim().is_empty()) {
+        params.insert("session_id".into(), v.into());
     }
     // Without these the UI could never turn streaming on: the runtime streams
     // only when asked, and deltas are routed back by client id.
@@ -643,6 +662,7 @@ pub fn run() {
             tools,
             skills,
             mcp,
+            workbench,
             sandbox,
             prompt,
             cancel_prompt,
