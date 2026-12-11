@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 SUBCOMMANDS = (
     "repl", "code", "agent", "chat", "think", "provider", "model",
-    "mcp", "config", "agentix", "learning", "workflow", "doctor",
+    "mcp", "config", "agentix", "learning", "workflow", "doctor", "workbench",
     "status", "webui", "tool", "tools", "init", "harness", "warkah", "sync",
 )
 
@@ -417,7 +417,7 @@ def _residual(ns: argparse.Namespace) -> List[str]:
         return []
     if cmd == "think":
         cmd = "chat"
-    if cmd in ("provider", "model", "mcp", "config", "agentix", "learning",
+    if cmd in ("provider", "model", "mcp", "config", "agentix", "learning", "workbench",
                "workflow", "tool", "tools", "init", "doctor", "status", "webui"):
         return [cmd] + rest + extras
     if cmd in ("repl",):
