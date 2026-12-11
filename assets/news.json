@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T10:09:32+00:00",
+  "updated": "2026-12-11T16:09:32+00:00",
   "cve": [
     {
       "id": "CVE-2026-136858",
@@ -74,13 +74,22 @@
   ],
   "ai": [
     {
-      "title": "After outcry, Chamberlain decides it doesn\u2019t own your data",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1054318/chamberlain-myq-tos-jan-6-dec-10-revisions-opt-in-ai-training-intellectual-property",
-      "source": "The Verge AI",
-      "date": "2026-12-11T09:07+00:00",
+      "title": "Easing power grid congestion",
+      "url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
+      "source": "Google DeepMind",
+      "date": "2026-12-11T14:59+00:00",
       "category": "Research",
-      "quote": "But it appears the company has thought better of that.",
-      "summary": "Chamberlain reverses its updated terms of service, no longer claiming a permanent license to users' data."
+      "quote": "CANOS-PST and CANOS-Switch help grid operators relieve power grid congestion in milliseconds.",
+      "summary": "CANOS-PST and CANOS-Switch assist grid operators in relieving congestion quickly."
+    },
+    {
+      "title": "Elizabeth Warren is sharpening her knives for the AI industry",
+      "url": "https://www.theverge.com/policy/1054194/elizabeth-warren-ai-jensen-huang",
+      "source": "The Verge AI",
+      "date": "2026-12-11T14:24+00:00",
+      "category": "Research",
+      "quote": "Elizabeth Warren (D-MA) is ready to use her power as incoming chair of the Senate Banking Committee to rein in AI - even if it means threatening executives with prison.",
+      "summary": "Sen. Elizabeth Warren plans to use her role as chair of the Senate Banking Committee to regulate the AI industry, potentially threatening executives with prison."
     },
     {
       "title": "sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Day 10)",
@@ -110,15 +119,6 @@
       "summary": ""
     },
     {
-      "title": "Jensen Huang says Nvidia will \u2018retain ownership\u2019 of AI cloud systems to combat chip smuggling",
-      "url": "https://www.theverge.com/tech/1054033/jensen-huang-nvidia-house-intelligence-hearing",
-      "source": "The Verge AI",
-      "date": "2026-12-10T21:28+00:00",
-      "category": "Research",
-      "quote": "Nvidia CEO Jensen Huang says the company will adopt a new compliance policy in response to concerns about chip smuggling.",
-      "summary": "Nvidia CEO Jensen Huang announces the company will retain ownership of AI cloud systems to combat chip smuggling."
-    },
-    {
       "title": "Anthropic officially launches Claude Duet in more than 150 countries without a waitlist",
       "url": "https://the-decoder.com/anthropic-officially-launches-claude-duet-in-more-than-150-countries-without-a-waitlist/",
       "source": "The Decoder",
@@ -137,15 +137,6 @@
       "summary": "The EU AI Office will use standardized reporting for evaluating harmful manipulations."
     },
     {
-      "title": "Matthew Prince\u2019s security warning has turned X into crypto vs. Cloudflare",
-      "url": "https://www.theverge.com/tech/1052926/matthew-prince-x-crypto-vs-cloudflare",
-      "source": "The Verge AI",
-      "date": "2026-12-09T18:20+00:00",
-      "category": "Security & safety",
-      "quote": "Cloudflare CEO Matthew Prince has ignited a firestorm on X, turning the crypto community against him after vaguely alluding to security flaws in Bitcoin.",
-      "summary": "Cloudflare CEO Matthew Prince sparked debate on X by alluding to security flaws in Bitcoin, drawing criticism from crypto users."
-    },
-    {
       "title": "Enable safe agentic payments through your agent with AgentCore payments",
       "url": "https://aws.amazon.com/blogs/machine-learning/enable-safe-agentic-payments-through-your-agent-with-agentcore-payments/",
       "source": "AWS Machine Learning",
@@ -153,6 +144,15 @@
       "category": "Security & safety",
       "quote": "Amazon Bedrock AgentCore payments brings agentic checkout to your shopping agent.",
       "summary": ""
+    },
+    {
+      "title": "Fraud prevention as a catalyst for growth",
+      "url": "https://www.technologyreview.com/2026/12/09/1148896/fraud-prevention-as-a-catalyst-for-growth/",
+      "source": "MIT Technology Review",
+      "date": "2026-12-09T14:22+00:00",
+      "category": "Security & safety",
+      "quote": "At financing platform Fundwell, the organization wanted to go beyond lending to build a full suite of digital and financial tools that could help businesses manage money more efficiently.",
+      "summary": "Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system."
     },
     {
       "title": "Join Google and Kaggle\u2019s new AI Evaluation Intensive",
@@ -166,104 +166,113 @@
   ],
   "news": [
     {
-      "title": "Intel\u2019s Etherscape Attack Turns Network Cards Into a VM Escape Route",
-      "url": "https://www.securityweek.com/intels-etherscape-attack-turns-network-cards-into-a-vm-escape-route/",
+      "title": "ShinyHunter\u2019s FBI data raid affected 100,000+ people, congressman reveals",
+      "url": "https://www.theregister.com/security/2026/12/11/shinyhunters-fbi-data-raid-affected-100000-people-congressman-reveals/5316143",
+      "source": "The Register",
+      "date": "2026-12-11T15:48+00:00",
+      "category": "",
+      "quote": "Jamie Raskin tears into director Kash Patel for litany of failures related to cybersecurity and broader conduct",
+      "summary": ""
+    },
+    {
+      "title": "In Other News: Cyber Command Hack, Celebrity Passports Exposed, Chinese Car Ban",
+      "url": "https://www.securityweek.com/in-other-news-cyber-command-hack-celebrity-passports-exposed-chinese-car-ban/",
       "source": "SecurityWeek",
-      "date": "2026-12-11T09:33+00:00",
+      "date": "2026-12-11T15:25+00:00",
       "category": "",
-      "quote": "Intel\u2019s INT31 team showed how a malicious cloud tenant could escape a VM and run code in the host kernel via network card drivers.",
-      "summary": ""
+      "quote": "Noteworthy stories that might have slipped under the radar: 3.8 million caught up in Christian dating site hack, Changi Airport intrusion hits 1.7 million travelers, LawfulRAT Mac malware.",
+      "summary": "Christian dating site hack affects 3.8 million users; Changi Airport data breach impacts 1.7 million travelers; LawfulRAT Mac malware reported."
     },
     {
-      "title": "Microsoft Ships Out-of-Band Fix for Another Exploited IIS Flaw",
-      "url": "https://www.securityweek.com/microsoft-ships-out-of-band-fix-for-another-exploited-iis-flaw/",
+      "title": "Your Board Knows the Cybersecurity Budget. Does It Know the Recovery Time?",
+      "url": "https://www.securityweek.com/your-board-knows-the-cybersecurity-budget-does-it-know-the-recovery-time/",
       "source": "SecurityWeek",
-      "date": "2026-12-11T08:56+00:00",
+      "date": "2026-12-11T14:15+00:00",
       "category": "",
-      "quote": "There are more than 2 million internet-accessible IIS servers and approximately 17.8 million IIS web properties.",
-      "summary": "Microsoft released an urgent fix for a newly exploited IIS flaw."
+      "quote": "But boards also need to know what happens when defenses fail\u2014and whether the business can keep operating while critical systems recover.",
+      "summary": "Boards should be informed about both cybersecurity budgets and recovery plans after attacks."
     },
     {
-      "title": "Hack of FBI Jobs Portal Compromised Personal Information on at Least 100,000 People, Lawmaker Says",
-      "url": "https://www.securityweek.com/hack-of-fbi-jobs-portal-compromised-personal-information-on-at-least-100000-people-lawmaker-says/",
+      "title": "VIP passports exposed by Swiss cheese border security",
+      "url": "https://www.theregister.com/security/2026/12/11/vip-passports-exposed-by-swiss-cheese-border-security/5316083",
+      "source": "The Register",
+      "date": "2026-12-11T14:01+00:00",
+      "category": "",
+      "quote": "Researcher accessed millions of records from 6 countries, including docs of world leaders, tech bosses, and royals",
+      "summary": "Researcher accessed millions of passport records from six countries, including those of world leaders and tech bosses."
+    },
+    {
+      "title": "IBM Eyes $30 Billion Quantum Business as Pressure Mounts to Modernize Encryption",
+      "url": "https://www.securityweek.com/ibm-eyes-30-billion-quantum-business-as-pressure-mounts-to-modernize-encryption/",
       "source": "SecurityWeek",
-      "date": "2026-12-11T08:15+00:00",
+      "date": "2026-12-11T14:00+00:00",
       "category": "",
-      "quote": "The information of White House personnel, federal judges and congressional staff was compromised.",
-      "summary": "A hack of the FBI jobs portal compromised personal data for at least 100,000 people."
-    },
-    {
-      "title": "GitLab Quietly Shipped Hidden Instructions for AI Agents, Pointing Them to a File It Controls",
-      "url": "https://thehackernews.com/2026/12/gitlab-quietly-shipped-hidden.html",
-      "source": "The Hacker News",
-      "date": "2026-12-11T08:13+00:00",
-      "category": "",
-      "quote": "GitLab has been hiding instructions for AI coding agents inside issue and task pages, known in the product as work items, since its 19.2 release cycle in July.",
+      "quote": "Big Blue is expanding its post-quantum cybersecurity offerings as advances in AI and quantum computing put pressure on organizations to overhaul their cryptographic infrastructure.",
       "summary": ""
     },
     {
-      "title": "Thai Opposition Leader's iPhone Hacked With Spyware Built to Survive Reboots and iOS Updates",
-      "url": "https://thehackernews.com/2026/12/thai-opposition-leaders-iphone-hacked.html",
+      "title": "Hackers Begin Probing Microsoft IIS2Bleed Flaw as NemesIIS Attacks Hit Over 3,200 Servers",
+      "url": "https://thehackernews.com/2026/12/hackers-begin-probing-microsoft.html",
       "source": "The Hacker News",
-      "date": "2026-12-11T07:19+00:00",
+      "date": "2026-12-11T13:37+00:00",
       "category": "",
-      "quote": "Some functions of the spyware, including message theft, were designed to survive restarts and iOS updates.",
+      "quote": "Threat actors have been observed probing for a newly patched Microsoft HTTP.sys vulnerability called IIS2Bleed, according to Previdian.",
       "summary": ""
     },
     {
-      "title": "Citrix Patches Six Critical NetScaler Flaws That Could Allow RCE and Authentication Bypass",
-      "url": "https://thehackernews.com/2026/12/citrix-patches-six-critical-netscaler.html",
-      "source": "The Hacker News",
-      "date": "2026-12-11T07:06+00:00",
+      "title": "GitHub Confirms Customer Data Stolen in May Cyberattack",
+      "url": "https://www.securityweek.com/github-confirms-customer-data-stolen-in-may-cyberattack/",
+      "source": "SecurityWeek",
+      "date": "2026-12-11T13:32+00:00",
       "category": "",
-      "quote": "Citrix has published security updates to address multiple security flaws in customer-managed NetScaler ADC, NetScaler Gateway, and NetScaler Console products.",
+      "quote": "A third-party review found names, business contacts and account details in some of the 4,300 internal repositories copied by hackers.",
       "summary": ""
     },
     {
-      "title": "Hackers Use Malicious Chrome Extension to Hijack Bank Transfers and Hide Payment Fraud",
-      "url": "https://thehackernews.com/2026/12/hackers-use-malicious-chrome-extension.html",
-      "source": "The Hacker News",
-      "date": "2026-12-11T06:35+00:00",
+      "title": "Sanctioned Exchange Cryptomus Rebrands, Embraces Botnet Model",
+      "url": "https://krebsonsecurity.com/2026/12/sanctioned-exchange-cryptomus-rebrands-embraces-botnet-model/",
+      "source": "Krebs on Security",
+      "date": "2026-12-11T13:07+00:00",
       "category": "",
-      "quote": "Attackers are using a malicious Chrome extension to take over online banking sessions and quietly reroute victims' money, the Milan-based fraud-prevention company Cleafy said this week.",
+      "quote": "Cryptomus, a cybercrime-friendly cryptocurrency exchange recently sanctioned by the United Kingdom for processing billions of dollars in transactions benefiting Russian banks, is now undertaking its fifth reincarnation.",
       "summary": ""
     },
     {
-      "title": "Microsoft Issues Emergency Patch for Another Actively Exploited IIS RCE Vulnerability",
-      "url": "https://thehackernews.com/2026/12/microsoft-releases-emergency-patch-for.html",
+      "title": "Inside Pentera Apps: How an AI Agent Reasons Through an Attack",
+      "url": "https://thehackernews.com/2026/12/inside-pentera-apps-how-ai-agent.html",
       "source": "The Hacker News",
-      "date": "2026-12-11T05:03+00:00",
+      "date": "2026-12-11T12:40+00:00",
       "category": "",
-      "quote": "Microsoft has released an out-of-band security update for a critical vulnerability affecting Internet Information Services (IIS) that has been exploited in the wild.",
+      "quote": "A television was listed at $599.99, the shopping cart showed the correct price, and checkout worked the way it should.",
       "summary": ""
     },
     {
-      "title": "Researchers Trick Offensive AI Agents Into Playing Video Games",
-      "url": "https://www.darkreading.com/cybersecurity-operations/researchers-trick-offensive-ai-agents-video-games",
-      "source": "Dark Reading",
-      "date": "2026-12-10T21:43+00:00",
+      "title": "Authorities Dismantle Chaos Ransomware Infrastructure",
+      "url": "https://www.securityweek.com/authorities-dismantle-chaos-ransomware-infrastructure/",
+      "source": "SecurityWeek",
+      "date": "2026-12-11T12:15+00:00",
       "category": "",
-      "quote": "The agents chased Tetris, NetHack, and Frogger challenges instead of exploiting real AWS vulnerabilities, showing how games can buy defenders time to respond.",
-      "summary": "Researchers demonstrated that offensive AI agents could be tricked into playing video games instead of exploiting vulnerabilities."
-    },
-    {
-      "title": "Critical Windows vulnerability is under mass exploitation by a hacker free-for-all",
-      "url": "https://arstechnica.com/security/2026/12/critical-windows-vulnerability-is-under-mass-exploitation-by-dozens-of-adversaries/",
-      "source": "Ars Technica",
-      "date": "2026-12-10T21:02+00:00",
-      "category": "",
-      "quote": "Thousands of organizations have already been hit by NemesIIS exploits.",
-      "summary": "Thousands of organizations are reporting attacks from NemesIIS exploiting a critical Windows vulnerability."
+      "quote": "Investigators seized the group\u2019s Tor-based domains, and four suspected group members were arrested in Ukraine.",
+      "summary": ""
     }
   ],
   "tools": [
+    {
+      "title": "DOM Invader v3",
+      "url": "https://portswigger.net/research/dom-invader-v3",
+      "source": "PortSwigger Research",
+      "date": "2026-12-11T11:02+00:00",
+      "category": "",
+      "quote": "The next invasion DOM Invader has been rewritten from the ground up.",
+      "summary": ""
+    },
     {
       "title": "Microsoft Releases Update to Address CVE-2026-105519",
       "url": "https://blog.talosintelligence.com/microsoft-oob-cve-2026-105519/",
       "source": "Talos",
       "date": "2026-12-11T01:30+00:00",
       "category": "",
-      "quote": "Cisco Talos is tracking the out-of-band (OOB) disclosure of CVE-2026-105519 , affecting Microsoft IIS.",
+      "quote": "Cisco Talos is tracking the out-of-band (OOB) disclosure of CVE-2026-105519, affecting Microsoft IIS.",
       "summary": ""
     },
     {
@@ -336,15 +345,6 @@
       "date": "2026-12-09T17:40+00:00",
       "category": "",
       "quote": "Adversaries use agentic AI to target healthcare at machine speed.",
-      "summary": ""
-    },
-    {
-      "title": "Caspian Raven Targets Energy and Defense Across the Caucasus",
-      "url": "https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/",
-      "source": "Check Point Research",
-      "date": "2026-12-09T14:00+00:00",
-      "category": "",
-      "quote": "Key Notes Introduction Check Point Research first identified Caspian Raven in October 2026 while tracking the use of tunneling techniques, including SSH tunnels established with PuTTY\u2019s Plink utility.",
       "summary": ""
     }
   ],
@@ -445,9 +445,18 @@
       "title": "The Best Gift You Can Give This Holiday Season: A Secure Network",
       "url": "https://isc.sans.edu/diary/rss/33604",
       "source": "SANS ISC",
-      "date": "2026-12-11T00:05+00:00",
+      "date": "2026-12-11T12:37+00:00",
       "category": "",
       "quote": "Back in January 2025, I wrote a diary about a 12-year-old Netgear router vulnerability being actively exploited in the wild to install a Monero cryptocurrency miner [1].",
+      "summary": ""
+    },
+    {
+      "title": "A Hat Tip to Dr. Johannes Ullrich",
+      "url": "https://isc.sans.edu/diary/rss/33608",
+      "source": "SANS ISC",
+      "date": "2026-12-11T12:00+00:00",
+      "category": "",
+      "quote": "As many readers will have noticed from the various diaries posted since the start of December 2026, Dr.",
       "summary": ""
     },
     {
@@ -520,15 +529,6 @@
       "date": "2026-12-08T13:00+00:00",
       "category": "",
       "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
-      "summary": ""
-    },
-    {
-      "title": "Introducing the OpenGraph PingOne Extension",
-      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
-      "source": "SpecterOps",
-      "date": "2026-12-08T13:00+00:00",
-      "category": "",
-      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
       "summary": ""
     }
   ]
