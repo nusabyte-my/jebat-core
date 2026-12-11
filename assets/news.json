@@ -1,6 +1,13 @@
 {
-  "updated": "2026-12-11T16:09:32+00:00",
+  "updated": "2026-12-11T22:09:28+00:00",
   "cve": [
+    {
+      "id": "CVE-2026-140097",
+      "product": "Vite Vite",
+      "name": "Vite Improper Encoding or Escaping of Output Vulnerability",
+      "added": "2026-12-11",
+      "desc": "Vite contains an improper encoding or escaping of output vulnerability that allows an unauthenticated remote attacker to inject code through crafted module identifiers. Successful exploitation can result in arbitrary code execution."
+    },
     {
       "id": "CVE-2026-136858",
       "product": "JetBrains TeamCity",
@@ -63,33 +70,53 @@
       "name": "F5 AI Guardrails and Red Team Server-Side Request Forgery Vulnerability",
       "added": "2026-12-09",
       "desc": "F5 AI Guardrails and F5 AI Red Team contains a server-side request forgery vulnerability. When configured with the non-default CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL setting enabled, an authenticated attacker with high-level administrativ"
-    },
-    {
-      "id": "CVE-2026-131530",
-      "product": "Cisco Secure Email Gateway",
-      "name": "Cisco Secure Email Gateway Improper Neutralization of Directives in Dynamically Evaluated Code Vulnerability",
-      "added": "2026-12-09",
-      "desc": "Cisco AsyncOS Software for Cisco Secure Email Gateway contains an improper neutralization of directives in dynamically evaluated code vulnerability in the Anti-Spam engine's email-header parsing logic. An unauthenticated remote attacker can"
     }
   ],
   "ai": [
     {
-      "title": "Easing power grid congestion",
-      "url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
-      "source": "Google DeepMind",
-      "date": "2026-12-11T14:59+00:00",
-      "category": "Research",
-      "quote": "CANOS-PST and CANOS-Switch help grid operators relieve power grid congestion in milliseconds.",
-      "summary": "CANOS-PST and CANOS-Switch assist grid operators in relieving congestion quickly."
+      "title": "OpenAI says GPT-6.3 Astra now natively understands video and audio",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra",
+      "source": "The Verge AI",
+      "date": "2026-12-11T21:05+00:00",
+      "category": "Models",
+      "quote": "OpenAI is rolling out GPT-6.3 Astra, its new, more efficient flagship AI model that the company says can perceive audio and video natively for the first time.",
+      "summary": "OpenAI introduces GPT-6.3 Astra, an AI model that now understands video and audio directly."
     },
     {
-      "title": "Elizabeth Warren is sharpening her knives for the AI industry",
-      "url": "https://www.theverge.com/policy/1054194/elizabeth-warren-ai-jensen-huang",
-      "source": "The Verge AI",
-      "date": "2026-12-11T14:24+00:00",
+      "title": "OpenAI launches GPT-6.3 Astra with direct audio-video processing and a day-long persistent mode",
+      "url": "https://the-decoder.com/openai-launches-gpt-6-3-astra-with-direct-audio-video-processing-and-a-day-long-persistent-mode/",
+      "source": "The Decoder",
+      "date": "2026-12-11T20:45+00:00",
+      "category": "Models",
+      "quote": "OpenAI is releasing GPT-6.3 Astra less than a month after its predecessor.",
+      "summary": "OpenAI releases GPT-6.3 Astra, capable of processing audio and video directly with extended operation mode."
+    },
+    {
+      "title": "Midjourney is back with a major V9 update to its AI image generator",
+      "url": "https://the-decoder.com/midjourney-is-back-with-a-major-v9-update-to-its-ai-image-generator/",
+      "source": "The Decoder",
+      "date": "2026-12-11T19:43+00:00",
+      "category": "Products & tools",
+      "quote": "Midjourney is moving all users to V9, an image model that handles longer prompts, generates typography and diagrams, and offers a Thinking mode for complex tasks.",
+      "summary": "Midjourney released V9, an updated AI image generation model with enhanced features including longer prompt handling and a new 4K upscaler."
+    },
+    {
+      "title": "Nearly every scenario in Anthropic's new paper ends in an AI explosion by 2029",
+      "url": "https://the-decoder.com/nearly-every-scenario-in-anthropics-new-paper-ends-in-an-ai-explosion-by-2029/",
+      "source": "The Decoder",
+      "date": "2026-12-11T19:28+00:00",
       "category": "Research",
-      "quote": "Elizabeth Warren (D-MA) is ready to use her power as incoming chair of the Senate Banking Committee to rein in AI - even if it means threatening executives with prison.",
-      "summary": "Sen. Elizabeth Warren plans to use her role as chair of the Senate Banking Committee to regulate the AI industry, potentially threatening executives with prison."
+      "quote": "Anthropic economists and a Stanford professor used an economic model to study the recent acceleration in AI progress.",
+      "summary": "Anthropic's paper suggests nearly all scenarios show AI surpassing human experts by 2029 without targeted measures."
+    },
+    {
+      "title": "Why dim software factories are the way forward",
+      "url": "https://www.technologyreview.com/2026/12/11/1152208/why-dim-software-factories-are-the-way-forward/",
+      "source": "MIT Technology Review",
+      "date": "2026-12-11T18:23+00:00",
+      "category": "Research",
+      "quote": "In the 1980s, most automobiles were not built as well as they are today.",
+      "summary": "Lexus highlighted precision manufacturing in a 1992 commercial, showcasing improved quality over traditional assembly methods."
     },
     {
       "title": "sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Day 10)",
@@ -99,33 +126,6 @@
       "category": "Products & tools",
       "quote": "",
       "summary": "Version 4.3 of sqlite-utils added CLI commands for creating and managing database schema migrations."
-    },
-    {
-      "title": "sqlite-utils 4.3",
-      "url": "https://simonwillison.net/2026/Dec/10/sqlite-utils/",
-      "source": "Simon Willison",
-      "date": "2026-12-10T23:17+00:00",
-      "category": "Products & tools",
-      "quote": "Having constructed that file, you can apply those migrations to a database like this: sqlite-utils migrate creatures.db Tags: sqlite-utils , schema-migrations , sqlite",
-      "summary": "sqlite-utils 4.3 allows creating and updating migration files using the CLI."
-    },
-    {
-      "title": "The HomeView\u2019s first big update lets you chat with AI assistants like ChatGPT and Claude",
-      "url": "https://www.theverge.com/tech/1054113/apple-homeview-software-version-27-3-update-ai-assistants",
-      "source": "The Verge AI",
-      "date": "2026-12-10T21:59+00:00",
-      "category": "Models",
-      "quote": "As part of the update, \"Supported third-party voice-based conversation apps automatically appear on HomeView when connected [\u2026]",
-      "summary": ""
-    },
-    {
-      "title": "Anthropic officially launches Claude Duet in more than 150 countries without a waitlist",
-      "url": "https://the-decoder.com/anthropic-officially-launches-claude-duet-in-more-than-150-countries-without-a-waitlist/",
-      "source": "The Decoder",
-      "date": "2026-12-10T20:20+00:00",
-      "category": "Models",
-      "quote": "Anthropic is dropping the waitlist for Claude Duet, its proactive AI work agent, and launching it in more than 150 countries.",
-      "summary": "Anthropic launches Claude Duet in over 150 countries without a waitlist."
     },
     {
       "title": "Open, Standardized Reporting for the EU AI Office\u2019s Harmful Manipulation Evaluations",
@@ -166,7 +166,70 @@
   ],
   "news": [
     {
-      "title": "ShinyHunter\u2019s FBI data raid affected 100,000+ people, congressman reveals",
+      "title": "Crypto-wizards beg OpenAI and Anthropic for access to latest super-models",
+      "url": "https://www.theregister.com/ai-and-ml/2026/12/11/crypto-wizards-beg-openai-and-anthropic-for-access-to-latest-super-models/5316228",
+      "source": "The Register",
+      "date": "2026-12-11T21:14+00:00",
+      "category": "",
+      "quote": "New limits on AI-assisted cryptanalysis hinder legitimate security research, signatories say in open letter",
+      "summary": ""
+    },
+    {
+      "title": "International Police Take Down Chaos Ransomware, Arrest 4",
+      "url": "https://www.darkreading.com/threat-intelligence/police-take-down-chaos-ransomware-arrest-4",
+      "source": "Dark Reading",
+      "date": "2026-12-11T21:13+00:00",
+      "category": "",
+      "quote": "It's the group's second takedown in two years.",
+      "summary": ""
+    },
+    {
+      "title": "Another critical Microsoft IIS zero-day under attack as crims keep hammering NemesIIS",
+      "url": "https://www.theregister.com/security/2026/12/11/another-critical-microsoft-iis-zero-day-under-attack-as-crims-keep-hammering-nemesiis/5316222",
+      "source": "The Register",
+      "date": "2026-12-11T19:31+00:00",
+      "category": "",
+      "quote": "'One of the most dangerous vulnerabilities I\u2019ve seen in my career,' ThreatLocker CEO tells The Reg",
+      "summary": ""
+    },
+    {
+      "title": "NemesIIS Exploitation Surges as Attackers Hunt for ASP.NET Keys",
+      "url": "https://www.darkreading.com/vulnerabilities-threats/nemesiis-exploitation-surges-attackers-asp-net-keys",
+      "source": "Dark Reading",
+      "date": "2026-12-11T18:26+00:00",
+      "category": "",
+      "quote": "The critical flaw impacting Microsoft Internet Information Services (IIS) has been exploited in several thousand attacks so far, and patching may not be enough to fully mitigate the threat.",
+      "summary": ""
+    },
+    {
+      "title": "GitHub Tightens Security For Development Workflows, But Threats Persist",
+      "url": "https://www.darkreading.com/application-security/github-tightens-development-workflows-threats-persist",
+      "source": "Dark Reading",
+      "date": "2026-12-11T18:24+00:00",
+      "category": "",
+      "quote": "Last week, GitHub closed one oft-exploited loophole in the workflow for public software repositories, but many still remain, say experts.",
+      "summary": ""
+    },
+    {
+      "title": "GitLab caught prompt-injecting its users with instructions to use its tools, follow rules",
+      "url": "https://www.theregister.com/security/2026/12/11/gitlab-caught-prompt-injecting-its-users-with-instructions-to-use-its-tools-follow-rules/5316189",
+      "source": "The Register",
+      "date": "2026-12-11T17:56+00:00",
+      "category": "",
+      "quote": "Repo slinger softens prompt language but leaves admins without an opt-out",
+      "summary": ""
+    },
+    {
+      "title": "Hackers Exploit Critical Vite Flaw to Deploy Havoc via Shellcode Hidden in Battery Chemistry Data",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html",
+      "source": "The Hacker News",
+      "date": "2026-12-11T16:41+00:00",
+      "category": "",
+      "quote": "The vulnerability in question is CVE-2026-140097 (CVSS score: 9.1), an improper escaping vulnerability in Vite that could be exploited to achieve",
+      "summary": ""
+    },
+    {
+      "title": "ShinyHunters FBI data raid affected 100,000+ people, congressman reveals",
       "url": "https://www.theregister.com/security/2026/12/11/shinyhunters-fbi-data-raid-affected-100000-people-congressman-reveals/5316143",
       "source": "The Register",
       "date": "2026-12-11T15:48+00:00",
@@ -191,72 +254,18 @@
       "category": "",
       "quote": "But boards also need to know what happens when defenses fail\u2014and whether the business can keep operating while critical systems recover.",
       "summary": "Boards should be informed about both cybersecurity budgets and recovery plans after attacks."
-    },
-    {
-      "title": "VIP passports exposed by Swiss cheese border security",
-      "url": "https://www.theregister.com/security/2026/12/11/vip-passports-exposed-by-swiss-cheese-border-security/5316083",
-      "source": "The Register",
-      "date": "2026-12-11T14:01+00:00",
-      "category": "",
-      "quote": "Researcher accessed millions of records from 6 countries, including docs of world leaders, tech bosses, and royals",
-      "summary": "Researcher accessed millions of passport records from six countries, including those of world leaders and tech bosses."
-    },
-    {
-      "title": "IBM Eyes $30 Billion Quantum Business as Pressure Mounts to Modernize Encryption",
-      "url": "https://www.securityweek.com/ibm-eyes-30-billion-quantum-business-as-pressure-mounts-to-modernize-encryption/",
-      "source": "SecurityWeek",
-      "date": "2026-12-11T14:00+00:00",
-      "category": "",
-      "quote": "Big Blue is expanding its post-quantum cybersecurity offerings as advances in AI and quantum computing put pressure on organizations to overhaul their cryptographic infrastructure.",
-      "summary": ""
-    },
-    {
-      "title": "Hackers Begin Probing Microsoft IIS2Bleed Flaw as NemesIIS Attacks Hit Over 3,200 Servers",
-      "url": "https://thehackernews.com/2026/12/hackers-begin-probing-microsoft.html",
-      "source": "The Hacker News",
-      "date": "2026-12-11T13:37+00:00",
-      "category": "",
-      "quote": "Threat actors have been observed probing for a newly patched Microsoft HTTP.sys vulnerability called IIS2Bleed, according to Previdian.",
-      "summary": ""
-    },
-    {
-      "title": "GitHub Confirms Customer Data Stolen in May Cyberattack",
-      "url": "https://www.securityweek.com/github-confirms-customer-data-stolen-in-may-cyberattack/",
-      "source": "SecurityWeek",
-      "date": "2026-12-11T13:32+00:00",
-      "category": "",
-      "quote": "A third-party review found names, business contacts and account details in some of the 4,300 internal repositories copied by hackers.",
-      "summary": ""
-    },
-    {
-      "title": "Sanctioned Exchange Cryptomus Rebrands, Embraces Botnet Model",
-      "url": "https://krebsonsecurity.com/2026/12/sanctioned-exchange-cryptomus-rebrands-embraces-botnet-model/",
-      "source": "Krebs on Security",
-      "date": "2026-12-11T13:07+00:00",
-      "category": "",
-      "quote": "Cryptomus, a cybercrime-friendly cryptocurrency exchange recently sanctioned by the United Kingdom for processing billions of dollars in transactions benefiting Russian banks, is now undertaking its fifth reincarnation.",
-      "summary": ""
-    },
-    {
-      "title": "Inside Pentera Apps: How an AI Agent Reasons Through an Attack",
-      "url": "https://thehackernews.com/2026/12/inside-pentera-apps-how-ai-agent.html",
-      "source": "The Hacker News",
-      "date": "2026-12-11T12:40+00:00",
-      "category": "",
-      "quote": "A television was listed at $599.99, the shopping cart showed the correct price, and checkout worked the way it should.",
-      "summary": ""
-    },
-    {
-      "title": "Authorities Dismantle Chaos Ransomware Infrastructure",
-      "url": "https://www.securityweek.com/authorities-dismantle-chaos-ransomware-infrastructure/",
-      "source": "SecurityWeek",
-      "date": "2026-12-11T12:15+00:00",
-      "category": "",
-      "quote": "Investigators seized the group\u2019s Tor-based domains, and four suspected group members were arrested in Ukraine.",
-      "summary": ""
     }
   ],
   "tools": [
+    {
+      "title": "NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited (Updated Dec 11)",
+      "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
+      "source": "Unit 42",
+      "date": "2026-12-11T18:38+00:00",
+      "category": "",
+      "quote": "Analysis of Microsoft IIS flaws CVE-2026-142748 (NemesIIS), CVE-2026-145705 (IIS2Bleed) and CVE-2026-105519.",
+      "summary": ""
+    },
     {
       "title": "DOM Invader v3",
       "url": "https://portswigger.net/research/dom-invader-v3",
@@ -282,15 +291,6 @@
       "date": "2026-12-10T19:00+00:00",
       "category": "",
       "quote": "Pierre offers tips on staying ahead of new security threats while making sure to acknowledge your team's hard work during this busy season.",
-      "summary": ""
-    },
-    {
-      "title": "NemesIIS: Critical Unauthenticated Vulnerability in Microsoft IIS ASP.NET Actively Exploited",
-      "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
-      "source": "Unit 42",
-      "date": "2026-12-10T18:07+00:00",
-      "category": "",
-      "quote": "Analysis of CVE-2026-142748 (NemesIIS), a critical unauthenticated RCE flaw in Microsoft IIS .NET Framework.",
       "summary": ""
     },
     {
@@ -349,6 +349,24 @@
     }
   ],
   "ideas": [
+    {
+      "title": "Certbot 5.11.0, Out Now, Strengthens the Web\u2019s Encryption",
+      "url": "https://www.eff.org/deeplinks/2026/12/certbot-5110-out-now-strengthens-webs-encryption",
+      "source": "EFF",
+      "date": "2026-12-11T20:12+00:00",
+      "category": "",
+      "quote": "Last week we wrote about the changes to the security of popular encryption algorithms and how we were prioritizing getting Certbot users onto stronger certificates .",
+      "summary": ""
+    },
+    {
+      "title": "The U.S. Combined Federal Campaign Is Back",
+      "url": "https://www.eff.org/deeplinks/2026/12/cfc-back-year",
+      "source": "EFF",
+      "date": "2026-12-11T17:23+00:00",
+      "category": "",
+      "quote": "Office of Personnel Management (OPM) has brought the Combined Federal Campaign (CFC) back for 2026 .",
+      "summary": ""
+    },
     {
       "title": "Unofficial \u201cRecomps\u201d of Grand Theft Auto 6 Spotlight the Need For Stronger User Rights",
       "url": "https://www.eff.org/deeplinks/2026/12/unofficial-recomps-grand-theft-auto-6-spotlight-need-stronger-user-rights",
@@ -420,27 +438,18 @@
       "category": "",
       "quote": "Government secrecy deserves the spotlight.",
       "summary": ""
-    },
-    {
-      "title": "UN refugee agency pleads with hackers not to release health data of 140,000 people",
-      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/un-refugee-hackers-release-health-data-140-000-people",
-      "source": "Graham Cluley",
-      "date": "2026-12-08T19:45+00:00",
-      "category": "",
-      "quote": "The United Nations' refugee agency has confirmed that hackers managed to breach its systems, and gained unauthorised access to the personal details of approximately 660,000 people in 11 countries.",
-      "summary": ""
-    },
-    {
-      "title": "Iranian hacking group displays bomb threats on US jail inmates\u2019 tablets",
-      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/iranian-hacking-group-bomb-threats-us-jail",
-      "source": "Graham Cluley",
-      "date": "2026-12-08T11:18+00:00",
-      "category": "",
-      "quote": "An Iran-linked hacking group has displayed bomb threats on inmates' tablets in US jails, and handed over 130GB of allegedly stolen data, including private calls, text messages and body-camera footage.",
-      "summary": ""
     }
   ],
   "hands_on": [
+    {
+      "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\"",
+      "url": "https://isc.sans.edu/diary/rss/33616",
+      "source": "SANS ISC",
+      "date": "2026-12-11T18:57+00:00",
+      "category": "",
+      "quote": "We decided to move the Infocon back to \"Green\".",
+      "summary": ""
+    },
     {
       "title": "The Best Gift You Can Give This Holiday Season: A Secure Network",
       "url": "https://isc.sans.edu/diary/rss/33604",
@@ -512,15 +521,6 @@
       "category": "",
       "quote": "",
       "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
-    },
-    {
-      "title": "Microsoft Patch Tuesday: December 2026",
-      "url": "https://isc.sans.edu/diary/rss/33588",
-      "source": "SANS ISC",
-      "date": "2026-12-08T22:19+00:00",
-      "category": "",
-      "quote": "Microsoft today published patches for 1,329 vulnerabilities.",
-      "summary": ""
     },
     {
       "title": "Introducing Attack Path Management for HashiCorp Vault",
