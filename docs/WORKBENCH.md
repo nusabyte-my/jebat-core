@@ -94,12 +94,30 @@ jebat workbench bot ran review-bot
 `intake` matches inbound Slack/Linear/GitHub events to triggers and queues the
 work; a runtime drains the queue (`bot drain`).
 
+## Merge queue -- `jebat/workbench/merge_queue.py`
+
+Finished worktrees land one at a time, in order, each rebased onto the
+current tip before merging -- so a later merge never silently reverts an
+earlier one. A conflict or a failing check blocks the queue at that entry
+(main stays green); fix it, mark it skipped, and `process` resumes.
+
+```bash
+jebat workbench merge enqueue <worktree-id> --checks "pytest -q"
+jebat workbench merge process
+jebat workbench merge list
+jebat workbench merge clear
+```
+
+Per-entry `--checks` is a shell command that must exit 0 in the rebased
+worktree; `process` also takes a `checks(path) -> (ok, output)` callable
+from Python. Queue state: `~/.jebat/workbench/queue/<repo-hash>.json`.
+
 ## MCP tools
 
 | tool | tier | actions |
 |---|---|---|
 | `worktree_manage` | confirm | create, list, get, diff, commit, merge, remove |
-| `orchestrate_run` | confirm | plan, run, status, list, collect |
+| `orchestrate_run` | confirm | plan, run, status, list, collect, merge_enqueue, merge_process, merge_list, merge_clear |
 | `session_manage` | auto | create, list, get, resume, rename, delete, export, history |
 | `bot_manage` | confirm | create, list, get, prompt, remember, schedule, trigger, intake, drain, due, ran |
 
