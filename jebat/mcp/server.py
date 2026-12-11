@@ -805,6 +805,8 @@ class MCPServer:
             ("harness", "jebat.tools.harness_tools"),
             # Juru Cermat — token governor (count, pack, squash, compress, report)
             ("juru_cermat", "jebat.tools.juru_cermat_tools"),
+            # Workbench -- parallel worktrees, orchestration, sessions, bots
+            ("workbench", "jebat.workbench.tools"),
         ]
         _loaded = 0
         _failed = []

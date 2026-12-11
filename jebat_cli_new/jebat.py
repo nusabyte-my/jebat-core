@@ -3212,11 +3212,20 @@ def _show_command_picker():
 # ═══════════════════════════════════════════════════════════════════
 
 def _save_session_history(messages, taskdb):
-    """Save conversation to disk."""
+    """Save conversation to disk, and mirror it into the shared session store.
+
+    The JSON file stays the CLI's own artifact (fork/resume read it). The
+    SessionStore copy is what makes the same conversation resumable from the
+    desktop, mobile or an MCP client.
+    """
     if messages:
         path = SESSIONS_DIR / f"session_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.json"
         serializable = [{"role": m.role, "content": m.content} for m in messages]
         path.write_text(json.dumps(serializable, indent=2, ensure_ascii=False), encoding="utf-8")
+        try:
+            _mirror_session(serializable)
+        except Exception:
+            pass
         try:
             session_id = path.stem
             topic_summary = ""
@@ -3231,6 +3240,19 @@ def _save_session_history(messages, taskdb):
             memory_store(f"session:{session_id}", f"discussed {topic_summary}")
         except Exception:
             pass
+
+def _mirror_session(serializable):
+    """Copy a CLI conversation into the shared SessionStore (id = file stem)."""
+    from jebat.workbench.sessions import SessionStore
+
+    store = SessionStore()
+    first_user = next((m["content"] for m in serializable if m["role"] == "user"), "") or "cli session"
+    session = store.create(title=first_user[:60], surface="cli", cwd=os.getcwd(),
+                           meta={"source": "cli-json"})
+    for m in serializable:
+        store.append(session["id"], m["role"], m["content"])
+    return session
+
 
 def _load_session_history():
     """Load recent session history."""
@@ -4690,6 +4712,12 @@ def main():
         from jebat_cli_new.harness_command import run_harness_command
 
         return run_harness_command(args[1:])
+
+    if args[0] == "workbench":
+        # Worktrees, orchestration, sessions and bots -- same methods as RPC.
+        from jebat_cli_new.workbench_command import run_workbench_command
+
+        return run_workbench_command(args[1:])
 
     if args[0] == "warkah":
         # Sovereign agent workstation daemon: serve/status/runs/run/trace.
