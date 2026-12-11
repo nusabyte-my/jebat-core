@@ -261,7 +261,7 @@ class RPCServer:
         raise ValueError(f"unknown worktree action: {action}")
 
     def orchestrate(self, params: Dict[str, Any]) -> Dict[str, Any]:
-        """plan | run | status | list | collect.
+        """plan | run | status | list | collect | merge_enqueue | merge_process | merge_list | merge_clear.
 
         `run` executes each slice through the real agent loop in its own
         worktree; `plan` only decomposes with the active provider.
@@ -315,6 +315,19 @@ class RPCServer:
             return {"runs": orchestrator.list_runs(int(params.get("limit") or 20))}
         if action == "collect":
             return orchestrator.collect(str(params.get("run_id") or ""), merge=bool(params.get("merge")))
+        if action in ("merge_enqueue", "merge_process", "merge_list", "merge_clear"):
+            from jebat.workbench import merge_queue
+
+            repo = params.get("repo") or "."
+            if action == "merge_enqueue":
+                return merge_queue.enqueue(repo, str(params.get("worktree") or ""),
+                                           into=str(params.get("into") or ""),
+                                           checks=str(params.get("checks") or ""))
+            if action == "merge_process":
+                return merge_queue.process(repo, limit=int(params.get("limit") or 20))
+            if action == "merge_list":
+                return {"entries": merge_queue.list_queue(repo)}
+            return merge_queue.clear(repo, only_finished=bool(params.get("only_finished", True)))
         raise ValueError(f"unknown orchestrate action: {action}")
 
     def bot(self, params: Dict[str, Any]) -> Dict[str, Any]:
