@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T22:09:23+00:00",
+  "updated": "2026-12-11T04:09:38+00:00",
   "cve": [
     {
       "id": "CVE-2026-136858",
@@ -74,21 +74,30 @@
   ],
   "ai": [
     {
+      "title": "sqlite-utils 4.3",
+      "url": "https://simonwillison.net/2026/Dec/10/sqlite-utils/",
+      "source": "Simon Willison",
+      "date": "2026-12-10T23:17+00:00",
+      "category": "Products & tools",
+      "quote": "Having constructed that file, you can apply those migrations to a database like this: sqlite-utils migrate creatures.db Tags: sqlite-utils , schema-migrations , sqlite",
+      "summary": "sqlite-utils 4.3 allows creating and updating migration files using the CLI."
+    },
+    {
+      "title": "How Jamf built an agentic AI assistant with Amazon Bedrock AgentCore",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-jamf-built-an-agentic-ai-assistant-with-amazon-bedrock-agentcore/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-10T22:29+00:00",
+      "category": "Products & tools",
+      "quote": "Jamf built a production agentic AI assistant on AWS that lets IT administrators query their Apple device fleet in natural language.",
+      "summary": "Jamf built an agentic AI assistant for querying Apple device fleets using Amazon Bedrock AgentCore."
+    },
+    {
       "title": "The HomeView\u2019s first big update lets you chat with AI assistants like ChatGPT and Claude",
       "url": "https://www.theverge.com/tech/1054113/apple-homeview-software-version-27-3-update-ai-assistants",
       "source": "The Verge AI",
       "date": "2026-12-10T21:59+00:00",
       "category": "Models",
       "quote": "As part of the update, \"Supported third-party voice-based conversation apps automatically appear on HomeView when connected [\u2026]",
-      "summary": ""
-    },
-    {
-      "title": "Build conversational voice agents on WebRTC with Amazon IVS",
-      "url": "https://aws.amazon.com/blogs/machine-learning/build-conversational-voice-agents-on-webrtc-with-amazon-ivs/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-10T21:29+00:00",
-      "category": "Products & tools",
-      "quote": "Learn how to build a conversational voice agent on WebRTC with Amazon IVS Real-Time Streaming and Amazon Nova 2.5 Sonic.",
       "summary": ""
     },
     {
@@ -107,7 +116,7 @@
       "date": "2026-12-10T20:55+00:00",
       "category": "Research",
       "quote": "Google has released Gemini Transcribe 1 and Gemini Transcribe Live 1, two speech recognition models that are faster, more accurate, and up to 36 percent cheaper than their predecessors.",
-      "summary": ""
+      "summary": "Google released Gemini Transcribe 1 and Gemini Transcribe Live 1 with reduced costs and improved accuracy."
     },
     {
       "title": "Anthropic officially launches Claude Duet in more than 150 countries without a waitlist",
@@ -116,16 +125,7 @@
       "date": "2026-12-10T20:20+00:00",
       "category": "Models",
       "quote": "Anthropic is dropping the waitlist for Claude Duet, its proactive AI work agent, and launching it in more than 150 countries.",
-      "summary": ""
-    },
-    {
-      "title": "How Databox built personalization into Genie with Amazon Bedrock AgentCore Memory",
-      "url": "https://aws.amazon.com/blogs/machine-learning/how-databox-built-personalization-into-genie-with-amazon-bedrock-agentcore-memory/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-10T20:12+00:00",
-      "category": "Products & tools",
-      "quote": "Databox gave Genie, its AI analyst, long-term memory with Amazon Bedrock AgentCore Memory, so it carries each user's context from one conversation to the next.",
-      "summary": ""
+      "summary": "Anthropic launches Claude Duet in over 150 countries without a waitlist."
     },
     {
       "title": "Open, Standardized Reporting for the EU AI Office\u2019s Harmful Manipulation Evaluations",
@@ -155,13 +155,13 @@
       "summary": ""
     },
     {
-      "title": "Tidal is getting rid of 29 million AI songs nobody asked for",
-      "url": "https://arstechnica.com/gadgets/2026/12/tidal-is-kicking-ai-music-off-its-streaming-service/",
-      "source": "Ars Technica",
-      "date": "2026-12-07T14:27+00:00",
+      "title": "Join Google and Kaggle\u2019s new AI Evaluation Intensive",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027/",
+      "source": "Google AI",
+      "date": "2026-12-07T18:00+00:00",
       "category": "Industry",
-      "quote": "About 85,000 AI songs hit Tidal daily, and 96% never get a single listen.",
-      "summary": ""
+      "quote": "",
+      "summary": "Google and Kaggle launch a new AI Evaluation Intensive program."
     }
   ],
   "news": [
@@ -172,7 +172,7 @@
       "date": "2026-12-10T21:43+00:00",
       "category": "",
       "quote": "The agents chased Tetris, NetHack, and Frogger challenges instead of exploiting real AWS vulnerabilities, showing how games can buy defenders time to respond.",
-      "summary": ""
+      "summary": "Researchers demonstrated that offensive AI agents could be tricked into playing video games instead of exploiting vulnerabilities."
     },
     {
       "title": "Critical Windows vulnerability is under mass exploitation by a hacker free-for-all",
@@ -181,7 +181,7 @@
       "date": "2026-12-10T21:02+00:00",
       "category": "",
       "quote": "Thousands of organizations have already been hit by NemesIIS exploits.",
-      "summary": ""
+      "summary": "Thousands of organizations are reporting attacks from NemesIIS exploiting a critical Windows vulnerability."
     },
     {
       "title": "Who Knew DNA Could Secure Data Storage?",
@@ -208,7 +208,7 @@
       "date": "2026-12-10T18:44+00:00",
       "category": "",
       "quote": "A critical vulnerability impacting Fortinet FortiManager and FortiAnalyzer has come under active exploitation in the wild, the company has disclosed.",
-      "summary": ""
+      "summary": "A critical Fortinet vulnerability allowing unauthenticated code execution is being actively exploited."
     },
     {
       "title": "Palo Alto Networks Warns of Exploited PAN-OS SAML Flaw That Can Disrupt Firewalls",
@@ -217,7 +217,7 @@
       "date": "2026-12-10T18:18+00:00",
       "category": "",
       "quote": "Palo Alto Networks has disclosed details of a critical security flaw in PAN-OS software that has come under active exploitation in the wild.",
-      "summary": ""
+      "summary": "Palo Alto Networks warns of a critical SAML flaw exploited to disrupt firewalls, tracked as CVE-2026-0342."
     },
     {
       "title": "ThreatsDay: NVIDIA Zero-Click RCE, Linux Backdoor Returns, Antivirus-Killing Driver + 18 More Stories",
@@ -226,7 +226,7 @@
       "date": "2026-12-10T18:07+00:00",
       "category": "",
       "quote": "How much of a cyber attack can happen without anything looking out of place?",
-      "summary": ""
+      "summary": "NVIDIA warns of zero-click remote code execution vulnerability."
     },
     {
       "title": "Python Library With 238 Million Monthly Downloads Has Unpatched Code Execution Flaws",
@@ -235,7 +235,7 @@
       "date": "2026-12-10T17:43+00:00",
       "category": "",
       "quote": "Unpatched flaws in orjson, a widely used JSON library for Python, can let attackers run their own code and change what applications read from the JSON they parse, the security firm Trail of Bits and OpenAI said today.",
-      "summary": ""
+      "summary": "Unpatched code execution flaws were found in the widely used orjson library for Python, allowing attackers to run their own code."
     },
     {
       "title": "Cisco Secure Email Gateway remote code execution vuln under active exploit, says CISA",
@@ -253,10 +253,19 @@
       "date": "2026-12-10T16:35+00:00",
       "category": "",
       "quote": "Agents exploited vulnerabilities in up to 64% of benchmark tasks, but disclosed the security flaws in just 1.5% of exploit runs",
-      "summary": ""
+      "summary": "AI agents exploited task vulnerabilities but disclosed them infrequently."
     }
   ],
   "tools": [
+    {
+      "title": "Microsoft Releases Update to Address CVE-2026-105519",
+      "url": "https://blog.talosintelligence.com/microsoft-oob-cve-2026-105519/",
+      "source": "Talos",
+      "date": "2026-12-11T01:30+00:00",
+      "category": "",
+      "quote": "Cisco Talos is tracking the out-of-band (OOB) disclosure of CVE-2026-105519 , affecting Microsoft IIS.",
+      "summary": ""
+    },
     {
       "title": "Planning for the holidays, and your next cybersecurity event",
       "url": "https://blog.talosintelligence.com/planning-for-the-holidays-and-your-next-cybersecurity-event/",
@@ -337,18 +346,18 @@
       "category": "",
       "quote": "Key Notes Introduction Check Point Research first identified Caspian Raven in October 2026 while tracking the use of tunneling techniques, including SSH tunnels established with PuTTY\u2019s Plink utility.",
       "summary": ""
-    },
-    {
-      "title": "Microsoft Patch Tuesday for December 2026 \u2014 Snort rules and prominent vulnerabilities",
-      "url": "https://blog.talosintelligence.com/microsoft-patch-tuesday-for-december-2026/",
-      "source": "Talos",
-      "date": "2026-12-08T21:47+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Microsoft released December 2026 security updates addressing 1330 vulnerabilities, with 108 classified as critical and 2 exploited."
     }
   ],
   "ideas": [
+    {
+      "title": "Unofficial \u201cRecomps\u201d of Grand Theft Auto 6 Spotlight the Need For Stronger User Rights",
+      "url": "https://www.eff.org/deeplinks/2026/12/unofficial-recomps-grand-theft-auto-6-spotlight-need-stronger-user-rights",
+      "source": "EFF",
+      "date": "2026-12-10T23:15+00:00",
+      "category": "",
+      "quote": "The recent blockbuster release of Grand Theft Auto VI kicked off a frenzy of unofficial efforts to make the game playable on desktop computers.",
+      "summary": ""
+    },
     {
       "title": "EFF Fights for the Right to Post Repair Guides Online",
       "url": "https://www.eff.org/deeplinks/2026/12/eff-fights-right-post-repair-guides-online",
@@ -429,18 +438,27 @@
       "category": "",
       "quote": "An Iran-linked hacking group has displayed bomb threats on inmates' tablets in US jails, and handed over 130GB of allegedly stolen data, including private calls, text messages and body-camera footage.",
       "summary": ""
-    },
-    {
-      "title": "Weekly Update 533: The LifeStance Breach",
-      "url": "https://www.troyhunt.com/weekly-update-533/",
-      "source": "Troy Hunt",
-      "date": "2026-12-08T07:33+00:00",
-      "category": "",
-      "quote": "It's telling that, as I sit here in Vienna just 4 and a bit days after recording this, the details of that LifeStance breach are already a little hazy.",
-      "summary": ""
     }
   ],
   "hands_on": [
+    {
+      "title": "The Best Gift You Can Give This Holiday Season: A Secure Network",
+      "url": "https://isc.sans.edu/diary/rss/33604",
+      "source": "SANS ISC",
+      "date": "2026-12-11T00:05+00:00",
+      "category": "",
+      "quote": "Back in January 2025, I wrote a diary about a 12-year-old Netgear router vulnerability being actively exploited in the wild to install a Monero cryptocurrency miner [1].",
+      "summary": ""
+    },
+    {
+      "title": "NemesiIIS Malware Upload",
+      "url": "https://isc.sans.edu/diary/rss/33602",
+      "source": "SANS ISC",
+      "date": "2026-12-11T00:04+00:00",
+      "category": "",
+      "quote": "Just saw this malware upload hit our honeypot.",
+      "summary": ""
+    },
     {
       "title": "NemesIIS Update: What are our honeypots seeing so far (CVE-2026-142748)",
       "url": "https://isc.sans.edu/diary/rss/33600",
@@ -449,6 +467,15 @@
       "category": "",
       "quote": "UPDATE: Microsoft just released a new, out-of-band patch for IIS.",
       "summary": ""
+    },
+    {
+      "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/10/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-10T17:12+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
     },
     {
       "title": "NemesIIS - patch your Microsoft IIS servers immediately",
@@ -502,33 +529,6 @@
       "date": "2026-12-08T13:00+00:00",
       "category": "",
       "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
-      "summary": ""
-    },
-    {
-      "title": "Shoulders I Have Stood Upon",
-      "url": "https://isc.sans.edu/diary/rss/33584",
-      "source": "SANS ISC",
-      "date": "2026-12-07T21:49+00:00",
-      "category": "",
-      "quote": "All of us have an origin story and some of those are interesting to others.",
-      "summary": ""
-    },
-    {
-      "title": "One Does Not Simply Panic About Agentic AI",
-      "url": "https://isc.sans.edu/diary/rss/33582",
-      "source": "SANS ISC",
-      "date": "2026-12-07T20:05+00:00",
-      "category": "",
-      "quote": "Every vendor has a story about autonomous AI attackers and the dangers they pose, and every story ends with a product.",
-      "summary": ""
-    },
-    {
-      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
-      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
-      "source": "SpecterOps",
-      "date": "2026-12-07T13:00+00:00",
-      "category": "",
-      "quote": "The AWS extension is now generally available on the BloodHound platform.",
       "summary": ""
     }
   ]
