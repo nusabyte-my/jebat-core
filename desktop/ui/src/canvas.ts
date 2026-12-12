@@ -198,8 +198,14 @@ export function pushArtifacts(text: string, agentId: string): number {
 }
 
 export function removeArtifact(id: string) {
+  const wasActive = activeId() === id;
   setArtifacts((prev) => prev.filter((a) => a.id !== id));
-  if (activeId() === id) setActiveId(null);
+  // Removing what was open falls back to the newest remaining artifact
+  // instead of leaving the preview empty while the list still has items.
+  if (wasActive) {
+    const rest = artifacts();
+    setActiveId(rest.length ? rest[rest.length - 1].id : null);
+  }
 }
 
 export function clearArtifacts() {
