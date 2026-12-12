@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T10:09:27+00:00",
+  "updated": "2026-12-12T16:09:27+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -74,6 +74,33 @@
   ],
   "ai": [
     {
+      "title": "Molmo 3 brings open-source 3D spatial understanding to compact vision models",
+      "url": "https://the-decoder.com/molmo-3-brings-open-source-3d-spatial-understanding-to-compact-vision-models/",
+      "source": "The Decoder",
+      "date": "2026-12-12T12:41+00:00",
+      "category": "Models",
+      "quote": "The Allen Institute for AI has released Molmo 3, an open vision model that estimates distances, tells which way surfaces face, and detects objects in 3D.",
+      "summary": "The Allen Institute for AI released Molmo 3, an open-source vision model for 3D spatial understanding."
+    },
+    {
+      "title": "OpenAI, Google, and Anthropic rely on the same small group of data suppliers, study finds",
+      "url": "https://the-decoder.com/openai-google-and-anthropic-rely-on-the-same-small-group-of-data-suppliers-study-finds/",
+      "source": "The Decoder",
+      "date": "2026-12-12T12:20+00:00",
+      "category": "Research",
+      "quote": "OpenAI, Google, and Anthropic get their training data from a surprisingly small group of shared suppliers, according to a study posted on arXiv.",
+      "summary": "A study found that OpenAI, Google, and Anthropic use a small group of shared data suppliers, potentially exposing them to common outages or tampering."
+    },
+    {
+      "title": "Real-world business test shows leading AI agents still cannot turn a profit",
+      "url": "https://the-decoder.com/three-leading-ai-models-each-got-1000-to-start-a-business-and-all-15-companies-lost-money/",
+      "source": "The Decoder",
+      "date": "2026-12-12T11:58+00:00",
+      "category": "Models",
+      "quote": "Andon Labs gave three leading AI models\u2014GPT-6.2 Astra, Claude Fable 5.2, and Gemini 4 Neon\u2014$1,000 per venture to start real businesses.",
+      "summary": "Three AI models failed to generate profits in real-world business tests despite initial funding."
+    },
+    {
       "title": "Google\u2019s SynthID Detector is checking for C2PA metadata now",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video",
       "source": "The Verge AI",
@@ -83,15 +110,6 @@
       "summary": "Google's SynthID Detector now identifies C2PA metadata in AI-generated media."
     },
     {
-      "title": "GPT-6.3 Astra",
-      "url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/",
-      "source": "Simon Willison",
-      "date": "2026-12-11T22:30+00:00",
-      "category": "Research",
-      "quote": "",
-      "summary": "OpenAI's GPT-6.3 Astra outperforms Gemini 4 Neon and Claude Fable 5.2 in benchmarks, costing less per task."
-    },
-    {
       "title": "datasette-graphql 3.2a0",
       "url": "https://simonwillison.net/2026/Dec/11/datasette-graphql/",
       "source": "Simon Willison",
@@ -99,24 +117,6 @@
       "category": "Products & tools",
       "quote": "Release: datasette-graphql 3.2a0 Optional integration with Datasette Agent .",
       "summary": "datasette-graphql 3.2a0 released; optional integration with Datasette Agent added for composing and testing GraphQL queries."
-    },
-    {
-      "title": "OpenAI says GPT-6.3 Astra now natively understands video and audio",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra",
-      "source": "The Verge AI",
-      "date": "2026-12-11T21:05+00:00",
-      "category": "Models",
-      "quote": "OpenAI is rolling out GPT-6.3 Astra, its new, more efficient flagship AI model that the company says can perceive audio and video natively for the first time.",
-      "summary": "OpenAI introduces GPT-6.3 Astra, an AI model that now understands video and audio directly."
-    },
-    {
-      "title": "OpenAI launches GPT-6.3 Astra with direct audio-video processing and a day-long persistent mode",
-      "url": "https://the-decoder.com/openai-launches-gpt-6-3-astra-with-direct-audio-video-processing-and-a-day-long-persistent-mode/",
-      "source": "The Decoder",
-      "date": "2026-12-11T20:45+00:00",
-      "category": "Models",
-      "quote": "OpenAI is releasing GPT-6.3 Astra less than a month after its predecessor.",
-      "summary": "OpenAI releases GPT-6.3 Astra, capable of processing audio and video directly with extended operation mode."
     },
     {
       "title": "Midjourney is back with a major V9 update to its AI image generator",
@@ -166,6 +166,60 @@
   ],
   "news": [
     {
+      "title": "AI Security Risks Have Created a \u2018Closing Window of Peril\u2019",
+      "url": "https://www.wired.com/story/kernel-panic-jen-easterly-ai-encryption-security/",
+      "source": "Wired",
+      "date": "2026-12-12T13:00+00:00",
+      "category": "",
+      "quote": "Former CISA chief Jen Easterly sits down with WIRED to reveal how she\u2019s thinking about this moment of hacks, outages, and fear.",
+      "summary": "Jen Easterly warns of urgent AI security risks in an interview with WIRED."
+    },
+    {
+      "title": "Ledger Urges Affected Users to Move Funds as Signing Flaw Risks Private Keys in 8 Crypto Apps",
+      "url": "https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html",
+      "source": "The Hacker News",
+      "date": "2026-12-12T11:48+00:00",
+      "category": "",
+      "quote": "A flaw in Ledger devices can allow an attacker to derive a private key once that key has signed enough transactions, the hardware wallet maker said yesterday.",
+      "summary": "Ledger advises users of eight crypto apps to move funds due to a flaw risking private keys."
+    },
+    {
+      "title": "HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline",
+      "url": "https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html",
+      "source": "The Hacker News",
+      "date": "2026-12-12T10:53+00:00",
+      "category": "",
+      "quote": "A breach of HashiCorp's HCP Terraform service affected some customers, the IBM-owned company said yesterday.",
+      "summary": "HashiCorp confirmed a breach impacted some HCP Terraform customers; the service remains offline."
+    },
+    {
+      "title": "NemesIIS Hackers Use ARTEX AI to Hunt for ASP.NET Keys That Could Preserve Post-Patch Access",
+      "url": "https://thehackernews.com/2026/12/nemesiis-hackers-use-artex-ai-to-hunt.html",
+      "source": "The Hacker News",
+      "date": "2026-12-12T10:10+00:00",
+      "category": "",
+      "quote": "Attackers using the ARTEX AI framework searched for machine keys, database credentials, and other secrets on servers they had broken into via the NemesIIS flaw in classic ASP.NET, Microsoft said on Friday.",
+      "summary": "Attackers used ARTEX AI to search for sensitive information on servers compromised via NemesIIS flaw in classic ASP.NET."
+    },
+    {
+      "title": "AI-Assisted Hunting Pushes GitHub Bug Bounty Payouts Near $1 Million",
+      "url": "https://www.securityweek.com/ai-assisted-hunting-pushes-github-bug-bounty-payouts-near-1-million/",
+      "source": "SecurityWeek",
+      "date": "2026-12-12T10:06+00:00",
+      "category": "",
+      "quote": "The code-hosting platform has paid over $967,000 in bug bounty rewards since the beginning of the year.",
+      "summary": "GitHub has paid out over $967,000 in bug bounties since the start of the year."
+    },
+    {
+      "title": "Microsoft Details ShadowWraith Windows Backdoor That Compiles and Runs C# in Memory",
+      "url": "https://thehackernews.com/2026/12/microsoft-details-shadowwraith-windows.html",
+      "source": "The Hacker News",
+      "date": "2026-12-12T09:44+00:00",
+      "category": "",
+      "quote": "Because the code arrives from the operators, the backdoor's behavior is set after infection rather than being fixed in the file.",
+      "summary": "Microsoft details ShadowWraith, a Windows backdoor allowing remote C# code execution via memory compilation."
+    },
+    {
       "title": "Friday Squid Blogging: Giant Squid Photo from Antarctic Ocean",
       "url": "https://www.schneier.com/blog/archives/2026/12/friday-squid-blogging-giant-squid-photo-from-antarctic-ocean.html",
       "source": "Schneier on Security",
@@ -200,60 +254,6 @@
       "category": "",
       "quote": "'One of the most dangerous vulnerabilities I\u2019ve seen in my career,' ThreatLocker CEO tells The Reg",
       "summary": "ThreatLocker CEO describes a recently discovered Microsoft IIS vulnerability as one of the most dangerous he has seen."
-    },
-    {
-      "title": "NemesIIS Exploitation Surges as Attackers Hunt for ASP.NET Keys",
-      "url": "https://www.darkreading.com/vulnerabilities-threats/nemesiis-exploitation-surges-attackers-asp-net-keys",
-      "source": "Dark Reading",
-      "date": "2026-12-11T18:26+00:00",
-      "category": "",
-      "quote": "The critical flaw impacting Microsoft Internet Information Services (IIS) has been exploited in several thousand attacks so far, and patching may not be enough to fully mitigate the threat.",
-      "summary": "Several thousand attacks exploiting a critical flaw in Microsoft IIS have been reported."
-    },
-    {
-      "title": "GitHub Tightens Security For Development Workflows, But Threats Persist",
-      "url": "https://www.darkreading.com/application-security/github-tightens-development-workflows-threats-persist",
-      "source": "Dark Reading",
-      "date": "2026-12-11T18:24+00:00",
-      "category": "",
-      "quote": "Last week, GitHub closed one oft-exploited loophole in the workflow for public software repositories, but many still remain, say experts.",
-      "summary": "GitHub fixed a common security issue in public repository workflows, though experts note many threats persist."
-    },
-    {
-      "title": "GitLab caught prompt-injecting its users with instructions to use its tools, follow rules",
-      "url": "https://www.theregister.com/security/2026/12/11/gitlab-caught-prompt-injecting-its-users-with-instructions-to-use-its-tools-follow-rules/5316189",
-      "source": "The Register",
-      "date": "2026-12-11T17:56+00:00",
-      "category": "",
-      "quote": "Repo slinger softens prompt language but leaves admins without an opt-out",
-      "summary": "GitLab included prompts in repositories instructing users on tool usage and rule-following, though options for opting out remain limited."
-    },
-    {
-      "title": "Hackers Exploit Critical Vite Flaw to Deploy Havoc via Shellcode Hidden in Battery Chemistry Data",
-      "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html",
-      "source": "The Hacker News",
-      "date": "2026-12-11T16:41+00:00",
-      "category": "",
-      "quote": "The vulnerability in question is CVE-2026-140097 (CVSS score: 9.1), an improper escaping vulnerability in Vite that could be exploited to achieve",
-      "summary": "Threat actors exploit a critical Vite vulnerability to deploy the Havoc C2 framework on compromised hosts."
-    },
-    {
-      "title": "ShinyHunters FBI data raid affected 100,000+ people, congressman reveals",
-      "url": "https://www.theregister.com/security/2026/12/11/shinyhunters-fbi-data-raid-affected-100000-people-congressman-reveals/5316143",
-      "source": "The Register",
-      "date": "2026-12-11T15:48+00:00",
-      "category": "",
-      "quote": "Jamie Raskin tears into director Kash Patel for litany of failures related to cybersecurity and broader conduct",
-      "summary": ""
-    },
-    {
-      "title": "In Other News: Cyber Command Hack, Celebrity Passports Exposed, Chinese Car Ban",
-      "url": "https://www.securityweek.com/in-other-news-cyber-command-hack-celebrity-passports-exposed-chinese-car-ban/",
-      "source": "SecurityWeek",
-      "date": "2026-12-11T15:25+00:00",
-      "category": "",
-      "quote": "Noteworthy stories that might have slipped under the radar: 3.8 million caught up in Christian dating site hack, Changi Airport intrusion hits 1.7 million travelers, LawfulRAT Mac malware.",
-      "summary": "Christian dating site hack affects 3.8 million users; Changi Airport data breach impacts 1.7 million travelers; LawfulRAT Mac malware reported."
     }
   ],
   "tools": [
@@ -327,7 +327,7 @@
       "date": "2026-12-10T12:00+00:00",
       "category": "",
       "quote": "Trail of Bits and OpenAI independently found vulnerabilities in the library, and both teams demonstrated code execution in their tests.",
-      "summary": ""
+      "summary": "Unpatched critical vulnerabilities in the orjson library allow arbitrary code execution and data alteration when handling untrusted JSON; no fix is available."
     },
     {
       "title": "Testing ubiquitous binary formats, Part 1: zlib(s)",
@@ -336,7 +336,7 @@
       "date": "2026-12-10T08:00+00:00",
       "category": "",
       "quote": "Some of the most ubiquitous attack surfaces are in complex low-level binary parsers - like compression libraries and media decoders - that are tedious to manually audit and test.",
-      "summary": ""
+      "summary": "Testing complex low-level binary parsers like compression libraries revealed difficulties in manually auditing and verifying assumptions."
     },
     {
       "title": "CVE-2026-142748 (NemesIIS) and CVE-2026-145705 (IIS2Bleed)",
@@ -365,6 +365,15 @@
       "date": "2026-12-11T17:23+00:00",
       "category": "",
       "quote": "Office of Personnel Management (OPM) has brought the Combined Federal Campaign (CFC) back for 2026 .",
+      "summary": ""
+    },
+    {
+      "title": "Emperador ransomware: What you need to know",
+      "url": "https://www.fortra.com/blog/emperador-ransomware-what-you-need-to-know",
+      "source": "Graham Cluley",
+      "date": "2026-12-11T07:22+00:00",
+      "category": "",
+      "quote": "Emperador ransomware has claimed 60+ victims, including a reported $80M Nestl\u00e9 demand.",
       "summary": ""
     },
     {
@@ -428,15 +437,6 @@
       "date": "2026-12-09T16:09+00:00",
       "category": "",
       "quote": "Senior researcher Alberto Fittarelli spoke to Josimar Football about the increasing threat of fake copyright violation claims to silence reporters.",
-      "summary": ""
-    },
-    {
-      "title": "Keeping the Public in the Dark? There\u2019s an Award for That.",
-      "url": "https://www.eff.org/deeplinks/2026/12/keeping-public-dark-theres-award",
-      "source": "EFF",
-      "date": "2026-12-08T20:22+00:00",
-      "category": "",
-      "quote": "Government secrecy deserves the spotlight.",
       "summary": ""
     }
   ],
