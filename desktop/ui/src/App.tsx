@@ -21,12 +21,19 @@ import {
   sendPrompt,
   skills,
   telegramStatus,
+  telegramStop,
   tools,
   type PromptReply,
 } from "./bridge";
 import { SettingsModal, type Tab } from "./Settings";
 import Workbench from "./Workbench";
 import { suggestChips, unclosedFence } from "./suggest";
+import {
+  clampCursor,
+  menuEntries,
+  pickAction,
+  type MenuEntry,
+} from "./adaptive-menu";
 import { toolCards } from "./cards";
 import {
   addAgent,
@@ -41,16 +48,26 @@ import {
 import {
   activeArtifact,
   artifacts,
+  clearArtifacts,
   popup,
   pushArtifacts,
   lineDiff,
   pushBlock,
+  removeArtifact,
   setActiveId,
   setPopup,
   splitReply,
   type Artifact,
   type CodeBlock,
 } from "./canvas";
+import {
+  artifactLabel,
+  canvasList,
+  FILTER_LABEL,
+  langKind,
+  stepFilter,
+  type CanvasFilter,
+} from "./canvas-list";
 
 /* ---------- approval queue ----------
  * The runtime blocks mid-tool until answered, so the queue holds the
@@ -421,6 +438,18 @@ function crew(): { agent: Agent; builtin: boolean }[] {
 /* One gateway status shared by the rail and the Settings card, polled once. */
 type TgStatus = { running: boolean; who: string | null };
 const [tg, setTg] = createSignal<TgStatus>({ running: false, who: null });
+const [telegramBusy, setTelegramBusy] = createSignal(false);
+/** Stopping needs nothing else; starting needs a token, so it opens Settings. */
+async function stopTelegram() {
+  if (telegramBusy()) return;
+  setTelegramBusy(true);
+  try {
+    await telegramStop();
+    setTg({ running: false, who: null });
+  } finally {
+    setTelegramBusy(false);
+  }
+}
 let tgTimer: number | undefined;
 function startTelegramPolling() {
   if (tgTimer !== undefined) return;
@@ -2194,6 +2223,23 @@ const speechCtor = (): (new () => SpeechRec) | undefined => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition;
 };
 
+/* A draft per tab: switching conversations never carries text across, never
+ * loses it. Module scope so the palette can prefill the composer too. */
+const [drafts, setDrafts] = createSignal<Record<string, string>>({});
+const draft = () => drafts()[activeTab()] ?? "";
+const setDraft = (next: string | ((prev: string) => string)) =>
+  setDrafts((d) => {
+    const id = activeTab();
+    const prev = d[id] ?? "";
+    return { ...d, [id]: typeof next === "function" ? next(prev) : next };
+  });
+
+/* Runtime skills, loaded once for the composer menu and the palette. */
+const [skillCatalog, setSkillCatalog] = createSignal<{ name: string; source: string }[]>([]);
+void skills()
+  .then((r) => setSkillCatalog(r.skills))
+  .catch(() => {});
+
 function Conversation(props: {
   avatarState: AgentState;
   activeModel: string;
@@ -2201,15 +2247,6 @@ function Conversation(props: {
   onCanvas: () => void;
   canvasCount: number;
 }) {
-  // A draft per tab: switching conversations never carries text across, never loses it.
-  const [drafts, setDrafts] = createSignal<Record<string, string>>({});
-  const draft = () => drafts()[activeTab()] ?? "";
-  const setDraft = (next: string | ((prev: string) => string)) =>
-    setDrafts((d) => {
-      const id = activeTab();
-      const prev = d[id] ?? "";
-      return { ...d, [id]: typeof next === "function" ? next(prev) : next };
-    });
   const [busy, setBusy] = createSignal(false);
   let nextId = 100 + thread().length;
   let threadEl: HTMLDivElement | undefined;
@@ -2353,42 +2390,48 @@ function Conversation(props: {
     queueMicrotask(() => inputEl?.setSelectionRange(list[i].length, list[i].length));
   };
 
-  /* Runtime skills, offered as slash entries: picking one writes a prompt
-     line instead of running a command - they are context, not CLI verbs. */
-  const [skillList, setSkillList] = createSignal<{ name: string; source: string }[]>([]);
-  onMount(() => {
-    skills()
-      .then((r) => setSkillList(r.skills))
-      .catch(() => {});
-  });
-  const slashQuery = () => {
-    const d = draft();
-    if (!d.startsWith("/") || d.includes(" ")) return null;
-    return d.slice(1).toLowerCase();
+  /* Runtime skills are slash entries: picking one writes a prompt line
+     instead of running a command - they are context, not CLI verbs. */
+  const skillList = skillCatalog;
+  /* One adaptive list for commands, runtime skills and crew mentions: the
+     same ranking feeds the menu, the keyboard and the accessibility tree. */
+  const menu = (): MenuEntry[] =>
+    menuEntries(
+      draft(),
+      SLASH_COMMANDS,
+      skillList(),
+      crew().map(({ agent }) => ({
+        id: agent.id,
+        name: settings.agents[agent.id]?.name ?? agent.name,
+        role: settings.agents[agent.id]?.role ?? agent.role,
+      })),
+    );
+  const menuCursor = () => clampCursor(menuIndex(), menu().length);
+  const activeEntry = () => menu()[menuCursor()];
+  const menuId = (e: MenuEntry) => `composer-menu-${e.key}`;
+  /* The menu is a listbox driven from the input: the focused option is
+     announced by id, and the active entry is read once for aria wiring. */
+  const activeId = () => {
+    const entry = activeEntry();
+    return entry ? menuId(entry) : undefined;
   };
-  const slashMatches = (): SlashEntry[] => {
-    const q = slashQuery();
-    if (q === null) return [];
-    const all: SlashEntry[] = [
-      ...SLASH_COMMANDS,
-      ...skillList().map((s) => ({ cmd: `/${s.name}`, hint: `skill · ${s.source}`, skill: true })),
-    ];
-    return all.filter((s) => s.cmd.slice(1).startsWith(q)).slice(0, 12);
+
+  const applyMenuEntry = (entry: MenuEntry, completeOnly: boolean) => {
+    if (pickAction(entry, completeOnly) === "run" && entry.run) {
+      rememberSent(entry.run);
+      setDraft("");
+      void runSlash(entry.run);
+    } else {
+      setDraft(entry.insert);
+      inputEl?.focus();
+    }
+    setMenuIndex(0);
   };
-  const mentionQuery = () => {
-    const m = draft().match(/(?:^|\s)@([\w-]*)$/);
-    return m ? m[1].toLowerCase() : null;
-  };
-  const mentionMatches = () => {
-    const q = mentionQuery();
-    if (q === null) return [];
-    return crew()
-      .filter(({ agent }) => agent.id.startsWith(q) || agent.name.toLowerCase().includes(q))
-      .slice(0, 6);
-  };
+  /** Picking an @mention keeps whatever came before it in the draft. */
   const applyMention = (id: string) => {
     setDraft(draft().replace(/@([\w-]*)$/, `@${id} `));
     inputEl?.focus();
+    setMenuIndex(0);
   };
 
   /** Start a handoff without the orchestrator deciding: explicit @mention. */
@@ -2582,26 +2625,10 @@ function Conversation(props: {
   };
 
   const pickMenu = (completeOnly: boolean) => {
-    const slashes = slashMatches();
-    if (slashes.length) {
-      const c = slashes[Math.min(menuIndex(), slashes.length - 1)];
-      if (c.skill) {
-        setDraft(`use the ${c.cmd.slice(1)} skill: `);
-        inputEl?.focus();
-        return;
-      }
-      if (completeOnly) {
-        setDraft(`${c.cmd} `);
-      } else {
-        rememberSent(c.cmd);
-        setDraft("");
-        void runSlash(c.cmd);
-      }
-      return;
-    }
-    const mentions = mentionMatches();
-    const m = mentions[Math.min(menuIndex(), mentions.length - 1)];
-    if (m) applyMention(m.agent.id);
+    const entry = activeEntry();
+    if (!entry) return;
+    if (entry.kind === "mention") applyMention(entry.label.slice(1));
+    else applyMenuEntry(entry, completeOnly);
   };
 
   const submit = async () => {
@@ -2977,13 +3004,30 @@ function Conversation(props: {
           <input
             ref={inputEl}
             value={draft()}
+            role="combobox"
+            aria-expanded={menu().length > 0}
+            aria-controls="composer-menu"
+            aria-activedescendant={activeId()}
+            aria-autocomplete="list"
             onInput={(e) => {
               setDraft(e.currentTarget.value);
               setMenuIndex(0);
               setSentIdx(-1);
             }}
             onKeyDown={(e) => {
-              const count = slashMatches().length || mentionMatches().length;
+              const count = menu().length;
+              // Ctrl/⌘+N jumps to the Nth entry: 1-9, then 0 for the tenth.
+              if (count > 0 && (e.metaKey || e.ctrlKey) && /^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+                const n = e.key === "0" ? 9 : Number(e.key) - 1;
+                const entry = menu()[Math.min(n, count - 1)];
+                if (entry) {
+                  setMenuIndex(Math.min(n, count - 1));
+                  if (entry.kind === "mention") applyMention(entry.label.slice(1));
+                  else applyMenuEntry(entry, false);
+                }
+                return;
+              }
               if (count > 0) {
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
@@ -3082,53 +3126,27 @@ function Conversation(props: {
               </Show>
             </div>
           </Show>
-          <Show when={slashMatches().length > 0}>
-            <div class="composer-menu">
-              <For each={slashMatches()}>
-                {(c, i) => (
+          <Show when={menu().length > 0}>
+            <div class="composer-menu" id="composer-menu" role="listbox" aria-label="commands, skills and agents">
+              <For each={menu()}>
+                {(entry, i) => (
                   <button
-                    class={`composer-menu-item ${i() === menuIndex() ? "is-active" : ""}`}
+                    id={menuId(entry)}
+                    role="option"
+                    aria-selected={i() === menuCursor()}
+                    class={`composer-menu-item ${i() === menuCursor() ? "is-active" : ""}`}
                     onMouseEnter={() => setMenuIndex(i())}
                     onMouseDown={(e) => {
                       e.preventDefault();
-                      if (c.skill) {
-                        setDraft(`use the ${c.cmd.slice(1)} skill: `);
-                        inputEl?.focus();
-                        return;
-                      }
-                      setDraft("");
-                      void runSlash(c.cmd);
+                      if (entry.kind === "mention") applyMention(entry.label.slice(1));
+                      else applyMenuEntry(entry, false);
                     }}
                   >
-                    <code>{c.cmd}</code>
-                    <span class="muted small">{c.hint}</span>
-                  </button>
-                )}
-              </For>
-            </div>
-          </Show>
-          <Show when={slashMatches().length === 0 && mentionMatches().length > 0}>
-            <div class="composer-menu">
-              <For each={mentionMatches()}>
-                {({ agent }, i) => (
-                  <button
-                    class={`composer-menu-item ${i() === menuIndex() ? "is-active" : ""}`}
-                    onMouseEnter={() => setMenuIndex(i())}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      applyMention(agent.id);
-                    }}
-                  >
-                    <Avatar
-                      state={settings.agents[agent.id]?.avatarState ?? agent.state}
-                      size={18}
-                    />
-                    <span class="composer-menu-name">
-                      {settings.agents[agent.id]?.name ?? agent.name}
-                    </span>
-                    <span class="muted small">
-                      @{agent.id} · {settings.agents[agent.id]?.role ?? agent.role}
-                    </span>
+                    <code>{entry.label}</code>
+                    <span class="muted small">{entry.hint}</span>
+                    <Show when={entry.kind !== "command"}>
+                      <kbd class="composer-menu-kind">{entry.kind === "skill" ? "skill" : "agent"}</kbd>
+                    </Show>
                   </button>
                 )}
               </For>
@@ -3372,6 +3390,7 @@ function CanvasPanel() {
   // The canvas follows the work: what is running right now, what each step
   // was, what the specialists said, and what files exist on their computers.
   const [now, setNow] = createSignal(Date.now());
+  const [canvasFilter, setCanvasFilter] = createSignal<CanvasFilter>("all");
   onMount(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     onCleanup(() => clearInterval(t));
@@ -3499,26 +3518,96 @@ function CanvasPanel() {
 
       <Show when={artifacts().length > 0}>
         <div class="cv-section">
-          <div class="cv-title">Canvas</div>
-          <div class="canvas-list">
-            <For each={[...artifacts()].reverse().slice(0, 20)}>
+          <div class="cv-title">
+            Canvas
+            <span class="cv-count">{artifacts().length}</span>
+            <button
+              class="cv-clear"
+              title="remove every artifact from the canvas"
+              onClick={() => {
+                if (window.confirm("Clear the canvas? The replies stay in the chat.")) clearArtifacts();
+              }}
+            >
+              clear
+            </button>
+          </div>
+          <div
+            class="canvas-filters"
+            role="tablist"
+            aria-label="filter artifacts"
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+              e.preventDefault();
+              setCanvasFilter(stepFilter(canvasFilter(), e.key === "ArrowRight" ? 1 : -1));
+            }}
+          >
+            <For each={["all", "page", "code", "data"] as CanvasFilter[]}>
+              {(f) => {
+                const count = () => artifacts().filter((a) => f === "all" || langKind(a.lang) === f).length;
+                return (
+                  <button
+                    role="tab"
+                    aria-selected={canvasFilter() === f}
+                    tabindex={canvasFilter() === f ? 0 : -1}
+                    class={`chip ${canvasFilter() === f ? "is-active" : ""}`}
+                    onClick={() => setCanvasFilter(f)}
+                  >
+                    {FILTER_LABEL[f]}
+                    <Show when={count()}>
+                      <span class="chip-count">{count()}</span>
+                    </Show>
+                  </button>
+                );
+              }}
+            </For>
+          </div>
+          <div class="canvas-list" role="list" aria-label="canvas artifacts">
+            <For each={canvasList(artifacts(), canvasFilter())}>
               {(a) => (
-                <button
-                  class={`canvas-item ${activeArtifact()?.id === a.id ? "is-active" : ""}`}
-                  onClick={() => setActiveId(a.id)}
-                >
-                  <span class="sandbox-badge sandbox-bwrap">{a.lang}</span>
-                  <code>{a.code.split("\n")[0].slice(0, 48)}</code>
-                </button>
+                <div class="canvas-row" role="listitem">
+                  <button
+                    aria-current={activeArtifact()?.id === a.id ? "true" : undefined}
+                    class={`canvas-item ${activeArtifact()?.id === a.id ? "is-active" : ""}`}
+                    onClick={() => setActiveId(a.id)}
+                    onKeyDown={(e) => {
+                      // ↑/↓ walk the visible list; Enter/click opens the artifact.
+                      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+                      e.preventDefault();
+                      const list = canvasList(artifacts(), canvasFilter());
+                      const i = list.findIndex((x) => x.id === a.id);
+                      const next = list[(i + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length];
+                      setActiveId(next.id);
+                      document.getElementById(`canvas-item-${next.id}`)?.focus();
+                    }}
+                    id={`canvas-item-${a.id}`}
+                  >
+                    <span class="sandbox-badge sandbox-bwrap">{a.lang}</span>
+                    <code>{artifactLabel(a.code)}</code>
+                  </button>
+                  <button
+                    class="canvas-item-x"
+                    aria-label={`remove ${a.lang} artifact`}
+                    title="remove from canvas"
+                    onClick={() => removeArtifact(a.id)}
+                  >
+                    ✕
+                  </button>
+                </div>
               )}
             </For>
+            <Show when={canvasList(artifacts(), canvasFilter()).length === 0}>
+              <p class="muted small">nothing here of that kind yet</p>
+            </Show>
           </div>
           <Show when={activeArtifact()}>
             {(a) => (
               <>
                 <div class="canvas-head-row">
-                  <span class="muted small">{a().lang} · {a().code.split("\n").length} lines</span>
-                  <button class="btn" onClick={() => setPopup(true)}>open popup</button>
+                  <span class="muted small">{a().lang} · {a().code.split("\n").length} lines · {resolveAgent(a().agentId)?.name ?? a().agentId}</span>
+                  <span class="canvas-head-actions">
+                    <CopyButton text={a().code} label="copy" class="btn" />
+                    <button class="btn" onClick={() => setPopup(true)}>open popup</button>
+                  </span>
                 </div>
                 <ArtifactView artifact={a()} />
               </>
@@ -3944,10 +4033,33 @@ interface PaletteAction {
   id: string;
   label: string;
   hint?: string;
+  /** Shortcut shown on the right when the action has one. */
+  keys?: string;
   run: () => void;
 }
 
 const [paletteOpen, setPaletteOpen] = createSignal(false);
+
+/* Which palette actions were used, most recent first: the palette ranks by
+ * use, so the third "Open settings" is one keystroke again. */
+const PALETTE_RECENT_KEY = "jebat.palette.recent.v1";
+function loadPaletteRecent(): string[] {
+  try {
+    const raw = localStorage.getItem(PALETTE_RECENT_KEY);
+    const list = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+function notePaletteUse(id: string) {
+  try {
+    const next = [id, ...loadPaletteRecent().filter((x) => x !== id)].slice(0, 30);
+    localStorage.setItem(PALETTE_RECENT_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable - ranking falls back to declaration order */
+  }
+}
 
 function CommandPalette(props: { actions: PaletteAction[] }) {
   const [query, setQuery] = createSignal("");
@@ -3956,8 +4068,26 @@ function CommandPalette(props: { actions: PaletteAction[] }) {
 
   const matches = () => {
     const q = query().trim().toLowerCase();
-    if (!q) return props.actions;
-    return props.actions.filter((a) => `${a.label} ${a.hint ?? ""}`.toLowerCase().includes(q));
+    if (!q) {
+      // No query: what was used lately first, then the rest in declaration order.
+      const recent = loadPaletteRecent();
+      const byUse = (a: PaletteAction) => {
+        const i = recent.indexOf(a.id);
+        return i < 0 ? recent.length : i;
+      };
+      return [...props.actions].sort((a, b) => byUse(a) - byUse(b));
+    }
+    // Ranked: prefix of the label, then anywhere in label/hint.
+    return props.actions
+      .map((a) => {
+        const label = a.label.toLowerCase();
+        const hay = `${label} ${a.hint ?? ""}`.toLowerCase();
+        const score = label.startsWith(q) ? 3 : label.includes(q) ? 2 : hay.includes(q) ? 1 : 0;
+        return { a, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.a);
   };
 
   createEffect(() => {
@@ -3971,6 +4101,7 @@ function CommandPalette(props: { actions: PaletteAction[] }) {
   const choose = (i: number) => {
     const action = matches()[i];
     if (!action) return;
+    notePaletteUse(action.id);
     setPaletteOpen(false);
     action.run();
   };
@@ -4017,6 +4148,9 @@ function CommandPalette(props: { actions: PaletteAction[] }) {
                   <span>{a.label}</span>
                   <Show when={a.hint}>
                     <span class="muted small">{a.hint}</span>
+                  </Show>
+                  <Show when={a.keys}>
+                    <kbd class="palette-keys">{a.keys}</kbd>
                   </Show>
                 </button>
               )}
@@ -4309,7 +4443,10 @@ export default function App() {
 
   const paletteActions = (): PaletteAction[] => [
     { id: "clear", label: "Clear chat", hint: "archive and start empty", run: clearChat },
-    { id: "settings", label: "Open settings", hint: "⌘,", run: () => openSettings() },
+    { id: "new-tab", label: "New conversation tab", keys: "⌘T", run: () => !inflightPrompts() && addTab() },
+    { id: "close-tab", label: "Close conversation tab", keys: "⌘W", run: () => tabs().length > 1 && !inflightPrompts() && closeTab(activeTab()) },
+    { id: "cycle-tab", label: "Next conversation tab", keys: "⌘⇥", run: () => { const all = tabs(); const i = all.findIndex((t) => t.id === activeTab()); setActiveTab(all[(i + 1) % all.length].id); } },
+    { id: "settings", label: "Open settings", keys: "⌘,", run: () => openSettings() },
     { id: "agents", label: "Settings · Agents", run: () => openSettings(undefined, "agents") },
     { id: "mcp", label: "Settings · MCP / Plugins", hint: "pair with jebat.online", run: () => openSettings(undefined, "plugins") },
     { id: "providers", label: "Settings · API / OAuth / BYOK", run: () => openSettings(undefined, "providers") },
@@ -4319,6 +4456,15 @@ export default function App() {
     { id: "memory", label: "Panel · Memory", run: () => setOverlayPanel("memory") },
     { id: "ledger", label: "Panel · Ledger", run: () => setOverlayPanel("ledger") },
     { id: "sync", label: "Sync MCP pairing", hint: "re-read version + tools", run: () => void refreshVersion() },
+    ...skillCatalog().map((s) => ({
+      id: `skill-${s.name}`,
+      label: `Skill · ${s.name}`,
+      hint: "use it in the composer",
+      run: () => setDraft(`use the ${s.name} skill: `),
+    })),
+    tg().running
+      ? { id: "telegram-stop", label: "Stop Telegram gateway", hint: tg().who ?? "", run: () => void stopTelegram() }
+      : { id: "telegram-start", label: "Start Telegram gateway", hint: "token + allowlist in Settings", run: () => openSettings(undefined, "plugins") },
   ];
 
   onMount(() => {
@@ -4465,15 +4611,51 @@ export default function App() {
       <Show when={popup() && activeArtifact()}>
         <div
           class="canvas-popup"
+          tabindex="-1"
           onClick={(e) => {
             if (e.target === e.currentTarget) setPopup(false);
           }}
+          onKeyDown={(e) => {
+            // ← / → cycle artifacts without leaving the popup.
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            e.preventDefault();
+            const list = canvasList(artifacts(), "all");
+            const i = list.findIndex((x) => x.id === activeArtifact()?.id);
+            setActiveId(list[(i + (e.key === "ArrowRight" ? 1 : -1) + list.length) % list.length].id);
+          }}
         >
-          <div class="canvas-popup-card">
+          <div class="canvas-popup-card" role="dialog" aria-modal="true" aria-label="Canvas artifact">
             <header class="modal-head">
               <h2>
                 Canvas · {activeArtifact()?.lang} · {activeArtifact()?.code.split("\n").length} lines
               </h2>
+              <span class="canvas-popup-nav">
+                <button
+                  class="btn btn-quiet"
+                  aria-label="previous artifact"
+                  onClick={() => {
+                    const list = canvasList(artifacts(), "all");
+                    const i = list.findIndex((x) => x.id === activeArtifact()?.id);
+                    setActiveId(list[(i - 1 + list.length) % list.length].id);
+                  }}
+                >
+                  ‹
+                </button>
+                <span class="muted small">
+                  {Math.max(1, canvasList(artifacts(), "all").findIndex((x) => x.id === activeArtifact()?.id) + 1)} / {canvasList(artifacts(), "all").length}
+                </span>
+                <button
+                  class="btn btn-quiet"
+                  aria-label="next artifact"
+                  onClick={() => {
+                    const list = canvasList(artifacts(), "all");
+                    const i = list.findIndex((x) => x.id === activeArtifact()?.id);
+                    setActiveId(list[(i + 1) % list.length].id);
+                  }}
+                >
+                  ›
+                </button>
+              </span>
               <button class="btn btn-quiet" onClick={() => setPopup(false)}>close ✕</button>
             </header>
             <Show when={activeArtifact()}>
