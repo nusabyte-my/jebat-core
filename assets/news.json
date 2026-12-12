@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T16:09:27+00:00",
+  "updated": "2026-12-12T22:09:28+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -74,13 +74,31 @@
   ],
   "ai": [
     {
-      "title": "Molmo 3 brings open-source 3D spatial understanding to compact vision models",
-      "url": "https://the-decoder.com/molmo-3-brings-open-source-3d-spatial-understanding-to-compact-vision-models/",
+      "title": "Researchers derailed AI cyberattacks with video games",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games",
+      "source": "The Verge AI",
+      "date": "2026-12-12T19:13+00:00",
+      "category": "Research",
+      "quote": "Security firm Tracebit demonstrated that, in some cases, video games could distract AI agents tasked with executing cyberattacks.",
+      "summary": "Researchers used video game simulations to distract AI agents during cyberattacks in an experimental setting."
+    },
+    {
+      "title": "OpenAI details Codex's Persistent Mode for keeping GPT-6.3 Astra working without repeated prompts",
+      "url": "https://the-decoder.com/openai-details-codexs-persistent-mode-for-keeping-gpt-6-3-astra-working-without-repeated-prompts/",
       "source": "The Decoder",
-      "date": "2026-12-12T12:41+00:00",
+      "date": "2026-12-12T18:41+00:00",
       "category": "Models",
-      "quote": "The Allen Institute for AI has released Molmo 3, an open vision model that estimates distances, tells which way surfaces face, and detects objects in 3D.",
-      "summary": "The Allen Institute for AI released Molmo 3, an open-source vision model for 3D spatial understanding."
+      "quote": "OpenAI explains how Codex's Persistent Mode is designed to let GPT-6.3 Astra tackle multistep projects without repeated prompts.",
+      "summary": "OpenAI describes Codex's Persistent Mode, allowing GPT-6.3 Astra to handle multi-step tasks continuously without frequent prompts."
+    },
+    {
+      "title": "OpenAI\u2019s new water and power numbers are missing the big picture",
+      "url": "https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures",
+      "source": "The Verge AI",
+      "date": "2026-12-12T17:24+00:00",
+      "category": "Models",
+      "quote": "OpenAI is measuring its environmental impact in sesame seeds and seconds of TV watched, not the toll data centers actually take in communities.",
+      "summary": "OpenAI reports each ChatGPT query uses about 0.33 watt-hours of energy, equivalent to roughly 15 seconds of TV watching."
     },
     {
       "title": "OpenAI, Google, and Anthropic rely on the same small group of data suppliers, study finds",
@@ -90,24 +108,6 @@
       "category": "Research",
       "quote": "OpenAI, Google, and Anthropic get their training data from a surprisingly small group of shared suppliers, according to a study posted on arXiv.",
       "summary": "A study found that OpenAI, Google, and Anthropic use a small group of shared data suppliers, potentially exposing them to common outages or tampering."
-    },
-    {
-      "title": "Real-world business test shows leading AI agents still cannot turn a profit",
-      "url": "https://the-decoder.com/three-leading-ai-models-each-got-1000-to-start-a-business-and-all-15-companies-lost-money/",
-      "source": "The Decoder",
-      "date": "2026-12-12T11:58+00:00",
-      "category": "Models",
-      "quote": "Andon Labs gave three leading AI models\u2014GPT-6.2 Astra, Claude Fable 5.2, and Gemini 4 Neon\u2014$1,000 per venture to start real businesses.",
-      "summary": "Three AI models failed to generate profits in real-world business tests despite initial funding."
-    },
-    {
-      "title": "Google\u2019s SynthID Detector is checking for C2PA metadata now",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video",
-      "source": "The Verge AI",
-      "date": "2026-12-11T23:13+00:00",
-      "category": "Research",
-      "quote": "Now Google's SynthID Detector can also spot C2PA content credentials, to flag more instances of AI-generated or AI-edited media, and give background on how it was made.",
-      "summary": "Google's SynthID Detector now identifies C2PA metadata in AI-generated media."
     },
     {
       "title": "datasette-graphql 3.2a0",
@@ -258,6 +258,15 @@
   ],
   "tools": [
     {
+      "title": "Pwned as intended: weaponizing documentation at scale",
+      "url": "https://portswigger.net/research/pwned-as-intended",
+      "source": "PortSwigger Research",
+      "date": "2026-12-12T17:00+00:00",
+      "category": "",
+      "quote": "TLDR This research uncovers a series of common infrastructure misconfigurations that lead to severe security vulnerabilities: authentication bypass through Akamai Pragma variable disclosure, platform-",
+      "summary": "Research identifies common infrastructure misconfigurations leading to severe security vulnerabilities."
+    },
+    {
       "title": "NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited (Updated Dec 11)",
       "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
       "source": "Unit 42",
@@ -337,15 +346,6 @@
       "category": "",
       "quote": "Some of the most ubiquitous attack surfaces are in complex low-level binary parsers - like compression libraries and media decoders - that are tedious to manually audit and test.",
       "summary": "Testing complex low-level binary parsers like compression libraries revealed difficulties in manually auditing and verifying assumptions."
-    },
-    {
-      "title": "CVE-2026-142748 (NemesIIS) and CVE-2026-145705 (IIS2Bleed)",
-      "url": "https://blog.talosintelligence.com/cve-2026-142748-nemesiis-exploitation/",
-      "source": "Talos",
-      "date": "2026-12-10T00:22+00:00",
-      "category": "",
-      "quote": "Cisco Talos is tracking two of the vulnerabilities that were disclosed and patched by Microsoft on December 8th 2026.",
-      "summary": ""
     }
   ],
   "ideas": [
@@ -356,7 +356,7 @@
       "date": "2026-12-11T20:12+00:00",
       "category": "",
       "quote": "Last week we wrote about the changes to the security of popular encryption algorithms and how we were prioritizing getting Certbot users onto stronger certificates .",
-      "summary": ""
+      "summary": "Certbot 5.11.0 was released, upgrading most users' certificates to the stronger elliptic curve P-384 upon renewal."
     },
     {
       "title": "The U.S. Combined Federal Campaign Is Back",
@@ -365,7 +365,7 @@
       "date": "2026-12-11T17:23+00:00",
       "category": "",
       "quote": "Office of Personnel Management (OPM) has brought the Combined Federal Campaign (CFC) back for 2026 .",
-      "summary": ""
+      "summary": "The U.S. Office of Personnel Management has reinstated the Combined Federal Campaign for 2026, allowing government employees to support nonprofits including EFF."
     },
     {
       "title": "Emperador ransomware: What you need to know",
@@ -374,7 +374,7 @@
       "date": "2026-12-11T07:22+00:00",
       "category": "",
       "quote": "Emperador ransomware has claimed 60+ victims, including a reported $80M Nestl\u00e9 demand.",
-      "summary": ""
+      "summary": "Emperador ransomware has infected over 60 systems, demanding $80 million from Nestl\u00e9."
     },
     {
       "title": "Unofficial \u201cRecomps\u201d of Grand Theft Auto 6 Spotlight the Need For Stronger User Rights",
@@ -383,7 +383,7 @@
       "date": "2026-12-10T23:15+00:00",
       "category": "",
       "quote": "The recent blockbuster release of Grand Theft Auto VI kicked off a frenzy of unofficial efforts to make the game playable on desktop computers.",
-      "summary": ""
+      "summary": "Unofficial efforts to make Grand Theft Auto VI playable on desktop computers highlight user rights concerns."
     },
     {
       "title": "EFF Fights for the Right to Post Repair Guides Online",
@@ -392,7 +392,7 @@
       "date": "2026-12-10T21:48+00:00",
       "category": "",
       "quote": "When crucial medical devices break, people should be able to fix them.",
-      "summary": ""
+      "summary": "EFF supports iFixit's effort to provide repair guides online, including for medical devices, against copyright challenges from Philips."
     },
     {
       "title": "Congress Can Learn Lessons From a Video Privacy Law Passed in the 1980s",
@@ -401,7 +401,7 @@
       "date": "2026-12-10T21:45+00:00",
       "category": "",
       "quote": "The 1988 Video Privacy Protection Act (VPPA) was passed long before the modern internet, but it should serve as a model for a future comprehensive consumer privacy law to protect all personal data.",
-      "summary": ""
+      "summary": "Congress should consider the 1988 Video Privacy Protection Act as a model for modern comprehensive consumer privacy laws."
     },
     {
       "title": "Congress Can Take Action Now To Restore Strong Patent Reviews",
@@ -410,7 +410,7 @@
       "date": "2026-12-09T18:01+00:00",
       "category": "",
       "quote": "Small business owners and independent software developers are already beset by the thousands of bad software patents that get asserted every year.",
-      "summary": ""
+      "summary": "Congress urged to restore access to inter partes review for patent challenges."
     },
     {
       "title": "\ud83d\udd1e New Year, New Age Gates | EFFector 38.22",
@@ -428,7 +428,7 @@
       "date": "2026-12-09T16:36+00:00",
       "category": "",
       "quote": "We urged the Home Secretary to make an immediate public commitment to ensure this does not happen.",
-      "summary": ""
+      "summary": "EFF and 11 civil society groups urge UK Home Secretary to ensure transparency in the new National Police Service."
     },
     {
       "title": "Silencing the Truth: Fake Copyright Claims Filed to Target Journalism",
@@ -437,7 +437,7 @@
       "date": "2026-12-09T16:09+00:00",
       "category": "",
       "quote": "Senior researcher Alberto Fittarelli spoke to Josimar Football about the increasing threat of fake copyright violation claims to silence reporters.",
-      "summary": ""
+      "summary": "Senior researcher Alberto Fittarelli warned that fake copyright claims are being used to silence journalists, according to Josimar Football."
     }
   ],
   "hands_on": [
