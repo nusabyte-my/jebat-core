@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T22:09:28+00:00",
+  "updated": "2026-12-12T04:09:31+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "Google\u2019s SynthID Detector is checking for C2PA metadata now",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video",
+      "source": "The Verge AI",
+      "date": "2026-12-11T23:13+00:00",
+      "category": "Research",
+      "quote": "Now Google's SynthID Detector can also spot C2PA content credentials, to flag more instances of AI-generated or AI-edited media, and give background on how it was made.",
+      "summary": "Google's SynthID Detector now identifies C2PA metadata in AI-generated media."
+    },
+    {
+      "title": "datasette-graphql 3.2a0",
+      "url": "https://simonwillison.net/2026/Dec/11/datasette-graphql/",
+      "source": "Simon Willison",
+      "date": "2026-12-11T21:16+00:00",
+      "category": "Products & tools",
+      "quote": "Release: datasette-graphql 3.2a0 Optional integration with Datasette Agent .",
+      "summary": "datasette-graphql 3.2a0 released; optional integration with Datasette Agent added for composing and testing GraphQL queries."
+    },
+    {
       "title": "OpenAI says GPT-6.3 Astra now natively understands video and audio",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra",
       "source": "The Verge AI",
@@ -108,24 +126,6 @@
       "category": "Research",
       "quote": "Anthropic economists and a Stanford professor used an economic model to study the recent acceleration in AI progress.",
       "summary": "Anthropic's paper suggests nearly all scenarios show AI surpassing human experts by 2029 without targeted measures."
-    },
-    {
-      "title": "Why dim software factories are the way forward",
-      "url": "https://www.technologyreview.com/2026/12/11/1152208/why-dim-software-factories-are-the-way-forward/",
-      "source": "MIT Technology Review",
-      "date": "2026-12-11T18:23+00:00",
-      "category": "Research",
-      "quote": "In the 1980s, most automobiles were not built as well as they are today.",
-      "summary": "Lexus highlighted precision manufacturing in a 1992 commercial, showcasing improved quality over traditional assembly methods."
-    },
-    {
-      "title": "sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Day 10)",
-      "url": "https://simonwillison.net/2026/Dec/10/sqlite-utils-migrations/",
-      "source": "Simon Willison",
-      "date": "2026-12-10T23:29+00:00",
-      "category": "Products & tools",
-      "quote": "",
-      "summary": "Version 4.3 of sqlite-utils added CLI commands for creating and managing database schema migrations."
     },
     {
       "title": "Open, Standardized Reporting for the EU AI Office\u2019s Harmful Manipulation Evaluations",
@@ -166,13 +166,22 @@
   ],
   "news": [
     {
+      "title": "Friday Squid Blogging: Giant Squid Photo from Antarctic Ocean",
+      "url": "https://www.schneier.com/blog/archives/2026/12/friday-squid-blogging-giant-squid-photo-from-antarctic-ocean.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-11T22:06+00:00",
+      "category": "",
+      "quote": "As usual, you can also use this squid post to talk about the security stories in the news that I haven\u2019t covered.",
+      "summary": "A giant squid photo was taken in the Antarctic Ocean."
+    },
+    {
       "title": "Crypto-wizards beg OpenAI and Anthropic for access to latest super-models",
       "url": "https://www.theregister.com/ai-and-ml/2026/12/11/crypto-wizards-beg-openai-and-anthropic-for-access-to-latest-super-models/5316228",
       "source": "The Register",
       "date": "2026-12-11T21:14+00:00",
       "category": "",
       "quote": "New limits on AI-assisted cryptanalysis hinder legitimate security research, signatories say in open letter",
-      "summary": ""
+      "summary": "Signatories of an open letter say new limits on AI-assisted cryptanalysis hinder legitimate security research."
     },
     {
       "title": "International Police Take Down Chaos Ransomware, Arrest 4",
@@ -181,7 +190,7 @@
       "date": "2026-12-11T21:13+00:00",
       "category": "",
       "quote": "It's the group's second takedown in two years.",
-      "summary": ""
+      "summary": "International police arrest four members of the Chaos Ransomware group."
     },
     {
       "title": "Another critical Microsoft IIS zero-day under attack as crims keep hammering NemesIIS",
@@ -190,7 +199,7 @@
       "date": "2026-12-11T19:31+00:00",
       "category": "",
       "quote": "'One of the most dangerous vulnerabilities I\u2019ve seen in my career,' ThreatLocker CEO tells The Reg",
-      "summary": ""
+      "summary": "ThreatLocker CEO describes a recently discovered Microsoft IIS vulnerability as one of the most dangerous he has seen."
     },
     {
       "title": "NemesIIS Exploitation Surges as Attackers Hunt for ASP.NET Keys",
@@ -199,7 +208,7 @@
       "date": "2026-12-11T18:26+00:00",
       "category": "",
       "quote": "The critical flaw impacting Microsoft Internet Information Services (IIS) has been exploited in several thousand attacks so far, and patching may not be enough to fully mitigate the threat.",
-      "summary": ""
+      "summary": "Several thousand attacks exploiting a critical flaw in Microsoft IIS have been reported."
     },
     {
       "title": "GitHub Tightens Security For Development Workflows, But Threats Persist",
@@ -208,7 +217,7 @@
       "date": "2026-12-11T18:24+00:00",
       "category": "",
       "quote": "Last week, GitHub closed one oft-exploited loophole in the workflow for public software repositories, but many still remain, say experts.",
-      "summary": ""
+      "summary": "GitHub fixed a common security issue in public repository workflows, though experts note many threats persist."
     },
     {
       "title": "GitLab caught prompt-injecting its users with instructions to use its tools, follow rules",
@@ -217,7 +226,7 @@
       "date": "2026-12-11T17:56+00:00",
       "category": "",
       "quote": "Repo slinger softens prompt language but leaves admins without an opt-out",
-      "summary": ""
+      "summary": "GitLab included prompts in repositories instructing users on tool usage and rule-following, though options for opting out remain limited."
     },
     {
       "title": "Hackers Exploit Critical Vite Flaw to Deploy Havoc via Shellcode Hidden in Battery Chemistry Data",
@@ -226,7 +235,7 @@
       "date": "2026-12-11T16:41+00:00",
       "category": "",
       "quote": "The vulnerability in question is CVE-2026-140097 (CVSS score: 9.1), an improper escaping vulnerability in Vite that could be exploited to achieve",
-      "summary": ""
+      "summary": "Threat actors exploit a critical Vite vulnerability to deploy the Havoc C2 framework on compromised hosts."
     },
     {
       "title": "ShinyHunters FBI data raid affected 100,000+ people, congressman reveals",
@@ -245,15 +254,6 @@
       "category": "",
       "quote": "Noteworthy stories that might have slipped under the radar: 3.8 million caught up in Christian dating site hack, Changi Airport intrusion hits 1.7 million travelers, LawfulRAT Mac malware.",
       "summary": "Christian dating site hack affects 3.8 million users; Changi Airport data breach impacts 1.7 million travelers; LawfulRAT Mac malware reported."
-    },
-    {
-      "title": "Your Board Knows the Cybersecurity Budget. Does It Know the Recovery Time?",
-      "url": "https://www.securityweek.com/your-board-knows-the-cybersecurity-budget-does-it-know-the-recovery-time/",
-      "source": "SecurityWeek",
-      "date": "2026-12-11T14:15+00:00",
-      "category": "",
-      "quote": "But boards also need to know what happens when defenses fail\u2014and whether the business can keep operating while critical systems recover.",
-      "summary": "Boards should be informed about both cybersecurity budgets and recovery plans after attacks."
     }
   ],
   "tools": [
@@ -282,6 +282,15 @@
       "date": "2026-12-11T01:30+00:00",
       "category": "",
       "quote": "Cisco Talos is tracking the out-of-band (OOB) disclosure of CVE-2026-105519, affecting Microsoft IIS.",
+      "summary": ""
+    },
+    {
+      "title": "NemesIIS (CVE-2026-142748): Remote code execution in IIS",
+      "url": "https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/",
+      "source": "Datadog Security Labs",
+      "date": "2026-12-11T00:00+00:00",
+      "category": "",
+      "quote": "We investigated CVE-2026-142748, a RCE vulnerability affecting systems running IIS and ASP.NET, and explain how to detect and remediate it.",
       "summary": ""
     },
     {
@@ -336,15 +345,6 @@
       "date": "2026-12-10T00:22+00:00",
       "category": "",
       "quote": "Cisco Talos is tracking two of the vulnerabilities that were disclosed and patched by Microsoft on December 8th 2026.",
-      "summary": ""
-    },
-    {
-      "title": "How Agentic AI Is Changing the Healthcare Cyberthreat Landscape",
-      "url": "https://unit42.paloaltonetworks.com/agentic-ai-healthcare-landscape/",
-      "source": "Unit 42",
-      "date": "2026-12-09T17:40+00:00",
-      "category": "",
-      "quote": "Adversaries use agentic AI to target healthcare at machine speed.",
       "summary": ""
     }
   ],
