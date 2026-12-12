@@ -90,6 +90,8 @@ export interface AppPrefs {
   canvasWidth: number;
   /** Crew rail width in px (the left column); drag its edge to change. */
   railWidth: number;
+  /** Rail sections folded away by the user; the rail remembers it. */
+  railCollapsed: string[];
 }
 
 export interface ProviderConfig {
@@ -165,6 +167,7 @@ export const defaultSettings: Settings = {
     fallbackProvider: "",
     canvasWidth: 340,
     railWidth: 260,
+    railCollapsed: [],
   },
   providers: {},
 };
