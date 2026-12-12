@@ -27,6 +27,13 @@ import {
 } from "./bridge";
 import { SettingsModal, type Tab } from "./Settings";
 import Workbench from "./Workbench";
+import {
+  FILTER_LABEL as RAIL_FILTER_LABEL,
+  railAgents,
+  railSummary,
+  stepFilter as stepRailFilter,
+  type RailFilter,
+} from "./rail-model";
 import { suggestChips, unclosedFence } from "./suggest";
 import {
   clampCursor,
@@ -481,6 +488,32 @@ function Rail(props: {
   const [adding, setAdding] = createSignal(false);
   const [name, setName] = createSignal("");
   const [role, setRole] = createSignal("");
+  const [railQuery, setRailQuery] = createSignal("");
+  const [railFilter, setRailFilter] = createSignal<RailFilter>("all");
+  /* The rail's shared agent shape: roster + live state, one list for search,
+     filtering and the summary line. */
+  const railList = () =>
+    railAgents(
+      crew().map(({ agent: a }) => ({
+        id: a.id,
+        name: settings.agents[a.id]?.name ?? a.name,
+        role: settings.agents[a.id]?.role ?? a.role,
+        state: settings.agents[a.id]?.avatarState ?? a.state,
+        autonomy: settings.agents[a.id]?.autonomy,
+        trusted: settings.agents[a.id]?.trusted,
+        running: runningAgents().includes(a.id),
+      })),
+      railFilter(),
+      railQuery(),
+    );
+  const collapsed = (id: string) => settings.app.railCollapsed.includes(id);
+  const toggleSection = (id: string) =>
+    setApp(
+      "railCollapsed",
+      collapsed(id)
+        ? settings.app.railCollapsed.filter((x) => x !== id)
+        : [...settings.app.railCollapsed, id],
+    );
 
   const create = () => {
     const n = name().trim();
@@ -554,20 +587,72 @@ function Rail(props: {
       />
       <div class="rail-section">
         <div class="rail-head">
+          <button
+            class={`rail-fold ${collapsed("agents") ? "is-folded" : ""}`}
+            aria-expanded={!collapsed("agents")}
+            title={collapsed("agents") ? "show agents" : "hide agents"}
+            onClick={() => toggleSection("agents")}
+          >
+            ▾
+          </button>
           <span class="rail-label">Agents</span>
+          <span class="rail-head-sum">{railSummary(crew().map(({ agent: a }) => ({ id: a.id, name: a.name, role: a.role, state: a.state, running: runningAgents().includes(a.id) })))}</span>
           <button
             class={`rail-add ${adding() ? "is-open" : ""}`}
             title={adding() ? "cancel" : "add an agent"}
+            aria-expanded={adding()}
             onClick={() => setAdding((v) => !v)}
           >
             {adding() ? "×" : "+"}
           </button>
+        </div>
+        <Show when={!collapsed("agents")}>
+        <div class="rail-tools">
+          <input
+            class="rail-search"
+            type="search"
+            value={railQuery()}
+            placeholder="find an agent…"
+            aria-label="find an agent"
+            onInput={(e) => setRailQuery(e.currentTarget.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                setRailQuery("");
+              }
+            }}
+          />
+          <div
+            class="rail-filters"
+            role="tablist"
+            aria-label="filter agents"
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+              e.preventDefault();
+              setRailFilter(stepRailFilter(railFilter(), e.key === "ArrowRight" ? 1 : -1));
+            }}
+          >
+            <For each={["all", "working", "trusted"] as RailFilter[]}>
+              {(f) => (
+                <button
+                  role="tab"
+                  aria-selected={railFilter() === f}
+                  tabindex={railFilter() === f ? 0 : -1}
+                  class={`rail-filter ${railFilter() === f ? "is-active" : ""}`}
+                  onClick={() => setRailFilter(f)}
+                >
+                  {RAIL_FILTER_LABEL[f]}
+                </button>
+              )}
+            </For>
+          </div>
         </div>
         <Show when={adding()}>
           <div class="rail-new">
             <input
               value={name()}
               placeholder="name"
+              aria-label="new agent name"
               onInput={(e) => setName(e.currentTarget.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") create();
@@ -577,6 +662,7 @@ function Rail(props: {
             <input
               value={role()}
               placeholder="role · e.g. Fullstack"
+              aria-label="new agent role"
               onInput={(e) => setRole(e.currentTarget.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") create();
@@ -591,8 +677,15 @@ function Rail(props: {
             </div>
           </div>
         </Show>
-        <For each={crew()}>
-          {({ agent: a, builtin }) => {
+        <Show when={railList().length === 0}>
+          <p class="muted small rail-empty">
+            no agent matches{railQuery() ? ` “${railQuery()}”` : ""} under {RAIL_FILTER_LABEL[railFilter()]}.
+          </p>
+        </Show>
+        <For each={railList()}>
+          {(shown) => {
+            const a = crew().find(({ agent }) => agent.id === shown.id)!.agent;
+            const builtin = crew().find(({ agent }) => agent.id === shown.id)!.builtin;
             const cfg = () => settings.agents[a.id];
             return (
               <div class="rail-row">
@@ -630,6 +723,7 @@ function Rail(props: {
                 <button
                   class="rail-gear"
                   title={`Settings for ${cfg()?.name ?? a.name}`}
+                  aria-label={`Settings for ${cfg()?.name ?? a.name}`}
                   onClick={() => props.onAgentSettings(a.id)}
                 >
                   ⚙
@@ -637,6 +731,7 @@ function Rail(props: {
                 <button
                   class="rail-remove"
                   title={`Remove ${cfg()?.name ?? a.name}`}
+                  aria-label={`Remove ${cfg()?.name ?? a.name}`}
                   onClick={() => remove(a, builtin)}
                 >
                   ✕
@@ -645,9 +740,20 @@ function Rail(props: {
             );
           }}
         </For>
+        </Show>
       </div>
-      <div class="keris-rule">Channels</div>
+      <div class="keris-rule">
+        <button
+          class={`rail-fold ${collapsed("channels") ? "is-folded" : ""}`}
+          aria-expanded={!collapsed("channels")}
+          onClick={() => toggleSection("channels")}
+        >
+          ▾
+        </button>
+        Channels
+      </div>
       <div class="rail-section">
+        <Show when={!collapsed("channels")}>
         <button
           class="rail-item"
           title={
@@ -665,9 +771,20 @@ function Rail(props: {
           <span class={`dot ${tg().running ? "dot-live" : ""}`} />
         </button>
         <p class="muted small rail-note">whatsapp · discord · email not wired</p>
+        </Show>
       </div>
       <div class="rail-section">
-        <div class="rail-label">Panels</div>
+        <div class="rail-head">
+          <button
+            class={`rail-fold ${collapsed("panels") ? "is-folded" : ""}`}
+            aria-expanded={!collapsed("panels")}
+            onClick={() => toggleSection("panels")}
+          >
+            ▾
+          </button>
+          <span class="rail-label">Panels</span>
+        </div>
+        <Show when={!collapsed("panels")}>
         <For each={PANELS}>
           {(p) => (
             <button
@@ -695,6 +812,7 @@ function Rail(props: {
             <span class="rail-sub">the full dashboard</span>
           </span>
         </button>
+        </Show>
       </div>
       <div class={`rail-foot ${props.runtimeUp ? "" : "is-off"}`}>
         <span class={`dot ${props.runtimeUp ? "dot-live" : "dot-warn"}`} />
