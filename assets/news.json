@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T04:09:31+00:00",
+  "updated": "2026-12-12T10:09:27+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -83,6 +83,15 @@
       "summary": "Google's SynthID Detector now identifies C2PA metadata in AI-generated media."
     },
     {
+      "title": "GPT-6.3 Astra",
+      "url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/",
+      "source": "Simon Willison",
+      "date": "2026-12-11T22:30+00:00",
+      "category": "Research",
+      "quote": "",
+      "summary": "OpenAI's GPT-6.3 Astra outperforms Gemini 4 Neon and Claude Fable 5.2 in benchmarks, costing less per task."
+    },
+    {
       "title": "datasette-graphql 3.2a0",
       "url": "https://simonwillison.net/2026/Dec/11/datasette-graphql/",
       "source": "Simon Willison",
@@ -117,15 +126,6 @@
       "category": "Products & tools",
       "quote": "Midjourney is moving all users to V9, an image model that handles longer prompts, generates typography and diagrams, and offers a Thinking mode for complex tasks.",
       "summary": "Midjourney released V9, an updated AI image generation model with enhanced features including longer prompt handling and a new 4K upscaler."
-    },
-    {
-      "title": "Nearly every scenario in Anthropic's new paper ends in an AI explosion by 2029",
-      "url": "https://the-decoder.com/nearly-every-scenario-in-anthropics-new-paper-ends-in-an-ai-explosion-by-2029/",
-      "source": "The Decoder",
-      "date": "2026-12-11T19:28+00:00",
-      "category": "Research",
-      "quote": "Anthropic economists and a Stanford professor used an economic model to study the recent acceleration in AI progress.",
-      "summary": "Anthropic's paper suggests nearly all scenarios show AI surpassing human experts by 2029 without targeted measures."
     },
     {
       "title": "Open, Standardized Reporting for the EU AI Office\u2019s Harmful Manipulation Evaluations",
@@ -264,7 +264,7 @@
       "date": "2026-12-11T18:38+00:00",
       "category": "",
       "quote": "Analysis of Microsoft IIS flaws CVE-2026-142748 (NemesIIS), CVE-2026-145705 (IIS2Bleed) and CVE-2026-105519.",
-      "summary": ""
+      "summary": "Critical unauthenticated vulnerabilities in Microsoft IIS and ASP.NET are actively exploited according to analysis by Unit 42."
     },
     {
       "title": "DOM Invader v3",
@@ -282,7 +282,7 @@
       "date": "2026-12-11T01:30+00:00",
       "category": "",
       "quote": "Cisco Talos is tracking the out-of-band (OOB) disclosure of CVE-2026-105519, affecting Microsoft IIS.",
-      "summary": ""
+      "summary": "Microsoft released an update to address the CVE-2026-105519 vulnerability in Microsoft IIS."
     },
     {
       "title": "NemesIIS (CVE-2026-142748): Remote code execution in IIS",
@@ -291,7 +291,7 @@
       "date": "2026-12-11T00:00+00:00",
       "category": "",
       "quote": "We investigated CVE-2026-142748, a RCE vulnerability affecting systems running IIS and ASP.NET, and explain how to detect and remediate it.",
-      "summary": ""
+      "summary": "A remote code execution vulnerability (CVE-2026-142748) was identified in IIS and ASP.NET, with detection and remediation methods provided."
     },
     {
       "title": "Planning for the holidays, and your next cybersecurity event",
@@ -300,7 +300,7 @@
       "date": "2026-12-10T19:00+00:00",
       "category": "",
       "quote": "Pierre offers tips on staying ahead of new security threats while making sure to acknowledge your team's hard work during this busy season.",
-      "summary": ""
+      "summary": "Pierre provides holiday planning advice focusing on cybersecurity threats and team recognition."
     },
     {
       "title": "StormBamboo Exploits a Disaster in Nepal for Targeted Spear Phishing",
@@ -309,7 +309,7 @@
       "date": "2026-12-10T17:49+00:00",
       "category": "",
       "quote": "In early September 2026, Volexity observed a Chinese threat actor it tracks as StormBamboo exploiting a recent, deadly natural disaster to conduct multiple targeted spear-phishing campaigns.",
-      "summary": ""
+      "summary": "StormBamboo exploited a natural disaster in Nepal for targeted spear-phishing campaigns, according to Volexity."
     },
     {
       "title": "Zero Trust Is Not Enough for AI Security: How Agents Fail Together",
