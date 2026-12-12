@@ -2,7 +2,7 @@
  * Settings modal: agents, avatars, skills, app prefs, providers (API/OAuth/BYOK).
  */
 
-import { For, Show, createSignal, onMount } from "solid-js";
+import { For, Show, createEffect, createSignal, onCleanup, onMount } from "solid-js";
 import { Avatar } from "./Avatar";
 import { agents as mockAgents } from "./mock";
 import { mcp, models, runTool, skills as fetchSkills, mcpPair, mcpPairing, mcpUnpair, telegramStart, telegramStop, type McpPayload, type Provider } from "./bridge";
@@ -22,17 +22,9 @@ import {
   settings,
   updateSettings,
 } from "./settings";
+import { searchSettings, stepTab, TAB_LABEL, TABS, type Tab } from "./settings-search";
 
-export type Tab = "agents" | "avatar" | "skills" | "app" | "plugins" | "providers";
-const TABS: Tab[] = ["agents", "avatar", "skills", "app", "plugins", "providers"];
-const TAB_LABEL: Record<Tab, string> = {
-  agents: "Agents",
-  avatar: "Avatar",
-  skills: "Skills",
-  app: "App",
-  plugins: "MCP / Plugins",
-  providers: "API / OAuth / BYOK",
-};
+export type { Tab } from "./settings-search";
 
 function Toggle(props: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
@@ -252,12 +244,27 @@ function NewAgentWizard() {
   };
 
   return (
-    <div class="wizard">
-      <button class="wizard-toggle" onClick={() => setOpen((o) => !o)}>
+    <div class="wizard" id="settings-new-agent">
+      <button class="wizard-toggle" aria-expanded={open()} onClick={() => setOpen((o) => !o)}>
         {open() ? "− close setup" : "+ create an agent"}
       </button>
       <Show when={open()}>
-        <div class="wizard-body">
+        <div
+          class="wizard-body"
+          onKeyDown={(e) => {
+            // Enter advances (or creates on the last step); Esc closes the wizard.
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              setOpen(false);
+              return;
+            }
+            if (e.key !== "Enter" || e.target instanceof HTMLTextAreaElement || !canNext()) return;
+            e.preventDefault();
+            if (step() < WIZARD_STEPS.length - 1) setStep((s) => s + 1);
+            else create();
+          }}
+        >
           <div class="wizard-steps">
             <For each={WIZARD_STEPS}>
               {(label, i) => (
@@ -445,7 +452,7 @@ function AgentsTab(props: { focus?: string; working?: (id: string) => boolean })
     })),
   ];
   return (
-    <div class="set-section">
+    <div class="set-section" id="settings-agents-roster">
       <datalist id="agent-models">
         <For each={modelValues()}>{(m) => <option value={m} />}</For>
       </datalist>
@@ -549,7 +556,7 @@ function AvatarTab() {
   };
 
   return (
-    <div class="set-section">
+    <div class="set-section" id="settings-avatar">
       <p class="muted small">avatar state, size, and your own uploaded image per agent - the rail shows them live.</p>
       <For each={mockAgents}>
         {(a) => {
@@ -611,6 +618,7 @@ function AvatarTab() {
 function SkillsTab() {
   const [available, setAvailable] = createSignal<{ name: string; source: string }[]>([]);
   const [note, setNote] = createSignal("loading skills from the runtime…");
+  const [skillFilter, setSkillFilter] = createSignal("");
   onMount(async () => {
     try {
       const res = await fetchSkills();
@@ -625,7 +633,16 @@ function SkillsTab() {
     }
   });
   return (
-    <div class="set-section">
+    <div class="set-section" id="settings-skills">
+      <label class="set-field">
+        <span>filter skills</span>
+        <input
+          type="search"
+          value={skillFilter()}
+          onInput={(e) => setSkillFilter(e.currentTarget.value)}
+          placeholder="name or source"
+        />
+      </label>
       <p class="muted small">
         toggle which runtime skills each agent may use. {note()}
       </p>
@@ -637,8 +654,8 @@ function SkillsTab() {
               <strong>{settings.agents[a.id]?.name ?? a.name}</strong>
             </div>
             <div class="set-skills">
-              <For each={available()}>
-                {(s) => (
+      <For each={available().filter((s) => `${s.name} ${s.source}`.toLowerCase().includes(skillFilter().toLowerCase()))}>
+        {(s) => (
                   <label class="set-toggle">
                     <input
                       type="checkbox"
@@ -706,7 +723,7 @@ function PairingCard(props: { onConfigured: (url: string) => Promise<void> }) {
   };
 
   return (
-    <div class="set-card">
+    <div class="set-card" id="settings-pairing">
       <div class="set-card-head">
         <strong>pair with jebat.online</strong>
         <span class="muted small">keeps this desktop in sync with what you update there</span>
@@ -774,7 +791,7 @@ function TelegramCard(p: { tg: () => TgStatus; onTgChange: (s: TgStatus) => void
   };
 
   return (
-    <div class="set-card">
+    <div class="set-card" id="settings-telegram">
       <div class="set-card-head">
         <strong>telegram gateway</strong>
         <span class="muted small">
@@ -881,7 +898,7 @@ function PluginsTab(props: { tg?: () => TgStatus; onTgChange?: (s: TgStatus) => 
         {JSON.stringify((data()?.sources ?? []).map((s) => [s.id, s.path]))}
       </p>
 
-      <div class="set-card">
+      <div class="set-card" id="settings-mcp-import">
         <div class="set-card-head"><strong>import from</strong></div>
         <div class="set-chips">
           <For each={data()?.sources ?? []}>
@@ -900,7 +917,7 @@ function PluginsTab(props: { tg?: () => TgStatus; onTgChange?: (s: TgStatus) => 
         </div>
       </div>
 
-      <div class="set-card">
+      <div class="set-card" id="settings-mcp-servers">
         <div class="set-card-head"><strong>configured servers</strong></div>
         <Show
           when={(data()?.servers ?? []).length > 0}
@@ -928,7 +945,7 @@ function PluginsTab(props: { tg?: () => TgStatus; onTgChange?: (s: TgStatus) => 
         </Show>
       </div>
 
-      <div class="set-card">
+      <div class="set-card" id="settings-mcp-add">
         <div class="set-card-head"><strong>add server</strong></div>
         <label class="set-field">
           <span>name</span>
@@ -969,7 +986,7 @@ function AlwaysApprovedCard() {
     saveAlwaysApproved(next);
   };
   return (
-    <div class="set-card">
+    <div class="set-card" id="settings-always-approved">
       <div class="set-card-head">
         <strong>auto-approved tools</strong>
         <span class="muted small">approved with “always”; forget one and it asks again</span>
@@ -1047,7 +1064,7 @@ function AppTab() {
   return (
     <div class="set-section">
       <AlwaysApprovedCard />
-      <div class="set-card">
+      <div class="set-card" id="settings-inference">
         <div class="set-card-head">
           <strong>inference</strong>
           <span class="muted small">what every agent uses unless it has its own model</span>
@@ -1086,7 +1103,7 @@ function AppTab() {
           onChange={(v) => setApp("autoscroll", v)}
         />
       </div>
-      <div class="set-card">
+      <div class="set-card" id="settings-density">
         <div class="set-card-head"><strong>density</strong></div>
         <div class="set-chips">
           <For each={["comfortable", "compact"] as const}>
@@ -1101,7 +1118,7 @@ function AppTab() {
           </For>
         </div>
       </div>
-      <div class="set-card">
+      <div class="set-card" id="settings-approval-mode">
         <div class="set-card-head"><strong>approval mode</strong></div>
         <div class="set-chips">
           <For each={["ask", "yolo"] as const}>
@@ -1119,7 +1136,7 @@ function AppTab() {
           yolo answers every runtime approval with approve - the ledger still records it.
         </p>
       </div>
-      <button class="btn btn-danger" onClick={() => resetSettings()}>Reset all settings</button>
+      <button class="btn btn-danger" id="settings-reset" onClick={() => resetSettings()}>Reset all settings</button>
     </div>
   );
 }
@@ -1142,7 +1159,7 @@ function ProvidersTab() {
   });
 
   return (
-    <div class="set-section">
+    <div class="set-section" id="settings-providers">
       <p class="muted small">
         keys are stored on this machine only and never leave it except to the provider
         you paste them for. {note()}
@@ -1224,24 +1241,156 @@ export function SettingsModal(props: {
   working?: (id: string) => boolean;
 }) {
   const [tab, setTab] = createSignal<Tab>(props.initialTab ?? "agents");
+  const [query, setQuery] = createSignal("");
+  const [cursor, setCursor] = createSignal(0);
+  const hits = () => searchSettings(query());
+  let modalEl: HTMLDivElement | undefined;
+  let searchEl: HTMLInputElement | undefined;
+  let contentEl: HTMLDivElement | undefined;
+
+  /* Opening a hit: switch tab, let it render, then scroll the card into view
+     and flash it, so a search result is actually found and not just listed. */
+  const openHit = (i: number) => {
+    const hit = hits()[i];
+    if (!hit) return;
+    setTab(hit.tab);
+    setQuery("");
+    setCursor(0);
+    queueMicrotask(() => {
+      const el = contentEl?.querySelector<HTMLElement>(`#settings-${hit.key}`);
+      if (!el) return;
+      el.scrollIntoView({ block: "start", behavior: "smooth" });
+      el.classList.add("is-flash");
+      window.setTimeout(() => el.classList.remove("is-flash"), 1200);
+    });
+  };
+
+  /* Escape closes, Tab is trapped inside the dialog, and ⌘/Ctrl+K returns to
+     search from anywhere - the same keystroke the app uses for the palette. */
+  onMount(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchEl?.focus();
+        return;
+      }
+      if (e.key === "Escape") {
+        // Esc in a field stays in the field: clear the search, never close
+        // mid-typing. Elsewhere it closes the dialog.
+        const t = e.target as HTMLElement | null;
+        const inField = t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement;
+        if (query()) {
+          setQuery("");
+          searchEl?.focus();
+          return;
+        }
+        if (inField && t !== searchEl) return;
+        props.onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !modalEl) return;
+      const focusable = modalEl.querySelectorAll<HTMLElement>(
+        'button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    onCleanup(() => window.removeEventListener("keydown", onKey));
+  });
+
   return (
     <div class="modal-scrim" onClick={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
-      <div class="modal" role="dialog" aria-label="Settings">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Settings" ref={modalEl}>
         <header class="modal-head">
           <h2>Settings</h2>
+          <div class="set-search">
+            <input
+              ref={searchEl}
+              type="search"
+              role="combobox"
+              aria-expanded={hits().length > 0}
+              aria-controls="settings-search-hits"
+              aria-activedescendant={hits().length ? `settings-hit-${cursor()}` : undefined}
+              value={query()}
+              placeholder="search settings…  ⌘K"
+              onInput={(e) => {
+                setQuery(e.currentTarget.value);
+                setCursor(0);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setCursor((c) => Math.min(c + 1, hits().length - 1));
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setCursor((c) => Math.max(c - 1, 0));
+                } else if (e.key === "Enter") {
+                  e.preventDefault();
+                  openHit(cursor());
+                }
+              }}
+            />
+            <Show when={query()}>
+              <div class="set-search-hits" id="settings-search-hits" role="listbox">
+                <For each={hits()}>
+                  {(h, i) => (
+                    <button
+                      id={`settings-hit-${i()}`}
+                      role="option"
+                      aria-selected={i() === cursor()}
+                      class={`set-search-hit ${i() === cursor() ? "is-active" : ""}`}
+                      onMouseEnter={() => setCursor(i())}
+                      onClick={() => openHit(i())}
+                    >
+                      <span>{h.label}</span>
+                      <span class="muted small">{TAB_LABEL[h.tab]}</span>
+                    </button>
+                  )}
+                </For>
+                <Show when={hits().length === 0}>
+                  <p class="muted small set-search-empty">nothing matches “{query()}”</p>
+                </Show>
+              </div>
+            </Show>
+          </div>
           <button class="btn btn-quiet" onClick={props.onClose}>close ✕</button>
         </header>
         <div class="modal-body">
-          <nav class="set-nav">
+          <nav
+            class="set-nav"
+            role="tablist"
+            aria-orientation="vertical"
+            onKeyDown={(e) => {
+              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+              e.preventDefault();
+              setTab(stepTab(tab(), e.key as Parameters<typeof stepTab>[1]));
+            }}
+          >
             <For each={TABS}>
               {(t) => (
-                <button class={`set-nav-item ${tab() === t ? "is-active" : ""}`} onClick={() => setTab(t)}>
+                <button
+                  role="tab"
+                  aria-selected={tab() === t}
+                  tabindex={tab() === t ? 0 : -1}
+                  class={`set-nav-item ${tab() === t ? "is-active" : ""}`}
+                  onClick={() => setTab(t)}
+                >
                   {TAB_LABEL[t]}
                 </button>
               )}
             </For>
           </nav>
-          <div class="set-content">
+          <div class="set-content" ref={contentEl}>
             <Show when={tab() === "agents"}><AgentsTab focus={props.initialAgent} working={props.working} /></Show>
             <Show when={tab() === "avatar"}><AvatarTab /></Show>
             <Show when={tab() === "skills"}><SkillsTab /></Show>
