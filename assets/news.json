@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T04:09:22+00:00",
+  "updated": "2026-12-13T10:09:25+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -166,6 +166,15 @@
   ],
   "news": [
     {
+      "title": "China-Linked Hackers Use Nepal-Tibet Flood Lures in Sliver Phishing Campaign Targeting Over 200",
+      "url": "https://thehackernews.com/2026/12/china-linked-hackers-use-nepal-tibet.html",
+      "source": "The Hacker News",
+      "date": "2026-12-13T06:14+00:00",
+      "category": "",
+      "quote": "A China-nexus threat actor has been observed leveraging lures related to the August 2026 Nepal-Tibet floods to target Tibetan organizations with an aim to deliver the Sliver implant.",
+      "summary": "China-linked hackers used Nepal-Tibet flood lures in phishing campaigns targeting Tibetan organizations with Sliver implant."
+    },
+    {
       "title": "AI Security Risks Have Created a \u2018Closing Window of Peril\u2019",
       "url": "https://www.wired.com/story/kernel-panic-jen-easterly-ai-encryption-security/",
       "source": "Wired",
@@ -245,15 +254,6 @@
       "category": "",
       "quote": "It's the group's second takedown in two years.",
       "summary": "International police arrest four members of the Chaos Ransomware group."
-    },
-    {
-      "title": "Another critical Microsoft IIS zero-day under attack as crims keep hammering NemesIIS",
-      "url": "https://www.theregister.com/security/2026/12/11/another-critical-microsoft-iis-zero-day-under-attack-as-crims-keep-hammering-nemesiis/5316222",
-      "source": "The Register",
-      "date": "2026-12-11T19:31+00:00",
-      "category": "",
-      "quote": "'One of the most dangerous vulnerabilities I\u2019ve seen in my career,' ThreatLocker CEO tells The Reg",
-      "summary": "ThreatLocker CEO describes a recently discovered Microsoft IIS vulnerability as one of the most dangerous he has seen."
     }
   ],
   "tools": [
@@ -442,6 +442,51 @@
   ],
   "hands_on": [
     {
+      "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\"",
+      "url": "https://isc.sans.edu/diary/rss/33616",
+      "source": "SANS ISC",
+      "date": "2026-12-11T18:57+00:00",
+      "category": "",
+      "quote": "We decided to move the Infocon back to \"Green\".",
+      "summary": "Infocon status has been changed from Yellow back to Green due to steady state of NemesIIS and related issues."
+    },
+    {
+      "title": "The Best Gift You Can Give This Holiday Season: A Secure Network",
+      "url": "https://isc.sans.edu/diary/rss/33604",
+      "source": "SANS ISC",
+      "date": "2026-12-11T12:37+00:00",
+      "category": "",
+      "quote": "Back in January 2025, I wrote a diary about a 12-year-old Netgear router vulnerability being actively exploited in the wild to install a Monero cryptocurrency miner [1].",
+      "summary": "A 12-year-old Netgear router vulnerability was exploited in early 2025, highlighting the need for regular updates."
+    },
+    {
+      "title": "A Hat Tip to Dr. Johannes Ullrich",
+      "url": "https://isc.sans.edu/diary/rss/33608",
+      "source": "SANS ISC",
+      "date": "2026-12-11T12:00+00:00",
+      "category": "",
+      "quote": "As many readers will have noticed from the various diaries posted since the start of December 2026, Dr.",
+      "summary": "Dr. Johannes Ullrich will retire as Director of the Internet Storm Center on December 31, 2026."
+    },
+    {
+      "title": "NemesiIIS Malware Upload",
+      "url": "https://isc.sans.edu/diary/rss/33602",
+      "source": "SANS ISC",
+      "date": "2026-12-11T00:04+00:00",
+      "category": "",
+      "quote": "Just saw this malware upload hit our honeypot.",
+      "summary": "NemesiIIS malware was detected in a recent upload to a honeypot."
+    },
+    {
+      "title": "NemesIIS Update: What are our honeypots seeing so far (CVE-2026-142748)",
+      "url": "https://isc.sans.edu/diary/rss/33600",
+      "source": "SANS ISC",
+      "date": "2026-12-10T20:25+00:00",
+      "category": "",
+      "quote": "UPDATE: Microsoft just released a new, out-of-band patch for IIS.",
+      "summary": "Microsoft released an out-of-band patch for IIS due to a newly exploited vulnerability, given the CVE-2026-105519."
+    },
+    {
       "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
       "url": "https://www.malware-traffic-analysis.net/2026/12/10/index.html",
       "source": "Malware-Traffic-Analysis",
@@ -449,6 +494,24 @@
       "category": "",
       "quote": "",
       "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
+    },
+    {
+      "title": "NemesIIS - patch your Microsoft IIS servers immediately",
+      "url": "https://isc.sans.edu/diary/rss/33592",
+      "source": "SANS ISC",
+      "date": "2026-12-09T18:20+00:00",
+      "category": "",
+      "quote": "EDIT: since the full RCE exploit is out, and this can be easily made wormable, we are raising Infocon to YELLOW .",
+      "summary": ""
+    },
+    {
+      "title": "Threat Hunting With Cloudflare's GraphQL Analytics API",
+      "url": "https://isc.sans.edu/diary/rss/33594",
+      "source": "SANS ISC",
+      "date": "2026-12-09T18:12+00:00",
+      "category": "",
+      "quote": "How can you know if you are being targeted with attacks like NemesIIS if you have a CloudFlare Web Application Firewall (WAF)?",
+      "summary": ""
     },
     {
       "title": "2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware",
@@ -467,69 +530,6 @@
       "category": "",
       "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
       "summary": "HashiCorp introduces Attack Path Management for Vault to enhance security beyond secret storage."
-    },
-    {
-      "title": "Introducing the OpenGraph PingOne Extension",
-      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
-      "source": "SpecterOps",
-      "date": "2026-12-08T13:00+00:00",
-      "category": "",
-      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
-      "summary": ""
-    },
-    {
-      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
-      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
-      "source": "SpecterOps",
-      "date": "2026-12-07T13:00+00:00",
-      "category": "",
-      "quote": "The AWS extension is now generally available on the BloodHound platform.",
-      "summary": ""
-    },
-    {
-      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-06T15:46+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Seven days of scans, probes, and traffic hit a web server."
-    },
-    {
-      "title": "2026-12-01: Pcap of DowntheDRAIN infostealer infection from Macfinger ClickFix campaign",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-06T15:44+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Pcap shows DowntheDRAIN infostealer infection in Macfinger ClickFix campaign."
-    },
-    {
-      "title": "Trinitite",
-      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
-      "source": "Didier Stevens",
-      "date": "2026-12-05T00:00+00:00",
-      "category": "",
-      "quote": "I bought a very small piece of trinitite.",
-      "summary": ""
-    },
-    {
-      "title": "Update: search-for-compression.py Version 0.0.9",
-      "url": "https://blog.didierstevens.com/2026/12/04/update-search-for-compression-py-version-0-0-9/",
-      "source": "Didier Stevens",
-      "date": "2026-12-04T11:10+00:00",
-      "category": "",
-      "quote": "This update adds predefined YARA rules to search-for-compression.py #p#vba uses predefined rules to detect VBA source code and VBA Project DIR streams.",
-      "summary": ""
-    },
-    {
-      "title": "Overview of Content Published in November",
-      "url": "https://blog.didierstevens.com/2026/12/03/overview-of-content-published-in-november-12/",
-      "source": "Didier Stevens",
-      "date": "2026-12-03T00:00+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Content published in November includes several blog posts, updates, and diary entries."
     }
   ]
 }
