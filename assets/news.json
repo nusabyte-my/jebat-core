@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T10:09:25+00:00",
+  "updated": "2026-12-13T16:09:24+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -74,6 +74,51 @@
   ],
   "ai": [
     {
+      "title": "Nvidia's Nanolize uses AI agents to rebuild bloated codebases from scratch",
+      "url": "https://the-decoder.com/nvidias-nanolize-uses-ai-agents-to-rebuild-bloated-codebases-from-scratch/",
+      "source": "The Decoder",
+      "date": "2026-12-13T15:08+00:00",
+      "category": "Products & tools",
+      "quote": "Nvidia Research has introduced Nanolize, a method that uses AI agents to rebuild open-source projects with 45 to 59 percent less code on average while retaining full functionality.",
+      "summary": "Nvidia Research introduced Nanolize, an AI method that reduces codebase size by 45 to 59 percent while maintaining functionality."
+    },
+    {
+      "title": "GPT-6.3 Astra learned to run a robotic microfilm scanner in 20 minutes",
+      "url": "https://the-decoder.com/gpt-6-3-astra-learned-to-run-a-robotic-microfilm-scanner-in-20-minutes/",
+      "source": "The Decoder",
+      "date": "2026-12-13T14:35+00:00",
+      "category": "Models",
+      "quote": "In a test by historian Mark Humphries, OpenAI's GPT-6.3 Astra learned to operate a microfilm scanner on its own using Computer Use, from adjusting focus and zoom to naming files.",
+      "summary": "GPT-6.3 Astra learned to operate a microfilm scanner in 20 minutes during a test by Mark Humphries."
+    },
+    {
+      "title": "Messy, open-ended tasks might not be the permanent wall for AI that critics expect",
+      "url": "https://the-decoder.com/messy-open-ended-tasks-might-not-be-the-permanent-wall-for-ai-that-critics-expect/",
+      "source": "The Decoder",
+      "date": "2026-12-13T13:22+00:00",
+      "category": "Research",
+      "quote": "AI is improving rapidly even on hard-to-evaluate tasks like philosophical reasoning and legal analysis.",
+      "summary": ""
+    },
+    {
+      "title": "Math professor calls OpenAI's new extended Riemann hypothesis proof \"a psychedelic dream conjured up by a superhuman AI\"",
+      "url": "https://the-decoder.com/math-professor-calls-openais-new-extended-riemann-hypothesis-proof-a-psychedelic-dream-conjured-up-by-a-superhuman-ai/",
+      "source": "The Decoder",
+      "date": "2026-12-13T11:22+00:00",
+      "category": "Models",
+      "quote": "OpenAI has released 12 new math manuscripts, including a roughly 150-page proposed proof of the extended Riemann hypothesis.",
+      "summary": "A math professor describes OpenAI's proposed proof of the extended Riemann hypothesis as resembling \"a psychedelic dream."
+    },
+    {
+      "title": "How decades of human management research could guide the design of AI agent teams",
+      "url": "https://the-decoder.com/how-decades-of-human-management-research-could-guide-the-design-of-ai-agent-teams/",
+      "source": "The Decoder",
+      "date": "2026-12-13T10:41+00:00",
+      "category": "Research",
+      "quote": "Stanford researchers want to apply decades of management research to AI agents.",
+      "summary": "Stanford researchers applied management principles to AI agents, improving problem-solving but increasing costs."
+    },
+    {
       "title": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12)",
       "url": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
       "source": "Simon Willison",
@@ -81,51 +126,6 @@
       "category": "Products & tools",
       "quote": "",
       "summary": "A new plugin for Datasette allows signing in with Bluesky or any AT Protocol identity, simplifying authentication."
-    },
-    {
-      "title": "datasette-auth-atproto 0.1",
-      "url": "https://simonwillison.net/2026/Dec/12/datasette-auth-atproto/",
-      "source": "Simon Willison",
-      "date": "2026-12-12T23:35+00:00",
-      "category": "Models",
-      "quote": "Release: datasette-auth-atproto 0.1 A new authentication plugin for Datasette, and the subject of today's advent video .",
-      "summary": "A new authentication plugin called datasette-auth-atproto 0.1 allows users to sign in to Datasette with Bluesky or other compatible AT Protocol accounts."
-    },
-    {
-      "title": "Researchers derailed AI cyberattacks with video games",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games",
-      "source": "The Verge AI",
-      "date": "2026-12-12T19:13+00:00",
-      "category": "Research",
-      "quote": "Security firm Tracebit demonstrated that, in some cases, video games could distract AI agents tasked with executing cyberattacks.",
-      "summary": "Researchers used video game simulations to distract AI agents during cyberattacks in an experimental setting."
-    },
-    {
-      "title": "OpenAI details Codex's Persistent Mode for keeping GPT-6.3 Astra working without repeated prompts",
-      "url": "https://the-decoder.com/openai-details-codexs-persistent-mode-for-keeping-gpt-6-3-astra-working-without-repeated-prompts/",
-      "source": "The Decoder",
-      "date": "2026-12-12T18:41+00:00",
-      "category": "Models",
-      "quote": "OpenAI explains how Codex's Persistent Mode is designed to let GPT-6.3 Astra tackle multistep projects without repeated prompts.",
-      "summary": "OpenAI describes Codex's Persistent Mode, allowing GPT-6.3 Astra to handle multi-step tasks continuously without frequent prompts."
-    },
-    {
-      "title": "OpenAI, Google, and Anthropic rely on the same small group of data suppliers, study finds",
-      "url": "https://the-decoder.com/openai-google-and-anthropic-rely-on-the-same-small-group-of-data-suppliers-study-finds/",
-      "source": "The Decoder",
-      "date": "2026-12-12T12:20+00:00",
-      "category": "Research",
-      "quote": "OpenAI, Google, and Anthropic get their training data from a surprisingly small group of shared suppliers, according to a study posted on arXiv.",
-      "summary": "A study found that OpenAI, Google, and Anthropic use a small group of shared data suppliers, potentially exposing them to common outages or tampering."
-    },
-    {
-      "title": "datasette-graphql 3.2a0",
-      "url": "https://simonwillison.net/2026/Dec/11/datasette-graphql/",
-      "source": "Simon Willison",
-      "date": "2026-12-11T21:16+00:00",
-      "category": "Products & tools",
-      "quote": "Release: datasette-graphql 3.2a0 Optional integration with Datasette Agent .",
-      "summary": "datasette-graphql 3.2a0 released; optional integration with Datasette Agent added for composing and testing GraphQL queries."
     },
     {
       "title": "Open, Standardized Reporting for the EU AI Office\u2019s Harmful Manipulation Evaluations",
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "ArtexPot: Defensive Deception",
+      "url": "https://isc.sans.edu/diary/rss/33618",
+      "source": "SANS ISC",
+      "date": "2026-12-13T15:02+00:00",
+      "category": "",
+      "quote": "ARTEX illustrates the emergence of AI-orchestrated intrusion activity, in which reconnaissance, exploitation, and follow-on decisions can be coordinated with limited human intervention.",
+      "summary": ""
+    },
+    {
       "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\"",
       "url": "https://isc.sans.edu/diary/rss/33616",
       "source": "SANS ISC",
@@ -521,15 +530,6 @@
       "category": "",
       "quote": "",
       "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
-    },
-    {
-      "title": "Introducing Attack Path Management for HashiCorp Vault",
-      "url": "https://specterops.io/blog/2026/12/08/introducing-attack-path-management-for-hashicorp-vault/",
-      "source": "SpecterOps",
-      "date": "2026-12-08T13:00+00:00",
-      "category": "",
-      "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
-      "summary": "HashiCorp introduces Attack Path Management for Vault to enhance security beyond secret storage."
     }
   ]
 }
