@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T22:09:28+00:00",
+  "updated": "2026-12-13T04:09:22+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12)",
+      "url": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
+      "source": "Simon Willison",
+      "date": "2026-12-12T23:54+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "A new plugin for Datasette allows signing in with Bluesky or any AT Protocol identity, simplifying authentication."
+    },
+    {
+      "title": "datasette-auth-atproto 0.1",
+      "url": "https://simonwillison.net/2026/Dec/12/datasette-auth-atproto/",
+      "source": "Simon Willison",
+      "date": "2026-12-12T23:35+00:00",
+      "category": "Models",
+      "quote": "Release: datasette-auth-atproto 0.1 A new authentication plugin for Datasette, and the subject of today's advent video .",
+      "summary": "A new authentication plugin called datasette-auth-atproto 0.1 allows users to sign in to Datasette with Bluesky or other compatible AT Protocol accounts."
+    },
+    {
       "title": "Researchers derailed AI cyberattacks with video games",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games",
       "source": "The Verge AI",
@@ -92,15 +110,6 @@
       "summary": "OpenAI describes Codex's Persistent Mode, allowing GPT-6.3 Astra to handle multi-step tasks continuously without frequent prompts."
     },
     {
-      "title": "OpenAI\u2019s new water and power numbers are missing the big picture",
-      "url": "https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures",
-      "source": "The Verge AI",
-      "date": "2026-12-12T17:24+00:00",
-      "category": "Models",
-      "quote": "OpenAI is measuring its environmental impact in sesame seeds and seconds of TV watched, not the toll data centers actually take in communities.",
-      "summary": "OpenAI reports each ChatGPT query uses about 0.33 watt-hours of energy, equivalent to roughly 15 seconds of TV watching."
-    },
-    {
       "title": "OpenAI, Google, and Anthropic rely on the same small group of data suppliers, study finds",
       "url": "https://the-decoder.com/openai-google-and-anthropic-rely-on-the-same-small-group-of-data-suppliers-study-finds/",
       "source": "The Decoder",
@@ -117,15 +126,6 @@
       "category": "Products & tools",
       "quote": "Release: datasette-graphql 3.2a0 Optional integration with Datasette Agent .",
       "summary": "datasette-graphql 3.2a0 released; optional integration with Datasette Agent added for composing and testing GraphQL queries."
-    },
-    {
-      "title": "Midjourney is back with a major V9 update to its AI image generator",
-      "url": "https://the-decoder.com/midjourney-is-back-with-a-major-v9-update-to-its-ai-image-generator/",
-      "source": "The Decoder",
-      "date": "2026-12-11T19:43+00:00",
-      "category": "Products & tools",
-      "quote": "Midjourney is moving all users to V9, an image model that handles longer prompts, generates typography and diagrams, and offers a Thinking mode for complex tasks.",
-      "summary": "Midjourney released V9, an updated AI image generation model with enhanced features including longer prompt handling and a new 4K upscaler."
     },
     {
       "title": "Open, Standardized Reporting for the EU AI Office\u2019s Harmful Manipulation Evaluations",
@@ -267,7 +267,7 @@
       "summary": "Research identifies common infrastructure misconfigurations leading to severe security vulnerabilities."
     },
     {
-      "title": "NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited (Updated Dec 11)",
+      "title": "NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited (Updated Dec 12)",
       "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
       "source": "Unit 42",
       "date": "2026-12-11T18:38+00:00",
@@ -442,51 +442,6 @@
   ],
   "hands_on": [
     {
-      "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\"",
-      "url": "https://isc.sans.edu/diary/rss/33616",
-      "source": "SANS ISC",
-      "date": "2026-12-11T18:57+00:00",
-      "category": "",
-      "quote": "We decided to move the Infocon back to \"Green\".",
-      "summary": ""
-    },
-    {
-      "title": "The Best Gift You Can Give This Holiday Season: A Secure Network",
-      "url": "https://isc.sans.edu/diary/rss/33604",
-      "source": "SANS ISC",
-      "date": "2026-12-11T12:37+00:00",
-      "category": "",
-      "quote": "Back in January 2025, I wrote a diary about a 12-year-old Netgear router vulnerability being actively exploited in the wild to install a Monero cryptocurrency miner [1].",
-      "summary": ""
-    },
-    {
-      "title": "A Hat Tip to Dr. Johannes Ullrich",
-      "url": "https://isc.sans.edu/diary/rss/33608",
-      "source": "SANS ISC",
-      "date": "2026-12-11T12:00+00:00",
-      "category": "",
-      "quote": "As many readers will have noticed from the various diaries posted since the start of December 2026, Dr.",
-      "summary": ""
-    },
-    {
-      "title": "NemesiIIS Malware Upload",
-      "url": "https://isc.sans.edu/diary/rss/33602",
-      "source": "SANS ISC",
-      "date": "2026-12-11T00:04+00:00",
-      "category": "",
-      "quote": "Just saw this malware upload hit our honeypot.",
-      "summary": ""
-    },
-    {
-      "title": "NemesIIS Update: What are our honeypots seeing so far (CVE-2026-142748)",
-      "url": "https://isc.sans.edu/diary/rss/33600",
-      "source": "SANS ISC",
-      "date": "2026-12-10T20:25+00:00",
-      "category": "",
-      "quote": "UPDATE: Microsoft just released a new, out-of-band patch for IIS.",
-      "summary": ""
-    },
-    {
       "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
       "url": "https://www.malware-traffic-analysis.net/2026/12/10/index.html",
       "source": "Malware-Traffic-Analysis",
@@ -494,24 +449,6 @@
       "category": "",
       "quote": "",
       "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
-    },
-    {
-      "title": "NemesIIS - patch your Microsoft IIS servers immediately",
-      "url": "https://isc.sans.edu/diary/rss/33592",
-      "source": "SANS ISC",
-      "date": "2026-12-09T18:20+00:00",
-      "category": "",
-      "quote": "EDIT: since the full RCE exploit is out, and this can be easily made wormable, we are raising Infocon to YELLOW .",
-      "summary": ""
-    },
-    {
-      "title": "Threat Hunting With Cloudflare's GraphQL Analytics API",
-      "url": "https://isc.sans.edu/diary/rss/33594",
-      "source": "SANS ISC",
-      "date": "2026-12-09T18:12+00:00",
-      "category": "",
-      "quote": "How can you know if you are being targeted with attacks like NemesIIS if you have a CloudFlare Web Application Firewall (WAF)?",
-      "summary": ""
     },
     {
       "title": "2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware",
@@ -529,7 +466,70 @@
       "date": "2026-12-08T13:00+00:00",
       "category": "",
       "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
+      "summary": "HashiCorp introduces Attack Path Management for Vault to enhance security beyond secret storage."
+    },
+    {
+      "title": "Introducing the OpenGraph PingOne Extension",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
       "summary": ""
+    },
+    {
+      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
+      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
+      "source": "SpecterOps",
+      "date": "2026-12-07T13:00+00:00",
+      "category": "",
+      "quote": "The AWS extension is now generally available on the BloodHound platform.",
+      "summary": ""
+    },
+    {
+      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:46+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Seven days of scans, probes, and traffic hit a web server."
+    },
+    {
+      "title": "2026-12-01: Pcap of DowntheDRAIN infostealer infection from Macfinger ClickFix campaign",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:44+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Pcap shows DowntheDRAIN infostealer infection in Macfinger ClickFix campaign."
+    },
+    {
+      "title": "Trinitite",
+      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
+      "source": "Didier Stevens",
+      "date": "2026-12-05T00:00+00:00",
+      "category": "",
+      "quote": "I bought a very small piece of trinitite.",
+      "summary": ""
+    },
+    {
+      "title": "Update: search-for-compression.py Version 0.0.9",
+      "url": "https://blog.didierstevens.com/2026/12/04/update-search-for-compression-py-version-0-0-9/",
+      "source": "Didier Stevens",
+      "date": "2026-12-04T11:10+00:00",
+      "category": "",
+      "quote": "This update adds predefined YARA rules to search-for-compression.py #p#vba uses predefined rules to detect VBA source code and VBA Project DIR streams.",
+      "summary": ""
+    },
+    {
+      "title": "Overview of Content Published in November",
+      "url": "https://blog.didierstevens.com/2026/12/03/overview-of-content-published-in-november-12/",
+      "source": "Didier Stevens",
+      "date": "2026-12-03T00:00+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Content published in November includes several blog posts, updates, and diary entries."
     }
   ]
 }
