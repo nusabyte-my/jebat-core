@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T16:09:24+00:00",
+  "updated": "2026-12-13T22:09:24+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -74,6 +74,15 @@
   ],
   "ai": [
     {
+      "title": "People worry they'll forget how to think for themselves, Anthropic survey finds",
+      "url": "https://the-decoder.com/people-worry-theyll-forget-how-to-think-for-themselves-anthropic-survey-finds/",
+      "source": "The Decoder",
+      "date": "2026-12-13T19:15+00:00",
+      "category": "Models",
+      "quote": "Anthropic surveyed nearly 500,000 Claude users in 180 countries.",
+      "summary": ""
+    },
+    {
       "title": "Nvidia's Nanolize uses AI agents to rebuild bloated codebases from scratch",
       "url": "https://the-decoder.com/nvidias-nanolize-uses-ai-agents-to-rebuild-bloated-codebases-from-scratch/",
       "source": "The Decoder",
@@ -99,15 +108,6 @@
       "category": "Research",
       "quote": "AI is improving rapidly even on hard-to-evaluate tasks like philosophical reasoning and legal analysis.",
       "summary": ""
-    },
-    {
-      "title": "Math professor calls OpenAI's new extended Riemann hypothesis proof \"a psychedelic dream conjured up by a superhuman AI\"",
-      "url": "https://the-decoder.com/math-professor-calls-openais-new-extended-riemann-hypothesis-proof-a-psychedelic-dream-conjured-up-by-a-superhuman-ai/",
-      "source": "The Decoder",
-      "date": "2026-12-13T11:22+00:00",
-      "category": "Models",
-      "quote": "OpenAI has released 12 new math manuscripts, including a roughly 150-page proposed proof of the extended Riemann hypothesis.",
-      "summary": "A math professor describes OpenAI's proposed proof of the extended Riemann hypothesis as resembling \"a psychedelic dream."
     },
     {
       "title": "How decades of human management research could guide the design of AI agent teams",
@@ -419,7 +419,7 @@
       "date": "2026-12-09T17:02+00:00",
       "category": "",
       "quote": "Come January 2027, everyday social media browsing in two of the country's largest states will look noticeably different.",
-      "summary": ""
+      "summary": "Age-gating mandates will be implemented for social media in California and New York starting January 2027."
     },
     {
       "title": "EFF and 11 Civil Society Groups Urge Government to Protect Transparency as UK Launches \u201cBritish FBI\u201d",
@@ -520,7 +520,7 @@
       "date": "2026-12-09T18:12+00:00",
       "category": "",
       "quote": "How can you know if you are being targeted with attacks like NemesIIS if you have a CloudFlare Web Application Firewall (WAF)?",
-      "summary": ""
+      "summary": "Cloudflare's GraphQL Analytics API helps detect attacks like NemesIIS by monitoring WAF logs."
     },
     {
       "title": "2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware",
