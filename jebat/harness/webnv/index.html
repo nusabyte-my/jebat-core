@@ -155,6 +155,91 @@
       <section class="view" id="v-events" role="tabpanel" aria-labelledby="t-events" hidden>
         <ol class="events" id="events" aria-label="Event bus"></ol>
       </section>
+
+      <!-- memory core -->
+      <section class="view" id="v-memory" role="tabpanel" aria-labelledby="t-memory" hidden>
+        <div class="row">
+          <p class="pane-title grow">memory core <span class="muted" id="mem-scope"></span></p>
+          <button type="button" class="btn btn-quiet" id="mem-refresh">Refresh</button>
+        </div>
+        <div class="mem-menu" id="mem-menu" role="tablist" aria-label="Memory views">
+          <button type="button" role="tab" data-mem="overview" aria-selected="true">overview</button>
+          <button type="button" role="tab" data-mem="records" aria-selected="false">records</button>
+          <button type="button" role="tab" data-mem="trends" aria-selected="false">trends</button>
+        </div>
+
+        <div class="mem-panel" id="mem-overview" role="tabpanel">
+          <dl class="kv" id="mem-dream"></dl>
+          <dl class="kv" id="mem-retention"></dl>
+          <dl class="kv" id="mem-kb"></dl>
+          <div>
+            <p class="pane-title">recommendations</p>
+            <ul class="rec-list" id="mem-recs"></ul>
+          </div>
+          <p class="hint-line">Read-only. The shared dream counter spans every project in this memory store; consolidation and pruning only run from <code>jebat learning dream</code> or <code>/dream</code>.</p>
+        </div>
+
+        <div class="mem-panel" id="mem-records" role="tabpanel" hidden>
+          <div class="row">
+            <label class="field grow">search <input id="learning-q" type="search" placeholder="full text over dreams, advice and wiki pages" spellcheck="false"></label>
+            <label class="field">kind
+              <select id="learning-kind">
+                <option value="">all</option>
+                <option value="dream">dream</option>
+                <option value="advice">advice</option>
+                <option value="session_report">session report</option>
+                <option value="page">wiki page</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-quiet" id="learning-go">Search</button>
+          </div>
+          <ul class="rec-list" id="learning-list"></ul>
+        </div>
+
+        <div class="mem-panel" id="mem-trends" role="tabpanel" hidden>
+          <p class="pane-title">records per day <span class="muted">(from the loaded page, UTC)</span></p>
+          <ol class="trend" id="learning-trend"></ol>
+        </div>
+      </section>
+
+      <!-- agentix runs -->
+      <section class="view" id="v-runs" role="tabpanel" aria-labelledby="t-runs" hidden>
+        <div class="row">
+          <p class="pane-title grow">agentix runs <span class="muted" id="runs-root"></span></p>
+          <button type="button" class="btn btn-quiet" id="runs-refresh">Refresh</button>
+        </div>
+        <ul class="run-list" id="run-list"></ul>
+        <pre class="result" id="run-detail" hidden><code></code></pre>
+      </section>
+
+      <!-- learning -->
+      <section class="view" id="v-learning" role="tabpanel" aria-labelledby="t-learning" hidden>
+        <div class="row">
+          <p class="pane-title grow">learning <span class="muted" id="learning-basis"></span></p>
+          <button type="button" class="btn btn-quiet" id="learning-refresh">Refresh</button>
+        </div>
+        <p class="hint-line">SelfLearn is deterministic: it reads recorded evidence and never calls a model. Memory strength is not task competence.</p>
+        <div class="split-2">
+          <div class="pane">
+            <p class="pane-title">retention</p>
+            <dl class="kv" id="learning-retention"></dl>
+            <p class="pane-title">velocity</p>
+            <dl class="kv" id="learning-velocity"></dl>
+          </div>
+          <div class="pane">
+            <p class="pane-title">evidence</p>
+            <dl class="kv" id="learning-evidence"></dl>
+          </div>
+        </div>
+        <div>
+          <p class="pane-title">domains</p>
+          <ul class="rec-list" id="learning-domains"></ul>
+        </div>
+        <div>
+          <p class="pane-title">ranked recommendations</p>
+          <ul class="rec-list" id="learning-recs"></ul>
+        </div>
+      </section>
     </div>
   </main>
 </div>
@@ -174,7 +259,7 @@
   <span class="sl-pos" id="sl-events">0 ev</span>
 </div>
 <div class="cmdline" id="cmdline-bar">
-  <p class="cmd-msg" id="cmd-msg" role="status" aria-live="polite">Press : for commands, i to type, 1 to 6 to switch views, ? for keys.</p>
+  <p class="cmd-msg" id="cmd-msg" role="status" aria-live="polite">Press : for commands, i to type, 1 to 9 to switch views, ? for keys.</p>
   <form id="cmdline" hidden>
     <span class="colon" aria-hidden="true">:</span>
     <label for="cmd-input" class="sr-only">Command line</label>

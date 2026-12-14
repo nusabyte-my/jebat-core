@@ -11,7 +11,8 @@
 
   const VIEWS = [
     ["chat", "chat", "\uF120"], ["mission", "mission", "\uF0E7"], ["tools", "tools", "\uF0AD"],
-    ["ledger", "ledger", "\uF132"], ["providers", "providers", "\u{F06A9}"], ["events", "events", "\uF09E"],
+    ["ledger", "ledger", "\uF132"], ["providers", "providers", "\uF544"], ["events", "events", "\uF09E"],
+    ["memory", "memory", "\uF02D"], ["runs", "runs", "\uF135"], ["learning", "learning", "\uF0EB"],
   ];
   const TIERS = ["all", "auto", "default", "confirm", "dangerous"];
 
@@ -21,6 +22,7 @@
     view: "chat", sessions: [], active: null, tools: [], tier: "all", tool: null,
     pending: null, busy: false, running: false, events: 0, errors: 0, warns: 0,
     streamLi: null, streamText: "", thinkingLi: null, model: "",
+    mem: null, runs: null, learning: null,
   };
 
   /* ---------- api ---------- */
@@ -93,6 +95,9 @@
     if (id === "ledger") loadLedger();
     if (id === "providers") loadProviders();
     if (id === "tools" && !S.tools.length) loadTools();
+    if (id === "memory" && !S.mem) loadMemory();
+    if (id === "runs" && !S.runs) loadRuns();
+    if (id === "learning" && !S.learning) loadLearning();
   }
 
   /* ---------- sessions (tabline buffers) ---------- */
@@ -264,6 +269,99 @@
   const traceRun = trace;
 
   /* ---------- providers ---------- */
+  /* ---------- memory core, agentix runs, learning ---------- */
+  function kv(dl, rows) {
+    dl.textContent = "";
+    rows.forEach(([k, v, cls]) => { const dt = el("dt", null, k); const dd = el("dd", cls || null, v == null || v === "" ? "—" : String(v)); dl.append(dt, dd); });
+  }
+  const pct = (v) => (typeof v === "number" ? `${Math.round(v * 100)}%` : "—");
+  const fixed = (v, n = 3) => (typeof v === "number" ? v.toFixed(n) : "—");
+  function renderMemory(d) {
+    S.mem = d;
+    $("mem-scope").textContent = d.project ? `${d.project.name} · ${d.project.root}` : "";
+    if (!d.available) { kv($("mem-dream"), [["memory", d.reason]]); return; }
+    const dr = d.dream || {}, re = d.retention || {}, kb = d.kb || {};
+    kv($("mem-dream"), [["dreams", dr.dream_count], ["last dream", dr.last_dream_at], ["memories", dr.memory_count],
+      ["patterns", dr.patterns], ["generalizations", dr.generalizations], ["project traces", d.project && d.project.traces]]);
+    kv($("mem-retention"), [["avg strength", fixed(re.avg_strength)], ["healthy", pct(re.healthy_ratio)], ["at risk", re.at_risk]]);
+    const kinds = Object.entries(kb.records_by_kind || {}).map(([k, n]) => `${k} ${n}`).join(" · ") || "none";
+    const fb = Object.entries(kb.feedback_counts || {}).map(([k, n]) => `${k} ${n}`).join(" · ") || "none";
+    kv($("mem-kb"), [["KB records", kinds], ["feedback", fb]]);
+    const ul = $("mem-recs"); ul.textContent = "";
+    (d.recommendations || []).forEach((r) => {
+      const li = el("li"); li.append(el("span", `pri pri-${r.priority}`, r.priority), el("span", "msg", `${r.message} (${r.evidence_count} evidence)`), el("code", null, r.action));
+      ul.append(li);
+    });
+    if (!ul.children.length) ul.append(el("li", "empty", "no recommendations"));
+  }
+  async function loadMemory() { try { renderMemory(await api("/api/memory")); } catch (e) { say(`memory: ${e.message}`, true); } }
+  async function loadLearningRecords() {
+    const q = encodeURIComponent($("learning-q").value.trim());
+    const kind = encodeURIComponent($("learning-kind").value);
+    const d = await api(`/api/learning?limit=50&q=${q}&kind=${kind}`);
+    const ul = $("learning-list"); ul.textContent = "";
+    if (d.error) { ul.append(el("li", "empty", d.error)); return; }
+    (d.records || []).forEach((r) => {
+      const li = el("li");
+      li.append(el("span", "kind", r.kind), el("span", "msg", r.title || r.record_id), el("span", "muted", `${r.evidence_count} evidence`), el("span", "muted", r.outcome || ""));
+      ul.append(li);
+    });
+    if (!ul.children.length) ul.append(el("li", "empty", "no records for this project"));
+    renderTrend(d.trend || []);
+  }
+  function renderTrend(rows) {
+    const ol = $("learning-trend"); ol.textContent = "";
+    const max = Math.max(1, ...rows.map((r) => Object.entries(r).filter(([k]) => k !== "day").reduce((a, [, n]) => a + n, 0)));
+    rows.forEach((r) => {
+      const total = Object.entries(r).filter(([k]) => k !== "day").reduce((a, [, n]) => a + n, 0);
+      const li = el("li");
+      const bar = el("span", "bar"); bar.style.width = `${Math.round((total / max) * 100)}%`;
+      const parts = Object.entries(r).filter(([k]) => k !== "day").map(([k, n]) => `${k} ${n}`).join(" · ");
+      li.append(el("span", "day", r.day), bar, el("span", "n", String(total)), el("span", "muted", parts));
+      ol.append(li);
+    });
+    if (!rows.length) ol.append(el("li", "empty", "no dated records yet"));
+  }
+  async function loadRuns() {
+    const d = await api("/api/agentix/runs?limit=50");
+    S.runs = d;
+    $("runs-root").textContent = d.root || "";
+    const ul = $("run-list"); ul.textContent = "";
+    if (!d.available) { ul.append(el("li", "empty", d.reason)); return; }
+    (d.runs || []).forEach((r) => {
+      const li = el("li"); const b = el("button", "leaf"); b.type = "button";
+      b.append(el("span", "ic", "\uF0E7"), el("span", "nm", short(r.task || r.run_id, 60)),
+        el("span", "muted", r.solution || ""), el("span", "muted", r.model || ""), el("span", "n", `${r.tool_calls} calls`));
+      b.addEventListener("click", () => {
+        const pre = $("run-detail"); pre.hidden = false;
+        pre.firstChild.textContent = JSON.stringify(r, null, 2);
+      });
+      li.append(b); ul.append(li);
+    });
+    if (!ul.children.length) ul.append(el("li", "empty", "no runs recorded yet"));
+  }
+  function renderLearning(d) {
+    S.learning = d;
+    $("learning-basis").textContent = d.metric_basis || "";
+    const re = d.retention_health || {}, v = d.learning_velocity || {}, ev = d.evidence || {};
+    kv($("learning-retention"), [["avg strength", fixed(re.avg_strength)], ["healthy", pct(re.healthy_ratio)], ["at risk", re.at_risk], ["quality", fixed((d.quality || {}).average)]]);
+    kv($("learning-velocity"), [["per hour (24h)", fixed(v.per_hour_24h, 2)], ["per day (7d)", fixed(v.per_day_7d, 2)], ["per day (30d)", fixed(v.per_day_30d, 2)]]);
+    kv($("learning-evidence"), Object.entries(ev).map(([k, e]) => [k, e.count]));
+    const dom = $("learning-domains"); dom.textContent = "";
+    Object.entries(d.domains || {}).forEach(([name, x]) => {
+      const li = el("li"); li.append(el("span", "kind", `L${x.level}`), el("span", "msg", name), el("span", "muted", `${x.memory_count} memories · ${fixed(x.avg_strength, 2)} strength`));
+      dom.append(li);
+    });
+    if (!dom.children.length) dom.append(el("li", "empty", "no tagged domains yet"));
+    const recs = $("learning-recs"); recs.textContent = "";
+    (d.recommendations || []).forEach((r) => {
+      const li = el("li"); li.append(el("span", `pri pri-${r.priority}`, r.priority), el("span", "msg", r.message), el("code", null, r.action), el("span", "muted", `${r.evidence_count} evidence`));
+      recs.append(li);
+    });
+    if (!recs.children.length) recs.append(el("li", "empty", "nothing flagged"));
+  }
+  async function loadLearning() { try { renderLearning(await api("/api/learning?limit=50")); } catch (e) { say(`learning: ${e.message}`, true); } }
+
   async function loadProviders() {
     const ul = $("prov-list"); ul.textContent = ""; ul.append(el("li", null, "probing local endpoints…"));
     const d = await api("/api/providers"); ul.textContent = "";
@@ -357,8 +455,8 @@
   });
 
   /* ---------- command line + keys ---------- */
-  const KEYS = [[":", "command line"], ["i", "type a message"], ["1 to 6", "switch view"], ["H / L", "previous / next session"], ["t", "toggle the tree"], ["?", "this help"], ["Esc", "back to normal"],
-    [":new", "new session"], [":bd", "delete this session"], [":clear", "clear this chat"], [":run [task]", "run the mission"], [":tool name", "open a tool"], [":verify", "re-check the ledger"], [":refresh", "reload the tool catalogue"], [":token", "change the token"]];
+  const KEYS = [[":", "command line"], ["i", "type a message"], ["1 to 9", "switch view"], ["H / L", "previous / next session"], ["t", "toggle the tree"], ["?", "this help"], ["Esc", "back to normal"],
+    [":new", "new session"], [":bd", "delete this session"], [":clear", "clear this chat"], [":run [task]", "run the mission"], [":tool name", "open a tool"], [":verify", "re-check the ledger"], [":refresh", "reload the tool catalogue"], [":memory", "memory core (dream, wiki, records)"], [":runs", "agentix run registry"], [":learn", "SelfLearn analysis"], [":token", "change the token"]];
   function openCmd() { $("cmdline").hidden = false; $("cmd-msg").hidden = true; const i = $("cmd-input"); i.value = ""; i.focus(); refreshMode(); }
   function closeCmd() { $("cmdline").hidden = true; $("cmd-msg").hidden = false; $("cmd-input").blur(); refreshMode(); }
   async function run(cmd) {
@@ -373,6 +471,9 @@
         case "tool": { if (!S.tools.length) await loadTools(); const t = S.tools.find((x) => x.name === arg); show("tools"); if (t) selectTool(t); else { $("tool-filter").value = arg; renderTools(); } return; }
         case "verify": case "ledger": show("ledger"); return;
         case "refresh": show("tools"); return await loadTools(true);
+        case "memory": case "dream": case "wiki": { show("memory"); return; }
+        case "runs": case "agentix": { show("runs"); return; }
+        case "learn": case "selflearn": { show("learning"); return; }
         case "token": return askToken();
         case "help": case "h": return toggleKeys(true);
         case "": return;
@@ -396,7 +497,7 @@
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === ":") { e.preventDefault(); openCmd(); }
     else if (e.key === "i") { e.preventDefault(); show("chat"); $("chat-input").focus(); }
-    else if (/^[1-6]$/.test(e.key)) show(VIEWS[Number(e.key) - 1][0]);
+    else if (/^[1-9]$/.test(e.key) && VIEWS[Number(e.key) - 1]) show(VIEWS[Number(e.key) - 1][0]);
     else if (e.key === "?") toggleKeys();
     else if (e.key === "t") toggleTree();
     else if (e.key === "H" || e.key === "L") { const i = S.sessions.findIndex((s) => s.id === S.active); const n = S.sessions[(i + (e.key === "L" ? 1 : -1) + S.sessions.length) % S.sessions.length]; if (n) switchSession(n.id); }
@@ -408,6 +509,16 @@
   $("chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
   $("chat-input").addEventListener("input", (e) => { const t = e.target; t.style.height = "auto"; t.style.height = `${Math.min(t.scrollHeight, 200)}px`; });
   $("new-session").addEventListener("click", () => newSession().catch((e) => say(e.message, true)));
+  $("mem-refresh").addEventListener("click", () => loadMemory());
+  document.querySelectorAll("#mem-menu [data-mem]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("#mem-menu [data-mem]").forEach((o) => o.setAttribute("aria-selected", String(o === b)));
+    ["overview", "records", "trends"].forEach((m) => { $(`mem-${m}`).hidden = m !== b.dataset.mem; });
+    if (b.dataset.mem === "records") loadLearningRecords().catch((e) => say(e.message, true));
+  }));
+  $("learning-go").addEventListener("click", () => loadLearningRecords().catch((e) => say(e.message, true)));
+  $("learning-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadLearningRecords().catch((x) => say(x.message, true)); } });
+  $("runs-refresh").addEventListener("click", () => loadRuns().catch((e) => say(e.message, true)));
+  $("learning-refresh").addEventListener("click", () => loadLearning());
   $("tree-toggle").addEventListener("click", toggleTree);
   $("mission-form").addEventListener("submit", (e) => { e.preventDefault(); runMission().catch((x) => say(x.message, true)); });
   $("mission-save").addEventListener("click", () => saveMission().catch((x) => say(x.message, true)));
@@ -437,6 +548,10 @@
       if (!booted) { booted = true; stream(); }
     } catch (e) { if (e.message !== "unauthorized") say(`cannot reach the harness: ${e.message}`, true); }
   }
-  buildViews(); show("chat"); if (!matchMedia("(min-width: 1024px)").matches) $("tree-toggle").setAttribute("aria-expanded", "false");
+  buildViews();
+  const fromHash = () => { const h = location.hash.replace(/^#\/?/, ""); return VIEWS.some(([v]) => v === h) ? h : "chat"; };
+  show(fromHash());
+  addEventListener("hashchange", () => show(fromHash()));
+  if (!matchMedia("(min-width: 1024px)").matches) $("tree-toggle").setAttribute("aria-expanded", "false");
   boot();
 })();
