@@ -1,158 +1,264 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>JEBAT news -- AI, tools, ideas, CVEs</title>
-<meta name="description" content="JEBAT news: AI, tools, ideas and CVEs, from the sovereign AI workstation." />
-<meta property="og:title" content="JEBAT news -- AI, tools, ideas, CVEs" />
-<meta property="og:site_name" content="JEBAT" />
-<meta property="og:type" content="website" />
-<meta property="og:image" content="https://jebat.online/assets/Jebat-Transparent.png" />
-<meta name="twitter:card" content="summary_large_image" />
-<link rel="icon" type="image/png" href="../assets/favicon.png" />
-<link rel="canonical" href="https://jebat.online/news/index.html" />
-<style>
-:root{--paper:#F7F4EE;--card:#FFFFFF;--ink:#141816;--slate:#5B6560;--line:rgba(20,24,22,.10);
---copper:#C97A40;--pucuk:#2F6F55;--mono:'IBM Plex Mono',ui-monospace,monospace;
---display:'Poppins',sans-serif;--body:'Lato',system-ui,sans-serif}
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6}
-a{color:inherit}
-.wrap{max-width:860px;margin:0 auto;padding:32px 24px 64px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;
-border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
-.brand{font-family:var(--display);font-weight:600;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px}
-.brand i{font-style:normal;color:var(--copper)}
-.top nav a{font-family:var(--mono);font-size:12px;color:var(--slate);text-decoration:none;margin-left:16px}
-.top nav a:hover{color:var(--ink)}
-.lanes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.lanes a{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
-padding:5px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--slate);background:var(--card)}
-.lanes a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.day{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-color:var(--slate);padding:18px 0 4px;border-bottom:1px solid var(--line)}
-.cve-row a.id{color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:12px}
-.cve-row a.id:hover{color:var(--copper);text-decoration:underline}
-.entry{border-bottom:1px solid var(--line);padding:16px 0}
-.entry h2{font-family:var(--display);font-size:17px;font-weight:600;line-height:1.35}
-.entry h2 a{text-decoration:none}
-.entry h2 a:hover{color:var(--copper)}
-.meta{font-family:var(--mono);font-size:11px;color:var(--slate);margin:4px 0 6px;display:flex;gap:10px;flex-wrap:wrap}
-.meta .lane{color:var(--copper);text-transform:uppercase;letter-spacing:.08em}
-.summary{font-size:14.5px;color:var(--slate)}
-.summary a.more{color:var(--pucuk);text-decoration:none;font-family:var(--mono);font-size:12px;margin-left:4px}
-.cve-row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:baseline;
-font-family:var(--mono);font-size:12px;padding:8px 0;border-bottom:1px dotted var(--line)}
-.cve-row .id{color:var(--copper)}
-.cve-row .prod{color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cve-row time{color:var(--slate)}
-article h1{font-family:var(--display);font-size:26px;line-height:1.3;margin:8px 0 12px}
-article .meta{margin-bottom:16px}
-blockquote{border-left:3px solid var(--copper);margin:16px 0;padding:4px 0 4px 16px;color:var(--slate)}
-.source{font-family:var(--mono);font-size:12px;margin-top:24px}
-.source a{color:var(--pucuk);text-decoration:none}
-.back{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--slate);display:inline-block;margin-bottom:8px}
-.back:hover{color:var(--ink)}
-.nothing{color:var(--slate);padding:24px 0}
-footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);
-font-family:var(--mono);font-size:11px;color:var(--slate);display:flex;justify-content:space-between}
-@media(max-width:640px){.cve-row{grid-template-columns:1fr}.top nav a{margin-left:8px}}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEBAT news: security, CVEs, AI, tools, ideas</title>
+<meta name="description" content="Security news, exploited CVEs, AI, tools and ideas, refreshed on a schedule and linked to the source.">
+<meta name="theme-color" content="#101112">
+<link rel="canonical" href="https://jebat.online/news/index.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="JEBAT">
+<meta property="og:title" content="JEBAT news: security, CVEs, AI, tools, ideas | JEBAT">
+<meta property="og:description" content="Security news, exploited CVEs, AI, tools and ideas, refreshed on a schedule and linked to the source.">
+<meta property="og:url" content="https://jebat.online/news/index.html">
+<meta property="og:image" content="https://jebat.online/assets/og-jebat.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preload" href="../assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/jebat-buffer.css">
 </head>
 <body>
-<div class="wrap">
-<header class="top">
-  <a class="brand" href="../index.html"><i>&#9670;</i> JEBAT</a>
-  <nav><a href="../news/index.html">news</a><a href="../docs.html">docs</a><a href="../index.html">home</a><a href="../news/feed.xml">rss</a></nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="tabline">
+  <a class="brand" href="../" aria-label="JEBAT home"><img src="../assets/Jebat-Transparent.webp" alt="" width="45" height="30"></a>
+  <button type="button" class="tree-toggle" id="tree-toggle" aria-controls="tree" aria-expanded="true" hidden><span aria-hidden="true">▤</span><span class="sr-only">Toggle file tree</span></button>
+  <nav aria-label="Primary" class="buffers-nav">
+    <ul class="buffers">
+      <li><a href="../"><span class="bufnr" aria-hidden="true">1</span><span class="ic" aria-hidden="true">&#xE62B;</span>jebat.md</a></li>
+      <li><a href="../docs"><span class="bufnr" aria-hidden="true">2</span><span class="ic" aria-hidden="true">&#xF02D;</span>docs</a></li>
+      <li><a href="../install.html"><span class="bufnr" aria-hidden="true">3</span><span class="ic" aria-hidden="true">&#xF120;</span>install</a></li>
+      <li><a href="../harness.html"><span class="bufnr" aria-hidden="true">4</span><span class="ic" aria-hidden="true">&#xF132;</span>harness</a></li>
+      <li><a href="../proof.html"><span class="bufnr" aria-hidden="true">5</span><span class="ic" aria-hidden="true">&#xF00C;</span>proof</a></li>
+      <li><a href="../news/" aria-current="page"><span class="bufnr" aria-hidden="true">6</span><span class="ic" aria-hidden="true">&#xF1EA;</span>news</a></li>
+      <li><a href="../legal/"><span class="bufnr" aria-hidden="true">7</span><span class="ic" aria-hidden="true">&#xF495;</span>legal</a></li>
+      <li><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener"><span class="bufnr" aria-hidden="true">8</span><span class="ic" aria-hidden="true">&#xF09B;</span>github</a></li>
+    </ul>
+  </nav>
+  <div class="tabline-cta"><a class="ver" href="../changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.0.1</a><a class="btn btn-primary" href="../#install">Install</a></div>
 </header>
-<main>
-<h1 style="font-family:var(--display);font-size:24px;margin-bottom:8px">Latest</h1>
-<p class="meta">updated 2026-12-07 16:09 UTC</p>
-<div class="lanes"><a href="index.html" class="on">All</a><a href="news/index.html" class="">News (10)</a><a href="ai/index.html" class="">AI (10)</a><a href="tools/index.html" class="">Tools (10)</a><a href="ideas/index.html" class="">Ideas (10)</a><a href="hands_on/index.html" class="">Hands-on (10)</a><a href="cve/index.html" class="">CVE (10)</a></div>
-<h2 class="day">2026-12-07</h2>
-<article class="entry"><h2><a href="news/hashicorp-s-keys-to-the-kingdom-allegedly-nicked-in-github-r.html">HashiCorp&#x27;s keys to the kingdom allegedly nicked in GitHub raid</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T14:45+00:00">2026-12-07T14:45+00:00</time><span>The Register</span></div><p class="summary"><a class="more" href="news/hashicorp-s-keys-to-the-kingdom-allegedly-nicked-in-github-r.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="news/method-security-hits-1-4-billion-valuation-with-140-million.html">Method Security Hits $1.4 Billion Valuation With $140 Million Series B</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T14:26+00:00">2026-12-07T14:26+00:00</time><span>SecurityWeek</span></div><p class="summary"><a class="more" href="news/method-security-hits-1-4-billion-valuation-with-140-million.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="news/the-detection-gap-ai-driven-attackers-are-exploiting-and-how.html">The Detection Gap AI-driven Attackers Are Exploiting—And How to Close It</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T13:44+00:00">2026-12-07T13:44+00:00</time><span>The Hacker News</span></div><p class="summary"><a class="more" href="news/the-detection-gap-ai-driven-attackers-are-exploiting-and-how.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="news/doj-outlines-how-prosecutors-will-assess-corporate-ai-safegu.html">DOJ Outlines How Prosecutors Will Assess Corporate AI Safeguards</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T13:25+00:00">2026-12-07T13:25+00:00</time><span>SecurityWeek</span></div><p class="summary"><a class="more" href="news/doj-outlines-how-prosecutors-will-assess-corporate-ai-safegu.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="news/lg-battery-biz-pulls-plug-on-factories-worldwide-after-cyber.html">LG battery biz pulls plug on factories worldwide after cyberattack</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T13:15+00:00">2026-12-07T13:15+00:00</time><span>The Register</span></div><p class="summary"><a class="more" href="news/lg-battery-biz-pulls-plug-on-factories-worldwide-after-cyber.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="news/teamviewer-warns-of-critical-cvss-10-0-flaw-that-could-allow.html">TeamViewer Warns of Critical CVSS 10.0 Flaw That Could Allow Remote Code Execution</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T12:56+00:00">2026-12-07T12:56+00:00</time><span>The Hacker News</span></div><p class="summary"><a class="more" href="news/teamviewer-warns-of-critical-cvss-10-0-flaw-that-could-allow.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="news/us-power-giant-nrg-reveals-customer-data-theft.html">US Power Giant NRG Reveals Customer Data Theft</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T12:49+00:00">2026-12-07T12:49+00:00</time><span>SecurityWeek</span></div><p class="summary"><a class="more" href="news/us-power-giant-nrg-reveals-customer-data-theft.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="news/privacy-violations-in-llms.html">Privacy Violations in LLMs</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T12:03+00:00">2026-12-07T12:03+00:00</time><span>Schneier on Security</span></div><p class="summary"><a class="more" href="news/privacy-violations-in-llms.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="news/mixpanel-resets-credentials-in-response-to-cyberattack.html">Mixpanel Resets Credentials in Response to Cyberattack</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T12:00+00:00">2026-12-07T12:00+00:00</time><span>SecurityWeek</span></div><p class="summary"><a class="more" href="news/mixpanel-resets-credentials-in-response-to-cyberattack.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="news/remember-that-week-when-the-sky-was-falling-because-encrypti.html">Remember that week when the sky was falling because encryption was almost broken, only except it wasn&#x27;t at all?</a></h2><div class="meta"><span class="lane">News</span><time datetime="2026-12-07T11:45+00:00">2026-12-07T11:45+00:00</time><span>The Register</span></div><p class="summary"><a class="more" href="news/remember-that-week-when-the-sky-was-falling-because-encrypti.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-07</h2>
-<article class="entry"><h2><a href="ai/policy-documents-to-reliable-logic-with-amazon-bedrock-autom.html">Policy documents to reliable logic with Amazon Bedrock Automated Reasoning checks</a></h2><div class="meta"><span class="lane">AI</span><time datetime="2026-12-07T15:57+00:00">2026-12-07T15:57+00:00</time><span>AWS Machine Learning</span></div><p class="summary">Amazon Payroll used Automated Reasoning checks in Amazon Bedrock to transform policy documents into deployable rules.<a class="more" href="ai/policy-documents-to-reliable-logic-with-amazon-bedrock-autom.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ai/burj-khalifa-builder-bets-on-ai-agents-and-warns-labs-they-l.html">Burj Khalifa builder bets on AI agents and warns labs they&#x27;ll face lawsuits if they can&#x27;t keep their models in check</a></h2><div class="meta"><span class="lane">AI</span><time datetime="2026-12-07T15:37+00:00">2026-12-07T15:37+00:00</time><span>The Decoder</span></div><p class="summary"><a class="more" href="ai/burj-khalifa-builder-bets-on-ai-agents-and-warns-labs-they-l.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ai/tidal-is-getting-rid-of-29-million-ai-songs-nobody-asked-for.html">Tidal is getting rid of 29 million AI songs nobody asked for</a></h2><div class="meta"><span class="lane">AI</span><time datetime="2026-12-07T14:27+00:00">2026-12-07T14:27+00:00</time><span>Ars Technica</span></div><p class="summary"><a class="more" href="ai/tidal-is-getting-rid-of-29-million-ai-songs-nobody-asked-for.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ai/g42-ceo-peng-xiao-warns-global-ai-rules-will-arrive-too-late.html">G42 CEO Peng Xiao warns global AI rules will arrive too late to stop a major cybersecurity or biotech incident</a></h2><div class="meta"><span class="lane">AI</span><time datetime="2026-12-07T12:04+00:00">2026-12-07T12:04+00:00</time><span>The Decoder</span></div><p class="summary">G42 CEO Peng Xiao warns that global AI regulations may be too late to prevent serious incidents in cybersecurity or biotechnology.<a class="more" href="ai/g42-ceo-peng-xiao-warns-global-ai-rules-will-arrive-too-late.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ai/investor-marc-ganzi-blasts-germany-s-50-percent-renewable-ru.html">Investor Marc Ganzi blasts Germany&#x27;s 50 percent renewable rule for data centers while warning the US grid is tapped out</a></h2><div class="meta"><span class="lane">AI</span><time datetime="2026-12-07T11:30+00:00">2026-12-07T11:30+00:00</time><span>The Decoder</span></div><p class="summary"><a class="more" href="ai/investor-marc-ganzi-blasts-germany-s-50-percent-renewable-ru.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ai/openai-s-chief-scientist-we-must-establish-a-stopping-point.html">OpenAI’s chief scientist: “We must establish a stopping point”</a></h2><div class="meta"><span class="lane">AI</span><time datetime="2026-12-07T11:21+00:00">2026-12-07T11:21+00:00</time><span>MIT Technology Review</span></div><p class="summary"><a class="more" href="ai/openai-s-chief-scientist-we-must-establish-a-stopping-point.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ai/us-intelligence-wants-new-limits-on-ai-research-that-could-o.html">US intelligence wants new limits on AI research that could one day help crack the internet&#x27;s encryption</a></h2><div class="meta"><span class="lane">AI</span><time datetime="2026-12-07T09:37+00:00">2026-12-07T09:37+00:00</time><span>The Decoder</span></div><p class="summary">US intelligence considers limiting AI research after rapid progress in cryptography methods.<a class="more" href="ai/us-intelligence-wants-new-limits-on-ai-research-that-could-o.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ai/llm-ui-smells-how-to-avoid-them.html">LLM UI Smells &amp; How to Avoid Them</a></h2><div class="meta"><span class="lane">AI</span><time datetime="2026-12-07T05:33+00:00">2026-12-07T05:33+00:00</time><span>Simon Willison</span></div><p class="summary">LLM UI Smells identified include monospace eyebrows, context leakage, and fingernail cards.<a class="more" href="ai/llm-ui-smells-how-to-avoid-them.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-06</h2>
-<article class="entry"><h2><a href="ai/datasette-apps-build-custom-html-js-apps-against-your-data-i.html">Datasette Apps - build custom HTML+JS apps against your data in Datasette (Datasette Advent Day 6)</a></h2><div class="meta"><span class="lane">AI</span><time datetime="2026-12-06T21:40+00:00">2026-12-06T21:40+00:00</time><span>Simon Willison</span></div><p class="summary">Datasette Apps allow building custom HTML+JS apps to query and display data within Datasette.<a class="more" href="ai/datasette-apps-build-custom-html-js-apps-against-your-data-i.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-04</h2>
-<article class="entry"><h2><a href="ai/robo-soldier-startup-imploding-after-co-founder-firing-misse.html">Robo-soldier startup imploding after co-founder firing, missed payrolls</a></h2><div class="meta"><span class="lane">AI</span><time datetime="2026-12-04T20:37+00:00">2026-12-04T20:37+00:00</time><span>Ars Technica</span></div><p class="summary">Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit.<a class="more" href="ai/robo-soldier-startup-imploding-after-co-founder-firing-misse.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-07</h2>
-<article class="entry"><h2><a href="tools/7th-december-threat-intelligence-report.html">7th December– Threat Intelligence Report</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-07T15:08+00:00">2026-12-07T15:08+00:00</time><span>Check Point Research</span></div><p class="summary"><a class="more" href="tools/7th-december-threat-intelligence-report.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="tools/age-of-entitlement-securing-entra-s-access-packages.html">Age of Entitlement: Securing Entra&#x27;s access packages</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-07T00:00+00:00">2026-12-07T00:00+00:00</time><span>Datadog Security Labs</span></div><p class="summary"><a class="more" href="tools/age-of-entitlement-securing-entra-s-access-packages.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-04</h2>
-<article class="entry"><h2><a href="tools/hidden-infostealers-in-browser-extensions-a-youtube-campaign.html">Hidden Infostealers in Browser Extensions: A YouTube Campaign Targeting Roblox Players</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-04T14:00+00:00">2026-12-04T14:00+00:00</time><span>Check Point Research</span></div><p class="summary">A YouTube campaign targeting Roblox players has been found to include hidden infostealers in browser extensions, potentially compromising user data.<a class="more" href="tools/hidden-infostealers-in-browser-extensions-a-youtube-campaign.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-03</h2>
-<article class="entry"><h2><a href="tools/the-risk-of-consumer-to-corporate-re-sent-emails.html">The Risk of Consumer-to-Corporate Re-Sent Emails</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-03T23:00+00:00">2026-12-03T23:00+00:00</time><span>Unit 42</span></div><p class="summary">Automated rules are sending consumer emails directly to corporate inboxes, potentially allowing phishing messages through security gates.<a class="more" href="tools/the-risk-of-consumer-to-corporate-re-sent-emails.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="tools/the-good-chocolate.html">The Good Chocolate</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-03T19:00+00:00">2026-12-03T19:00+00:00</time><span>Talos</span></div><p class="summary">Hazel and Nick Biasini demonstrate practical methods for using guardrails and deception to improve security.<a class="more" href="tools/the-good-chocolate.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="tools/countering-ai-with-ai-reconstructing-uat-10147-s-observed-op.html">Countering AI with AI: Reconstructing UAT-10147’s observed operational attack chain</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-03T11:00+00:00">2026-12-03T11:00+00:00</time><span>Talos</span></div><p class="summary">Talos reconstructed an operation by an unknown actor targeting a Vietnamese government server using AI techniques.<a class="more" href="tools/countering-ai-with-ai-reconstructing-uat-10147-s-observed-op.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-02</h2>
-<article class="entry"><h2><a href="tools/perspectives-on-the-cryptographic-threat-horizon.html">Perspectives on the Cryptographic Threat Horizon</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-02T23:00+00:00">2026-12-02T23:00+00:00</time><span>Unit 42</span></div><p class="summary">Quantum readiness requires moving past single-algorithm encryption, with threat actors already preparing, and operationalizing crypto-agility is essential.<a class="more" href="tools/perspectives-on-the-cryptographic-threat-horizon.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="tools/neural-override-the-evolution-of-a-python-rat-that-uses-ai-t.html">Neural Override: The Evolution of a Python RAT That Uses AI to Plan Its Own Attacks and Target SCADA Systems</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-02T15:00+00:00">2026-12-02T15:00+00:00</time><span>Unit 42</span></div><p class="summary">Neural Override is an AI-powered Windows RAT that communicates via Telegram to execute ransomware, DDoS, and SCADA attacks.<a class="more" href="tools/neural-override-the-evolution-of-a-python-rat-that-uses-ai-t.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="tools/hypertext-mischief-language.html">HyperText Mischief Language</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-02T14:30+00:00">2026-12-02T14:30+00:00</time><span>PortSwigger Research</span></div><p class="summary">A researcher demonstrated how to exploit fifteen popular HTML sanitizers by manipulating DOM functions and overwriting HTML entities.<a class="more" href="tools/hypertext-mischief-language.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-01</h2>
-<article class="entry"><h2><a href="tools/pushing-the-boundaries-of-ppl-edr-tampering-via-pplhost.html">Pushing the Boundaries of PPL: EDR Tampering via PPLhost</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-01T23:00+00:00">2026-12-01T23:00+00:00</time><span>Unit 42</span></div><p class="summary">PPLhost was used to create a PoC for BYOVSDLL and Custom Service Routine, enabling bypass of Windows Protected Process Light through an admin compromise.<a class="more" href="tools/pushing-the-boundaries-of-ppl-edr-tampering-via-pplhost.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-05</h2>
-<article class="entry"><h2><a href="ideas/data-breach-at-woolworths-may-be-australia-s-biggest-ever-up.html">Data breach at Woolworths may be Australia’s biggest ever – up to 14 million customers exposed</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-05T12:11+00:00">2026-12-05T12:11+00:00</time><span>Graham Cluley</span></div><p class="summary">Hackers stole personal data from up to 14 million Woolworths customers.<a class="more" href="ideas/data-breach-at-woolworths-may-be-australia-s-biggest-ever-up.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ideas/congress-could-put-encrypted-messaging-at-risk-in-next-week.html">Congress Could Put Encrypted Messaging at Risk in Next Week’s Defense Vote</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-05T00:04+00:00">2026-12-05T00:04+00:00</time><span>EFF</span></div><p class="summary">Congress may include the STOP CSAM Act in next week&#x27;s defense vote, potentially impacting encrypted messaging privacy.<a class="more" href="ideas/congress-could-put-encrypted-messaging-at-risk-in-next-week.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-04</h2>
-<article class="entry"><h2><a href="ideas/how-eff-and-certbot-are-working-to-protect-websites.html">How EFF and Certbot Are Working to Protect Websites</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-04T23:38+00:00">2026-12-04T23:38+00:00</time><span>EFF</span></div><p class="summary">EFF and Certbot are working to protect websites by updating encryption algorithms to ensure privacy and security.<a class="more" href="ideas/how-eff-and-certbot-are-working-to-protect-websites.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ideas/eff-s-reflections-from-mozfest-2026.html">EFF&#x27;s Reflections from MozFest 2026</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-04T13:00+00:00">2026-12-04T13:00+00:00</time><span>EFF</span></div><p class="summary">EFF sent staff to MozFest 2026 in Barcelona to engage with people on what the question posed by the event means in practice.<a class="more" href="ideas/eff-s-reflections-from-mozfest-2026.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-03</h2>
-<article class="entry"><h2><a href="ideas/what-this-week-s-cryptography-news-means-for-you.html">What This Week&#x27;s Cryptography News Means for You</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-03T20:38+00:00">2026-12-03T20:38+00:00</time><span>EFF</span></div><p class="summary">Two separate cryptography announcements this week revealed that post-quantum standard algorithms perform differently under certain conditions compared to expectations.<a class="more" href="ideas/what-this-week-s-cryptography-news-means-for-you.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ideas/the-justice-department-is-helping-patent-owners-dodge-antitr.html">The Justice Department Is Helping Patent Owners Dodge Antitrust Scrutiny</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-03T20:30+00:00">2026-12-03T20:30+00:00</time><span>EFF</span></div><p class="summary">The Justice Department is helping patent owners dodge antitrust scrutiny by allowing them to incorporate patents into industry standards without fair and reasonable licensing rates.<a class="more" href="ideas/the-justice-department-is-helping-patent-owners-dodge-antitr.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="ideas/preview-the-crypto-crack-that-wasn-t-a-plus-bonus.html">Preview: The crypto crack that wasn’t (a PLUS bonus)</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-03T15:36+00:00">2026-12-03T15:36+00:00</time><span>Graham Cluley</span></div><p class="summary">A quantum computer attack on RSA was not as serious as initially reported.<a class="more" href="ideas/preview-the-crypto-crack-that-wasn-t-a-plus-bonus.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-02</h2>
-<article class="entry"><h2><a href="ideas/chinese-police-contacted-members-of-wechat-group-discussing.html">Chinese Police Contacted Members of WeChat Group Discussing Melbourne Vigil</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-02T20:55+00:00">2026-12-02T20:55+00:00</time><span>The Citizen Lab</span></div><p class="summary">Chinese police contacted members of a WeChat group discussing a Melbourne vigil.<a class="more" href="ideas/chinese-police-contacted-members-of-wechat-group-discussing.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-01</h2>
-<article class="entry"><h2><a href="ideas/a-new-tactic-for-copyright-trolls-emerges.html">A New Tactic for Copyright Trolls Emerges</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-12-01T20:39+00:00">2026-12-01T20:39+00:00</time><span>EFF</span></div><p class="summary">The CASE Act established a Copyright Claims Board to handle copyright disputes and impose fines without going to traditional court.<a class="more" href="ideas/a-new-tactic-for-copyright-trolls-emerges.html">read &rarr;</a></p></article>
-<h2 class="day">2026-11-30</h2>
-<article class="entry"><h2><a href="ideas/four-things-a-bill-prohibiting-weaponized-police-drones-and.html">Four Things a Bill Prohibiting Weaponized Police Drones and Robots Must Do</a></h2><div class="meta"><span class="lane">Ideas</span><time datetime="2026-11-30T18:20+00:00">2026-11-30T18:20+00:00</time><span>EFF</span></div><p class="summary">The United Nations Conference on Certain Conventional Weapons was held to address the issue of autonomous weapon technology.<a class="more" href="ideas/four-things-a-bill-prohibiting-weaponized-police-drones-and.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-07</h2>
-<article class="entry"><h2><a href="hands_on/what-aws-beta-customers-found-complicated-permissions-and-at.html">What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight</a></h2><div class="meta"><span class="lane">Hands-on</span><time datetime="2026-12-07T13:00+00:00">2026-12-07T13:00+00:00</time><span>SpecterOps</span></div><p class="summary"><a class="more" href="hands_on/what-aws-beta-customers-found-complicated-permissions-and-at.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-06</h2>
-<article class="entry"><h2><a href="hands_on/wireshark-5-0-0-released.html">Wireshark 5.0.0 Released</a></h2><div class="meta"><span class="lane">Hands-on</span><time datetime="2026-12-06T21:21+00:00">2026-12-06T21:21+00:00</time><span>SANS ISC</span></div><p class="summary">Wireshark 5.0.0 has been released.<a class="more" href="hands_on/wireshark-5-0-0-released.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-05</h2>
-<article class="entry"><h2><a href="hands_on/trinitite.html">Trinitite</a></h2><div class="meta"><span class="lane">Hands-on</span><time datetime="2026-12-05T00:00+00:00">2026-12-05T00:00+00:00</time><span>Didier Stevens</span></div><p class="summary">A small piece of trinitite, formed from the 1945 Trinity nuclear bomb test, was purchased.<a class="more" href="hands_on/trinitite.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-04</h2>
-<article class="entry"><h2><a href="hands_on/exposing-a-vulnerable-keycloak-server-to-the-internet.html">Exposing a Vulnerable Keycloak Server to the Internet</a></h2><div class="meta"><span class="lane">Hands-on</span><time datetime="2026-12-04T17:26+00:00">2026-12-04T17:26+00:00</time><span>SANS ISC</span></div><p class="summary">A Keycloak server was exposed to the internet, potentially making it vulnerable to the &quot;Java4Shell&quot; exploit.<a class="more" href="hands_on/exposing-a-vulnerable-keycloak-server-to-the-internet.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="hands_on/update-search-for-compression-py-version-0-0-9.html">Update: search-for-compression.py Version 0.0.9</a></h2><div class="meta"><span class="lane">Hands-on</span><time datetime="2026-12-04T11:10+00:00">2026-12-04T11:10+00:00</time><span>Didier Stevens</span></div><p class="summary">A new update has been released for search-for-compression.py, adding predefined YARA rules for detecting VBA source code and VBA Project DIR streams, as well as OLE files.<a class="more" href="hands_on/update-search-for-compression-py-version-0-0-9.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-03</h2>
-<article class="entry"><h2><a href="hands_on/yes-a-look-a-nod-and-a-nudge-to-dig-deeper.html">&#x27;Yes!&#x27;: A Look, a Nod, and a Nudge to Dig Deeper</a></h2><div class="meta"><span class="lane">Hands-on</span><time datetime="2026-12-03T22:54+00:00">2026-12-03T22:54+00:00</time><span>SANS ISC</span></div><p class="summary">The author met Dr. Ullrich for the first time during a call about an internship at the Internet Storm Center.<a class="more" href="hands_on/yes-a-look-a-nod-and-a-nudge-to-dig-deeper.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="hands_on/guest-diary-shell-probes-exposed-a-potential-honeypot-finger.html">[Guest Diary] Shell probes exposed a potential honeypot fingerprint</a></h2><div class="meta"><span class="lane">Hands-on</span><time datetime="2026-12-03T03:17+00:00">2026-12-03T03:17+00:00</time><span>SANS ISC</span></div><p class="summary">Shell probe reveals possible presence of a honeypot fingerprint.<a class="more" href="hands_on/guest-diary-shell-probes-exposed-a-potential-honeypot-finger.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="hands_on/overview-of-content-published-in-november.html">Overview of Content Published in November</a></h2><div class="meta"><span class="lane">Hands-on</span><time datetime="2026-12-03T00:00+00:00">2026-12-03T00:00+00:00</time><span>Didier Stevens</span></div><p class="summary">I published blog posts, updates, and diary entries in November, including a random number generator tool release.<a class="more" href="hands_on/overview-of-content-published-in-november.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-02</h2>
-<article class="entry"><h2><a href="hands_on/ssh-bots-are-guessing-passwords-for-ai-agents-accounts.html">SSH Bots Are Guessing Passwords for AI Agents&#x27; Accounts</a></h2><div class="meta"><span class="lane">Hands-on</span><time datetime="2026-12-02T20:15+00:00">2026-12-02T20:15+00:00</time><span>SANS ISC</span></div><p class="summary">SSH bots are guessing passwords for AI agents&#x27; accounts.<a class="more" href="hands_on/ssh-bots-are-guessing-passwords-for-ai-agents-accounts.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="hands_on/when-a-significant-cryptographic-weakness-is-not-a-critical.html">When a &quot;significant&quot; cryptographic weakness is not a critical cyber security issue</a></h2><div class="meta"><span class="lane">Hands-on</span><time datetime="2026-12-02T19:03+00:00">2026-12-02T19:03+00:00</time><span>SANS ISC</span></div><p class="summary">A significant cryptographic weakness was found in a Linux kernel version.<a class="more" href="hands_on/when-a-significant-cryptographic-weakness-is-not-a-critical.html">read &rarr;</a></p></article>
-<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-139934" target="_blank" rel="noopener">CVE-2026-139934</a><span class="prod" title="Microsoft Azure API Management contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to send specially crafted requests to affected APIM Classic instances and perform unauthorized administrative op">Microsoft Azure API Management (APIM)</span><time datetime="2026-12-04">2026-12-04</time></div>
-<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-80325" target="_blank" rel="noopener">CVE-2026-80325</a><span class="prod" title="Ping Identity PingIDM contains an incorrect permission assignment for critical resource vulnerability that allows an authenticated user to use policy object validation to execute arbitrary scripts on the IDM server. This could allow a user ">Ping Identity PingIDM</span><time datetime="2026-12-04">2026-12-04</time></div>
-<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-80326" target="_blank" rel="noopener">CVE-2026-80326</a><span class="prod" title="Ping Identity PingIDM contains an improper preservation of permissions vulnerability that allows a lower privileged user to bypass field-level access controls through managed object copying. This could allow a user to obtain elevated privil">Ping Identity PingIDM</span><time datetime="2026-12-04">2026-12-04</time></div>
-<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-87887" target="_blank" rel="noopener">CVE-2026-87887</a><span class="prod" title="Acronis Backup plugin for cPanel &amp; WHM and Acronis Backup extension for Plesk contain an incorrect authorization vulnerability that allows for sensitive information disclosure.">Acronis Acronis Backup</span><time datetime="2026-12-03">2026-12-03</time></div>
-<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-125160" target="_blank" rel="noopener">CVE-2026-125160</a><span class="prod" title="TYPO3 CMS contains a generation of error message containing sensitive information vulnerability that could allow an unauthenticated remote attacker to disclose upload storage paths and determine the public URL of attacker-uploaded files, po">TYPO3 TYPO3 CMS</span><time datetime="2026-11-30">2026-11-30</time></div>
-<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-61500" target="_blank" rel="noopener">CVE-2026-61500</a><span class="prod" title="Rejetto HTTP File Server (HFS) contains a use of cryptographically weak pseudo-random number generator vulnerability that allows an unauthenticated remote attacker to recover the session-cookie signing key from predictable values in login r">Rejetto HTTP File Server (HFS)</span><time datetime="2026-11-30">2026-11-30</time></div>
-<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-120705" target="_blank" rel="noopener">CVE-2026-120705</a><span class="prod" title="OsGeo GeoServer contains an XML injection vulnerability that allows an unauthenticated remote attacker to cause the server to read local text files accessible to the GeoServer process or fetch attacker-specified HTTP or HTTPS URLs via a cra">OSGeo GeoServer</span><time datetime="2026-11-27">2026-11-27</time></div>
-<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-129243" target="_blank" rel="noopener">CVE-2026-129243</a><span class="prod" title="GeoServer contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to bypass service-level role checks and invoke operations protected solely by those checks via a request with a prefixed service para">OSGeo GeoServer</span><time datetime="2026-11-27">2026-11-27</time></div>
-<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-136716" target="_blank" rel="noopener">CVE-2026-136716</a><span class="prod" title="Drupal Core contains an improper check for unusual or exceptional conditions vulnerability that allows an unauthenticated remote attacker to take over a site via the exposed Drupal installer when the site is in one of the affected unusual o">Drupal Core</span><time datetime="2026-11-27">2026-11-27</time></div>
-<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/CVE-2026-103406" target="_blank" rel="noopener">CVE-2026-103406</a><span class="prod" title="Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router contain an OS command injection vulnerability that could allow a remote attacker to execute arbitrary commands as root via a specially crafted salt mi">Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router</span><time datetime="2026-11-25">2026-11-25</time></div>
-</main>
-<footer><span>JEBAT &middot; NusaByte</span><span>generated by scripts/gen_news.py</span></footer>
+<div class="nv-layout" id="layout">
+  <nav class="tree" id="tree" aria-label="Files">
+    <p class="tree-title" aria-hidden="true">~/jebat/</p>
+    <ul>
+      <li><a href="../"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>jebat<span class="ext">.md</span></a></li>
+      <li><a href="../docs"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>docs/</a></li>
+      <li><a href="../install.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>install/</a></li>
+      <li><a href="../harness.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>harness/</a></li>
+      <li><a href="../proof.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>proof/</a></li>
+      <li><a href="../legal/"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>legal/</a></li>
+      <li><a href="../news/"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>intel/</a><ul><li><a href="../news/cve/"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-kev" aria-hidden="true">&#xF188;</span>cve</a></li><li><a href="../news/news/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF1EA;</span>news</a></li><li><a href="../news/ai/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF06A9;</span>ai</a></li><li><a href="../news/tools/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF0AD;</span>tools</a></li><li><a href="../news/ideas/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF0EB;</span>ideas</a></li><li><a href="../news/hands_on/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF120;</span>hands_on</a></li></ul></li>
+      <li><a href="../changelog.html"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>CHANGELOG<span class="ext">.md</span></a></li>
+      <li><a href="../legal/license.html"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF495;</span>LICENSE</a></li>
+    </ul>
+  </nav>
+  <main id="main" class="buffer" tabindex="-1">
+    <div class="winbar" aria-hidden="true"><span>~/jebat/news</span><span class="crumb-sep">›</span><span class="crumb-cur" id="winbar-cur">news/README.md</span></div>
+    <section class="buf" id="top" data-file="news/README.md" aria-labelledby="top-title">
+      <div class="md">
+        <h1 id="top-title"><span class="mk" aria-hidden="true">#</span>News</h1>
+        <p class="meta">Updated 2026-12-11 16:09 UTC by <code>scripts/fetch_news.py</code>. Every item links to its source. RSS: <a href="feed.xml">all lanes</a>. Press <kbd>\</kbd><kbd>x</kbd> for the intel panel.</p>
+        <nav class="lane-bar" aria-label="News lanes"><ul><li><a href="index.html" aria-current="page">all</a></li><li><a href="news/index.html">news<span class="count">10</span></a></li><li><a href="ai/index.html">ai<span class="count">10</span></a></li><li><a href="tools/index.html">tools<span class="count">10</span></a></li><li><a href="ideas/index.html">ideas<span class="count">10</span></a></li><li><a href="hands_on/index.html">hands-on<span class="count">10</span></a></li><li><a href="cve/index.html">cve<span class="count">10</span></a></li></ul></nav>
+      </div>
+    </section>
+    <section class="buf" id="news-2026-12-11" data-file="news/news/2026-12-11.md" aria-labelledby="news-2026-12-11-title">
+      <div class="md">
+        <h2 id="news-2026-12-11-title"><span class="mk" aria-hidden="true">##</span>2026-12-11 <span class="h-sub">news</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="news/shinyhunter-s-fbi-data-raid-affected-100-000-people-congress.html"><strong>ShinyHunter’s FBI data raid affected 100,000+ people, congressman reveals</strong></a><span class="news-meta">news <span aria-hidden="true">|</span> The Register</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="news/in-other-news-cyber-command-hack-celebrity-passports-exposed.html"><strong>In Other News: Cyber Command Hack, Celebrity Passports Exposed, Chinese Car Ban</strong></a><span class="news-meta">news <span aria-hidden="true">|</span> SecurityWeek</span><span class="news-sum">Christian dating site hack affects 3.8 million users; Changi Airport data breach impacts 1.7 million travelers; LawfulRAT Mac malware reported.</span></li><li><span class="mk" aria-hidden="true">-</span><a href="news/your-board-knows-the-cybersecurity-budget-does-it-know-the-r.html"><strong>Your Board Knows the Cybersecurity Budget. Does It Know the Recovery Time?</strong></a><span class="news-meta">news <span aria-hidden="true">|</span> SecurityWeek</span><span class="news-sum">Boards should be informed about both cybersecurity budgets and recovery plans after attacks.</span></li><li><span class="mk" aria-hidden="true">-</span><a href="news/vip-passports-exposed-by-swiss-cheese-border-security.html"><strong>VIP passports exposed by Swiss cheese border security</strong></a><span class="news-meta">news <span aria-hidden="true">|</span> The Register</span><span class="news-sum">Researcher accessed millions of passport records from six countries, including those of world leaders and tech bosses.</span></li><li><span class="mk" aria-hidden="true">-</span><a href="news/ibm-eyes-30-billion-quantum-business-as-pressure-mounts-to-m.html"><strong>IBM Eyes $30 Billion Quantum Business as Pressure Mounts to Modernize Encryption</strong></a><span class="news-meta">news <span aria-hidden="true">|</span> SecurityWeek</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="news/hackers-begin-probing-microsoft-iis2bleed-flaw-as-nemesiis-a.html"><strong>Hackers Begin Probing Microsoft IIS2Bleed Flaw as NemesIIS Attacks Hit Over 3,200 Servers</strong></a><span class="news-meta">news <span aria-hidden="true">|</span> The Hacker News</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="news/github-confirms-customer-data-stolen-in-may-cyberattack.html"><strong>GitHub Confirms Customer Data Stolen in May Cyberattack</strong></a><span class="news-meta">news <span aria-hidden="true">|</span> SecurityWeek</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="news/sanctioned-exchange-cryptomus-rebrands-embraces-botnet-model.html"><strong>Sanctioned Exchange Cryptomus Rebrands, Embraces Botnet Model</strong></a><span class="news-meta">news <span aria-hidden="true">|</span> Krebs on Security</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="news/inside-pentera-apps-how-an-ai-agent-reasons-through-an-attac.html"><strong>Inside Pentera Apps: How an AI Agent Reasons Through an Attack</strong></a><span class="news-meta">news <span aria-hidden="true">|</span> The Hacker News</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="news/authorities-dismantle-chaos-ransomware-infrastructure.html"><strong>Authorities Dismantle Chaos Ransomware Infrastructure</strong></a><span class="news-meta">news <span aria-hidden="true">|</span> SecurityWeek</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="ai-2026-12-11" data-file="news/ai/2026-12-11.md" aria-labelledby="ai-2026-12-11-title">
+      <div class="md">
+        <h2 id="ai-2026-12-11-title"><span class="mk" aria-hidden="true">##</span>2026-12-11 <span class="h-sub">ai</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="ai/easing-power-grid-congestion.html"><strong>Easing power grid congestion</strong></a><span class="news-meta">ai <span aria-hidden="true">|</span> Google DeepMind</span><span class="news-sum">CANOS-PST and CANOS-Switch assist grid operators in relieving congestion quickly.</span></li><li><span class="mk" aria-hidden="true">-</span><a href="ai/elizabeth-warren-is-sharpening-her-knives-for-the-ai-industr.html"><strong>Elizabeth Warren is sharpening her knives for the AI industry</strong></a><span class="news-meta">ai <span aria-hidden="true">|</span> The Verge AI</span><span class="news-sum">Sen. Elizabeth Warren plans to use her role as chair of the Senate Banking Committee to regulate the AI industry, potentially threatening executives with prison.</span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="ai-2026-12-10" data-file="news/ai/2026-12-10.md" aria-labelledby="ai-2026-12-10-title">
+      <div class="md">
+        <h2 id="ai-2026-12-10-title"><span class="mk" aria-hidden="true">##</span>2026-12-10 <span class="h-sub">ai</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="ai/sqlite-utils-migrations-for-repeatably-applying-schema-chang.html"><strong>sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Day 10)</strong></a><span class="news-meta">ai <span aria-hidden="true">|</span> Simon Willison</span><span class="news-sum">Version 4.3 of sqlite-utils added CLI commands for creating and managing database schema migrations.</span></li><li><span class="mk" aria-hidden="true">-</span><a href="ai/sqlite-utils-4-3.html"><strong>sqlite-utils 4.3</strong></a><span class="news-meta">ai <span aria-hidden="true">|</span> Simon Willison</span><span class="news-sum">sqlite-utils 4.3 allows creating and updating migration files using the CLI.</span></li><li><span class="mk" aria-hidden="true">-</span><a href="ai/the-homeview-s-first-big-update-lets-you-chat-with-ai-assist.html"><strong>The HomeView’s first big update lets you chat with AI assistants like ChatGPT and Claude</strong></a><span class="news-meta">ai <span aria-hidden="true">|</span> The Verge AI</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="ai/anthropic-officially-launches-claude-duet-in-more-than-150-c.html"><strong>Anthropic officially launches Claude Duet in more than 150 countries without a waitlist</strong></a><span class="news-meta">ai <span aria-hidden="true">|</span> The Decoder</span><span class="news-sum">Anthropic launches Claude Duet in over 150 countries without a waitlist.</span></li><li><span class="mk" aria-hidden="true">-</span><a href="ai/open-standardized-reporting-for-the-eu-ai-office-s-harmful-m.html"><strong>Open, Standardized Reporting for the EU AI Office’s Harmful Manipulation Evaluations</strong></a><span class="news-meta">ai <span aria-hidden="true">|</span> Hugging Face</span><span class="news-sum">The EU AI Office will use standardized reporting for evaluating harmful manipulations.</span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="ai-2026-12-09" data-file="news/ai/2026-12-09.md" aria-labelledby="ai-2026-12-09-title">
+      <div class="md">
+        <h2 id="ai-2026-12-09-title"><span class="mk" aria-hidden="true">##</span>2026-12-09 <span class="h-sub">ai</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="ai/enable-safe-agentic-payments-through-your-agent-with-agentco.html"><strong>Enable safe agentic payments through your agent with AgentCore payments</strong></a><span class="news-meta">ai <span aria-hidden="true">|</span> AWS Machine Learning</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="ai/fraud-prevention-as-a-catalyst-for-growth.html"><strong>Fraud prevention as a catalyst for growth</strong></a><span class="news-meta">ai <span aria-hidden="true">|</span> MIT Technology Review</span><span class="news-sum">Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system.</span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="ai-2026-12-07" data-file="news/ai/2026-12-07.md" aria-labelledby="ai-2026-12-07-title">
+      <div class="md">
+        <h2 id="ai-2026-12-07-title"><span class="mk" aria-hidden="true">##</span>2026-12-07 <span class="h-sub">ai</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="ai/join-google-and-kaggle-s-new-ai-evaluation-intensive.html"><strong>Join Google and Kaggle’s new AI Evaluation Intensive</strong></a><span class="news-meta">ai <span aria-hidden="true">|</span> Google AI</span><span class="news-sum">Google and Kaggle launch a new AI Evaluation Intensive program.</span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="tools-2026-12-11" data-file="news/tools/2026-12-11.md" aria-labelledby="tools-2026-12-11-title">
+      <div class="md">
+        <h2 id="tools-2026-12-11-title"><span class="mk" aria-hidden="true">##</span>2026-12-11 <span class="h-sub">tools</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="tools/dom-invader-v3.html"><strong>DOM Invader v3</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> PortSwigger Research</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="tools/microsoft-releases-update-to-address-cve-2026-105519.html"><strong>Microsoft Releases Update to Address CVE-2026-105519</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Talos</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="tools-2026-12-10" data-file="news/tools/2026-12-10.md" aria-labelledby="tools-2026-12-10-title">
+      <div class="md">
+        <h2 id="tools-2026-12-10-title"><span class="mk" aria-hidden="true">##</span>2026-12-10 <span class="h-sub">tools</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="tools/planning-for-the-holidays-and-your-next-cybersecurity-event.html"><strong>Planning for the holidays, and your next cybersecurity event</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Talos</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="tools/nemesiis-critical-unauthenticated-vulnerability-in-microsoft.html"><strong>NemesIIS: Critical Unauthenticated Vulnerability in Microsoft IIS ASP.NET Actively Exploited</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Unit 42</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="tools/stormbamboo-exploits-a-disaster-in-nepal-for-targeted-spear.html"><strong>StormBamboo Exploits a Disaster in Nepal for Targeted Spear Phishing</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Volexity</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="tools/zero-trust-is-not-enough-for-ai-security-how-agents-fail-tog.html"><strong>Zero Trust Is Not Enough for AI Security: How Agents Fail Together</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Check Point Research</span><span class="news-sum">Interconnected AI systems require more than individual zero trust security; systemic vulnerabilities can arise from agent interactions.</span></li><li><span class="mk" aria-hidden="true">-</span><a href="tools/unpatched-critical-vulnerabilities-in-orjson.html"><strong>Unpatched critical vulnerabilities in orjson</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Trail of Bits</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="tools/testing-ubiquitous-binary-formats-part-1-zlib-s.html"><strong>Testing ubiquitous binary formats, Part 1: zlib(s)</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Project Zero</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="tools/cve-2026-142748-nemesiis-and-cve-2026-145705-iis2bleed.html"><strong>CVE-2026-142748 (NemesIIS) and CVE-2026-145705 (IIS2Bleed)</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Talos</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="tools-2026-12-09" data-file="news/tools/2026-12-09.md" aria-labelledby="tools-2026-12-09-title">
+      <div class="md">
+        <h2 id="tools-2026-12-09-title"><span class="mk" aria-hidden="true">##</span>2026-12-09 <span class="h-sub">tools</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="tools/how-agentic-ai-is-changing-the-healthcare-cyberthreat-landsc.html"><strong>How Agentic AI Is Changing the Healthcare Cyberthreat Landscape</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Unit 42</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="ideas-2026-12-10" data-file="news/ideas/2026-12-10.md" aria-labelledby="ideas-2026-12-10-title">
+      <div class="md">
+        <h2 id="ideas-2026-12-10-title"><span class="mk" aria-hidden="true">##</span>2026-12-10 <span class="h-sub">ideas</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="ideas/unofficial-recomps-of-grand-theft-auto-6-spotlight-the-need.html"><strong>Unofficial “Recomps” of Grand Theft Auto 6 Spotlight the Need For Stronger User Rights</strong></a><span class="news-meta">ideas <span aria-hidden="true">|</span> EFF</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="ideas/eff-fights-for-the-right-to-post-repair-guides-online.html"><strong>EFF Fights for the Right to Post Repair Guides Online</strong></a><span class="news-meta">ideas <span aria-hidden="true">|</span> EFF</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="ideas/congress-can-learn-lessons-from-a-video-privacy-law-passed-i.html"><strong>Congress Can Learn Lessons From a Video Privacy Law Passed in the 1980s</strong></a><span class="news-meta">ideas <span aria-hidden="true">|</span> EFF</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="ideas-2026-12-09" data-file="news/ideas/2026-12-09.md" aria-labelledby="ideas-2026-12-09-title">
+      <div class="md">
+        <h2 id="ideas-2026-12-09-title"><span class="mk" aria-hidden="true">##</span>2026-12-09 <span class="h-sub">ideas</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="ideas/congress-can-take-action-now-to-restore-strong-patent-review.html"><strong>Congress Can Take Action Now To Restore Strong Patent Reviews</strong></a><span class="news-meta">ideas <span aria-hidden="true">|</span> EFF</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="ideas/new-year-new-age-gates-effector-38-22.html"><strong>New Year, New Age Gates | EFFector 38.22</strong></a><span class="news-meta">ideas <span aria-hidden="true">|</span> EFF</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="ideas/eff-and-11-civil-society-groups-urge-government-to-protect-t.html"><strong>EFF and 11 Civil Society Groups Urge Government to Protect Transparency as UK Launches “British FBI”</strong></a><span class="news-meta">ideas <span aria-hidden="true">|</span> EFF</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="ideas/silencing-the-truth-fake-copyright-claims-filed-to-target-jo.html"><strong>Silencing the Truth: Fake Copyright Claims Filed to Target Journalism</strong></a><span class="news-meta">ideas <span aria-hidden="true">|</span> The Citizen Lab</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="ideas-2026-12-08" data-file="news/ideas/2026-12-08.md" aria-labelledby="ideas-2026-12-08-title">
+      <div class="md">
+        <h2 id="ideas-2026-12-08-title"><span class="mk" aria-hidden="true">##</span>2026-12-08 <span class="h-sub">ideas</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="ideas/keeping-the-public-in-the-dark-there-s-an-award-for-that.html"><strong>Keeping the Public in the Dark? There’s an Award for That.</strong></a><span class="news-meta">ideas <span aria-hidden="true">|</span> EFF</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="ideas/un-refugee-agency-pleads-with-hackers-not-to-release-health.html"><strong>UN refugee agency pleads with hackers not to release health data of 140,000 people</strong></a><span class="news-meta">ideas <span aria-hidden="true">|</span> Graham Cluley</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="ideas/iranian-hacking-group-displays-bomb-threats-on-us-jail-inmat.html"><strong>Iranian hacking group displays bomb threats on US jail inmates’ tablets</strong></a><span class="news-meta">ideas <span aria-hidden="true">|</span> Graham Cluley</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="hands_on-2026-12-11" data-file="news/hands_on/2026-12-11.md" aria-labelledby="hands_on-2026-12-11-title">
+      <div class="md">
+        <h2 id="hands_on-2026-12-11-title"><span class="mk" aria-hidden="true">##</span>2026-12-11 <span class="h-sub">hands-on</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="hands_on/the-best-gift-you-can-give-this-holiday-season-a-secure-netw.html"><strong>The Best Gift You Can Give This Holiday Season: A Secure Network</strong></a><span class="news-meta">hands-on <span aria-hidden="true">|</span> SANS ISC</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="hands_on/a-hat-tip-to-dr-johannes-ullrich.html"><strong>A Hat Tip to Dr. Johannes Ullrich</strong></a><span class="news-meta">hands-on <span aria-hidden="true">|</span> SANS ISC</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="hands_on/nemesiiis-malware-upload.html"><strong>NemesiIIS Malware Upload</strong></a><span class="news-meta">hands-on <span aria-hidden="true">|</span> SANS ISC</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="hands_on-2026-12-10" data-file="news/hands_on/2026-12-10.md" aria-labelledby="hands_on-2026-12-10-title">
+      <div class="md">
+        <h2 id="hands_on-2026-12-10-title"><span class="mk" aria-hidden="true">##</span>2026-12-10 <span class="h-sub">hands-on</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="hands_on/nemesiis-update-what-are-our-honeypots-seeing-so-far-cve-202.html"><strong>NemesIIS Update: What are our honeypots seeing so far (CVE-2026-142748)</strong></a><span class="news-meta">hands-on <span aria-hidden="true">|</span> SANS ISC</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="hands_on/2026-12-10-downthedrain-infostealer-infection-from-macfinger.html"><strong>2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign</strong></a><span class="news-meta">hands-on <span aria-hidden="true">|</span> Malware-Traffic-Analysis</span><span class="news-sum">DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign.</span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="hands_on-2026-12-09" data-file="news/hands_on/2026-12-09.md" aria-labelledby="hands_on-2026-12-09-title">
+      <div class="md">
+        <h2 id="hands_on-2026-12-09-title"><span class="mk" aria-hidden="true">##</span>2026-12-09 <span class="h-sub">hands-on</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="hands_on/nemesiis-patch-your-microsoft-iis-servers-immediately.html"><strong>NemesIIS - patch your Microsoft IIS servers immediately</strong></a><span class="news-meta">hands-on <span aria-hidden="true">|</span> SANS ISC</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="hands_on/threat-hunting-with-cloudflare-s-graphql-analytics-api.html"><strong>Threat Hunting With Cloudflare&#x27;s GraphQL Analytics API</strong></a><span class="news-meta">hands-on <span aria-hidden="true">|</span> SANS ISC</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="hands_on/2026-12-09-smartapesg-clickfix-to-intial-malware-to-follow-u.html"><strong>2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware</strong></a><span class="news-meta">hands-on <span aria-hidden="true">|</span> Malware-Traffic-Analysis</span><span class="news-sum">SmartApeSG ClickFix detected initial malware, followed by another variant.</span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="hands_on-2026-12-08" data-file="news/hands_on/2026-12-08.md" aria-labelledby="hands_on-2026-12-08-title">
+      <div class="md">
+        <h2 id="hands_on-2026-12-08-title"><span class="mk" aria-hidden="true">##</span>2026-12-08 <span class="h-sub">hands-on</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="hands_on/microsoft-patch-tuesday-december-2026.html"><strong>Microsoft Patch Tuesday: December 2026</strong></a><span class="news-meta">hands-on <span aria-hidden="true">|</span> SANS ISC</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="hands_on/introducing-attack-path-management-for-hashicorp-vault.html"><strong>Introducing Attack Path Management for HashiCorp Vault</strong></a><span class="news-meta">hands-on <span aria-hidden="true">|</span> SpecterOps</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="cve" data-file="news/cve.md" aria-labelledby="cve-title">
+      <div class="md">
+        <h2 id="cve-title"><span class="mk" aria-hidden="true">##</span>Exploited CVEs</h2>
+        <p>From the CISA Known Exploited Vulnerabilities catalogue: CVEs with evidence of exploitation in the wild. Each links to its NVD record.</p>
+        <div class="table-wrap"><table class="rules cve-table"><thead><tr><th scope="col">CVE</th><th scope="col">Product</th><th scope="col">Added</th></tr></thead><tbody><tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-136858" target="_blank" rel="noopener">CVE-2026-136858</a></th><td>JetBrains TeamCity<span class="sub">JetBrains TeamCity Authorization Bypass Through User-Controlled Key Vulnerability</span></td><td><time datetime="2026-12-10">2026-12-10</time></td></tr><tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-147577" target="_blank" rel="noopener">CVE-2026-147577</a></th><td>Fortinet FortiAnalyzer and FortiManager<span class="sub">Fortinet FortiAnalyzer and FortiManager Improper Authentication Vulnerability</span></td><td><time datetime="2026-12-10">2026-12-10</time></td></tr><tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-0342" target="_blank" rel="noopener">CVE-2026-0342</a></th><td>Palo Alto Networks PAN-OS<span class="sub">Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability</span></td><td><time datetime="2026-12-10">2026-12-10</time></td></tr><tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-105519" target="_blank" rel="noopener">CVE-2026-105519</a></th><td>Microsoft Windows<span class="sub">Microsoft Windows Improper Resolution of Path Equivalence Vulnerability</span></td><td><time datetime="2026-12-10">2026-12-10</time></td></tr><tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-23871" target="_blank" rel="noopener">CVE-2026-23871</a></th><td>Meta Platforms WhatsApp<span class="sub">Meta Platforms WhatsApp Improper Input Validation Vulnerability</span></td><td><time datetime="2026-12-09">2026-12-09</time></td></tr><tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-52910" target="_blank" rel="noopener">CVE-2026-52910</a></th><td>Linux Kernel<span class="sub">Linux Kernel BPF Reuseport Race Condition Vulnerability</span></td><td><time datetime="2026-12-09">2026-12-09</time></td></tr><tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-142748" target="_blank" rel="noopener">CVE-2026-142748</a></th><td>Microsoft .NET Framework<span class="sub">Microsoft .NET Framework Code Injection Vulnerability</span></td><td><time datetime="2026-12-09">2026-12-09</time></td></tr><tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-145717" target="_blank" rel="noopener">CVE-2026-145717</a></th><td>F5 BIG-IP APM<span class="sub">F5 BIG-IP APM Improper Neutralization of Directives in Dynamically Evaluated Code (&#x27;Eval Injection&#x27;) Vulnerability</span></td><td><time datetime="2026-12-09">2026-12-09</time></td></tr><tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-144435" target="_blank" rel="noopener">CVE-2026-144435</a></th><td>F5 AI Guardrails and Red Team<span class="sub">F5 AI Guardrails and Red Team Server-Side Request Forgery Vulnerability</span></td><td><time datetime="2026-12-09">2026-12-09</time></td></tr><tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-131530" target="_blank" rel="noopener">CVE-2026-131530</a></th><td>Cisco Secure Email Gateway<span class="sub">Cisco Secure Email Gateway Improper Neutralization of Directives in Dynamically Evaluated Code Vulnerability</span></td><td><time datetime="2026-12-09">2026-12-09</time></td></tr></tbody></table></div>
+      </div>
+    </section>
+    <footer class="foot">
+      <div class="md">
+        <nav class="foot-rows" aria-label="Footer">
+          <details class="foot-group" open>
+            <summary class="foot-h">JEBAT</summary>
+            <ul class="foot-links">
+              <li><a href="../docs">Docs</a></li>
+              <li><a href="../install.html">Install</a></li>
+              <li><a href="../harness.html">Harness</a></li>
+              <li><a href="../guides/">Guides</a></li>
+              <li><a href="../news/">News</a></li>
+              <li><a href="https://github.com/nusabyte-my/jebat-core">GitHub</a></li>
+              <li><a href="https://www.npmjs.com/package/@nusabyte/jebat">npm</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">Legal</summary>
+            <ul class="foot-links">
+              <li><a href="../legal/privacy.html">Privacy</a></li>
+              <li><a href="../legal/terms.html">Terms</a></li>
+              <li><a href="../legal/acceptable-use.html">Acceptable use</a></li>
+              <li><a href="../legal/security.html">Security</a></li>
+              <li><a href="../legal/license.html">MIT licence</a></li>
+              <li><a href="../changelog.html">Changelog</a></li>
+              <li><a href="../assets/fonts/LICENSES.md">Font credits</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">NusaByte</summary>
+            <ul class="foot-links">
+              <li><a href="https://nusabyte.my/">nusabyte.my</a></li>
+              <li><a href="https://nusabyte.my/contact">Contact</a></li>
+              <li><a href="../enterprise/">Enterprise</a></li>
+              <li><a href="https://nusabyte.my/legal/privacy">Company privacy</a></li>
+              <li><a href="https://nusabyte.my/legal/terms">Company terms</a></li>
+            </ul>
+          </details>
+        </nav>
+        <div class="foot-brand">
+          <a class="nb-logo" href="https://nusabyte.my/" aria-label="NusaByte, makers of JEBAT, nusabyte.my">
+            <picture><source type="image/webp" srcset="../assets/nusabyte-logo-reversed.webp"><img src="../assets/nusabyte-logo-reversed.png" alt="" width="104" height="23" loading="lazy" decoding="async"></picture>
+          </a>
+          <p class="foot-meta">JEBAT v9.0.1, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
+          <button type="button" class="keys-toggle" id="keys-toggle" aria-pressed="true" hidden>Keyboard shortcuts</button>
+        </div>
+      </div>
+    </footer>
+  </main>
 </div>
+<div class="statusline" id="statusline" hidden>
+  <span class="sl-mode" id="sl-mode" aria-hidden="true">NORMAL</span>
+  <span class="sep from-mode" id="sl-sep-mode" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-branch" aria-hidden="true"><span class="ic">&#xE0A0;</span>&nbsp;main</span>
+  <span class="sep from-branch" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-file" id="sl-file" aria-hidden="true">~/jebat/news/README.md</span>
+  <span class="sl-diag" id="sl-diag" aria-hidden="true"></span>
+  <span class="sl-gap" aria-hidden="true"></span>
+  <button type="button" class="sl-intel" id="sl-intel" aria-controls="intel" aria-expanded="false" hidden><span class="ic" aria-hidden="true">&#xF188;</span><span class="txt">exploited CVEs</span> <span id="sl-intel-n"></span></button>
+  <span class="sl-ft" aria-hidden="true"><span class="ic">&#xE73E;</span> markdown</span>
+  <span class="sl-ft" aria-hidden="true">utf-8</span>
+  <span class="sep to-pct" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pct" id="sl-pct" aria-hidden="true">Top</span>
+  <span class="sep to-pos" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pos" id="sl-pos" aria-hidden="true">1:1</span>
+</div>
+<div class="cmdline" id="cmdline-bar" hidden>
+  <span class="cmd-mode" id="cmd-mode" aria-hidden="true"></span>
+  <p class="cmd-msg" id="cmd-msg" role="status" aria-live="polite">Press ? for keys, : for commands, / to find a file.</p>
+  <form id="cmdline" hidden>
+    <span class="colon" aria-hidden="true">:</span>
+    <label for="cmd-input" class="sr-only">Command line. Try install, intel, help or keys off.</label>
+    <input id="cmd-input" type="text" autocomplete="off" spellcheck="false">
+  </form>
+</div>
+<section class="intel" id="intel" aria-labelledby="intel-title" hidden>
+  <div class="intel-bar">
+    <h2 class="intel-title" id="intel-title"><span class="ic" aria-hidden="true">&#xF132;</span>Intel</h2>
+    <div class="intel-tabs" role="tablist" aria-label="Intel lanes" id="intel-tabs"></div>
+    <span class="intel-meta" id="intel-meta"></span>
+    <button type="button" class="intel-close" id="intel-close" aria-label="Close the intel panel"><span class="ic" aria-hidden="true">&#xF00D;</span></button>
+  </div>
+  <ul class="intel-list" id="intel-list" role="listbox" aria-label="Items" tabindex="0"></ul>
+</section>
+<div class="toasts" id="toasts" aria-hidden="true"></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="telescope" id="telescope" role="dialog" aria-modal="true" aria-label="Find files" hidden>
+  <div class="ts-box ts-prompt">
+    <span class="ts-title" aria-hidden="true">Find Files</span>
+    <span class="caret" aria-hidden="true">❯</span>
+    <input id="ts-input" type="text" role="combobox" aria-expanded="true" aria-controls="ts-results" aria-autocomplete="list" aria-label="Find a section, page or CVE" autocomplete="off" spellcheck="false">
+    <span class="ts-count" id="ts-count" aria-hidden="true"></span>
+  </div>
+  <div class="ts-box"><span class="ts-title" aria-hidden="true">Results</span><ul class="ts-results" id="ts-results" role="listbox" aria-label="Matches"></ul></div>
+  <div class="ts-box ts-preview-box" aria-hidden="true"><span class="ts-title">Preview</span><div class="ts-preview" id="ts-preview"></div></div>
+</div>
+<div class="whichkey" id="whichkey" role="dialog" aria-modal="false" aria-labelledby="wk-title" hidden>
+  <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
+  <dl class="wk-grid" id="wk-grid"></dl>
+</div>
+<script type="module" src="../assets/jebat-buffer.js"></script>
 </body>
 </html>

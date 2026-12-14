@@ -38,57 +38,21 @@ LANES = (
     ("cve", "CVE"),
 )
 
-STYLE = """
-:root{--paper:#F7F4EE;--card:#FFFFFF;--ink:#141816;--slate:#5B6560;--line:rgba(20,24,22,.10);
---copper:#C97A40;--pucuk:#2F6F55;--mono:'IBM Plex Mono',ui-monospace,monospace;
---display:'Poppins',sans-serif;--body:'Lato',system-ui,sans-serif}
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6}
-a{color:inherit}
-.wrap{max-width:860px;margin:0 auto;padding:32px 24px 64px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;
-border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
-.brand{font-family:var(--display);font-weight:600;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px}
-.brand i{font-style:normal;color:var(--copper)}
-.top nav a{font-family:var(--mono);font-size:12px;color:var(--slate);text-decoration:none;margin-left:16px}
-.top nav a:hover{color:var(--ink)}
-.lanes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.lanes a{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
-padding:5px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--slate);background:var(--card)}
-.lanes a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.day{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-color:var(--slate);padding:18px 0 4px;border-bottom:1px solid var(--line)}
-.cve-row a.id{color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:12px}
-.cve-row a.id:hover{color:var(--copper);text-decoration:underline}
-.entry{border-bottom:1px solid var(--line);padding:16px 0}
-.entry h2{font-family:var(--display);font-size:17px;font-weight:600;line-height:1.35}
-.entry h2 a{text-decoration:none}
-.entry h2 a:hover{color:var(--copper)}
-.meta{font-family:var(--mono);font-size:11px;color:var(--slate);margin:4px 0 6px;display:flex;gap:10px;flex-wrap:wrap}
-.meta .lane{color:var(--copper);text-transform:uppercase;letter-spacing:.08em}
-.summary{font-size:14.5px;color:var(--slate)}
-.summary a.more{color:var(--pucuk);text-decoration:none;font-family:var(--mono);font-size:12px;margin-left:4px}
-.cve-row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:baseline;
-font-family:var(--mono);font-size:12px;padding:8px 0;border-bottom:1px dotted var(--line)}
-.cve-row .id{color:var(--copper)}
-.cve-row .prod{color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cve-row time{color:var(--slate)}
-article h1{font-family:var(--display);font-size:26px;line-height:1.3;margin:8px 0 12px}
-article .meta{margin-bottom:16px}
-blockquote{border-left:3px solid var(--copper);margin:16px 0;padding:4px 0 4px 16px;color:var(--slate)}
-.source{font-family:var(--mono);font-size:12px;margin-top:24px}
-.source a{color:var(--pucuk);text-decoration:none}
-.back{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--slate);display:inline-block;margin-bottom:8px}
-.back:hover{color:var(--ink)}
-.nothing{color:var(--slate);padding:24px 0}
-footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);
-font-family:var(--mono);font-size:11px;color:var(--slate);display:flex;justify-content:space-between}
-@media(max-width:640px){.cve-row{grid-template-columns:1fr}.top nav a{margin-left:8px}}
-"""
+# The pages use the same Neovim shell as the rest of the site (scripts/site/build.py), so a
+# refreshed feed never brings back the old look.
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, str(ROOT / "scripts" / "site"))
+import build as site  # noqa: E402
+
+LANE_FILE = {"news": "news", "ai": "ai", "tools": "tools", "ideas": "ideas", "hands_on": "hands_on", "cve": "cve"}
+
+
+# Emoji in third-party headlines would show up as icons in the editor chrome; the words stay.
+EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\U0001F000-\U0001F2FF\uFE0F\u200d]")
 
 
 def esc(text) -> str:
-    return html.escape(str(text or ""))
+    return html.escape(EMOJI.sub("", str(text or "")).strip())
 
 
 def slug(title: str, fallback: str) -> str:
@@ -96,37 +60,25 @@ def slug(title: str, fallback: str) -> str:
     return (s[:60].rstrip("-") or fallback)
 
 
-def page(title: str, body: str, canonical: str = "", depth: int = 1) -> str:
-    """One page. [depth] is how many folders below the repo root it lives in:
-    1 for news/index.html (so ../ is the site root), 2 for news/<lane>/... ."""
-    up = "../" * depth
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>{esc(title)}</title>
-<meta name="description" content="JEBAT news: AI, tools, ideas and CVEs, from the sovereign AI workstation." />
-<meta property="og:title" content="{esc(title)}" />
-<meta property="og:site_name" content="JEBAT" />
-<meta property="og:type" content="website" />
-<meta property="og:image" content="https://jebat.online/assets/Jebat-Transparent.png" />
-<meta name="twitter:card" content="summary_large_image" />
-<link rel="icon" type="image/png" href="{up}assets/favicon.png" />
-{lens_link(canonical)}<style>{STYLE}</style>
-</head>
-<body>
-<div class="wrap">
-<header class="top">
-  <a class="brand" href="{up}index.html"><i>&#9670;</i> JEBAT</a>
-  <nav><a href="{up}news/index.html">news</a><a href="{up}docs.html">docs</a><a href="{up}index.html">home</a><a href="{up}news/feed.xml">rss</a></nav>
-</header>
-{body}
-<footer><span>JEBAT &middot; NusaByte</span><span>generated by scripts/gen_news.py</span></footer>
-</div>
-</body>
-</html>
-"""
+def page(title: str, body: str, canonical: str = "", depth: int = 1, file: str = "news/README.md",
+         desc: str = "Security news, exploited CVEs, AI, tools and ideas, refreshed on a schedule and linked to the source.") -> str:
+    """One page in the site shell. [depth] is how many folders below the repo root it lives in:
+    1 for news/index.html, 2 for news/<lane>/... ."""
+    P = "../" * depth
+    return site.SHELL.format(
+        title=esc(title), desc=esc(desc), url=esc(canonical or "https://jebat.online/news/"), ogtype="article", P=P, jsonld="",
+        tabline=site.tabline("news", P), tree=site.tree_html(P, "news", None), crumb="/" + file.rsplit("/", 1)[0],
+        file=esc(file), content=body, footer=site.footer(P), chrome=site.chrome(f"~/jebat/{file}", P),
+    ).replace("<title>" + esc(title) + " | JEBAT</title>", "<title>" + esc(title) + "</title>")
+
+
+def buf(sid: str, file: str, inner: str, label: str = "") -> str:
+    lab = f' aria-labelledby="{sid}-title"' if label else ""
+    return (f'    <section class="buf" id="{sid}" data-file="{esc(file)}"{lab}>\n      <div class="md">\n{inner}\n      </div>\n    </section>')
+
+
+def mk(text: str) -> str:
+    return f'<span class="mk" aria-hidden="true">{text}</span>'
 
 
 def lens_link(canonical: str) -> str:
@@ -137,90 +89,97 @@ def item_slug(lane: str, item: dict, n: int) -> str:
     return slug(item.get("title", ""), f"{lane}-{n}")
 
 
-def index_page(feed: dict, lane_filter: str = "") -> str:
-    """The index (or one lane's index).
+def lane_bar(feed: dict, lane_filter: str, up: str) -> str:
+    """The lanes as a bufferline: real pages, because ?lane=x filters nothing on a static site."""
+    items = [f'<li><a href="{up}index.html"' + ("" if lane_filter else ' aria-current="page"') + ">all</a></li>"]
+    for key, label in LANES:
+        cur = ' aria-current="page"' if key == lane_filter else ""
+        items.append(f'<li><a href="{up}{key}/index.html"{cur}>{esc(label.lower())}<span class="count">{len(feed.get(key) or [])}</span></a></li>')
+    return '<nav class="lane-bar" aria-label="News lanes"><ul>' + "".join(items) + "</ul></nav>"
 
-    The chips link to real pages -- news/index.html and news/<lane>/index.html --
-    because index.html?lane=x filters nothing on a static page. When
-    [lane_filter] is set the page is that lane's own index, one level down.
-    """
+
+def index_page(feed: dict, lane_filter: str = "") -> str:
+    """The index (or one lane's index), one buffer per day so / and the tree can jump to a date."""
     up = "../" if lane_filter else ""
+    depth = 2 if lane_filter else 1
     lanes = [(key, label, feed.get(key) or []) for key, label in LANES]
-    chips = [f'<a href="{up}index.html" class="' + ("" if lane_filter else "on") + '">All</a>']
-    for key, label, items in lanes:
-        on = "on" if key == lane_filter else ""
-        chips.append(f'<a href="{up}{key}/index.html" class="{on}">{label} ({len(items)})</a>')
-    body = ['<main>', f'<h1 style="font-family:var(--display);font-size:24px;margin-bottom:8px">Latest</h1>',
-            f'<p class="meta">updated {esc(feed.get("updated", "").replace("T", " ")[:16])} UTC</p>',
-            '<div class="lanes">' + "".join(chips) + "</div>"]
+    label_of = dict(LANES)
+    title = f"JEBAT news: {label_of.get(lane_filter, lane_filter)}" if lane_filter else "JEBAT news: security, CVEs, AI, tools, ideas"
+    updated = esc(feed.get("updated", "").replace("T", " ")[:16])
+    folder = f"news/{lane_filter}" if lane_filter else "news"
+    head = [f'        <h1 id="top-title">{mk("#")}{esc(label_of.get(lane_filter, "News") if lane_filter else "News")}</h1>',
+            f'        <p class="meta">Updated {updated} UTC by <code>scripts/fetch_news.py</code>. Every item links to its source. RSS: <a href="{"feed.xml" if lane_filter and lane_filter != "cve" else ("../feed.xml" if lane_filter else "feed.xml")}">{"this lane" if lane_filter and lane_filter != "cve" else "all lanes"}</a>. Press <kbd>\\</kbd><kbd>x</kbd> for the intel panel.</p>',
+            "        " + lane_bar(feed, lane_filter, up)]
+    sections = [buf("top", f"{folder}/README.md", "\n".join(head), "top")]
     shown = 0
     for key, label, items in lanes:
         if lane_filter and key != lane_filter:
             continue
         if key == "cve":
+            rows = []
             for item in items:
-                body.append(
-                    f'<div class="cve-row"><a class="id" href="https://nvd.nist.gov/vuln/detail/{esc(item.get("id"))}" target="_blank" rel="noopener">{esc(item.get("id"))}</a>'
-                    f'<span class="prod" title="{esc(item.get("desc"))}">{esc(item.get("product"))}</span>'
-                    f'<time datetime="{esc(item.get("added"))}">{esc(item.get("added"))}</time></div>'
-                )
+                cid = esc(item.get("id"))
+                rows.append(f'<tr><th scope="row"><a href="https://nvd.nist.gov/vuln/detail/{cid}" target="_blank" rel="noopener">{cid}</a></th>'
+                            f'<td>{esc(item.get("product"))}<span class="sub">{esc(item.get("name"))}</span></td>'
+                            f'<td><time datetime="{esc(item.get("added"))}">{esc(item.get("added"))}</time></td></tr>')
                 shown += 1
+            if rows:
+                inner = (f'        <h2 id="cve-title">{mk("##")}Exploited CVEs</h2>\n'
+                         '        <p>From the CISA Known Exploited Vulnerabilities catalogue: CVEs with evidence of exploitation in the wild. Each links to its NVD record.</p>\n'
+                         '        <div class="table-wrap"><table class="rules cve-table"><thead><tr><th scope="col">CVE</th><th scope="col">Product</th><th scope="col">Added</th></tr></thead><tbody>'
+                         + "".join(rows) + "</tbody></table></div>")
+                sections.append(buf("cve", f"{folder}/cve.md", inner, "cve"))
             continue
-        shown_day = ""
+        by_day: dict[str, list[str]] = {}
         for n, item in enumerate(items, 1):
-            # A lane index lives in its lane's folder, so its entries are siblings;
-            # the main index is one level up and needs the lane prefix.
             href = f'{"" if lane_filter else key + "/"}{item_slug(key, item, n)}.html'
-            day = (item.get("date") or "")[:10]
-            if day and day != shown_day:
-                shown_day = day
-                body.append(f'<h2 class="day">{esc(day)}</h2>')
-            body.append(
-                f'<article class="entry"><h2><a href="{href}">{esc(item.get("title"))}</a></h2>'
-                f'<div class="meta"><span class="lane">{label}</span><time datetime="{esc(item.get("date"))}">{esc(item.get("date"))}</time>'
-                f'<span>{esc(item.get("source"))}</span></div>'
-                f'<p class="summary">{esc(item.get("summary"))}<a class="more" href="{href}">read &rarr;</a></p></article>'
-            )
+            day = (item.get("date") or "")[:10] or "undated"
+            by_day.setdefault(day, []).append(
+                f'<li><a href="{href}"><strong>{esc(item.get("title"))}</strong></a>'
+                f'<span class="news-meta">{esc(label.lower())} <span aria-hidden="true">|</span> {esc(item.get("source"))}</span>'
+                f'<span class="news-sum">{esc(item.get("summary"))}</span></li>')
             shown += 1
+        for day in sorted(by_day, reverse=True):
+            sid = f"{key}-{day}"
+            inner = (f'        <h2 id="{sid}-title">{mk("##")}{esc(day)} <span class="h-sub">{esc(label.lower())}</span></h2>\n'
+                     f'        <ul class="news-list">{"".join(li.replace("<li>", "<li>" + mk("-"), 1) for li in by_day[day])}</ul>')
+            sections.append(buf(sid, f"{folder}/{key}/{day}.md", inner, sid))
     if not shown:
-        body.append('<p class="nothing">Nothing in this lane yet.</p>')
-    body.append("</main>")
-    if lane_filter:
-        label = dict(LANES).get(lane_filter, lane_filter)
-        return page(
-            f"JEBAT news -- {label}",
-            "\n".join(body),
-            f"https://jebat.online/news/{lane_filter}/index.html",
-            depth=2,
-        )
-    return page("JEBAT news -- AI, tools, ideas, CVEs", "\n".join(body), "https://jebat.online/news/index.html")
+        sections.append(buf("empty", f"{folder}/empty.md", "        <p>Nothing in this lane yet.</p>"))
+    body = "\n".join(sections)
+    canonical = f"https://jebat.online/news/{lane_filter}/index.html" if lane_filter else "https://jebat.online/news/index.html"
+    return page(title, body, canonical, depth=depth, file=f"{folder}/README.md")
 
 
 def entry_page(lane: str, label: str, item: dict, n: int) -> str:
-    href = f"{lane}/{item_slug(lane, item, n)}.html"
-    body = [
-        '<main><article>',
-        '<a class="back" href="../index.html">&larr; all news</a>',
-        f'<h1>{esc(item.get("title"))}</h1>',
-        f'<div class="meta"><span class="lane">{label}</span><time datetime="{esc(item.get("date"))}">{esc(item.get("date"))}</time>'
-        f'<span>{esc(item.get("source"))}</span></div>',
+    slugged = item_slug(lane, item, n)
+    href = f"{lane}/{slugged}.html"
+    parts = [
+        f'        <p class="meta"><a href="index.html">{esc(label.lower())}</a> <span aria-hidden="true">|</span> '
+        f'<time datetime="{esc(item.get("date"))}">{esc((item.get("date") or "").replace("T", " ")[:16])}</time> '
+        f'<span aria-hidden="true">|</span> {esc(item.get("source"))}</p>',
+        f'        <h1 id="top-title" class="h1-long">{mk("#")}{esc(item.get("title"))}</h1>',
     ]
     if item.get("summary"):
-        body.append(f'<p>{esc(item["summary"])}</p>')
+        parts.append(f'        <p class="lead">{esc(item["summary"])}</p>')
     if item.get("quote"):
-        body.append(f'<blockquote>{esc(item["quote"])}</blockquote>')
+        parts.append('        <div class="callout callout-note"><p class="callout-label" aria-hidden="true">&gt; [!QUOTE]</p>'
+                     f'<p><span class="sr-only">Quote from the source: </span>{esc(item["quote"])}</p></div>')
     if item.get("url"):
-        body.append(f'<p class="source">source: <a href="{esc(item["url"])}" target="_blank" rel="noopener">{esc(item["source"] or item["url"])} &nearr;</a></p>')
-    body += ["</article></main>"]
-    return page(f'{item.get("title", "JEBAT news")} -- JEBAT', "\n".join(body),
-                f"https://jebat.online/news/{href}", depth=2)
+        parts.append(f'        <p class="source">Source: <a href="{esc(item["url"])}" target="_blank" rel="noopener">{esc(item.get("source") or item["url"])}</a>. '
+                     'The summary is written from the article; read the source before you act on it.</p>')
+    parts.append('        <p class="meta"><a href="../index.html">All news</a></p>')
+    body = buf("top", f"news/{lane}/{slugged}.md", "\n".join(parts), "top")
+    return page(f'{item.get("title", "JEBAT news")} | JEBAT news', body,
+                f"https://jebat.online/news/{href}", depth=2, file=f"news/{lane}/{slugged}.md",
+                desc=(item.get("summary") or item.get("title") or "")[:155])
 
 
-def rss(feed: dict) -> str:
-    """RSS 2.0 for the editorial lanes, newest first, 40 items at most."""
+def rss(feed: dict, only: str = "") -> str:
+    """RSS 2.0 for the editorial lanes (or one lane), newest first, 40 items at most."""
     items: list[tuple[str, dict, str, str]] = []
     for key, label in LANES:
-        if key == "cve":
+        if key == "cve" or (only and key != only):
             continue
         for n, item in enumerate(feed.get(key) or [], 1):
             items.append((item.get("date", ""), item, key, label))
@@ -241,8 +200,8 @@ def rss(feed: dict) -> str:
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<rss version="2.0"><channel>\n'
-        "  <title>JEBAT news</title>\n"
-        "  <link>https://jebat.online/news/index.html</link>\n"
+        f"  <title>JEBAT news{': ' + dict(LANES)[only] if only else ''}</title>\n"
+        f"  <link>https://jebat.online/news/{only + '/' if only else ''}index.html</link>\n"
         "  <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>\n"
         f"  <lastBuildDate>{_rfc822(feed.get('updated', ''))}</lastBuildDate>\n"
         + "\n".join(entries)
@@ -311,6 +270,9 @@ def main() -> int:
     for key, _label in LANES:
         (OUT / key / "index.html").write_text(index_page(feed, lane_filter=key), encoding="utf-8")
     (OUT / "feed.xml").write_text(rss(feed), encoding="utf-8")
+    for key, _label in LANES:
+        if key != "cve":
+            (OUT / key / "feed.xml").write_text(rss(feed, only=key), encoding="utf-8")
     (OUT / "sitemap.xml").write_text(news_sitemap(feed), encoding="utf-8")
     print(f"wrote news/index.html, six lane indexes, news/feed.xml and {written} entry page(s) under {OUT}")
     return 0
