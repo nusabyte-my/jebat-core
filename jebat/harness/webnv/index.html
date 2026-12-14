@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>JEBAT WebUI</title>
+<link rel="icon" href="assets/Jebat-Transparent.webp" type="image/webp">
+<link rel="stylesheet" href="assets/jebat-buffer.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="nv-on app">
+<a class="skip" href="#view">Skip to the workspace</a>
+
+<header class="tabline">
+  <span class="brand"><img src="assets/Jebat-Transparent.webp" alt="JEBAT" width="45" height="30"></span>
+  <button type="button" class="tree-toggle" id="tree-toggle" aria-controls="tree" aria-expanded="true"><span aria-hidden="true">▤</span><span class="sr-only">Toggle the side tree</span></button>
+  <nav aria-label="Chat sessions" class="buffers-nav">
+    <ul class="buffers" id="buffers"></ul>
+  </nav>
+  <div class="tabline-cta">
+    <button type="button" class="ver" id="new-session" title="New chat session (:new)"><span class="ic" aria-hidden="true">&#xF120;</span>new</button>
+    <span class="conn" id="conn" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="conn-txt">connecting</span></span>
+  </div>
+</header>
+
+<div class="nv-layout" id="layout">
+  <nav class="tree" id="tree" aria-label="Workspace">
+    <p class="tree-title" id="tree-title" aria-hidden="true">~/pencak/</p>
+    <ul>
+      <li><span class="dir"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>views/</span>
+        <ul id="tree-views"></ul></li>
+      <li><span class="dir"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>sessions/</span>
+        <ul id="tree-sessions"></ul></li>
+      <li><span class="dir"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>missions/</span>
+        <ul id="tree-runs"><li class="empty">no runs yet</li></ul></li>
+      <li><span class="dir"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>tools/</span>
+        <ul id="tree-tiers"></ul></li>
+    </ul>
+  </nav>
+
+  <main class="buffer app-main" id="main">
+    <div class="winbar"><span id="winbar-root">~/pencak</span><span class="crumb-sep" aria-hidden="true">›</span><span class="crumb-cur" id="winbar-cur">chat</span></div>
+
+    <div class="term-tabs" role="tablist" aria-label="Views" id="view-tabs"></div>
+
+    <div id="view" class="views">
+      <!-- chat -->
+      <section class="view" id="v-chat" role="tabpanel" aria-labelledby="t-chat">
+        <ol class="log" id="chat-log" aria-live="polite" aria-label="Conversation"></ol>
+        <form class="composer" id="composer">
+          <label for="chat-input" class="sr-only">Message</label>
+          <span class="prompt-sign" aria-hidden="true">❯</span>
+          <textarea id="chat-input" rows="1" placeholder="Ask Pencak" spellcheck="false"></textarea>
+          <button type="submit" class="btn btn-primary" id="chat-send">Send</button>
+        </form>
+        <p class="hint-line">Enter sends, Shift+Enter adds a line. Chat may call MCP tools on its own and the harness treats those calls as approved; a JEBAT MCP server still stops confirm and dangerous tools.</p>
+      </section>
+
+      <!-- mission -->
+      <section class="view" id="v-mission" role="tabpanel" aria-labelledby="t-mission" hidden>
+        <div class="split-2">
+          <form class="pane" id="mission-form">
+            <p class="pane-title">mission.md</p>
+            <label for="mission-text" class="sr-only">Mission</label>
+            <textarea id="mission-text" rows="8" spellcheck="false"></textarea>
+            <p class="pane-title">eval_criteria.json</p>
+            <label for="criteria-text" class="sr-only">Evaluation criteria (JSON)</label>
+            <textarea id="criteria-text" rows="6" spellcheck="false"></textarea>
+            <div class="row">
+              <label class="field">iterations <input id="iterations" type="number" min="1" max="10" value="3"></label>
+              <label class="field check"><input id="run-confirmed" type="checkbox"> pre-approve confirm-tier tools</label>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-quiet" id="mission-save">Save mission</button>
+              <button type="submit" class="btn btn-primary" id="mission-run">Run mission</button>
+            </div>
+            <p class="hint-line" id="confirm-warn" hidden>With this on, the run's confirm-tier tools execute without asking. Dangerous tools still follow the policy.</p>
+          </form>
+          <div class="pane">
+            <p class="pane-title">timeline <span class="muted" id="run-state"></span></p>
+            <ol class="timeline" id="timeline" aria-live="polite"><li class="empty">Run a mission to see Panglima plan, the roles act and the gates decide.</li></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- tools -->
+      <section class="view" id="v-tools" role="tabpanel" aria-labelledby="t-tools" hidden>
+        <div class="split-2">
+          <div class="pane">
+            <div class="row">
+              <label for="tool-filter" class="sr-only">Filter tools</label>
+              <input id="tool-filter" type="search" placeholder="filter tools" autocomplete="off" spellcheck="false">
+              <div class="chips" id="tier-chips" role="group" aria-label="Tier"></div>
+            </div>
+            <ul class="tool-list" id="tool-list" role="listbox" aria-label="Tools"></ul>
+          </div>
+          <form class="pane" id="tool-form">
+            <p class="pane-title" id="tool-name">select a tool</p>
+            <p class="tool-desc" id="tool-desc"></p>
+            <label for="tool-args" class="pane-title">arguments (JSON)</label>
+            <textarea id="tool-args" rows="8" spellcheck="false">{}</textarea>
+            <div class="row"><button type="submit" class="btn btn-primary" id="tool-call" disabled>Call</button></div>
+            <div class="float" id="approval" role="alertdialog" aria-labelledby="approval-title" hidden>
+              <p class="float-title"><span id="approval-title">approval required</span><span id="approval-tier"></span></p>
+              <div class="float-body">
+                <p id="approval-reason"></p>
+                <p class="hint-line">This passes the harness policy. A JEBAT MCP server behind it still stops confirm and dangerous tools; run those from the CLI.</p>
+                <pre><code id="approval-args"></code></pre>
+                <div class="row">
+                  <button type="button" class="btn btn-primary" id="approve">Approve at the harness</button>
+                  <button type="button" class="btn btn-quiet" id="deny">Deny</button>
+                </div>
+              </div>
+            </div>
+            <p class="pane-title">result</p>
+            <pre class="result" id="tool-result"><code>no call yet</code></pre>
+          </form>
+        </div>
+      </section>
+
+      <!-- ledger -->
+      <section class="view" id="v-ledger" role="tabpanel" aria-labelledby="t-ledger" hidden>
+        <div class="row">
+          <p class="pane-title grow">ledger.jsonl <span id="chain" class="chain"></span></p>
+          <button type="button" class="btn btn-quiet" id="ledger-refresh">Verify again</button>
+        </div>
+        <div class="table-wrap"><table class="ledger-table"><thead><tr><th>time</th><th>actor</th><th>action</th><th>initiator</th><th>hash</th><th>prev</th></tr></thead><tbody id="ledger-rows"></tbody></table></div>
+        <p class="hint-line">Hash-chained, not signed: this proves the rows were not edited one at a time, not who wrote them. Select a row to trace its run.</p>
+        <pre class="result" id="trace" hidden><code></code></pre>
+      </section>
+
+      <!-- providers -->
+      <section class="view" id="v-providers" role="tabpanel" aria-labelledby="t-providers" hidden>
+        <p class="pane-title">current <span id="current-model" class="muted"></span></p>
+        <ul class="prov-list" id="prov-list"></ul>
+        <form class="pane" id="prov-form">
+          <p class="pane-title">switch</p>
+          <div class="row">
+            <label class="field grow">base URL <input id="prov-base" type="url" placeholder="http://127.0.0.1:11434/v1" spellcheck="false"></label>
+            <label class="field grow">model <input id="prov-model" type="text" list="prov-models" spellcheck="false"></label>
+            <datalist id="prov-models"></datalist>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-quiet" id="prov-test">Test</button>
+            <button type="submit" class="btn btn-primary">Switch</button>
+            <span class="muted" id="prov-out" role="status"></span>
+          </div>
+          <p class="hint-line">Switching changes the model for this server process only. It is not saved.</p>
+        </form>
+      </section>
+
+      <!-- events -->
+      <section class="view" id="v-events" role="tabpanel" aria-labelledby="t-events" hidden>
+        <ol class="events" id="events" aria-label="Event bus"></ol>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="statusline" id="statusline">
+  <span class="sl-mode" id="sl-mode">NORMAL</span>
+  <span class="sep from-mode" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-branch"><span class="ic" aria-hidden="true">&#xF132;</span>&nbsp;<span id="sl-chain">ledger …</span></span>
+  <span class="sep from-branch" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-file" id="sl-file">workspace</span>
+  <span class="sl-diag" id="sl-diag"></span>
+  <span class="sl-gap" aria-hidden="true"></span>
+  <span class="sl-ft" id="sl-model">model …</span>
+  <span class="sep to-pct" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pct" id="sl-tools">0 tools</span>
+  <span class="sep to-pos" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pos" id="sl-events">0 ev</span>
+</div>
+<div class="cmdline" id="cmdline-bar">
+  <p class="cmd-msg" id="cmd-msg" role="status" aria-live="polite">Press : for commands, i to type, 1 to 6 to switch views, ? for keys.</p>
+  <form id="cmdline" hidden>
+    <span class="colon" aria-hidden="true">:</span>
+    <label for="cmd-input" class="sr-only">Command line</label>
+    <input id="cmd-input" type="text" autocomplete="off" spellcheck="false">
+  </form>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="float token-float" id="token-float" role="dialog" aria-modal="true" aria-labelledby="token-title" hidden>
+  <p class="float-title"><span id="token-title">token required</span></p>
+  <form class="float-body" id="token-form">
+    <p>This server was started with a bearer token. Paste it here; it is kept in this tab's session storage only.</p>
+    <label for="token-input" class="sr-only">Token</label>
+    <input id="token-input" type="password" autocomplete="off" spellcheck="false">
+    <div class="row"><button type="submit" class="btn btn-primary">Use token</button></div>
+  </form>
+</div>
+<div class="whichkey" id="whichkey" role="dialog" aria-modal="false" aria-labelledby="wk-title" hidden>
+  <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
+  <dl class="wk-grid" id="wk-grid"></dl>
+</div>
+<div class="toasts" id="toasts" aria-hidden="true"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

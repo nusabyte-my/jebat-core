@@ -1,11 +1,11 @@
-# JEBAT v9.0.0 — Sovereign Agent OS & Agent Workstation
+# JEBAT v9.0.1 — Sovereign Agent OS & Agent Workstation
 
-![Version](https://img.shields.io/badge/version-v9.0.0--stable-10b981?style=flat-square)
+![Version](https://img.shields.io/badge/version-v9.0.1--stable-10b981?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-71717a?style=flat-square)
 ![Python](https://img.shields.io/badge/python-%3E%3D3.11-10b981?style=flat-square)
-![npm](https://img.shields.io/badge/npm-%40nusabyte%2Fjebat%409.0.0-10b981?style=flat-square)
+![npm](https://img.shields.io/badge/npm-%40nusabyte%2Fjebat%409.0.1-10b981?style=flat-square)
 ![MCP](https://img.shields.io/badge/MCP-native-8b5cf6?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-784%20passing-10b981?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-847%20passing-10b981?style=flat-square)
 
 > **Sovereign execution, private memory, and audited intelligence.**
 
