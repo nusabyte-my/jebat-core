@@ -1,0 +1,38 @@
+    <p>We want to hear about security problems in JEBAT before anyone else does. This page says how to report one, what we commit to, and how we treat researchers who act in good faith. The same policy is in <a href="https://github.com/nusabyte-my/jebat-core/blob/main/SECURITY.md">SECURITY.md</a>, and the machine-readable contact is <a href="../.well-known/security.txt">/.well-known/security.txt</a>.</p>
+
+    <h2>How to report</h2>
+    <p>Report privately. Do not open a public issue for a security bug.</p>
+    <ul>
+      <li><strong>GitHub:</strong> "Report a vulnerability" on the <a href="https://github.com/nusabyte-my/jebat-core/security">repository's Security tab</a>.</li>
+      <li><strong>Email:</strong> <a href="mailto:hello@nusabyte.my?subject=JEBAT%20security">hello@nusabyte.my</a>, with a subject starting <code>JEBAT security</code>.</li>
+    </ul>
+    <p>Include the version (<code>jebat --version</code>), the steps to reproduce, what an attacker gains, and a proof of concept if you have one. English or Bahasa Melayu are both fine.</p>
+
+    <h2>What we commit to</h2>
+    <table class="rules">
+      <caption>Response targets</caption>
+      <thead><tr><th scope="col">Step</th><th scope="col">Target</th></tr></thead>
+      <tbody>
+        <tr><td>Acknowledge your report</td><td>3 business days</td></tr>
+        <tr><td>First assessment: accepted, needs more information, or not a vulnerability</td><td>10 business days</td></tr>
+        <tr><td>Fix or published mitigation for a confirmed high or critical issue</td><td>30 days</td></tr>
+      </tbody>
+    </table>
+    <p>We keep you updated until the issue is closed, agree a disclosure date with you, and credit you in the release notes unless you prefer not to be named.</p>
+
+    <h2>Scope</h2>
+    <p><strong>In scope:</strong> the <a href="https://github.com/nusabyte-my/jebat-core">jebat-core</a> repository, the <code>@nusabyte/jebat</code> npm launcher, <code>install.sh</code>, and the jebat.online website. Bypasses of the tool-call gate, the MCP server's allowlist or read-only mode, and the ledger's tamper check are especially welcome.</p>
+    <p><strong>Out of scope:</strong> denial-of-service or load testing, social engineering, physical attacks, issues in third-party services (model providers, WhatsApp, Telegram, Cloudflare), and automated scanner output without a demonstrated impact.</p>
+
+    <h2>Supported versions</h2>
+    <p>Security fixes go into the 9.x line. Older versions should upgrade.</p>
+
+    <h2>Safe harbour</h2>
+    <p>If you act in good faith under this policy, we will not pursue legal action against you for your research. Good faith means you:</p>
+    <ul>
+      <li>test only your own installation, or systems you are authorised to test;</li>
+      <li>avoid privacy violations, data destruction and service disruption, and stop as soon as you reach data that is not yours;</li>
+      <li>give us reasonable time to fix the issue before you disclose it;</li>
+      <li>do not demand payment in exchange for withholding a report.</li>
+    </ul>
+    <p>We do not run a paid bug bounty at this time.</p>

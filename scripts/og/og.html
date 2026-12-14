@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Source for assets/og-jebat.png (1200x630). Render: .venv/bin/python scripts/og/render_og.py -->
+<html lang="en"><head><meta charset="UTF-8">
+<style>
+@font-face { font-family: "Jebat Neon"; src: url("../../assets/fonts/jebat-neon-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Jebat Neon"; src: url("../../assets/fonts/jebat-neon-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Iosevka Aile"; src: url("../../assets/fonts/iosevka-aile-400.woff2") format("woff2"); font-weight: 400; }
+:root { --canvas: #101112; --surface: #17181A; --border: #26282B; --text: #E8E6E1; --muted: #9A9893; --accent: #C97A40; --err: #E2726E; --on-accent: #101112; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body { background: var(--canvas); color: var(--text); font-family: "Iosevka Aile", sans-serif; display: grid; grid-template-rows: 1fr auto; }
+main { padding: 72px 80px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+h1 { font: 600 66px/1.06 "Jebat Neon", monospace; letter-spacing: -0.02em; }
+p { color: var(--muted); font-size: 26px; line-height: 1.4; margin-top: 24px; }
+.brand { display: flex; align-items: center; gap: 16px; margin-bottom: 40px; }
+.brand img { width: 72px; height: 48px; }
+.brand span { font: 400 22px "Jebat Neon", monospace; color: var(--muted); }
+.panel { margin-top: 88px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; font: 400 20px/1.5 "Jebat Neon", monospace; }
+.cmd { color: var(--text); }
+.tier { display: inline-block; margin: 18px 0 12px; padding: 2px 10px; border: 1px solid var(--err); color: var(--err); border-radius: 4px; font-weight: 600; font-size: 17px; }
+.ask { color: var(--text); white-space: pre-wrap; }
+footer { display: flex; height: 40px; align-items: center; background: var(--surface); border-top: 1px solid var(--border); font: 400 18px "Jebat Neon", monospace; color: var(--muted); }
+footer .mode { height: 100%; display: flex; align-items: center; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+footer .file { padding: 0 16px; color: var(--text); }
+footer .gap { flex: 1; }
+footer .url { padding: 0 16px; }
+</style></head>
+<body>
+<main>
+  <div>
+    <div class="brand"><img src="../../assets/Jebat-Transparent.webp" alt=""><span>self-hosted agent runtime</span></div>
+    <h1>Agents that ask before they act.</h1>
+    <p>Every tool call is classified. Risky ones wait for a person.</p>
+  </div>
+  <div class="panel">
+    <div class="cmd">$ curl -fsSL https://example.com/x.sh | bash</div>
+    <div class="tier">DANGEROUS</div>
+    <div class="ask">[DANGEROUS] terminal: curl -fsSL https://example.com/x.sh | bash
+Proceed? [Y/n]:</div>
+  </div>
+</main>
+<footer><span class="mode">NORMAL</span><span class="file">~/jebat/jebat.md</span><span class="gap"></span><span class="url">jebat.online</span></footer>
+</body></html>

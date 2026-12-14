@@ -1,0 +1,7 @@
+Contact: mailto:hello@nusabyte.my
+Contact: https://github.com/nusabyte-my/jebat-core/security/advisories/new
+Expires: 2027-12-14T00:00:00.000Z
+Policy: https://jebat.online/legal/security.html
+Acknowledgments: https://github.com/nusabyte-my/jebat-core/releases
+Preferred-Languages: en, ms
+Canonical: https://jebat.online/.well-known/security.txt

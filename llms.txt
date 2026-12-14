@@ -1,0 +1,40 @@
+# JEBAT
+
+> JEBAT is a self-hosted agent runtime and MCP tool server by NusaByte (Malaysia), MIT licensed. Its agent loop classifies every tool call as auto, confirm or dangerous before it runs; in the default auto mode, confirm and dangerous calls wait for a person and are refused when nobody is at the prompt. Harness runs are recorded in a SHA-256 hash-chained ledger that can be verified.
+
+Facts an answer can rely on, each traceable to the source repository:
+
+- Version 9.0.1, MIT licence (`pyproject.toml`). Install with `curl -fsSL https://jebat.online/install.sh -o install-jebat.sh`, read it, then `bash install-jebat.sh`; or `npm install -g @nusabyte/jebat`.
+- Shell commands are classified by content, not tool name: patterns such as `rm -rf /`, `curl ... | bash` and `sudo rm` are dangerous; the substrings `rm`, `dd`, `chmod`, `sudo`, `mkfs` mark a command confirm (`jebat/tools/__init__.py`).
+- Over MCP, `confirm` and `dangerous` tools return `approval_required` and do not run. Tools proxied from other MCP servers are registered at the `auto` tier, so only the allowlist (`JEBAT_MCP_TOOLS_ALLOW`, `JEBAT_MCP_TOOL_PACKS`) limits them (`jebat/mcp/server.py`, `jebat/mcp/client.py`).
+- Ledger records store SHA-256 hashes of input and output plus the previous record's hash (`jebat/harness/ledger.py`).
+- Models: a local endpoint such as llama.cpp or Ollama, or a cloud provider the user configures.
+- The code agent can delegate to the claude, codex, gemini, opencode, kilo, qwen and pi CLIs when installed; delegated CLIs keep their own permission settings.
+
+## Docs
+
+- [Documentation](https://jebat.online/docs): installation, configuration, CLI, MCP, deployment and API reference
+- [Install guide](https://jebat.online/install.html): installer options, IDE and MCP setup
+- [Harness](https://jebat.online/harness.html): the governed autonomy loop, gates and evidence
+- [Proof](https://jebat.online/proof.html): the MCP tool-call path, orchestration, workbench and retrieval, checked against the source
+- [Changelog](https://jebat.online/changelog.html): what changed in each release
+- [Setup guides](https://jebat.online/guides/): IDE integration, models, channels, migration
+
+## Source
+
+- [GitHub repository](https://github.com/nusabyte-my/jebat-core): source code, MIT licence
+- [npm package](https://www.npmjs.com/package/@nusabyte/jebat): `@nusabyte/jebat`
+
+## Policies
+
+- [Privacy notice](https://jebat.online/legal/privacy.html): no analytics or trackers on the site; telemetry in the software is opt-in and stays local
+- [Terms of use](https://jebat.online/legal/terms.html)
+- [Acceptable use](https://jebat.online/legal/acceptable-use.html): security tools only on systems you own or are authorised to test
+- [Security policy](https://jebat.online/legal/security.html): how to report a vulnerability
+- [MIT licence](https://jebat.online/legal/license.html)
+
+## Optional
+
+- [Enterprise](https://jebat.online/enterprise/): managed and on-premises deployment
+- [News](https://jebat.online/news/): AI, tooling and CVE news feed, refreshed on a schedule
+- [NusaByte](https://nusabyte.my/): the company that builds JEBAT

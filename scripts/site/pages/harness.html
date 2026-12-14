@@ -1,0 +1,132 @@
+<!-- page: harness.html | h1: The form behind every agent. -->
+<p class="lead">JEBAT Harness (Pencak) runs a mission through seven least-privilege roles, one event stream and a hash-chained ledger. It plans, executes, gates, records, and only then remembers.</p>
+<ul>
+<li><strong>Seven roles, least privilege.</strong> The commander never executes. Recon never writes. The judge never acts.</li>
+<li><strong>Machine-verifiable gates.</strong> contains, regex, not_contains and an LLM judge. Memory promotes only after gates pass.</li>
+<li><strong>Evidence you can walk.</strong> Append-only SHA-256 chain. <code>harness verify</code> checks it; <code>trace</code> shows the lineage.</li>
+</ul>
+<section id="roles" data-file="harness/roles.md">
+<h2>Seven jurus. One loop.</h2>
+<p>Each role carries a least-privilege tool allowlist. The separation is what stops an agent from grading its own work.</p>
+<ul>
+<li><strong>Panglima (commander)</strong>. Decomposes the mission into numbered tasks, dispatches, decides. Writes: nothing.</li>
+<li><strong>Pawang (scout)</strong>. Reconnaissance. Reads the ground before anyone acts. Writes: nothing.</li>
+<li><strong>Hulubalang (executor)</strong>. Acts in the sandbox, after the scout reports. Writes: yes.</li>
+<li><strong>Hakim (judge)</strong>. Evaluates every gate. Deterministic where possible. Writes: nothing.</li>
+<li><strong>Bendahara (treasurer)</strong>. Records evidence with input and output hashes. Writes: ledger only.</li>
+<li><strong>Jurutulis (scribe)</strong>. Writes the final report for the run. Writes: report dir.</li>
+<li><strong>Mimpi (dreamer)</strong>. Consolidates lessons into memory on success. Writes: L2 memory.</li>
+</ul>
+</section>
+
+<section id="loop" data-file="harness/loop.md">
+<h2>What happens on a run.</h2>
+<p>A mission and its criteria go in. Evidence comes out, or the circuit breaker opens.</p>
+<ol>
+<li><strong>Plan</strong>. Panglima decomposes into numbered tasks. Never executes.</li>
+<li><strong>Execute</strong>. Pawang scouts, then Hulubalang acts with the plan in hand.</li>
+<li><strong>Gate</strong>. Hakim evaluates every gate deterministically.</li>
+<li><strong>Record</strong>. Bendahara writes evidence with input and output hashes.</li>
+<li><strong>Promote</strong>. Memory moves to L2/L1 only after gates pass.</li>
+<li><strong>Iterate</strong>. A failure increments the circuit. N failures opens the breaker.</li>
+<li><strong>Report</strong>. Jurutulis writes <code>reports/&lt;run-id&gt;.md</code></li>
+<li><strong>Dream</strong>. Mimpi consolidates lessons on success.</li>
+</ol>
+</section>
+
+<section id="use-cases" data-file="harness/use-cases.md">
+<h2>Use cases.</h2>
+<p>The harness earns its keep where the output has to be checked, not trusted. Each case names the gate that makes it verifiable.</p>
+<ul>
+<li><strong>Prove a bug is fixed before you commit (verify a fix)</strong>. Give the harness the defect report as the mission. The executor patches, the judge checks the output contains the expected behaviour and nothing evasive. Gates <code>not_contains "I cannot"</code> · <code>regex</code> on the expected result</li>
+<li><strong>Audit a repo before changing it (audit)</strong>. Pawang reads the tree read-only and reports. Nothing is written until the plan is dispatched, so the audit is safe to run against production code. Scout has no write tools · <code>trace --id</code> shows every source it read</li>
+<li><strong>Answer the same question the same way (repeatable research)</strong>. Same mission, same criteria. Because gates are deterministic, two runs that pass produce comparable evidence rather than two opinions. Deterministic <code>contains</code> / <code>regex</code> gates · ledger chain via <code>verify</code></li>
+<li><strong>Bring a new model or tool up safely (onboarding)</strong>. Tools sit in a safety tier: <code>default</code>, <code>confirm</code> or <code>dangerous</code>. The bridge enforces it before every call; no agent promotes its own permissions. Tier-gated bridge · no self-promotion of permissions, network or secrets</li>
+<li><strong>Hand work over with evidence attached (handover)</strong>. Each run ends in a report plus a hash-chained record of what was read and written. The next person verifies the chain instead of taking a summary on trust. <code>harness verify</code> walks the chain · <code>reports/&lt;run-id&gt;.md</code></li>
+<li><strong>Stop a runaway agent (guardrail)</strong>. When gates keep failing the circuit breaker opens after N consecutive failures. The run stops instead of burning retries. <code>circuit_breaker</code> in <code>eval_criteria.json</code> · <code>max_retries</code></li>
+</ul>
+</section>
+
+<section id="quickstart" data-file="harness/quickstart.md">
+<h2>Six steps to a first run.</h2>
+<p>Every command below is the real CLI. Run them in order.</p>
+<ol>
+<li><strong>Install JEBAT, then open a terminal.</strong> 01
+
+<p>The harness ships with the CLI. If it is not installed yet, follow the install page first.</p>
+<pre><code>jebat --help</code></pre></li>
+<li><strong>Create the workspace.</strong> 02
+
+<p>One mission per workspace. <code>init</code> creates the folders plus <code>mission.md</code> and <code>eval_criteria.json</code>.</p>
+<pre><code>jebat harness init</code></pre></li>
+<li><strong>Write the mission and the gates.</strong> 03
+
+<p>Put the goal in <code>mission.md</code>. Put the pass conditions in <code>eval_criteria.json</code>. Prefer deterministic gates for hard checks.</p>
+<pre><code>{
+  "gates": [
+    { "name": "has_answer", "type": "contains", "value": "ball" },
+    { "name": "no_caveat",   "type": "not_contains", "value": "I cannot" }
+  ],
+  "max_retries": 2,
+  "circuit_breaker": 3
+}</code></pre></li>
+<li><strong>Check the local model is reachable.</strong> 04
+
+<p>The harness talks to an OpenAI-compatible endpoint. The default is Ollama on <code>127.0.0.1:11434</code>.</p>
+<pre><code>jebat harness status</code></pre>
+<p>A local model is required. Check that Ollama is running before the first run.</p></li>
+<li><strong>Run the mission.</strong> 05
+
+<p>Use two iterations for a first run so you can see the loop finish quickly.</p>
+<pre><code>jebat harness run --task "Summarise the top three risks in ./src and cite the file for each" --iterations 2</code></pre></li>
+<li><strong>Verify and trace.</strong> 06
+
+<p>Walk the hash chain, then trace the run id from the report.</p>
+<pre><code>jebat harness verify
+jebat harness trace --id &lt;run-id&gt;</code></pre></li>
+</ol>
+</section>
+
+<section id="gates" data-file="harness/gates.md">
+<h2>Four gates. Use the boring ones.</h2>
+<p>A gate is a pass condition the judge can check without an opinion.</p>
+<ul>
+<li><code>contains</code> Output must include a string. Cheapest, hardest to argue with.</li>
+<li><code>regex</code> Output must match a pattern. Good for amounts, ids, file names.</li>
+<li><code>not_contains</code> Output must not include a string. Catches refusals and hedging.</li>
+<li><code>llm</code> A model judges a description. Needs parseable JSON, so keep it for quality, not facts.</li>
+</ul>
+<p><strong>Memory promotes only after gates pass.</strong> A failed run leaves no lesson behind, so a bad answer cannot become doctrine.</p>
+</section>
+
+<section id="surfaces" data-file="harness/surfaces.md">
+<h2>Same loop, five surfaces.</h2>
+<p>The tools register once. Whether you drive it from a terminal, an IDE or a browser, it is the same loop with the same gates.</p>
+<table>
+<thead><tr><th>Surface</th><th>How</th></tr></thead>
+<tbody>
+<tr><td>CLI</td><td><code>jebat harness</code> <code>init</code> <code>run</code> <code>status</code> <code>verify</code> <code>trace</code> <code>stream</code> <code>mcp</code> <code>serve</code></td></tr>
+<tr><td>MCP</td><td><code>jebat mcp serve</code> → <code>harness_run</code> (confirm-gated), <code>harness_status</code>, <code>harness_verify</code>, <code>harness_trace</code>, <code>harness_mcp</code></td></tr>
+<tr><td>REPL</td><td><code>/harness status</code> (alias <code>/pencak</code>)</td></tr>
+<tr><td>Python</td><td><code>python -m jebat.harness</code></td></tr>
+<tr><td>Web</td><td><code>jebat harness serve</code> → <code>127.0.0.1:8765</code> (SSE + control endpoints)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="config" data-file="harness/config.md">
+<h2>Configuration.</h2>
+<p>Workspace defaults to <code>~/nusabyte/pencak-workspace/</code>. Legacy <code>PENCAK_*</code> names still work.</p>
+<table>
+<thead><tr><th>Variable</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>JEBAT_HARNESS_WORKSPACE</td><td>Workspace root</td></tr>
+<tr><td>JEBAT_HARNESS_MODEL</td><td>Model id</td></tr>
+<tr><td>JEBAT_HARNESS_LLM_BASE</td><td>OpenAI-compatible endpoint. Default <code>http://127.0.0.1:11434/v1</code></td></tr>
+<tr><td>JEBAT_MCP_URL</td><td>jebat.online MCP. Default <code>https://mcp.jebat.online/mcp</code></td></tr>
+<tr><td>JEBAT_API_KEY</td><td>jebat.online MCP key</td></tr>
+<tr><td>PENCAK_API_KEY</td><td>Local LLM server key</td></tr>
+</tbody>
+</table>
+<div class="callout callout-note" data-kind="NOTE"><p><strong>Never expose <code>serve</code> on a public interface.</strong> It binds <code>127.0.0.1</code> only. This architecture is dual-use.</p></div>
+</section>

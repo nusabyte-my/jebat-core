@@ -1,0 +1,230 @@
+<!-- page: install.html | h1: Install JEBAT -->
+<p class="lead">Install the JEBAT CLI, and optionally the MCP server and the desktop app. Read the installer before you run it.</p>
+
+<section id="what-you-get" data-file="install/what-you-get.md">
+<h2>What You Get</h2>
+<p>The default install needs no Docker. Cloud models are optional: you can run local models only.</p>
+<ul>
+<li><strong>JEBAT CLI</strong>. Interactive REPL, one-shot chat, code generation, agent execution, Ultra-Think with 7 reasoning modes.</li>
+<li><strong>JEBAT Desktop</strong>. The Balai workspace as a native app (Tauri 2 + SolidJS, Linux / macOS / Windows): agents, channels, sandboxed Forge, inbox, ledger -- and a rail that opens the full WebUI dashboard in its own window.</li>
+<li><strong>MCP Server</strong>. 169 tools (registry count, 14 December 2026) over stdio, HTTP (port 8206), and Streamable HTTP. Works with VS Code, Cursor, Zed, Windsurf, JetBrains.</li>
+<li><strong>Memory System</strong>. 6-type memory with Ebbinghaus forgetting curves, Ghost DB vector search, working memory persistence.</li>
+<li><strong>Ultra-Loop</strong>. Autonomous agent loop: perception → cognition → memory → action → learning. Self-improves over time.</li>
+<li><strong>Cost Tracking</strong>. Per-iteration token cost tracking with provider-level pricing. Budget enforcement built-in.</li>
+<li><strong>6 Grafana Dashboards</strong>. Context budget, LLM health, agent orchestration, memory layers, MCP bus, system overview.</li>
+</ul>
+</section>
+
+<section id="install-profiles" data-file="install/install-profiles.md">
+<h2>Install Profiles</h2>
+<p>Choose what to install. All profiles include the core CLI.</p>
+<h3>Default <code>no flags</code></h3>
+<pre><code># Default install — CLI + inference stack
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh</code></pre>
+<ul>
+<li>JEBAT CLI (repl, chat, code, agent, think)</li>
+<li>Cloud and local model providers, including OpenAI, Anthropic, Google, OpenRouter, Ollama and llama.cpp</li>
+<li>Local inference stack (Ollama + llama.cpp)</li>
+<li>6-type memory system</li>
+<li>MCP tools over stdio</li>
+</ul>
+<h3>Mcp <code>--mcp</code></h3>
+<pre><code># CLI + MCP server for IDE integration
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh --mcp</code></pre>
+<ul>
+<li>Everything in default</li>
+<li>MCP server with HTTP endpoint on port 8206</li>
+<li>IDE config snippets (VS Code, Cursor, Zed, Windsurf)</li>
+<li>Streamable HTTP transport</li>
+</ul>
+<h3>Desktop <code>--desktop</code></h3>
+<pre><code># CLI + Desktop surface
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh --desktop</code></pre>
+<ul>
+<li>Everything in default</li>
+<li>JEBAT Desktop launcher (Balai workspace: agents, channels, Forge, inbox, ledger)</li>
+<li>The rail opens the full WebUI dashboard in its own window</li>
+<li>Native on Linux, macOS and Windows (Tauri 2)</li>
+</ul>
+<h3>All <code>--all</code></h3>
+<pre><code># Full install — CLI + MCP + Desktop + inference
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh --all</code></pre>
+<ul>
+<li>Everything in MCP profile</li>
+<li>Stealth-Dark WebUI (Desktop)</li>
+<li>Full inference stack</li>
+<li>All 6 Grafana dashboards</li>
+</ul>
+<h3>Minimal <code>--cli --no-inference</code></h3>
+<pre><code># CLI only — no inference stack
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh --cli --no-inference</code></pre>
+<ul>
+<li>JEBAT CLI only</li>
+<li>Use your own LLM provider (OpenAI, Anthropic, etc.)</li>
+<li>No local models downloaded</li>
+</ul>
+</section>
+
+<section id="npm-bunx" data-file="install/npm-bunx.md">
+<h2>npm / bunx</h2>
+<p>If you prefer Node.js package managers. Auto-bootstraps Python on first run.</p>
+<pre><code># npx (auto-installs Python core)
+npx @nusabyte/jebat repl
+
+# bunx
+bunx @nusabyte/jebat repl
+
+# Or install globally
+npm install -g @nusabyte/jebat
+jebat repl</code></pre>
+<pre><code># Preview what setup would do (changes nothing)
+npx @nusabyte/jebat setup --dry-run
+
+# CI / non-interactive
+npx @nusabyte/jebat setup --yes</code></pre>
+</section>
+
+<section id="installation-workflow" data-file="install/installation-workflow.md">
+<h2>Installation workflow</h2>
+<p>What <code>install.sh</code> does, in order. Each step is a <code>c_step</code> line in the script, so you can match this list against what you read with <code>less</code>.</p>
+<ol class="flow">
+<li class="step"><p class="cw-title">Preflight</p><p>Checks for git and Python 3.11 or newer, warns if Node is missing, and creates the install folders.</p></li>
+<li class="step"><p class="cw-title">Fetch source</p><p>Clones JEBAT Core from GitHub into <code>~/.local/jebat</code>, or updates it if it is already there. No <code>sudo</code>.</p></li>
+<li class="step"><p class="cw-title">Virtualenv</p><p>Creates a Python virtualenv for JEBAT, so system packages are left alone.</p></li>
+<li class="step"><p class="cw-title">Install CLI</p><p>Installs the <code>jebat</code> command into <code>~/.local/bin</code>.</p></li>
+<li class="step"><p class="cw-title">IDE pairing</p><p>Only with <code>--ide</code>: detects supported IDEs and merges a JEBAT MCP entry, keeping your other servers.</p></li>
+<li class="step"><p class="cw-title">Provider</p><p>Sets the default inference provider to the local router. Cloud providers stay off until you add a key.</p></li>
+<li class="step"><p class="cw-title">Surfaces</p><p>With <code>--mcp</code> or <code>--desktop</code>: configures the MCP server or the desktop app.</p></li>
+<li class="step"><p class="cw-title">Verify</p><p>Prints what was installed and the commands to check it, starting with <code>jebat status</code>.</p></li>
+</ol>
+<h3>The installer's own help</h3>
+<p class="meta">Recorded on 14 December 2026 by running <code>bash install.sh --help</code> in an empty home folder. It printed this and exited without changing anything. Verbatim, including the one-line installs in its header, which this site recommends against.</p>
+<figure class="term-shot">
+<figcaption class="win-bar"><span class="name">term://bash install.sh --help</span><span>exit 0</span></figcaption>
+<pre><span class="cmd">$ bash install.sh --help</span>
+#
+# JEBAT Core installer — Hermes-style bootstrap.
+# One script, three surfaces: CLI, Desktop, MCP. No sudo required.
+#
+#   curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash -s -- --desktop
+#   curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash -s -- --mcp
+#
+# Profiles:
+#   (default)      install the JEBAT CLI only
+#   --cli          CLI only (explicit)
+#   --desktop      CLI + Desktop surface (Tauri app)
+#   --mcp          CLI + MCP server (stdio + IDE config helper)
+#   --all          everything above
+#   --ide          detect supported IDEs and merge local JEBAT MCP config
+#   --ide=kiro     pair a specific IDE (kiro, cursor, vscode, windsurf)
+#   --no-ide       skip IDE detection and configuration (default for CI)
+#   --no-inference skip the local unified inference stack (Ollama/llama.cpp/router/OpenWebUI)
+#</pre>
+</figure>
+</section>
+
+<section id="requirements" data-file="install/requirements.md">
+<h2>Requirements</h2>
+<p>Minimal dependencies. Runs on almost anything.</p>
+<table>
+<thead>
+<tr><th>Requirement</th><th>Minimum</th><th>Recommended</th></tr>
+</thead>
+<tbody>
+<tr><td>Python</td><td>3.11+ (<code>requires-python</code> in pyproject.toml)</td><td>3.11 or newer</td></tr>
+<tr><td>Node.js (for npx)</td><td>18+ (<code>engines</code> in the npm package)</td><td>18 or newer</td></tr>
+<tr><td>RAM</td><td>2 GB</td><td>8 GB</td></tr>
+<tr><td>Disk</td><td>500 MB</td><td>2 GB</td></tr>
+<tr><td>OS</td><td>Linux, macOS, Windows (WSL2)</td></tr>
+</tbody>
+</table>
+<h3>Optional Dependencies</h3>
+<table>
+<thead>
+<tr><th>Tool</th><th>Purpose</th><th>Install</th></tr>
+</thead>
+<tbody>
+<tr><td>Ollama</td><td>Local LLM inference</td><td><code>curl -fsSL https://ollama.com/install.sh -o ollama-install.sh</code>, read it, then <code>sh ollama-install.sh</code></td></tr>
+<tr><td>Docker</td><td>Container deployment</td><td><code>apt install docker.io docker-compose</code></td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="ide-integration" data-file="install/ide-integration.md">
+<h2>IDE Integration</h2>
+<p>Connect JEBAT to your favorite IDE via MCP.</p>
+<pre><code># Generate IDE configs after install
+jebat mcp ide-config
+
+# Start MCP server (HTTP mode)
+jebat mcp serve --transport streamable-http --port 8206
+
+# Start MCP server (stdio mode — for IDE integration)
+jebat mcp serve</code></pre>
+<h3>VS Code / Cursor</h3>
+<pre><code>// .vscode/settings.json or Cursor MCP settings
+{
+  "mcpServers": {
+    "jebat": {
+      "command": "jebat",
+      "args": ["mcp", "serve"]
+    }
+  }
+}</code></pre>
+<h3>Claude Desktop</h3>
+<pre><code># macOS: ~/Library/Application Support/Claude/claude_desktop_config.json
+# Windows: %APPDATA%/Claude/claude_desktop_config.json
+{
+  "mcpServers": {
+    "jebat": {
+      "command": "jebat",
+      "args": ["mcp", "serve"]
+    }
+  }
+}</code></pre>
+</section>
+
+<section id="skills-tools" data-file="install/skills-tools.md">
+<h2>Skills & Tools</h2>
+<p>169 MCP tools (registry count, 14 December 2026). Everything is exposed over the MCP protocol.</p>
+<table>
+<thead>
+<tr><th>Category</th><th>Tools</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td>Code</td><td></td><td>read, write, patch, search, generate, review</td></tr>
+<tr><td>Terminal</td><td></td><td>exec, output, background</td></tr>
+<tr><td>File Ops</td><td></td><td>read, write, patch, search, list</td></tr>
+<tr><td>Memory</td><td></td><td>store, recall, search, stats</td></tr>
+<tr><td>Git</td><td></td><td>status, diff, commit, log</td></tr>
+<tr><td>Search</td><td></td><td>web, docs, codebase</td></tr>
+<tr><td>Browser</td><td></td><td>navigate, screenshot, extract</td></tr>
+<tr><td>Security</td><td></td><td>scan, audit, pentest, report</td></tr>
+<tr><td>Agent</td><td></td><td>delegate, swarm, branch, think, plan</td></tr>
+<tr><td>Session</td><td></td><td>history, search, export</td></tr>
+<tr><td>Config</td><td></td><td>show, set, providers, models</td></tr>
+<tr><td>System</td><td></td><td>status, health, version</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="repository" data-file="install/repository.md">
+<h2>Repository</h2>
+<p>Open source. MIT licensed. Self-hosted. Air-gapped.</p>
+<ul>
+<li><strong>GitHub</strong>. <a href="https://github.com/nusabyte-my/jebat-core">github.com/nusabyte-my/jebat-core</a></li>
+<li><strong>Website</strong>. <a href="https://jebat.online">jebat.online</a></li>
+<li><strong>npm</strong>. <a href="https://www.npmjs.com/package/@nusabyte/jebat">npmjs.com/package/@nusabyte/jebat</a></li>
+</ul>
+</section>
