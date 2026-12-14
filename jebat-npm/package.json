@@ -1,10 +1,11 @@
 {
   "name": "@nusabyte/jebat",
-  "version": "9.0.0",
-  "description": "JEBAT v9.0.0 npm launcher for the sovereign AI workstation. Bootstraps the JEBAT CLI from the official repository.",
+  "version": "9.0.1",
+  "mcpName": "io.github.nusabyte-my/jebat-core",
+  "description": "npm launcher for JEBAT, a self-hosted agent runtime and MCP server that holds risky tool calls for approval.",
   "type": "module",
   "bin": {
-    "jebat": "./bin/jebat.js"
+    "jebat": "bin/jebat.js"
   },
   "files": [
     "bin",
@@ -24,7 +25,10 @@
     "self-hosted",
     "orchestration",
     "pentest",
-    "repl"
+    "repl",
+    "mcp-server",
+    "agent-security",
+    "claude-code"
   ],
   "license": "MIT",
   "engines": {
@@ -41,7 +45,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/nusabyte-my/jebat-core.git",
+    "url": "git+https://github.com/nusabyte-my/jebat-core.git",
     "directory": "jebat-npm"
   },
   "bugs": {
