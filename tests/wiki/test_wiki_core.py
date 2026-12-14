@@ -248,3 +248,32 @@ def test_feedback_survives_evidence_version_remint() -> None:
         feedback = wiki.advice_feedback(r"D:\proj")
         assert feedback["by_record"][rid1] == "dismissed"
         assert feedback["by_title"]["Revalidate stale evidence"] == "dismissed"
+
+def test_lint_flags_orphans_broken_links_and_stale_pages(tmp_path, monkeypatch):
+    from jebat.features.wiki.wiki_core import WikiStore
+
+    store = WikiStore(wiki_dir=tmp_path / "wiki")
+    store.create_page("Hub", "Links to [[Spoke]] and [[Nowhere]]")
+    store.create_page("Spoke", "Points back at [[Hub]]")
+    store.create_page("Island", "Nothing links here, and it links nowhere")
+
+    out = store.lint(stale_days=0)
+
+    assert out["pages"] == 3
+    orphan_titles = {o["title"] for o in out["orphans"]}
+    assert "Island" in orphan_titles
+    assert "Hub" not in orphan_titles and "Spoke" not in orphan_titles
+    assert {"source": "Hub", "target": "Nowhere"} in out["broken_links"]
+    assert len(out["stale"]) == 3
+    assert out["counts"] == {"orphans": len(out["orphans"]), "broken_links": 1, "stale": 3}
+
+
+def test_lint_rejects_a_bad_threshold(tmp_path):
+    import pytest
+    from jebat.features.wiki.wiki_core import WikiStore
+
+    store = WikiStore(wiki_dir=tmp_path / "wiki")
+    with pytest.raises(ValueError):
+        store.lint(stale_days=-1)
+    with pytest.raises(ValueError):
+        store.lint(stale_days=True)
