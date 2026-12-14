@@ -4645,7 +4645,8 @@ def main():
         print("    mcp ide-config    Print IDE MCP config templates")
         print("    workflow list     List opt-in operator playbooks")
         print("    workflow show     Render guidance without running agents")
-        print("    learning          Analyze, dream, advise, search KB, and record feedback")
+        print("    learning          Analyze, dream (--dry-run shows what would change), advise, search KB, record feedback")
+        print("    wiki              Lint the wiki (orphans, broken links, stale pages), search, list")
         print("    status / doctor   Inspect local state / Agentix registry")
         print("    agentix           Solution catalog, runs, teams, and validation")
         print(f"    provider list       List providers")
@@ -4688,6 +4689,11 @@ def main():
         from jebat_cli_new.learning_command import run_learning_command
 
         return run_learning_command(args[1:])
+
+    if args[0] == "wiki":
+        from jebat_cli_new.wiki_command import run_wiki_command
+
+        return run_wiki_command(args[1:])
 
     if args[0] == "workflow":
         from jebat_cli_new.workflow_command import run_workflow_command

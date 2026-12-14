@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 SUBCOMMANDS = (
     "repl", "code", "agent", "chat", "think", "provider", "model",
-    "mcp", "config", "agentix", "learning", "workflow", "doctor", "workbench",
+    "mcp", "config", "agentix", "learning", "wiki", "workflow", "doctor", "workbench",
     "status", "webui", "tool", "tools", "init", "harness", "warkah", "sync",
 )
 
