@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- JEBAT landing v3: single scroll, dark bronze tokens from DESIGN.md.
+     Recorded CLI output only (assets/jebat-cli-captures.json, 2026-10-09). No invented metrics. -->
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JEBAT: your agents, on your machine</title>
+<meta name="description" content="JEBAT is a self-hosted agent runtime and MCP tool server. Run agent CLIs on hardware you own, keep project memory in your own SQLite, and gate every tool call before it runs." />
+<meta name="theme-color" content="#101112" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="JEBAT" />
+<meta property="og:title" content="JEBAT: your agents, on your machine" />
+<meta property="og:description" content="Self-hosted agent runtime and MCP tool server with explicit safety tiers and a hash-chained ledger." />
+<meta property="og:url" content="https://jebat.online/v3.html" />
+<meta property="og:image" content="https://jebat.online/assets/jebat-orchestration-og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="canonical" href="https://jebat.online/" />
+<link rel="icon" type="image/png" href="assets/favicon.png" />
+<link rel="apple-touch-icon" href="assets/jebat-app-icon.png" />
+<link rel="preload" href="assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="assets/jebat-v3.css?v=1" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav" aria-label="Primary">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="JEBAT home">
+      <picture><source type="image/webp" srcset="assets/Jebat-Transparent.webp"><img src="assets/Jebat-Transparent.png" alt="" width="72" height="48"></picture>
+      <span class="brand-ver">v9.0.0</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#gate">Governance</a></li>
+      <li><a href="#capabilities">Capabilities</a></li>
+      <li><a href="#memory">Memory</a></li>
+      <li><a href="#deploy">Deploy</a></li>
+      <li><a href="docs.html">Docs</a></li>
+    </ul>
+    <a class="btn btn-primary nav-cta" href="#install">Install</a>
+    <details class="mnav">
+      <summary aria-label="Open navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+      <div class="mnav-panel">
+        <a href="#gate">Governance</a><a href="#capabilities">Capabilities</a><a href="#memory">Memory</a><a href="#deploy">Deploy</a><a href="#install">Install</a><a href="docs.html">Docs</a><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener">GitHub</a>
+      </div>
+    </details>
+  </div>
+</nav>
+
+<main id="main" tabindex="-1">
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hero-note">Self-hosted · MCP in both directions · air-gappable · MIT</p>
+      <h1>Your agents.<br><span class="accent-text">Your machine.</span></h1>
+      <p class="lead">JEBAT runs the real agent CLIs, Claude Code, Codex and the rest, side by side on hardware you own. One daemon across every machine you link, memory in your own SQLite, and every tool call gated before it runs.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#install">Install on your machine</a>
+        <a class="btn btn-ghost" href="#gate">How a tool call is governed</a>
+      </div>
+    </div>
+
+    <figure class="term" aria-labelledby="term-caption">
+      <div class="term-bar">
+        <div class="term-tabs" role="tablist" aria-label="Recorded commands">
+          <button type="button" role="tab" id="tab-status" aria-controls="cap-status" aria-selected="true" data-cap="status">status</button>
+          <button type="button" role="tab" id="tab-workflow" aria-controls="cap-workflow" aria-selected="false" tabindex="-1" data-cap="workflow">workflows</button>
+          <button type="button" role="tab" id="tab-teams" aria-controls="cap-teams" aria-selected="false" tabindex="-1" data-cap="teams">teams</button>
+          <button type="button" role="tab" id="tab-learning" aria-controls="cap-learning" aria-selected="false" tabindex="-1" data-cap="learning">learning</button>
+        </div>
+        <button type="button" class="term-replay" id="term-replay">Replay</button>
+      </div>
+      <div class="term-body">
+        <div class="cap" role="tabpanel" id="cap-status" aria-labelledby="tab-status">
+          <pre><span class="prompt" aria-hidden="true">$ </span><span class="cmd">jebat status</span>
+<span class="out">JEBAT v8.4.0
+  providers    0 configured · active: (none)
+  agentix      0 deployed solutions · 0 recorded runs
+  sessions     0 saved</span></pre>
+        </div>
+        <div class="cap" role="tabpanel" id="cap-workflow" aria-labelledby="tab-workflow" hidden>
+          <pre><span class="prompt" aria-hidden="true">$ </span><span class="cmd">jebat workflow list</span>
+<span class="out">plan-act-verify-remember: Deliver a governed change from scope through runtime proof and durable memory.
+workflow-audit: Audit the complete operating path with evidence, gaps, and ranked fixes.
+quickwin-triage: Rank evidence-backed improvements by user impact, risk, and change size.
+spec-to-ship: Turn a feature request into observable acceptance and a verified vertical slice.
+release-readiness: Prepare a release with isolated verification, explicit deployment, and rollback gates.
+incident-response: Diagnose an incident, contain safely, and verify recovery without destroying evidence.
+dependency-upgrade: Upgrade a scoped dependency against current primary documentation and real compatibility checks.
+automation-readiness: Review an existing scheduled workflow for safe repeated execution before enabling it.
+session-handoff: Produce a compact continuation record backed by actual state and evidence.</span></pre>
+        </div>
+        <div class="cap" role="tabpanel" id="cap-teams" aria-labelledby="tab-teams" hidden>
+          <pre><span class="prompt" aria-hidden="true">$ </span><span class="cmd">jebat agentix teams</span>
+<span class="out">Teams (jebat agentix team run NAME "objective"):
+  go-to-market       marketing-strategist -> copy-writer -> seo-auditor -> ads-manager  [gate after ads-manager]
+  product-release    code-reviewer -> test-writer -> release-manager -> doc-writer  [gate after doc-writer]
+  security-review    osint-recon -> security-audit -> mcp-auditor -> dependency-auditor -> doc-writer</span></pre>
+        </div>
+        <div class="cap" role="tabpanel" id="cap-learning" aria-labelledby="tab-learning" hidden>
+          <pre><span class="prompt" aria-hidden="true">$ </span><span class="cmd">jebat learning --help</span>
+<span class="out">usage: jebat learning [-h] {analyze,dream,advise,status,search,feedback} ...
+
+Project-scoped AutoMimpi, SelfLearn, advisor, and KB commands.
+
+positional arguments:
+  {analyze,dream,advise,status,search,feedback}
+    analyze             Analyze active project evidence
+    dream               Consolidate active project evidence and persist a KB
+                        report
+    advise              Generate cited, deterministic advice; no model calls
+    status              Show dream and project KB status
+    search              Search project learning records
+    feedback            Record an explicit reviewer decision</span></pre>
+        </div>
+      </div>
+      <figcaption id="term-caption">Recorded output, not a live terminal. Captured 2026-10-09 in a disposable workspace with no providers, deployments or sessions configured.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section class="section" id="gate" aria-labelledby="gate-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="gate-title">What a tool call goes through.</h2>
+      <p>Every registered tool declares a safety tier. The gate enforces it in the CLI and over MCP, and the ledger records the call whether it ran or not.</p>
+    </div>
+    <ol class="pipeline">
+      <li><b>Agent</b><span>The request arrives from the CLI, an IDE over MCP, or a channel bot.</span></li>
+      <li><b>Allowlist + tier</b><span>The tool must be allowed for this profile. Its tier is read from the registry, not from the prompt.</span></li>
+      <li class="is-gate"><b>Gate</b><span>AUTO runs. CONFIRM and DANGEROUS pause for an operator decision.</span></li>
+      <li><b>tools/call</b><span>Sandboxed execution with path containment and SSRF validation on outbound URLs.</span></li>
+      <li><b>Ledger</b><span>The call is appended to a hash-chained record you can inspect later.</span></li>
+    </ol>
+    <div class="tiers" role="table" aria-label="Safety tiers">
+      <div role="row" class="tier-row tier-head"><span role="columnheader">Tier</span><span role="columnheader">What happens</span><span role="columnheader">Typical use</span></div>
+      <div role="row" class="tier-row"><span role="cell"><code class="t-auto">AUTO</code></span><span role="cell">Runs without a prompt and is logged.</span><span role="cell">Learning advisor queries</span></div>
+      <div role="row" class="tier-row"><span role="cell"><code class="t-confirm">CONFIRM</code></span><span role="cell">Waits for the operator to approve.</span><span role="cell">File writes, browser clicks, deleting a cron job</span></div>
+      <div role="row" class="tier-row"><span role="cell"><code class="t-danger">DANGEROUS</code></span><span role="cell">Needs explicit operator approval or override. Refused calls do not run.</span><span role="cell">Code execution, pentest scans</span></div>
+    </div>
+    <p class="note">Elevated modes can bypass the prompts. They have to be configured deliberately, and the ledger still records each call.</p>
+  </div>
+</section>
+
+<section class="section" id="capabilities" aria-labelledby="cap-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="cap-title">What ships in the box.</h2>
+      <p>Grouped by the job it does. Optional capabilities report why they are unavailable instead of failing silently.</p>
+    </div>
+    <div class="groups">
+      <section class="group" aria-labelledby="g-run">
+        <h3 id="g-run">Run</h3>
+        <dl>
+          <dt>Agent workstation</dt><dd>One REPL and one daemon across linked machines. Agents keep working after you close the app. Session resume and fork, slash commands, tool-call cards.</dd>
+          <dt>JEBAT Desktop</dt><dd>The same workstation as a native Tauri app for Linux, macOS and Windows, with agents, channels, an autonomy dial, inbox and ledger.</dd>
+          <dt>Agentix</dt><dd>Create, build, eval, deploy and run solutions from reflex, flow or lattice archetypes, with 30 specialist doctrines and declared team pipelines.</dd>
+          <dt>Browser and vision</dt><dd>A real browser the agent drives, headless or headed, plus image analysis routed through the same outbound URL validation.</dd>
+          <dt>Scheduling and channels</dt><dd>Cron tools for recurring work. One bot definition for Telegram, Discord, Slack, Signal, Matrix and WhatsApp.</dd>
+        </dl>
+      </section>
+      <section class="group" aria-labelledby="g-connect">
+        <h3 id="g-connect">Connect</h3>
+        <dl>
+          <dt>MCP, both directions</dt><dd>Serve every registered tool over stdio or stateless Streamable HTTP, and call other MCP servers as native tools. Revisions 2024-11-05 through 2026-07-28.</dd>
+          <dt>16 providers</dt><dd>OpenAI, Anthropic, Google, OpenRouter, llama.cpp, Ollama and OpenAI-compatible gateways, each with explicit key resolution and fallback chains.</dd>
+          <dt>Skills and plugins</dt><dd>Registry skills, generated skills and MCP-backed skills. Capability is added without editing the agent loop.</dd>
+          <dt>Config import</dt><dd><code>jebat config import</code> reads omp, opencode and Claude MCP configurations. Preview with <code>--dry-run</code>.</dd>
+        </dl>
+      </section>
+      <section class="group" aria-labelledby="g-guard">
+        <h3 id="g-guard">Guard</h3>
+        <dl>
+          <dt>Governed by default</dt><dd>AUTO, CONFIRM and DANGEROUS tiers, sandboxed execution and a hash-chained ledger.</dd>
+          <dt>Security ops</dt><dd>Scoped pentest profiles, CVE lookup, header and TLS checks for authorized assessments.</dd>
+          <dt>Cost control</dt><dd>A token governor, per-run cost tracking and provider usage metadata.</dd>
+          <dt>Air-gap deploy</dt><dd>Local models through llama.cpp and Ollama. Code and prompts stay on your network unless you send them.</dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="memory" aria-labelledby="mem-title">
+  <div class="wrap split">
+    <div class="sec-head">
+      <h2 id="mem-title">Keep the context. Know its limits.</h2>
+      <p>Memory lives in your own SQLite: working, episodic, semantic, procedural, emotional and prospective. Vector retrieval through Ghost DB is optional and runs offline on sqlite-vec.</p>
+    </div>
+    <dl class="facts">
+      <dt>Does the learning advisor call a model?</dt>
+      <dd>No. It analyzes recorded project evidence deterministically and cites the memory IDs and timestamps behind each piece of advice.</dd>
+      <dt>What does AutoMimpi change?</dt>
+      <dd>It consolidates selected project traces, extracts patterns and prunes weak memories, with a cooldown unless forced. A partial result means consolidation committed but a report failed to persist.</dd>
+      <dt>Is learning scoped?</dt>
+      <dd>Per project. <code>jebat learning status</code> and <code>search</code> show what was recorded, and <code>feedback</code> stores your decision on each suggestion.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="section" id="install" aria-labelledby="install-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="install-title">Install, then check it works.</h2>
+      <p>Read the installer before you run it. Printed configuration does not prove a connection, so confirm your IDE can list tools before running agents.</p>
+    </div>
+    <div class="install">
+      <div class="seg" role="tablist" aria-label="Install method">
+        <button type="button" role="tab" id="m-cli" aria-controls="install-panel" aria-selected="true" data-method="cli">Script</button>
+        <button type="button" role="tab" id="m-npx" aria-controls="install-panel" aria-selected="false" tabindex="-1" data-method="npx">npx</button>
+        <button type="button" role="tab" id="m-docker" aria-controls="install-panel" aria-selected="false" tabindex="-1" data-method="docker">Docker</button>
+        <button type="button" role="tab" id="m-ide" aria-controls="install-panel" aria-selected="false" tabindex="-1" data-method="ide">IDE config</button>
+      </div>
+      <div class="install-panel" id="install-panel" role="tabpanel" aria-labelledby="m-cli">
+        <p class="req" id="install-req"><strong>Requires:</strong> Python 3.11+ with venv support, Git, curl and Bash on Linux, macOS or WSL. The installer downloads dependencies and may provision local inference.</p>
+        <div class="code-wrap">
+          <pre class="code" id="install-cmd"># Download and inspect the installer before running it
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh --mcp
+
+# Check the local setup, then print your IDE configuration
+jebat doctor
+jebat mcp ide-config</pre>
+          <button type="button" class="btn btn-ghost copy" id="copy-install" aria-describedby="copy-status">Copy</button>
+        </div>
+        <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="deploy" aria-labelledby="deploy-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="deploy-title">Deploy where your data belongs.</h2>
+      <p>Self-hosting gives you control and gives you work. Pick the boundary that matches your threat model.</p>
+    </div>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <thead><tr><th scope="col">Option</th><th scope="col">Runs on</th><th scope="col">You operate</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Local</th><td>Your laptop or workstation, with local models through Ollama and llama.cpp</td><td>Install, model files, updates</td></tr>
+          <tr><th scope="row">Private VPS</th><td>Docker Compose stack with key-gated API, WebUI and MCP</td><td>TLS, network access, patching, backups, recovery</td></tr>
+          <tr><th scope="row">Managed by NusaByte</th><td>Your infrastructure, operated under a scoped proposal</td><td>The support scope agreed in your proposal</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">JEBAT is open-source software. Infrastructure, provider usage and support remain your costs, and configured cloud models or external tools can still send data out. Self-hosting alone does not establish regulatory compliance.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#install">Install JEBAT</a>
+      <a class="btn btn-ghost" href="https://nusabyte.my/contact">Discuss a deployment</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="wrap narrow">
+    <h2 id="faq-title">Questions.</h2>
+    <details><summary>What is JEBAT and how does it fit into my stack?</summary><p>A self-hosted agent runtime and MCP tool server. Use its CLI or connect an IDE, configure your providers, and keep project memory on your infrastructure.</p></details>
+    <details><summary>Can I operate without cloud models?</summary><p>Yes, after installing dependencies and local model files. Choose a local provider and disable network-dependent integrations. Verify outbound traffic before treating a deployment as air-gapped.</p></details>
+    <details><summary>Do I need agent teams to use the learning tools?</summary><p>No. Learning analysis, advice and KB search do not spawn agents. Agentix teams are an explicit path with declared members, budgets and human gates.</p></details>
+    <details><summary>Where is the previous landing page?</summary><p>The full page with every section is still at <a class="inline-link" href="index.html">the main site</a>.</p></details>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <p>Built and operated by <a class="inline-link" href="https://nusabyte.my/services">NusaByte IT Solutions</a>. MIT licensed.</p>
+    <ul>
+      <li><a href="docs.html">Docs</a></li>
+      <li><a href="install.html">Install guide</a></li>
+      <li><a href="news/index.html">News</a></li>
+      <li><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="assets/jebat-v3.js?v=1" defer></script>
+</body>
+</html>
