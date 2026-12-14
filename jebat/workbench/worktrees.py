@@ -12,6 +12,7 @@ git so the repo's worktree bookkeeping stays clean.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -166,6 +167,12 @@ def commit(worktree_id: str, message: Optional[str] = None) -> str:
     return rev.stdout.strip()
 
 
+def repo_key(repo: Any) -> str:
+    """Stable per-repo file key. Python's hash() is salted per process
+    (PYTHONHASHSEED), so it cannot name files or locks shared across processes."""
+    return hashlib.sha256(str(repo).encode("utf-8")).hexdigest()[:16]
+
+
 @contextmanager
 def _merge_lock(repo: Path):
     """One merge at a time per repo, across processes.
@@ -176,7 +183,7 @@ def _merge_lock(repo: Path):
     anything git replaces, and it lives in the workbench home so the repo
     itself stays clean.
     """
-    lock_path = workbench_home() / f"merge-{abs(hash(str(repo)))}.lock"
+    lock_path = workbench_home() / f"merge-{repo_key(repo)}.lock"
     fh = open(lock_path, "a+b")
     try:
         if os.name == "nt":
