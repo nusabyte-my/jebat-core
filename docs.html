@@ -1,664 +1,466 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>JEBAT v9.0 Documentation — Guides, Deployment &amp; API Reference</title>
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="JEBAT" />
-<meta property="og:title" content="JEBAT Documentation" />
-<meta property="og:description" content="Install, configure, and operate the JEBAT sovereign AI command layer — CLI, MCP, WebUI, and enterprise deployment." />
-<meta property="og:image" content="https://jebat.online/assets/Jebat-Transparent.png" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="description" content="Comprehensive JEBAT documentation: installation guides, deployment instructions, API reference, architecture overview, and operational playbooks for the sovereign AI platform." />
-<meta name="theme-color" content="#F7F4EE" />
-<link rel="icon" type="image/png" href="assets/favicon.png" />
-<link rel="apple-touch-icon" href="assets/jebat-app-icon.png" />
-<link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=keris" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-<style>
-/* Hallmark · pre-emit critique: P4 H4 E5 S4 R4 V4 — docs re-skin, jebat-creative light DNA (locked palette) */
-:root{
-  --jc-paper:#F7F4EE; --jc-card:#FFFFFF; --jc-ink:#141816; --jc-slate:#5B6560;
-  --jc-line:rgba(20,24,22,.10); --jc-copper:#C97A40; --jc-bara:#D58A4A;
-  --jc-pucuk:#2F6F55; --jc-pucuk-ink:#245744;
-  --jc-copper-soft:rgba(201,122,64,.10); --jc-copper-glow:rgba(201,122,64,.22);
-  --jc-grad:linear-gradient(135deg,#B26832 0%,#C97A40 48%,#D58A4A 100%);
-  --jc-sh-ink:0 12px 28px -12px rgba(20,24,22,.14);
-  --jc-ease:cubic-bezier(.22,.61,.36,1); --jc-dur:.18s;
-  --jc-display:'Poppins',sans-serif; --jc-body:'Lato',sans-serif; --jc-mono:'IBM Plex Mono',monospace;
-  --jc-s2:16px; --jc-s3:24px; --jc-s4:32px;
-  /* aliases for docs' legacy names */
-  --void:var(--jc-ink); --graphite:var(--jc-ink); --surface:var(--jc-card);
-  --surface-mid:var(--jc-card); --surface-bright:#F2EFE8;
-  --text:var(--jc-ink); --text-muted:var(--jc-slate);
-  --emerald:var(--jc-pucuk); --emerald-bright:var(--jc-pucuk-ink); --emerald-dim:rgba(47,111,85,.10);
-  --amber:var(--jc-bara); --amber-dim:rgba(213,138,74,.12);
-  --border-dim:var(--jc-line); --border-mid:rgba(20,24,22,.16); --border-bright:rgba(201,122,64,.5);
-  --font-display:var(--jc-display); --font-body:var(--jc-body); --font-mono:var(--jc-mono);
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEBAT documentation | JEBAT</title>
+<meta name="description" content="Install, configure, deploy and operate JEBAT: CLI, MCP, providers, memory, agents, security, API and troubleshooting.">
+<meta name="theme-color" content="#101112">
+<link rel="canonical" href="https://jebat.online/docs">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="JEBAT">
+<meta property="og:title" content="JEBAT documentation | JEBAT">
+<meta property="og:description" content="Install, configure, deploy and operate JEBAT: CLI, MCP, providers, memory, agents, security, API and troubleshooting.">
+<meta property="og:url" content="https://jebat.online/docs">
+<meta property="og:image" content="https://jebat.online/assets/og-jebat.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" href="assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/jebat-buffer.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "JEBAT documentation",
+   "url": "https://jebat.online/docs",
+   "inLanguage": "en",
+   "dateModified": "2026-12-14",
+   "about": {
+    "@type": "SoftwareApplication",
+    "name": "JEBAT",
+    "softwareVersion": "9.0.1"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "NusaByte IT Solutions",
+    "url": "https://nusabyte.my/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "JEBAT",
+     "item": "https://jebat.online/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "JEBAT documentation",
+     "item": "https://jebat.online/docs"
+    }
+   ]
+  }
+ ]
 }
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
-html{scroll-behavior:smooth;overflow-x:clip}
-body{font-family:var(--jc-body);color:var(--jc-ink);background:var(--jc-paper);line-height:1.65;overflow-x:clip}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;height:auto}
-.container{max-width:1200px;margin:0 auto;padding:0 var(--jc-s3)}
-
-/* ── NAV ── */
-nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(14px);background:rgba(247,244,238,.85);border-bottom:1px solid var(--jc-line)}
-.nav-inner{max-width:1200px;margin:0 auto;padding:0 var(--jc-s3);display:flex;align-items:center;justify-content:space-between;height:62px}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--jc-display);font-weight:700}
-.logo img{width:44px;height:auto;display:block;border-radius:10px}
-.logo-word{font-size:15px;letter-spacing:.02em}
-.logo-tag{font-family:var(--jc-mono);font-size:9px;color:var(--jc-copper);border:1px solid var(--jc-copper-glow);padding:2px 6px;border-radius:999px}
-.nav-links{display:flex;gap:var(--jc-s3);list-style:none;font-size:14px;font-weight:500}
-.nav-links a{color:var(--jc-slate);transition:color var(--jc-dur) var(--jc-ease)}
-.nav-links a:hover,.nav-links a.active{color:var(--jc-ink)}
-.nav-links a.active{border-bottom:2px solid var(--jc-copper);padding-bottom:4px}
-.nav-links a:focus-visible,.sidebar-link:focus-visible,.nav-cta:focus-visible{outline:2px solid var(--jc-copper);outline-offset:3px;border-radius:4px}
-.nav-separator{color:var(--jc-line)}
-.nav-actions{display:flex;align-items:center;gap:.75rem}
-.nav-cta{display:inline-flex;align-items:center;padding:9px 20px;background:var(--jc-grad);color:#fff;font-family:var(--jc-display);font-size:13px;font-weight:600;letter-spacing:.01em;border-radius:999px;border:none;box-shadow:0 2px 8px rgba(178,104,50,.28);transition:all var(--jc-dur) var(--jc-ease)}
-.nav-cta:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(178,104,50,.36);filter:brightness(1.06)}
-.nav-cta:active{transform:translateY(0);box-shadow:0 1px 4px rgba(178,104,50,.22)}
-.mobile-menu-btn{display:none;background:none;border:1px solid var(--jc-line);border-radius:10px;padding:8px 10px;cursor:pointer;color:var(--jc-ink)}
-nav.scrolled{box-shadow:0 1px 8px rgba(20,24,22,.08);border-bottom-color:transparent}
-@media(max-width:920px){.nav-links{display:none}.mobile-menu-btn{display:inline-flex}.nav-cta{display:none}.nav-links.open{display:flex;flex-direction:column;position:absolute;top:62px;left:0;right:0;background:var(--jc-paper);border-bottom:1px solid var(--jc-line);padding:12px var(--jc-s3);gap:4px;box-shadow:0 6px 16px rgba(20,24,22,.1);z-index:50}.nav-links.open li{list-style:none}.nav-links.open a{display:block;padding:10px 12px;border-radius:8px;font-size:15px}.nav-links.open a:hover{background:rgba(20,24,22,.04)}}
-
-/* ── HERO ── */
-.docs-hero{padding:72px 0 44px;border-bottom:1px solid var(--jc-line);background:linear-gradient(180deg,rgba(201,122,64,.06),transparent 70%)}
-.docs-hero h1{font-family:var(--jc-display);font-size:clamp(28px,4vw,42px);font-weight:700;letter-spacing:-.03em;margin-bottom:12px}
-.docs-hero p{color:var(--jc-slate);font-size:15px;max-width:640px;line-height:1.7}
-.docs-hero .badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--jc-mono);font-size:10px;color:var(--jc-pucuk-ink);background:rgba(47,111,85,.1);border:1px solid rgba(47,111,85,.25);padding:4px 12px;margin-bottom:14px;border-radius:999px;text-transform:uppercase;letter-spacing:1px}
-.search-bar{margin-top:22px;max-width:440px;position:relative}
-.search-bar input{width:100%;padding:12px 14px;font-family:var(--jc-body);font-size:14px;color:var(--jc-ink);background:var(--jc-card);border:1px solid var(--jc-line);border-radius:12px;box-shadow:0 1px 3px rgba(20,24,22,.05)}
-.search-bar input:focus{outline:2px solid var(--jc-copper);outline-offset:1px;border-color:transparent}
-.search-bar i,.search-bar .fa-magnifying-glass{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--jc-slate)}
-
-/* ── LAYOUT: sidebar + content ── */
-.docs-layout{max-width:1200px;margin:0 auto;padding:var(--jc-s4) var(--jc-s3);display:grid;grid-template-columns:250px minmax(0,1fr);gap:var(--jc-s4);align-items:start}
-.toc{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow-y:auto;padding:4px 0 4px 12px;border-left:1px solid var(--jc-line);font-size:12px}
-.toc-title{font-family:var(--jc-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--jc-copper);margin-bottom:8px}
-.toc a{display:block;padding:3px 0;color:var(--jc-slate);line-height:1.35}
-.toc a:hover,.toc a.on{color:var(--jc-ink)}
-.toc a.h3{padding-left:12px;font-size:11px;opacity:.85}
-.anchor{margin-left:6px;color:var(--jc-copper);opacity:0;font-weight:400;text-decoration:none}
-h2:hover .anchor,h3:hover .anchor{opacity:1}
-.kbd{font-family:var(--jc-mono);font-size:.85em;border:1px solid var(--jc-line);border-radius:4px;padding:0 4px}
-figure.mermaid{background:var(--jc-card);border:1px solid var(--jc-line);border-radius:12px;padding:12px;overflow-x:auto;margin:12px 0}
-.sidebar{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow-y:auto;border:1px solid var(--jc-line);border-radius:14px;background:var(--jc-card);padding:var(--jc-s2);box-shadow:0 1px 3px rgba(20,24,22,.05)}
-.sidebar-group{margin-bottom:14px}
-.sidebar-group:last-child{margin-bottom:0}
-.sidebar-title{font-family:var(--jc-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--jc-copper);padding:8px 10px 6px}
-.sidebar-link{display:block;padding:7px 10px;border-radius:8px;font-size:13px;color:var(--jc-slate);transition:all var(--jc-dur) var(--jc-ease)}
-.sidebar-link:hover{color:var(--jc-ink);background:rgba(20,24,22,.04)}
-.sidebar-link.active{color:var(--jc-ink);background:var(--jc-copper-soft);border-left:3px solid var(--jc-copper);padding-left:7px}
-.content{min-width:0}
-.content section{padding:26px 0;border-bottom:1px dashed var(--jc-line)}
-.content section:last-child{border-bottom:none}
-@media(min-width:1280px){.docs-layout{grid-template-columns:250px minmax(0,1fr) 200px}}
-@media(max-width:1279px){.toc{display:none}}
-@media(max-width:920px){.docs-layout{grid-template-columns:1fr}.sidebar{position:static;max-height:none}}
-
-/* ── TYPOGRAPHY ── */
-.content h2{font-family:var(--jc-display);font-weight:700;font-size:clamp(20px,2.6vw,28px);letter-spacing:-.02em;margin:6px 0 14px;padding-top:8px;scroll-margin-top:80px}
-.content h2::before{content:"";display:block;width:26px;height:3px;border-radius:2px;background:var(--jc-grad);margin-bottom:12px}
-.content h3{font-family:var(--jc-display);font-weight:600;font-size:16.5px;margin:22px 0 8px;color:var(--jc-ink)}
-.content p{color:var(--jc-slate);font-size:14.5px;margin:10px 0}
-.content ul,.content ol{margin:10px 0 10px 22px;color:var(--jc-slate);font-size:14.5px}
-.content li{margin:5px 0}
-.content strong{color:var(--jc-ink)}
-.content a{color:var(--jc-pucuk-ink);border-bottom:1px solid rgba(47,111,85,.3)}
-.content a:hover{border-bottom-color:var(--jc-pucuk)}
-
-/* ── CODE ── */
-pre{position:relative;background:#0A0D0B;color:#C9D1CB;font-family:var(--jc-mono);font-size:12.5px;line-height:1.7;border-radius:12px;padding:16px 18px;margin:14px 0;overflow-x:auto;box-shadow:var(--jc-sh-ink)}
-pre .comment{color:#7A847E}
-pre .cmd{color:#E1A06F}
-pre .highlight{color:#8FD3B8}
-code{font-family:var(--jc-mono);font-size:.92em;color:var(--jc-ink);background:rgba(20,24,22,.06);padding:2px 6px;border-radius:5px}
-pre code{background:none;padding:0;color:inherit}
-
-/* ── TABLES ── */
-table{width:100%;border-collapse:collapse;background:var(--jc-card);border:1px solid var(--jc-line);border-radius:12px;overflow:hidden;margin:14px 0;box-shadow:0 1px 3px rgba(20,24,22,.05)}
-th{background:var(--jc-ink);color:#fff;font-family:var(--jc-mono);font-size:10.5px;letter-spacing:.1em;text-align:left;padding:10px 14px;font-weight:500}
-td{padding:10px 14px;font-size:13px;border-top:1px solid var(--jc-line);color:var(--jc-slate);vertical-align:top}
-td code{white-space:nowrap}
-tbody tr:hover td{background:rgba(201,122,64,.04)}
-@media(max-width:640px){table,tbody,tr,td{display:block;width:100%}thead{display:none}tr{border-bottom:1px solid var(--jc-line);padding:8px 0}td{border:none}}
-
-/* ── CALLOUTS ── */
-.info-box,.note,.tip,.warning{border-radius:0 12px 12px 0;padding:13px 16px;margin:14px 0;font-size:13.5px;line-height:1.7;border-left:4px solid var(--jc-copper);background:var(--jc-copper-soft);color:var(--jc-slate)}
-.note{border-left-color:var(--jc-copper);background:var(--jc-copper-soft)}
-.tip{border-left-color:var(--jc-pucuk);background:rgba(47,111,85,.08)}
-.warning{border-left-color:#B3261E;background:rgba(179,38,30,.06)}
-.info-box strong,.note strong,.tip strong,.warning strong{color:var(--jc-ink)}
-
-/* ── CARDS ── */
-.card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--jc-s2);margin:14px 0}
-.card{position:relative;background:var(--jc-card);border:1px solid var(--jc-line);border-radius:14px;padding:18px;transition:transform var(--jc-dur) var(--jc-ease),box-shadow var(--jc-dur) var(--jc-ease)}
-.card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--jc-copper)}
-.card:hover{transform:translateY(-2px);box-shadow:var(--jc-sh-ink)}
-.card-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--jc-copper-soft);color:var(--jc-copper);margin-bottom:10px}
-.card h3{margin:0 0 6px}
-.card p{font-size:13.5px;margin:0}
-@media(max-width:640px){.card-grid{grid-template-columns:1fr}}
-
-/* ── FOOTER ── */
-footer{border-top:1px solid var(--jc-line);padding:36px 0 28px;margin-top:var(--jc-s4)}
-.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1200px;margin:0 auto;padding:0 var(--jc-s3)}
-.foot .brand{display:flex;align-items:center;gap:10px;font-family:var(--jc-display);font-weight:700;font-size:14px;color:var(--jc-ink)}
-.foot .brand img{width:44px;height:auto;border-radius:10px}
-.foot-links{display:flex;gap:var(--jc-s3);font-size:13px}
-.foot-links a{color:var(--jc-slate);transition:color var(--jc-dur) var(--jc-ease)}
-.foot-links a:hover{color:var(--jc-copper)}
-.foot .mono{font-family:var(--jc-mono);font-size:11px;color:var(--jc-slate);letter-spacing:.02em}
-@media(max-width:640px){.foot{flex-direction:column;align-items:flex-start;gap:12px}.foot-links{flex-wrap:wrap;gap:12px}}
-
-/* misc */
-.arrow{color:var(--jc-copper);font-family:var(--jc-mono)}
-.highlight{color:var(--jc-pucuk-ink)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>
+</script>
 </head>
 <body>
-
-<!-- NAV -->
-<nav>
-<div class="nav-inner">
-  <a href="/" class="logo" aria-label="JEBAT Home"><picture><source type="image/webp" srcset="assets/Jebat-Transparent-ink.webp"><img src="assets/Jebat-Transparent-ink.png" alt="JEBAT" width="44" height="30"></picture><span class="logo-word">JEBAT</span><span class="logo-tag">v9.0.0</span></a>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="/">Home</a></li>
-    <li><a href="/docs" class="active" aria-current="page">Docs</a></li>
-    <li class="nav-separator" aria-hidden="true"></li>
-    <li><a href="/#compare">Compare</a></li>
-    <li><a href="/#deploy">Deploy</a></li>
-    <li><a href="https://github.com/nusabyte-my/jebat-core" target="_blank" rel="noopener">GitHub</a></li>
-  </ul>
-  <div class="nav-actions">
-    <a class="nav-cta" href="https://github.com/nusabyte-my/jebat-core" target="_blank" rel="noopener">Get JEBAT</a>
-    <button class="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-controls="navLinks" aria-expanded="false" onclick="const open=document.getElementById('navLinks').classList.toggle('open'); this.setAttribute('aria-expanded', String(open));"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-  </div>
-</div>
-</nav>
-
-<!-- HERO -->
-<section class="docs-hero">
-<div class="container">
-  <div class="badge"><i class="fa-solid fa-book"></i> Documentation Portal</div>
-  <h1>JEBAT Documentation</h1>
-  <p>Installation guides, deployment playbooks, LLM provider configuration, memory systems, agent orchestration, MCP integration, security, API reference, architecture, CLI commands, and troubleshooting for the sovereign AI platform.</p>
-  <div class="search-bar">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <input type="text" id="docSearch" placeholder="Search documentation...  ( / )" oninput="filterDocs()" aria-label="Search documentation" />
-  </div>
-</div>
-</section>
-
-<!-- MAIN LAYOUT -->
-<div class="container">
-<div class="docs-layout">
-
-<!-- SIDEBAR -->
-<aside class="sidebar">
-  <div class="sidebar-group">
-    <div class="sidebar-title">Getting Started</div>
-    <a href="#quickstart" class="sidebar-link active">Quick Start</a>
-    <a href="#installation" class="sidebar-link">Installation</a>
-    <a href="#configuration" class="sidebar-link">Configuration</a>
-  </div>
-  <div class="sidebar-group">
-    <div class="sidebar-title">Deployment</div>
-    <a href="#deploy-local" class="sidebar-link">Local Development</a>
-    <a href="#deploy-docker" class="sidebar-link">Docker</a>
-    <a href="#deploy-vps" class="sidebar-link">VPS Production</a>
-    <a href="#deploy-airgap" class="sidebar-link">Air-Gapped</a>
-  </div>
-  <div class="sidebar-group">
-    <div class="sidebar-title">Guides</div>
-    <a href="#guide-llm" class="sidebar-link">LLM Providers</a>
-    <a href="#guide-memory" class="sidebar-link">Memory System</a>
-    <a href="#guide-agents" class="sidebar-link">Agent Orchestration</a>
-    <a href="#guide-mcp" class="sidebar-link">MCP Integration</a>
-    <a href="#guide-security" class="sidebar-link">Security &amp; RBAC</a>
-  </div>
-  <div class="sidebar-group">
-    <div class="sidebar-title">Reference</div>
-    <a href="#api-reference" class="sidebar-link">API Reference</a>
-    <a href="#architecture" class="sidebar-link">Architecture</a>
-    <a href="#cli-commands" class="sidebar-link">CLI Commands</a>
-    <a href="#troubleshooting" class="sidebar-link">Troubleshooting</a>
-  </div>
-</aside>
-
-<!-- CONTENT -->
-<main class="content" id="docContent">
-
-<div class="info-box note">
-  <strong>ℹ️ Version:</strong> This page documents JEBAT <strong>9.0.0</strong> (the
+<a class="skip" href="#main">Skip to content</a>
+<header class="tabline">
+  <a class="brand" href="" aria-label="JEBAT home"><img src="assets/Jebat-Transparent.webp" alt="" width="45" height="30"></a>
+  <button type="button" class="tree-toggle" id="tree-toggle" aria-controls="tree" aria-expanded="true" hidden><span aria-hidden="true">▤</span><span class="sr-only">Toggle file tree</span></button>
+  <nav aria-label="Primary" class="buffers-nav">
+    <ul class="buffers">
+      <li><a href="./"><span class="bufnr" aria-hidden="true">1</span><span class="ic" aria-hidden="true">&#xE62B;</span>jebat.md</a></li>
+      <li><a href="docs" aria-current="page"><span class="bufnr" aria-hidden="true">2</span><span class="ic" aria-hidden="true">&#xF02D;</span>docs</a></li>
+      <li><a href="install.html"><span class="bufnr" aria-hidden="true">3</span><span class="ic" aria-hidden="true">&#xF120;</span>install</a></li>
+      <li><a href="harness.html"><span class="bufnr" aria-hidden="true">4</span><span class="ic" aria-hidden="true">&#xF132;</span>harness</a></li>
+      <li><a href="proof.html"><span class="bufnr" aria-hidden="true">5</span><span class="ic" aria-hidden="true">&#xF00C;</span>proof</a></li>
+      <li><a href="news/"><span class="bufnr" aria-hidden="true">6</span><span class="ic" aria-hidden="true">&#xF1EA;</span>news</a></li>
+      <li><a href="legal/"><span class="bufnr" aria-hidden="true">7</span><span class="ic" aria-hidden="true">&#xF495;</span>legal</a></li>
+      <li><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener"><span class="bufnr" aria-hidden="true">8</span><span class="ic" aria-hidden="true">&#xF09B;</span>github</a></li>
+    </ul>
+  </nav>
+  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.0.1</a><a class="btn btn-primary" href="#install">Install</a></div>
+</header>
+<div class="nv-layout" id="layout">
+  <nav class="tree" id="tree" aria-label="Files">
+    <p class="tree-title" aria-hidden="true">~/jebat/</p>
+    <ul>
+      <li><a href="./"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>jebat<span class="ext">.md</span></a></li>
+      <li><a href="docs" aria-current="page"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>docs/</a><ul><li><span class="dir"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>getting started/</span><ul><li><a href="#quickstart"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>quickstart<span class="ext">.md</span></a></li><li><a href="#installation"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>installation<span class="ext">.md</span></a></li><li><a href="#configuration"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>configuration<span class="ext">.md</span></a></li></ul></li><li><span class="dir"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>deployment/</span><ul><li><a href="#deploy-local"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>deploy-local<span class="ext">.md</span></a></li><li><a href="#deploy-docker"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>deploy-docker<span class="ext">.md</span></a></li><li><a href="#deploy-vps"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>deploy-vps<span class="ext">.md</span></a></li><li><a href="#deploy-airgap"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>deploy-airgap<span class="ext">.md</span></a></li></ul></li><li><span class="dir"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>guides/</span><ul><li><a href="#guide-llm"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>guide-llm<span class="ext">.md</span></a></li><li><a href="#guide-memory"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>guide-memory<span class="ext">.md</span></a></li><li><a href="#guide-agents"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>guide-agents<span class="ext">.md</span></a></li><li><a href="#guide-mcp"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>guide-mcp<span class="ext">.md</span></a></li><li><a href="#guide-security"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>guide-security<span class="ext">.md</span></a></li></ul></li><li><span class="dir"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>reference/</span><ul><li><a href="#api-reference"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>api-reference<span class="ext">.md</span></a></li><li><a href="#architecture"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>architecture<span class="ext">.md</span></a></li><li><a href="#cli-commands"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>cli-commands<span class="ext">.md</span></a></li><li><a href="#troubleshooting"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>troubleshooting<span class="ext">.md</span></a></li></ul></li></ul></li>
+      <li><a href="install.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>install/</a></li>
+      <li><a href="harness.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>harness/</a></li>
+      <li><a href="proof.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>proof/</a></li>
+      <li><a href="legal/"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>legal/</a></li>
+      <li><a href="news/"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>intel/</a><ul><li><a href="news/cve/"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-kev" aria-hidden="true">&#xF188;</span>cve</a></li><li><a href="news/news/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF1EA;</span>news</a></li><li><a href="news/ai/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF06A9;</span>ai</a></li><li><a href="news/tools/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF0AD;</span>tools</a></li><li><a href="news/ideas/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF0EB;</span>ideas</a></li><li><a href="news/hands_on/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF120;</span>hands_on</a></li></ul></li>
+      <li><a href="changelog.html"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>CHANGELOG<span class="ext">.md</span></a></li>
+      <li><a href="legal/license.html"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF495;</span>LICENSE</a></li>
+    </ul>
+  </nav>
+  <main id="main" class="buffer" tabindex="-1">
+    <div class="winbar" aria-hidden="true"><span>~/jebat/docs</span><span class="crumb-sep">›</span><span class="crumb-cur" id="winbar-cur">docs/README.md</span></div>
+    <section class="buf" id="top" data-file="docs/README.md" aria-labelledby="page-title">
+      <div class="md">
+        <h1 id="page-title"><span class="mk" aria-hidden="true">#</span>JEBAT documentation</h1>
+<p class="lead">Installation guides, deployment playbooks, LLM provider configuration, memory systems, agent orchestration, MCP integration, security, API reference, architecture, CLI commands, and troubleshooting for JEBAT.</p>
+<div class="callout callout-note"><p class="callout-label" aria-hidden="true">&gt; [!NOTE]</p><p><span class="sr-only">Note: </span>This page documents JEBAT <strong>9.0.1</strong> (the
   <code>jebat</code> Python package) and MCP protocol revision
   <strong>2026-07-28</strong>. Every command, route and count below was checked
   against the running codebase — see <a href="#cli-commands">CLI Commands</a> for
-  which surface exposes what.
-</div>
-
-<!-- ═══════════════ QUICK START ═══════════════ -->
-<section id="quickstart">
-<h2>Quick Start</h2>
+  which surface exposes what.</p></div>
+        <p class="meta">JEBAT 9.0.1. Press <kbd>/</kbd> to find a section, or use the file tree.</p>
+      </div>
+    </section>
+<section class="buf" id="quickstart" data-file="docs/getting-started/quickstart.md" aria-labelledby="quickstart-title">
+      <div class="md">
+<h2 id="quickstart-title"><span class="mk" aria-hidden="true">##</span>Quick Start</h2>
 <p>Get JEBAT running in a few minutes. Pick the path that matches how you want to use it:</p>
-
-<div class="card-grid">
-  <a href="#installation" class="card">
-    <div class="card-icon"><i class="fa-brands fa-npm"></i></div>
-    <h4>npm Launcher</h4>
-    <p><code>@nusabyte/jebat</code> bootstraps the Python core from the repo on first run. Needs Node + bash.</p>
-    <span class="arrow">Read guide →</span>
-  </a>
-  <a href="#guide-mcp" class="card">
-    <div class="card-icon"><i class="fa-solid fa-plug"></i></div>
-    <h4>MCP for your IDE</h4>
-    <p>Point Cursor, VS Code or Claude at the stdio server or the hosted endpoint. 165 tools.</p>
-    <span class="arrow">Read guide →</span>
-  </a>
-  <a href="#deploy-docker" class="card">
-    <div class="card-icon"><i class="fa-brands fa-docker"></i></div>
-    <h4>Docker Stack</h4>
-    <p>API, WebUI, TimescaleDB + pgvector, Redis, Prometheus and Grafana in one command.</p>
-    <span class="arrow">Read guide →</span>
-  </a>
-  <a href="#deploy-airgap" class="card">
-    <div class="card-icon"><i class="fa-solid fa-shield-halved"></i></div>
-    <h4>Air-Gapped</h4>
-    <p>Fully offline inference via Ollama or llama.cpp. Zero external calls.</p>
-    <span class="arrow">Read guide →</span>
-  </a>
-</div>
-
-<h3>Fastest path — bootstrap script</h3>
-<pre><span class="comment"># Installs the CLI into ~/.jebat, no sudo, creates its own venv</span>
-<span class="cmd">curl -fsSL https://jebat.online/install.sh | bash</span>
-<span class="cmd">jebat</span>          <span class="comment"># opens the interactive REPL</span></pre>
-
-<h3>npm launcher</h3>
-<pre><span class="comment"># The npm package is a thin launcher: it fetches and runs the Python core</span>
-<span class="cmd">npx @nusabyte/jebat</span>
-<span class="cmd">npx @nusabyte/jebat code "refactor this module"</span></pre>
-
-<div class="info-box tip">
-  <strong>💡 Headless / CI:</strong> pass <code>--yes --quiet</code> to the bootstrap so it
+<ul>
+<li><span class="mk" aria-hidden="true">-</span><a href="#installation"><strong>npm Launcher</strong></a>. <code>@nusabyte/jebat</code> bootstraps the Python core from the repo on first run. Needs Node + bash.</li>
+<li><span class="mk" aria-hidden="true">-</span><a href="#guide-mcp"><strong>MCP for your IDE</strong></a>. Point Cursor, VS Code or Claude at the stdio server or the hosted endpoint. 169 tools (registry count, 14 December 2026).</li>
+<li><span class="mk" aria-hidden="true">-</span><a href="#deploy-docker"><strong>Docker Stack</strong></a>. API, WebUI, TimescaleDB + pgvector, Redis, Prometheus and Grafana in one command.</li>
+<li><span class="mk" aria-hidden="true">-</span><a href="#deploy-airgap"><strong>Air-Gapped</strong></a>. Fully offline inference via Ollama or llama.cpp. Zero external calls.</li>
+</ul>
+<h3><span class="mk" aria-hidden="true">###</span>Fastest path — bootstrap script</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Installs the CLI into ~/.jebat, no sudo, creates its own venv
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh &amp;&amp; less install-jebat.sh
+bash install-jebat.sh
+jebat          # opens the interactive REPL</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>npm launcher</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># The npm package is a thin launcher: it fetches and runs the Python core
+npx @nusabyte/jebat
+npx @nusabyte/jebat code "refactor this module"</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<div class="callout callout-tip"><p class="callout-label" aria-hidden="true">&gt; [!TIP]</p><p><span class="sr-only">Tip: </span><strong>Headless / CI:</strong> pass <code>--yes --quiet</code> to the bootstrap so it
   never prompts:
-  <code>curl -fsSL https://jebat.online/install.sh | bash -s -- --yes --quiet</code>
-</div>
-</section>
+  <code>bash install-jebat.sh --yes --quiet</code> (after downloading and reading it)</p></div>
+      </div>
+    </section>
 
-<!-- ═══════════════ INSTALLATION ═══════════════ -->
-<section id="installation">
-<h2>Installation</h2>
+<section class="buf" id="installation" data-file="docs/getting-started/installation.md" aria-labelledby="installation-title">
+      <div class="md">
+<h2 id="installation-title"><span class="mk" aria-hidden="true">##</span>Installation</h2>
+<h3><span class="mk" aria-hidden="true">###</span>Prerequisites</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Requirement</th><th>Minimum</th><th>Recommended</th></tr></thead>
+<tbody>
+<tr><td>Python</td><td>3.11 (<code>requires-python</code> in pyproject.toml)</td><td>3.11 or newer</td></tr>
+<tr><td>Node.js (npm launcher only)</td><td>18 (<code>engines</code> in the npm package)</td><td>18 or newer</td></tr>
+<tr><td>bash (bootstrap + npm launcher)</td><td>4</td><td>Git Bash / WSL on Windows</td></tr>
+<tr><td>RAM (API only)</td><td>2 GB</td><td>8 GB</td></tr>
+<tr><td>RAM (local llama.cpp / Ollama)</td><td>8 GB</td><td>16 GB+</td></tr>
+<tr><td>Disk (code + deps)</td><td>1 GB</td><td>2 GB</td></tr>
+<tr><td>Disk (GGUF weights)</td><td>—</td><td>5–25 GB per model</td></tr>
+<tr><td>OS</td><td>Linux, macOS, Windows (WSL2 or Git Bash)</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Bootstrap script</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>curl -fsSL https://jebat.online/install.sh -o install-jebat.sh &amp;&amp; less install-jebat.sh
+bash install-jebat.sh
 
-<h3>Prerequisites</h3>
-<table>
-  <thead><tr><th>Requirement</th><th>Minimum</th><th>Recommended</th></tr></thead>
-  <tbody>
-    <tr><td>Python</td><td>3.10</td><td>3.12</td></tr>
-    <tr><td>Node.js (npm launcher only)</td><td>18</td><td>20+</td></tr>
-    <tr><td>bash (bootstrap + npm launcher)</td><td>4</td><td>Git Bash / WSL on Windows</td></tr>
-    <tr><td>RAM (API only)</td><td>2 GB</td><td>8 GB</td></tr>
-    <tr><td>RAM (local llama.cpp / Ollama)</td><td>8 GB</td><td>16 GB+</td></tr>
-    <tr><td>Disk (code + deps)</td><td>1 GB</td><td>2 GB</td></tr>
-    <tr><td>Disk (GGUF weights)</td><td>—</td><td>5–25 GB per model</td></tr>
-    <tr><td>OS</td><td colspan="2">Linux, macOS, Windows (WSL2 or Git Bash)</td></tr>
-  </tbody>
-</table>
+# Install flags (all optional)
+... | bash -s -- --cli             # CLI only (default)
+... | bash -s -- --mcp             # CLI + MCP server + IDE config helper
+... | bash -s -- --mcp-only        # MCP server only, skip CLI/inference
+... | bash -s -- --desktop         # CLI + Desktop surface (Tauri app)
+... | bash -s -- --all             # everything above
+... | bash -s -- --no-inference    # skip the local Ollama/llama.cpp stack
+... | bash -s -- --yes --quiet     # non-interactive (CI / headless)</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>From a clone (editable / development)</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>git clone https://github.com/nusabyte-my/jebat-core.git
+cd jebat-core
+python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -e .
 
-<h3>Bootstrap script</h3>
-<pre><span class="cmd">curl -fsSL https://jebat.online/install.sh | bash</span>
-
-<span class="comment"># Install flags (all optional)</span>
-<span class="cmd">... | bash -s -- --cli</span>             <span class="comment"># CLI only (default)</span>
-<span class="cmd">... | bash -s -- --mcp</span>             <span class="comment"># CLI + MCP server + IDE config helper</span>
-<span class="cmd">... | bash -s -- --mcp-only</span>        <span class="comment"># MCP server only, skip CLI/inference</span>
-<span class="cmd">... | bash -s -- --desktop</span>         <span class="comment"># CLI + Desktop surface (Tauri app)</span>
-<span class="cmd">... | bash -s -- --all</span>             <span class="comment"># everything above</span>
-<span class="cmd">... | bash -s -- --no-inference</span>    <span class="comment"># skip the local Ollama/llama.cpp stack</span>
-<span class="cmd">... | bash -s -- --yes --quiet</span>     <span class="comment"># non-interactive (CI / headless)</span></pre>
-
-<h3>From a clone (editable / development)</h3>
-<pre><span class="cmd">git clone https://github.com/nusabyte-my/jebat-core.git</span>
-<span class="cmd">cd jebat-core</span>
-<span class="cmd">python -m venv .venv &amp;&amp; source .venv/bin/activate</span>
-<span class="cmd">pip install -e .</span>
-
-<span class="comment"># Verify</span>
-<span class="cmd">python -c "import jebat_cli_new; print(jebat_cli_new.__version__)"</span>   <span class="comment"># -&gt; 9.0.0</span></pre>
-
-<div class="info-box warning">
-  <strong>⚠️ PyPI name collision:</strong> <code>pip install jebat</code> installs an
+# Verify
+python -c "import jebat_cli_new; print(jebat_cli_new.__version__)"   # -&gt; 9.0.1</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<div class="callout callout-warning"><p class="callout-label" aria-hidden="true">&gt; [!WARNING]</p><p><span class="sr-only">Warning: </span><strong> PyPI name collision:</strong> <code>pip install jebat</code> installs an
   <em>unrelated</em> package from PyPI. JEBAT is not published under that name —
-  always use the bootstrap script, the npm launcher, or an editable clone.
-</div>
-
-<h3>System dependencies (optional)</h3>
-<table>
-  <thead><tr><th>Tool</th><th>Purpose</th><th>Install</th></tr></thead>
-  <tbody>
-    <tr><td>Ollama</td><td>Local LLM inference</td><td><code>curl -fsSL https://ollama.com/install.sh | sh</code></td></tr>
-    <tr><td>llama.cpp</td><td>GGUF inference server</td><td>build from source, or via <code>install.sh</code></td></tr>
-    <tr><td>Docker</td><td>Container deployment</td><td><code>apt install docker.io docker-compose-plugin</code></td></tr>
-    <tr><td>PostgreSQL</td><td>Server memory / Ghost DB SQL</td><td>provided by the compose stack (TimescaleDB + pgvector)</td></tr>
-    <tr><td>Redis</td><td>Cache &amp; request log store</td><td>provided by the compose stack</td></tr>
-  </tbody>
-</table>
-
-<div class="info-box note">
-  <strong>ℹ️ No database required.</strong> The API runs in degraded mode without
+  always use the bootstrap script, the npm launcher, or an editable clone.</p></div>
+<h3><span class="mk" aria-hidden="true">###</span>System dependencies (optional)</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Tool</th><th>Purpose</th><th>Install</th></tr></thead>
+<tbody>
+<tr><td>Ollama</td><td>Local LLM inference</td><td><code>curl -fsSL https://ollama.com/install.sh -o ollama-install.sh</code>, read it, then <code>sh ollama-install.sh</code></td></tr>
+<tr><td>llama.cpp</td><td>GGUF inference server</td><td>build from source, or via <code>install.sh</code></td></tr>
+<tr><td>Docker</td><td>Container deployment</td><td><code>apt install docker.io docker-compose-plugin</code></td></tr>
+<tr><td>PostgreSQL</td><td>Server memory / Ghost DB SQL</td><td>provided by the compose stack (TimescaleDB + pgvector)</td></tr>
+<tr><td>Redis</td><td>Cache & request log store</td><td>provided by the compose stack</td></tr>
+</tbody>
+</table></div>
+<div class="callout callout-note"><p class="callout-label" aria-hidden="true">&gt; [!NOTE]</p><p><span class="sr-only">Note: </span><strong>ℹ No database required.</strong> The API runs in degraded mode without
   Postgres or Redis — both are opt-in via <code>JEBAT_DATABASE_ENABLED</code> and
   <code>JEBAT_REDIS_ENABLED</code> (default <code>false</code>). The agent memory
-  system persists to JSON files under <code>~/.jebat/memory</code> independently.
-</div>
-</section>
+  system persists to JSON files under <code>~/.jebat/memory</code> independently.</p></div>
+      </div>
+    </section>
 
-<!-- ═══════════════ CONFIGURATION ═══════════════ -->
-<section id="configuration">
-<h2>Configuration</h2>
+<section class="buf" id="configuration" data-file="docs/getting-started/configuration.md" aria-labelledby="configuration-title">
+      <div class="md">
+<h2 id="configuration-title"><span class="mk" aria-hidden="true">##</span>Configuration</h2>
 <p>JEBAT reads configuration from three layers, highest precedence first:</p>
-<table>
-  <thead><tr><th>Layer</th><th>Path</th><th>Notes</th></tr></thead>
-  <tbody>
-    <tr><td>Environment</td><td><code>~/.jebat/.env</code> / process env</td><td>overrides the YAML file</td></tr>
-    <tr><td>User config</td><td><code>~/.jebat/config.yaml</code></td><td>YAML, created on first run</td></tr>
-    <tr><td>Project config</td><td><code>.jebatrc</code></td><td>per-repository overrides</td></tr>
-  </tbody>
-</table>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Layer</th><th>Path</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Environment</td><td><code>~/.jebat/.env</code> / process env</td><td>overrides the YAML file</td></tr>
+<tr><td>User config</td><td><code>~/.jebat/config.yaml</code></td><td>YAML, created on first run</td></tr>
+<tr><td>Project config</td><td><code>.jebatrc</code></td><td>per-repository overrides</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Core environment variables</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Runtime identity
+JEBAT_VERSION=8.4.0
+JEBAT_ENV=production
+JEBAT_DEBUG=false
+JEBAT_LOG_LEVEL=INFO
 
-<h3>Core environment variables</h3>
-<pre><span class="comment"># Runtime identity</span>
-<span class="highlight">JEBAT_VERSION</span>=8.4.0
-<span class="highlight">JEBAT_ENV</span>=production
-<span class="highlight">JEBAT_DEBUG</span>=false
-<span class="highlight">JEBAT_LOG_LEVEL</span>=INFO
+# LLM routing
+JEBAT_LLM_PROVIDER=ollama
+JEBAT_LLM_MODEL=qwen2.5-coder:7b
+JEBAT_LLM_TEMPERATURE=0.2
+JEBAT_LLM_MAX_TOKENS=4096
+JEBAT_LLM_FALLBACKS=local
 
-<span class="comment"># LLM routing</span>
-<span class="highlight">JEBAT_LLM_PROVIDER</span>=ollama
-<span class="highlight">JEBAT_LLM_MODEL</span>=qwen2.5-coder:7b
-<span class="highlight">JEBAT_LLM_TEMPERATURE</span>=0.2
-<span class="highlight">JEBAT_LLM_MAX_TOKENS</span>=4096
-<span class="highlight">JEBAT_LLM_FALLBACKS</span>=local
+# API server
+JEBAT_API_HOST=127.0.0.1
+JEBAT_API_PORT=8000
+JEBAT_WEBUI_PORT=8787
+JEBAT_MCP_PORT=8099
+JEBAT_CORS_ORIGINS=http://localhost:3000
+JEBAT_MAX_API_BODY_BYTES=1048576
 
-<span class="comment"># API server</span>
-<span class="highlight">JEBAT_API_HOST</span>=127.0.0.1
-<span class="highlight">JEBAT_API_PORT</span>=8000
-<span class="highlight">JEBAT_WEBUI_PORT</span>=8787
-<span class="highlight">JEBAT_MCP_PORT</span>=8099
-<span class="highlight">JEBAT_CORS_ORIGINS</span>=http://localhost:3000
-<span class="highlight">JEBAT_MAX_API_BODY_BYTES</span>=1048576
+# Optional datastores (both default false)
+JEBAT_DATABASE_ENABLED=false
+JEBAT_REDIS_ENABLED=false
+DATABASE_URL=postgresql://jebat:password@localhost:5432/jebat_db
+REDIS_URL=redis://localhost:6379
 
-<span class="comment"># Optional datastores (both default false)</span>
-<span class="highlight">JEBAT_DATABASE_ENABLED</span>=false
-<span class="highlight">JEBAT_REDIS_ENABLED</span>=false
-<span class="highlight">DATABASE_URL</span>=postgresql://jebat:password@localhost:5432/jebat_db
-<span class="highlight">REDIS_URL</span>=redis://localhost:6379
+# Agent behaviour
+JEBAT_ULTRA_THINK_ENABLED=true
+JEBAT_ULTRA_THINK_MODE=deliberate
+JEBAT_ULTRA_THINK_MAX_THOUGHTS=5
+JEBAT_AGENTS_MAX_CONCURRENT=4
+JEBAT_MEMORY_CONSOLIDATION_INTERVAL=3600
 
-<span class="comment"># Agent behaviour</span>
-<span class="highlight">JEBAT_ULTRA_THINK_ENABLED</span>=true
-<span class="highlight">JEBAT_ULTRA_THINK_MODE</span>=deliberate
-<span class="highlight">JEBAT_ULTRA_THINK_MAX_THOUGHTS</span>=5
-<span class="highlight">JEBAT_AGENTS_MAX_CONCURRENT</span>=4
-<span class="highlight">JEBAT_MEMORY_CONSOLIDATION_INTERVAL</span>=3600
+# Provider keys (blank disables that provider)
+OPENAI_API_KEY=
+ANTHROPIC_API_KEY=
+GOOGLE_API_KEY=
+GROQ_API_KEY=
+OPENROUTER_API_KEY=
+OLLAMA_HOST=http://localhost:11434
+LLAMA_CPP_HOST=http://localhost:8081</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Secrets</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Protects every /api/* route when set; unset = open dev mode
+JEBAT_API_KEY=your-secret-key
 
-<span class="comment"># Provider keys (blank disables that provider)</span>
-<span class="highlight">OPENAI_API_KEY</span>=
-<span class="highlight">ANTHROPIC_API_KEY</span>=
-<span class="highlight">GOOGLE_API_KEY</span>=
-<span class="highlight">GROQ_API_KEY</span>=
-<span class="highlight">OPENROUTER_API_KEY</span>=
-<span class="highlight">OLLAMA_HOST</span>=http://localhost:11434
-<span class="highlight">LLAMA_CPP_HOST</span>=http://localhost:8081</pre>
-
-<h3>Secrets</h3>
-<pre><span class="comment"># Protects every /api/* route when set; unset = open dev mode</span>
-<span class="highlight">JEBAT_API_KEY</span>=your-secret-key
-
-<span class="comment"># Keyring / encrypted-config secrets (generate, do not hand-write)</span>
-<span class="highlight">JEBAT_SECRET_KEY</span>=
-<span class="highlight">JEBAT_ENCRYPTION_KEY</span>=</pre>
-
-<div class="info-box warning">
-  <strong>⚠️ Set <code>JEBAT_API_KEY</code> before exposing the API.</strong> With the
+# Keyring / encrypted-config secrets (generate, do not hand-write)
+JEBAT_SECRET_KEY=
+JEBAT_ENCRYPTION_KEY=</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<div class="callout callout-warning"><p class="callout-label" aria-hidden="true">&gt; [!WARNING]</p><p><span class="sr-only">Warning: </span><strong> Set <code>JEBAT_API_KEY</code> before exposing the API.</strong> With the
   variable unset the server runs in development mode and leaves <code>/api/*</code>
-  open. Keys are compared by SHA-256 digest, never stored in plaintext.
-</div>
-</section>
+  open. Keys are compared by SHA-256 digest, never stored in plaintext.</p></div>
+      </div>
+    </section>
 
-<!-- ═══════════════ DEPLOY LOCAL ═══════════════ -->
-<section id="deploy-local">
-<h2>Local Development</h2>
+<section class="buf" id="deploy-local" data-file="docs/deployment/deploy-local.md" aria-labelledby="deploy-local-title">
+      <div class="md">
+<h2 id="deploy-local-title"><span class="mk" aria-hidden="true">##</span>Local Development</h2>
 <p>Run the API and the agent loop locally for development and testing.</p>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>git clone https://github.com/nusabyte-my/jebat-core.git
+cd jebat-core
+python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -e .
+cp .env.example .env
 
-<pre><span class="cmd">git clone https://github.com/nusabyte-my/jebat-core.git</span>
-<span class="cmd">cd jebat-core</span>
-<span class="cmd">python -m venv .venv &amp;&amp; source .venv/bin/activate</span>
-<span class="cmd">pip install -e .</span>
-<span class="cmd">cp .env.example .env</span>
+# Start the API (default port 8000)
+uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 
-<span class="comment"># Start the API (default port 8000)</span>
-<span class="cmd">uvicorn main:app --host 127.0.0.1 --port 8000 --reload</span>
+# In another terminal, the agent REPL
+jebat</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Useful endpoints locally</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>GET /health</code></td><td>Liveness probe (no auth)</td></tr>
+<tr><td><code>GET /ready</code></td><td>Readiness — reports Postgres / Redis state</td></tr>
+<tr><td><code>GET /docs</code></td><td>Generated OpenAPI UI</td></tr>
+<tr><td><code>GET /metrics</code></td><td>Prometheus exposition</td></tr>
+<tr><td><code>GET /api/status</code></td><td>Runtime status (auth-gated)</td></tr>
+<tr><td><code>GET /api/logs/recent</code></td><td>Request log ring buffer (auth-gated)</td></tr>
+</tbody>
+</table></div>
+<div class="callout callout-note"><p class="callout-label" aria-hidden="true">&gt; [!NOTE]</p><p><span class="sr-only">Note: </span><strong>ℹ Auth in dev:</strong> leave <code>JEBAT_API_KEY</code> unset and every
+  <code>/api/*</code> route is open — convenient locally, dangerous in production.</p></div>
+      </div>
+    </section>
 
-<span class="comment"># In another terminal, the agent REPL</span>
-<span class="cmd">jebat</span></pre>
-
-<h3>Useful endpoints locally</h3>
-<table>
-  <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
-  <tbody>
-    <tr><td><code>GET /health</code></td><td>Liveness probe (no auth)</td></tr>
-    <tr><td><code>GET /ready</code></td><td>Readiness — reports Postgres / Redis state</td></tr>
-    <tr><td><code>GET /docs</code></td><td>Generated OpenAPI UI</td></tr>
-    <tr><td><code>GET /metrics</code></td><td>Prometheus exposition</td></tr>
-    <tr><td><code>GET /api/status</code></td><td>Runtime status (auth-gated)</td></tr>
-    <tr><td><code>GET /api/logs/recent</code></td><td>Request log ring buffer (auth-gated)</td></tr>
-  </tbody>
-</table>
-
-<div class="info-box note">
-  <strong>ℹ️ Auth in dev:</strong> leave <code>JEBAT_API_KEY</code> unset and every
-  <code>/api/*</code> route is open — convenient locally, dangerous in production.
-</div>
-</section>
-
-<!-- ═══════════════ DEPLOY DOCKER ═══════════════ -->
-<section id="deploy-docker">
-<h2>Docker Deployment</h2>
+<section class="buf" id="deploy-docker" data-file="docs/deployment/deploy-docker.md" aria-labelledby="deploy-docker-title">
+      <div class="md">
+<h2 id="deploy-docker-title"><span class="mk" aria-hidden="true">##</span>Docker Deployment</h2>
 <p>One command brings up the full stack: API, WebUI, database, cache and the
 monitoring pair.</p>
-
-<h3>Quick start</h3>
-<pre><span class="cmd">git clone https://github.com/nusabyte-my/jebat-core.git</span>
-<span class="cmd">cd jebat-core</span>
-<span class="cmd">cp .env.example .env</span>
-<span class="comment"># Edit .env: change POSTGRES_PASSWORD, REDIS_PASSWORD, GRAFANA_ADMIN_PASSWORD</span>
-<span class="cmd">docker compose up -d</span>
-<span class="cmd">docker compose ps</span></pre>
-
-<h3>Services and published ports</h3>
+<h3><span class="mk" aria-hidden="true">###</span>Quick start</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>git clone https://github.com/nusabyte-my/jebat-core.git
+cd jebat-core
+cp .env.example .env
+# Edit .env: change POSTGRES_PASSWORD, REDIS_PASSWORD, GRAFANA_ADMIN_PASSWORD
+docker compose up -d
+docker compose ps</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Services and published ports</h3>
 <p>Every port binds to <code>127.0.0.1</code> only — expose them through a reverse
 proxy, never directly.</p>
-<table>
-  <thead><tr><th>Service</th><th>Container port</th><th>Env override</th><th>Purpose</th></tr></thead>
-  <tbody>
-    <tr><td><code>jebat-api</code></td><td>8080</td><td><code>JEBAT_API_PORT</code></td><td>FastAPI application server</td></tr>
-    <tr><td><code>jebat-webui</code></td><td>8787</td><td><code>JEBAT_WEBUI_PORT</code></td><td>Tactical WebUI dashboard</td></tr>
-    <tr><td><code>postgres</code></td><td>5432</td><td><code>POSTGRES_PORT</code></td><td>TimescaleDB (pg16) + pgvector 0.8.0</td></tr>
-    <tr><td><code>redis</code></td><td>6379</td><td><code>REDIS_PORT</code></td><td>Cache &amp; request-log store</td></tr>
-    <tr><td><code>prometheus</code></td><td>9090</td><td><code>PROMETHEUS_PORT</code></td><td>Metrics collection</td></tr>
-    <tr><td><code>grafana</code></td><td>3000</td><td><code>GRAFANA_PORT</code></td><td>Dashboards</td></tr>
-    <tr><td><code>postgres-exporter</code></td><td>9187</td><td>—</td><td>Postgres metrics</td></tr>
-    <tr><td><code>redis-exporter</code></td><td>9121</td><td>—</td><td>Redis metrics</td></tr>
-  </tbody>
-</table>
-
-<h3>Production override</h3>
-<pre><span class="cmd">docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d</span></pre>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Service</th><th>Container port</th><th>Env override</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>jebat-api</code></td><td>8080</td><td><code>JEBAT_API_PORT</code></td><td>FastAPI application server</td></tr>
+<tr><td><code>jebat-webui</code></td><td>8787</td><td><code>JEBAT_WEBUI_PORT</code></td><td>Tactical WebUI dashboard</td></tr>
+<tr><td><code>postgres</code></td><td>5432</td><td><code>POSTGRES_PORT</code></td><td>TimescaleDB (pg16) + pgvector 0.8.0</td></tr>
+<tr><td><code>redis</code></td><td>6379</td><td><code>REDIS_PORT</code></td><td>Cache & request-log store</td></tr>
+<tr><td><code>prometheus</code></td><td>9090</td><td><code>PROMETHEUS_PORT</code></td><td>Metrics collection</td></tr>
+<tr><td><code>grafana</code></td><td>3000</td><td><code>GRAFANA_PORT</code></td><td>Dashboards</td></tr>
+<tr><td><code>postgres-exporter</code></td><td>9187</td><td>—</td><td>Postgres metrics</td></tr>
+<tr><td><code>redis-exporter</code></td><td>9121</td><td>—</td><td>Redis metrics</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Production override</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
 <p>Resource limits, restart policy and logging live in
 <code>docker-compose.prod.yml</code>. The MCP server has its own compose file at
 <code>infra/vps/vps/docker-compose.mcp.yml</code>.</p>
-
-<div class="info-box warning">
-  <strong>⚠️ Change the default passwords before deploying.</strong> The Postgres,
+<div class="callout callout-warning"><p class="callout-label" aria-hidden="true">&gt; [!WARNING]</p><p><span class="sr-only">Warning: </span><strong> Change the default passwords before deploying.</strong> The Postgres,
   Redis and Grafana credentials shipped in <code>.env.example</code> are placeholders
-  and are published in a public repository.
-</div>
-</section>
+  and are published in a public repository.</p></div>
+      </div>
+    </section>
 
-<!-- ═══════════════ DEPLOY VPS ═══════════════ -->
-<section id="deploy-vps">
-<h2>VPS Production</h2>
+<section class="buf" id="deploy-vps" data-file="docs/deployment/deploy-vps.md" aria-labelledby="deploy-vps-title">
+      <div class="md">
+<h2 id="deploy-vps-title"><span class="mk" aria-hidden="true">##</span>VPS Production</h2>
 <p>Two deployment routes exist. Pick one — running both against the same host
 will fight over the working tree.</p>
-
-<h3>Route A — GitHub webhook auto-deploy</h3>
+<h3><span class="mk" aria-hidden="true">###</span>Route A — GitHub webhook auto-deploy</h3>
 <p>A listener runs on the public host and pulls on every push to
 <code>main</code>. It updates the git checkout, copies the site pages and
 <code>assets/</code> into the nginx web root, rsyncs only the changed files to the
 API host, restarts the PM2 processes and polls <code>/health</code> before
 reporting success.</p>
-
-<pre><span class="comment"># One-time setup, run as root on the target host</span>
-<span class="cmd">sudo bash infra/deploy/setup-webhook-deploy.sh --secret your-webhook-secret</span></pre>
-
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># One-time setup, run as root on the target host
+sudo bash infra/deploy/setup-webhook-deploy.sh --secret your-webhook-secret</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
 <p>Then add a repository webhook pointing at <code>https://your-host/deploy-webhook</code>
 with the same secret. The listener writes to
 <code>/etc/systemd/system/jebat-deploy-webhook.service</code> and logs to journald.</p>
-
-<h3>Route B — GitHub Actions CI/CD</h3>
+<h3><span class="mk" aria-hidden="true">###</span>Route B — GitHub Actions CI/CD</h3>
 <p><code>.github/workflows/ci-cd.yml</code> runs unit tests, integration tests,
 coverage, lint and build, then deploys via SSH: staging first, production on
 <code>push</code> to <code>main</code> only.</p>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Required repository secret
+VPS_SSH_PRIVATE_KEY   # private key whose public half is on both hosts</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Manual / first-time host setup</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>apt install -y python3.12 python3-pip git nginx
+npm install -g pm2
+git clone https://github.com/nusabyte-my/jebat-core.git /var/www/jebat-core
+cd /var/www/jebat-core &amp;&amp; python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.prod.txt
+cp .env.example .env &amp;&amp; nano .env
 
-<pre><span class="comment"># Required repository secret</span>
-VPS_SSH_PRIVATE_KEY   <span class="comment"># private key whose public half is on both hosts</span></pre>
-
-<h3>Manual / first-time host setup</h3>
-<pre><span class="cmd">apt install -y python3.12 python3-pip git nginx</span>
-<span class="cmd">npm install -g pm2</span>
-<span class="cmd">git clone https://github.com/nusabyte-my/jebat-core.git /var/www/jebat-core</span>
-<span class="cmd">cd /var/www/jebat-core &amp;&amp; python3.12 -m venv .venv</span>
-<span class="cmd">.venv/bin/pip install -r requirements.prod.txt</span>
-<span class="cmd">cp .env.example .env &amp;&amp; nano .env</span>
-
-<span class="comment"># Serve under PM2</span>
-<span class="cmd">pm2 start ".venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000 --workers 4" --name jebat-api</span>
-<span class="cmd">pm2 save &amp;&amp; pm2 startup</span>
-<span class="cmd">pm2 logs jebat-api</span></pre>
-
-<h3>Reference nginx topology</h3>
+# Serve under PM2
+pm2 start ".venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000 --workers 4" --name jebat-api
+pm2 save &amp;&amp; pm2 startup
+pm2 logs jebat-api</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Reference nginx topology</h3>
 <p>Templates live in <code>infra/vps/vps/</code>. The shipped configuration splits the
 landing pages (static) from the API (proxied) and deliberately 404s
 <code>/swagger</code> and <code>/api/pentest/*</code> so nothing is discoverable
 from the public interface.</p>
-<table>
-  <thead><tr><th>Location</th><th>Behaviour</th></tr></thead>
-  <tbody>
-    <tr><td><code>/</code></td><td>Static web root (<code>index.html</code>, <code>docs.html</code>, <code>install.html</code>)</td></tr>
-    <tr><td><code>/docs</code></td><td><code>try_files /docs.html</code></td></tr>
-    <tr><td><code>/api/</code></td><td>Proxied to the API process</td></tr>
-    <tr><td><code>/webui/</code></td><td>Proxied to the WebUI process</td></tr>
-    <tr><td><code>/mcp</code></td><td>Proxied to the MCP streamable-HTTP server</td></tr>
-    <tr><td><code>/v1/</code></td><td>OpenAI-compatible endpoint</td></tr>
-    <tr><td><code>/api/pentest/*</code></td><td><strong>404</strong> — never exposed publicly</td></tr>
-    <tr><td><code>/deploy-webhook</code></td><td>Proxied to the local deploy listener</td></tr>
-  </tbody>
-</table>
-
-<div class="info-box tip">
-  <strong>💡 Verify a deploy landed.</strong> The script writes the short commit to
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Location</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>Static web root (<code>index.html</code>, <code>docs.html</code>, <code>install.html</code>)</td></tr>
+<tr><td><code>/docs</code></td><td><code>try_files /docs.html</code></td></tr>
+<tr><td><code>/api/</code></td><td>Proxied to the API process</td></tr>
+<tr><td><code>/webui/</code></td><td>Proxied to the WebUI process</td></tr>
+<tr><td><code>/mcp</code></td><td>Proxied to the MCP streamable-HTTP server</td></tr>
+<tr><td><code>/v1/</code></td><td>OpenAI-compatible endpoint</td></tr>
+<tr><td><code>/api/pentest/*</code></td><td><strong>404</strong> — never exposed publicly</td></tr>
+<tr><td><code>/deploy-webhook</code></td><td>Proxied to the local deploy listener</td></tr>
+</tbody>
+</table></div>
+<div class="callout callout-tip"><p class="callout-label" aria-hidden="true">&gt; [!TIP]</p><p><span class="sr-only">Tip: </span><strong> Verify a deploy landed.</strong> The script writes the short commit to
   <code>.jebat-deploy-commit</code> on the target and compares it back before
-  reporting success — health alone cannot prove new code arrived.
-</div>
-</section>
+  reporting success — health alone cannot prove new code arrived.</p></div>
+      </div>
+    </section>
 
-<!-- ═══════════════ DEPLOY AIRGAP ═══════════════ -->
-<section id="deploy-airgap">
-<h2>Air-Gapped Deployment</h2>
+<section class="buf" id="deploy-airgap" data-file="docs/deployment/deploy-airgap.md" aria-labelledby="deploy-airgap-title">
+      <div class="md">
+<h2 id="deploy-airgap-title"><span class="mk" aria-hidden="true">##</span>Air-Gapped Deployment</h2>
 <p>JEBAT runs with no external network calls. Inference stays local, memory
 stays on your disk, and telemetry is disabled by default.</p>
+<h3><span class="mk" aria-hidden="true">###</span>With Ollama</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># 1. Install Ollama offline (transfer the bundle via USB / internal mirror)
+ollama serve &amp;
 
-<h3>With Ollama</h3>
-<pre><span class="comment"># 1. Install Ollama offline (transfer the bundle via USB / internal mirror)</span>
-<span class="cmd">ollama serve &amp;</span>
+# 2. Pull models on a connected machine, then copy the blobs directory across
+ollama pull qwen2.5-coder:7b
 
-<span class="comment"># 2. Pull models on a connected machine, then copy the blobs directory across</span>
-<span class="cmd">ollama pull qwen2.5-coder:7b</span>
+# 3. Point JEBAT at it
+JEBAT_LLM_PROVIDER=ollama
+JEBAT_LLM_MODEL=qwen2.5-coder:7b
+OLLAMA_HOST=http://127.0.0.1:11434
 
-<span class="comment"># 3. Point JEBAT at it</span>
-<span class="highlight">JEBAT_LLM_PROVIDER</span>=ollama
-<span class="highlight">JEBAT_LLM_MODEL</span>=qwen2.5-coder:7b
-<span class="highlight">OLLAMA_HOST</span>=http://127.0.0.1:11434
+jebat</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>With llama.cpp (GGUF)</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># 1. Serve a quantised checkpoint over the OpenAI-compatible API
+llama-server --model qwen2.5-coder-7b.Q8_0.gguf --host 0.0.0.0 --port 8081
 
-<span class="cmd">jebat</span></pre>
-
-<h3>With llama.cpp (GGUF)</h3>
-<pre><span class="comment"># 1. Serve a quantised checkpoint over the OpenAI-compatible API</span>
-<span class="cmd">llama-server --model qwen2.5-coder-7b.Q8_0.gguf --host 0.0.0.0 --port 8081</span>
-
-<span class="comment"># 2. Point JEBAT at it</span>
-<span class="highlight">JEBAT_LLM_PROVIDER</span>=local
-<span class="highlight">LLAMA_CPP_HOST</span>=http://127.0.0.1:8081</pre>
-
-<h3>Split model / API hosts</h3>
+# 2. Point JEBAT at it
+JEBAT_LLM_PROVIDER=local
+LLAMA_CPP_HOST=http://127.0.0.1:8081</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Split model / API hosts</h3>
 <p>For production, run inference on a GPU box and keep the API on a smaller host.
 Bind the model server to the internal interface only and firewall it to the API
 host.</p>
-<pre><span class="comment"># Model host (e.g. 10.0.0.20)</span>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Model host (e.g. 10.0.0.20)
 llama-server --host 10.0.0.20 --port 8081 --model model.gguf
 
-<span class="comment"># API host (e.g. 10.0.0.10)</span>
-<span class="highlight">LLAMA_CPP_HOST</span>=http://10.0.0.20:8081
-<span class="highlight">JEBAT_LLM_PROVIDER</span>=local</pre>
-
-<div class="info-box note">
-  <strong>ℹ️ Offline install:</strong> run the bootstrap with
+# API host (e.g. 10.0.0.10)
+LLAMA_CPP_HOST=http://10.0.0.20:8081
+JEBAT_LLM_PROVIDER=local</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<div class="callout callout-note"><p class="callout-label" aria-hidden="true">&gt; [!NOTE]</p><p><span class="sr-only">Note: </span><strong>ℹ Offline install:</strong> run the bootstrap with
   <code>--no-inference</code> to skip the Ollama / llama.cpp provisioning when your
-  model servers are already stood up.
-</div>
-</section>
+  model servers are already stood up.</p></div>
+      </div>
+    </section>
 
-<!-- ═══════════════ GUIDE: LLM ═══════════════ -->
-<section id="guide-llm">
-<h2>LLM Providers</h2>
+<section class="buf" id="guide-llm" data-file="docs/guides/guide-llm.md" aria-labelledby="guide-llm-title">
+      <div class="md">
+<h2 id="guide-llm-title"><span class="mk" aria-hidden="true">##</span>LLM Providers</h2>
 <p>JEBAT routes inference through eight provider adapters with automatic
 failover. All of them implement the same interface, so a local model and a cloud
 model are interchangeable at runtime.</p>
-
-<h3>Adapters</h3>
-<table>
-  <thead><tr><th>Adapter</th><th>Env var</th><th>Offline</th><th>Notes</th></tr></thead>
-  <tbody>
-    <tr><td><code>OpenAIProvider</code></td><td><code>OPENAI_API_KEY</code></td><td>No</td><td>Chat Completions + streaming</td></tr>
-    <tr><td><code>AnthropicProvider</code></td><td><code>ANTHROPIC_API_KEY</code></td><td>No</td><td>Messages API</td></tr>
-    <tr><td><code>GoogleProvider</code></td><td><code>GOOGLE_API_KEY</code></td><td>No</td><td>Gemini</td></tr>
-    <tr><td><code>OpenRouterProvider</code></td><td><code>OPENROUTER_API_KEY</code></td><td>No</td><td>Single key, many upstream models</td></tr>
-    <tr><td><code>OllamaProvider</code></td><td><code>OLLAMA_HOST</code></td><td>Yes</td><td>Local model server</td></tr>
-    <tr><td><code>LlamaCppProvider</code></td><td><code>LLAMA_CPP_HOST</code></td><td>Yes</td><td>Any GGUF weight, OpenAI-compatible API</td></tr>
-    <tr><td><code>CustomOpenAIProvider</code></td><td><code>JEBAT_LLM_PROVIDER</code> + base URL</td><td>Either</td><td>Any OpenAI-compatible endpoint (vLLM, TGI, gateways)</td></tr>
-    <tr><td><code>LocalEchoProvider</code></td><td>—</td><td>Yes</td><td>Deterministic stub for tests and dry runs</td></tr>
-  </tbody>
-</table>
-
-<div class="info-box note">
-  <strong>ℹ️ Groq</strong> is reachable through <code>CustomOpenAIProvider</code>
-  (set <code>GROQ_API_KEY</code> and the Groq base URL) rather than a dedicated class.
-</div>
-
-<h3>How failover works</h3>
+<h3><span class="mk" aria-hidden="true">###</span>Adapters</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Adapter</th><th>Env var</th><th>Offline</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>OpenAIProvider</code></td><td><code>OPENAI_API_KEY</code></td><td>No</td><td>Chat Completions + streaming</td></tr>
+<tr><td><code>AnthropicProvider</code></td><td><code>ANTHROPIC_API_KEY</code></td><td>No</td><td>Messages API</td></tr>
+<tr><td><code>GoogleProvider</code></td><td><code>GOOGLE_API_KEY</code></td><td>No</td><td>Gemini</td></tr>
+<tr><td><code>OpenRouterProvider</code></td><td><code>OPENROUTER_API_KEY</code></td><td>No</td><td>Single key, many upstream models</td></tr>
+<tr><td><code>OllamaProvider</code></td><td><code>OLLAMA_HOST</code></td><td>Yes</td><td>Local model server</td></tr>
+<tr><td><code>LlamaCppProvider</code></td><td><code>LLAMA_CPP_HOST</code></td><td>Yes</td><td>Any GGUF weight, OpenAI-compatible API</td></tr>
+<tr><td><code>CustomOpenAIProvider</code></td><td><code>JEBAT_LLM_PROVIDER</code> + base URL</td><td>Either</td><td>Any OpenAI-compatible endpoint (vLLM, TGI, gateways)</td></tr>
+<tr><td><code>LocalEchoProvider</code></td><td>—</td><td>Yes</td><td>Deterministic stub for tests and dry runs</td></tr>
+</tbody>
+</table></div>
+<div class="callout callout-note"><p class="callout-label" aria-hidden="true">&gt; [!NOTE]</p><p><span class="sr-only">Note: </span><strong>ℹ Groq</strong> is reachable through <code>CustomOpenAIProvider</code>
+  (set <code>GROQ_API_KEY</code> and the Groq base URL) rather than a dedicated class.</p></div>
+<h3><span class="mk" aria-hidden="true">###</span>How failover works</h3>
 <ol>
-  <li>The request goes to the primary provider.</li>
-  <li>On timeout, rate limit or auth failure, JEBAT walks
+<li><span class="mk" aria-hidden="true">-</span>The request goes to the primary provider.</li>
+<li><span class="mk" aria-hidden="true">-</span>On timeout, rate limit or auth failure, JEBAT walks
       <code>JEBAT_LLM_FALLBACKS</code> in order.</li>
-  <li>The chain ends when a provider succeeds or the list is exhausted.</li>
-  <li>The provider that answered is reported in the response metadata.</li>
+<li><span class="mk" aria-hidden="true">-</span>The chain ends when a provider succeeds or the list is exhausted.</li>
+<li><span class="mk" aria-hidden="true">-</span>The provider that answered is reported in the response metadata.</li>
 </ol>
-
-<pre><span class="comment"># ~/.jebat/config.yaml</span>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># ~/.jebat/config.yaml
 llm:
   provider: ollama
   model: qwen2.5-coder:7b
@@ -666,178 +468,154 @@ llm:
   max_tokens: 4096
   fallbacks:
     - local
-    - openai</pre>
-
-<h3>Ultra-Think reasoning modes</h3>
+    - openai</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Ultra-Think reasoning modes</h3>
 <p>Seven selectable modes control how deeply the agent reasons before acting.
 The default is <code>deliberate</code>.</p>
-<table>
-  <thead><tr><th>Mode</th><th>Behaviour</th><th>Use for</th></tr></thead>
-  <tbody>
-    <tr><td><code>fast</code></td><td>Minimal deliberation, direct answer</td><td>Lookups, status checks</td></tr>
-    <tr><td><code>deliberate</code></td><td>Balanced depth (default)</td><td>General coding and explanation</td></tr>
-    <tr><td><code>deep</code></td><td>Extended chain of thought</td><td>Architecture decisions</td></tr>
-    <tr><td><code>strategic</code></td><td>Multi-step planning before acting</td><td>Feature design, migrations</td></tr>
-    <tr><td><code>creative</code></td><td>Divergent generation</td><td>Brainstorming, naming, copy</td></tr>
-    <tr><td><code>critical</code></td><td>Adversarial review stance</td><td>Security review, code audit</td></tr>
-    <tr><td><code>custom</code></td><td>User-supplied prompt template</td><td>Domain-specific reasoning</td></tr>
-  </tbody>
-</table>
-<pre><span class="cmd">python -m jebat.cli.jebat_cli think --mode deep "Design the rate limiter"</span></pre>
-</section>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Mode</th><th>Behaviour</th><th>Use for</th></tr></thead>
+<tbody>
+<tr><td><code>fast</code></td><td>Minimal deliberation, direct answer</td><td>Lookups, status checks</td></tr>
+<tr><td><code>deliberate</code></td><td>Balanced depth (default)</td><td>General coding and explanation</td></tr>
+<tr><td><code>deep</code></td><td>Extended chain of thought</td><td>Architecture decisions</td></tr>
+<tr><td><code>strategic</code></td><td>Multi-step planning before acting</td><td>Feature design, migrations</td></tr>
+<tr><td><code>creative</code></td><td>Divergent generation</td><td>Brainstorming, naming, copy</td></tr>
+<tr><td><code>critical</code></td><td>Adversarial review stance</td><td>Security review, code audit</td></tr>
+<tr><td><code>custom</code></td><td>User-supplied prompt template</td><td>Domain-specific reasoning</td></tr>
+</tbody>
+</table></div>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```</span></div><pre><code>python -m jebat.cli.jebat_cli think --mode deep "Design the rate limiter"</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+      </div>
+    </section>
 
-<!-- ═══════════════ GUIDE: MEMORY ═══════════════ -->
-<section id="guide-memory">
-<h2>Memory System</h2>
+<section class="buf" id="guide-memory" data-file="docs/guides/guide-memory.md" aria-labelledby="guide-memory-title">
+      <div class="md">
+<h2 id="guide-memory-title"><span class="mk" aria-hidden="true">##</span>Memory System</h2>
 <p>JEBAT keeps a six-type memory model with decay and consolidation. Traces
 persist as JSON under <code>~/.jebat/memory</code>; vector retrieval is handled by
 Ghost DB when a database is configured.</p>
-
-<h3>Memory types</h3>
+<h3><span class="mk" aria-hidden="true">###</span>Memory types</h3>
 <p>These are the six <code>MemoryType</code> values in the code — the enum is the
 source of truth.</p>
-<table>
-  <thead><tr><th>Type</th><th>Holds</th><th>Retention</th></tr></thead>
-  <tbody>
-    <tr><td><code>working</code></td><td>Live goals, facts and constraints for the current task</td><td>Current session</td></tr>
-    <tr><td><code>episodic</code></td><td>Events and agent runs, timestamped</td><td>Decays over time</td></tr>
-    <tr><td><code>semantic</code></td><td>Durable facts, decisions, knowledge</td><td>Permanent</td></tr>
-    <tr><td><code>procedural</code></td><td>How-to patterns, skills, files touched</td><td>Permanent</td></tr>
-    <tr><td><code>emotional</code></td><td>Affective valence, user preferences and friction</td><td>Reinforced</td></tr>
-    <tr><td><code>prospective</code></td><td>Planned intentions and follow-ups</td><td>Until executed</td></tr>
-  </tbody>
-</table>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Type</th><th>Holds</th><th>Retention</th></tr></thead>
+<tbody>
+<tr><td><code>working</code></td><td>Live goals, facts and constraints for the current task</td><td>Current session</td></tr>
+<tr><td><code>episodic</code></td><td>Events and agent runs, timestamped</td><td>Decays over time</td></tr>
+<tr><td><code>semantic</code></td><td>Durable facts, decisions, knowledge</td><td>Permanent</td></tr>
+<tr><td><code>procedural</code></td><td>How-to patterns, skills, files touched</td><td>Permanent</td></tr>
+<tr><td><code>emotional</code></td><td>Affective valence, user preferences and friction</td><td>Reinforced</td></tr>
+<tr><td><code>prospective</code></td><td>Planned intentions and follow-ups</td><td>Until executed</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Behaviour</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Feature</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><strong>Forgetting curve</strong></td><td>Ebbinghaus-style decay, reinforced on recall and on consolidation</td></tr>
+<tr><td><strong>autoMimpi dream cycle</strong></td><td>Scheduled consolidation pass — scores traces, prunes noise, extracts patterns</td></tr>
+<tr><td><strong>Self-learning</strong></td><td>Records failures and skill usage, then adapts behaviour per project</td></tr>
+<tr><td><strong>Vector retrieval</strong></td><td>Ghost DB collection with HNSW indexing and cosine distance</td></tr>
+<tr><td><strong>Atomic persistence</strong></td><td>Writes go to a temp file then rename, so a crash cannot truncate the store</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Consolidation on a schedule</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Run the dream cycle manually
+python -m jebat.cli.jebat_cli memory dream
 
-<h3>Behaviour</h3>
-<table>
-  <thead><tr><th>Feature</th><th>Description</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Forgetting curve</strong></td><td>Ebbinghaus-style decay, reinforced on recall and on consolidation</td></tr>
-    <tr><td><strong>autoMimpi dream cycle</strong></td><td>Scheduled consolidation pass — scores traces, prunes noise, extracts patterns</td></tr>
-    <tr><td><strong>Self-learning</strong></td><td>Records failures and skill usage, then adapts behaviour per project</td></tr>
-    <tr><td><strong>Vector retrieval</strong></td><td>Ghost DB collection with HNSW indexing and cosine distance</td></tr>
-    <tr><td><strong>Atomic persistence</strong></td><td>Writes go to a temp file then rename, so a crash cannot truncate the store</td></tr>
-  </tbody>
-</table>
-
-<h3>Consolidation on a schedule</h3>
-<pre><span class="comment"># Run the dream cycle manually</span>
-<span class="cmd">python -m jebat.cli.jebat_cli memory dream</span>
-
-<span class="comment"># Or as a systemd timer (nightly). The interval is also configurable:</span>
-<span class="highlight">JEBAT_MEMORY_CONSOLIDATION_INTERVAL</span>=3600</pre>
-
-<div class="info-box warning">
-  <strong>⚠️ Memory files are plaintext JSON.</strong> Do not store secrets in
+# Or as a systemd timer (nightly). The interval is also configurable:
+JEBAT_MEMORY_CONSOLIDATION_INTERVAL=3600</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<div class="callout callout-warning"><p class="callout-label" aria-hidden="true">&gt; [!WARNING]</p><p><span class="sr-only">Warning: </span><strong> Memory files are plaintext JSON.</strong> Do not store secrets in
   memory traces, and protect <code>~/.jebat/memory</code> with filesystem
-  permissions the same way you would a dotfile directory.
-</div>
-</section>
+  permissions the same way you would a dotfile directory.</p></div>
+      </div>
+    </section>
 
-<!-- ═══════════════ GUIDE: AGENTS ═══════════════ -->
-<section id="guide-agents">
-<h2>Agent Orchestration</h2>
+<section class="buf" id="guide-agents" data-file="docs/guides/guide-agents.md" aria-labelledby="guide-agents-title">
+      <div class="md">
+<h2 id="guide-agents-title"><span class="mk" aria-hidden="true">##</span>Agent Orchestration</h2>
 <p>The orchestrator defines <strong>17 agent roles</strong>. Each has a Malay
 name, a machine role identifier, and a capability list used for routing. The
 table below is generated from the role definitions in
 <code>jebat/core/agents/orchestrator.py</code>.</p>
-
-<table>
-  <thead><tr><th>Name</th><th>Role</th><th>Capabilities</th></tr></thead>
-  <tbody>
-    <tr><td>Panglima</td><td><code>orchestration</code></td><td>planning, routing, delegation, consensus, judgment</td></tr>
-    <tr><td>Tukang</td><td><code>development</code></td><td>coding, debugging, testing, refactoring, implementation</td></tr>
-    <tr><td>Tukang Web</td><td><code>frontend</code></td><td>frontend, ui, ux, accessibility, design</td></tr>
-    <tr><td>Pawang</td><td><code>research</code></td><td>research, search, analysis, documentation, synthesis</td></tr>
-    <tr><td>Hulubalang</td><td><code>security</code></td><td>security, audit, hardening, threat modelling, pentesting</td></tr>
-    <tr><td>Syahbandar</td><td><code>operations</code></td><td>operations, deploy, automation, observability, infrastructure</td></tr>
-    <tr><td>Bendahara</td><td><code>database</code></td><td>database, sql, migration, optimisation, data modelling</td></tr>
-    <tr><td>Penyemak</td><td><code>review</code></td><td>review, validation, qa, regression, verification</td></tr>
-    <tr><td>Senibina Antara Muka</td><td><code>design</code></td><td>design, usability, interaction, responsive, product</td></tr>
-    <tr><td>Pembina Aplikasi</td><td><code>application</code></td><td>application build and integration</td></tr>
-    <tr><td>Hang Tuah</td><td><code>strategy</code></td><td>strategic direction</td></tr>
-    <tr><td>Hang Lekiu</td><td><code>reconnaissance</code></td><td>reconnaissance and discovery</td></tr>
-    <tr><td>Hang Lekir</td><td><code>defense</code></td><td>defensive posture</td></tr>
-    <tr><td>Hang Kasturi</td><td><code>stability</code></td><td>stability and resilience</td></tr>
-    <tr><td>Hang Nadim</td><td><code>intelligence</code></td><td>intelligence gathering</td></tr>
-    <tr><td>Taming Sari</td><td><code>reduction</code></td><td>scope and cost reduction</td></tr>
-    <tr><td>Tok Guru Adi Putera</td><td><code>sage</code></td><td>advisory and judgment</td></tr>
-  </tbody>
-</table>
-
-<h3>The ReAct loop</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Name</th><th>Role</th><th>Capabilities</th></tr></thead>
+<tbody>
+<tr><td>Panglima</td><td><code>orchestration</code></td><td>planning, routing, delegation, consensus, judgment</td></tr>
+<tr><td>Tukang</td><td><code>development</code></td><td>coding, debugging, testing, refactoring, implementation</td></tr>
+<tr><td>Tukang Web</td><td><code>frontend</code></td><td>frontend, ui, ux, accessibility, design</td></tr>
+<tr><td>Pawang</td><td><code>research</code></td><td>research, search, analysis, documentation, synthesis</td></tr>
+<tr><td>Hulubalang</td><td><code>security</code></td><td>security, audit, hardening, threat modelling, pentesting</td></tr>
+<tr><td>Syahbandar</td><td><code>operations</code></td><td>operations, deploy, automation, observability, infrastructure</td></tr>
+<tr><td>Bendahara</td><td><code>database</code></td><td>database, sql, migration, optimisation, data modelling</td></tr>
+<tr><td>Penyemak</td><td><code>review</code></td><td>review, validation, qa, regression, verification</td></tr>
+<tr><td>Senibina Antara Muka</td><td><code>design</code></td><td>design, usability, interaction, responsive, product</td></tr>
+<tr><td>Pembina Aplikasi</td><td><code>application</code></td><td>application build and integration</td></tr>
+<tr><td>Hang Tuah</td><td><code>strategy</code></td><td>strategic direction</td></tr>
+<tr><td>Hang Lekiu</td><td><code>reconnaissance</code></td><td>reconnaissance and discovery</td></tr>
+<tr><td>Hang Lekir</td><td><code>defense</code></td><td>defensive posture</td></tr>
+<tr><td>Hang Kasturi</td><td><code>stability</code></td><td>stability and resilience</td></tr>
+<tr><td>Hang Nadim</td><td><code>intelligence</code></td><td>intelligence gathering</td></tr>
+<tr><td>Taming Sari</td><td><code>reduction</code></td><td>scope and cost reduction</td></tr>
+<tr><td>Tok Guru Adi Putera</td><td><code>sage</code></td><td>advisory and judgment</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>The ReAct loop</h3>
 <ol>
-  <li><strong>Reason</strong> — analyse the task, decide the next action.</li>
-  <li><strong>Act</strong> — select and invoke a tool (file, terminal, web, …).</li>
-  <li><strong>Observe</strong> — read the tool result; large observations are folded
+<li><span class="mk" aria-hidden="true">-</span><strong>Reason</strong> — analyse the task, decide the next action.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Act</strong> — select and invoke a tool (file, terminal, web, …).</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Observe</strong> — read the tool result; large observations are folded
       head + tail rather than truncated at one end.</li>
-  <li><strong>Iterate</strong> — repeat until the task completes or the iteration
+<li><span class="mk" aria-hidden="true">-</span><strong>Iterate</strong> — repeat until the task completes or the iteration
       budget is reached.</li>
 </ol>
-
-<h3>Reflexion gates</h3>
+<h3><span class="mk" aria-hidden="true">###</span>Reflexion gates</h3>
 <p>Before a step is accepted, the cognitive core can run domain gates — a build
 gate that parses the AST, a design gate that scores the UI across six axes, and a
 copy gate that rejects generic calls to action. Gates report what they checked;
 they do not publish a self-awarded score.</p>
+<h3><span class="mk" aria-hidden="true">###</span>Delegating</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Route a task to the swarm
+python -m jebat.cli.jebat_cli agent "Audit the auth module for vulnerabilities"
 
-<h3>Delegating</h3>
-<pre><span class="comment"># Route a task to the swarm</span>
-<span class="cmd">python -m jebat.cli.jebat_cli agent "Audit the auth module for vulnerabilities"</span>
+# Multi-agent delegation
+python -m jebat.cli.jebat_cli delegate "Plan and implement the export feature"</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+      </div>
+    </section>
 
-<span class="comment"># Multi-agent delegation</span>
-<span class="cmd">python -m jebat.cli.jebat_cli delegate "Plan and implement the export feature"</span></pre>
-</section>
-
-<!-- ═══════════════ GUIDE: MCP ═══════════════ -->
-<section id="guide-mcp">
-<h2>MCP Integration</h2>
-<p>JEBAT is a native Model Context Protocol server. The verified 9.0.0 build exposes
-<strong>165 tools</strong> in its default local registry (161 callable at the default tiers), plus workflow resources and prompts.
+<section class="buf" id="guide-mcp" data-file="docs/guides/guide-mcp.md" aria-labelledby="guide-mcp-title">
+      <div class="md">
+<h2 id="guide-mcp-title"><span class="mk" aria-hidden="true">##</span>MCP Integration</h2>
+<p>JEBAT is a native Model Context Protocol server. The verified 9.0.1 build exposes
+<strong>169 tools</strong> (registry count, 14 December 2026) in its default local registry (161 callable at the default tiers), plus workflow resources and prompts.
 It accepts protocol revisions <code>2024-11-05</code>, <code>2025-03-26</code>,
 <code>2025-06-18</code>, <code>2025-11-25</code>, and <code>2026-07-28</code>. Enabled integrations and allowlists
 can change the available tool set.</p>
-
-<div class="info-box note">
-  <strong>Kiro IDE automatic pairing.</strong> Run <code>npx --yes @nusabyte/jebat mcp pair --ide kiro</code>
+<div class="callout callout-note"><p class="callout-label" aria-hidden="true">&gt; [!NOTE]</p><p><span class="sr-only">Note: </span><strong>Kiro IDE automatic pairing.</strong> Run <code>npx --yes @nusabyte/jebat mcp pair --ide kiro</code>
   after the one-time bootstrap. Existing settings and other MCP servers are preserved;
   existing JSON is backed up before modification.
-  <a href="docs/JEBAT_MCP_KIRO_GUIDE.pdf" target="_blank" rel="noopener">Download the illustrated Kiro guide (PDF)</a>.
-</div>
+  <a href="docs/JEBAT_MCP_KIRO_GUIDE.pdf">Download the illustrated Kiro guide (PDF)</a>.</p></div>
+<h3><span class="mk" aria-hidden="true">###</span>Supported clients</h3>
+<h3><span class="mk" aria-hidden="true">###</span>Local stdio server</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># The standalone entry point — no install needed beyond the repo
+python /path/to/jebat-core/jebat-mcp
 
-<h3>Supported clients</h3>
-<div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 24px;">
-  <span style="padding:8px 16px;background:var(--graphite);border:1px solid var(--border-dim);font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">Kiro</span>
-  <span style="padding:8px 16px;background:var(--graphite);border:1px solid var(--border-dim);font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">Cursor</span>
-  <span style="padding:8px 16px;background:var(--graphite);border:1px solid var(--border-dim);font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">VS Code</span>
-  <span style="padding:8px 16px;background:var(--graphite);border:1px solid var(--border-dim);font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">Claude Desktop</span>
-  <span style="padding:8px 16px;background:var(--graphite);border:1px solid var(--border-dim);font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">Zed</span>
-  <span style="padding:8px 16px;background:var(--graphite);border:1px solid var(--border-dim);font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">Windsurf</span>
-  <span style="padding:8px 16px;background:var(--graphite);border:1px solid var(--border-dim);font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">JetBrains</span>
-</div>
+# Or through the operational CLI
+jebat mcp serve --transport stdio
 
-<h3>Local stdio server</h3>
-<pre><span class="comment"># The standalone entry point — no install needed beyond the repo</span>
-<span class="cmd">python /path/to/jebat-core/jebat-mcp</span>
+# HTTP (Windsurf / JetBrains)
+jebat mcp serve --transport http --port 8099
 
-<span class="comment"># Or through the operational CLI</span>
-<span class="cmd">jebat mcp serve --transport stdio</span>
+# Streamable HTTP (stateless, MCP 2026-07-28)
+jebat mcp serve --transport streamable-http --port 8100
 
-<span class="comment"># HTTP (Windsurf / JetBrains)</span>
-<span class="cmd">jebat mcp serve --transport http --port 8099</span>
-
-<span class="comment"># Streamable HTTP (stateless, MCP 2026-07-28)</span>
-<span class="cmd">jebat mcp serve --transport streamable-http --port 8100</span>
-
-<span class="comment"># Print paste-ready IDE config</span>
-<span class="cmd">jebat mcp ide-config</span></pre>
-
-<h3>Hosted endpoint</h3>
+# Print paste-ready IDE config
+jebat mcp ide-config</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Hosted endpoint</h3>
 <p>NusaByte runs a public MCP endpoint. It is bearer-gated — an unauthenticated
 request returns <code>401</code>, not a tool list.</p>
-<pre><span class="cmd">https://mcp.jebat.online/mcp</span></pre>
-
-<pre><span class="comment">// Cursor / Claude style config</span>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```</span></div><pre><code>https://mcp.jebat.online/mcp</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```</span></div><pre><code>// Cursor / Claude style config
 {
   "mcpServers": {
     "jebat": {
@@ -845,34 +623,32 @@ request returns <code>401</code>, not a tool list.</p>
       "headers": { "Authorization": "Bearer &lt;your-key&gt;" }
     }
   }
-}</pre>
-
-<h3>Tool families</h3>
-<table>
-  <thead><tr><th>Family</th><th>Examples</th><th>Typical tier</th></tr></thead>
-  <tbody>
-    <tr><td>Files</td><td><code>file_read</code> · <code>file_search</code> · <code>file_write</code> · <code>file_patch</code> · <code>file_undo</code></td><td>read-only → confirm</td></tr>
-    <tr><td>Terminal</td><td><code>terminal</code> · <code>terminal_bg</code> · <code>process_list</code> · <code>process_log</code> · <code>process_kill</code></td><td>confirm / destructive</td></tr>
-    <tr><td>Ghost DB</td><td><code>ghost_sql</code> · <code>ghost.create</code> · <code>ghost.fork</code> · <code>ghost_checkpoint_create</code></td><td>confirm</td></tr>
-    <tr><td>Memory</td><td><code>memory_search</code> · <code>memory_store</code> · <code>project_recall</code> · <code>mimpi_dream</code></td><td>read-only → confirm</td></tr>
-    <tr><td>Wiki</td><td><code>wiki_search</code> · <code>wiki_create</code> · <code>wiki_edit</code> · <code>wiki_consolidate</code></td><td>read-only → confirm</td></tr>
-    <tr><td>Browser</td><td><code>browser_navigate</code> · <code>browser_snapshot</code> · <code>browser_click</code> · <code>browser_vision</code></td><td>read-only → confirm</td></tr>
-    <tr><td>Web</td><td><code>search_web</code> · <code>web_extract</code></td><td>read-only</td></tr>
-    <tr><td>Security</td><td><code>pentest_scan</code> · <code>pentest_port_scan</code> · <code>pentest_ssl_check</code> · <code>pentest_cve_search</code></td><td>confirm</td></tr>
-    <tr><td>Advisor</td><td><code>advisor_gate</code> · <code>advisor_classify</code> · <code>advisor_score</code> · <code>advisor_verify</code></td><td>read-only</td></tr>
-    <tr><td>Design &amp; copy</td><td><code>design_visual_critique</code> · <code>ui_critique</code> · <code>copy_audit</code> · <code>component_states</code></td><td>read-only</td></tr>
-    <tr><td>Agents</td><td><code>agent_execute</code> · <code>agi_execute</code> · <code>execute_code</code></td><td>confirm</td></tr>
-    <tr><td>Scheduling</td><td><code>cron_create</code> · <code>cron_run</code> · <code>cron_pause</code> · <code>cron_remove</code></td><td>confirm</td></tr>
-    <tr><td>Providers</td><td><code>auth_add</code> · <code>auth_test</code> · <code>auth_status</code> · <code>auth_remove</code></td><td>confirm / destructive</td></tr>
-  </tbody>
-</table>
-
-<h3>Resources and prompts</h3>
+}</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Tool families</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Family</th><th>Examples</th><th>Typical tier</th></tr></thead>
+<tbody>
+<tr><td>Files</td><td><code>file_read</code> · <code>file_search</code> · <code>file_write</code> · <code>file_patch</code> · <code>file_undo</code></td><td>read-only → confirm</td></tr>
+<tr><td>Terminal</td><td><code>terminal</code> · <code>terminal_bg</code> · <code>process_list</code> · <code>process_log</code> · <code>process_kill</code></td><td>confirm / destructive</td></tr>
+<tr><td>Ghost DB</td><td><code>ghost_sql</code> · <code>ghost.create</code> · <code>ghost.fork</code> · <code>ghost_checkpoint_create</code></td><td>confirm</td></tr>
+<tr><td>Memory</td><td><code>memory_search</code> · <code>memory_store</code> · <code>project_recall</code> · <code>mimpi_dream</code></td><td>read-only → confirm</td></tr>
+<tr><td>Wiki</td><td><code>wiki_search</code> · <code>wiki_create</code> · <code>wiki_edit</code> · <code>wiki_consolidate</code></td><td>read-only → confirm</td></tr>
+<tr><td>Browser</td><td><code>browser_navigate</code> · <code>browser_snapshot</code> · <code>browser_click</code> · <code>browser_vision</code></td><td>read-only → confirm</td></tr>
+<tr><td>Web</td><td><code>search_web</code> · <code>web_extract</code></td><td>read-only</td></tr>
+<tr><td>Security</td><td><code>pentest_scan</code> · <code>pentest_port_scan</code> · <code>pentest_ssl_check</code> · <code>pentest_cve_search</code></td><td>confirm</td></tr>
+<tr><td>Advisor</td><td><code>advisor_gate</code> · <code>advisor_classify</code> · <code>advisor_score</code> · <code>advisor_verify</code></td><td>read-only</td></tr>
+<tr><td>Design & copy</td><td><code>design_visual_critique</code> · <code>ui_critique</code> · <code>copy_audit</code> · <code>component_states</code></td><td>read-only</td></tr>
+<tr><td>Agents</td><td><code>agent_execute</code> · <code>agi_execute</code> · <code>execute_code</code></td><td>confirm</td></tr>
+<tr><td>Scheduling</td><td><code>cron_create</code> · <code>cron_run</code> · <code>cron_pause</code> · <code>cron_remove</code></td><td>confirm</td></tr>
+<tr><td>Providers</td><td><code>auth_add</code> · <code>auth_test</code> · <code>auth_status</code> · <code>auth_remove</code></td><td>confirm / destructive</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Resources and prompts</h3>
 <p>Resources are read-only context handles; prompts are reusable templates.</p>
-<table>
-  <thead><tr><th>Resources (15)</th><th>Prompts (6)</th></tr></thead>
-  <tbody><tr>
-    <td><code>jebat://tools</code> · <code>jebat://workflow</code> ·
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Resources (15)</th><th>Prompts (6)</th></tr></thead>
+<tbody><tr>
+<td><code>jebat://tools</code> · <code>jebat://workflow</code> ·
         <code>jebat://git/status</code> · <code>jebat://git/diff</code> ·
         <code>jebat://memory/project</code> · <code>jebat://memory/dream</code> ·
         <code>jebat://learning/profile</code> · <code>jebat://kb/summary</code> ·
@@ -880,217 +656,199 @@ request returns <code>401</code>, not a tool list.</p>
         <code>jebat://database/schema</code> · <code>jebat://design/tokens</code> ·
         <code>jebat://design/reference</code> · <code>jebat://design/trends</code> ·
         <code>jebat://copy/rules</code></td>
-    <td><code>plan-act-verify-remember</code> · <code>hallmark-design-audit</code> ·
+<td><code>plan-act-verify-remember</code> · <code>hallmark-design-audit</code> ·
         <code>sales-copy-review</code> · <code>project-onboard</code> ·
         <code>kb-review</code> · <code>debug-this</code></td>
-  </tr></tbody>
-</table>
-
-<div class="info-box note">
-  <strong>ℹ️ Git is resources-only.</strong> Repository state is exposed as
+</tr></tbody>
+</table></div>
+<div class="callout callout-note"><p class="callout-label" aria-hidden="true">&gt; [!NOTE]</p><p><span class="sr-only">Note: </span><strong>ℹ Git is resources-only.</strong> Repository state is exposed as
   <code>jebat://git/status</code> and <code>jebat://git/diff</code>. There is no
   <code>github.create_pr</code> tool — JEBAT does not open pull requests on your
-  behalf over MCP.
-</div>
-
-<h3>Context economy</h3>
+  behalf over MCP.</p></div>
+<h3><span class="mk" aria-hidden="true">###</span>Context economy</h3>
 <p>A naive <code>tools/list</code> is expensive. Three server-side options recover
 most of it; all are measured against the 118-tool registry.</p>
-<table>
-  <thead><tr><th>Mode</th><th>How</th><th>Approx. cost</th><th>vs baseline</th></tr></thead>
-  <tbody>
-    <tr><td>Baseline</td><td>pretty-printed, unpaged</td><td>~21,976 tok</td><td>—</td></tr>
-    <tr><td>Compact</td><td>default JSON encoding</td><td>~14,794 tok</td><td>−33%</td></tr>
-    <tr><td>Terse</td><td>client name contains <code>terse</code></td><td>~12,809 tok</td><td>−42%</td></tr>
-    <tr><td>Paginated</td><td><code>JEBAT_MCP_TOOLS_PAGE=20</code></td><td>~2,282 tok / page</td><td>−90%</td></tr>
-    <tr><td>Paginated + terse</td><td>both</td><td>~2,032 tok / page</td><td>−91%</td></tr>
-  </tbody>
-</table>
-<pre><span class="comment"># Page size is server-configured, not a per-request parameter</span>
-<span class="highlight">JEBAT_MCP_TOOLS_PAGE</span>=20
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Mode</th><th>How</th><th>Approx. cost</th><th>vs baseline</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>pretty-printed, unpaged</td><td>~21,976 tok</td><td>—</td></tr>
+<tr><td>Compact</td><td>default JSON encoding</td><td>~14,794 tok</td><td>−33%</td></tr>
+<tr><td>Terse</td><td>client name contains <code>terse</code></td><td>~12,809 tok</td><td>−42%</td></tr>
+<tr><td>Paginated</td><td><code>JEBAT_MCP_TOOLS_PAGE=20</code></td><td>~2,282 tok / page</td><td>−90%</td></tr>
+<tr><td>Paginated + terse</td><td>both</td><td>~2,032 tok / page</td><td>−91%</td></tr>
+</tbody>
+</table></div>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Page size is server-configured, not a per-request parameter
+JEBAT_MCP_TOOLS_PAGE=20
 
-<span class="comment"># Terse mode is selected by the client identity sent during initialize</span>
-<span class="cmd">curl -fsSL https://jebat.online/install.sh | bash -s -- --mcp</span></pre>
+# Terse mode is selected by the client identity sent during initialize
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh &amp;&amp; less install-jebat.sh
+bash install-jebat.sh --mcp</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
 <p>Paginated responses carry a <code>nextCursor</code>; pass it back as
 <code>cursor</code> to walk the registry. <code>tools/describe</code> returns the
 full schema for one tool, so a client can page terse and expand lazily.</p>
-</section>
+      </div>
+    </section>
 
-<!-- ═══════════════ GUIDE: SECURITY ═══════════════ -->
-<section id="guide-security">
-<h2>Security &amp; RBAC</h2>
+<section class="buf" id="guide-security" data-file="docs/guides/guide-security.md" aria-labelledby="guide-security-title">
+      <div class="md">
+<h2 id="guide-security-title"><span class="mk" aria-hidden="true">##</span>Security & RBAC</h2>
 <p>Every tool carries a safety annotation, and the server classifies execution
 into three tiers before a call runs.</p>
-
-<h3>Execution tiers</h3>
-<table>
-  <thead><tr><th>Tier</th><th>Meaning</th><th>Approval</th><th>Count (of 118)</th></tr></thead>
-  <tbody>
-    <tr><td style="color:var(--emerald);font-weight:600;">READ-ONLY</td><td>No side effects</td><td>None</td><td>31</td></tr>
-    <tr><td style="color:var(--amber);font-weight:600;">CONFIRM</td><td>Writes or mutates state</td><td>User confirmation</td><td>74</td></tr>
-    <tr><td style="color:var(--red);font-weight:600;">DESTRUCTIVE</td><td>Irreversible</td><td>Explicit approval + audit</td><td>13</td></tr>
-  </tbody>
-</table>
+<h3><span class="mk" aria-hidden="true">###</span>Execution tiers</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Tier</th><th>Meaning</th><th>Approval</th><th>Count (of 118)</th></tr></thead>
+<tbody>
+<tr><td>READ-ONLY</td><td>No side effects</td><td>None</td><td>31</td></tr>
+<tr><td>CONFIRM</td><td>Writes or mutates state</td><td>User confirmation</td><td>74</td></tr>
+<tr><td>DESTRUCTIVE</td><td>Irreversible</td><td>Explicit approval + audit</td><td>13</td></tr>
+</tbody>
+</table></div>
 <p>Counts are the MCP <code>annotations</code> the server emits
 (<code>readOnlyHint</code> / <code>destructiveHint</code>). The internal
 <code>safety_tier</code> registry uses a coarser auto / confirm / dangerous split
 (90 / 24 / 4) for the same tools.</p>
+<h3><span class="mk" aria-hidden="true">###</span>API authentication</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Set the key; every /api/* route then requires it
+JEBAT_API_KEY=your-secret-key
 
-<h3>API authentication</h3>
-<pre><span class="comment"># Set the key; every /api/* route then requires it</span>
-<span class="highlight">JEBAT_API_KEY</span>=your-secret-key
-
-<span class="comment"># Send it any of three ways</span>
-<span class="cmd">curl -H "Authorization: Bearer $JEBAT_API_KEY" https://host/api/status</span>
-<span class="cmd">curl -H "X-API-Key: $JEBAT_API_KEY" https://host/api/status</span>
-<span class="cmd">curl "https://host/api/status?api_key=$JEBAT_API_KEY"</span></pre>
-
-<h3>Key lifecycle</h3>
-<pre><span class="cmd">POST /api/auth/rotate-key</span>     <span class="comment"># new key, grace period for the old one</span>
-<span class="cmd">GET  /api/auth/key-info</span>       <span class="comment"># inspect the calling key</span>
-<span class="cmd">POST /api/auth/revoke-key</span>     <span class="comment"># immediate kill</span></pre>
-
-<h3>Hardening checklist</h3>
+# Send it any of three ways
+curl -H "Authorization: Bearer $JEBAT_API_KEY" https://host/api/status
+curl -H "X-API-Key: $JEBAT_API_KEY" https://host/api/status
+curl "https://host/api/status?api_key=$JEBAT_API_KEY"</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Key lifecycle</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```</span></div><pre><code>POST /api/auth/rotate-key     # new key, grace period for the old one
+GET  /api/auth/key-info       # inspect the calling key
+POST /api/auth/revoke-key     # immediate kill</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Hardening checklist</h3>
 <ul>
-  <li>Set <code>JEBAT_API_KEY</code>. Unset means <code>/api/*</code> is open.</li>
-  <li>Bind the API and model servers to <code>127.0.0.1</code> or an internal
+<li><span class="mk" aria-hidden="true">-</span>Set <code>JEBAT_API_KEY</code>. Unset means <code>/api/*</code> is open.</li>
+<li><span class="mk" aria-hidden="true">-</span>Bind the API and model servers to <code>127.0.0.1</code> or an internal
       interface; the compose stack already publishes to loopback only.</li>
-  <li>Set <code>JEBAT_CORS_ORIGINS</code> explicitly. The default allows the local
+<li><span class="mk" aria-hidden="true">-</span>Set <code>JEBAT_CORS_ORIGINS</code> explicitly. The default allows the local
       WebUI; production must list trusted origins.</li>
-  <li>Proxy <code>/api/pentest/*</code> to 404 at the edge, as the shipped nginx
+<li><span class="mk" aria-hidden="true">-</span>Proxy <code>/api/pentest/*</code> to 404 at the edge, as the shipped nginx
       template does.</li>
-  <li>Cap request bodies with <code>JEBAT_MAX_API_BODY_BYTES</code> (default 1 MiB).</li>
-  <li>Keep <code>/docs</code> and <code>/openapi.json</code> off public
+<li><span class="mk" aria-hidden="true">-</span>Cap request bodies with <code>JEBAT_MAX_API_BODY_BYTES</code> (default 1 MiB).</li>
+<li><span class="mk" aria-hidden="true">-</span>Keep <code>/docs</code> and <code>/openapi.json</code> off public
       interfaces if you rely on route secrecy.</li>
-  <li>Treat <code>~/.jebat/memory</code> as a secret — traces are plaintext JSON.</li>
+<li><span class="mk" aria-hidden="true">-</span>Treat <code>~/.jebat/memory</code> as a secret — traces are plaintext JSON.</li>
 </ul>
-
-<div class="info-box warning">
-  <strong>⚠️ Localhost is not safe by default.</strong> A server bound to
+<div class="callout callout-warning"><p class="callout-label" aria-hidden="true">&gt; [!WARNING]</p><p><span class="sr-only">Warning: </span><strong> Localhost is not safe by default.</strong> A server bound to
   <code>0.0.0.0</code> without <code>JEBAT_API_KEY</code> exposes destructive tools
-  to the network. Set the key before publishing.
-</div>
-</section>
+  to the network. Set the key before publishing.</p></div>
+      </div>
+    </section>
 
-<!-- ═══════════════ API REFERENCE ═══════════════ -->
-<section id="api-reference">
-<h2>API Reference</h2>
+<section class="buf" id="api-reference" data-file="docs/reference/api-reference.md" aria-labelledby="api-reference-title">
+      <div class="md">
+<h2 id="api-reference-title"><span class="mk" aria-hidden="true">##</span>API Reference</h2>
 <p>The FastAPI application exposes 83 routes. Interactive OpenAPI documentation
 is served at <code>/docs</code>. All <code>/api/*</code> routes require
 <code>JEBAT_API_KEY</code> when it is set; <code>/health</code>,
 <code>/ready</code> and <code>/metrics</code> stay open for probes.</p>
-
-<h3>Console and probes</h3>
-<table>
-  <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
-  <tbody>
-    <tr><td>GET</td><td><code>/</code></td><td>API root and liveness</td></tr>
-    <tr><td>GET</td><td><code>/health</code> · <code>/api/v1/health</code></td><td>Liveness probe</td></tr>
-    <tr><td>GET</td><td><code>/ready</code></td><td>Readiness — reports Postgres / Redis</td></tr>
-    <tr><td>GET</td><td><code>/metrics</code></td><td>Prometheus exposition</td></tr>
-    <tr><td>GET</td><td><code>/docs</code></td><td>OpenAPI UI</td></tr>
-    <tr><td>GET</td><td><code>/api/status</code></td><td>Runtime status</td></tr>
-    <tr><td>GET</td><td><code>/api/providers</code></td><td>Configured providers</td></tr>
-    <tr><td>GET</td><td><code>/api/config/llm</code></td><td>Active LLM configuration</td></tr>
-  </tbody>
-</table>
-
-<h3>Chat and inference</h3>
-<table>
-  <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
-  <tbody>
-    <tr><td>POST</td><td><code>/api/chat</code></td><td>Chat with provider failover</td></tr>
-    <tr><td>POST</td><td><code>/api/chat/stream</code></td><td>SSE streaming chat</td></tr>
-    <tr><td>POST</td><td><code>/api/chat/completions</code></td><td>Completions form</td></tr>
-    <tr><td>POST</td><td><code>/v1/chat/completions</code></td><td>OpenAI-compatible endpoint</td></tr>
-    <tr><td>POST</td><td><code>/api/v1/chat/completions</code></td><td>Same, versioned path</td></tr>
-    <tr><td>GET</td><td><code>/v1/models</code> · <code>/api/v1/models</code></td><td>Model catalogue</td></tr>
-    <tr><td>POST</td><td><code>/api/think</code></td><td>Ultra-Think reasoning pass</td></tr>
-    <tr><td>GET</td><td><code>/api/think/modes</code> · <code>/stats</code> · <code>/history</code></td><td>Reasoning modes and telemetry</td></tr>
-  </tbody>
-</table>
-
-<h3>Agents, memory, skills</h3>
-<table>
-  <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
-  <tbody>
-    <tr><td>GET / POST</td><td><code>/api/agents</code> · <code>/api/agents/execute</code> · <code>/api/agents/stats</code></td><td>Swarm status and dispatch</td></tr>
-    <tr><td>POST</td><td><code>/api/loop/start</code> · <code>/stop</code></td><td>Autonomous loop control</td></tr>
-    <tr><td>GET</td><td><code>/api/loop/status</code> · <code>/history</code> · <code>/stats</code></td><td>Loop telemetry</td></tr>
-    <tr><td>POST</td><td><code>/api/memory/store</code> · <code>/search</code> · <code>/retrieve</code></td><td>Memory write and recall</td></tr>
-    <tr><td>GET</td><td><code>/api/memory/stats</code> · <code>/layers</code> · <code>/profile/{user_id}</code></td><td>Memory introspection</td></tr>
-    <tr><td>GET / POST</td><td><code>/api/skills</code> · <code>/api/skills/execute</code> · <code>/api/skills/{skill_name}</code></td><td>TokGuru skill registry</td></tr>
-    <tr><td>POST / GET</td><td><code>/api/advisor</code> · <code>/classify</code> · <code>/score</code> · <code>/verify</code> · <code>/status</code></td><td>Pre-flight risk gate</td></tr>
-  </tbody>
-</table>
-
-<h3>Ghost DB</h3>
-<table>
-  <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
-  <tbody>
-    <tr><td>GET / POST / DELETE</td><td><code>/api/ghost/databases</code> · <code>/{db_id}</code></td><td>Database lifecycle</td></tr>
-    <tr><td>POST</td><td><code>/api/ghost/sql</code></td><td>Run SQL</td></tr>
-    <tr><td>GET</td><td><code>/api/ghost/sql/history</code></td><td>Query history</td></tr>
-    <tr><td>POST</td><td><code>/api/ghost/fork</code> · <code>/cleanup</code></td><td>Fork and reclaim</td></tr>
-    <tr><td>GET / POST</td><td><code>/api/ghost/checkpoints</code> · <code>/checkpoint</code> · <code>/{id}/restore</code></td><td>Checkpoint and rollback</td></tr>
-    <tr><td>GET</td><td><code>/api/ghost/workspaces</code> · <code>/{ws_id}</code> · <code>/status</code></td><td>Agent workspaces</td></tr>
-  </tbody>
-</table>
-
-<h3>Observability and security</h3>
-<table>
-  <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
-  <tbody>
-    <tr><td>GET</td><td><code>/api/logs/recent</code> · <code>/export</code></td><td>Request log (CSV or JSON)</td></tr>
-    <tr><td>DELETE</td><td><code>/api/logs/clear</code></td><td>Flush the log store</td></tr>
-    <tr><td>GET</td><td><code>/api/v1/analytics/overview</code> · <code>/agents</code> · <code>/memory</code> · <code>/models</code> · <code>/errors</code> · <code>/events</code></td><td>Aggregate analytics</td></tr>
-    <tr><td>POST / GET</td><td><code>/api/catalyst/instrument</code> · <code>/spans</code> · <code>/traces</code> · <code>/halo</code></td><td>Distributed tracing</td></tr>
-    <tr><td>POST / GET</td><td><code>/api/pentest/scan</code> · <code>/scans</code> · <code>/findings</code> · <code>/tools</code></td><td>Security scanning — <strong>404 at the edge in production</strong></td></tr>
-    <tr><td>POST / GET</td><td><code>/api/auth/rotate-key</code> · <code>/revoke-key</code> · <code>/key-info</code></td><td>API key lifecycle</td></tr>
-  </tbody>
-</table>
-
-<div class="info-box tip">
-  <strong>💡 Streaming.</strong> Chat endpoints support SSE. Long-lived
+<h3><span class="mk" aria-hidden="true">###</span>Console and probes</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>GET</td><td><code>/</code></td><td>API root and liveness</td></tr>
+<tr><td>GET</td><td><code>/health</code> · <code>/api/v1/health</code></td><td>Liveness probe</td></tr>
+<tr><td>GET</td><td><code>/ready</code></td><td>Readiness — reports Postgres / Redis</td></tr>
+<tr><td>GET</td><td><code>/metrics</code></td><td>Prometheus exposition</td></tr>
+<tr><td>GET</td><td><code>/docs</code></td><td>OpenAPI UI</td></tr>
+<tr><td>GET</td><td><code>/api/status</code></td><td>Runtime status</td></tr>
+<tr><td>GET</td><td><code>/api/providers</code></td><td>Configured providers</td></tr>
+<tr><td>GET</td><td><code>/api/config/llm</code></td><td>Active LLM configuration</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Chat and inference</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>POST</td><td><code>/api/chat</code></td><td>Chat with provider failover</td></tr>
+<tr><td>POST</td><td><code>/api/chat/stream</code></td><td>SSE streaming chat</td></tr>
+<tr><td>POST</td><td><code>/api/chat/completions</code></td><td>Completions form</td></tr>
+<tr><td>POST</td><td><code>/v1/chat/completions</code></td><td>OpenAI-compatible endpoint</td></tr>
+<tr><td>POST</td><td><code>/api/v1/chat/completions</code></td><td>Same, versioned path</td></tr>
+<tr><td>GET</td><td><code>/v1/models</code> · <code>/api/v1/models</code></td><td>Model catalogue</td></tr>
+<tr><td>POST</td><td><code>/api/think</code></td><td>Ultra-Think reasoning pass</td></tr>
+<tr><td>GET</td><td><code>/api/think/modes</code> · <code>/stats</code> · <code>/history</code></td><td>Reasoning modes and telemetry</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Agents, memory, skills</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>GET / POST</td><td><code>/api/agents</code> · <code>/api/agents/execute</code> · <code>/api/agents/stats</code></td><td>Swarm status and dispatch</td></tr>
+<tr><td>POST</td><td><code>/api/loop/start</code> · <code>/stop</code></td><td>Autonomous loop control</td></tr>
+<tr><td>GET</td><td><code>/api/loop/status</code> · <code>/history</code> · <code>/stats</code></td><td>Loop telemetry</td></tr>
+<tr><td>POST</td><td><code>/api/memory/store</code> · <code>/search</code> · <code>/retrieve</code></td><td>Memory write and recall</td></tr>
+<tr><td>GET</td><td><code>/api/memory/stats</code> · <code>/layers</code> · <code>/profile/{user_id}</code></td><td>Memory introspection</td></tr>
+<tr><td>GET / POST</td><td><code>/api/skills</code> · <code>/api/skills/execute</code> · <code>/api/skills/{skill_name}</code></td><td>TokGuru skill registry</td></tr>
+<tr><td>POST / GET</td><td><code>/api/advisor</code> · <code>/classify</code> · <code>/score</code> · <code>/verify</code> · <code>/status</code></td><td>Pre-flight risk gate</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Ghost DB</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>GET / POST / DELETE</td><td><code>/api/ghost/databases</code> · <code>/{db_id}</code></td><td>Database lifecycle</td></tr>
+<tr><td>POST</td><td><code>/api/ghost/sql</code></td><td>Run SQL</td></tr>
+<tr><td>GET</td><td><code>/api/ghost/sql/history</code></td><td>Query history</td></tr>
+<tr><td>POST</td><td><code>/api/ghost/fork</code> · <code>/cleanup</code></td><td>Fork and reclaim</td></tr>
+<tr><td>GET / POST</td><td><code>/api/ghost/checkpoints</code> · <code>/checkpoint</code> · <code>/{id}/restore</code></td><td>Checkpoint and rollback</td></tr>
+<tr><td>GET</td><td><code>/api/ghost/workspaces</code> · <code>/{ws_id}</code> · <code>/status</code></td><td>Agent workspaces</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Observability and security</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>GET</td><td><code>/api/logs/recent</code> · <code>/export</code></td><td>Request log (CSV or JSON)</td></tr>
+<tr><td>DELETE</td><td><code>/api/logs/clear</code></td><td>Flush the log store</td></tr>
+<tr><td>GET</td><td><code>/api/v1/analytics/overview</code> · <code>/agents</code> · <code>/memory</code> · <code>/models</code> · <code>/errors</code> · <code>/events</code></td><td>Aggregate analytics</td></tr>
+<tr><td>POST / GET</td><td><code>/api/catalyst/instrument</code> · <code>/spans</code> · <code>/traces</code> · <code>/halo</code></td><td>Distributed tracing</td></tr>
+<tr><td>POST / GET</td><td><code>/api/pentest/scan</code> · <code>/scans</code> · <code>/findings</code> · <code>/tools</code></td><td>Security scanning — <strong>404 at the edge in production</strong></td></tr>
+<tr><td>POST / GET</td><td><code>/api/auth/rotate-key</code> · <code>/revoke-key</code> · <code>/key-info</code></td><td>API key lifecycle</td></tr>
+</tbody>
+</table></div>
+<div class="callout callout-tip"><p class="callout-label" aria-hidden="true">&gt; [!TIP]</p><p><span class="sr-only">Tip: </span><strong> Streaming.</strong> Chat endpoints support SSE. Long-lived
   <code>GET /mcp</code> connections are intentional — a health probe against them
-  must use a finite TCP check, not an HTTP GET.
-</div>
-</section>
+  must use a finite TCP check, not an HTTP GET.</p></div>
+      </div>
+    </section>
 
-<!-- ═══════════════ ARCHITECTURE ═══════════════ -->
-<section id="architecture">
-<h2>Architecture</h2>
+<section class="buf" id="architecture" data-file="docs/reference/architecture.md" aria-labelledby="architecture-title">
+      <div class="md">
+<h2 id="architecture-title"><span class="mk" aria-hidden="true">##</span>Architecture</h2>
 <p>JEBAT is layered so that any tier can be replaced without disturbing the
 others, and so the whole stack can run with no external network dependency.</p>
-
-<h3>System layers</h3>
-<table>
-  <thead><tr><th>Layer</th><th>Components</th><th>Implementation</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Interface</strong></td><td>WebUI · CLI · MCP server (165 tools) · REST API · SDKs</td><td>Python, TypeScript</td></tr>
-    <tr><td><strong>Agents</strong></td><td>ReAct loop · Ultra-Think · 17-role swarm · Reflexion gates</td><td>Python asyncio</td></tr>
-    <tr><td><strong>Cognition</strong></td><td>6-type memory · autoMimpi consolidation · SelfLearn</td><td>JSON store + embeddings</td></tr>
-    <tr><td><strong>Data</strong></td><td>Ghost DB · TimescaleDB + pgvector · Redis cache</td><td>SQLite + sqlite-vec, Postgres</td></tr>
-    <tr><td><strong>Infrastructure</strong></td><td>8 provider adapters · MCP bus · Catalyst tracing · RBAC</td><td>Python, Prometheus</td></tr>
-    <tr><td><strong>Runtime</strong></td><td>Ollama · llama.cpp · Docker · air-gapped operation</td><td>no external dependency required</td></tr>
-  </tbody>
-</table>
-
-<h3>Agent loop mechanics</h3>
-<table>
-  <thead><tr><th>Mechanism</th><th>Behaviour</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Context assembly</strong></td><td>Token-budgeted build from system prompt, tools, memory and history</td></tr>
-    <tr><td><strong>Adaptive compaction</strong></td><td>Importance-ordered retention — system &gt; tool calls &gt; memory &gt; recent</td></tr>
-    <tr><td><strong>Observation folding</strong></td><td>Oversized tool output keeps head and tail rather than truncating one end</td></tr>
-    <tr><td><strong>Working memory</strong></td><td>Goals, facts and constraints persist across loop invocations</td></tr>
-    <tr><td><strong>Cost tracking</strong></td><td>Per-iteration token accounting against provider pricing</td></tr>
-    <tr><td><strong>Memory encoding</strong></td><td>Decisions, files touched and errors extracted from results automatically</td></tr>
-  </tbody>
-</table>
-
-<h3>Request flow</h3>
-<pre>User request
+<h3><span class="mk" aria-hidden="true">###</span>System layers</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Layer</th><th>Components</th><th>Implementation</th></tr></thead>
+<tbody>
+<tr><td><strong>Interface</strong></td><td>WebUI · CLI · MCP server (169 tools) · REST API · SDKs</td><td>Python, TypeScript</td></tr>
+<tr><td><strong>Agents</strong></td><td>ReAct loop · Ultra-Think · 17-role swarm · Reflexion gates</td><td>Python asyncio</td></tr>
+<tr><td><strong>Cognition</strong></td><td>6-type memory · autoMimpi consolidation · SelfLearn</td><td>JSON store + embeddings</td></tr>
+<tr><td><strong>Data</strong></td><td>Ghost DB · TimescaleDB + pgvector · Redis cache</td><td>SQLite + sqlite-vec, Postgres</td></tr>
+<tr><td><strong>Infrastructure</strong></td><td>8 provider adapters · MCP bus · Catalyst tracing · RBAC</td><td>Python, Prometheus</td></tr>
+<tr><td><strong>Runtime</strong></td><td>Ollama · llama.cpp · Docker · air-gapped operation</td><td>no external dependency required</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Agent loop mechanics</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Mechanism</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td><strong>Context assembly</strong></td><td>Token-budgeted build from system prompt, tools, memory and history</td></tr>
+<tr><td><strong>Adaptive compaction</strong></td><td>Importance-ordered retention — system &gt; tool calls &gt; memory &gt; recent</td></tr>
+<tr><td><strong>Observation folding</strong></td><td>Oversized tool output keeps head and tail rather than truncating one end</td></tr>
+<tr><td><strong>Working memory</strong></td><td>Goals, facts and constraints persist across loop invocations</td></tr>
+<tr><td><strong>Cost tracking</strong></td><td>Per-iteration token accounting against provider pricing</td></tr>
+<tr><td><strong>Memory encoding</strong></td><td>Decisions, files touched and errors extracted from results automatically</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Request flow</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```</span></div><pre><code>User request
   → context assembly        (token budget)
   → adaptive compaction     (importance retention)
   → working memory inject   (goals / facts / constraints)
@@ -1098,359 +856,275 @@ others, and so the whole stack can run with no external network dependency.</p>
   → ReAct loop              (tool calls, safety-tier gated)
   → memory encode           (outcomes persisted)
   → cost record             (per iteration)
-  → response                (SSE stream or JSON)</pre>
+  → response                (SSE stream or JSON)</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Subsystems</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Subsystem</th><th>Path</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td>Ghost DB</td><td><code>jebat/features/ghost_db/</code></td><td>Ephemeral per-agent databases: create, fork, checkpoint, SQL</td></tr>
+<tr><td>Ultra-Think</td><td><code>jebat/features/ultra_think/</code></td><td>Reasoning modes and deliberation budget</td></tr>
+<tr><td>autoMimpi</td><td><code>jebat/features/mimpi/</code></td><td>Memory consolidation dream cycle</td></tr>
+<tr><td>Self-learning</td><td><code>jebat/features/self_learning/</code></td><td>Failure capture and per-project adaptation</td></tr>
+<tr><td>Catalyst</td><td><code>jebat/features/catalyst/</code></td><td>Tracing, spans, alerting, dashboards</td></tr>
+<tr><td>Advisor</td><td><code>routers/advisor.py</code></td><td>Local model tier for pre-flight risk verdicts</td></tr>
+<tr><td>RBAC</td><td><code>jebat/features/rbac/</code></td><td>Safety tiers and approval policy</td></tr>
+<tr><td>Wiki</td><td><code>jebat/features/wiki/</code></td><td>Knowledge base with consolidation</td></tr>
+</tbody>
+</table></div>
+      </div>
+    </section>
 
-<h3>Subsystems</h3>
-<table>
-  <thead><tr><th>Subsystem</th><th>Path</th><th>Role</th></tr></thead>
-  <tbody>
-    <tr><td>Ghost DB</td><td><code>jebat/features/ghost_db/</code></td><td>Ephemeral per-agent databases: create, fork, checkpoint, SQL</td></tr>
-    <tr><td>Ultra-Think</td><td><code>jebat/features/ultra_think/</code></td><td>Reasoning modes and deliberation budget</td></tr>
-    <tr><td>autoMimpi</td><td><code>jebat/features/mimpi/</code></td><td>Memory consolidation dream cycle</td></tr>
-    <tr><td>Self-learning</td><td><code>jebat/features/self_learning/</code></td><td>Failure capture and per-project adaptation</td></tr>
-    <tr><td>Catalyst</td><td><code>jebat/features/catalyst/</code></td><td>Tracing, spans, alerting, dashboards</td></tr>
-    <tr><td>Advisor</td><td><code>routers/advisor.py</code></td><td>Local model tier for pre-flight risk verdicts</td></tr>
-    <tr><td>RBAC</td><td><code>jebat/features/rbac/</code></td><td>Safety tiers and approval policy</td></tr>
-    <tr><td>Wiki</td><td><code>jebat/features/wiki/</code></td><td>Knowledge base with consolidation</td></tr>
-  </tbody>
-</table>
-</section>
-
-<!-- ═══════════════ CLI COMMANDS ═══════════════ -->
-<section id="cli-commands">
-<h2>CLI Commands</h2>
-
-<div class="info-box warning">
-  <strong>⚠️ Two CLI surfaces — know which one you are on.</strong> The installed
+<section class="buf" id="cli-commands" data-file="docs/reference/cli-commands.md" aria-labelledby="cli-commands-title">
+      <div class="md">
+<h2 id="cli-commands-title"><span class="mk" aria-hidden="true">##</span>CLI Commands</h2>
+<div class="callout callout-warning"><p class="callout-label" aria-hidden="true">&gt; [!WARNING]</p><p><span class="sr-only">Warning: </span><strong> Two CLI surfaces — know which one you are on.</strong> The installed
   <code>jebat</code> command is the interactive agent REPL with a small command set.
   The wider operational command set lives in a separate module and is invoked as
   <code>python -m jebat.cli.jebat_cli &lt;command&gt;</code>. Both are shipped; they are
-  not the same parser.
-</div>
-
-<h3>Installed <code>jebat</code> — agent REPL</h3>
+  not the same parser.</p></div>
+<h3><span class="mk" aria-hidden="true">###</span>Installed jebat — agent REPL</h3>
 <p>Entry point <code>jebat_cli_new.jebat:main</code>. Four subcommands; anything else
 is treated as a prompt.</p>
-<pre><span class="cmd">jebat</span>                          <span class="comment"># interactive REPL (default)</span>
-<span class="cmd">jebat code "Fix the bug"</span>       <span class="comment"># one-shot coding agent with tools</span>
-<span class="cmd">jebat chat "What is Python?"</span>   <span class="comment"># chat mode, no tools</span>
-<span class="cmd">jebat provider list</span>            <span class="comment"># list configured providers</span>
-<span class="cmd">jebat provider add</span>             <span class="comment"># connect a provider (wizard)</span>
-<span class="cmd">jebat provider test</span>            <span class="comment"># probe every provider</span>
-<span class="cmd">jebat provider use X</span>           <span class="comment"># switch the active provider</span>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>jebat                          # interactive REPL (default)
+jebat code "Fix the bug"       # one-shot coding agent with tools
+jebat chat "What is Python?"   # chat mode, no tools
+jebat provider list            # list configured providers
+jebat provider add             # connect a provider (wizard)
+jebat provider test            # probe every provider
+jebat provider use X           # switch the active provider
 
-<span class="comment"># Flags</span>
-<span class="cmd">jebat -c</span>                       <span class="comment"># resume the last session</span>
-<span class="cmd">jebat -s &lt;ID&gt;</span>                  <span class="comment"># resume a specific session</span></pre>
-
+# Flags
+jebat -c                       # resume the last session
+jebat -s &lt;ID&gt;                  # resume a specific session</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
 <p>Inside the REPL: <code>@file.py</code> attaches a file, <code>!git diff</code> runs a
 shell command inline, <code>"""</code> opens multi-line input.</p>
-
-<table>
-  <thead><tr><th>Slash command</th><th>Action</th></tr></thead>
-  <tbody>
-    <tr><td><code>/help</code> <code>/status</code> <code>/health</code> <code>/version</code></td><td>Guidance and runtime state</td></tr>
-    <tr><td><code>/plan</code> <code>/mode</code> <code>/think</code> <code>/thinking</code></td><td>Planning and reasoning control</td></tr>
-    <tr><td><code>/provider</code> <code>/providers</code> <code>/model</code> <code>/apikey</code></td><td>Model and credential management</td></tr>
-    <tr><td><code>/compact</code> <code>/ctx</code> <code>/cost</code></td><td>Context window and spend</td></tr>
-    <tr><td><code>/memory</code> <code>/mem</code> <code>/recall</code> <code>/dream</code> <code>/mimpi</code></td><td>Memory recall and consolidation</td></tr>
-    <tr><td><code>/swarm</code> <code>/agents</code> <code>/delegate</code> <code>/agentdb</code></td><td>Multi-agent orchestration</td></tr>
-    <tr><td><code>/ghost</code> <code>/db</code></td><td>Ghost DB workspaces</td></tr>
-    <tr><td><code>/skills</code> <code>/skill</code> <code>/scaffold</code></td><td>TokGuru skills</td></tr>
-    <tr><td><code>/tasks</code> <code>/task</code> <code>/items</code></td><td>Task tracking</td></tr>
-    <tr><td><code>/session</code> <code>/sessions</code> <code>/continue</code> <code>/fork</code></td><td>Session lifecycle</td></tr>
-    <tr><td><code>/diff</code> <code>/commit</code> <code>/scan</code> <code>/pentest</code> <code>/audit</code></td><td>Code and security actions</td></tr>
-    <tr><td><code>/search</code> <code>/detect</code> <code>/validate</code> <code>/advisor</code></td><td>Retrieval and verification</td></tr>
-    <tr><td><code>/export</code> <code>/export-md</code> <code>/details</code> <code>/verbose</code> <code>/history</code></td><td>Output control</td></tr>
-    <tr><td><code>/editor</code> <code>/skin</code> <code>/banner</code> <code>/clear</code> <code>/ports</code></td><td>Interface</td></tr>
-    <tr><td><code>/auth</code> <code>/ratelimit</code></td><td>Access control</td></tr>
-    <tr><td><code>/ping</code> <code>/q</code> <code>/quit</code> <code>/exit</code></td><td>Connectivity and exit</td></tr>
-  </tbody>
-</table>
-
-<h3>Operational CLI</h3>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Slash command</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><code>/help</code> <code>/status</code> <code>/health</code> <code>/version</code></td><td>Guidance and runtime state</td></tr>
+<tr><td><code>/plan</code> <code>/mode</code> <code>/think</code> <code>/thinking</code></td><td>Planning and reasoning control</td></tr>
+<tr><td><code>/provider</code> <code>/providers</code> <code>/model</code> <code>/apikey</code></td><td>Model and credential management</td></tr>
+<tr><td><code>/compact</code> <code>/ctx</code> <code>/cost</code></td><td>Context window and spend</td></tr>
+<tr><td><code>/memory</code> <code>/mem</code> <code>/recall</code> <code>/dream</code> <code>/mimpi</code></td><td>Memory recall and consolidation</td></tr>
+<tr><td><code>/swarm</code> <code>/agents</code> <code>/delegate</code> <code>/agentdb</code></td><td>Multi-agent orchestration</td></tr>
+<tr><td><code>/ghost</code> <code>/db</code></td><td>Ghost DB workspaces</td></tr>
+<tr><td><code>/skills</code> <code>/skill</code> <code>/scaffold</code></td><td>TokGuru skills</td></tr>
+<tr><td><code>/tasks</code> <code>/task</code> <code>/items</code></td><td>Task tracking</td></tr>
+<tr><td><code>/session</code> <code>/sessions</code> <code>/continue</code> <code>/fork</code></td><td>Session lifecycle</td></tr>
+<tr><td><code>/diff</code> <code>/commit</code> <code>/scan</code> <code>/pentest</code> <code>/audit</code></td><td>Code and security actions</td></tr>
+<tr><td><code>/search</code> <code>/detect</code> <code>/validate</code> <code>/advisor</code></td><td>Retrieval and verification</td></tr>
+<tr><td><code>/export</code> <code>/export-md</code> <code>/details</code> <code>/verbose</code> <code>/history</code></td><td>Output control</td></tr>
+<tr><td><code>/editor</code> <code>/skin</code> <code>/banner</code> <code>/clear</code> <code>/ports</code></td><td>Interface</td></tr>
+<tr><td><code>/auth</code> <code>/ratelimit</code></td><td>Access control</td></tr>
+<tr><td><code>/ping</code> <code>/q</code> <code>/quit</code> <code>/exit</code></td><td>Connectivity and exit</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Operational CLI</h3>
 <p>Entry point <code>jebat.cli.jebat_cli</code> — 44 top-level commands for scripted
 and administrative work.</p>
-<pre><span class="cmd">python -m jebat.cli.jebat_cli &lt;command&gt; [--help]</span></pre>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```</span></div><pre><code>python -m jebat.cli.jebat_cli &lt;command&gt; [--help]</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<div class="table-wrap"><table class="rules">
+<thead><tr><th>Group</th><th>Commands</th></tr></thead>
+<tbody>
+<tr><td>Core</td><td><code>status</code> · <code>init</code> · <code>doctor</code> · <code>config</code> · <code>health</code> · <code>mode-guide</code> · <code>skills</code> · <code>plugins</code></td></tr>
+<tr><td>Inference</td><td><code>chat</code> · <code>chat-repl</code> · <code>chat-project</code> · <code>think</code> · <code>loop</code> · <code>llm-providers</code> · <code>llm-config</code> · <code>llm-auth</code> · <code>llm-best-provider</code> · <code>free-models</code> · <code>cost</code></td></tr>
+<tr><td>Agents</td><td><code>agent</code> · <code>delegate</code> · <code>orchestrate</code> · <code>companion</code> · <code>keris</code> · <code>nexus</code> · <code>design</code></td></tr>
+<tr><td>Code</td><td><code>code</code> · <code>file</code> · <code>exec</code> · <code>git</code> · <code>diff</code> · <code>patch</code> · <code>lint</code> · <code>blame</code> · <code>commit</code> · <code>branch</code> · <code>stash</code> · <code>undo</code></td></tr>
+<tr><td>Data</td><td><code>memory</code> · <code>ghost</code> · <code>wiki</code> · <code>session</code> · <code>history</code> · <code>todo</code> · <code>tasks</code></td></tr>
+<tr><td>MCP</td><td><code>mcp</code> (connect · list · start-all · serve · ide-config) · <code>tools</code> · <code>connect</code></td></tr>
+<tr><td>Security</td><td><code>pentest</code> · <code>scan</code> · <code>assess</code> · <code>briefing</code> · <code>auth</code> · <code>safety</code> · <code>sandbox</code> · <code>sandbox-on</code> · <code>sandbox-off</code> · <code>edge</code></td></tr>
+<tr><td>Automation</td><td><code>cron</code> · <code>run</code> · <code>start</code> · <code>stop</code> · <code>pause</code> · <code>resume</code> · <code>telemetry</code></td></tr>
+<tr><td>Content</td><td><code>search</code> · <code>social</code> · <code>tts</code> · <code>voices</code> · <code>audit</code> · <code>classify</code> · <code>which</code></td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Examples</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Diagnostics
+python -m jebat.cli.jebat_cli status
+python -m jebat.cli.jebat_cli doctor
 
-<table>
-  <thead><tr><th>Group</th><th>Commands</th></tr></thead>
-  <tbody>
-    <tr><td>Core</td><td><code>status</code> · <code>init</code> · <code>doctor</code> · <code>config</code> · <code>health</code> · <code>mode-guide</code> · <code>skills</code> · <code>plugins</code></td></tr>
-    <tr><td>Inference</td><td><code>chat</code> · <code>chat-repl</code> · <code>chat-project</code> · <code>think</code> · <code>loop</code> · <code>llm-providers</code> · <code>llm-config</code> · <code>llm-auth</code> · <code>llm-best-provider</code> · <code>free-models</code> · <code>cost</code></td></tr>
-    <tr><td>Agents</td><td><code>agent</code> · <code>delegate</code> · <code>orchestrate</code> · <code>companion</code> · <code>keris</code> · <code>nexus</code> · <code>design</code></td></tr>
-    <tr><td>Code</td><td><code>code</code> · <code>file</code> · <code>exec</code> · <code>git</code> · <code>diff</code> · <code>patch</code> · <code>lint</code> · <code>blame</code> · <code>commit</code> · <code>branch</code> · <code>stash</code> · <code>undo</code></td></tr>
-    <tr><td>Data</td><td><code>memory</code> · <code>ghost</code> · <code>wiki</code> · <code>session</code> · <code>history</code> · <code>todo</code> · <code>tasks</code></td></tr>
-    <tr><td>MCP</td><td><code>mcp</code> (connect · list · start-all · serve · ide-config) · <code>tools</code> · <code>connect</code></td></tr>
-    <tr><td>Security</td><td><code>pentest</code> · <code>scan</code> · <code>assess</code> · <code>briefing</code> · <code>auth</code> · <code>safety</code> · <code>sandbox</code> · <code>sandbox-on</code> · <code>sandbox-off</code> · <code>edge</code></td></tr>
-    <tr><td>Automation</td><td><code>cron</code> · <code>run</code> · <code>start</code> · <code>stop</code> · <code>pause</code> · <code>resume</code> · <code>telemetry</code></td></tr>
-    <tr><td>Content</td><td><code>search</code> · <code>social</code> · <code>tts</code> · <code>voices</code> · <code>audit</code> · <code>classify</code> · <code>which</code></td></tr>
-  </tbody>
-</table>
+# MCP server for an IDE
+python -m jebat.cli.jebat_cli mcp serve --transport stdio
+python -m jebat.cli.jebat_cli mcp ide-config
 
-<h3>Examples</h3>
-<pre><span class="comment"># Diagnostics</span>
-<span class="cmd">python -m jebat.cli.jebat_cli status</span>
-<span class="cmd">python -m jebat.cli.jebat_cli doctor</span>
+# Ghost DB workspaces
+python -m jebat.cli.jebat_cli ghost create workspace-1
+python -m jebat.cli.jebat_cli ghost fork production-db sandbox
 
-<span class="comment"># MCP server for an IDE</span>
-<span class="cmd">python -m jebat.cli.jebat_cli mcp serve --transport stdio</span>
-<span class="cmd">python -m jebat.cli.jebat_cli mcp ide-config</span>
+# Security scan (localhost only — never expose this route publicly)
+python -m jebat.cli.jebat_cli pentest scan --target 127.0.0.1
 
-<span class="comment"># Ghost DB workspaces</span>
-<span class="cmd">python -m jebat.cli.jebat_cli ghost create workspace-1</span>
-<span class="cmd">python -m jebat.cli.jebat_cli ghost fork production-db sandbox</span>
-
-<span class="comment"># Security scan (localhost only — never expose this route publicly)</span>
-<span class="cmd">python -m jebat.cli.jebat_cli pentest scan --target 127.0.0.1</span>
-
-<span class="comment"># Reasoning</span>
-<span class="cmd">python -m jebat.cli.jebat_cli think --mode strategic "Design the export pipeline"</span></pre>
-
-<h3>Skills (TokGuru)</h3>
+# Reasoning
+python -m jebat.cli.jebat_cli think --mode strategic "Design the export pipeline"</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Skills (TokGuru)</h3>
 <p>Skills are markdown procedure files with optional scripts, discovered from
 <code>~/.jebat/tokguru/</code> (override with <code>JEBAT_SKILLS_DIR</code>).</p>
-<pre><span class="cmd">python -m jebat.cli.jebat_cli skills list</span>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>python -m jebat.cli.jebat_cli skills list
 
-<span class="comment"># Or through the MCP tool</span>
-<span class="cmd">skill_manage(action="list")</span></pre>
+# Or through the MCP tool
+skill_manage(action="list")</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
 <p>A vendored example ships in <code>skills/page-mascot/</code> — it draws
 cursor-tracking sprite-sheet mascots and wires them into a page.</p>
-</section>
+      </div>
+    </section>
 
-<!-- ═══════════════ TROUBLESHOOTING ═══════════════ -->
-<section id="troubleshooting">
-<h2>Troubleshooting</h2>
+<section class="buf" id="troubleshooting" data-file="docs/reference/troubleshooting.md" aria-labelledby="troubleshooting-title">
+      <div class="md">
+<h2 id="troubleshooting-title"><span class="mk" aria-hidden="true">##</span>Troubleshooting</h2>
+<h3><span class="mk" aria-hidden="true">###</span>Port already in use</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>lsof -i :8000          # macOS / Linux
+netstat -ano | findstr :8000   # Windows
+kill &lt;PID&gt;
 
-<h3 style="color:var(--amber);">Port already in use</h3>
-<pre><span class="cmd">lsof -i :8000</span>          <span class="comment"># macOS / Linux</span>
-<span class="cmd">netstat -ano | findstr :8000</span>   <span class="comment"># Windows</span>
-<span class="cmd">kill &lt;PID&gt;</span>
-
-<span class="comment"># Or move the port</span>
-<span class="cmd">uvicorn main:app --port 8001</span></pre>
-
-<h3 style="color:var(--amber);">Ollama connection refused</h3>
-<pre><span class="cmd">ollama serve &amp;</span>
-<span class="cmd">curl http://127.0.0.1:11434/api/tags</span>   <span class="comment"># should list models</span></pre>
+# Or move the port
+uvicorn main:app --port 8001</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Ollama connection refused</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>ollama serve &amp;
+curl http://127.0.0.1:11434/api/tags   # should list models</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
 <p>If Ollama runs on another host, set <code>OLLAMA_HOST</code> to that address and
 confirm the firewall allows it. Ollama binds to loopback by default.</p>
-
-<h3 style="color:var(--amber);">llama.cpp timeouts on first request</h3>
+<h3><span class="mk" aria-hidden="true">###</span>llama.cpp timeouts on first request</h3>
 <p>The model loads on first inference, which can take 60–90 s on a loaded box.
 Warm the server before sending traffic, and give health probes a deadline rather
 than a single attempt.</p>
-
-<h3 style="color:var(--amber);">Database connection failed</h3>
+<h3><span class="mk" aria-hidden="true">###</span>Database connection failed</h3>
 <p>JEBAT runs degraded without Postgres or Redis — this is not fatal. To enable:</p>
-<pre><span class="highlight">JEBAT_DATABASE_ENABLED</span>=true
-<span class="highlight">DATABASE_URL</span>=postgresql://jebat:password@localhost:5432/jebat_db
-<span class="highlight">JEBAT_REDIS_ENABLED</span>=true
-<span class="highlight">REDIS_URL</span>=redis://localhost:6379</pre>
-
-<h3 style="color:var(--amber);">401 unauthorized on /api/*</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```</span></div><pre><code>JEBAT_DATABASE_ENABLED=true
+DATABASE_URL=postgresql://jebat:password@localhost:5432/jebat_db
+JEBAT_REDIS_ENABLED=true
+REDIS_URL=redis://localhost:6379</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>401 unauthorized on /api/*</h3>
 <p><code>JEBAT_API_KEY</code> is set, so every <code>/api/*</code> route needs it. Send it
 via <code>Authorization: Bearer</code>, <code>X-API-Key</code>, or <code>?api_key=</code>.
 Unsetting the variable returns to open dev mode.</p>
+<h3><span class="mk" aria-hidden="true">###</span>ModuleNotFoundError after pulling</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Reinstall the editable package so entry points refresh
+pip install -e .
 
-<h3 style="color:var(--amber);">ModuleNotFoundError after pulling</h3>
-<pre><span class="comment"># Reinstall the editable package so entry points refresh</span>
-<span class="cmd">pip install -e .</span>
-
-<span class="comment"># Or run from the project root with the repo on the path</span>
-<span class="cmd">export PYTHONPATH="$PWD:$PYTHONPATH"</span>
-<span class="cmd">python -c "import jebat; print(jebat.__version__)"</span></pre>
-
-<h3 style="color:var(--amber);">Windows: <code>bash not found</code> from the installer</h3>
+# Or run from the project root with the repo on the path
+export PYTHONPATH="$PWD:$PYTHONPATH"
+python -c "import jebat; print(jebat.__version__)"</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Windows: bash not found from the installer</h3>
 <p>The bootstrap and the npm launcher both shell out to bash. Install Git for
 Windows (adds bash to <code>PATH</code>) or run inside WSL.</p>
-
-<h3 style="color:var(--amber);">MCP client shows no tools</h3>
+<h3><span class="mk" aria-hidden="true">###</span>MCP client shows no tools</h3>
 <ul>
-  <li>Confirm the server started: <code>python jebat-mcp</code> should print a startup
+<li><span class="mk" aria-hidden="true">-</span>Confirm the server started: <code>python jebat-mcp</code> should print a startup
       banner on stderr.</li>
-  <li>Check the protocol revision — the server speaks <code>2026-07-28</code> and
+<li><span class="mk" aria-hidden="true">-</span>Check the protocol revision — the server speaks <code>2026-07-28</code> and
       accepts three older revisions; an unrecognised one silently falls back to the
       default.</li>
-  <li>If pagination is on (<code>JEBAT_MCP_TOOLS_PAGE</code>), you are seeing one page.
+<li><span class="mk" aria-hidden="true">-</span>If pagination is on (<code>JEBAT_MCP_TOOLS_PAGE</code>), you are seeing one page.
       Follow <code>nextCursor</code>.</li>
 </ul>
-
-<h3>Getting help</h3>
+<h3><span class="mk" aria-hidden="true">###</span>Getting help</h3>
 <ul>
-  <li><a href="https://github.com/nusabyte-my/jebat-core/issues" style="color:var(--emerald);">GitHub Issues</a> — bugs and feature requests</li>
-  <li><a href="/webui/" style="color:var(--emerald);">Tactical WebUI</a> — live console and telemetry</li>
-  <li><a href="/webui/audit" style="color:var(--emerald);">AGI Multi-Audit</a> — design and copy review scorecard</li>
-  <li><a href="/docs" style="color:var(--emerald);">This page</a> — <code>docs.html</code> in the repository root</li>
+<li><span class="mk" aria-hidden="true">-</span><a href="https://github.com/nusabyte-my/jebat-core/issues">GitHub Issues</a> — bugs and feature requests</li>
+<li><span class="mk" aria-hidden="true">-</span><a href="/webui/">Tactical WebUI</a> — live console and telemetry</li>
+<li><span class="mk" aria-hidden="true">-</span><a href="/webui/audit">AGI Multi-Audit</a> — design and copy review scorecard</li>
+<li><span class="mk" aria-hidden="true">-</span><a href="/docs">This page</a> — <code>docs.html</code> in the repository root</li>
 </ul>
-</section>
+      </div>
+    </section>
 
-</main>
-
-<!-- RIGHT-RAIL TOC (filled by script) -->
-<nav class="toc" id="toc" aria-label="On this page"></nav>
+    <footer class="foot">
+      <div class="md">
+        <nav class="foot-rows" aria-label="Footer">
+          <details class="foot-group" open>
+            <summary class="foot-h">JEBAT</summary>
+            <ul class="foot-links">
+              <li><a href="docs">Docs</a></li>
+              <li><a href="install.html">Install</a></li>
+              <li><a href="harness.html">Harness</a></li>
+              <li><a href="guides/">Guides</a></li>
+              <li><a href="news/">News</a></li>
+              <li><a href="https://github.com/nusabyte-my/jebat-core">GitHub</a></li>
+              <li><a href="https://www.npmjs.com/package/@nusabyte/jebat">npm</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">Legal</summary>
+            <ul class="foot-links">
+              <li><a href="legal/privacy.html">Privacy</a></li>
+              <li><a href="legal/terms.html">Terms</a></li>
+              <li><a href="legal/acceptable-use.html">Acceptable use</a></li>
+              <li><a href="legal/security.html">Security</a></li>
+              <li><a href="legal/license.html">MIT licence</a></li>
+              <li><a href="changelog.html">Changelog</a></li>
+              <li><a href="assets/fonts/LICENSES.md">Font credits</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">NusaByte</summary>
+            <ul class="foot-links">
+              <li><a href="https://nusabyte.my/">nusabyte.my</a></li>
+              <li><a href="https://nusabyte.my/contact">Contact</a></li>
+              <li><a href="enterprise/">Enterprise</a></li>
+              <li><a href="https://nusabyte.my/legal/privacy">Company privacy</a></li>
+              <li><a href="https://nusabyte.my/legal/terms">Company terms</a></li>
+            </ul>
+          </details>
+        </nav>
+        <div class="foot-brand">
+          <a class="nb-logo" href="https://nusabyte.my/" aria-label="NusaByte, makers of JEBAT, nusabyte.my">
+            <picture><source type="image/webp" srcset="assets/nusabyte-logo-reversed.webp"><img src="assets/nusabyte-logo-reversed.png" alt="" width="104" height="23" loading="lazy" decoding="async"></picture>
+          </a>
+          <p class="foot-meta">JEBAT v9.0.1, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
+          <button type="button" class="keys-toggle" id="keys-toggle" aria-pressed="true" hidden>Keyboard shortcuts</button>
+        </div>
+      </div>
+    </footer>
+  </main>
 </div>
+<div class="statusline" id="statusline" hidden>
+  <span class="sl-mode" id="sl-mode" aria-hidden="true">NORMAL</span>
+  <span class="sep from-mode" id="sl-sep-mode" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-branch" aria-hidden="true"><span class="ic">&#xE0A0;</span>&nbsp;main</span>
+  <span class="sep from-branch" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-file" id="sl-file" aria-hidden="true">~/jebat/docs/README.md</span>
+  <span class="sl-diag" id="sl-diag" aria-hidden="true"></span>
+  <span class="sl-gap" aria-hidden="true"></span>
+  <button type="button" class="sl-intel" id="sl-intel" aria-controls="intel" aria-expanded="false" hidden><span class="ic" aria-hidden="true">&#xF188;</span><span class="txt">exploited CVEs</span> <span id="sl-intel-n"></span></button>
+  <span class="sl-ft" aria-hidden="true"><span class="ic">&#xE73E;</span> markdown</span>
+  <span class="sl-ft" aria-hidden="true">utf-8</span>
+  <span class="sep to-pct" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pct" id="sl-pct" aria-hidden="true">Top</span>
+  <span class="sep to-pos" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pos" id="sl-pos" aria-hidden="true">1:1</span>
 </div>
-
-<!-- FOOTER -->
-<footer>
-  <div class="foot">
-    <a class="brand" href="/">
-      <picture><source type="image/webp" srcset="assets/Jebat-Transparent-ink.webp"><img src="assets/Jebat-Transparent-ink.png" alt="JEBAT" width="60" height="40" style="width:44px"></picture>
-      JEBAT
-    </a>
-    <div class="foot-links">
-      <a href="/">Home</a>
-      <a href="/docs">Docs</a>
-      <a href="/webui/" target="_blank" rel="noopener">WebUI</a>
-      <a href="/#compare">Compare</a>
-      <a href="https://github.com/nusabyte-my/jebat-core" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://nusabyte.my/" target="_blank" rel="noopener">NusaByte</a>
-    </div>
-    <span class="mono">🗡️ JEBAT — Because warriors remember everything that matters.</span>
+<div class="cmdline" id="cmdline-bar" hidden>
+  <span class="cmd-mode" id="cmd-mode" aria-hidden="true"></span>
+  <p class="cmd-msg" id="cmd-msg" role="status" aria-live="polite">Press ? for keys, : for commands, / to find a file.</p>
+  <form id="cmdline" hidden>
+    <span class="colon" aria-hidden="true">:</span>
+    <label for="cmd-input" class="sr-only">Command line. Try install, intel, help or keys off.</label>
+    <input id="cmd-input" type="text" autocomplete="off" spellcheck="false">
+  </form>
+</div>
+<section class="intel" id="intel" aria-labelledby="intel-title" hidden>
+  <div class="intel-bar">
+    <h2 class="intel-title" id="intel-title"><span class="ic" aria-hidden="true">&#xF132;</span>Intel</h2>
+    <div class="intel-tabs" role="tablist" aria-label="Intel lanes" id="intel-tabs"></div>
+    <span class="intel-meta" id="intel-meta"></span>
+    <button type="button" class="intel-close" id="intel-close" aria-label="Close the intel panel"><span class="ic" aria-hidden="true">&#xF00D;</span></button>
   </div>
-</footer>
-
-<script>
-// Nav elevation on scroll
-const nav = document.querySelector('nav');
-// Sidebar scroll-spy (throttled)
-const sections = document.querySelectorAll('section[id]');
-const sidebarLinks = document.querySelectorAll('.sidebar-link');
-let ticking = false;
-window.addEventListener('scroll', () => {
-  if (ticking) return;
-  ticking = true;
-  requestAnimationFrame(() => {
-    const y = window.scrollY;
-    nav.classList.toggle('scrolled', y > 8);
-    let current = '';
-    sections.forEach(s => { if (y >= s.offsetTop - 120) current = s.id; });
-    sidebarLinks.forEach(link => {
-      link.classList.toggle('active', link.getAttribute('href') === '#' + current);
-    });
-    ticking = false;
-  });
-}, { passive: true });
-
-// Search filter: section AND sidebar, and it says when nothing matches.
-function filterDocs() {
-  const query = document.getElementById('docSearch').value.trim().toLowerCase();
-  let shown = 0;
-  document.querySelectorAll('.content section').forEach(section => {
-    const hit = !query || section.textContent.toLowerCase().includes(query);
-    section.style.display = hit ? '' : 'none';
-    if (hit) shown++;
-  });
-  document.querySelectorAll('.sidebar-link').forEach(link => {
-    const target = document.querySelector(link.getAttribute('href'));
-    const hit = !query || (target ? target.textContent : '').toLowerCase().includes(query)
-      || link.textContent.toLowerCase().includes(query);
-    link.style.display = hit ? '' : 'none';
-  });
-  let empty = document.getElementById('noResults');
-  if (!empty) {
-    empty = document.createElement('p');
-    empty.id = 'noResults';
-    empty.textContent = 'Nothing matches that search.';
-    document.querySelector('.content').prepend(empty);
-  }
-  empty.style.display = query && !shown ? '' : 'none';
-}
-
-// '/' focuses search from anywhere (unless already typing in a field).
-window.addEventListener('keydown', e => {
-  if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-    e.preventDefault();
-    document.getElementById('docSearch')?.focus();
-  }
-  if (e.key === 'Escape' && document.activeElement.id === 'docSearch') {
-    document.activeElement.value = ''; filterSearchReset();
-  }
-});
-
-function filterSearchReset() {
-  document.getElementById('docSearch').value = '';
-  filterDocs();
-}
-
-// Every h2/h3 gets an anchor link, and the right rail lists them with scroll-spy.
-(function buildToc() {
-  const toc = document.getElementById('toc');
-  const content = document.querySelector('.content');
-  if (!toc || !content) return;
-  const heads = content.querySelectorAll('h2, h3');
-  if (!heads.length) { toc.remove(); return; }
-  const title = document.createElement('div');
-  title.className = 'toc-title';
-  title.textContent = 'On this page';
-  toc.appendChild(title);
-  heads.forEach((h, i) => {
-    if (!h.id) {
-      h.id = 'h-' + i + '-' + (h.textContent || '').trim().toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
-    }
-    const a = document.createElement('a');
-    a.href = '#' + h.id;
-    a.textContent = h.textContent;
-    if (h.tagName === 'H3') a.className = 'h3';
-    toc.appendChild(a);
-    const anchor = document.createElement('a');
-    anchor.className = 'anchor';
-    anchor.href = '#' + h.id;
-    anchor.textContent = '¶';
-    anchor.setAttribute('aria-label', 'Link to this section');
-    h.appendChild(anchor);
-  });
-  const links = toc.querySelectorAll('a');
-  const spy = () => {
-    let current = '';
-    heads.forEach(h => { if (window.scrollY >= h.offsetTop - 140) current = h.id; });
-    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + current));
-  };
-  window.addEventListener('scroll', spy, { passive: true });
-  spy();
-})();
-
-// Copy button on every code block.
-document.querySelectorAll('pre').forEach(pre => {
-  const btn = document.createElement('button');
-  btn.textContent = 'copy';
-  btn.setAttribute('aria-label', 'Copy this code');
-  btn.style.cssText = 'position:absolute;top:6px;right:6px;font-family:var(--jc-mono);font-size:10px;padding:2px 8px;border:1px solid var(--jc-line);border-radius:6px;background:var(--jc-card);color:var(--jc-slate);cursor:pointer;opacity:0;transition:opacity .15s';
-  pre.style.position = 'relative';
-  pre.appendChild(btn);
-  pre.addEventListener('mouseenter', () => btn.style.opacity = '1');
-  pre.addEventListener('mouseleave', () => btn.style.opacity = '0');
-  btn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? pre.textContent.replace(/copy$/, ''));
-      btn.textContent = 'copied';
-    } catch { btn.textContent = 'select + copy'; }
-    setTimeout(() => btn.textContent = 'copy', 1200);
-  });
-});
-
-// Mermaid diagrams render when the library can be fetched; the source stays readable if not.
-document.querySelectorAll('pre.mermaid, figure.mermaid').forEach(el => {
-  if (!el.textContent.trim()) return;
-  el.dataset.src = el.textContent;
-});
-if (document.querySelector('[data-src]')) {
-  const script = document.createElement('script');
-  script.type = 'module';
-  script.textContent = `
-    try {
-      const m = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
-      m.default.initialize({ startOnLoad: false });
-      for (const el of document.querySelectorAll('[data-src]')) {
-        const { svg } = await m.default.render('m-' + Math.random().toString(36).slice(2), el.dataset.src);
-        el.innerHTML = svg;
-      }
-    } catch {}
-  `;
-  document.body.appendChild(script);
-}
-</script>
+  <ul class="intel-list" id="intel-list" role="listbox" aria-label="Items" tabindex="0"></ul>
+</section>
+<div class="toasts" id="toasts" aria-hidden="true"></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="telescope" id="telescope" role="dialog" aria-modal="true" aria-label="Find files" hidden>
+  <div class="ts-box ts-prompt">
+    <span class="ts-title" aria-hidden="true">Find Files</span>
+    <span class="caret" aria-hidden="true">❯</span>
+    <input id="ts-input" type="text" role="combobox" aria-expanded="true" aria-controls="ts-results" aria-autocomplete="list" aria-label="Find a section, page or CVE" autocomplete="off" spellcheck="false">
+    <span class="ts-count" id="ts-count" aria-hidden="true"></span>
+  </div>
+  <div class="ts-box"><span class="ts-title" aria-hidden="true">Results</span><ul class="ts-results" id="ts-results" role="listbox" aria-label="Matches"></ul></div>
+  <div class="ts-box ts-preview-box" aria-hidden="true"><span class="ts-title">Preview</span><div class="ts-preview" id="ts-preview"></div></div>
+</div>
+<div class="whichkey" id="whichkey" role="dialog" aria-modal="false" aria-labelledby="wk-title" hidden>
+  <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
+  <dl class="wk-grid" id="wk-grid"></dl>
+</div>
+<script type="module" src="assets/jebat-buffer.js"></script>
 </body>
 </html>
