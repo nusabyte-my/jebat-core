@@ -815,6 +815,26 @@ async def wiki_stats() -> dict[str, Any]:
     }
 
 
+# ── Tool: wiki_lint ─────────────────────────────────────────────────────────
+
+@register_tool(
+    "wiki_lint",
+    schema={
+        "type": "object",
+        "properties": {
+            "stale_days": {"type": "integer", "default": 180, "description": "Flag pages not updated in this many days"},
+        },
+    },
+    safety_tier="auto",
+    timeout=20,
+    description="Read-only wiki hygiene: orphan pages, broken [[wikilinks]], stale pages.",
+)
+async def wiki_lint(stale_days: int = 180) -> dict[str, Any]:
+    """Check the wiki for orphans, broken links and stale pages; changes nothing."""
+    _ensure_dirs()
+    return _get_index_store().lint(stale_days=stale_days)
+
+
 # ── WikiRAG Class ────────────────────────────────────────────────────────────
 
 class WikiRAG:
@@ -900,6 +920,7 @@ __all__ = [
     "wiki_suggest",
     "wiki_consolidate",
     "wiki_stats",
+    "wiki_lint",
     "WIKI_DIR",
     "PAGES_DIR",
     "INDEX_DIR",
