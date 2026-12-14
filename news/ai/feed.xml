@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>JEBAT news: AI</title>
+  <link>https://jebat.online/news/ai/index.html</link>
+  <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
+  <lastBuildDate>None</lastBuildDate>
+  <item>
+    <title>Easing power grid congestion</title>
+    <link>https://jebat.online/news/ai/easing-power-grid-congestion.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/easing-power-grid-congestion.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description>CANOS-PST and CANOS-Switch assist grid operators in relieving congestion quickly.</description>
+  </item>
+  <item>
+    <title>Elizabeth Warren is sharpening her knives for the AI industry</title>
+    <link>https://jebat.online/news/ai/elizabeth-warren-is-sharpening-her-knives-for-the-ai-industr.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/elizabeth-warren-is-sharpening-her-knives-for-the-ai-industr.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description>Sen. Elizabeth Warren plans to use her role as chair of the Senate Banking Committee to regulate the AI industry, potentially threatening executives with prison.</description>
+  </item>
+  <item>
+    <title>sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Day 10)</title>
+    <link>https://jebat.online/news/ai/sqlite-utils-migrations-for-repeatably-applying-schema-chang.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/sqlite-utils-migrations-for-repeatably-applying-schema-chang.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description>Version 4.3 of sqlite-utils added CLI commands for creating and managing database schema migrations.</description>
+  </item>
+  <item>
+    <title>sqlite-utils 4.3</title>
+    <link>https://jebat.online/news/ai/sqlite-utils-4-3.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/sqlite-utils-4-3.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description>sqlite-utils 4.3 allows creating and updating migration files using the CLI.</description>
+  </item>
+  <item>
+    <title>The HomeView’s first big update lets you chat with AI assistants like ChatGPT and Claude</title>
+    <link>https://jebat.online/news/ai/the-homeview-s-first-big-update-lets-you-chat-with-ai-assist.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/the-homeview-s-first-big-update-lets-you-chat-with-ai-assist.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Anthropic officially launches Claude Duet in more than 150 countries without a waitlist</title>
+    <link>https://jebat.online/news/ai/anthropic-officially-launches-claude-duet-in-more-than-150-c.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/anthropic-officially-launches-claude-duet-in-more-than-150-c.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description>Anthropic launches Claude Duet in over 150 countries without a waitlist.</description>
+  </item>
+  <item>
+    <title>Open, Standardized Reporting for the EU AI Office’s Harmful Manipulation Evaluations</title>
+    <link>https://jebat.online/news/ai/open-standardized-reporting-for-the-eu-ai-office-s-harmful-m.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/open-standardized-reporting-for-the-eu-ai-office-s-harmful-m.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description>The EU AI Office will use standardized reporting for evaluating harmful manipulations.</description>
+  </item>
+  <item>
+    <title>Enable safe agentic payments through your agent with AgentCore payments</title>
+    <link>https://jebat.online/news/ai/enable-safe-agentic-payments-through-your-agent-with-agentco.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/enable-safe-agentic-payments-through-your-agent-with-agentco.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Fraud prevention as a catalyst for growth</title>
+    <link>https://jebat.online/news/ai/fraud-prevention-as-a-catalyst-for-growth.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/fraud-prevention-as-a-catalyst-for-growth.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description>Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system.</description>
+  </item>
+  <item>
+    <title>Join Google and Kaggle’s new AI Evaluation Intensive</title>
+    <link>https://jebat.online/news/ai/join-google-and-kaggle-s-new-ai-evaluation-intensive.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/join-google-and-kaggle-s-new-ai-evaluation-intensive.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description>Google and Kaggle launch a new AI Evaluation Intensive program.</description>
+  </item>
+</channel></rss>

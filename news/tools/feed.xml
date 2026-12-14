@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>JEBAT news: Tools</title>
+  <link>https://jebat.online/news/tools/index.html</link>
+  <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
+  <lastBuildDate>None</lastBuildDate>
+  <item>
+    <title>DOM Invader v3</title>
+    <link>https://jebat.online/news/tools/dom-invader-v3.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/dom-invader-v3.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Microsoft Releases Update to Address CVE-2026-105519</title>
+    <link>https://jebat.online/news/tools/microsoft-releases-update-to-address-cve-2026-105519.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/microsoft-releases-update-to-address-cve-2026-105519.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Planning for the holidays, and your next cybersecurity event</title>
+    <link>https://jebat.online/news/tools/planning-for-the-holidays-and-your-next-cybersecurity-event.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/planning-for-the-holidays-and-your-next-cybersecurity-event.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>NemesIIS: Critical Unauthenticated Vulnerability in Microsoft IIS ASP.NET Actively Exploited</title>
+    <link>https://jebat.online/news/tools/nemesiis-critical-unauthenticated-vulnerability-in-microsoft.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/nemesiis-critical-unauthenticated-vulnerability-in-microsoft.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>StormBamboo Exploits a Disaster in Nepal for Targeted Spear Phishing</title>
+    <link>https://jebat.online/news/tools/stormbamboo-exploits-a-disaster-in-nepal-for-targeted-spear.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/stormbamboo-exploits-a-disaster-in-nepal-for-targeted-spear.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Zero Trust Is Not Enough for AI Security: How Agents Fail Together</title>
+    <link>https://jebat.online/news/tools/zero-trust-is-not-enough-for-ai-security-how-agents-fail-tog.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/zero-trust-is-not-enough-for-ai-security-how-agents-fail-tog.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description>Interconnected AI systems require more than individual zero trust security; systemic vulnerabilities can arise from agent interactions.</description>
+  </item>
+  <item>
+    <title>Unpatched critical vulnerabilities in orjson</title>
+    <link>https://jebat.online/news/tools/unpatched-critical-vulnerabilities-in-orjson.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/unpatched-critical-vulnerabilities-in-orjson.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Testing ubiquitous binary formats, Part 1: zlib(s)</title>
+    <link>https://jebat.online/news/tools/testing-ubiquitous-binary-formats-part-1-zlib-s.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/testing-ubiquitous-binary-formats-part-1-zlib-s.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>CVE-2026-142748 (NemesIIS) and CVE-2026-145705 (IIS2Bleed)</title>
+    <link>https://jebat.online/news/tools/cve-2026-142748-nemesiis-and-cve-2026-145705-iis2bleed.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/cve-2026-142748-nemesiis-and-cve-2026-145705-iis2bleed.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>How Agentic AI Is Changing the Healthcare Cyberthreat Landscape</title>
+    <link>https://jebat.online/news/tools/how-agentic-ai-is-changing-the-healthcare-cyberthreat-landsc.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/how-agentic-ai-is-changing-the-healthcare-cyberthreat-landsc.html</guid>
+    <category>Tools</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+</channel></rss>
