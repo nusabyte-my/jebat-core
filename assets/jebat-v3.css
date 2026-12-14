@@ -1,29 +1,9 @@
-/* JEBAT landing v3. Tokens follow DESIGN.md (desktop brand/tokens.css). */
-@font-face { font-family: "Poppins"; src: url("fonts/poppins-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Lato"; src: url("fonts/lato-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Lato"; src: url("fonts/lato-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-
+/* JEBAT landing v3. Colours and type come from jebat-buffer.css (the house
+   theme, loaded first); this sheet only declares page layout. No @font-face
+   and no colour values here: a second source would drift from the theme. */
 :root {
-  color-scheme: dark;
-  --canvas: #101112;
-  --surface: #17181A;
-  --surface-2: #1D1E21;
-  --border: #26282B;
-  --text: #E8E6E1;
-  --text-muted: #9A9893;
-  --accent: #C97A40;
-  --accent-bright: #E0904F;
-  --ok: #7FB069;
-  --warn: #D9B64A;
-  --danger: #C24E4E;
-  --err: #E2726E;
-  --font-display: "Space Grotesk", "Poppins", system-ui, sans-serif;
-  --font-body: "Inter", "Lato", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --r-ctl: 6px;
-  --r-card: 10px;
+  --r-ctl: var(--r-control);
+  --r-card: var(--r-panel);
   --gutter: 16px;
   --ease: cubic-bezier(.2, .7, .2, 1);
 }

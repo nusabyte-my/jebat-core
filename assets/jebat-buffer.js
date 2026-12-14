@@ -629,7 +629,7 @@ function initEditor() {
   const intel = $("#intel"), intelTabs = $("#intel-tabs"), intelList = $("#intel-list"), intelMeta = $("#intel-meta");
   const slIntel = $("#sl-intel"), slIntelN = $("#sl-intel-n");
   const LANES = [
-    ["cve", "exploited CVEs", ICON.bug], ["news", "security news", "\uF1EA"], ["ai", "AI", "\u{F06A9}"],
+    ["cve", "exploited CVEs", ICON.bug], ["news", "security news", "\uF1EA"], ["ai", "AI", "\uF544"],
     ["tools", "tools", "\uF0AD"], ["ideas", "ideas", "\uF0EB"], ["hands_on", "hands-on", "\uF120"],
   ];
   let feed = null, lane = "cve", isel = 0, intelOpener = null;
