@@ -67,3 +67,32 @@ def test_unrouted_post_body_does_not_poison_the_next_request(server):
     c.request("GET", "/api/health")
     r = c.getresponse()
     assert r.status == 200 and json.loads(r.read())["ok"] is True
+
+
+def test_memory_and_learning_routes_need_the_token(server):
+    for path in ("/api/memory", "/api/learning", "/api/agentix/runs"):
+        assert _get(server, path)[0] == 401, path
+
+
+def test_memory_route_reports_dream_state_and_kb(server):
+    status, _, body = _get(server, "/api/memory", TOKEN)
+    data = json.loads(body)
+    assert status == 200 and data["available"] is True
+    assert set(data["dream"]) == {"dream_count", "last_dream_at", "memory_count", "patterns", "generalizations"}
+    assert "records_by_kind" in data["kb"]
+    assert data["counter_scope"] == "shared memory store"
+
+
+def test_learning_route_returns_records_and_a_trend(server):
+    status, _, body = _get(server, "/api/learning?limit=5", TOKEN)
+    data = json.loads(body)
+    assert status == 200 and data["available"] is True
+    assert isinstance(data["records"], list) and isinstance(data["trend"], list)
+    assert _get(server, "/api/learning?limit=999", TOKEN)[0] == 200  # clamped, not an error
+
+
+def test_agentix_runs_route_lists_the_registry(server):
+    status, _, body = _get(server, "/api/agentix/runs?limit=5", TOKEN)
+    data = json.loads(body)
+    assert status == 200 and data["available"] is True
+    assert len(data["runs"]) <= 5
