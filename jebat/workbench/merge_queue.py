@@ -35,7 +35,7 @@ class MergeQueueError(RuntimeError):
 
 def _queue_path(repo: Path) -> Path:
     root = worktrees._repo_root(repo)
-    return worktrees.workbench_home() / "queue" / f"{abs(hash(str(root)))}.json"
+    return worktrees.workbench_home() / "queue" / f"{worktrees.repo_key(root)}.json"
 
 
 def _load(repo: Path) -> Dict[str, Any]:
