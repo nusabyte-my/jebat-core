@@ -178,7 +178,7 @@ ERROR_PAGE = """<!DOCTYPE html>
 app = FastAPI(
     title="JEBAT WebUI",
     description="Sovereign AI Platform — Enterprise Web Interface",
-    version="8.3.0",
+    version="9.0.1",
 )
 
 # CORS — tightened for production
