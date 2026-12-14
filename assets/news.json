@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T04:09:24+00:00",
+  "updated": "2026-12-14T10:09:27+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -166,6 +166,51 @@
   ],
   "news": [
     {
+      "title": "Trump Orders Federal Cybersecurity Review as AI-Fueled Attacks Hit States",
+      "url": "https://www.securityweek.com/trump-orders-federal-cybersecurity-review-as-ai-fueled-attacks-hit-states/",
+      "source": "SecurityWeek",
+      "date": "2026-12-14T09:26+00:00",
+      "category": "",
+      "quote": "Trump\u2019s memo directs his administration to use advanced AI tools to shore up their own cybersecurity.",
+      "summary": "Trump ordered a federal cybersecurity review to address AI-fueled attacks."
+    },
+    {
+      "title": "Five European Airlines Disclose Customer Data Breaches",
+      "url": "https://www.securityweek.com/five-european-airlines-disclose-customer-data-breaches/",
+      "source": "SecurityWeek",
+      "date": "2026-12-14T09:02+00:00",
+      "category": "",
+      "quote": "A breach at payment provider APEXX Global alone has impacted more than 575,000 customers of three European airlines.",
+      "summary": "Five European airlines disclose customer data breaches affecting over 575,000 people."
+    },
+    {
+      "title": "Attackers Exploit Critical Vite Bug to Plant Backdoor Targeting Claude Code and Codex",
+      "url": "https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html",
+      "source": "The Hacker News",
+      "date": "2026-12-14T07:57+00:00",
+      "category": "",
+      "quote": "The activity has been found to weaponize CVE-2026-140097 (CVSS score: 9.1), a critical improper escaping vulnerability that",
+      "summary": "Threat actors exploit Vite bug to plant backdoor targeting AI coding tools like Claude and Codex."
+    },
+    {
+      "title": "Mitel Issues Revised MiCollab Hardening Script for Actively Exploited Flaws Ahead of Patches",
+      "url": "https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html",
+      "source": "The Hacker News",
+      "date": "2026-12-14T07:48+00:00",
+      "category": "",
+      "quote": "\"Partners and customers with MiCollab and MiVB SVI systems, particularly for systems accessible from untrusted networks, should",
+      "summary": "Mitel released an updated hardening script to address actively exploited security flaws in MiCollab and MiVB SVI."
+    },
+    {
+      "title": "Consultant replaced flying toasters screensaver with flying password humiliation",
+      "url": "https://www.theregister.com/software/2026/12/14/consultant-replaced-flying-toasters-screensaver-with-flying-password-humiliation/5316010",
+      "source": "The Register",
+      "date": "2026-12-14T06:29+00:00",
+      "category": "",
+      "quote": "Microsoft's shabby security and a manager\u2019s outsized ego added up to an irresistible opportunity",
+      "summary": "A Microsoft consultant replaced a \"flying toasters\" screensaver with \"flying password humiliation."
+    },
+    {
       "title": "Australian supermarket Woolworths using \u2018manual procedures\u2019 to get food into stores after cyberattacks",
       "url": "https://www.theregister.com/security/2026/12/14/australian-supermarket-woolworths-using-manual-procedures-to-get-food-into-stores-after-cyberattacks/5316291",
       "source": "The Register",
@@ -209,51 +254,6 @@
       "category": "",
       "quote": "A breach of HashiCorp's HCP Terraform service affected some customers, the IBM-owned company said yesterday.",
       "summary": "HashiCorp confirmed a breach impacted some HCP Terraform customers; the service remains offline."
-    },
-    {
-      "title": "NemesIIS Hackers Use ARTEX AI to Hunt for ASP.NET Keys That Could Preserve Post-Patch Access",
-      "url": "https://thehackernews.com/2026/12/nemesiis-hackers-use-artex-ai-to-hunt.html",
-      "source": "The Hacker News",
-      "date": "2026-12-12T10:10+00:00",
-      "category": "",
-      "quote": "Attackers using the ARTEX AI framework searched for machine keys, database credentials, and other secrets on servers they had broken into via the NemesIIS flaw in classic ASP.NET, Microsoft said on Friday.",
-      "summary": "Attackers used ARTEX AI to search for sensitive information on servers compromised via NemesIIS flaw in classic ASP.NET."
-    },
-    {
-      "title": "AI-Assisted Hunting Pushes GitHub Bug Bounty Payouts Near $1 Million",
-      "url": "https://www.securityweek.com/ai-assisted-hunting-pushes-github-bug-bounty-payouts-near-1-million/",
-      "source": "SecurityWeek",
-      "date": "2026-12-12T10:06+00:00",
-      "category": "",
-      "quote": "The code-hosting platform has paid over $967,000 in bug bounty rewards since the beginning of the year.",
-      "summary": "GitHub has paid out over $967,000 in bug bounties since the start of the year."
-    },
-    {
-      "title": "Microsoft Details ShadowWraith Windows Backdoor That Compiles and Runs C# in Memory",
-      "url": "https://thehackernews.com/2026/12/microsoft-details-shadowwraith-windows.html",
-      "source": "The Hacker News",
-      "date": "2026-12-12T09:44+00:00",
-      "category": "",
-      "quote": "Because the code arrives from the operators, the backdoor's behavior is set after infection rather than being fixed in the file.",
-      "summary": "Microsoft details ShadowWraith, a Windows backdoor allowing remote C# code execution via memory compilation."
-    },
-    {
-      "title": "Friday Squid Blogging: Giant Squid Photo from Antarctic Ocean",
-      "url": "https://www.schneier.com/blog/archives/2026/12/friday-squid-blogging-giant-squid-photo-from-antarctic-ocean.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-11T22:06+00:00",
-      "category": "",
-      "quote": "As usual, you can also use this squid post to talk about the security stories in the news that I haven\u2019t covered.",
-      "summary": "A giant squid photo was taken in the Antarctic Ocean."
-    },
-    {
-      "title": "Crypto-wizards beg OpenAI and Anthropic for access to latest super-models",
-      "url": "https://www.theregister.com/ai-and-ml/2026/12/11/crypto-wizards-beg-openai-and-anthropic-for-access-to-latest-super-models/5316228",
-      "source": "The Register",
-      "date": "2026-12-11T21:14+00:00",
-      "category": "",
-      "quote": "New limits on AI-assisted cryptanalysis hinder legitimate security research, signatories say in open letter",
-      "summary": "Signatories of an open letter say new limits on AI-assisted cryptanalysis hinder legitimate security research."
     }
   ],
   "tools": [
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "Multiple Stages Phishing with Lure Stored in an HTML",
+      "url": "https://isc.sans.edu/diary/rss/33622",
+      "source": "SANS ISC",
+      "date": "2026-12-14T06:30+00:00",
+      "category": "",
+      "quote": "Here is an interesting phishing email that I received a couple of days ago.",
+      "summary": ""
+    },
+    {
       "title": "ArtexPot: Defensive Deception",
       "url": "https://isc.sans.edu/diary/rss/33618",
       "source": "SANS ISC",
@@ -503,15 +512,6 @@
       "category": "",
       "quote": "",
       "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
-    },
-    {
-      "title": "NemesIIS - patch your Microsoft IIS servers immediately",
-      "url": "https://isc.sans.edu/diary/rss/33592",
-      "source": "SANS ISC",
-      "date": "2026-12-09T18:20+00:00",
-      "category": "",
-      "quote": "EDIT: since the full RCE exploit is out, and this can be easily made wormable, we are raising Infocon to YELLOW .",
-      "summary": ""
     },
     {
       "title": "2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware",
