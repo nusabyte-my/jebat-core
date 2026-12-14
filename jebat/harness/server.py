@@ -27,6 +27,12 @@ from .ledger import Ledger
 
 SERVER_ROOT = Path(__file__).resolve().parent
 WEB_ROOT = SERVER_ROOT / "web"
+# The Neovim-themed WebUI (same theme as jebat.online), served under /nv/.
+NV_ROOT = SERVER_ROOT / "webnv"
+# Strict policy for /nv/: no inline script, no third-party origins.
+NV_CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+          "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
+          "frame-ancestors 'none'; form-action 'self'")
 
 
 class AppState:
@@ -441,14 +447,22 @@ class PencakHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _body(self) -> dict[str, Any]:
-        length = int(self.headers.get("Content-Length", "0") or 0)
-        if length <= 0:
-            return {}
+        # Read once and cache. do_POST drains the body for every route: a body
+        # left unread on a keep-alive connection is parsed as the start of the
+        # next request ("{}GET ..." -> 501).
+        if hasattr(self, "_cached_body"):
+            return self._cached_body
         try:
-            value = json.loads(self.rfile.read(length))
-        except json.JSONDecodeError:
-            return {}
-        return value if isinstance(value, dict) else {}
+            length = int(self.headers.get("Content-Length", "0") or 0)
+        except ValueError:
+            length = 0
+        raw = self.rfile.read(length) if length > 0 else b""
+        try:
+            value = json.loads(raw) if raw else {}
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            value = {}
+        self._cached_body = value if isinstance(value, dict) else {}
+        return self._cached_body
 
     def do_GET(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
@@ -534,6 +548,22 @@ class PencakHandler(BaseHTTPRequestHandler):
                 return
             self._json(HTTPStatus.OK, self.state.sessions_list())
             return
+        if path == "/api/ledger":
+            if not self._authorized():
+                self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+                return
+            from urllib.parse import parse_qs
+            try:
+                n = max(1, min(500, int(parse_qs(urlparse(self.path).query).get("n", ["100"])[0])))
+            except ValueError:
+                n = 100
+            ledger = self.state.engine.ledger
+            ok, idx = ledger.verify()
+            self._json(HTTPStatus.OK, {"rows": ledger.tail(n), "chain": "OK" if ok else f"BROKEN at {idx}"})
+            return
+        if path == "/nv" or path.startswith("/nv/"):
+            self._serve_static(path[3:] or "/", root=NV_ROOT, csp=NV_CSP)
+            return
         self._serve_static(path)
 
     async def _sse(self) -> None:
@@ -565,13 +595,13 @@ class PencakHandler(BaseHTTPRequestHandler):
         finally:
             self.state.remove_client(q)
 
-    def _serve_static(self, path: str) -> None:
-        if path == "/":
+    def _serve_static(self, path: str, root: Path = WEB_ROOT, csp: str = "") -> None:
+        if path in ("", "/"):
             path = "/index.html"
         rel = Path(path.lstrip("/"))
-        candidate = (WEB_ROOT / rel).resolve()
+        candidate = (root / rel).resolve()
         try:
-            candidate.relative_to(WEB_ROOT.resolve())
+            candidate.relative_to(root.resolve())
         except ValueError:
             self._json(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
             return
@@ -585,11 +615,30 @@ class PencakHandler(BaseHTTPRequestHandler):
             ".js": "application/javascript; charset=utf-8",
             ".json": "application/json; charset=utf-8",
             ".svg": "image/svg+xml",
+            ".png": "image/png",
+            ".webp": "image/webp",
+            ".woff2": "font/woff2",
         }.get(ext, "application/octet-stream")
-        self._text(HTTPStatus.OK, candidate.read_bytes(), ctype)
+        if not csp:
+            self._text(HTTPStatus.OK, candidate.read_bytes(), ctype)
+            return
+        body = candidate.read_bytes()
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Security-Policy", csp)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
+        # The handler object lives for the whole keep-alive connection: reset the
+        # cached body, then drain this request's body before routing.
+        self.__dict__.pop("_cached_body", None)
+        self._body()
         if path == "/api/provider/test":
             if not self._authorized():
                 self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
@@ -751,6 +800,7 @@ def serve(host: str = "127.0.0.1", port: int = 8765, root: str | None = None,
     print(f"pencak ui: http://{host}:{port}", flush=True)
     print(f"workspace: {state.root}", flush=True)
     print(f"events:    http://{host}:{port}/api/events", flush=True)
+    print(f"nvim ui:   http://{host}:{port}/nv/", flush=True)
     if state.token:
         print("auth:      bearer token required", flush=True)
     try:

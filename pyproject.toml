@@ -1,7 +1,7 @@
 [project]
 name = "jebat"
-version = "9.0.0"
-description = "JEBAT v8.5 — Sovereign Agent OS. Platform Suite (Sahabat, Keris, Pandai, Perisai), Stealth-Dark Tactical WebUI, 25 enterprise features, MCP, pentest engine, 6-type eternal memory with Ghost DB vector search, multi-agent swarms, adaptive context windowing, Catalyst observability"
+version = "9.0.1"
+description = "Self-hosted agent runtime and MCP server. Every tool call is classified before it runs, risky calls wait for a person, and harness runs are recorded in a hash-chained ledger."
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
@@ -104,6 +104,9 @@ jebat = [
     "services/webui/static/*",
     "services/webui/static/**/*",
     "harness/web/*",
+    "harness/webnv/*",
+    "harness/webnv/assets/*",
+    "harness/webnv/assets/fonts/*",
     "harness/personas/*.md",
     "harness/personas/**/*.md",
     "database/migrations/*.mako",
