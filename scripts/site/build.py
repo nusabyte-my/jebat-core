@@ -29,7 +29,7 @@ MK = '<span class="mk" aria-hidden="true">{}</span>'
 IC = {  # Nerd Font code points, all present in assets/fonts/jebat-icons.woff2 (see build_fonts.py)
     "md": "&#xE73E;", "html": "&#xE736;", "dir": "&#xE5FF;", "dir-open": "&#xE5FE;", "book": "&#xF02D;",
     "terminal": "&#xF120;", "shield": "&#xF132;", "news": "&#xF1EA;", "law": "&#xF495;", "github": "&#xF09B;",
-    "bug": "&#xF188;", "check": "&#xF00C;", "robot": "&#xF06A9;", "wrench": "&#xF0AD;", "bulb": "&#xF0EB;", "rss": "&#xF09E;", "vim": "&#xE62B;",
+    "bug": "&#xF188;", "check": "&#xF00C;", "robot": "&#xE8A7;", "wrench": "&#xF0AD;", "bulb": "&#xF0EB;", "rss": "&#xF09E;", "vim": "&#xE62B;",
 }
 
 

@@ -57,8 +57,10 @@ ICONS = {
     "bolt":       (0xF0E7, "Font Awesome", "SIL OFL 1.1"),
     "copy":       (0xF0C5, "Font Awesome", "SIL OFL 1.1"),
     "book":       (0xF02D, "Font Awesome", "SIL OFL 1.1"),
-    "robot":      (0xF06A9, "Material Design Icons", "Apache 2.0"),
-    "tree":       (0xF0645, "Material Design Icons", "Apache 2.0"),
+    # MDI is gone: both glyphs are Font Awesome now, so the whole subset has
+    # one visual family and one stroke weight.
+    "robot":      (0xE8A7, "Octicons", "MIT"),
+    "rocket":     (0xF135, "Font Awesome", "SIL OFL 1.1"),
     "rss":        (0xF09E, "Font Awesome", "SIL OFL 1.1"),
 }
 

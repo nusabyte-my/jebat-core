@@ -4,30 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JEBAT — Sovereign Agent OS | Pitch Deck</title>
-    <link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=keris">
+    <link rel="stylesheet" href="assets/jebat-buffer.css">
     <style>
-        /* Home is the design core: light paper canvas, same as index.html. */
+        /* House theme only (jebat-buffer.css, loaded first). The deck keeps its
+           old variable names so the slide markup is untouched; each one maps
+           onto a house token, and status tones use the house ok/warn/err set. */
         :root {
-            --canvas: var(--jc-paper);
-            --surface: var(--jc-card);
-            --card: var(--jc-card);
-            --border: var(--jc-line);
-            --cyan: var(--jc-accent-strong);
-            --cyan-dim: var(--jc-copper-soft);
-            --cyan-glow: var(--jc-copper-glow);
-            --purple: var(--jc-bara-ink);
-            --purple-dim: var(--jc-copper-soft);
-            --amber: var(--jc-bara-ink);
-            --amber-dim: var(--jc-copper-soft);
-            --green: var(--jc-pucuk-ink);
-            --green-dim: var(--jc-pucuk-soft);
-            --red: var(--jc-error);
-            --text: var(--jc-ink);
-            --text-body: var(--jc-slate);
-            --text-dim: var(--jc-slate);
-            --font-display: var(--jc-display);
-            --font-body: var(--jc-body);
-            --font-mono: var(--jc-mono);
+            /* Names the deck's markup uses that the house sheet does not. */
+            --surface: var(--surface-2);
+            --card: var(--surface-2);
+            --cyan: var(--accent);
+            --cyan-dim: color-mix(in srgb, var(--accent) 12%, transparent);
+            --cyan-glow: color-mix(in srgb, var(--accent) 30%, transparent);
+            --purple: var(--accent-bright);
+            --purple-dim: color-mix(in srgb, var(--accent-bright) 12%, transparent);
+            --amber: var(--warn);
+            --amber-dim: color-mix(in srgb, var(--warn) 12%, transparent);
+            --green: var(--ok);
+            --green-dim: color-mix(in srgb, var(--ok) 12%, transparent);
+            --red: var(--err);
+            --text-body: var(--text-muted);
+            --text-dim: var(--text-muted);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
@@ -530,9 +527,9 @@
                 A unified MCP protocol bus. Zero telemetry.
             </p>
             <div style="display:flex;justify-content:center;gap:12px;margin-top:40px;">
-                <span class="pill pill-green"><span class="pill-dot"></span> v8.2 Stable</span>
-                <span class="pill pill-cyan"><span class="pill-dot"></span> 7 Test Suites</span>
-                <span class="pill pill-purple"><span class="pill-dot"></span> 47 MCP Tools</span>
+                <span class="pill pill-green"><span class="pill-dot"></span> v9.0.1 Stable</span>
+                <span class="pill pill-cyan"><span class="pill-dot"></span> 875 Tests Passing</span>
+                <span class="pill pill-purple"><span class="pill-dot"></span> 169 MCP Tools</span>
                 <span class="pill pill-amber"><span class="pill-dot"></span> MIT License</span>
             </div>
             <div style="margin-top:60px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:2px;">
@@ -890,10 +887,10 @@
                 <div style="display:grid;grid-template-columns:180px 1fr;background:var(--canvas);">
                     <div style="padding:16px 20px;font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);border-right:1px solid var(--border);background:var(--surface);">L4 — Infrastructure</div>
                     <div style="padding:16px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                        <span class="pill" style="background:rgba(239,68,68,0.06);color:var(--red);border-color:rgba(239,68,68,0.2);">17-Provider Router</span>
-                        <span class="pill" style="background:rgba(239,68,68,0.06);color:var(--red);border-color:rgba(239,68,68,0.2);">MCP Bus (47 Tools)</span>
-                        <span class="pill" style="background:rgba(239,68,68,0.06);color:var(--red);border-color:rgba(239,68,68,0.2);">Catalyst O11y</span>
-                        <span class="pill" style="background:rgba(239,68,68,0.06);color:var(--red);border-color:rgba(239,68,68,0.2);">Enterprise RBAC</span>
+                        <span class="pill" style="background:color-mix(in srgb, var(--err) 8%, transparent);color:var(--err);border-color:color-mix(in srgb, var(--err) 25%, transparent);">Provider Router</span>
+                        <span class="pill" style="background:color-mix(in srgb, var(--err) 8%, transparent);color:var(--err);border-color:color-mix(in srgb, var(--err) 25%, transparent);">MCP Bus (169 Tools)</span>
+                        <span class="pill" style="background:color-mix(in srgb, var(--err) 8%, transparent);color:var(--err);border-color:color-mix(in srgb, var(--err) 25%, transparent);">Catalyst O11y</span>
+                        <span class="pill" style="background:color-mix(in srgb, var(--err) 8%, transparent);color:var(--err);border-color:color-mix(in srgb, var(--err) 25%, transparent);">Enterprise RBAC</span>
                     </div>
                 </div>
                 <div style="display:grid;grid-template-columns:180px 1fr;background:var(--canvas);">
@@ -969,7 +966,7 @@
             <div class="timeline">
                 <div class="tl-item">
                     <div class="tl-phase">Q3 2026</div>
-                    <div class="tl-title">v8.2 — Unified Platform</div>
+                    <div class="tl-title">v9.0.1 — Unified Platform</div>
                     <div class="tl-desc">Unified CLI, Streamable HTTP MCP, Ghost DB, Catalyst O11y, SDK, RBAC, Mimpi, Self-learning, Branch agents.</div>
                 </div>
                 <div class="tl-item">
