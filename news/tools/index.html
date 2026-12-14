@@ -1,92 +1,185 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>JEBAT news -- Tools</title>
-<meta name="description" content="JEBAT news: AI, tools, ideas and CVEs, from the sovereign AI workstation." />
-<meta property="og:title" content="JEBAT news -- Tools" />
-<meta property="og:site_name" content="JEBAT" />
-<meta property="og:type" content="website" />
-<meta property="og:image" content="https://jebat.online/assets/Jebat-Transparent.png" />
-<meta name="twitter:card" content="summary_large_image" />
-<link rel="icon" type="image/png" href="../../assets/favicon.png" />
-<link rel="canonical" href="https://jebat.online/news/tools/index.html" />
-<style>
-:root{--paper:#F7F4EE;--card:#FFFFFF;--ink:#141816;--slate:#5B6560;--line:rgba(20,24,22,.10);
---copper:#C97A40;--pucuk:#2F6F55;--mono:'IBM Plex Mono',ui-monospace,monospace;
---display:'Poppins',sans-serif;--body:'Lato',system-ui,sans-serif}
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6}
-a{color:inherit}
-.wrap{max-width:860px;margin:0 auto;padding:32px 24px 64px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;
-border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
-.brand{font-family:var(--display);font-weight:600;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px}
-.brand i{font-style:normal;color:var(--copper)}
-.top nav a{font-family:var(--mono);font-size:12px;color:var(--slate);text-decoration:none;margin-left:16px}
-.top nav a:hover{color:var(--ink)}
-.lanes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.lanes a{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
-padding:5px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--slate);background:var(--card)}
-.lanes a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.day{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-color:var(--slate);padding:18px 0 4px;border-bottom:1px solid var(--line)}
-.cve-row a.id{color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:12px}
-.cve-row a.id:hover{color:var(--copper);text-decoration:underline}
-.entry{border-bottom:1px solid var(--line);padding:16px 0}
-.entry h2{font-family:var(--display);font-size:17px;font-weight:600;line-height:1.35}
-.entry h2 a{text-decoration:none}
-.entry h2 a:hover{color:var(--copper)}
-.meta{font-family:var(--mono);font-size:11px;color:var(--slate);margin:4px 0 6px;display:flex;gap:10px;flex-wrap:wrap}
-.meta .lane{color:var(--copper);text-transform:uppercase;letter-spacing:.08em}
-.summary{font-size:14.5px;color:var(--slate)}
-.summary a.more{color:var(--pucuk);text-decoration:none;font-family:var(--mono);font-size:12px;margin-left:4px}
-.cve-row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:baseline;
-font-family:var(--mono);font-size:12px;padding:8px 0;border-bottom:1px dotted var(--line)}
-.cve-row .id{color:var(--copper)}
-.cve-row .prod{color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cve-row time{color:var(--slate)}
-article h1{font-family:var(--display);font-size:26px;line-height:1.3;margin:8px 0 12px}
-article .meta{margin-bottom:16px}
-blockquote{border-left:3px solid var(--copper);margin:16px 0;padding:4px 0 4px 16px;color:var(--slate)}
-.source{font-family:var(--mono);font-size:12px;margin-top:24px}
-.source a{color:var(--pucuk);text-decoration:none}
-.back{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--slate);display:inline-block;margin-bottom:8px}
-.back:hover{color:var(--ink)}
-.nothing{color:var(--slate);padding:24px 0}
-footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);
-font-family:var(--mono);font-size:11px;color:var(--slate);display:flex;justify-content:space-between}
-@media(max-width:640px){.cve-row{grid-template-columns:1fr}.top nav a{margin-left:8px}}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEBAT news: Tools</title>
+<meta name="description" content="Security news, exploited CVEs, AI, tools and ideas, refreshed on a schedule and linked to the source.">
+<meta name="theme-color" content="#101112">
+<link rel="canonical" href="https://jebat.online/news/tools/index.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="JEBAT">
+<meta property="og:title" content="JEBAT news: Tools | JEBAT">
+<meta property="og:description" content="Security news, exploited CVEs, AI, tools and ideas, refreshed on a schedule and linked to the source.">
+<meta property="og:url" content="https://jebat.online/news/tools/index.html">
+<meta property="og:image" content="https://jebat.online/assets/og-jebat.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<link rel="preload" href="../../assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/jebat-buffer.css">
 </head>
 <body>
-<div class="wrap">
-<header class="top">
-  <a class="brand" href="../../index.html"><i>&#9670;</i> JEBAT</a>
-  <nav><a href="../../news/index.html">news</a><a href="../../docs.html">docs</a><a href="../../index.html">home</a><a href="../../news/feed.xml">rss</a></nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="tabline">
+  <a class="brand" href="../../" aria-label="JEBAT home"><img src="../../assets/Jebat-Transparent.webp" alt="" width="45" height="30"></a>
+  <button type="button" class="tree-toggle" id="tree-toggle" aria-controls="tree" aria-expanded="true" hidden><span aria-hidden="true">▤</span><span class="sr-only">Toggle file tree</span></button>
+  <nav aria-label="Primary" class="buffers-nav">
+    <ul class="buffers">
+      <li><a href="../../"><span class="bufnr" aria-hidden="true">1</span><span class="ic" aria-hidden="true">&#xE62B;</span>jebat.md</a></li>
+      <li><a href="../../docs"><span class="bufnr" aria-hidden="true">2</span><span class="ic" aria-hidden="true">&#xF02D;</span>docs</a></li>
+      <li><a href="../../install.html"><span class="bufnr" aria-hidden="true">3</span><span class="ic" aria-hidden="true">&#xF120;</span>install</a></li>
+      <li><a href="../../harness.html"><span class="bufnr" aria-hidden="true">4</span><span class="ic" aria-hidden="true">&#xF132;</span>harness</a></li>
+      <li><a href="../../proof.html"><span class="bufnr" aria-hidden="true">5</span><span class="ic" aria-hidden="true">&#xF00C;</span>proof</a></li>
+      <li><a href="../../news/" aria-current="page"><span class="bufnr" aria-hidden="true">6</span><span class="ic" aria-hidden="true">&#xF1EA;</span>news</a></li>
+      <li><a href="../../legal/"><span class="bufnr" aria-hidden="true">7</span><span class="ic" aria-hidden="true">&#xF495;</span>legal</a></li>
+      <li><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener"><span class="bufnr" aria-hidden="true">8</span><span class="ic" aria-hidden="true">&#xF09B;</span>github</a></li>
+    </ul>
+  </nav>
+  <div class="tabline-cta"><a class="ver" href="../../changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.0.1</a><a class="btn btn-primary" href="../../#install">Install</a></div>
 </header>
-<main>
-<h1 style="font-family:var(--display);font-size:24px;margin-bottom:8px">Latest</h1>
-<p class="meta">updated 2026-12-07 16:09 UTC</p>
-<div class="lanes"><a href="../index.html" class="">All</a><a href="../news/index.html" class="">News (10)</a><a href="../ai/index.html" class="">AI (10)</a><a href="../tools/index.html" class="on">Tools (10)</a><a href="../ideas/index.html" class="">Ideas (10)</a><a href="../hands_on/index.html" class="">Hands-on (10)</a><a href="../cve/index.html" class="">CVE (10)</a></div>
-<h2 class="day">2026-12-07</h2>
-<article class="entry"><h2><a href="7th-december-threat-intelligence-report.html">7th December– Threat Intelligence Report</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-07T15:08+00:00">2026-12-07T15:08+00:00</time><span>Check Point Research</span></div><p class="summary"><a class="more" href="7th-december-threat-intelligence-report.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="age-of-entitlement-securing-entra-s-access-packages.html">Age of Entitlement: Securing Entra&#x27;s access packages</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-07T00:00+00:00">2026-12-07T00:00+00:00</time><span>Datadog Security Labs</span></div><p class="summary"><a class="more" href="age-of-entitlement-securing-entra-s-access-packages.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-04</h2>
-<article class="entry"><h2><a href="hidden-infostealers-in-browser-extensions-a-youtube-campaign.html">Hidden Infostealers in Browser Extensions: A YouTube Campaign Targeting Roblox Players</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-04T14:00+00:00">2026-12-04T14:00+00:00</time><span>Check Point Research</span></div><p class="summary">A YouTube campaign targeting Roblox players has been found to include hidden infostealers in browser extensions, potentially compromising user data.<a class="more" href="hidden-infostealers-in-browser-extensions-a-youtube-campaign.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-03</h2>
-<article class="entry"><h2><a href="the-risk-of-consumer-to-corporate-re-sent-emails.html">The Risk of Consumer-to-Corporate Re-Sent Emails</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-03T23:00+00:00">2026-12-03T23:00+00:00</time><span>Unit 42</span></div><p class="summary">Automated rules are sending consumer emails directly to corporate inboxes, potentially allowing phishing messages through security gates.<a class="more" href="the-risk-of-consumer-to-corporate-re-sent-emails.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="the-good-chocolate.html">The Good Chocolate</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-03T19:00+00:00">2026-12-03T19:00+00:00</time><span>Talos</span></div><p class="summary">Hazel and Nick Biasini demonstrate practical methods for using guardrails and deception to improve security.<a class="more" href="the-good-chocolate.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="countering-ai-with-ai-reconstructing-uat-10147-s-observed-op.html">Countering AI with AI: Reconstructing UAT-10147’s observed operational attack chain</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-03T11:00+00:00">2026-12-03T11:00+00:00</time><span>Talos</span></div><p class="summary">Talos reconstructed an operation by an unknown actor targeting a Vietnamese government server using AI techniques.<a class="more" href="countering-ai-with-ai-reconstructing-uat-10147-s-observed-op.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-02</h2>
-<article class="entry"><h2><a href="perspectives-on-the-cryptographic-threat-horizon.html">Perspectives on the Cryptographic Threat Horizon</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-02T23:00+00:00">2026-12-02T23:00+00:00</time><span>Unit 42</span></div><p class="summary">Quantum readiness requires moving past single-algorithm encryption, with threat actors already preparing, and operationalizing crypto-agility is essential.<a class="more" href="perspectives-on-the-cryptographic-threat-horizon.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="neural-override-the-evolution-of-a-python-rat-that-uses-ai-t.html">Neural Override: The Evolution of a Python RAT That Uses AI to Plan Its Own Attacks and Target SCADA Systems</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-02T15:00+00:00">2026-12-02T15:00+00:00</time><span>Unit 42</span></div><p class="summary">Neural Override is an AI-powered Windows RAT that communicates via Telegram to execute ransomware, DDoS, and SCADA attacks.<a class="more" href="neural-override-the-evolution-of-a-python-rat-that-uses-ai-t.html">read &rarr;</a></p></article>
-<article class="entry"><h2><a href="hypertext-mischief-language.html">HyperText Mischief Language</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-02T14:30+00:00">2026-12-02T14:30+00:00</time><span>PortSwigger Research</span></div><p class="summary">A researcher demonstrated how to exploit fifteen popular HTML sanitizers by manipulating DOM functions and overwriting HTML entities.<a class="more" href="hypertext-mischief-language.html">read &rarr;</a></p></article>
-<h2 class="day">2026-12-01</h2>
-<article class="entry"><h2><a href="pushing-the-boundaries-of-ppl-edr-tampering-via-pplhost.html">Pushing the Boundaries of PPL: EDR Tampering via PPLhost</a></h2><div class="meta"><span class="lane">Tools</span><time datetime="2026-12-01T23:00+00:00">2026-12-01T23:00+00:00</time><span>Unit 42</span></div><p class="summary">PPLhost was used to create a PoC for BYOVSDLL and Custom Service Routine, enabling bypass of Windows Protected Process Light through an admin compromise.<a class="more" href="pushing-the-boundaries-of-ppl-edr-tampering-via-pplhost.html">read &rarr;</a></p></article>
-</main>
-<footer><span>JEBAT &middot; NusaByte</span><span>generated by scripts/gen_news.py</span></footer>
+<div class="nv-layout" id="layout">
+  <nav class="tree" id="tree" aria-label="Files">
+    <p class="tree-title" aria-hidden="true">~/jebat/</p>
+    <ul>
+      <li><a href="../../"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>jebat<span class="ext">.md</span></a></li>
+      <li><a href="../../docs"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>docs/</a></li>
+      <li><a href="../../install.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>install/</a></li>
+      <li><a href="../../harness.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>harness/</a></li>
+      <li><a href="../../proof.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>proof/</a></li>
+      <li><a href="../../legal/"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>legal/</a></li>
+      <li><a href="../../news/"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>intel/</a><ul><li><a href="../../news/cve/"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-kev" aria-hidden="true">&#xF188;</span>cve</a></li><li><a href="../../news/news/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF1EA;</span>news</a></li><li><a href="../../news/ai/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF06A9;</span>ai</a></li><li><a href="../../news/tools/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF0AD;</span>tools</a></li><li><a href="../../news/ideas/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF0EB;</span>ideas</a></li><li><a href="../../news/hands_on/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF120;</span>hands_on</a></li></ul></li>
+      <li><a href="../../changelog.html"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>CHANGELOG<span class="ext">.md</span></a></li>
+      <li><a href="../../legal/license.html"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF495;</span>LICENSE</a></li>
+    </ul>
+  </nav>
+  <main id="main" class="buffer" tabindex="-1">
+    <div class="winbar" aria-hidden="true"><span>~/jebat/news/tools</span><span class="crumb-sep">›</span><span class="crumb-cur" id="winbar-cur">news/tools/README.md</span></div>
+    <section class="buf" id="top" data-file="news/tools/README.md" aria-labelledby="top-title">
+      <div class="md">
+        <h1 id="top-title"><span class="mk" aria-hidden="true">#</span>Tools</h1>
+        <p class="meta">Updated 2026-12-11 16:09 UTC by <code>scripts/fetch_news.py</code>. Every item links to its source. RSS: <a href="feed.xml">this lane</a>. Press <kbd>\</kbd><kbd>x</kbd> for the intel panel.</p>
+        <nav class="lane-bar" aria-label="News lanes"><ul><li><a href="../index.html">all</a></li><li><a href="../news/index.html">news<span class="count">10</span></a></li><li><a href="../ai/index.html">ai<span class="count">10</span></a></li><li><a href="../tools/index.html" aria-current="page">tools<span class="count">10</span></a></li><li><a href="../ideas/index.html">ideas<span class="count">10</span></a></li><li><a href="../hands_on/index.html">hands-on<span class="count">10</span></a></li><li><a href="../cve/index.html">cve<span class="count">10</span></a></li></ul></nav>
+      </div>
+    </section>
+    <section class="buf" id="tools-2026-12-11" data-file="news/tools/tools/2026-12-11.md" aria-labelledby="tools-2026-12-11-title">
+      <div class="md">
+        <h2 id="tools-2026-12-11-title"><span class="mk" aria-hidden="true">##</span>2026-12-11 <span class="h-sub">tools</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="dom-invader-v3.html"><strong>DOM Invader v3</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> PortSwigger Research</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="microsoft-releases-update-to-address-cve-2026-105519.html"><strong>Microsoft Releases Update to Address CVE-2026-105519</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Talos</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="tools-2026-12-10" data-file="news/tools/tools/2026-12-10.md" aria-labelledby="tools-2026-12-10-title">
+      <div class="md">
+        <h2 id="tools-2026-12-10-title"><span class="mk" aria-hidden="true">##</span>2026-12-10 <span class="h-sub">tools</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="planning-for-the-holidays-and-your-next-cybersecurity-event.html"><strong>Planning for the holidays, and your next cybersecurity event</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Talos</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="nemesiis-critical-unauthenticated-vulnerability-in-microsoft.html"><strong>NemesIIS: Critical Unauthenticated Vulnerability in Microsoft IIS ASP.NET Actively Exploited</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Unit 42</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="stormbamboo-exploits-a-disaster-in-nepal-for-targeted-spear.html"><strong>StormBamboo Exploits a Disaster in Nepal for Targeted Spear Phishing</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Volexity</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="zero-trust-is-not-enough-for-ai-security-how-agents-fail-tog.html"><strong>Zero Trust Is Not Enough for AI Security: How Agents Fail Together</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Check Point Research</span><span class="news-sum">Interconnected AI systems require more than individual zero trust security; systemic vulnerabilities can arise from agent interactions.</span></li><li><span class="mk" aria-hidden="true">-</span><a href="unpatched-critical-vulnerabilities-in-orjson.html"><strong>Unpatched critical vulnerabilities in orjson</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Trail of Bits</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="testing-ubiquitous-binary-formats-part-1-zlib-s.html"><strong>Testing ubiquitous binary formats, Part 1: zlib(s)</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Project Zero</span><span class="news-sum"></span></li><li><span class="mk" aria-hidden="true">-</span><a href="cve-2026-142748-nemesiis-and-cve-2026-145705-iis2bleed.html"><strong>CVE-2026-142748 (NemesIIS) and CVE-2026-145705 (IIS2Bleed)</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Talos</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <section class="buf" id="tools-2026-12-09" data-file="news/tools/tools/2026-12-09.md" aria-labelledby="tools-2026-12-09-title">
+      <div class="md">
+        <h2 id="tools-2026-12-09-title"><span class="mk" aria-hidden="true">##</span>2026-12-09 <span class="h-sub">tools</span></h2>
+        <ul class="news-list"><li><span class="mk" aria-hidden="true">-</span><a href="how-agentic-ai-is-changing-the-healthcare-cyberthreat-landsc.html"><strong>How Agentic AI Is Changing the Healthcare Cyberthreat Landscape</strong></a><span class="news-meta">tools <span aria-hidden="true">|</span> Unit 42</span><span class="news-sum"></span></li></ul>
+      </div>
+    </section>
+    <footer class="foot">
+      <div class="md">
+        <nav class="foot-rows" aria-label="Footer">
+          <details class="foot-group" open>
+            <summary class="foot-h">JEBAT</summary>
+            <ul class="foot-links">
+              <li><a href="../../docs">Docs</a></li>
+              <li><a href="../../install.html">Install</a></li>
+              <li><a href="../../harness.html">Harness</a></li>
+              <li><a href="../../guides/">Guides</a></li>
+              <li><a href="../../news/">News</a></li>
+              <li><a href="https://github.com/nusabyte-my/jebat-core">GitHub</a></li>
+              <li><a href="https://www.npmjs.com/package/@nusabyte/jebat">npm</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">Legal</summary>
+            <ul class="foot-links">
+              <li><a href="../../legal/privacy.html">Privacy</a></li>
+              <li><a href="../../legal/terms.html">Terms</a></li>
+              <li><a href="../../legal/acceptable-use.html">Acceptable use</a></li>
+              <li><a href="../../legal/security.html">Security</a></li>
+              <li><a href="../../legal/license.html">MIT licence</a></li>
+              <li><a href="../../changelog.html">Changelog</a></li>
+              <li><a href="../../assets/fonts/LICENSES.md">Font credits</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">NusaByte</summary>
+            <ul class="foot-links">
+              <li><a href="https://nusabyte.my/">nusabyte.my</a></li>
+              <li><a href="https://nusabyte.my/contact">Contact</a></li>
+              <li><a href="../../enterprise/">Enterprise</a></li>
+              <li><a href="https://nusabyte.my/legal/privacy">Company privacy</a></li>
+              <li><a href="https://nusabyte.my/legal/terms">Company terms</a></li>
+            </ul>
+          </details>
+        </nav>
+        <div class="foot-brand">
+          <a class="nb-logo" href="https://nusabyte.my/" aria-label="NusaByte, makers of JEBAT, nusabyte.my">
+            <picture><source type="image/webp" srcset="../../assets/nusabyte-logo-reversed.webp"><img src="../../assets/nusabyte-logo-reversed.png" alt="" width="104" height="23" loading="lazy" decoding="async"></picture>
+          </a>
+          <p class="foot-meta">JEBAT v9.0.1, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
+          <button type="button" class="keys-toggle" id="keys-toggle" aria-pressed="true" hidden>Keyboard shortcuts</button>
+        </div>
+      </div>
+    </footer>
+  </main>
 </div>
+<div class="statusline" id="statusline" hidden>
+  <span class="sl-mode" id="sl-mode" aria-hidden="true">NORMAL</span>
+  <span class="sep from-mode" id="sl-sep-mode" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-branch" aria-hidden="true"><span class="ic">&#xE0A0;</span>&nbsp;main</span>
+  <span class="sep from-branch" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-file" id="sl-file" aria-hidden="true">~/jebat/news/tools/README.md</span>
+  <span class="sl-diag" id="sl-diag" aria-hidden="true"></span>
+  <span class="sl-gap" aria-hidden="true"></span>
+  <button type="button" class="sl-intel" id="sl-intel" aria-controls="intel" aria-expanded="false" hidden><span class="ic" aria-hidden="true">&#xF188;</span><span class="txt">exploited CVEs</span> <span id="sl-intel-n"></span></button>
+  <span class="sl-ft" aria-hidden="true"><span class="ic">&#xE73E;</span> markdown</span>
+  <span class="sl-ft" aria-hidden="true">utf-8</span>
+  <span class="sep to-pct" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pct" id="sl-pct" aria-hidden="true">Top</span>
+  <span class="sep to-pos" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pos" id="sl-pos" aria-hidden="true">1:1</span>
+</div>
+<div class="cmdline" id="cmdline-bar" hidden>
+  <span class="cmd-mode" id="cmd-mode" aria-hidden="true"></span>
+  <p class="cmd-msg" id="cmd-msg" role="status" aria-live="polite">Press ? for keys, : for commands, / to find a file.</p>
+  <form id="cmdline" hidden>
+    <span class="colon" aria-hidden="true">:</span>
+    <label for="cmd-input" class="sr-only">Command line. Try install, intel, help or keys off.</label>
+    <input id="cmd-input" type="text" autocomplete="off" spellcheck="false">
+  </form>
+</div>
+<section class="intel" id="intel" aria-labelledby="intel-title" hidden>
+  <div class="intel-bar">
+    <h2 class="intel-title" id="intel-title"><span class="ic" aria-hidden="true">&#xF132;</span>Intel</h2>
+    <div class="intel-tabs" role="tablist" aria-label="Intel lanes" id="intel-tabs"></div>
+    <span class="intel-meta" id="intel-meta"></span>
+    <button type="button" class="intel-close" id="intel-close" aria-label="Close the intel panel"><span class="ic" aria-hidden="true">&#xF00D;</span></button>
+  </div>
+  <ul class="intel-list" id="intel-list" role="listbox" aria-label="Items" tabindex="0"></ul>
+</section>
+<div class="toasts" id="toasts" aria-hidden="true"></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="telescope" id="telescope" role="dialog" aria-modal="true" aria-label="Find files" hidden>
+  <div class="ts-box ts-prompt">
+    <span class="ts-title" aria-hidden="true">Find Files</span>
+    <span class="caret" aria-hidden="true">❯</span>
+    <input id="ts-input" type="text" role="combobox" aria-expanded="true" aria-controls="ts-results" aria-autocomplete="list" aria-label="Find a section, page or CVE" autocomplete="off" spellcheck="false">
+    <span class="ts-count" id="ts-count" aria-hidden="true"></span>
+  </div>
+  <div class="ts-box"><span class="ts-title" aria-hidden="true">Results</span><ul class="ts-results" id="ts-results" role="listbox" aria-label="Matches"></ul></div>
+  <div class="ts-box ts-preview-box" aria-hidden="true"><span class="ts-title">Preview</span><div class="ts-preview" id="ts-preview"></div></div>
+</div>
+<div class="whichkey" id="whichkey" role="dialog" aria-modal="false" aria-labelledby="wk-title" hidden>
+  <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
+  <dl class="wk-grid" id="wk-grid"></dl>
+</div>
+<script type="module" src="../../assets/jebat-buffer.js"></script>
 </body>
 </html>

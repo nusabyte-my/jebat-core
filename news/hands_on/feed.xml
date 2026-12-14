@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>JEBAT news: Hands-on</title>
+  <link>https://jebat.online/news/hands_on/index.html</link>
+  <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
+  <lastBuildDate>None</lastBuildDate>
+  <item>
+    <title>The Best Gift You Can Give This Holiday Season: A Secure Network</title>
+    <link>https://jebat.online/news/hands_on/the-best-gift-you-can-give-this-holiday-season-a-secure-netw.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/the-best-gift-you-can-give-this-holiday-season-a-secure-netw.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>A Hat Tip to Dr. Johannes Ullrich</title>
+    <link>https://jebat.online/news/hands_on/a-hat-tip-to-dr-johannes-ullrich.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/a-hat-tip-to-dr-johannes-ullrich.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>NemesiIIS Malware Upload</title>
+    <link>https://jebat.online/news/hands_on/nemesiiis-malware-upload.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/nemesiiis-malware-upload.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>NemesIIS Update: What are our honeypots seeing so far (CVE-2026-142748)</title>
+    <link>https://jebat.online/news/hands_on/nemesiis-update-what-are-our-honeypots-seeing-so-far-cve-202.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/nemesiis-update-what-are-our-honeypots-seeing-so-far-cve-202.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign</title>
+    <link>https://jebat.online/news/hands_on/2026-12-10-downthedrain-infostealer-infection-from-macfinger.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/2026-12-10-downthedrain-infostealer-infection-from-macfinger.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description>DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign.</description>
+  </item>
+  <item>
+    <title>NemesIIS - patch your Microsoft IIS servers immediately</title>
+    <link>https://jebat.online/news/hands_on/nemesiis-patch-your-microsoft-iis-servers-immediately.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/nemesiis-patch-your-microsoft-iis-servers-immediately.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Threat Hunting With Cloudflare&#x27;s GraphQL Analytics API</title>
+    <link>https://jebat.online/news/hands_on/threat-hunting-with-cloudflare-s-graphql-analytics-api.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/threat-hunting-with-cloudflare-s-graphql-analytics-api.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware</title>
+    <link>https://jebat.online/news/hands_on/2026-12-09-smartapesg-clickfix-to-intial-malware-to-follow-u.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/2026-12-09-smartapesg-clickfix-to-intial-malware-to-follow-u.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description>SmartApeSG ClickFix detected initial malware, followed by another variant.</description>
+  </item>
+  <item>
+    <title>Microsoft Patch Tuesday: December 2026</title>
+    <link>https://jebat.online/news/hands_on/microsoft-patch-tuesday-december-2026.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/microsoft-patch-tuesday-december-2026.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Introducing Attack Path Management for HashiCorp Vault</title>
+    <link>https://jebat.online/news/hands_on/introducing-attack-path-management-for-hashicorp-vault.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-attack-path-management-for-hashicorp-vault.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+</channel></rss>
