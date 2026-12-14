@@ -100,7 +100,10 @@ fi
 # 404.html is deliberately absent: it exists only on the server and is not in
 # the repo, so copying the repo's root HTML must never delete or overwrite it.
 echo "[3/6] Updating site pages + assets..."
-SITE_PAGES="index.html docs.html install.html harness.html PITCH_DECK.html"
+# Every page nginx serves from the repo root. proof, changelog and v3 were
+# missing here, so a push updated them in git and left the live site serving
+# the homepage fallback for those URLs.
+SITE_PAGES="index.html docs.html install.html harness.html proof.html changelog.html v3.html PITCH_DECK.html"
 # Root files crawlers and agents read. Each is copied only if it exists in the
 # repo, so a file that lives only on the server is never deleted.
 SITE_FILES="llms.txt sitemap.xml robots.txt"
@@ -111,8 +114,9 @@ for page in $SITE_PAGES $SITE_FILES; do
     fi
 done
 # Static page folders that live in the repo. Mirrored with --delete inside each
-# folder only; legal/_src/ (the page sources) is not served.
-for dir in legal landing .well-known; do
+# folder only; legal/_src/ (the page sources) is not served. v3/ is the CSS/JS
+# the v3 landing page loads next to its html.
+for dir in legal landing .well-known v3; do
     if [ -d "$dir" ]; then
         mkdir -p "$WEB_DIR/$dir"
         if command -v rsync &>/dev/null; then
