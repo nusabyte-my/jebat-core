@@ -179,8 +179,13 @@ def _mirror_dream_state_to_workspace(project_root: Optional[str] = None) -> Opti
                 "recent session activity into durable knowledge. On the shared HTTP "
                 "server, pass project_root so the cycle scopes to the workspace.",
 )
-async def mimpi_dream(force: bool = False, project: Optional[str] = None, project_root: Optional[str] = None) -> dict[str, Any]:
-    """Consolidate the scoped project's evidence and persist its report in the KB."""
+async def mimpi_dream(force: bool = False, project: Optional[str] = None, project_root: Optional[str] = None,
+                      dry_run: bool = False) -> dict[str, Any]:
+    """Consolidate the scoped project's evidence and persist its report in the KB.
+
+    ``dry_run`` computes the same report but mutates nothing: no trace is
+    strengthened, pruned or saved, and no KB record or state file is written.
+    """
     engine = _get_automimpi()
     name, root = _scope(project, project_root)
     try:
@@ -190,7 +195,10 @@ async def mimpi_dream(force: bool = False, project: Optional[str] = None, projec
             from datetime import datetime, timezone
             last = datetime.fromtimestamp(previous["records"][0]["created_at"], timezone.utc)
             engine._last_scope_dream[(name, root)] = last
-        report = await engine.dream(force=force, project=name, project_root=root)
+        if dry_run:
+            report = await _dream_preview(engine, force=force, project=name, project_root=root)
+        else:
+            report = await engine.dream(force=force, project=name, project_root=root)
     except Exception as exc:
         return {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
     payload = asdict(report)
@@ -198,14 +206,54 @@ async def mimpi_dream(force: bool = False, project: Optional[str] = None, projec
         suggestion["type"] = suggestion.pop("suggestion_type").value
         suggestion["urgency"] = suggestion["urgency"].value
     payload.update(status="ok" if report.status == "completed" else "skipped", project=name, project_root=root)
-    if report.status == "completed":
+    if report.status == "completed" and not dry_run:
         try:
             payload["kb_record_id"] = await asyncio.to_thread(advisor.record_dream, report, engine.dream_count)
             payload["dream_state_mirror"] = _mirror_dream_state_to_workspace(root)
         except Exception as exc:
             # Consolidation already committed: do not report it as rolled back.
             payload.update(status="partial", persistence_error=f"{type(exc).__name__}: {exc}")
+    if dry_run:
+        payload["dry_run"] = True
+        payload["would_prune"] = _preview_prune_ids(engine.memory, name, root)
     return payload
+
+
+async def _dream_preview(engine: AutoMimpi, force: bool, project: str, project_root: str) -> DreamReport:
+    """The dream's report without its side effects.
+
+    Runs the same scope, interval and analysis code as ``AutoMimpi.dream``,
+    but only reads: no strengthen, prune, pattern or generalization write,
+    and no save of any kind.
+    """
+    from datetime import datetime, timezone
+
+    from jebat.features.memory.automimpi import DreamReport, SelfLearn, _utc, project_traces
+
+    memory = engine.memory
+    now = datetime.now(timezone.utc)
+    last = engine._last_scope_dream.get((project, project_root)) or engine.last_dream_at
+    report = DreamReport(date=now.date().isoformat(), memories_processed=0, patterns_extracted=0,
+                         generalizations_created=0, memories_pruned=0)
+    if not force and last and (now - _utc(last)).total_seconds() < memory.consolidation_interval:
+        report.status = "skipped"
+        report.reason = "Consolidation interval has not elapsed"
+    else:
+        traces = project_traces(memory, project, project_root)
+        report.memories_processed = len(traces)
+        report.memories_pruned = len(_preview_prune_ids(memory, project, project_root))
+    report.analysis = SelfLearn(memory).analyze(project, project_root)
+    report.profile = engine._build_learning_profile(report.analysis)
+    report.suggestions = engine._generate_suggestions(report.profile, report.analysis)
+    return report
+
+
+def _preview_prune_ids(memory: EnhancedMemorySystem, project: str, project_root: str) -> list[str]:
+    """Trace ids a real consolidation would prune, by the same threshold rule."""
+    from jebat.features.memory.automimpi import project_traces
+
+    return sorted(t.trace_id for t in project_traces(memory, project, project_root)
+                  if t.calculate_current_strength() < memory.min_strength_threshold)
 
 
 # ── mimpi_status ────────────────────────────────────────────────────────
