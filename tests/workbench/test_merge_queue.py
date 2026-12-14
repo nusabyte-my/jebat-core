@@ -107,3 +107,15 @@ def test_clear_only_finished(repo):
     merge_queue.process(repo)
     assert merge_queue.clear(repo)["removed"] == 1
     assert merge_queue.list_queue(repo) == []
+
+
+def test_queue_file_is_stable_across_processes(repo):
+    """enqueue and process often run in different processes (two CLI calls)."""
+    import os, sys
+
+    code = "from jebat.workbench import merge_queue as m; print(m._queue_path(__import__(\"pathlib\").Path(sys.argv[1])))"
+    code = "import sys; " + code
+    paths = {subprocess.run([sys.executable, "-c", code, str(repo)], capture_output=True, text=True,
+                            env={**os.environ, "PYTHONHASHSEED": seed}, check=True).stdout.strip()
+             for seed in ("1", "2")}
+    assert len(paths) == 1
