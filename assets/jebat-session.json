@@ -1,0 +1,33 @@
+{
+ "recorded": "2026-12-14 05:55 UTC",
+ "environment": "fresh empty home folder, no providers configured, no network keys",
+ "steps": [
+  {
+   "cmd": "jebat --version",
+   "events": [
+    [
+     2.379,
+     "jebat 9.0.1\n"
+    ]
+   ]
+  },
+  {
+   "cmd": "jebat status",
+   "events": [
+    [
+     2.069,
+     "  JEBAT v9.0.1\n  providers    0 configured · active: (none)\n  agentix      0 deployed solutions · 0 recorded runs\n  sessions     0 saved\n"
+    ]
+   ]
+  },
+  {
+   "cmd": "jebat workflow list",
+   "events": [
+    [
+     2.003,
+     "plan-act-verify-remember: Deliver a governed change from scope through runtime proof and durable memory.\nworkflow-audit: Audit the complete operating path with evidence, gaps, and ranked fixes.\nquickwin-triage: Rank evidence-backed improvements by user impact, risk, and change size.\nspec-to-ship: Turn a feature request into observable acceptance and a verified vertical slice.\nrelease-readiness: Prepare a release with isolated verification, explicit deployment, and rollback gates.\nincident-response: Diagnose an incident, contain safely, and verify recovery without destroying evidence.\ndependency-upgrade: Upgrade a scoped dependency against current primary documentation and real compatibility checks.\nautomation-readiness: Review an existing scheduled workflow for safe repeated execution before enabling it.\nsession-handoff: Produce a compact continuation record backed by actual state and evidence.\n"
+    ]
+   ]
+  }
+ ]
+}

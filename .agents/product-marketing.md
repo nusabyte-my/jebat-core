@@ -91,7 +91,7 @@
 **Personality:** deliberate, loyal, sharp.
 
 ## Proof Points
-**Metrics:** 550 unit tests passing in the repo suite; MCP protocol revision 2026-07-28 supported back to 2024-11-05.
+**Metrics:** 847 tests passing, 6 skipped, in the repo suite (run 2026-12-14); MCP protocol revision 2026-07-28 supported back to 2024-11-05.
 **Customers:** none public yet.
 **Testimonials:** none yet -- do not invent them.
 **Value themes:**

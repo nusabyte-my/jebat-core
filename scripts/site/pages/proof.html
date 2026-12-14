@@ -1,0 +1,238 @@
+<!-- page: proof | h1: Proof -->
+<!-- groups: Governance=tool-call,orchestration,proof ; Build=workbench,project-audit,features ; Runtime=platform,memory,learning,retrieval,routing ; Choose=specialists,compare,deploy -->
+<p class="lead">You already run Claude Code or Codex with a handful of MCP servers. JEBAT puts one governed server in front of them: one allowlist, one approval gate, one set of metrics. This page shows what that does and does not cover, checked against the {VERSION} source. Recorded output only; nothing here runs a command.</p>
+
+<section id="tool-call" data-file="proof/tool-call.md">
+<h2>What happens when your IDE calls a tool.</h2>
+<p>Every <code>tools/call</code> that reaches the JEBAT MCP server takes the same path. The code is <code>jebat/mcp/server.py</code>; each step below names what it does.</p>
+<ol class="flow">
+<li class="step"><p class="cw-title">Request</p><p>Your client sends JSON-RPC over a local stdio process or stateless Streamable HTTP. For HTTP, put authentication and network limits in front of it yourself.</p></li>
+<li class="step"><p class="cw-title">Allowlist</p><p><code>JEBAT_MCP_TOOLS_ALLOW</code> and <code>JEBAT_MCP_TOOL_PACKS</code> narrow the 169-tool registry. A tool outside them answers <code>Tool not found</code>.</p></li>
+<li class="step"><p class="cw-title">Tier</p><p>Each tool declares <code>auto</code>, <code>confirm</code> or <code>dangerous</code>: 126, 39 and 4 of them today. Only <code>auto</code> runs over MCP.</p></li>
+<li class="step"><p class="cw-title">Approval stop</p><p>A <code>confirm</code> or <code>dangerous</code> call returns <code>approval_required</code> with the exact arguments and does not run. Run it from the JEBAT CLI, which asks you first.</p></li>
+<li class="step"><p class="cw-title">Deadline</p><p>30 s by default (600 s for agent, SQL and pentest tools). A timeout stops the wait; it does not kill a process the tool already started.</p></li>
+<li class="step"><p class="cw-title">Result + metrics</p><p>Output over 12,000 characters spills to a <code>jebat://artifact</code>. Call counts, a 200-entry latency ring per tool and recent errors are readable at <code>jebat://metrics/tools</code>.</p></li>
+</ol>
+<div class="callout callout-note" data-kind="NOTE"><p>An approval-required call cannot be approved over MCP and then retried: a retry gets <code>approval_required</code> again. The CLI flag <code>--yolo</code> skips the CLI prompt, so use it only where you mean to.</p></div>
+</section>
+
+<section id="orchestration" data-file="proof/orchestration.md">
+<h2>How MCP orchestration works.</h2>
+<p>JEBAT speaks MCP in both directions. Your IDE calls JEBAT as a server; JEBAT calls your other MCP servers as a client and adds their tools to the same registry. One <code>tools/list</code> then shows everything, and one allowlist decides what your IDE can reach.</p>
+<pre><code>  IDE (Claude Code, Codex, Cursor)
+    │  tools/call  name, arguments
+    ▼
+  JEBAT MCP server ─────────────────────────────────────────────┐
+    │ 1 allowlist / packs ── miss ──▶ "Tool not found"          │
+    │ 2 safety tier ──────── confirm, dangerous ──▶ approval_required
+    │ 3 auto: dispatch with deadline + progress                 │
+    ▼                                                           │
+  tool registry (169 native + proxied)                          │
+    ├─ native tool ───────────▶ runs in-process                 │
+    └─ mcp_&lt;server&gt;_&lt;tool&gt; ──▶ JEBAT MCP client ──▶ your server │
+    ▼                                                           │
+  result ── &gt;12k chars ──▶ jebat://artifact                     │
+    └──────────────▶ jebat://metrics/tools ◀────────────────────┘</code></pre>
+<h3>Inbound and outbound, step by step.</h3>
+<ol class="flow">
+<li class="step"><p class="cw-title">Connect</p><p>The client starts or dials each server in <code>~/.jebat/config.yaml</code>. <code>jebat config import -s claude</code> copies the servers you already have.</p></li>
+<li class="step"><p class="cw-title">Discover</p><p>It calls <code>tools/list</code> on each server and registers every tool as <code>mcp_&lt;server&gt;_&lt;tool&gt;</code> with that server's timeout.</p></li>
+<li class="step"><p class="cw-title">Expose</p><p>Proxied tools appear in JEBAT's own <code>tools/list</code> next to native ones, filtered by the same allowlist and packs.</p></li>
+</ol>
+<div class="callout callout-warning" data-kind="WARNING"><p>Proxied tools are registered at the <code>auto</code> tier (<code>jebat/mcp/client.py</code>), so the approval stop does not hold them. The allowlist is the control for third-party tools: list only the ones you trust to run unattended.</p></div>
+</section>
+
+<section id="proof" data-file="proof/proof.md">
+<h2>See the work, not a staged demo.</h2>
+<p>This is recorded output from a clean install in an empty home directory, so the counts are zero.</p>
+<pre><code>$ jebat status
+  JEBAT v{VERSION}
+  providers    0 configured · active: (none)
+  agentix      0 deployed solutions · 0 recorded runs
+  sessions     0 saved</code></pre>
+<h3>How a harness mission runs.</h3>
+<p>The harness (Pencak) is the governed path for a whole task, not a single tool call. Its missions are the part of JEBAT that writes to the ledger.</p>
+<ol class="flow">
+<li class="step"><p class="cw-title">Ask</p><p>From the CLI, Telegram, WhatsApp or the desktop cockpit.</p></li>
+<li class="step"><p class="cw-title">Route</p><p>The router picks an officer from the 19-member fleet for the task.</p></li>
+<li class="step"><p class="cw-title">Roles</p><p>Each leg runs as a jurus role with its own tool list; eight roles are defined, five in the default order.</p></li>
+<li class="step"><p class="cw-title">Gate</p><p>Tools above <code>auto</code> stop for your approval, as on every surface.</p></li>
+<li class="step"><p class="cw-title">Verdict</p><p><code>PASS</code>, <code>FAIL</code> or <code>ADVISORY</code>, with the evidence that produced it.</p></li>
+<li class="step"><p class="cw-title">Ledger</p><p>An entry hash-chained to the one before it. <code>harness_verify</code> recomputes the chain and reports a break.</p></li>
+</ol>
+<p>The ledger is tamper-evident, not signed: anyone with write access can rebuild the whole chain. Ship it off the machine if you need a record you can defend. <a href="harness.html">Harness guide →</a></p>
+<h3>What the CLI covers.</h3>
+<p>22 subcommands. The global <code>--mode json</code> flag makes output machine-readable for scripts.</p>
+<div class="cards">
+<div class="card-win"><p class="cw-title">Talk</p><p><code>repl · code · chat · think · agent</code>: an interactive session, one-shot code tasks, chat, longer reasoning and agent runs.</p></div>
+<div class="card-win"><p class="cw-title">Resume</p><p><code>-c</code> continues the last session; <code>-s &lt;id&gt;</code> resumes any saved one. Sessions save automatically unless you pass <code>--no-session</code>.</p></div>
+<div class="card-win"><p class="cw-title">Models</p><p><code>provider · model · config · init</code>, plus six role overrides: smol, slow, plan, vision, task and advisor.</p></div>
+<div class="card-win"><p class="cw-title">Tools</p><p><code>tool list</code> shows the registry; <code>tool call &lt;name&gt;</code> runs one and asks first when it is above <code>auto</code>. <code>mcp</code> manages servers.</p></div>
+<div class="card-win"><p class="cw-title">Build</p><p><code>agentix · workbench · workflow · learning</code>: solutions, parallel worktrees, playbooks and the learning loop.</p></div>
+<div class="card-win"><p class="cw-title">Operate</p><p><code>status · doctor · webui · harness · warkah</code>: health, diagnosis, the web dashboard, missions and the Warkah daemon.</p></div>
+</div>
+</section>
+
+<section id="workbench" data-file="proof/workbench.md">
+<h2>The workbench: parallel agents that land cleanly.</h2>
+<p>Running three agents on one checkout ends in a broken index. <code>jebat workbench</code> gives each worker its own git worktree and lands the results one at a time, so <code>main</code> stays green.</p>
+<ol class="flow">
+<li class="step"><p class="cw-title">Plan</p><p><code>orchestrate plan</code> asks a provider to split an objective into independent slices, 3 by default and at most 8.</p></li>
+<li class="step"><p class="cw-title">Isolate</p><p>Each slice gets a worktree and branch under <code>.jebat/worktrees/</code>. Workers can't see each other's half-finished edits.</p></li>
+<li class="step"><p class="cw-title">Run + collect</p><p>Workers run in parallel through the agent loop. Answers, diffs and status return to one run record you can read with <code>orchestrate status</code>.</p></li>
+<li class="step"><p class="cw-title">Enqueue</p><p><code>merge enqueue &lt;worktree&gt; --checks "pytest -q"</code> queues a finished branch with the command that must pass.</p></li>
+<li class="step"><p class="cw-title">Rebase + check</p><p><code>merge process</code> rebases each entry on the current tip, then runs its checks inside the worktree.</p></li>
+<li class="step"><p class="cw-title">Land or stop</p><p>It merges with <code>--no-ff</code>. A conflict or failed check stops the queue at that entry and leaves <code>main</code> untouched until you fix it.</p></li>
+</ol>
+<pre><code># three workers on one objective, each in its own worktree
+jebat workbench orchestrate run --objective "Add rate limiting to the API" --workers 3
+jebat workbench orchestrate status --run-id &lt;id&gt;
+
+# land them in order, each one tested against the current main
+jebat workbench merge enqueue &lt;worktree&gt; --checks "pytest -q"
+jebat workbench merge process</code></pre>
+<h3>Around the workbench.</h3>
+<div class="cards">
+<div class="card-win"><p class="cw-title">Shared sessions</p><p><code>workbench session</code> stores conversations in one SQLite file, so the CLI can resume what the desktop started and the reverse.</p></div>
+<div class="card-win"><p class="cw-title">Bots</p><p><code>workbench bot</code> defines a long-lived agent as plain <code>SOUL.md</code> and <code>MEMORY.md</code> files. Schedules (15 m to 24 h) and Slack or Linear intake queue its work.</p></div>
+<div class="card-win"><p class="cw-title">Agentix archetypes</p><p><strong>reflex</strong> (a bounded think, act, reflect loop), <strong>flow</strong> (a folder of files is the workflow) or <strong>lattice</strong> (schema-typed tools), each built into a SHA-stamped artifact.</p></div>
+</div>
+</section>
+
+<section id="project-audit" data-file="proof/project-audit.md">
+<h2>Audit a project before changing it.</h2>
+<p>Taking over an unfamiliar repository? Start from a scoped checklist of its entrypoints, approval boundaries and release path.</p>
+<ol class="flow">
+<li class="step"><p class="cw-title">Print the playbook</p><p>Run the command below from the project directory. It prints a checklist and nothing else.</p></li>
+<li class="step"><p class="cw-title">Gather evidence</p><p>Work the checklist in your IDE or the CLI. Note reproduction steps and what you did not test.</p></li>
+<li class="step"><p class="cw-title">Pick the smallest fix</p><p>Rank the findings, then decide what to change or deploy.</p></li>
+</ol>
+<pre><code>jebat workflow show workflow-audit --task "Audit this project" --scope .</code></pre>
+<p>It does not read your files, call a model, start an agent or deploy. <code>jebat workflow list</code> shows the 9 playbooks in this release; over MCP they are 14 prompts.</p>
+</section>
+
+<section id="features" data-file="proof/features.md">
+<h2>Everything in the box.</h2>
+<p>What ships in the repository today, with the surface each part lives on. Optional parts need their own model, key or binary, and say so when they are missing.</p>
+<div class="cards">
+<div class="card-win"><p class="cw-title">Agent workstation</p><p>A REPL with streaming answers, session resume and fork, a slash-command palette and tool-call cards. The Warkah daemon keeps agents working after you close it.</p></div>
+<div class="card-win"><p class="cw-title">JEBAT Desktop</p><p>A Tauri app for Linux, macOS and Windows: the Balai workspace, channels, an autonomy dial, the sandboxed Forge, inbox and ledger. The full WebUI opens in its own window.</p></div>
+<div class="card-win"><p class="cw-title">Agentix</p><p>Create, build, eval, deploy and run solutions. 30 specialist doctrines and 3 team pipelines ship with it; <code>from-mcp</code> turns an MCP server into a solution.</p></div>
+<div class="card-win"><p class="cw-title">MCP, both directions</p><p>Server over stdio or Streamable HTTP (protocol revisions 2024-11-05 to 2026-07-28) and a client for your other servers. Packs, allowlists, 14 prompts and resources for git, files, schema and errors.</p></div>
+<div class="card-win"><p class="cw-title">Parallel subagents</p><p>The agent loop can split a task and run up to three subagents at once on the same provider and model, each with its own tool policy.</p></div>
+<div class="card-win"><p class="cw-title">Memory</p><p>Six memory types stored as JSON traces under <code>~/.jebat/memory</code>, with optional vector search through Ghost DB, an embedded store built on sqlite-vec.</p></div>
+<div class="card-win"><p class="cw-title">Learning loop</p><p>autoMimpi consolidates session traces, SelfLearn adapts per project, and the advisor cites the memory IDs behind each recommendation.</p></div>
+<div class="card-win"><p class="cw-title">Safety tiers</p><p>Every native tool declares a tier and both the CLI and MCP enforce it. Path containment and SSRF checks are built into the tools that touch files and URLs.</p></div>
+<div class="card-win"><p class="cw-title">Sensitivity routing</p><p>Prompts are classed secret, private or public. Secret ones stay on a local model, or get a 403 refusal when there is none. Applies to the API's chat route.</p></div>
+<div class="card-win"><p class="cw-title">Signed scopes</p><p>Active security tools refuse to run without an Ed25519-signed, time-boxed assessment scope for the target.</p></div>
+<div class="card-win"><p class="cw-title">Local models</p><p>llama.cpp and Ollama. The CLI can start Ollama and pull a missing model for you.</p></div>
+<div class="card-win"><p class="cw-title">15 providers</p><p>OpenAI, Anthropic, Google, OpenRouter, llama.cpp, Ollama, 9Router and eight OpenAI-compatible gateways, each with explicit key lookup and a fallback chain.</p></div>
+<div class="card-win"><p class="cw-title">Browser automation</p><p>Navigate, snapshot, click, type, scroll, read the console and capture images, headless or headed, under the same tiers.</p></div>
+<div class="card-win"><p class="cw-title">Vision and voice</p><p>Image analysis from files or URLs through the same URL checks. Text-to-speech through piper when a voice model is installed, a 503 with the reason when it is not.</p></div>
+<div class="card-win"><p class="cw-title">Game Studio</p><p>Turn a prompt into a Phaser or Godot 4 project, playtest it headless, sweep seeds and export a release with its spec and sprites.</p></div>
+<div class="card-win"><p class="cw-title">Design intelligence</p><p>Reference and trend corpora, an anti-slop audit with a hard gate, UI critique and the DESIGN.md registry tools.</p></div>
+<div class="card-win"><p class="cw-title">Security tools</p><p>CVE lookup, header and TLS checks and scoped scans for assessments you are authorised to run.</p></div>
+<div class="card-win"><p class="cw-title">Channels</p><p>Telegram and WhatsApp channels, plus Perisai bots for Telegram, Discord, Slack and webhooks with per-channel readiness checks.</p></div>
+<div class="card-win"><p class="cw-title">Scheduling</p><p>Cron tools to create, list, pause, resume, update, remove and run jobs, so an agent can work on a schedule.</p></div>
+<div class="card-win"><p class="cw-title">Marketing tools</p><p>Plan, positioning, ICP, metrics and copy helpers for e-commerce, SaaS, marketplace and lead-gen models.</p></div>
+<div class="card-win"><p class="cw-title">Token accounting</p><p>Input is budgeted to each model's context window and token use is recorded per call. Counts, not prices: JEBAT does not estimate spend.</p></div>
+</div>
+</section>
+
+<section id="platform" data-file="proof/platform.md">
+<h2>Your model changes. Your workspace does not.</h2>
+<p>Keep the same tools, permissions, history and project knowledge whether you run a local model or a cloud provider.</p>
+<div class="cards">
+<div class="card-win"><p class="cw-title">Providers are settings</p><p>The shipped default is OpenAI. Set <code>provider: ollama</code> or <code>llamacpp</code> to stay local; agent logic and memory don't change.</p></div>
+<div class="card-win"><p class="cw-title">Tiers, not trust</p><p>Read the operation and its arguments before you approve. <code>--yolo</code> skips the prompt, so keep it for sandboxes.</p></div>
+<div class="card-win"><p class="cw-title">Memory stays on disk</p><p>Traces live in your home directory. Dream reports and advisor feedback are searchable in a local SQLite index.</p></div>
+</div>
+<p>These surfaces need their own configuration and credentials.</p>
+<div class="cards">
+<div class="card-win"><p class="cw-title">Sahabat</p><p>A companion for daily operations: briefings, tasks, meeting summaries and quick actions.</p></div>
+<div class="card-win"><p class="cw-title">Pandai</p><p>The WebUI's developer panel: a skills browser, code generation, refactors and debugging.</p></div>
+<div class="card-win"><p class="cw-title">Perisai</p><p>The Nexus bot framework: one bot definition served over Telegram, Discord, Slack or a webhook.</p></div>
+</div>
+</section>
+
+<section id="memory" data-file="proof/memory.md">
+<h2>Keep the context. Know its limits.</h2>
+<p>Traces are JSON. Vector search is optional and needs an embedding function plus Ghost DB; the learning knowledge base uses SQLite full-text search and no model.</p>
+<div class="cards">
+<div class="card-win"><p class="cw-title">Episodic</p><p>Events and failures, with timestamps and the context around them.</p></div>
+<div class="card-win"><p class="cw-title">Semantic</p><p>Durable facts about a project: stack, commands, decisions and constraints.</p></div>
+<div class="card-win"><p class="cw-title">Procedural</p><p>Approaches that worked, to inform the next task.</p></div>
+<div class="card-win"><p class="cw-title">Working</p><p>Short-lived task context, capped at seven items.</p></div>
+<div class="card-win"><p class="cw-title">Emotional</p><p>A typed record of emotional context. It does not mean the system has feelings.</p></div>
+<div class="card-win"><p class="cw-title">Prospective</p><p>Future intentions. Storing one does not schedule or authorise it.</p></div>
+</div>
+</section>
+
+<section id="learning" data-file="proof/learning.md">
+<h2>Let the evidence teach. Keep the decision yours.</h2>
+<p>autoMimpi, SelfLearn and the learning advisor share one project-scoped loop. You can see what was learned, why advice appears and what your feedback changed.</p>
+<div class="cards">
+<div class="card-win"><p class="cw-title">No duplicate lessons</p><p>Dream cycles wait out a cooldown unless you pass <code>--force</code>. The same evidence twice does not make a second lesson.</p></div>
+<div class="card-win"><p class="cw-title">Advice with sources</p><p>Each recommendation cites memory IDs and timestamps. Retention is not presented as a success score.</p></div>
+<div class="card-win"><p class="cw-title">Feedback you can audit</p><p>Mark advice helpful, unhelpful or dismissed. Feedback changes what is shown, never what is permitted.</p></div>
+</div>
+<pre><code>jebat learning analyze
+jebat learning advise --focus terminal --limit 5
+jebat learning dream
+jebat learning search "AutoMimpi" --kind dream</code></pre>
+<p>Advice needs no model call. Shared JSON memory is not a transactional store across processes. <a href="https://github.com/nusabyte-my/jebat-core/blob/main/docs/JEBAT_WORKFLOWS.md#learning-advisor-and-kb">Operating limits →</a></p>
+</section>
+
+<section id="retrieval" data-file="proof/retrieval.md">
+<h2>How a memory query resolves.</h2>
+<p>This is the order <code>EnhancedMemorySystem.retrieve()</code> runs in <code>jebat/features/memory/__init__.py</code>, including where it is cheaper or simpler than you might assume.</p>
+<ol class="flow">
+<li class="step"><p class="cw-title">Vector pass</p><p>Only with an embedding function and Ghost DB: embed the query and fetch the top 3×limit neighbours. Any failure falls back silently to text.</p></li>
+<li class="step"><p class="cw-title">Filter</p><p>Each trace must match the memory type, minimum strength, tags, context keys and time range.</p></li>
+<li class="step"><p class="cw-title">Similarity</p><p>The vector score when the trace was a neighbour, otherwise character n-gram overlap with the query.</p></li>
+<li class="step"><p class="cw-title">Score</p><p>Weighted by path (table below), then sorted and cut to the limit.</p></li>
+<li class="step"><p class="cw-title">Linked traces</p><p>With <code>include_linked</code>, linked traces join the results so a decision arrives with its evidence, within the same limit.</p></li>
+<li class="step"><p class="cw-title">Reinforce</p><p>Every returned trace is reinforced and saved, so recall slows its own forgetting across restarts.</p></li>
+</ol>
+<h3>Score weights.</h3>
+<table><tr><th>Path</th><th>similarity</th><th>strength</th><th>activation</th></tr><tr><td>Vector (Ghost DB)</td><td>0.6</td><td>0.3</td><td>0.1</td></tr><tr><td>Text fallback</td><td>0.1</td><td>0.6</td><td>0.3</td></tr></table>
+<p>Without embeddings, retained strength outweighs text match six to one. A strong old memory can outrank a closer new one, so check the source and date before acting on it.</p>
+<h3>Strength over time.</h3>
+<pre><code>r        = min(1, 0.1·accesses + 0.2·consolidations)
+decay    = decay_rate · (1 − 0.5·r)
+strength = strength₀ · e^(−decay · days) · (1 + 0.5·r)
+           × 1.5 if accessed in the last day, × 1.2 in the last week</code></pre>
+<p>A retention heuristic, not a check that the memory is still true.</p>
+</section>
+
+<section id="routing" data-file="proof/routing.md">
+<h2>Providers are a routing table.</h2>
+<p>Every provider implements one interface. Switching one leaves your tools, memory and approvals alone.</p>
+<div class="cards">
+<div class="card-win"><p class="cw-title">Failover</p><p><code>generate_with_failover()</code> tries providers in your configured order. Put the local one first if you want it to answer first.</p></div>
+<div class="card-win"><p class="cw-title">Sensitivity first</p><p>On the API's chat route, the sensitivity policy picks the route before failover runs. Plain failover elsewhere does not consult it.</p></div>
+<div class="card-win"><p class="cw-title">Context budget</p><p><code>input_token_budget()</code> sizes input to the model's window and truncates by tokens, estimating when no tokenizer is available.</p></div>
+</div>
+</section>
+
+<section id="specialists" data-file="proof/specialists.md">
+<h2>Bring a specialist when the task needs one.</h2>
+<p>A doctrine declares a specialist's tools, workspace scope and run budget, and <code>agentix doctor</code> checks builds, budgets and doctrine drift. 30 doctrines and 3 team pipelines ship. Use a single agent for straightforward work; specialists and teams are a choice you make per run.</p>
+</section>
+
+<section id="compare" data-file="proof/compare.md">
+<h2>Choose who carries the operations.</h2>
+<p>Self-hosting gives you control and gives you work. Compare the contract, the provider settings and the recovery plan, not a promise of sovereignty.</p>
+<table><tr><th>Dimension</th><th>Typical hosted agent SaaS</th><th>JEBAT self-hosted</th></tr><tr><td>Data location</td><td>The vendor's regions and contract.</td><td>Your host. Cloud models and external tools you configure can still send data out.</td></tr><tr><td>Model choice</td><td>The platform's supported providers.</td><td>Any supported local or cloud provider, with fallbacks you review.</td></tr><tr><td>Operations</td><td>The vendor runs it.</td><td>You own patching, backups, credentials, network controls and recovery.</td></tr><tr><td>Tool governance</td><td>Check the product's permission model.</td><td>Safety tiers and allowlists. Proxied MCP tools and <code>--yolo</code> skip the approval stop.</td></tr><tr><td>Costs</td><td>Subscription, usage and support terms.</td><td>MIT software. Infrastructure, model usage and support are yours.</td></tr></table>
+<p>Choose JEBAT when control over infrastructure and workflow is worth running the stack. Self-hosting alone does not make you compliant with anything.</p>
+</section>
+
+<section id="deploy" data-file="proof/deploy.md">
+<h2>Deploy where your data belongs.</h2>
+<p>Pick the boundary that matches your threat model.</p>
+<div class="cards">
+<div class="card-win"><p class="cw-title">Local</p><p>A laptop or workstation. The installer sets up Ollama and llama.cpp; download it, read it, then run it.</p></div>
+<div class="card-win"><p class="cw-title">Private VPS</p><p><code>docker-compose.prod.yml</code> runs the API with Postgres, Redis, Prometheus and Grafana. Set <code>JEBAT_API_KEY</code>: without it the API is open. Add TLS and firewall rules yourself.</p></div>
+<div class="card-win"><p class="cw-title">Managed by NusaByte</p><p>Custom MCP tools, hardening and model infrastructure, with the support scope written into your proposal. <a href="enterprise/">Talk to us →</a></p></div>
+</div>
+</section>
