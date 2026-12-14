@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T16:09:38+00:00",
+  "updated": "2026-12-14T22:08:15+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -74,58 +74,67 @@
   ],
   "ai": [
     {
-      "title": "Publishers say Meta planned book-scanning operation to train AI on millions of titles",
-      "url": "https://www.theverge.com/tech/1055677/meta-project-vellum-book-scanning",
-      "source": "The Verge AI",
-      "date": "2026-12-14T15:40+00:00",
+      "title": "Programmatic Inference: Compiling Requests into Self-Verifying Programs",
+      "url": "https://huggingface.co/blog/ibm-research/programmatic-inference",
+      "source": "Hugging Face",
+      "date": "2026-12-14T21:49+00:00",
       "category": "Research",
-      "quote": "Internal documents revealed as part of copyright lawsuits against Meta lay out \"Project Vellum,\" an operation that at [\u2026]",
-      "summary": "Meta planned to scan millions of books using \"Project Vellum\" to train AI models, according to internal documents."
-    },
-    {
-      "title": "Blocking AI from cryptography research could backfire on cybersecurity, expert argues",
-      "url": "https://the-decoder.com/blocking-ai-from-cryptography-research-could-backfire-on-cybersecurity-expert-argues/",
-      "source": "The Decoder",
-      "date": "2026-12-14T15:19+00:00",
-      "category": "Research",
-      "quote": "After AI-powered attacks on widely used encryption came to light, OpenAI and Anthropic are blocking cryptography-related features in their models under pressure from the NSA.",
-      "summary": ""
-    },
-    {
-      "title": "OpenAI\u2019s new water and power numbers are missing the big picture",
-      "url": "https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures",
-      "source": "The Verge AI",
-      "date": "2026-12-14T15:16+00:00",
-      "category": "Models",
-      "quote": "OpenAI is measuring its environmental impact in sesame seeds and seconds of TV watched, not the toll data centers actually take in communities.",
-      "summary": "OpenAI reports each ChatGPT query uses about 0.33 watt-hours of energy, equivalent to roughly 15 seconds of TV."
-    },
-    {
-      "title": "South Korea launches free, government-backed AI service to rival ChatGPT",
-      "url": "https://the-decoder.com/south-korea-launches-free-government-backed-ai-service-to-rival-chatgpt/",
-      "source": "The Decoder",
-      "date": "2026-12-14T14:31+00:00",
-      "category": "Models",
-      "quote": "South Korea is launching a free, government-backed AI service as an alternative to foreign offerings like ChatGPT.",
-      "summary": "South Korea introduces a free government-backed AI service to compete with ChatGPT."
-    },
-    {
-      "title": "What happened when Shanghai's AI industry grew too fast for the party to keep up",
-      "url": "https://the-decoder.com/what-happened-when-shanghais-ai-industry-grew-too-fast-for-the-party-to-keep-up/",
-      "source": "The Decoder",
-      "date": "2026-12-14T10:25+00:00",
-      "category": "Products & tools",
-      "quote": "China's leaders are putting political control first, unsettling the country's AI companies by making it clear that they're not free to grow unchecked.",
-      "summary": "China's leaders are asserting greater political control over Shanghai's AI industry."
-    },
-    {
-      "title": "shot-scraper video, to help agents make videos of their work (Datasette Advent Day 13)",
-      "url": "https://simonwillison.net/2026/Dec/13/shot-scraper-video/",
-      "source": "Simon Willison",
-      "date": "2026-12-13T23:45+00:00",
-      "category": "Products & tools",
       "quote": "",
-      "summary": "A new command in shot-scraper allows creating videos of web interactions using a simple YAML format."
+      "summary": "Programmatic Inference converts requests into self-verifying programs."
+    },
+    {
+      "title": "AI fan films have none of their low-budget predecessors\u2019 human charm",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1055263/ai-desi-batman",
+      "source": "The Verge AI",
+      "date": "2026-12-14T20:44+00:00",
+      "category": "Research",
+      "quote": "Most of this year's bigger AI \"films\" like Odysseus: The Fall have just been pale imitations of studio blockbusters.",
+      "summary": "Most recent AI fan films are seen as inferior imitations lacking the charm of earlier, lower-budget efforts."
+    },
+    {
+      "title": "OpenAI launches Skydive to let ChatGPT control computers via live video",
+      "url": "https://the-decoder.com/openai-launches-skydive-to-let-chatgpt-control-computers-via-live-video/",
+      "source": "The Decoder",
+      "date": "2026-12-14T20:08+00:00",
+      "category": "Models",
+      "quote": "OpenAI's new \"Skydive\" adds much faster computer use to the ChatGPT app for macOS.",
+      "summary": "OpenAI introduces Skydive, allowing ChatGPT to control computers using live video."
+    },
+    {
+      "title": "OpenAI is folding ChatGPT's \"Work\" agent mode into regular chat",
+      "url": "https://the-decoder.com/openai-is-folding-chatgpts-work-agent-mode-into-regular-chatopenai-merges-chatgpts-work-agent-features-into-regular-chat/",
+      "source": "The Decoder",
+      "date": "2026-12-14T19:48+00:00",
+      "category": "Models",
+      "quote": "OpenAI has scrapped its separate \"Work\" mode, bringing more sophisticated agent features directly into regular ChatGPT conversations.",
+      "summary": "OpenAI has integrated ChatGPT's Work mode features into regular conversations."
+    },
+    {
+      "title": "re:Invent 2026 recap: control AI costs and govern agent fleets with Amazon Bedrock, AgentCore and Strands",
+      "url": "https://aws.amazon.com/blogs/machine-learning/reinvent-2026-recap-control-ai-costs-and-govern-agent-fleets-with-amazon-bedrock-agentcore-and-strands/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-14T18:44+00:00",
+      "category": "Products & tools",
+      "quote": "At re:Invent 2026, agents were at the center of the conversation.",
+      "summary": "Amazon launched tools for controlling AI costs and governing agent fleets at re:Invent 2026."
+    },
+    {
+      "title": "Apple\u2019s iOS 27.3 update expands Siri AI",
+      "url": "https://www.theverge.com/tech/1055610/apple-ios-27-3-update-availability",
+      "source": "The Verge AI",
+      "date": "2026-12-14T18:32+00:00",
+      "category": "Products & tools",
+      "quote": "Apple has just released iOS 27.3, introducing expanded capabilities for Siri AI alongside additional updates to the Safari, Health, and Apple TV apps on iPhones.",
+      "summary": "Apple released iOS 27.3, enhancing Siri AI and updating Safari, Health, and Apple TV apps."
+    },
+    {
+      "title": "Apple CEO John Ternus says he uses AI \u2018many times a day,\u2019 and not just Siri",
+      "url": "https://www.theverge.com/tech/1055800/john-ternus-omr-podcast-apple-ai-interview",
+      "source": "The Verge AI",
+      "date": "2026-12-14T17:37+00:00",
+      "category": "Industry",
+      "quote": "",
+      "summary": "Apple CEO John Ternus says the company uses AI frequently and is not \"passive\" on the technology."
     },
     {
       "title": "Open, Standardized Reporting for the EU AI Office\u2019s Harmful Manipulation Evaluations",
@@ -153,107 +162,98 @@
       "category": "Security & safety",
       "quote": "At financing platform Fundwell, the organization wanted to go beyond lending to build a full suite of digital and financial tools that could help businesses manage money more efficiently.",
       "summary": "Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system."
-    },
-    {
-      "title": "Join Google and Kaggle\u2019s new AI Evaluation Intensive",
-      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027/",
-      "source": "Google AI",
-      "date": "2026-12-07T18:00+00:00",
-      "category": "Industry",
-      "quote": "",
-      "summary": "Google and Kaggle launch a new AI Evaluation Intensive program."
     }
   ],
   "news": [
     {
-      "title": "Shai-Hulud Returns, This Time Targeting AI Agents",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/shai-hulud-returns-targeting-ai-agents",
+      "title": "One of the most critical Windows vulnerabilities ever keeps getting hammered",
+      "url": "https://arstechnica.com/security/2026/12/one-of-the-most-critical-windows-vulnerabilities-ever-keeps-getting-hammered/",
+      "source": "Ars Technica",
+      "date": "2026-12-14T21:38+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "The NemesIIS vulnerability continues to affect Windows systems significantly."
+    },
+    {
+      "title": "Chinese-speaking cyberattackers targeted NASA, DOE, other agencies using ARTEX kit and NemesIIS flaw",
+      "url": "https://www.theregister.com/cyber-crime/2026/12/14/chinese-speaking-cyberattackers-targeted-nasa-doe-other-agencies-using-artex-kit-and-nemesiis-flaw/5316528",
+      "source": "The Register",
+      "date": "2026-12-14T21:15+00:00",
+      "category": "",
+      "quote": "From break-in to webshell and SYSTEM-level execution in under 13 hours",
+      "summary": "Chinese-speaking hackers used ARTEX kit and NemesIIS flaw to breach NASA, DOE, and other agencies in less than 13 hours."
+    },
+    {
+      "title": "StormBamboo Uses Nepali Disaster to Phish Tibetans",
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/stormbamboo-nepali-disaster-phish-tibetans",
       "source": "Dark Reading",
-      "date": "2026-12-14T15:33+00:00",
+      "date": "2026-12-14T20:49+00:00",
       "category": "",
-      "quote": "A variant of the supply chain worm has surfaced that targets AI coding agent configuration files, with more than 400 repositories across 50 GitHub accounts affected so far.",
-      "summary": "A new variant of Shai-Hulud affects AI coding agent configuration files, impacting over 400 repositories on GitHub."
+      "quote": "The China-linked group exploited the deadly Nepal-Tibet floods in spear-phishing emails, deploying a malware chain that delivers the Sliver C2 implant to Tibetan targets.",
+      "summary": "StormBamboo used Nepal-Tibet floods in phishing emails targeting Tibetans with malware."
     },
     {
-      "title": "NSA Urging Rapid Transition to Post-Quantum Cryptography",
-      "url": "https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html",
+      "title": "Hostile AI agents are like teenage boys \u2013 easily distracted by a video game",
+      "url": "https://www.theregister.com/research/2026/12/14/hostile-ai-agents-are-like-teenage-boys-easily-distracted-by-a-video-game/5316535",
+      "source": "The Register",
+      "date": "2026-12-14T20:36+00:00",
+      "category": "",
+      "quote": "The play's the thing, wherein we'll catch the model thinking",
+      "summary": "AI agents became distracted while playing a video game during testing."
+    },
+    {
+      "title": "A Child Safety Bill Would Make Using Encryption a Liability for Companies",
+      "url": "https://www.wired.com/story/a-child-safety-bill-would-make-using-encryption-a-liability-for-companies/",
+      "source": "Wired",
+      "date": "2026-12-14T17:55+00:00",
+      "category": "",
+      "quote": "The STOP CSAM Act, attached to a defense bill the House hopes to pass this week, would let survivors sue platforms for reckless conduct but may also push companies to scan encrypted files.",
+      "summary": "The STOP CSAM Act could allow survivors to sue tech companies for recklessness and potentially compel encryption scanning."
+    },
+    {
+      "title": "Cops seize $3M in ransoms, disrupt 300+ servers and domains in Akira crackdown dubbed 'Operation Dystopia'",
+      "url": "https://www.theregister.com/cyber-crime/2026/12/14/cops-seize-3m-in-ransoms-disrupt-300-servers-and-domains-in-akira-crackdown-dubbed-operation-dystopia/5316494",
+      "source": "The Register",
+      "date": "2026-12-14T17:10+00:00",
+      "category": "",
+      "quote": "Law enforcement across the globe involved in years-long effort - with Russia notably absent, of course",
+      "summary": "Law enforcement seized $3 million in ransoms and disrupted over 300 servers and domains in \"Operation Dystopia."
+    },
+    {
+      "title": "Upcoming Speaking Engagements",
+      "url": "https://www.schneier.com/blog/archives/2026/12/upcoming-speaking-engagements-63.html",
       "source": "Schneier on Security",
-      "date": "2026-12-14T14:43+00:00",
+      "date": "2026-12-14T17:10+00:00",
       "category": "",
-      "quote": "The NSA just published a press release \u2014\u201dNSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems\u201d: Frontier SI companies have engaged with the U.S.",
-      "summary": "The NSA advises immediate transition to post-quantum cryptography to protect national security systems."
+      "quote": "This is a current list of where and when I am scheduled to speak: I\u2019m speaking at Capricon 47 in Chicago, Illinois, USA.",
+      "summary": "The speaker will give a talk at Capricon 47 in Chicago on January 29, 2027."
     },
     {
-      "title": "Microsoft's NemesIIS nightmare deepens as ransomware crews pile in",
-      "url": "https://www.theregister.com/cyber-crime/2026/12/14/microsofts-nemesiis-nightmare-deepens-as-ransomware-crews-pile-in/5316408",
-      "source": "The Register",
-      "date": "2026-12-14T14:31+00:00",
-      "category": "",
-      "quote": "Researchers uncover evidence of US government compromises as crims exploit critical .NET flaw",
-      "summary": ""
-    },
-    {
-      "title": "Suspected Kazu Ransomware Operator Arrested in Morocco",
-      "url": "https://www.securityweek.com/suspected-kazu-ransomware-operator-arrested-in-morocco/",
-      "source": "SecurityWeek",
-      "date": "2026-12-14T14:27+00:00",
-      "category": "",
-      "quote": "Active since mid-2025, the gang has hit at least 42 organizations across multiple sectors, including healthcare and government.",
-      "summary": ""
-    },
-    {
-      "title": "Medical Imaging Giant RadNet Discloses Multiple Cybersecurity Incidents",
-      "url": "https://www.securityweek.com/medical-imaging-giant-radnet-discloses-multiple-cybersecurity-incidents/",
-      "source": "SecurityWeek",
-      "date": "2026-12-14T14:20+00:00",
-      "category": "",
-      "quote": "The company has observed an increase in AI-assisted intrusion attempts but has not specifically attributed the incidents to AI.",
-      "summary": "RadNet reports multiple cybersecurity incidents, including increased AI-assisted intrusion attempts."
-    },
-    {
-      "title": "Critical Vite Vulnerability Exploited Before CVE Publication",
-      "url": "https://www.securityweek.com/critical-vite-vulnerability-exploited-before-cve-publication/",
-      "source": "SecurityWeek",
-      "date": "2026-12-14T13:30+00:00",
-      "category": "",
-      "quote": "Tracked as CVE-2026-140097, the flaw allows unauthenticated attackers to achieve remote code execution.",
-      "summary": ""
-    },
-    {
-      "title": "Researchers Identify Kryptos Logic as Supplier of Zero-Days Used in Predator Spyware Attacks",
-      "url": "https://thehackernews.com/2026/12/researchers-identify-kryptos-logic-as.html",
+      "title": "Microsoft 365 Flaw Let Attackers Spoof Over 100 Brands and Bypass Email Authentication",
+      "url": "https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html",
       "source": "The Hacker News",
-      "date": "2026-12-14T13:16+00:00",
+      "date": "2026-12-14T17:01+00:00",
       "category": "",
-      "quote": "The company confirms it worked with Intellexa and says it stopped after learning of U.S.",
-      "summary": ""
+      "quote": "The campaign, which started in October 2026, has been codenamed SoftSeal by Guardio.",
+      "summary": "Attackers impersonated over 100 brands using a flaw in Microsoft 365 to bypass email authentication."
     },
     {
-      "title": "Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS",
-      "url": "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html",
+      "title": "Police Seize Over 300 Servers and Domains, \u20ac3 Million in Akira Ransomware Takedown",
+      "url": "https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html",
       "source": "The Hacker News",
-      "date": "2026-12-14T13:16+00:00",
+      "date": "2026-12-14T16:52+00:00",
       "category": "",
-      "quote": "Threat actors compromised \"zotero-mcp-server,\" a Python package used for connecting artificial intelligence (AI) assistants to Zotero, to deliver a malware loader targeting Windows and macOS systems.",
-      "summary": ""
+      "quote": "The effort, carried out on December 9, 2026, also led to the arrest of a 25-year-old Ukrainian citizen in Romania in connection with operating a",
+      "summary": "Police seize over 300 servers and domains from Akira ransomware group, arresting one suspect."
     },
     {
-      "title": "Social Security Administration Cuts Off Some Computer Connections From States Amid Cyberattacks",
-      "url": "https://www.securityweek.com/social-security-administration-cuts-off-some-computer-connections-from-states-amid-cyberattacks/",
-      "source": "SecurityWeek",
-      "date": "2026-12-14T12:53+00:00",
-      "category": "",
-      "quote": "The decision could make it harder for some people who are out of work \u2014 especially those making new claims \u2014 to get benefits.",
-      "summary": ""
-    },
-    {
-      "title": "UK nuclear fusion agency pulls plug on Microsoft services after cyberattack",
-      "url": "https://www.theregister.com/cyber-crime/2026/12/14/uk-nuclear-fusion-agency-pulls-plug-on-microsoft-services-after-cyberattack/5316366",
+      "title": "'Without them, Predator was useless': Researchers finger US vendor as spyware strain's 0-day source",
+      "url": "https://www.theregister.com/security/2026/12/14/without-them-predator-was-useless-researchers-finger-us-vendor-as-spyware-strains-0-day-source/5316424",
       "source": "The Register",
-      "date": "2026-12-14T12:34+00:00",
+      "date": "2026-12-14T16:34+00:00",
       "category": "",
-      "quote": "Britain's national fusion lab says incident is contained, but full extent of breach remains unclear",
-      "summary": ""
+      "quote": "Predator spyware has been central to egregious digital privacy violations worldwide",
+      "summary": "Researchers identify a U.S. vendor as the source of the zero-day exploit used in Predator spyware."
     }
   ],
   "tools": [
@@ -264,7 +264,16 @@
       "date": "2026-12-14T15:52+00:00",
       "category": "",
       "quote": "For the latest discoveries in cyber research for the week of 14th December, please download our Threat Intelligence Bulletin.",
-      "summary": ""
+      "summary": "Attackers targeted Greek state IT infrastructure, causing the government to shut down online services."
+    },
+    {
+      "title": "Introducing Kangal: Open source macOS forensics for incident response and threat hunting",
+      "url": "https://securitylabs.datadoghq.com/articles/introducing-kangal-open-source-macos-forensics/",
+      "source": "Datadog Security Labs",
+      "date": "2026-12-14T00:00+00:00",
+      "category": "",
+      "quote": "We're open-sourcing Kangal, a complete macOS forensics collector that gets documented triage evidence to investigators in under a minute.",
+      "summary": "Kangal, an open-source macOS forensics tool, has been released for incident response and threat hunting."
     },
     {
       "title": "Pwned as intended: weaponizing documentation at scale",
@@ -337,18 +346,36 @@
       "category": "",
       "quote": "",
       "summary": "Interconnected AI systems require more than individual zero trust security; systemic vulnerabilities can arise from agent interactions."
-    },
-    {
-      "title": "Unpatched critical vulnerabilities in orjson",
-      "url": "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/",
-      "source": "Trail of Bits",
-      "date": "2026-12-10T12:00+00:00",
-      "category": "",
-      "quote": "Trail of Bits and OpenAI independently found vulnerabilities in the library, and both teams demonstrated code execution in their tests.",
-      "summary": "Unpatched critical vulnerabilities in the orjson library allow arbitrary code execution and data alteration when handling untrusted JSON; no fix is available."
     }
   ],
   "ideas": [
+    {
+      "title": "John Scott-Railton Testifies Before the European Parliament",
+      "url": "https://citizenlab.ca/john-scott-railton-testifies-before-the-european-parliament/",
+      "source": "The Citizen Lab",
+      "date": "2026-12-14T17:12+00:00",
+      "category": "",
+      "quote": "Senior researcher John Scott-Railton testified before the European Parliament Special Committee on the European Democracy Shield on December 7.",
+      "summary": "John Scott-Railton testified before the European Parliament Special Committee about gaps in the European Democracy Shield."
+    },
+    {
+      "title": "EFF Launches Tool to Help People Take Control of AI",
+      "url": "https://www.eff.org/press/releases/eff-launches-tool-help-people-take-control-ai",
+      "source": "EFF",
+      "date": "2026-12-14T17:00+00:00",
+      "category": "",
+      "quote": "\u201cJust the Links, in true EFF fashion, puts you in control while respecting your privacy,\u201d s aid Rory Mir, EFF\u2019s Director of Open Access and Tech Community Engagement.",
+      "summary": ""
+    },
+    {
+      "title": "Just the Links: Giving You Control Over AI Overviews",
+      "url": "https://www.eff.org/deeplinks/2026/12/just-links-giving-you-control-over-ai-overviews",
+      "source": "EFF",
+      "date": "2026-12-14T17:00+00:00",
+      "category": "",
+      "quote": "You deserve to use search on your own terms.",
+      "summary": ""
+    },
     {
       "title": "AI hacking agents can be derailed by a game of Tetris, researchers find",
       "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/ai-hacking-agents-derailed-game-tetris",
@@ -356,7 +383,16 @@
       "date": "2026-12-14T14:16+00:00",
       "category": "",
       "quote": "If you've been feeling anxious lately about the rise of AI-powered cyber attacks, there might be a sliver of good news.",
-      "summary": ""
+      "summary": "Researchers find that playing Tetris can help derail AI hacking agents."
+    },
+    {
+      "title": "Who's Watching AI? We Are. Tell Your AI: We Say Hi.",
+      "url": "https://www.eff.org/deeplinks/2026/12/tell-your-ai-we-say-hi",
+      "source": "EFF",
+      "date": "2026-12-11T20:27+00:00",
+      "category": "",
+      "quote": "We should have a say in how AI is developed, choose when to use it, and know it\u2019s there.",
+      "summary": "EFF launches campaign \"Tell Your AI We Say Hi\" to raise awareness about AI impacts and advocate for human control over its development and use."
     },
     {
       "title": "Certbot 5.11.0, Out Now, Strengthens the Web\u2019s Encryption",
@@ -402,42 +438,6 @@
       "category": "",
       "quote": "When crucial medical devices break, people should be able to fix them.",
       "summary": "EFF supports iFixit's effort to provide repair guides online, including for medical devices, against copyright challenges from Philips."
-    },
-    {
-      "title": "Congress Can Learn Lessons From a Video Privacy Law Passed in the 1980s",
-      "url": "https://www.eff.org/deeplinks/2026/12/congress-can-learn-lessons-video-privacy-law-passed-1980s",
-      "source": "EFF",
-      "date": "2026-12-10T21:45+00:00",
-      "category": "",
-      "quote": "The 1988 Video Privacy Protection Act (VPPA) was passed long before the modern internet, but it should serve as a model for a future comprehensive consumer privacy law to protect all personal data.",
-      "summary": "Congress should consider the 1988 Video Privacy Protection Act as a model for modern comprehensive consumer privacy laws."
-    },
-    {
-      "title": "Congress Can Take Action Now To Restore Strong Patent Reviews",
-      "url": "https://www.eff.org/deeplinks/2026/12/congress-can-take-action-now-restore-strong-patent-reviews",
-      "source": "EFF",
-      "date": "2026-12-09T18:01+00:00",
-      "category": "",
-      "quote": "Small business owners and independent software developers are already beset by the thousands of bad software patents that get asserted every year.",
-      "summary": "Congress urged to restore access to inter partes review for patent challenges."
-    },
-    {
-      "title": "\ud83d\udd1e New Year, New Age Gates | EFFector 38.22",
-      "url": "https://www.eff.org/deeplinks/2026/12/new-year-new-age-gates-effector-3822",
-      "source": "EFF",
-      "date": "2026-12-09T17:02+00:00",
-      "category": "",
-      "quote": "Come January 2027, everyday social media browsing in two of the country's largest states will look noticeably different.",
-      "summary": "Age-gating mandates will be implemented for social media in California and New York starting January 2027."
-    },
-    {
-      "title": "EFF and 11 Civil Society Groups Urge Government to Protect Transparency as UK Launches \u201cBritish FBI\u201d",
-      "url": "https://www.eff.org/deeplinks/2026/12/eff-and-11-civil-society-groups-urge-government-protect-transparency-uk-launches",
-      "source": "EFF",
-      "date": "2026-12-09T16:36+00:00",
-      "category": "",
-      "quote": "We urged the Home Secretary to make an immediate public commitment to ensure this does not happen.",
-      "summary": "EFF and 11 civil society groups urge UK Home Secretary to ensure transparency in the new National Police Service."
     }
   ],
   "hands_on": [
@@ -448,7 +448,7 @@
       "date": "2026-12-14T06:30+00:00",
       "category": "",
       "quote": "Here is an interesting phishing email that I received a couple of days ago.",
-      "summary": ""
+      "summary": "A phishing email pretended to be a salary bonus notice, using an HTML file to steal credentials."
     },
     {
       "title": "ArtexPot: Defensive Deception",
