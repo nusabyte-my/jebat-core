@@ -15,6 +15,7 @@ def run_learning_command(tokens: Sequence[str]) -> int:
     sub.add_parser("analyze", help="Analyze active project evidence")
     dream = sub.add_parser("dream", help="Consolidate active project evidence and persist a KB report")
     dream.add_argument("--force", action="store_true")
+    dream.add_argument("--dry-run", action="store_true", help="Show what would be consolidated and pruned; write nothing")
     advice = sub.add_parser("advise", help="Generate cited, deterministic advice; no model calls")
     advice.add_argument("--focus", default="")
     advice.add_argument("--limit", type=int, default=5)
@@ -37,7 +38,7 @@ def run_learning_command(tokens: Sequence[str]) -> int:
         if args.action == "analyze":
             return await tools.selflearn_analyze()
         if args.action == "dream":
-            return await tools.mimpi_dream(force=args.force)
+            return await tools.mimpi_dream(force=args.force, dry_run=args.dry_run)
         if args.action == "advise":
             return await tools.learning_advisor(args.focus, args.limit)
         if args.action == "search":
