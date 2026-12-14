@@ -554,6 +554,43 @@ class WikiStore:
         conn.close()
         return {"title": title, "backlinks": [r[0] for r in rows]}
 
+    def lint(self, stale_days: int = 180) -> dict[str, Any]:
+        """Read-only hygiene report: orphans, broken wikilinks, stale pages.
+
+        A page is an orphan when nothing links to it and it links nowhere.
+        A wikilink is broken when its target text matches no page title and
+        no page filename stem. A page is stale when its `updated_at` is older
+        than ``stale_days``. Nothing is modified; each finding names the page.
+        """
+        if isinstance(stale_days, bool) or not isinstance(stale_days, int) or stale_days < 0:
+            raise ValueError("stale_days must be a non-negative integer")
+        conn = self._get_conn()
+        try:
+            rows = conn.execute("SELECT title, filename, updated_at FROM pages ORDER BY title").fetchall()
+            links = conn.execute("SELECT source, target FROM backlinks").fetchall()
+        finally:
+            conn.close()
+        titles = {r[0] for r in rows}
+        stems = {r[1][:-3] if r[1].endswith(".md") else r[1] for r in rows}
+        linked_out = {src for src, _ in links}
+        linked_in = {dst for _, dst in links}
+        now = time.time()
+        orphans, broken, stale = [], [], []
+        for title, filename, updated_at in rows:
+            if title not in linked_out and title not in linked_in:
+                orphans.append({"title": title, "filename": filename})
+            if isinstance(updated_at, (int, float)) and now - updated_at > stale_days * 86400:
+                stale.append({"title": title, "filename": filename,
+                              "age_days": int((now - updated_at) // 86400)})
+        for src, target in links:
+            if target not in titles and target not in stems:
+                broken.append({"source": src, "target": target})
+        return {
+            "pages": len(rows), "links": len(links), "stale_days": stale_days,
+            "orphans": orphans, "broken_links": broken, "stale": stale,
+            "counts": {"orphans": len(orphans), "broken_links": len(broken), "stale": len(stale)},
+        }
+
     # --- Search ---
 
     def search(self, query: str, top_k: int = 10) -> dict[str, Any]:
