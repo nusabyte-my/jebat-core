@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.nusabyte-my/jebat-core",
+  "title": "JEBAT",
+  "description": "Self-hosted MCP server that classifies every tool call and holds risky ones for approval.",
+  "websiteUrl": "https://jebat.online/",
+  "repository": {
+    "url": "https://github.com/nusabyte-my/jebat-core",
+    "source": "github",
+    "subfolder": "jebat-npm"
+  },
+  "version": "9.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@nusabyte/jebat",
+      "version": "9.0.1",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        { "type": "positional", "value": "mcp" },
+        { "type": "positional", "value": "serve" },
+        { "type": "named", "name": "--transport", "value": "stdio" }
+      ],
+      "environmentVariables": [
+        {
+          "name": "JEBAT_MCP_READ_ONLY",
+          "description": "Set to 1 to expose only read tools; write tools are hidden and refused.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "JEBAT_MCP_TOOLS_ALLOW",
+          "description": "Comma-separated list of exact tool names this client may call.",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
