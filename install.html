@@ -1,466 +1,452 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Install JEBAT — Sovereign Agent OS</title>
-    <meta name="description" content="Install JEBAT Agent OS in one command. CLI, MCP server, IDE integration, and local inference stack.">
-    <link rel="stylesheet" href="assets/jebat-creative-tokens.css?v=keris">
-    <style>
-        /* Home is the design core: light paper canvas, same as index.html. */
-        :root {
-            --canvas: var(--jc-paper);
-            --surface: var(--jc-card);
-            --card: var(--jc-card);
-            --border: var(--jc-line);
-            --border-bright: var(--jc-copper);
-            --cyan: var(--jc-accent-strong);
-            --cyan-dim: var(--jc-copper-soft);
-            --cyan-glow: var(--jc-copper-glow);
-            --purple: var(--jc-bara-ink);
-            --purple-dim: var(--jc-copper-soft);
-            --green: var(--jc-pucuk-ink);
-            --green-dim: var(--jc-pucuk-soft);
-            --amber: var(--jc-bara-ink);
-            --amber-dim: var(--jc-copper-soft);
-            --red: var(--jc-error);
-            --text: var(--jc-ink);
-            --text-body: var(--jc-slate);
-            --text-dim: var(--jc-slate);
-            --font-display: var(--jc-display);
-            --font-body: var(--jc-body);
-            --font-mono: var(--jc-mono);
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: var(--canvas); color: var(--text); font-family: var(--font-body); line-height: 1.6; }
-        .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
-
-        /* Hero */
-        .hero { padding: 120px 0 60px; text-align: center; border-bottom: 1px solid var(--border); }
-        .hero-badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--green); background: var(--green-dim); border: 1px solid rgba(34,197,94,0.2); padding: 5px 14px; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
-        .hero h1 { font-family: var(--font-display); font-size: clamp(36px, 5vw, 56px); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 16px; }
-        .hero p { color: var(--text-body); font-size: 18px; max-width: 600px; margin: 0 auto 32px; }
-        .hero-version { font-family: var(--font-mono); color: var(--cyan); }
-
-        /* Install Command */
-        .install-box { background: var(--card); border: 1px solid var(--border-bright); border-radius: 8px; padding: 24px 28px; max-width: 700px; margin: 0 auto 20px; position: relative; }
-        .install-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 10px; }
-        .install-cmd { font-family: var(--font-mono); font-size: 15px; color: var(--cyan); word-break: break-all; }
-        .install-cmd .comment { color: var(--text-dim); }
-        .copy-btn { position: absolute; top: 16px; right: 16px; background: var(--border); border: 1px solid var(--border-bright); color: var(--text-body); padding: 6px 12px; font-size: 12px; cursor: pointer; border-radius: 4px; font-family: var(--font-mono); }
-        .copy-btn:hover { background: var(--border-bright); color: var(--text); }
-
-        /* Section */
-        .section { padding: 60px 0; border-bottom: 1px solid var(--border); }
-        .section-title { font-family: var(--font-display); font-size: 28px; font-weight: 600; margin-bottom: 12px; }
-        .section-desc { color: var(--text-body); margin-bottom: 32px; }
-
-        /* Cards Grid */
-        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 32px; }
-        .card { background: var(--card); border: 1px solid var(--border); padding: 24px; border-radius: 6px; transition: border-color 0.2s; }
-        .card:hover { border-color: var(--border-bright); }
-        .card-icon { font-size: 24px; margin-bottom: 12px; }
-        .card h3 { font-family: var(--font-display); font-size: 16px; margin-bottom: 8px; }
-        .card p { color: var(--text-body); font-size: 14px; line-height: 1.5; }
-
-        /* Code Block */
-        .code-block { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 20px; margin: 16px 0; overflow-x: auto; }
-        .code-block pre { font-family: var(--font-mono); font-size: 13px; line-height: 1.7; }
-        .code-block .comment { color: var(--text-dim); }
-        .code-block .cmd { color: var(--cyan); }
-        .code-block .flag { color: var(--purple); }
-        .code-block .string { color: var(--green); }
-
-        /* Table */
-        .table-wrap { overflow-x: auto; margin: 16px 0; }
-        table { width: 100%; border-collapse: collapse; margin: 0; min-width: 480px; }
-        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
-        th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); }
-
-        /* Badge */
-        .badge { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 10px; padding: 3px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .badge-green { color: var(--green); background: var(--green-dim); border: 1px solid rgba(34,197,94,0.2); }
-        .badge-cyan { color: var(--cyan); background: var(--cyan-dim); border: 1px solid rgba(0,240,255,0.2); }
-        .badge-purple { color: var(--purple); background: var(--purple-dim); border: 1px solid rgba(139,92,246,0.2); }
-        .badge-amber { color: var(--amber); background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
-
-        /* Feature List */
-        .feature-list { list-style: none; }
-        .feature-list li { padding: 8px 0; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text-body); }
-        .feature-list li::before { content: '✓'; color: var(--green); font-weight: 600; flex-shrink: 0; }
-
-        /* Tabs */
-        .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; scrollbar-width: thin; }
-        .tab { padding: 12px 20px; font-size: 14px; font-weight: 500; color: var(--text-dim); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; flex: none; }
-        .tab:hover { color: var(--text); }
-        .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
-        .code-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-
-        /* Footer */
-        .footer { padding: 40px 0; text-align: center; color: var(--text-dim); font-size: 13px; }
-        .footer a { color: var(--cyan); text-decoration: none; }
-
-        /* Responsive */
-        @media (max-width: 640px) {
-            .hero { padding: 80px 0 40px; }
-            .install-box { padding: 16px; }
-            .install-cmd { font-size: 12px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install JEBAT | JEBAT</title>
+<meta name="description" content="Install profiles, requirements, IDE integration and the read-before-you-run installer for JEBAT.">
+<meta name="theme-color" content="#101112">
+<link rel="canonical" href="https://jebat.online/install.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="JEBAT">
+<meta property="og:title" content="Install JEBAT | JEBAT">
+<meta property="og:description" content="Install profiles, requirements, IDE integration and the read-before-you-run installer for JEBAT.">
+<meta property="og:url" content="https://jebat.online/install.html">
+<meta property="og:image" content="https://jebat.online/assets/og-jebat.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" href="assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/jebat-buffer.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "headline": "Install JEBAT",
+   "url": "https://jebat.online/install.html",
+   "inLanguage": "en",
+   "dateModified": "2026-12-14",
+   "about": {
+    "@type": "SoftwareApplication",
+    "name": "JEBAT",
+    "softwareVersion": "9.0.1"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "NusaByte IT Solutions",
+    "url": "https://nusabyte.my/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "JEBAT",
+     "item": "https://jebat.online/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Install JEBAT",
+     "item": "https://jebat.online/install.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="tabline">
+  <a class="brand" href="" aria-label="JEBAT home"><img src="assets/Jebat-Transparent.webp" alt="" width="45" height="30"></a>
+  <button type="button" class="tree-toggle" id="tree-toggle" aria-controls="tree" aria-expanded="true" hidden><span aria-hidden="true">▤</span><span class="sr-only">Toggle file tree</span></button>
+  <nav aria-label="Primary" class="buffers-nav">
+    <ul class="buffers">
+      <li><a href="./"><span class="bufnr" aria-hidden="true">1</span><span class="ic" aria-hidden="true">&#xE62B;</span>jebat.md</a></li>
+      <li><a href="docs"><span class="bufnr" aria-hidden="true">2</span><span class="ic" aria-hidden="true">&#xF02D;</span>docs</a></li>
+      <li><a href="install.html" aria-current="page"><span class="bufnr" aria-hidden="true">3</span><span class="ic" aria-hidden="true">&#xF120;</span>install</a></li>
+      <li><a href="harness.html"><span class="bufnr" aria-hidden="true">4</span><span class="ic" aria-hidden="true">&#xF132;</span>harness</a></li>
+      <li><a href="proof.html"><span class="bufnr" aria-hidden="true">5</span><span class="ic" aria-hidden="true">&#xF00C;</span>proof</a></li>
+      <li><a href="news/"><span class="bufnr" aria-hidden="true">6</span><span class="ic" aria-hidden="true">&#xF1EA;</span>news</a></li>
+      <li><a href="legal/"><span class="bufnr" aria-hidden="true">7</span><span class="ic" aria-hidden="true">&#xF495;</span>legal</a></li>
+      <li><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener"><span class="bufnr" aria-hidden="true">8</span><span class="ic" aria-hidden="true">&#xF09B;</span>github</a></li>
+    </ul>
+  </nav>
+  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.0.1</a><a class="btn btn-primary" href="#install">Install</a></div>
+</header>
+<div class="nv-layout" id="layout">
+  <nav class="tree" id="tree" aria-label="Files">
+    <p class="tree-title" aria-hidden="true">~/jebat/</p>
+    <ul>
+      <li><a href="./"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>jebat<span class="ext">.md</span></a></li>
+      <li><a href="docs"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>docs/</a></li>
+      <li><a href="install.html" aria-current="page"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>install/</a><ul><li><a href="#what-you-get"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>what-you-get<span class="ext">.md</span></a></li><li><a href="#install-profiles"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>install-profiles<span class="ext">.md</span></a></li><li><a href="#npm-bunx"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>npm-bunx<span class="ext">.md</span></a></li><li><a href="#installation-workflow"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>installation-workflow<span class="ext">.md</span></a></li><li><a href="#requirements"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>requirements<span class="ext">.md</span></a></li><li><a href="#ide-integration"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>ide-integration<span class="ext">.md</span></a></li><li><a href="#skills-tools"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>skills-tools<span class="ext">.md</span></a></li><li><a href="#repository"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>repository<span class="ext">.md</span></a></li></ul></li>
+      <li><a href="harness.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>harness/</a></li>
+      <li><a href="proof.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>proof/</a></li>
+      <li><a href="legal/"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>legal/</a></li>
+      <li><a href="news/"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>intel/</a><ul><li><a href="news/cve/"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-kev" aria-hidden="true">&#xF188;</span>cve</a></li><li><a href="news/news/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF1EA;</span>news</a></li><li><a href="news/ai/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF06A9;</span>ai</a></li><li><a href="news/tools/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF0AD;</span>tools</a></li><li><a href="news/ideas/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF0EB;</span>ideas</a></li><li><a href="news/hands_on/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF120;</span>hands_on</a></li></ul></li>
+      <li><a href="changelog.html"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>CHANGELOG<span class="ext">.md</span></a></li>
+      <li><a href="legal/license.html"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF495;</span>LICENSE</a></li>
+    </ul>
+  </nav>
+  <main id="main" class="buffer" tabindex="-1">
+    <div class="winbar" aria-hidden="true"><span>~/jebat/install</span><span class="crumb-sep">›</span><span class="crumb-cur" id="winbar-cur">install/README.md</span></div>
+    <section class="buf" id="top" data-file="install/README.md" aria-labelledby="page-title">
+      <div class="md">
+        <h1 id="page-title"><span class="mk" aria-hidden="true">#</span>Install JEBAT</h1>
+<p class="lead">Install the JEBAT CLI, and optionally the MCP server and the desktop app. Read the installer before you run it.</p>
+        <p class="meta">JEBAT 9.0.1. Press <kbd>/</kbd> to find a section, or use the file tree.</p>
+      </div>
+    </section>
+<section class="buf" id="what-you-get" data-file="install/what-you-get.md" aria-labelledby="what-you-get-title">
+      <div class="md">
+<h2 id="what-you-get-title"><span class="mk" aria-hidden="true">##</span>What You Get</h2>
+<p>The default install needs no Docker. Cloud models are optional: you can run local models only.</p>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span><strong>JEBAT CLI</strong>. Interactive REPL, one-shot chat, code generation, agent execution, Ultra-Think with 7 reasoning modes.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>JEBAT Desktop</strong>. The Balai workspace as a native app (Tauri 2 + SolidJS, Linux / macOS / Windows): agents, channels, sandboxed Forge, inbox, ledger -- and a rail that opens the full WebUI dashboard in its own window.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>MCP Server</strong>. 169 tools (registry count, 14 December 2026) over stdio, HTTP (port 8206), and Streamable HTTP. Works with VS Code, Cursor, Zed, Windsurf, JetBrains.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Memory System</strong>. 6-type memory with Ebbinghaus forgetting curves, Ghost DB vector search, working memory persistence.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Ultra-Loop</strong>. Autonomous agent loop: perception → cognition → memory → action → learning. Self-improves over time.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Cost Tracking</strong>. Per-iteration token cost tracking with provider-level pricing. Budget enforcement built-in.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>6 Grafana Dashboards</strong>. Context budget, LLM health, agent orchestration, memory layers, MCP bus, system overview.</li>
+</ul>
+      </div>
+    </section>
 
-<!-- Hero -->
-<section class="hero">
-    <div class="container">
-        <div class="hero-badge">v9.0.0 — Now Available</div>
-        <h1>Install <span style="color:var(--cyan)">JEBAT</span></h1>
-        <p>Sovereign Agent Operating System. One command. Three surfaces. Your data never leaves your network.</p>
+<section class="buf" id="install-profiles" data-file="install/install-profiles.md" aria-labelledby="install-profiles-title">
+      <div class="md">
+<h2 id="install-profiles-title"><span class="mk" aria-hidden="true">##</span>Install Profiles</h2>
+<p>Choose what to install. All profiles include the core CLI.</p>
+<h3><span class="mk" aria-hidden="true">###</span>Default <code>no flags</code></h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Default install — CLI + inference stack
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span>JEBAT CLI (repl, chat, code, agent, think)</li>
+<li><span class="mk" aria-hidden="true">-</span>Cloud and local model providers, including OpenAI, Anthropic, Google, OpenRouter, Ollama and llama.cpp</li>
+<li><span class="mk" aria-hidden="true">-</span>Local inference stack (Ollama + llama.cpp)</li>
+<li><span class="mk" aria-hidden="true">-</span>6-type memory system</li>
+<li><span class="mk" aria-hidden="true">-</span>MCP tools over stdio</li>
+</ul>
+<h3><span class="mk" aria-hidden="true">###</span>Mcp <code>--mcp</code></h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># CLI + MCP server for IDE integration
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh --mcp</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span>Everything in default</li>
+<li><span class="mk" aria-hidden="true">-</span>MCP server with HTTP endpoint on port 8206</li>
+<li><span class="mk" aria-hidden="true">-</span>IDE config snippets (VS Code, Cursor, Zed, Windsurf)</li>
+<li><span class="mk" aria-hidden="true">-</span>Streamable HTTP transport</li>
+</ul>
+<h3><span class="mk" aria-hidden="true">###</span>Desktop <code>--desktop</code></h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># CLI + Desktop surface
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh --desktop</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span>Everything in default</li>
+<li><span class="mk" aria-hidden="true">-</span>JEBAT Desktop launcher (Balai workspace: agents, channels, Forge, inbox, ledger)</li>
+<li><span class="mk" aria-hidden="true">-</span>The rail opens the full WebUI dashboard in its own window</li>
+<li><span class="mk" aria-hidden="true">-</span>Native on Linux, macOS and Windows (Tauri 2)</li>
+</ul>
+<h3><span class="mk" aria-hidden="true">###</span>All <code>--all</code></h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Full install — CLI + MCP + Desktop + inference
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh --all</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span>Everything in MCP profile</li>
+<li><span class="mk" aria-hidden="true">-</span>Stealth-Dark WebUI (Desktop)</li>
+<li><span class="mk" aria-hidden="true">-</span>Full inference stack</li>
+<li><span class="mk" aria-hidden="true">-</span>All 6 Grafana dashboards</li>
+</ul>
+<h3><span class="mk" aria-hidden="true">###</span>Minimal <code>--cli --no-inference</code></h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># CLI only — no inference stack
+curl -fsSL https://jebat.online/install.sh -o install-jebat.sh
+less install-jebat.sh
+bash install-jebat.sh --cli --no-inference</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span>JEBAT CLI only</li>
+<li><span class="mk" aria-hidden="true">-</span>Use your own LLM provider (OpenAI, Anthropic, etc.)</li>
+<li><span class="mk" aria-hidden="true">-</span>No local models downloaded</li>
+</ul>
+      </div>
+    </section>
 
-        <div class="install-box">
-            <div class="install-label">One-line install</div>
-            <div class="install-cmd">
-                <span class="comment"># Install JEBAT Agent OS</span><br>
-                curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash
-            </div>
-            <button class="copy-btn" onclick="navigator.clipboard.writeText('curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash')">Copy</button>
-        </div>
+<section class="buf" id="npm-bunx" data-file="install/npm-bunx.md" aria-labelledby="npm-bunx-title">
+      <div class="md">
+<h2 id="npm-bunx-title"><span class="mk" aria-hidden="true">##</span>npm / bunx</h2>
+<p>If you prefer Node.js package managers. Auto-bootstraps Python on first run.</p>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># npx (auto-installs Python core)
+npx @nusabyte/jebat repl
 
-        <div class="install-box">
-            <div class="install-label">Assisted setup — detects everything, asks before each step</div>
-            <div class="install-cmd">
-                <span class="comment"># Windows · macOS · Linux (no bash needed on Windows)</span><br>
-                npx @nusabyte/jebat setup
-            </div>
-            <button class="copy-btn" onclick="navigator.clipboard.writeText('npx @nusabyte/jebat setup')">Copy</button>
-        </div>
+# bunx
+bunx @nusabyte/jebat repl
 
-        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
-            <span class="badge badge-green">MIT Licensed</span>
-            <span class="badge badge-cyan">Air-Gapped</span>
-            <span class="badge badge-purple">165 MCP Tools</span>
-            <span class="badge badge-amber">17 LLM Providers</span>
-        </div>
-    </div>
-</section>
+# Or install globally
+npm install -g @nusabyte/jebat
+jebat repl</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Preview what setup would do (changes nothing)
+npx @nusabyte/jebat setup --dry-run
 
-<!-- What You Get -->
-<section class="section">
-    <div class="container">
-        <h2 class="section-title">What You Get</h2>
-        <p class="section-desc">Everything installed in one command. No Docker required. No cloud dependencies.</p>
+# CI / non-interactive
+npx @nusabyte/jebat setup --yes</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+      </div>
+    </section>
 
-        <div class="card-grid">
-            <div class="card">
-                <div class="card-icon">🗡️</div>
-                <h3>JEBAT CLI</h3>
-                <p>Interactive REPL, one-shot chat, code generation, agent execution, Ultra-Think with 7 reasoning modes.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon"><img src="assets/jebat-desktop-avatar.png" alt="" width="40" height="40" loading="lazy" style="border-radius:8px;"></div>
-                <h3>JEBAT Desktop</h3>
-                <p>The Balai workspace as a native app (Tauri 2 + SolidJS, Linux / macOS / Windows): agents, channels, sandboxed Forge, inbox, ledger -- and a rail that opens the full WebUI dashboard in its own window.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🔌</div>
-                <h3>MCP Server</h3>
-                <p>165 tools over stdio, HTTP (port 8206), and Streamable HTTP. Works with VS Code, Cursor, Zed, Windsurf, JetBrains.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🧠</div>
-                <h3>Memory System</h3>
-                <p>6-type memory with Ebbinghaus forgetting curves, Ghost DB vector search, working memory persistence.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🔄</div>
-                <h3>Ultra-Loop</h3>
-                <p>Autonomous agent loop: perception → cognition → memory → action → learning. Self-improves over time.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">💰</div>
-                <h3>Cost Tracking</h3>
-                <p>Per-iteration token cost tracking with provider-level pricing. Budget enforcement built-in.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">📊</div>
-                <h3>6 Grafana Dashboards</h3>
-                <p>Context budget, LLM health, agent orchestration, memory layers, MCP bus, system overview.</p>
-            </div>
-        </div>
-    </div>
-</section>
+<section class="buf" id="installation-workflow" data-file="install/installation-workflow.md" aria-labelledby="installation-workflow-title">
+      <div class="md">
+<h2 id="installation-workflow-title"><span class="mk" aria-hidden="true">##</span>Installation workflow</h2>
+<p>What <code>install.sh</code> does, in order. Each step is a <code>c_step</code> line in the script, so you can match this list against what you read with <code>less</code>.</p>
+<ol class="flow">
+<li class="step"><p class="cw-title">Preflight</p><p>Checks for git and Python 3.11 or newer, warns if Node is missing, and creates the install folders.</p></li>
+<li class="step"><p class="cw-title">Fetch source</p><p>Clones JEBAT Core from GitHub into <code>~/.local/jebat</code>, or updates it if it is already there. No <code>sudo</code>.</p></li>
+<li class="step"><p class="cw-title">Virtualenv</p><p>Creates a Python virtualenv for JEBAT, so system packages are left alone.</p></li>
+<li class="step"><p class="cw-title">Install CLI</p><p>Installs the <code>jebat</code> command into <code>~/.local/bin</code>.</p></li>
+<li class="step"><p class="cw-title">IDE pairing</p><p>Only with <code>--ide</code>: detects supported IDEs and merges a JEBAT MCP entry, keeping your other servers.</p></li>
+<li class="step"><p class="cw-title">Provider</p><p>Sets the default inference provider to the local router. Cloud providers stay off until you add a key.</p></li>
+<li class="step"><p class="cw-title">Surfaces</p><p>With <code>--mcp</code> or <code>--desktop</code>: configures the MCP server or the desktop app.</p></li>
+<li class="step"><p class="cw-title">Verify</p><p>Prints what was installed and the commands to check it, starting with <code>jebat status</code>.</p></li>
+</ol>
+<h3><span class="mk" aria-hidden="true">###</span>The installer's own help</h3>
+<p class="meta">Recorded on 14 December 2026 by running <code>bash install.sh --help</code> in an empty home folder. It printed this and exited without changing anything. Verbatim, including the one-line installs in its header, which this site recommends against.</p>
+<figure class="term-shot">
+<figcaption class="win-bar"><span class="name">term://bash install.sh --help</span><span>exit 0</span></figcaption>
+<pre><span class="cmd">$ bash install.sh --help</span>
+#
+# JEBAT Core installer — Hermes-style bootstrap.
+# One script, three surfaces: CLI, Desktop, MCP. No sudo required.
+#
+#   curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash -s -- --desktop
+#   curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash -s -- --mcp
+#
+# Profiles:
+#   (default)      install the JEBAT CLI only
+#   --cli          CLI only (explicit)
+#   --desktop      CLI + Desktop surface (Tauri app)
+#   --mcp          CLI + MCP server (stdio + IDE config helper)
+#   --all          everything above
+#   --ide          detect supported IDEs and merge local JEBAT MCP config
+#   --ide=kiro     pair a specific IDE (kiro, cursor, vscode, windsurf)
+#   --no-ide       skip IDE detection and configuration (default for CI)
+#   --no-inference skip the local unified inference stack (Ollama/llama.cpp/router/OpenWebUI)
+#</pre>
+</figure>
+      </div>
+    </section>
 
-<!-- Install Profiles -->
-<section class="section">
-    <div class="container">
-        <h2 class="section-title">Install Profiles</h2>
-        <p class="section-desc">Choose what to install. All profiles include the core CLI.</p>
+<section class="buf" id="requirements" data-file="install/requirements.md" aria-labelledby="requirements-title">
+      <div class="md">
+<h2 id="requirements-title"><span class="mk" aria-hidden="true">##</span>Requirements</h2>
+<p>Minimal dependencies. Runs on almost anything.</p>
+<div class="table-wrap"><table class="rules">
+<thead>
+<tr><th>Requirement</th><th>Minimum</th><th>Recommended</th></tr>
+</thead>
+<tbody>
+<tr><td>Python</td><td>3.11+ (<code>requires-python</code> in pyproject.toml)</td><td>3.11 or newer</td></tr>
+<tr><td>Node.js (for npx)</td><td>18+ (<code>engines</code> in the npm package)</td><td>18 or newer</td></tr>
+<tr><td>RAM</td><td>2 GB</td><td>8 GB</td></tr>
+<tr><td>Disk</td><td>500 MB</td><td>2 GB</td></tr>
+<tr><td>OS</td><td>Linux, macOS, Windows (WSL2)</td></tr>
+</tbody>
+</table></div>
+<h3><span class="mk" aria-hidden="true">###</span>Optional Dependencies</h3>
+<div class="table-wrap"><table class="rules">
+<thead>
+<tr><th>Tool</th><th>Purpose</th><th>Install</th></tr>
+</thead>
+<tbody>
+<tr><td>Ollama</td><td>Local LLM inference</td><td><code>curl -fsSL https://ollama.com/install.sh -o ollama-install.sh</code>, read it, then <code>sh ollama-install.sh</code></td></tr>
+<tr><td>Docker</td><td>Container deployment</td><td><code>apt install docker.io docker-compose</code></td></tr>
+</tbody>
+</table></div>
+      </div>
+    </section>
 
-        <div class="tabs">
-            <div class="tab active" onclick="showTab('default')">Default</div>
-            <div class="tab" onclick="showTab('desktop')">Desktop</div>
-            <div class="tab" onclick="showTab('mcp')">MCP Server</div>
-            <div class="tab" onclick="showTab('all')">Everything</div>
-            <div class="tab" onclick="showTab('minimal')">Minimal</div>
-        </div>
+<section class="buf" id="ide-integration" data-file="install/ide-integration.md" aria-labelledby="ide-integration-title">
+      <div class="md">
+<h2 id="ide-integration-title"><span class="mk" aria-hidden="true">##</span>IDE Integration</h2>
+<p>Connect JEBAT to your favorite IDE via MCP.</p>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Generate IDE configs after install
+jebat mcp ide-config
 
-        <div id="tab-desktop" class="tab-content">
-            <div class="code-block">
-                <pre><span class="comment"># CLI + Desktop surface</span>
-<span class="cmd">curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash -s -- <span class="flag">--desktop</span></span></pre>
-            </div>
-            <ul class="feature-list">
-                <li>Everything in default</li>
-                <li>JEBAT Desktop launcher (Balai workspace: agents, channels, Forge, inbox, ledger)</li>
-                <li>The rail opens the full WebUI dashboard in its own window</li>
-                <li>Native on Linux, macOS and Windows (Tauri 2)</li>
-            </ul>
-        </div>
+# Start MCP server (HTTP mode)
+jebat mcp serve --transport streamable-http --port 8206
 
-        <div id="tab-default" class="tab-content active">
-            <div class="code-block">
-                <pre><span class="comment"># Default install — CLI + inference stack</span>
-<span class="cmd">curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash</span></pre>
-            </div>
-            <ul class="feature-list">
-                <li>JEBAT CLI (repl, chat, code, agent, think)</li>
-                <li>17 LLM providers with auto-failover</li>
-                <li>Local inference stack (Ollama + llama.cpp)</li>
-                <li>6-type memory system</li>
-                <li>165 MCP tools (stdio mode)</li>
-            </ul>
-        </div>
-
-        <div id="tab-mcp" class="tab-content">
-            <div class="code-block">
-                <pre><span class="comment"># CLI + MCP server for IDE integration</span>
-<span class="cmd">curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash -s -- <span class="flag">--mcp</span></span></pre>
-            </div>
-            <ul class="feature-list">
-                <li>Everything in default</li>
-                <li>MCP server with HTTP endpoint on port 8206</li>
-                <li>IDE config snippets (VS Code, Cursor, Zed, Windsurf)</li>
-                <li>Streamable HTTP transport</li>
-            </ul>
-        </div>
-
-        <div id="tab-all" class="tab-content">
-            <div class="code-block">
-                <pre><span class="comment"># Full install — CLI + MCP + Desktop + inference</span>
-<span class="cmd">curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash -s -- <span class="flag">--all</span></span></pre>
-            </div>
-            <ul class="feature-list">
-                <li>Everything in MCP profile</li>
-                <li>Stealth-Dark WebUI (Desktop)</li>
-                <li>Full inference stack</li>
-                <li>All 6 Grafana dashboards</li>
-            </ul>
-        </div>
-
-        <div id="tab-minimal" class="tab-content">
-            <div class="code-block">
-                <pre><span class="comment"># CLI only — no inference stack</span>
-<span class="cmd">curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash -s -- <span class="flag">--cli</span> <span class="flag">--no-inference</span></span></pre>
-            </div>
-            <ul class="feature-list">
-                <li>JEBAT CLI only</li>
-                <li>Use your own LLM provider (OpenAI, Anthropic, etc.)</li>
-                <li>No local models downloaded</li>
-            </ul>
-        </div>
-    </div>
-</section>
-
-<!-- npm Install -->
-<section class="section">
-    <div class="container">
-        <h2 class="section-title">npm / bunx</h2>
-        <p class="section-desc">If you prefer Node.js package managers. Auto-bootstraps Python on first run.</p>
-
-        <div class="code-block">
-            <pre><span class="comment"># npx (auto-installs Python core)</span>
-<span class="cmd">npx @nusabyte/jebat repl</span>
-
-<span class="comment"># bunx</span>
-<span class="cmd">bunx @nusabyte/jebat repl</span>
-
-<span class="comment"># Or install globally</span>
-<span class="cmd">npm install -g @nusabyte/jebat</span>
-<span class="cmd">jebat repl</span></pre>
-        </div>
-
-        <div class="code-block">
-            <pre><span class="comment"># Preview what setup would do (changes nothing)</span>
-<span class="cmd">npx @nusabyte/jebat setup --dry-run</span>
-
-<span class="comment"># CI / non-interactive</span>
-<span class="cmd">npx @nusabyte/jebat setup --yes</span></pre>
-        </div>
-    </div>
-</section>
-
-<!-- Install workflow -->
-<section class="section">
-    <div class="container">
-        <h2 class="section-title">Installation workflow</h2>
-        <p class="section-desc">What <code>npx @nusabyte/jebat setup</code> does, end to end.</p>
-        <div style="background:var(--bg-card, #12121a); border:1px solid var(--line, #2a2a3a); border-radius:14px; padding:16px; overflow-x:auto;">
-            <img src="assets/install-flow.svg" alt="JEBAT assisted installation workflow: run launcher, detect environment and IDEs, install runtime if Python missing, write MCP config after asking, verify with jebat doctor" style="max-width:100%; height:auto; display:block;">
-        </div>
-    </div>
-</section>
-
-<!-- Requirements -->
-<section class="section">
-    <div class="container">
-        <h2 class="section-title">Requirements</h2>
-        <p class="section-desc">Minimal dependencies. Runs on almost anything.</p>
-
-        <table>
-            <thead>
-                <tr><th>Requirement</th><th>Minimum</th><th>Recommended</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>Python</td><td>3.10+</td><td>3.12</td></tr>
-                <tr><td>Node.js (for npx)</td><td>18+</td><td>20+</td></tr>
-                <tr><td>RAM</td><td>2 GB</td><td>8 GB</td></tr>
-                <tr><td>Disk</td><td>500 MB</td><td>2 GB</td></tr>
-                <tr><td>OS</td><td colspan="2">Linux, macOS, Windows (WSL2)</td></tr>
-            </tbody>
-        </table>
-
-        <h3 style="margin-top:32px;margin-bottom:16px;">Optional Dependencies</h3>
-        <table>
-            <thead>
-                <tr><th>Tool</th><th>Purpose</th><th>Install</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>Ollama</td><td>Local LLM inference</td><td><code>curl -fsSL https://ollama.com/install.sh | sh</code></td></tr>
-                <tr><td>Docker</td><td>Container deployment</td><td><code>apt install docker.io docker-compose</code></td></tr>
-            </tbody>
-        </table>
-    </div>
-</section>
-
-<!-- IDE Integration -->
-<section class="section">
-    <div class="container">
-        <h2 class="section-title">IDE Integration</h2>
-        <p class="section-desc">Connect JEBAT to your favorite IDE via MCP.</p>
-
-        <div class="code-block">
-            <pre><span class="comment"># Generate IDE configs after install</span>
-<span class="cmd">jebat mcp ide-config</span>
-
-<span class="comment"># Start MCP server (HTTP mode)</span>
-<span class="cmd">jebat mcp serve --transport streamable-http --port 8206</span>
-
-<span class="comment"># Start MCP server (stdio mode — for IDE integration)</span>
-<span class="cmd">jebat mcp serve</span></pre>
-        </div>
-
-        <h3 style="margin-top:32px;margin-bottom:16px;">VS Code / Cursor</h3>
-        <div class="code-block">
-            <pre><span class="comment">// .vscode/settings.json or Cursor MCP settings</span>
+# Start MCP server (stdio mode — for IDE integration)
+jebat mcp serve</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>VS Code / Cursor</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```</span></div><pre><code>// .vscode/settings.json or Cursor MCP settings
 {
-  <span class="string">"mcpServers"</span>: {
-    <span class="string">"jebat"</span>: {
-      <span class="string">"command"</span>: <span class="string">"jebat"</span>,
-      <span class="string">"args"</span>: [<span class="string">"mcp"</span>, <span class="string">"serve"</span>]
+  "mcpServers": {
+    "jebat": {
+      "command": "jebat",
+      "args": ["mcp", "serve"]
     }
   }
-}</pre>
-        </div>
-
-        <h3 style="margin-top:32px;margin-bottom:16px;">Claude Desktop</h3>
-        <div class="code-block">
-            <pre><span class="comment"># macOS: ~/Library/Application Support/Claude/claude_desktop_config.json</span>
-<span class="comment"># Windows: %APPDATA%/Claude/claude_desktop_config.json</span>
+}</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Claude Desktop</h3>
+<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># macOS: ~/Library/Application Support/Claude/claude_desktop_config.json
+# Windows: %APPDATA%/Claude/claude_desktop_config.json
 {
-  <span class="string">"mcpServers"</span>: {
-    <span class="string">"jebat"</span>: {
-      <span class="string">"command"</span>: <span class="string">"jebat"</span>,
-      <span class="string">"args"</span>: [<span class="string">"mcp"</span>, <span class="string">"serve"</span>]
+  "mcpServers": {
+    "jebat": {
+      "command": "jebat",
+      "args": ["mcp", "serve"]
     }
   }
-}</pre>
+}</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+      </div>
+    </section>
+
+<section class="buf" id="skills-tools" data-file="install/skills-tools.md" aria-labelledby="skills-tools-title">
+      <div class="md">
+<h2 id="skills-tools-title"><span class="mk" aria-hidden="true">##</span>Skills & Tools</h2>
+<p>169 MCP tools (registry count, 14 December 2026). Everything is exposed over the MCP protocol.</p>
+<div class="table-wrap"><table class="rules">
+<thead>
+<tr><th>Category</th><th>Tools</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td>Code</td><td></td><td>read, write, patch, search, generate, review</td></tr>
+<tr><td>Terminal</td><td></td><td>exec, output, background</td></tr>
+<tr><td>File Ops</td><td></td><td>read, write, patch, search, list</td></tr>
+<tr><td>Memory</td><td></td><td>store, recall, search, stats</td></tr>
+<tr><td>Git</td><td></td><td>status, diff, commit, log</td></tr>
+<tr><td>Search</td><td></td><td>web, docs, codebase</td></tr>
+<tr><td>Browser</td><td></td><td>navigate, screenshot, extract</td></tr>
+<tr><td>Security</td><td></td><td>scan, audit, pentest, report</td></tr>
+<tr><td>Agent</td><td></td><td>delegate, swarm, branch, think, plan</td></tr>
+<tr><td>Session</td><td></td><td>history, search, export</td></tr>
+<tr><td>Config</td><td></td><td>show, set, providers, models</td></tr>
+<tr><td>System</td><td></td><td>status, health, version</td></tr>
+</tbody>
+</table></div>
+      </div>
+    </section>
+
+<section class="buf" id="repository" data-file="install/repository.md" aria-labelledby="repository-title">
+      <div class="md">
+<h2 id="repository-title"><span class="mk" aria-hidden="true">##</span>Repository</h2>
+<p>Open source. MIT licensed. Self-hosted. Air-gapped.</p>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span><strong>GitHub</strong>. <a href="https://github.com/nusabyte-my/jebat-core">github.com/nusabyte-my/jebat-core</a></li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Website</strong>. <a href="https://jebat.online">jebat.online</a></li>
+<li><span class="mk" aria-hidden="true">-</span><strong>npm</strong>. <a href="https://www.npmjs.com/package/@nusabyte/jebat">npmjs.com/package/@nusabyte/jebat</a></li>
+</ul>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="md">
+        <nav class="foot-rows" aria-label="Footer">
+          <details class="foot-group" open>
+            <summary class="foot-h">JEBAT</summary>
+            <ul class="foot-links">
+              <li><a href="docs">Docs</a></li>
+              <li><a href="install.html">Install</a></li>
+              <li><a href="harness.html">Harness</a></li>
+              <li><a href="guides/">Guides</a></li>
+              <li><a href="news/">News</a></li>
+              <li><a href="https://github.com/nusabyte-my/jebat-core">GitHub</a></li>
+              <li><a href="https://www.npmjs.com/package/@nusabyte/jebat">npm</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">Legal</summary>
+            <ul class="foot-links">
+              <li><a href="legal/privacy.html">Privacy</a></li>
+              <li><a href="legal/terms.html">Terms</a></li>
+              <li><a href="legal/acceptable-use.html">Acceptable use</a></li>
+              <li><a href="legal/security.html">Security</a></li>
+              <li><a href="legal/license.html">MIT licence</a></li>
+              <li><a href="changelog.html">Changelog</a></li>
+              <li><a href="assets/fonts/LICENSES.md">Font credits</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">NusaByte</summary>
+            <ul class="foot-links">
+              <li><a href="https://nusabyte.my/">nusabyte.my</a></li>
+              <li><a href="https://nusabyte.my/contact">Contact</a></li>
+              <li><a href="enterprise/">Enterprise</a></li>
+              <li><a href="https://nusabyte.my/legal/privacy">Company privacy</a></li>
+              <li><a href="https://nusabyte.my/legal/terms">Company terms</a></li>
+            </ul>
+          </details>
+        </nav>
+        <div class="foot-brand">
+          <a class="nb-logo" href="https://nusabyte.my/" aria-label="NusaByte, makers of JEBAT, nusabyte.my">
+            <picture><source type="image/webp" srcset="assets/nusabyte-logo-reversed.webp"><img src="assets/nusabyte-logo-reversed.png" alt="" width="104" height="23" loading="lazy" decoding="async"></picture>
+          </a>
+          <p class="foot-meta">JEBAT v9.0.1, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
+          <button type="button" class="keys-toggle" id="keys-toggle" aria-pressed="true" hidden>Keyboard shortcuts</button>
         </div>
-    </div>
+      </div>
+    </footer>
+  </main>
+</div>
+<div class="statusline" id="statusline" hidden>
+  <span class="sl-mode" id="sl-mode" aria-hidden="true">NORMAL</span>
+  <span class="sep from-mode" id="sl-sep-mode" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-branch" aria-hidden="true"><span class="ic">&#xE0A0;</span>&nbsp;main</span>
+  <span class="sep from-branch" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-file" id="sl-file" aria-hidden="true">~/jebat/install/README.md</span>
+  <span class="sl-diag" id="sl-diag" aria-hidden="true"></span>
+  <span class="sl-gap" aria-hidden="true"></span>
+  <button type="button" class="sl-intel" id="sl-intel" aria-controls="intel" aria-expanded="false" hidden><span class="ic" aria-hidden="true">&#xF188;</span><span class="txt">exploited CVEs</span> <span id="sl-intel-n"></span></button>
+  <span class="sl-ft" aria-hidden="true"><span class="ic">&#xE73E;</span> markdown</span>
+  <span class="sl-ft" aria-hidden="true">utf-8</span>
+  <span class="sep to-pct" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pct" id="sl-pct" aria-hidden="true">Top</span>
+  <span class="sep to-pos" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pos" id="sl-pos" aria-hidden="true">1:1</span>
+</div>
+<div class="cmdline" id="cmdline-bar" hidden>
+  <span class="cmd-mode" id="cmd-mode" aria-hidden="true"></span>
+  <p class="cmd-msg" id="cmd-msg" role="status" aria-live="polite">Press ? for keys, : for commands, / to find a file.</p>
+  <form id="cmdline" hidden>
+    <span class="colon" aria-hidden="true">:</span>
+    <label for="cmd-input" class="sr-only">Command line. Try install, intel, help or keys off.</label>
+    <input id="cmd-input" type="text" autocomplete="off" spellcheck="false">
+  </form>
+</div>
+<section class="intel" id="intel" aria-labelledby="intel-title" hidden>
+  <div class="intel-bar">
+    <h2 class="intel-title" id="intel-title"><span class="ic" aria-hidden="true">&#xF132;</span>Intel</h2>
+    <div class="intel-tabs" role="tablist" aria-label="Intel lanes" id="intel-tabs"></div>
+    <span class="intel-meta" id="intel-meta"></span>
+    <button type="button" class="intel-close" id="intel-close" aria-label="Close the intel panel"><span class="ic" aria-hidden="true">&#xF00D;</span></button>
+  </div>
+  <ul class="intel-list" id="intel-list" role="listbox" aria-label="Items" tabindex="0"></ul>
 </section>
-
-<!-- Skills & Tools -->
-<section class="section">
-    <div class="container">
-        <h2 class="section-title">Skills & Tools</h2>
-        <p class="section-desc">165 MCP tools across 12 categories. Everything exposed via MCP protocol.</p>
-
-        <table>
-            <thead>
-                <tr><th>Category</th><th>Tools</th><th>Description</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>Code</td><td><span class="badge badge-cyan">6</span></td><td>read, write, patch, search, generate, review</td></tr>
-                <tr><td>Terminal</td><td><span class="badge badge-cyan">3</span></td><td>exec, output, background</td></tr>
-                <tr><td>File Ops</td><td><span class="badge badge-cyan">5</span></td><td>read, write, patch, search, list</td></tr>
-                <tr><td>Memory</td><td><span class="badge badge-cyan">4</span></td><td>store, recall, search, stats</td></tr>
-                <tr><td>Git</td><td><span class="badge badge-cyan">4</span></td><td>status, diff, commit, log</td></tr>
-                <tr><td>Search</td><td><span class="badge badge-cyan">3</span></td><td>web, docs, codebase</td></tr>
-                <tr><td>Browser</td><td><span class="badge badge-cyan">3</span></td><td>navigate, screenshot, extract</td></tr>
-                <tr><td>Security</td><td><span class="badge badge-cyan">4</span></td><td>scan, audit, pentest, report</td></tr>
-                <tr><td>Agent</td><td><span class="badge badge-cyan">5</span></td><td>delegate, swarm, branch, think, plan</td></tr>
-                <tr><td>Session</td><td><span class="badge badge-cyan">3</span></td><td>history, search, export</td></tr>
-                <tr><td>Config</td><td><span class="badge badge-cyan">4</span></td><td>show, set, providers, models</td></tr>
-                <tr><td>System</td><td><span class="badge badge-cyan">3</span></td><td>status, health, version</td></tr>
-            </tbody>
-        </table>
-    </div>
-</section>
-
-<!-- Repository -->
-<section class="section">
-    <div class="container">
-        <h2 class="section-title">Repository</h2>
-        <p class="section-desc">Open source. MIT licensed. Self-hosted. Air-gapped.</p>
-
-        <div class="card-grid">
-            <div class="card">
-                <div class="card-icon">📦</div>
-                <h3>GitHub</h3>
-                <p><a href="https://github.com/nusabyte-my/jebat-core" style="color:var(--cyan)">github.com/nusabyte-my/jebat-core</a></p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🌐</div>
-                <h3>Website</h3>
-                <p><a href="https://jebat.online" style="color:var(--cyan)">jebat.online</a></p>
-            </div>
-            <div class="card">
-                <div class="card-icon">📄</div>
-                <h3>npm</h3>
-                <p><a href="https://www.npmjs.com/package/@nusabyte/jebat" style="color:var(--cyan)">npmjs.com/package/@nusabyte/jebat</a></p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Footer -->
-<footer class="footer">
-    <div class="container">
-        <p>JEBAT — Your AI. Your Infrastructure. Your Rules.</p>
-        <p style="margin-top:8px;"><a href="https://jebat.online">jebat.online</a> · <a href="https://github.com/nusabyte-my/jebat-core">GitHub</a> · <a href="https://jebat.online/docs">Docs</a></p>
-    </div>
-</footer>
-
-<script>
-function showTab(name) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
-    document.getElementById('tab-' + name).classList.add('active');
-}
-document.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'table-wrap'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
-</script>
-
+<div class="toasts" id="toasts" aria-hidden="true"></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="telescope" id="telescope" role="dialog" aria-modal="true" aria-label="Find files" hidden>
+  <div class="ts-box ts-prompt">
+    <span class="ts-title" aria-hidden="true">Find Files</span>
+    <span class="caret" aria-hidden="true">❯</span>
+    <input id="ts-input" type="text" role="combobox" aria-expanded="true" aria-controls="ts-results" aria-autocomplete="list" aria-label="Find a section, page or CVE" autocomplete="off" spellcheck="false">
+    <span class="ts-count" id="ts-count" aria-hidden="true"></span>
+  </div>
+  <div class="ts-box"><span class="ts-title" aria-hidden="true">Results</span><ul class="ts-results" id="ts-results" role="listbox" aria-label="Matches"></ul></div>
+  <div class="ts-box ts-preview-box" aria-hidden="true"><span class="ts-title">Preview</span><div class="ts-preview" id="ts-preview"></div></div>
+</div>
+<div class="whichkey" id="whichkey" role="dialog" aria-modal="false" aria-labelledby="wk-title" hidden>
+  <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
+  <dl class="wk-grid" id="wk-grid"></dl>
+</div>
+<script type="module" src="assets/jebat-buffer.js"></script>
 </body>
 </html>

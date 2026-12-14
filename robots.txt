@@ -8,6 +8,7 @@ Allow: /
 Disallow: /api/
 Disallow: /webui/
 Disallow: /tmp/
+Disallow: /legal/_src/
 
 # AI Search Crawlers — explicitly allowed for Answer Engine Optimization
 User-agent: GPTBot

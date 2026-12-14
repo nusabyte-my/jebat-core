@@ -1,0 +1,50 @@
+<div class="statusline" id="statusline" hidden>
+  <span class="sl-mode" id="sl-mode" aria-hidden="true">NORMAL</span>
+  <span class="sep from-mode" id="sl-sep-mode" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-branch" aria-hidden="true"><span class="ic">&#xE0A0;</span>&nbsp;main</span>
+  <span class="sep from-branch" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-file" id="sl-file" aria-hidden="true">{file}</span>
+  <span class="sl-diag" id="sl-diag" aria-hidden="true"></span>
+  <span class="sl-gap" aria-hidden="true"></span>
+  <button type="button" class="sl-intel" id="sl-intel" aria-controls="intel" aria-expanded="false" hidden><span class="ic" aria-hidden="true">&#xF188;</span><span class="txt">exploited CVEs</span> <span id="sl-intel-n"></span></button>
+  <span class="sl-ft" aria-hidden="true"><span class="ic">&#xE73E;</span> markdown</span>
+  <span class="sl-ft" aria-hidden="true">utf-8</span>
+  <span class="sep to-pct" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pct" id="sl-pct" aria-hidden="true">Top</span>
+  <span class="sep to-pos" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pos" id="sl-pos" aria-hidden="true">1:1</span>
+</div>
+<div class="cmdline" id="cmdline-bar" hidden>
+  <span class="cmd-mode" id="cmd-mode" aria-hidden="true"></span>
+  <p class="cmd-msg" id="cmd-msg" role="status" aria-live="polite">Press ? for keys, : for commands, / to find a file.</p>
+  <form id="cmdline" hidden>
+    <span class="colon" aria-hidden="true">:</span>
+    <label for="cmd-input" class="sr-only">Command line. Try install, intel, help or keys off.</label>
+    <input id="cmd-input" type="text" autocomplete="off" spellcheck="false">
+  </form>
+</div>
+<section class="intel" id="intel" aria-labelledby="intel-title" hidden>
+  <div class="intel-bar">
+    <h2 class="intel-title" id="intel-title"><span class="ic" aria-hidden="true">&#xF132;</span>Intel</h2>
+    <div class="intel-tabs" role="tablist" aria-label="Intel lanes" id="intel-tabs"></div>
+    <span class="intel-meta" id="intel-meta"></span>
+    <button type="button" class="intel-close" id="intel-close" aria-label="Close the intel panel"><span class="ic" aria-hidden="true">&#xF00D;</span></button>
+  </div>
+  <ul class="intel-list" id="intel-list" role="listbox" aria-label="Items" tabindex="0"></ul>
+</section>
+<div class="toasts" id="toasts" aria-hidden="true"></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="telescope" id="telescope" role="dialog" aria-modal="true" aria-label="Find files" hidden>
+  <div class="ts-box ts-prompt">
+    <span class="ts-title" aria-hidden="true">Find Files</span>
+    <span class="caret" aria-hidden="true">❯</span>
+    <input id="ts-input" type="text" role="combobox" aria-expanded="true" aria-controls="ts-results" aria-autocomplete="list" aria-label="Find a section, page or CVE" autocomplete="off" spellcheck="false">
+    <span class="ts-count" id="ts-count" aria-hidden="true"></span>
+  </div>
+  <div class="ts-box"><span class="ts-title" aria-hidden="true">Results</span><ul class="ts-results" id="ts-results" role="listbox" aria-label="Matches"></ul></div>
+  <div class="ts-box ts-preview-box" aria-hidden="true"><span class="ts-title">Preview</span><div class="ts-preview" id="ts-preview"></div></div>
+</div>
+<div class="whichkey" id="whichkey" role="dialog" aria-modal="false" aria-labelledby="wk-title" hidden>
+  <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
+  <dl class="wk-grid" id="wk-grid"></dl>
+</div>

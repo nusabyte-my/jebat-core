@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- JEBAT landing v3. Design source: DESIGN.md (bronze dark tokens, artifact first,
+     one signature interaction). Terminal output is loaded verbatim from
+     assets/jebat-cli-captures.json; the gate explorer mirrors
+     _should_approve_tool() in jebat/core/agent_loop.py. -->
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JEBAT: self-hosted agents with a gate on every tool call</title>
+<meta name="description" content="JEBAT is a self-hosted agent runtime and MCP tool server. Run it on your own machine, choose your models, and approve risky tool calls before they run." />
+<meta name="theme-color" content="#101112" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="JEBAT" />
+<meta property="og:title" content="JEBAT: self-hosted agents with a gate on every tool call" />
+<meta property="og:description" content="A self-hosted agent runtime and MCP tool server. Your machine, your models, your approval on risky tool calls." />
+<meta property="og:url" content="https://jebat.online/v3/" />
+<meta property="og:image" content="https://jebat.online/assets/jebat-orchestration-og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="canonical" href="https://jebat.online/" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<link rel="apple-touch-icon" href="../assets/jebat-app-icon.png" />
+<link rel="preload" href="../assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="v3.css?v=3.0.0" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="./">
+      <img src="../assets/Jebat-Transparent-ink.png" alt="" width="88" height="59" />
+      <span>JEBAT</span><small>v9.0.0</small>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="#evidence">Evidence</a></li>
+        <li><a href="#gate">Tool gate</a></li>
+        <li><a href="#workflows">Workflows</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="../docs.html">Docs</a></li>
+        <li><a href="../news/index.html">News</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary" href="#install">Install</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="hero" id="evidence" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div>
+      <h1 id="hero-title">Your agents run on your machine. <span>Risky tool calls wait for you.</span></h1>
+      <p class="lead">JEBAT is a self-hosted agent runtime and MCP tool server. Connect it to your IDE or use the CLI, pick local or cloud models, and keep project memory on hardware you control.</p>
+      <ul class="facts">
+        <li>Every tool has a safety tier: auto, confirm, or dangerous.</li>
+        <li>Confirm and dangerous calls pause for an operator. With nobody at the keyboard, they are refused.</li>
+        <li>MIT licensed. Python 3.11+ on Linux, macOS, or Windows.</li>
+      </ul>
+      <div class="quick">
+        <p class="quick-label" id="quick-label">Assisted setup. It detects Python and your IDEs, shows a plan, and asks before each step.</p>
+        <div class="cmd">
+          <code id="quick-cmd">npx @nusabyte/jebat setup --dry-run</code>
+          <button class="btn" type="button" data-copy="quick-cmd" data-note="quick-note" aria-describedby="quick-label">Copy</button>
+        </div>
+        <p class="copy-note" id="quick-note" aria-live="polite"></p>
+        <div class="hero-actions">
+          <a class="link" href="#install">Other install methods</a>
+          <a class="link" href="https://github.com/nusabyte-my/jebat-core" rel="noopener">Source on GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <figure class="term" aria-labelledby="term-cap" style="margin:0">
+      <div class="term-head"><span>Recorded CLI output</span><span id="term-date" class="num"></span></div>
+      <div class="tabs" role="tablist" aria-label="Recorded commands" id="term-tabs">
+        <button class="tab" role="tab" type="button" id="tt-status" aria-controls="term-out" aria-selected="true" data-capture="status">Status</button>
+        <button class="tab" role="tab" type="button" id="tt-workflow" aria-controls="term-out" aria-selected="false" tabindex="-1" data-capture="workflow">Workflows</button>
+        <button class="tab" role="tab" type="button" id="tt-learning" aria-controls="term-out" aria-selected="false" tabindex="-1" data-capture="learning">Learning</button>
+        <button class="tab" role="tab" type="button" id="tt-teams" aria-controls="term-out" aria-selected="false" tabindex="-1" data-capture="teams">Teams</button>
+      </div>
+      <pre class="term-body" id="term-out" role="tabpanel" aria-labelledby="tt-status" aria-busy="true" tabindex="0">Loading recorded output…</pre>
+      <div class="term-error" id="term-error" hidden>
+        <span>The recorded output file did not load. Check your connection, then retry.</span>
+        <button class="btn" type="button" id="term-retry">Retry</button>
+      </div>
+      <figcaption class="term-foot" id="term-cap">Captured in a disposable workspace with no providers configured. Replayed text, not a live terminal: nothing runs on this page.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="gate" aria-labelledby="gate-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="gate-title">Follow one tool call through the gate.</h2>
+      <p>Pick a tier and who is at the keyboard. The path below follows the approval logic in <code>jebat/core/agent_loop.py</code> under the default <code>auto</code> safety mode.</p>
+    </div>
+    <div class="gate">
+      <div>
+        <p class="pick-label" id="tier-label">Tool tier</p>
+        <div class="tier-pick" role="radiogroup" aria-labelledby="tier-label" id="tier-pick">
+          <button class="tier" type="button" role="radio" aria-checked="true" data-tier="auto"><b>AUTO</b><span>Read-only or low-risk, such as reading a file.</span></button>
+          <button class="tier" type="button" role="radio" aria-checked="false" tabindex="-1" data-tier="confirm"><b>CONFIRM</b><span>Changes state, such as writing a file.</span></button>
+          <button class="tier" type="button" role="radio" aria-checked="false" tabindex="-1" data-tier="dangerous"><b>DANGEROUS</b><span>Hard to undo, such as a shell command matching <code>rm -rf /</code> or <code>mkfs.</code></span></button>
+        </div>
+        <div id="operator-wrap">
+          <p class="pick-label" id="op-label">At the keyboard</p>
+          <div class="op-pick" role="radiogroup" aria-labelledby="op-label" id="op-pick">
+            <button class="tab" type="button" role="radio" aria-checked="true" data-op="approve">Operator approves</button>
+            <button class="tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-op="decline">Operator declines</button>
+            <button class="tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-op="none">Nobody (non-interactive)</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <ol class="path" id="path" aria-label="Tool call path">
+          <li class="step" data-step="lookup"><span class="step-mark" aria-hidden="true">1</span><div><h3>Registry lookup</h3><p>An unregistered tool name fails here and nothing runs.</p></div></li>
+          <li class="step" data-step="classify"><span class="step-mark" aria-hidden="true">2</span><div><h3>Classify the call</h3><p><code>classify_tool_call()</code> returns the effective tier. For shell tools, the command text decides it, not the tool name.</p></div></li>
+          <li class="step" data-step="approve"><span class="step-mark" aria-hidden="true">3</span><div><h3>Approval</h3><p id="approve-text">Auto-tier calls pass without a prompt.</p></div></li>
+          <li class="step" data-step="execute"><span class="step-mark" aria-hidden="true">4</span><div><h3>Execute</h3><p>The tool runs, with up to two retries on transient errors.</p></div></li>
+          <li class="step" data-step="record"><span class="step-mark" aria-hidden="true">5</span><div><h3>Record the step</h3><p>The run keeps the call, its tier, whether it was approved, and its result or error.</p></div></li>
+        </ol>
+        <p class="verdict ran" id="verdict" aria-live="polite"><b>RAN</b> The call executed and was recorded with <code>approved=True</code>.</p>
+        <p class="caveat">Elevated safety modes (<code>confirm</code> or <code>dangerous</code>) approve every call without prompting. Turn them on deliberately.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="workflows" aria-labelledby="wf-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="wf-title">Start from a workflow, not a blank prompt.</h2>
+      <p>These are the workflows <code>jebat workflow list</code> printed in the recorded capture. <code>jebat workflow show NAME</code> prints the checklist; it does not inspect files or call a model.</p>
+    </div>
+    <div class="rows" id="wf-rows" aria-busy="true"><p class="rows-empty">Loading workflows from the recorded capture…</p></div>
+  </div>
+</section>
+
+<section class="section" id="install" aria-labelledby="install-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="install-title">Install, then prove the connection.</h2>
+      <p>Printed configuration is not a working connection. Finish with the checks on the right before you give an agent real work.</p>
+    </div>
+    <div class="install">
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="Install method" id="inst-tabs">
+          <button class="tab" role="tab" type="button" id="it-setup" aria-controls="inst-panel" aria-selected="true" data-method="setup">Assisted</button>
+          <button class="tab" role="tab" type="button" id="it-script" aria-controls="inst-panel" aria-selected="false" tabindex="-1" data-method="script">Install script</button>
+          <button class="tab" role="tab" type="button" id="it-ide" aria-controls="inst-panel" aria-selected="false" tabindex="-1" data-method="ide">IDE config</button>
+          <button class="tab" role="tab" type="button" id="it-docker" aria-controls="inst-panel" aria-selected="false" tabindex="-1" data-method="docker">Docker</button>
+        </div>
+        <div class="panel-body" id="inst-panel" role="tabpanel" aria-labelledby="it-setup">
+          <p class="req" id="inst-req"></p>
+          <div class="code">
+            <pre id="inst-code"></pre>
+            <button class="btn" type="button" data-copy="inst-code" data-note="inst-note" aria-describedby="inst-req">Copy</button>
+          </div>
+          <p class="copy-note" id="inst-note" aria-live="polite"></p>
+        </div>
+      </div>
+      <div>
+        <ol class="checks">
+          <li><div><b>Check the local install</b><p><code>jebat doctor</code> checks the Agentix registry, builds, and budgets. It does not test model or network access.</p></div></li>
+          <li><div><b>Paste the IDE configuration</b><p><code>jebat mcp ide-config</code> prints templates for Cursor, VS Code, Windsurf, and JetBrains.</p></div></li>
+          <li><div><b>Confirm tool discovery</b><p>Enable the server in your IDE and check that it lists JEBAT tools. For HTTP endpoints, confirm a wrong key is rejected.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="responsibility" aria-labelledby="resp-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="resp-title">Self-hosting moves the work to you.</h2>
+      <p>Compare what you take on, not a promise of sovereignty.</p>
+    </div>
+    <table class="cmp">
+      <thead><tr><th scope="col">Area</th><th scope="col">Typical hosted agent service</th><th scope="col">JEBAT, self-hosted</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Data location</th><td data-label="Hosted">Set by the vendor's regions and contract.</td><td class="us" data-label="JEBAT">You choose the host. Cloud models and external tools you configure can still send data out.</td></tr>
+        <tr><th scope="row">Models</th><td data-label="Hosted">Limited to the providers the platform supports.</td><td class="us" data-label="JEBAT">Local or cloud providers behind one router, with fallback order you review.</td></tr>
+        <tr><th scope="row">Operations</th><td data-label="Hosted">The vendor runs the service.</td><td class="us" data-label="JEBAT">You own patching, backups, credentials, network rules, and recovery.</td></tr>
+        <tr><th scope="row">Tool control</th><td data-label="Hosted">Check the product's own permission model.</td><td class="us" data-label="JEBAT">Safety tiers and allowlists. Elevated modes skip the prompt.</td></tr>
+        <tr><th scope="row">Cost</th><td data-label="Hosted">Subscription, usage, and support terms.</td><td class="us" data-label="JEBAT">Open-source software. Infrastructure, model usage, and support stay your costs.</td></tr>
+      </tbody>
+    </table>
+    <p class="cmp-note">Self-hosting alone does not make a deployment compliant with any regulation.</p>
+  </div>
+</section>
+
+<section class="section" id="deploy" aria-labelledby="deploy-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="deploy-title">Pick the boundary that fits your threat model.</h2>
+    </div>
+    <div class="bounds">
+      <div class="bound"><h3>Your laptop</h3><p>Local inference through Ollama or llama.cpp once models are downloaded. Disable network integrations and verify outbound traffic before calling it air-gapped.</p><a class="link" href="#install">Install</a></div>
+      <div class="bound"><h3>Your VPS</h3><p>Docker Compose stack with a key-gated API, WebUI, and MCP endpoint. You configure TLS and network access.</p><a class="link" href="../docs.html">Read the docs</a></div>
+      <div class="bound"><h3>Run by NusaByte</h3><p>Custom MCP tools, hardening, and model infrastructure, with support scope agreed in a proposal.</p><a class="link" href="https://nusabyte.my/contact">Contact NusaByte</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="faq-title">Questions</h2></div>
+    <div class="faq">
+      <details><summary>What is JEBAT?</summary><div class="a"><p>A self-hosted agent runtime and MCP tool server. Use the CLI or connect an IDE, configure your providers, and keep project memory on your own infrastructure.</p></div></details>
+      <details><summary>Can I reuse my existing MCP configuration?</summary><div class="a"><p>Yes. <code>jebat config import</code> reads omp, opencode, and Claude configuration formats. Preview with <code>--dry-run</code>; existing entries are skipped unless you choose to overwrite them.</p></div></details>
+      <details><summary>Can I run it without cloud models?</summary><div class="a"><p>Yes, after you install dependencies and local model files. Choose a local provider and disable network-dependent integrations.</p></div></details>
+      <details><summary>Does the learning advisor call a model?</summary><div class="a"><p>No. It analyzes recorded project evidence deterministically, cites memory IDs and timestamps, and stores advice and your feedback in SQLite.</p></div></details>
+      <details><summary>What happens to a risky call when nobody is watching?</summary><div class="a"><p>In the default <code>auto</code> safety mode, confirm and dangerous calls without an interactive operator are refused and recorded as not approved.</p></div></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap foot">
+  <span>JEBAT by <a href="https://nusabyte.my/">NusaByte</a>. MIT licensed.</span>
+  <nav aria-label="Footer">
+    <a href="https://github.com/nusabyte-my/jebat-core" rel="noopener">GitHub</a>
+    <a href="../docs.html">Docs</a>
+    <a href="../harness.html">Harness</a>
+    <a href="../">Current site</a>
+    <a href="https://nusabyte.my/legal/privacy">Privacy</a>
+    <a href="https://nusabyte.my/legal/terms">Terms</a>
+  </nav>
+</footer>
+
+<script src="v3.js?v=3.0.0" defer></script>
+</body>
+</html>
