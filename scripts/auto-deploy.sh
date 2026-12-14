@@ -101,10 +101,27 @@ fi
 # the repo, so copying the repo's root HTML must never delete or overwrite it.
 echo "[3/6] Updating site pages + assets..."
 SITE_PAGES="index.html docs.html install.html harness.html PITCH_DECK.html"
-for page in $SITE_PAGES; do
+# Root files crawlers and agents read. Each is copied only if it exists in the
+# repo, so a file that lives only on the server is never deleted.
+SITE_FILES="llms.txt sitemap.xml robots.txt"
+for page in $SITE_PAGES $SITE_FILES; do
     if [ -f "$page" ]; then
         cp "$page" "$WEB_DIR/$page"
         echo "  $page updated"
+    fi
+done
+# Static page folders that live in the repo. Mirrored with --delete inside each
+# folder only; legal/_src/ (the page sources) is not served.
+for dir in legal landing .well-known; do
+    if [ -d "$dir" ]; then
+        mkdir -p "$WEB_DIR/$dir"
+        if command -v rsync &>/dev/null; then
+            rsync -a --delete --exclude '_src/' "$REPO_DIR/$dir/" "$WEB_DIR/$dir/"
+        else
+            cp -a "$REPO_DIR/$dir/." "$WEB_DIR/$dir/"
+            rm -rf "$WEB_DIR/$dir/_src"
+        fi
+        echo "  $dir/ mirrored"
     fi
 done
 # The news feed is generated pages under news/ (index + one dir per lane), so
