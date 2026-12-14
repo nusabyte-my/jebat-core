@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T10:09:27+00:00",
+  "updated": "2026-12-14T16:09:38+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -74,6 +74,51 @@
   ],
   "ai": [
     {
+      "title": "Publishers say Meta planned book-scanning operation to train AI on millions of titles",
+      "url": "https://www.theverge.com/tech/1055677/meta-project-vellum-book-scanning",
+      "source": "The Verge AI",
+      "date": "2026-12-14T15:40+00:00",
+      "category": "Research",
+      "quote": "Internal documents revealed as part of copyright lawsuits against Meta lay out \"Project Vellum,\" an operation that at [\u2026]",
+      "summary": "Meta planned to scan millions of books using \"Project Vellum\" to train AI models, according to internal documents."
+    },
+    {
+      "title": "Blocking AI from cryptography research could backfire on cybersecurity, expert argues",
+      "url": "https://the-decoder.com/blocking-ai-from-cryptography-research-could-backfire-on-cybersecurity-expert-argues/",
+      "source": "The Decoder",
+      "date": "2026-12-14T15:19+00:00",
+      "category": "Research",
+      "quote": "After AI-powered attacks on widely used encryption came to light, OpenAI and Anthropic are blocking cryptography-related features in their models under pressure from the NSA.",
+      "summary": ""
+    },
+    {
+      "title": "OpenAI\u2019s new water and power numbers are missing the big picture",
+      "url": "https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures",
+      "source": "The Verge AI",
+      "date": "2026-12-14T15:16+00:00",
+      "category": "Models",
+      "quote": "OpenAI is measuring its environmental impact in sesame seeds and seconds of TV watched, not the toll data centers actually take in communities.",
+      "summary": "OpenAI reports each ChatGPT query uses about 0.33 watt-hours of energy, equivalent to roughly 15 seconds of TV."
+    },
+    {
+      "title": "South Korea launches free, government-backed AI service to rival ChatGPT",
+      "url": "https://the-decoder.com/south-korea-launches-free-government-backed-ai-service-to-rival-chatgpt/",
+      "source": "The Decoder",
+      "date": "2026-12-14T14:31+00:00",
+      "category": "Models",
+      "quote": "South Korea is launching a free, government-backed AI service as an alternative to foreign offerings like ChatGPT.",
+      "summary": "South Korea introduces a free government-backed AI service to compete with ChatGPT."
+    },
+    {
+      "title": "What happened when Shanghai's AI industry grew too fast for the party to keep up",
+      "url": "https://the-decoder.com/what-happened-when-shanghais-ai-industry-grew-too-fast-for-the-party-to-keep-up/",
+      "source": "The Decoder",
+      "date": "2026-12-14T10:25+00:00",
+      "category": "Products & tools",
+      "quote": "China's leaders are putting political control first, unsettling the country's AI companies by making it clear that they're not free to grow unchecked.",
+      "summary": "China's leaders are asserting greater political control over Shanghai's AI industry."
+    },
+    {
       "title": "shot-scraper video, to help agents make videos of their work (Datasette Advent Day 13)",
       "url": "https://simonwillison.net/2026/Dec/13/shot-scraper-video/",
       "source": "Simon Willison",
@@ -81,51 +126,6 @@
       "category": "Products & tools",
       "quote": "",
       "summary": "A new command in shot-scraper allows creating videos of web interactions using a simple YAML format."
-    },
-    {
-      "title": "GPT-6.3 Astra is a beast at video creation and 3D modeling",
-      "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
-      "source": "Simon Willison",
-      "date": "2026-12-13T22:16+00:00",
-      "category": "Research",
-      "quote": "It's only been generally available for about 48 hours, but it's quickly becoming apparent that one of the most impressive capabilities of OpenAI's new GPT-6.3 Astra is its talent for 2D and 3D animation and modeling.",
-      "summary": "GPT-6.3 Astra demonstrates strong capabilities in 2D and 3D animation and modeling."
-    },
-    {
-      "title": "People worry they'll forget how to think for themselves, Anthropic survey finds",
-      "url": "https://the-decoder.com/people-worry-theyll-forget-how-to-think-for-themselves-anthropic-survey-finds/",
-      "source": "The Decoder",
-      "date": "2026-12-13T19:15+00:00",
-      "category": "Models",
-      "quote": "Anthropic surveyed nearly 500,000 Claude users in 180 countries.",
-      "summary": ""
-    },
-    {
-      "title": "Nvidia's Nanolize uses AI agents to rebuild bloated codebases from scratch",
-      "url": "https://the-decoder.com/nvidias-nanolize-uses-ai-agents-to-rebuild-bloated-codebases-from-scratch/",
-      "source": "The Decoder",
-      "date": "2026-12-13T15:08+00:00",
-      "category": "Products & tools",
-      "quote": "Nvidia Research has introduced Nanolize, a method that uses AI agents to rebuild open-source projects with 45 to 59 percent less code on average while retaining full functionality.",
-      "summary": "Nvidia Research introduced Nanolize, an AI method that reduces codebase size by 45 to 59 percent while maintaining functionality."
-    },
-    {
-      "title": "GPT-6.3 Astra learned to run a robotic microfilm scanner in 20 minutes",
-      "url": "https://the-decoder.com/gpt-6-3-astra-learned-to-run-a-robotic-microfilm-scanner-in-20-minutes/",
-      "source": "The Decoder",
-      "date": "2026-12-13T14:35+00:00",
-      "category": "Models",
-      "quote": "In a test by historian Mark Humphries, OpenAI's GPT-6.3 Astra learned to operate a microfilm scanner on its own using Computer Use, from adjusting focus and zoom to naming files.",
-      "summary": "GPT-6.3 Astra learned to operate a microfilm scanner in 20 minutes during a test by Mark Humphries."
-    },
-    {
-      "title": "Messy, open-ended tasks might not be the permanent wall for AI that critics expect",
-      "url": "https://the-decoder.com/messy-open-ended-tasks-might-not-be-the-permanent-wall-for-ai-that-critics-expect/",
-      "source": "The Decoder",
-      "date": "2026-12-13T13:22+00:00",
-      "category": "Research",
-      "quote": "AI is improving rapidly even on hard-to-evaluate tasks like philosophical reasoning and legal analysis.",
-      "summary": "AI is showing improvements in handling complex, open-ended tasks faster than expected, challenging previous criticisms."
     },
     {
       "title": "Open, Standardized Reporting for the EU AI Office\u2019s Harmful Manipulation Evaluations",
@@ -166,97 +166,106 @@
   ],
   "news": [
     {
-      "title": "Trump Orders Federal Cybersecurity Review as AI-Fueled Attacks Hit States",
-      "url": "https://www.securityweek.com/trump-orders-federal-cybersecurity-review-as-ai-fueled-attacks-hit-states/",
-      "source": "SecurityWeek",
-      "date": "2026-12-14T09:26+00:00",
+      "title": "Shai-Hulud Returns, This Time Targeting AI Agents",
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/shai-hulud-returns-targeting-ai-agents",
+      "source": "Dark Reading",
+      "date": "2026-12-14T15:33+00:00",
       "category": "",
-      "quote": "Trump\u2019s memo directs his administration to use advanced AI tools to shore up their own cybersecurity.",
-      "summary": "Trump ordered a federal cybersecurity review to address AI-fueled attacks."
+      "quote": "A variant of the supply chain worm has surfaced that targets AI coding agent configuration files, with more than 400 repositories across 50 GitHub accounts affected so far.",
+      "summary": "A new variant of Shai-Hulud affects AI coding agent configuration files, impacting over 400 repositories on GitHub."
     },
     {
-      "title": "Five European Airlines Disclose Customer Data Breaches",
-      "url": "https://www.securityweek.com/five-european-airlines-disclose-customer-data-breaches/",
-      "source": "SecurityWeek",
-      "date": "2026-12-14T09:02+00:00",
+      "title": "NSA Urging Rapid Transition to Post-Quantum Cryptography",
+      "url": "https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-14T14:43+00:00",
       "category": "",
-      "quote": "A breach at payment provider APEXX Global alone has impacted more than 575,000 customers of three European airlines.",
-      "summary": "Five European airlines disclose customer data breaches affecting over 575,000 people."
+      "quote": "The NSA just published a press release \u2014\u201dNSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems\u201d: Frontier SI companies have engaged with the U.S.",
+      "summary": "The NSA advises immediate transition to post-quantum cryptography to protect national security systems."
     },
     {
-      "title": "Attackers Exploit Critical Vite Bug to Plant Backdoor Targeting Claude Code and Codex",
-      "url": "https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html",
-      "source": "The Hacker News",
-      "date": "2026-12-14T07:57+00:00",
-      "category": "",
-      "quote": "The activity has been found to weaponize CVE-2026-140097 (CVSS score: 9.1), a critical improper escaping vulnerability that",
-      "summary": "Threat actors exploit Vite bug to plant backdoor targeting AI coding tools like Claude and Codex."
-    },
-    {
-      "title": "Mitel Issues Revised MiCollab Hardening Script for Actively Exploited Flaws Ahead of Patches",
-      "url": "https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html",
-      "source": "The Hacker News",
-      "date": "2026-12-14T07:48+00:00",
-      "category": "",
-      "quote": "\"Partners and customers with MiCollab and MiVB SVI systems, particularly for systems accessible from untrusted networks, should",
-      "summary": "Mitel released an updated hardening script to address actively exploited security flaws in MiCollab and MiVB SVI."
-    },
-    {
-      "title": "Consultant replaced flying toasters screensaver with flying password humiliation",
-      "url": "https://www.theregister.com/software/2026/12/14/consultant-replaced-flying-toasters-screensaver-with-flying-password-humiliation/5316010",
+      "title": "Microsoft's NemesIIS nightmare deepens as ransomware crews pile in",
+      "url": "https://www.theregister.com/cyber-crime/2026/12/14/microsofts-nemesiis-nightmare-deepens-as-ransomware-crews-pile-in/5316408",
       "source": "The Register",
-      "date": "2026-12-14T06:29+00:00",
+      "date": "2026-12-14T14:31+00:00",
       "category": "",
-      "quote": "Microsoft's shabby security and a manager\u2019s outsized ego added up to an irresistible opportunity",
-      "summary": "A Microsoft consultant replaced a \"flying toasters\" screensaver with \"flying password humiliation."
+      "quote": "Researchers uncover evidence of US government compromises as crims exploit critical .NET flaw",
+      "summary": ""
     },
     {
-      "title": "Australian supermarket Woolworths using \u2018manual procedures\u2019 to get food into stores after cyberattacks",
-      "url": "https://www.theregister.com/security/2026/12/14/australian-supermarket-woolworths-using-manual-procedures-to-get-food-into-stores-after-cyberattacks/5316291",
+      "title": "Suspected Kazu Ransomware Operator Arrested in Morocco",
+      "url": "https://www.securityweek.com/suspected-kazu-ransomware-operator-arrested-in-morocco/",
+      "source": "SecurityWeek",
+      "date": "2026-12-14T14:27+00:00",
+      "category": "",
+      "quote": "Active since mid-2025, the gang has hit at least 42 organizations across multiple sectors, including healthcare and government.",
+      "summary": ""
+    },
+    {
+      "title": "Medical Imaging Giant RadNet Discloses Multiple Cybersecurity Incidents",
+      "url": "https://www.securityweek.com/medical-imaging-giant-radnet-discloses-multiple-cybersecurity-incidents/",
+      "source": "SecurityWeek",
+      "date": "2026-12-14T14:20+00:00",
+      "category": "",
+      "quote": "The company has observed an increase in AI-assisted intrusion attempts but has not specifically attributed the incidents to AI.",
+      "summary": "RadNet reports multiple cybersecurity incidents, including increased AI-assisted intrusion attempts."
+    },
+    {
+      "title": "Critical Vite Vulnerability Exploited Before CVE Publication",
+      "url": "https://www.securityweek.com/critical-vite-vulnerability-exploited-before-cve-publication/",
+      "source": "SecurityWeek",
+      "date": "2026-12-14T13:30+00:00",
+      "category": "",
+      "quote": "Tracked as CVE-2026-140097, the flaw allows unauthenticated attackers to achieve remote code execution.",
+      "summary": ""
+    },
+    {
+      "title": "Researchers Identify Kryptos Logic as Supplier of Zero-Days Used in Predator Spyware Attacks",
+      "url": "https://thehackernews.com/2026/12/researchers-identify-kryptos-logic-as.html",
+      "source": "The Hacker News",
+      "date": "2026-12-14T13:16+00:00",
+      "category": "",
+      "quote": "The company confirms it worked with Intellexa and says it stopped after learning of U.S.",
+      "summary": ""
+    },
+    {
+      "title": "Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS",
+      "url": "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html",
+      "source": "The Hacker News",
+      "date": "2026-12-14T13:16+00:00",
+      "category": "",
+      "quote": "Threat actors compromised \"zotero-mcp-server,\" a Python package used for connecting artificial intelligence (AI) assistants to Zotero, to deliver a malware loader targeting Windows and macOS systems.",
+      "summary": ""
+    },
+    {
+      "title": "Social Security Administration Cuts Off Some Computer Connections From States Amid Cyberattacks",
+      "url": "https://www.securityweek.com/social-security-administration-cuts-off-some-computer-connections-from-states-amid-cyberattacks/",
+      "source": "SecurityWeek",
+      "date": "2026-12-14T12:53+00:00",
+      "category": "",
+      "quote": "The decision could make it harder for some people who are out of work \u2014 especially those making new claims \u2014 to get benefits.",
+      "summary": ""
+    },
+    {
+      "title": "UK nuclear fusion agency pulls plug on Microsoft services after cyberattack",
+      "url": "https://www.theregister.com/cyber-crime/2026/12/14/uk-nuclear-fusion-agency-pulls-plug-on-microsoft-services-after-cyberattack/5316366",
       "source": "The Register",
-      "date": "2026-12-14T01:08+00:00",
+      "date": "2026-12-14T12:34+00:00",
       "category": "",
-      "quote": "PLUS: MH 370 search resumes; Chinese and Korean AI chips challenge; and more",
-      "summary": "Woolworths employs manual procedures to manage food distribution following cyberattacks."
-    },
-    {
-      "title": "China-Linked Hackers Use Nepal-Tibet Flood Lures in Sliver Phishing Campaign Targeting Over 200",
-      "url": "https://thehackernews.com/2026/12/china-linked-hackers-use-nepal-tibet.html",
-      "source": "The Hacker News",
-      "date": "2026-12-13T06:14+00:00",
-      "category": "",
-      "quote": "A China-nexus threat actor has been observed leveraging lures related to the August 2026 Nepal-Tibet floods to target Tibetan organizations with an aim to deliver the Sliver implant.",
-      "summary": "China-linked hackers used Nepal-Tibet flood lures in phishing campaigns targeting Tibetan organizations with Sliver implant."
-    },
-    {
-      "title": "AI Security Risks Have Created a \u2018Closing Window of Peril\u2019",
-      "url": "https://www.wired.com/story/kernel-panic-jen-easterly-ai-encryption-security/",
-      "source": "Wired",
-      "date": "2026-12-12T13:00+00:00",
-      "category": "",
-      "quote": "Former CISA chief Jen Easterly sits down with WIRED to reveal how she\u2019s thinking about this moment of hacks, outages, and fear.",
-      "summary": "Jen Easterly warns of urgent AI security risks in an interview with WIRED."
-    },
-    {
-      "title": "Ledger Urges Affected Users to Move Funds as Signing Flaw Risks Private Keys in 8 Crypto Apps",
-      "url": "https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html",
-      "source": "The Hacker News",
-      "date": "2026-12-12T11:48+00:00",
-      "category": "",
-      "quote": "A flaw in Ledger devices can allow an attacker to derive a private key once that key has signed enough transactions, the hardware wallet maker said yesterday.",
-      "summary": "Ledger advises users of eight crypto apps to move funds due to a flaw risking private keys."
-    },
-    {
-      "title": "HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline",
-      "url": "https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html",
-      "source": "The Hacker News",
-      "date": "2026-12-12T10:53+00:00",
-      "category": "",
-      "quote": "A breach of HashiCorp's HCP Terraform service affected some customers, the IBM-owned company said yesterday.",
-      "summary": "HashiCorp confirmed a breach impacted some HCP Terraform customers; the service remains offline."
+      "quote": "Britain's national fusion lab says incident is contained, but full extent of breach remains unclear",
+      "summary": ""
     }
   ],
   "tools": [
+    {
+      "title": "14th December\u2013 Threat Intelligence Report",
+      "url": "https://research.checkpoint.com/2026/14th-december-threat-intelligence-report/",
+      "source": "Check Point Research",
+      "date": "2026-12-14T15:52+00:00",
+      "category": "",
+      "quote": "For the latest discoveries in cyber research for the week of 14th December, please download our Threat Intelligence Bulletin.",
+      "summary": ""
+    },
     {
       "title": "Pwned as intended: weaponizing documentation at scale",
       "url": "https://portswigger.net/research/pwned-as-intended",
@@ -337,18 +346,18 @@
       "category": "",
       "quote": "Trail of Bits and OpenAI independently found vulnerabilities in the library, and both teams demonstrated code execution in their tests.",
       "summary": "Unpatched critical vulnerabilities in the orjson library allow arbitrary code execution and data alteration when handling untrusted JSON; no fix is available."
-    },
-    {
-      "title": "Testing ubiquitous binary formats, Part 1: zlib(s)",
-      "url": "https://projectzero.google/2026/12/ubiquitous-binary-zlib.html",
-      "source": "Project Zero",
-      "date": "2026-12-10T08:00+00:00",
-      "category": "",
-      "quote": "Some of the most ubiquitous attack surfaces are in complex low-level binary parsers - like compression libraries and media decoders - that are tedious to manually audit and test.",
-      "summary": "Testing complex low-level binary parsers like compression libraries revealed difficulties in manually auditing and verifying assumptions."
     }
   ],
   "ideas": [
+    {
+      "title": "AI hacking agents can be derailed by a game of Tetris, researchers find",
+      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/ai-hacking-agents-derailed-game-tetris",
+      "source": "Graham Cluley",
+      "date": "2026-12-14T14:16+00:00",
+      "category": "",
+      "quote": "If you've been feeling anxious lately about the rise of AI-powered cyber attacks, there might be a sliver of good news.",
+      "summary": ""
+    },
     {
       "title": "Certbot 5.11.0, Out Now, Strengthens the Web\u2019s Encryption",
       "url": "https://www.eff.org/deeplinks/2026/12/certbot-5110-out-now-strengthens-webs-encryption",
@@ -429,15 +438,6 @@
       "category": "",
       "quote": "We urged the Home Secretary to make an immediate public commitment to ensure this does not happen.",
       "summary": "EFF and 11 civil society groups urge UK Home Secretary to ensure transparency in the new National Police Service."
-    },
-    {
-      "title": "Silencing the Truth: Fake Copyright Claims Filed to Target Journalism",
-      "url": "https://citizenlab.ca/silencing-the-truth-fake-copyright-claims-filed-to-target-journalism/",
-      "source": "The Citizen Lab",
-      "date": "2026-12-09T16:09+00:00",
-      "category": "",
-      "quote": "Senior researcher Alberto Fittarelli spoke to Josimar Football about the increasing threat of fake copyright violation claims to silence reporters.",
-      "summary": "Senior researcher Alberto Fittarelli warned that fake copyright claims are being used to silence journalists, according to Josimar Football."
     }
   ],
   "hands_on": [
