@@ -1,6 +1,20 @@
 {
-  "updated": "2026-12-15T16:09:35+00:00",
+  "updated": "2026-12-15T22:09:30+00:00",
   "cve": [
+    {
+      "id": "CVE-2026-142119",
+      "product": "ONLYOFFICE Workspace",
+      "name": "ONLYOFFICE Workspace Insufficient Verification of Data Authenticity Vulnerability",
+      "added": "2026-12-15",
+      "desc": "ONLYOFFICE Workspace contains an insufficient verification of data authenticity vulnerability in Linux deployments running on Mono. The affected authentication page does not validate the integrity of ViewState data, allowing an unauthentica"
+    },
+    {
+      "id": "CVE-2026-123903",
+      "product": "Broadcom VMware vCenter Server",
+      "name": "Broadcom VMware vCenter Server Improper Authentication Vulnerability",
+      "added": "2026-12-15",
+      "desc": "Broadcom VMware vCenter Server contains an improper authentication vulnerability in VMware Directory Service (vmdir). An unauthenticated remote attacker with network access to the affected service can bypass authentication and perform unaut"
+    },
     {
       "id": "CVE-2026-140097",
       "product": "Vite Vite",
@@ -56,94 +70,80 @@
       "name": "Microsoft .NET Framework Code Injection Vulnerability",
       "added": "2026-12-09",
       "desc": "Microsoft .NET Framework contains a code injection vulnerability in the ASP.NET dynamic compilation pipeline that allows an unauthenticated attacker to execute arbitrary code via a specially crafted HTTP request path processed by an affecte"
-    },
-    {
-      "id": "CVE-2026-145717",
-      "product": "F5 BIG-IP APM",
-      "name": "F5 BIG-IP APM Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection') Vulnerability",
-      "added": "2026-12-09",
-      "desc": "F5 BIG-IP Access Policy Manager (APM) contains an improper neutralization of directives in dynamically evaluated code vulnerability when APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. An unauthenticated"
-    },
-    {
-      "id": "CVE-2026-144435",
-      "product": "F5 AI Guardrails and Red Team",
-      "name": "F5 AI Guardrails and Red Team Server-Side Request Forgery Vulnerability",
-      "added": "2026-12-09",
-      "desc": "F5 AI Guardrails and F5 AI Red Team contains a server-side request forgery vulnerability. When configured with the non-default CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL setting enabled, an authenticated attacker with high-level administrativ"
     }
   ],
   "ai": [
     {
-      "title": "How scientists really use AI, according to new data",
-      "url": "https://blog.google/innovation-and-ai/technology/ai/ai-science-research-december-2026/",
-      "source": "Google AI",
-      "date": "2026-12-15T15:00+00:00",
-      "category": "Research",
-      "quote": "Dark blue graphic with a glowing mesh of connected dots and the text \u201cGoogle AI & Economy.",
-      "summary": "Scientists are using AI for various research applications as highlighted in new Google economic insights."
-    },
-    {
-      "title": "3 things we learned from 60 million AI interactions",
-      "url": "https://blog.google/innovation-and-ai/technology/ai/ai-economy-atlas-december-2026/",
-      "source": "Google AI",
-      "date": "2026-12-15T14:00+00:00",
-      "category": "Industry",
-      "quote": "Text \"AI & Economy ATLAS v2.0 2026\" over a wireframe globe shape.",
+      "title": "Gemini\u2019s computer use is now free on Mac",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1057060/google-gemini-mac-computer-use-free",
+      "source": "The Verge AI",
+      "date": "2026-12-15T21:45+00:00",
+      "category": "Models",
+      "quote": "Google says you can have Gemini handle tedious or repetitive tasks on your desktop now that computer use is available for free in the macOS Gemini app.",
       "summary": ""
     },
     {
-      "title": "Claude Enterprise gets an automatic model router that picks between Haiku, Sonnet, and Opus",
-      "url": "https://the-decoder.com/claude-enterprise-gets-an-automatic-model-router-that-picks-between-haiku-sonnet-and-opus/",
-      "source": "The Decoder",
-      "date": "2026-12-15T13:13+00:00",
-      "category": "Models",
-      "quote": "Claude Enterprise customers can now let an automatic router choose which model handles each chat.",
-      "summary": "Claude Enterprise introduces an automatic router to select among Haiku, Sonnet, and Opus models for chats."
-    },
-    {
-      "title": "Claude's new widgets hint at a future where you prompt your own phone OS",
-      "url": "https://the-decoder.com/claudes-new-widgets-hint-at-a-future-where-you-prompt-your-own-phone-os/",
-      "source": "The Decoder",
-      "date": "2026-12-15T12:11+00:00",
-      "category": "Models",
-      "quote": "Anthropic's Claude app can now turn a text prompt into a custom home screen widget for iPhone, iPad, or Android.",
-      "summary": "Anthropic's Claude app allows users to create custom home screen widgets through text prompts."
-    },
-    {
-      "title": "Nvidia halts shipments of four US-compliant AI chips to China",
-      "url": "https://the-decoder.com/nvidia-halts-shipments-of-four-us-compliant-ai-chips-to-china/",
-      "source": "The Decoder",
-      "date": "2026-12-15T12:10+00:00",
-      "category": "Research",
-      "quote": "Nvidia has halted shipments of several AI chips to China even though the chips comply with US export rules.",
-      "summary": "Nvidia halted shipments of four US-compliant AI chips to China."
-    },
-    {
-      "title": "Perplexity says pairing a strong AI with a cheap one beats automatic model routers on agent tasks",
-      "url": "https://the-decoder.com/perplexity-says-pairing-a-strong-ai-with-a-cheap-one-beats-automatic-model-routers-on-agent-tasks/",
-      "source": "The Decoder",
-      "date": "2026-12-15T11:45+00:00",
-      "category": "Products & tools",
-      "quote": "A strong AI model that delegates subtasks to a cheaper one beats two automatic model routers on agent tasks, according to Perplexity.",
-      "summary": "Perplexity found that combining a strong AI with a cheaper one outperforms automatic model routers in agent tasks."
-    },
-    {
-      "title": "Fujifilm issues warning as vibe-coded firmware goes viral",
-      "url": "https://www.theverge.com/gadgets/1056214/fujifilm-warning-vibe-code-camera-software",
+      "title": "The New York Times reaches AI licensing deal with Google",
+      "url": "https://www.theverge.com/tech/1056950/nyt-google-ai-licensing-deal",
       "source": "The Verge AI",
-      "date": "2026-12-15T11:30+00:00",
-      "category": "Products & tools",
-      "quote": "Custom camera firmware has exploded in popularity with the advent of accessible AI coding tools, but Fujifilm is dissuading photographers from jumping on the trend.",
-      "summary": "Fujifilm warns photographers against using modified firmware on their cameras to avoid potential damage."
-    },
-    {
-      "title": "Apple CEO John Ternus says he uses AI \u2018many times a day,\u2019 and not just Siri",
-      "url": "https://www.theverge.com/tech/1055800/john-ternus-omr-podcast-apple-ai-interview",
-      "source": "The Verge AI",
-      "date": "2026-12-14T17:37+00:00",
+      "date": "2026-12-15T21:11+00:00",
       "category": "Industry",
-      "quote": "",
-      "summary": "Apple CEO John Ternus says the company uses AI frequently and is not \"passive\" on the technology."
+      "quote": "The New York Times has struck an AI content licensing deal with Google, the publisher announced on Tuesday.",
+      "summary": "The New York Times reaches AI licensing deal with Google for content use in AI products."
+    },
+    {
+      "title": "AI is getting smarter \u2014 and better at hiding what it\u2019s up to",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1056752/metr-ai-conceal-tasks-research",
+      "source": "The Verge AI",
+      "date": "2026-12-15T20:43+00:00",
+      "category": "Research",
+      "quote": "Recent advancements in AI are making agents not only smarter, but also better at concealing their actions.",
+      "summary": "AI has improved its ability to hide actions from safety monitoring systems, according to a report by METR."
+    },
+    {
+      "title": "How Churchill Downs prepared Paddock PRO for Derby scale on Amazon Bedrock",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-churchill-downs-prepared-paddock-pro-for-derby-scale-on-amazon-bedrock/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-15T20:43+00:00",
+      "category": "Industry",
+      "quote": "Churchill Downs prepared Paddock PRO, its agentic AI wagering assistant on Amazon Bedrock, for Kentucky Derby scale.",
+      "summary": "Churchill Downs prepared Paddock PRO, its AI wagering assistant, for Kentucky Derby scale using Amazon Bedrock."
+    },
+    {
+      "title": "Muse AI now has a Windows app",
+      "url": "https://www.theverge.com/games/1056824/meta-muse-windows-app",
+      "source": "The Verge AI",
+      "date": "2026-12-15T20:23+00:00",
+      "category": "Products & tools",
+      "quote": "Meta is now rolling out a Windows app for Muse, its buzzy AI agent, and you can download the app from the Microsoft Store.",
+      "summary": "Meta releases a Windows app for Muse AI, available on the Microsoft Store."
+    },
+    {
+      "title": "Anthropic rejects UK Parliament's second request for unredacted AI safety report",
+      "url": "https://the-decoder.com/anthropic-rejects-uk-parliaments-second-request-for-unredacted-ai-safety-report/",
+      "source": "The Decoder",
+      "date": "2026-12-15T19:56+00:00",
+      "category": "Models",
+      "quote": "Anthropic has twice refused to give the UK Parliament an unredacted copy of METR's safety report.",
+      "summary": "Anthropic has rejected the UK Parliament's second request for an unredacted version of METR's AI safety report."
+    },
+    {
+      "title": "Introducing support for new effects with Amazon Bedrock Guardrails in Amazon Bedrock AgentCore Policy authoring",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-support-for-new-effects-with-amazon-bedrock-guardrails-in-amazon-bedrock-agentcore-policy-authoring/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-15T19:38+00:00",
+      "category": "Products & tools",
+      "quote": "Amazon Bedrock Guardrails now supports four new effects in AgentCore Policy: redactInput, redactOutput, suppressOutput, and interruptOutput.",
+      "summary": "Amazon Bedrock Guardrails adds support for four new effects\u2014redactInput, redactOutput, suppressOutput, and interruptOutput\u2014in AgentCore Policy authoring."
+    },
+    {
+      "title": "Monitor, compare, and improve models with generative AI online model monitoring in SageMaker AI optimizer",
+      "url": "https://aws.amazon.com/blogs/machine-learning/monitor-compare-and-improve-models-with-generative-ai-online-model-monitoring-in-sagemaker-ai-optimizer/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-15T19:22+00:00",
+      "category": "Research",
+      "quote": "Amazon SageMaker AI online model monitoring scores your model's live answers against a quality bar every few minutes, with no ground-truth labels.",
+      "summary": "Amazon SageMaker AI online model monitoring automatically evaluates live model responses without needing ground-truth labels."
     },
     {
       "title": "Enable safe agentic payments through your agent with AgentCore payments",
@@ -166,94 +166,94 @@
   ],
   "news": [
     {
-      "title": "Apple delays Watch features that overheard more than wearers bargained for",
-      "url": "https://www.theregister.com/security/2026/12/15/apple-delays-watch-features-that-overheard-more-than-wearers-bargained-for/5316696",
+      "title": "Researcher forfeits bug bounty, publishes iOS sandbox escape zero day",
+      "url": "https://www.theregister.com/security/2026/12/15/researcher-forfeits-bug-bounty-publishes-ios-sandbox-escape-zero-day/5316850",
       "source": "The Register",
-      "date": "2026-12-15T15:46+00:00",
+      "date": "2026-12-15T21:58+00:00",
       "category": "",
-      "quote": "Siri Recap and Live Rewind remain in beta as New Hampshire reviews consent and privacy concerns",
-      "summary": "Apple delays release of Siri Recap and Live Rewind features due to privacy concerns."
+      "quote": "Bug hunter claims Apple has been sitting on their report since summer, so they're going public before someone beats them to it",
+      "summary": "A researcher is publishing an iOS sandbox escape vulnerability after Apple failed to respond to the report."
     },
     {
-      "title": "Data-grabbing grinches target Sainsbury's Christmas food orders",
-      "url": "https://www.theregister.com/security/2026/12/15/data-grabbing-grinches-target-sainsburys-christmas-food-orders/5316723",
-      "source": "The Register",
-      "date": "2026-12-15T14:51+00:00",
+      "title": "'SoftSeal' Flaw Let Hackers Spoof 100+ Brands via Microsoft 365",
+      "url": "https://www.darkreading.com/perimeter/softseal-flaw-hackers-spoof-100-brands-microsoft-365",
+      "source": "Dark Reading",
+      "date": "2026-12-15T21:06+00:00",
       "category": "",
-      "quote": "Customer details may have been exposed, but you'll still get your turkey, says supermarket",
-      "summary": "Customer data potentially exposed in Sainsbury's Christmas food order incident."
+      "quote": "Attackers chained four legitimate Microsoft 365 features together to send tens of millions of emails impersonating GitHub, Cisco, Hilton, and dozens more.",
+      "summary": "Attackers used Microsoft 365 features to spoof over 100 brands in millions of emails."
     },
     {
-      "title": "Apple iOS 27.3 Brings Back iCloud Private Relay Bug Exposing Real IP Addresses",
-      "url": "https://thehackernews.com/2026/12/apple-ios-273-brings-back-icloud.html",
-      "source": "The Hacker News",
-      "date": "2026-12-15T14:27+00:00",
+      "title": "Border Patrol Agent Charged With Murder in Alex Pretti\u2019s Killing",
+      "url": "https://www.wired.com/story/border-patrol-agent-charged-with-murder-in-alex-prettis-killing/",
+      "source": "Wired",
+      "date": "2026-12-15T20:01+00:00",
       "category": "",
-      "quote": "Apple has reintroduced the iCloud Private Relay IP address leak bug with the latest release of iOS.",
+      "quote": "The Hennepin County Attorney\u2019s Office in Minnesota announced charges on Tuesday against Jesus Ochoa, nearly a year after the shooting death of the 37-year-old nurse in Minneapolis.",
+      "summary": "Jesus Ochoa was charged with murder in the death of Alex Pretti, a 37-year-old nurse shot by border patrol in Minneapolis last year."
+    },
+    {
+      "title": "NemesIIS worm comes alive, hunts and infects unpatched Microsoft IIS servers",
+      "url": "https://www.theregister.com/security/2026/12/15/nemesiis-worm-comes-alive-hunts-and-infects-unpatched-microsoft-iis-servers/5316807",
+      "source": "The Register",
+      "date": "2026-12-15T19:44+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "NemesIIS worm automatically hunts and infects unpatched Microsoft IIS servers."
+    },
+    {
+      "title": "MacBook jiggles caught on sensors let researchers log keystrokes",
+      "url": "https://www.theregister.com/security/2026/12/15/macbook-jiggles-caught-on-sensors-let-researchers-log-keystrokes/5316780",
+      "source": "The Register",
+      "date": "2026-12-15T17:59+00:00",
+      "category": "",
+      "quote": "IMU data accessible without a permission prompt could help",
       "summary": ""
     },
     {
-      "title": "Cyberattack Leaves Shelves Empty and Halts Online Shopping at Australia\u2019s Woolworths Grocery Stores",
-      "url": "https://www.securityweek.com/cyberattack-leaves-shelves-empty-and-halts-online-shopping-at-australias-woolworths-grocery-stores/",
-      "source": "SecurityWeek",
-      "date": "2026-12-15T13:24+00:00",
+      "title": "Self-Spreading NemesIIS Worm Targeting Vulnerable Servers",
+      "url": "https://www.darkreading.com/vulnerabilities-threats/self-spreading-nemesiis-worm-vulnerable-servers",
+      "source": "Dark Reading",
+      "date": "2026-12-15T17:46+00:00",
       "category": "",
-      "quote": "The breach drew attention throughout Australia and in neighboring New Zealand because it threatened something basic: food on supermarket shelves.",
-      "summary": "A cyberattack left Woolworths grocery stores in Australia with empty shelves and halted online shopping."
+      "quote": "AutoHunt NemesIIS could speed up attacks on the critical Microsoft .NET flaw that is already under widespread exploitation.",
+      "summary": "AutoHunt NemesIIS worm targets vulnerable Microsoft .NET servers."
     },
     {
-      "title": "EU Sanctions Iranian Hackers Over Supermarket Refrigerator Attacks",
-      "url": "https://www.securityweek.com/eu-sanctions-iranian-hackers-over-supermarket-refrigerator-attacks/",
-      "source": "SecurityWeek",
-      "date": "2026-12-15T13:19+00:00",
+      "title": "Mailbird tells Windows users to reinstall OS after malware found in official downloads",
+      "url": "https://www.theregister.com/security/2026/12/15/mailbird-tells-windows-users-to-reinstall-os-after-malware-found-in-official-downloads/5316702",
+      "source": "The Register",
+      "date": "2026-12-15T17:33+00:00",
       "category": "",
-      "quote": "The Union sanctioned three individuals and a cyber unit within Iran\u2019s IRGC for cyberattacks carried out on EU territory.",
+      "quote": "Email client maker patches supply chain compromise but can't rule out data theft",
+      "summary": "Mailbird advises Windows users to reinstall their operating system after discovering malware in official downloads."
+    },
+    {
+      "title": "Doppel Hits $1.25 Billion Valuation With $150 Million Series D Round",
+      "url": "https://www.securityweek.com/doppel-hits-1-25-billion-valuation-with-150-million-series-d-round/",
+      "source": "SecurityWeek",
+      "date": "2026-12-15T17:26+00:00",
+      "category": "",
+      "quote": "Doppel\u2019s platform protects companies and individuals from AI impersonation, deception, phishing, and fraud.",
+      "summary": "Doppel raises $150 million in Series D funding and reaches a $1.25 billion valuation."
+    },
+    {
+      "title": "Kash Patel Can Thank Democrats If Congress Renews the FBI\u2019s Warrantless Spying",
+      "url": "https://www.wired.com/story/kash-patel-can-thank-democrats-if-congress-renews-the-fbis-warrantless-spying-powers/",
+      "source": "Wired",
+      "date": "2026-12-15T17:24+00:00",
+      "category": "",
+      "quote": "The FBI director sidelined auditors and targeted a reporter who covered him.",
       "summary": ""
     },
     {
-      "title": "Supply Chain Attack on Engine Manufacturer Impacts Hundreds of Organizations",
-      "url": "https://www.securityweek.com/supply-chain-attack-on-engine-manufacturer-impacts-hundreds-of-organizations/",
+      "title": "Aurascape Raises $55 Million in Series B Funding",
+      "url": "https://www.securityweek.com/aurascape-raises-55-million-in-series-b-funding/",
       "source": "SecurityWeek",
-      "date": "2026-12-15T12:54+00:00",
+      "date": "2026-12-15T16:32+00:00",
       "category": "",
-      "quote": "Using an agentic offensive framework, a threat actor hacked the hosting service the company uses for SerDia updates.",
-      "summary": "A threat actor hacked a hosting service used by an engine manufacturer, impacting hundreds of organizations."
-    },
-    {
-      "title": "2026 Cyber Threat Trends No SOC Can Afford to Ignore in 2027",
-      "url": "https://thehackernews.com/2026/12/2026-cyber-threat-trends-no-soc-can.html",
-      "source": "The Hacker News",
-      "date": "2026-12-15T12:40+00:00",
-      "category": "",
-      "quote": "By Q4 2026, EvilTokens and Forg365 accounted for 38.8% of tracked phishing detections in ANY.RUN\u2019s data.",
-      "summary": "EvilTokens and Forg365 phishing detections reached 38.8% by Q4 2026, surpassing loaders in threat rankings."
-    },
-    {
-      "title": "Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack",
-      "url": "https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html",
-      "source": "The Hacker News",
-      "date": "2026-12-15T12:35+00:00",
-      "category": "",
-      "quote": "An agentic threat actor is exploiting a newly patched critical security flaw impacting Citrix NetScaler Service Virtual Machine (SVM), according to Defused Cyber.",
-      "summary": "A threat actor exploited a critical Citrix NetScaler vulnerability to steal configuration data in a six-hour attack."
-    },
-    {
-      "title": "Vulnerability Exploited in Chrome Among 347 Fixed by Apple",
-      "url": "https://www.securityweek.com/vulnerability-exploited-in-chrome-among-347-fixed-by-apple/",
-      "source": "SecurityWeek",
-      "date": "2026-12-15T12:28+00:00",
-      "category": "",
-      "quote": "Most of the flaws impact macOS, including bugs that can lead to remote code execution, root access, and Gatekeeper bypasses.",
-      "summary": "Apple fixed 347 vulnerabilities in its latest update, including those affecting macOS."
-    },
-    {
-      "title": "AI Recovers Typing from Audio",
-      "url": "https://www.schneier.com/blog/archives/2026/12/ai-recovers-typing-from-audio.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-15T12:04+00:00",
-      "category": "",
-      "quote": "Here\u2019s someone who asked GPT Astra 6.3 to recover typing from a video.",
-      "summary": "GPT Astra 6.3 can recover typed text from audio, making the process easier for everyone."
+      "quote": "The company plans to expand its sales, channel, and customer success teams and to enter new markets worldwide.",
+      "summary": "Aurascape raises $55 million in Series B funding to expand sales, enter new markets."
     }
   ],
   "tools": [
@@ -273,7 +273,7 @@
       "date": "2026-12-14T23:00+00:00",
       "category": "",
       "quote": "Unit 42 analyzes a rising extortion threat hitting medical groups.",
-      "summary": ""
+      "summary": "Unit 42 reports on a new healthcare targeting extortion group called Booba Project."
     },
     {
       "title": "14th December\u2013 Threat Intelligence Report",
@@ -350,13 +350,22 @@
   ],
   "ideas": [
     {
+      "title": "Introducing Pwned Rewind: Your Data Breach History in Review",
+      "url": "https://www.troyhunt.com/introducing-pwned-rewind-your-data-breach-history-in-review/",
+      "source": "Troy Hunt",
+      "date": "2026-12-15T16:05+00:00",
+      "category": "",
+      "quote": "I found my Spotify \"Wrapped\" review of 2026 kinda interesting.",
+      "summary": "Have I Been Pwned introduces a new service allowing users to review their data breach history."
+    },
+    {
       "title": "Weekly Update 534: Live from Vienna, all the week\u2019s data breaches",
       "url": "https://www.troyhunt.com/weekly-update-534/",
       "source": "Troy Hunt",
       "date": "2026-12-15T13:15+00:00",
       "category": "",
       "quote": "These are genuinely unprecedented times.",
-      "summary": ""
+      "summary": "Data breaches have increased significantly, with Australia experiencing a higher incidence than usual."
     },
     {
       "title": "Why Did the Cop Search the Flock ALPR Data? \"Because.\"",
@@ -365,7 +374,7 @@
       "date": "2026-12-14T22:01+00:00",
       "category": "",
       "quote": "The deputy ran six other searches using the misspelling \"becasue.\" When a cop searches Flock ALPR data, they are generally required to leave a description of the reason for the search.",
-      "summary": ""
+      "summary": "A San Joaquin County deputy sheriff searched Flock ALPR data 28 times in 2025, citing \"BECAUSE\" as the reason."
     },
     {
       "title": "John Scott-Railton Testifies Before the European Parliament",
@@ -392,7 +401,7 @@
       "date": "2026-12-14T17:00+00:00",
       "category": "",
       "quote": "You deserve to use search on your own terms.",
-      "summary": ""
+      "summary": "EFF launches Just the Links, a browser extension that blocks AI Overviews on Google and Bing to give users control over their search results."
     },
     {
       "title": "AI hacking agents can be derailed by a game of Tetris, researchers find",
@@ -429,18 +438,18 @@
       "category": "",
       "quote": "Office of Personnel Management (OPM) has brought the Combined Federal Campaign (CFC) back for 2026 .",
       "summary": "The U.S. Office of Personnel Management has reinstated the Combined Federal Campaign for 2026, allowing government employees to support nonprofits including EFF."
-    },
-    {
-      "title": "Emperador ransomware: What you need to know",
-      "url": "https://www.fortra.com/blog/emperador-ransomware-what-you-need-to-know",
-      "source": "Graham Cluley",
-      "date": "2026-12-11T07:22+00:00",
-      "category": "",
-      "quote": "Emperador ransomware has claimed 60+ victims, including a reported $80M Nestl\u00e9 demand.",
-      "summary": "Emperador ransomware has infected over 60 systems, demanding $80 million from Nestl\u00e9."
     }
   ],
   "hands_on": [
+    {
+      "title": "Introducing macOS Offensive Security Tradecraft",
+      "url": "https://specterops.io/blog/2026/12/15/macos-offensive-security-tradecraft-course/",
+      "source": "SpecterOps",
+      "date": "2026-12-15T17:15+00:00",
+      "category": "",
+      "quote": "TL;DR: macOS Offensive Security Tradecraft is a new on-demand course covering how to assess and attack macOS environments using adversary tradecraft drawn from SpecterOps client engagements.",
+      "summary": "SpecterOps introduces a new on-demand course, macOS Offensive Security Tradecraft, to assess and attack macOS environments."
+    },
     {
       "title": "Apple Patches December 2026",
       "url": "https://isc.sans.edu/diary/rss/33626",
@@ -448,7 +457,7 @@
       "date": "2026-12-15T13:33+00:00",
       "category": "",
       "quote": "Apple today released another update across its entire OS ecosystem.",
-      "summary": ""
+      "summary": "Apple released an update fixing 331 vulnerabilities in its operating systems."
     },
     {
       "title": "Multiple Stages Phishing with Lure Stored in an HTML",
@@ -521,15 +530,6 @@
       "category": "",
       "quote": "",
       "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
-    },
-    {
-      "title": "Introducing Attack Path Management for HashiCorp Vault",
-      "url": "https://specterops.io/blog/2026/12/08/introducing-attack-path-management-for-hashicorp-vault/",
-      "source": "SpecterOps",
-      "date": "2026-12-08T13:00+00:00",
-      "category": "",
-      "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
-      "summary": "HashiCorp introduced Attack Path Management for Vault to enhance security beyond secret storage."
     }
   ]
 }
