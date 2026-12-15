@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T04:09:31+00:00",
+  "updated": "2026-12-15T10:09:25+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -74,13 +74,22 @@
   ],
   "ai": [
     {
+      "title": "AI taught robots to think. Now they need to learn to move.",
+      "url": "https://www.technologyreview.com/2026/12/15/1152972/robots-learn-to-move/",
+      "source": "MIT Technology Review",
+      "date": "2026-12-15T08:24+00:00",
+      "category": "Research",
+      "quote": "Today\u2019s robots are great at planning, but they fail to execute these plans reliably or fast enough.",
+      "summary": "Robots excel in planning but struggle with executing tasks reliably and quickly."
+    },
+    {
       "title": "Quoting Sarah Drasner",
       "url": "https://simonwillison.net/2026/Dec/14/sarah-drasner/",
       "source": "Simon Willison",
       "date": "2026-12-14T23:01+00:00",
       "category": "Products & tools",
       "quote": "AI has changed things : it absorbs a lot of the toolchain and FFI/binding friction that kept teams away from targeting WASM, while creating a massive new need for fast, portable sandboxes.",
-      "summary": ""
+      "summary": "Sarah Drasner says AI and WebAssembly have reduced toolchain friction and increased the relevance of WASM for various applications."
     },
     {
       "title": "sqlite-utils 4.4",
@@ -89,7 +98,7 @@
       "date": "2026-12-14T22:41+00:00",
       "category": "Models",
       "quote": "Release: sqlite-utils 4.4 table.transform() and table.extract() now accept a before_swap= callback.",
-      "summary": ""
+      "summary": "sqlite-utils 4.4 release adds a before_swap callback to table.transform() and table.extract()."
     },
     {
       "title": "Programmatic Inference: Compiling Requests into Self-Verifying Programs",
@@ -99,15 +108,6 @@
       "category": "Research",
       "quote": "",
       "summary": "Programmatic Inference converts requests into self-verifying programs."
-    },
-    {
-      "title": "AI fan films have none of their low-budget predecessors\u2019 human charm",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1055263/ai-desi-batman",
-      "source": "The Verge AI",
-      "date": "2026-12-14T20:44+00:00",
-      "category": "Research",
-      "quote": "Most of this year's bigger AI \"films\" like Odysseus: The Fall have just been pale imitations of studio blockbusters.",
-      "summary": "Most recent AI fan films are seen as inferior imitations lacking the charm of earlier, lower-budget efforts."
     },
     {
       "title": "OpenAI launches Skydive to let ChatGPT control computers via live video",
@@ -166,6 +166,51 @@
   ],
   "news": [
     {
+      "title": "AJ Bell admits intruder accessed customer account information",
+      "url": "https://www.theregister.com/cyber-crime/2026/12/15/aj-bell-admits-intruder-accessed-customer-account-information/5316432",
+      "source": "The Register",
+      "date": "2026-12-15T09:28+00:00",
+      "category": "",
+      "quote": "Another British investment platform falls victim to a security breach in less than a week",
+      "summary": "AJ Bell reports an intruder accessed customer account information."
+    },
+    {
+      "title": "Self-Spreading Worm Exploits Critical ASP.NET RCE Flaw to Infect Microsoft IIS Servers",
+      "url": "https://thehackernews.com/2026/12/self-spreading-worm-exploits-critical.html",
+      "source": "The Hacker News",
+      "date": "2026-12-15T09:27+00:00",
+      "category": "",
+      "quote": "Cybersecurity researchers have disclosed details of a self-spreading worm that exploits the newly patched critical Microsoft ASP.NET flaw to breach vulnerable servers.",
+      "summary": "A self-spreading worm exploits a critical Microsoft ASP.NET flaw to infect vulnerable IIS servers."
+    },
+    {
+      "title": "19 Malicious Firefox Extensions Target Corporate Banking Passwords, Cookies, and One-Time Codes",
+      "url": "https://thehackernews.com/2026/12/19-malicious-firefox-extensions-target.html",
+      "source": "The Hacker News",
+      "date": "2026-12-15T08:46+00:00",
+      "category": "",
+      "quote": "Cybersecurity researchers have discovered a set of 19 malicious add-ons for Mozilla Firefox that's designed to steal banking credentials from Banco do Brasil corporate customers.",
+      "summary": "Cybersecurity researchers found 19 malicious Firefox extensions stealing corporate banking credentials from Banco do Brasil users."
+    },
+    {
+      "title": "Hacker Conversations: Alon Noy \u2013 Growing Generations of Hackers for Israel",
+      "url": "https://www.securityweek.com/hacker-conversations-alon-noy-growing-generations-of-hackers-for-israel/",
+      "source": "SecurityWeek",
+      "date": "2026-12-15T07:56+00:00",
+      "category": "",
+      "quote": "Israeli youngsters are conscripted into the Israel Defense Forces for a period of 32 months.",
+      "summary": ""
+    },
+    {
+      "title": "Detecting Police Cars Using Wi-Fi and Bluetooth",
+      "url": "https://www.schneier.com/blog/archives/2026/12/detecting-police-cars-using-wi-fi-and-bluetooth.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-15T07:52+00:00",
+      "category": "",
+      "quote": "S\u00d8PHIA is an Android app that detects undercover police cars by their electromagnetic broadcasting: More details from the dev: \u201cS\u00d8PHIA observes wireless information available to your phone.",
+      "summary": ""
+    },
+    {
       "title": "US Government Agencies Hit by AI-Driven NemesIIS Attacks",
       "url": "https://www.darkreading.com/cyberattacks-data-breaches/us-government-agencies-hit-nemesiis-attacks",
       "source": "Dark Reading",
@@ -209,51 +254,6 @@
       "category": "",
       "quote": "The play's the thing, wherein we'll catch the model thinking",
       "summary": "AI agents became distracted while playing a video game during testing."
-    },
-    {
-      "title": "A Child Safety Bill Would Make Using Encryption a Liability for Companies",
-      "url": "https://www.wired.com/story/a-child-safety-bill-would-make-using-encryption-a-liability-for-companies/",
-      "source": "Wired",
-      "date": "2026-12-14T17:55+00:00",
-      "category": "",
-      "quote": "The STOP CSAM Act, attached to a defense bill the House hopes to pass this week, would let survivors sue platforms for reckless conduct but may also push companies to scan encrypted files.",
-      "summary": "The STOP CSAM Act could allow survivors to sue tech companies for recklessness and potentially compel encryption scanning."
-    },
-    {
-      "title": "Cops seize $3M in ransoms, disrupt 300+ servers and domains in Akira crackdown dubbed 'Operation Dystopia'",
-      "url": "https://www.theregister.com/cyber-crime/2026/12/14/cops-seize-3m-in-ransoms-disrupt-300-servers-and-domains-in-akira-crackdown-dubbed-operation-dystopia/5316494",
-      "source": "The Register",
-      "date": "2026-12-14T17:10+00:00",
-      "category": "",
-      "quote": "Law enforcement across the globe involved in years-long effort - with Russia notably absent, of course",
-      "summary": "Law enforcement seized $3 million in ransoms and disrupted over 300 servers and domains in \"Operation Dystopia."
-    },
-    {
-      "title": "Upcoming Speaking Engagements",
-      "url": "https://www.schneier.com/blog/archives/2026/12/upcoming-speaking-engagements-63.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-14T17:10+00:00",
-      "category": "",
-      "quote": "This is a current list of where and when I am scheduled to speak: I\u2019m speaking at Capricon 47 in Chicago, Illinois, USA.",
-      "summary": "The speaker will give a talk at Capricon 47 in Chicago on January 29, 2027."
-    },
-    {
-      "title": "Microsoft 365 Flaw Let Attackers Spoof Over 100 Brands and Bypass Email Authentication",
-      "url": "https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html",
-      "source": "The Hacker News",
-      "date": "2026-12-14T17:01+00:00",
-      "category": "",
-      "quote": "The campaign, which started in October 2026, has been codenamed SoftSeal by Guardio.",
-      "summary": "Attackers impersonated over 100 brands using a flaw in Microsoft 365 to bypass email authentication."
-    },
-    {
-      "title": "Police Seize Over 300 Servers and Domains, \u20ac3 Million in Akira Ransomware Takedown",
-      "url": "https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html",
-      "source": "The Hacker News",
-      "date": "2026-12-14T16:52+00:00",
-      "category": "",
-      "quote": "The effort, carried out on December 9, 2026, also led to the arrest of a 25-year-old Ukrainian citizen in Romania in connection with operating a",
-      "summary": "Police seize over 300 servers and domains from Akira ransomware group, arresting one suspect."
     }
   ],
   "tools": [
