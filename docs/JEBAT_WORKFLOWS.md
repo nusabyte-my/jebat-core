@@ -69,6 +69,7 @@ Existing specialized prompts remain available: `project-onboard`, `debug-this`, 
 | CLI | `jebat_cli_new/jebat.py`, `__main__.py` | `jebat`, `jebat repl`, `--continue`, and `--session ID` share restored context; module execution propagates exit codes |
 | MCP | `jebat/features/mcp/mcp_server.py`, `mcp_prompts.py` | Actual stdio handshake and prompt errors exercised; mounted remote server connectivity is separate |
 | Memory | `jebat/tools/automimpi_tools.py` | New facts carry project name and canonical root; recall/deletion enforce root when recorded; legacy unbound facts are flagged |
+| Wiki | `jebat/features/wiki/wiki_core.py`, `wiki.py` | Markdown pages plus FTS5 index in one SQLite file; `lint` is read-only and names each finding |
 | Learning | `AutoMimpi`, `SelfLearn`, `LearningAdvisor`, `WikiStore` | Scoped consolidation, single-pass analysis, cited advice and reviewer feedback persisted in the existing SQLite KB |
 | DAG tasks | `jebat/orchestration/workflow_engine.py` | Fresh state/results on each run, unique IDs, transitive skips, duplicate-task rejection, concurrent-run rejection, cancellation recovery |
 | Agentix | `agentix.py`, `agentix_llm.py`, `agentix_team.py` | Existing explicit solution/team execution, registry, budgets, workspace and human gates; live model artifacts not validated in this audit |
@@ -94,6 +95,7 @@ The advisor is deterministic and evidence-backed, not another LLM or delegated a
 ```sh
 jebat learning analyze
 jebat learning advise --focus terminal --limit 5
+jebat learning dream --dry-run
 jebat learning dream
 jebat learning status
 jebat learning search "AutoMimpi" --kind dream
@@ -101,11 +103,26 @@ jebat learning search "terminal" --kind advice
 jebat learning feedback RECORD_ID helpful --evidence "Rechecked the cited source and confirmed the recommendation"
 ```
 
+`dream --dry-run` computes the same scoped report as a real dream (same interval check unless `--force`, same SelfLearn analysis, same suggestion generation) but writes nothing: no trace is strengthened, pruned or saved, and no KB record or dream state is written. Its output carries `dry_run: true` and `would_prune`, the trace ids a real consolidation would drop under the current strength threshold. Use it before a forced dream to see the report without committing to it.
+
 Use an actual `record_id` returned by `advise` or `search`. CLI commands emit JSON. `feedback` is an explicit reviewer action; MCP exposes the same action as a CONFIRM tool. `unhelpful` / `dismissed` suppress that evidence version; `helpful` restores visibility. Neither response edits facts, inflates confidence, grants permissions, or executes the proposed action.
 
 MCP tools: `learning_advisor`, `learning_feedback`, `learning_kb_search`, `learning_kb_status`, alongside the existing `selflearn_analyze`, `mimpi_dream`, `mimpi_record_failure`, and `session_learning_commit`. Resources: `jebat://learning/profile`, `jebat://learning/advisor`, `jebat://kb/learning`; `jebat://memory/dream` includes the latest persisted project report. CLI startup and MCP `advisorReady` use this same scoped analysis.
 
 Storage: existing `~/.jebat/wiki/index.db`, or `JEBAT_WIKI_DIR/index.db`. Additive tables `learning_records`, `learning_feedback`, and FTS5 `learning_fts`; existing pages/backlinks retained. Records and feedback require canonical project root. Full-text terms are tokenized and bound as SQL parameters. No new DB service, embeddings dependency, generated wiki pages, or production migration.
+
+### Wiki hygiene
+
+`jebat wiki` is a read-only view over the same persistent markdown wiki (`~/.jebat/wiki/pages/*.md`, indexed in `index.db`).
+
+```sh
+jebat wiki lint
+jebat wiki lint --stale-days 90
+jebat wiki search "merge queue" --mode hybrid --top-k 5
+jebat wiki list --limit 20
+```
+
+`lint` reports three things and modifies nothing: orphan pages (nothing links to them and they link nowhere), broken `[[wikilinks]]` (the target matches no page title or filename stem), and stale pages (`updated_at` older than `--stale-days`, default 180). Every finding names its page, so it can go straight into a review. A negative or boolean threshold is rejected (exit 2). MCP exposes the same read as the `wiki_lint` tool. `search` and `list` wrap the existing `wiki_search` / `wiki_list` tools.
 
 Optimization and correctness:
 - SelfLearn calculates strength once per selected trace; profiles reuse its result. Metadata tags do not become skills. Naive legacy timestamps are interpreted as UTC; future-dated creation does not increase recent-learning velocity.
