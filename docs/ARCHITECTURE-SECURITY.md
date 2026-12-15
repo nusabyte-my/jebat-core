@@ -221,3 +221,69 @@ The security overlay is now an **integrated orchestration layer**, not a post-pr
 - **Testing**: contract validated end-to-end; failure modes (critical block) tested
 
 No further integration work required. The subsystem is self-contained and backwards-compatible (new fields added to responses, existing fields untouched).
+
+---
+
+## 11. Agentix Orchestration and Memory Core
+
+Two orchestration layers exist, and they share nothing but the workspace:
+
+- **Agentix team pipeline** (`jebat_cli_new/agentix_team.py`): a YAML manifest declares `pipeline` (ordered legs), a default-deny `spawns` roster, an optional `budget` (`tokens`, `wall_clock`) and `gates`. Legs run **in sequence**, handing off through a shared jailed workspace. Between legs a **qa-verifier** (`verify_leg`) checks that the answer is non-empty, has no provider error, and that every artifact the doctrine declares ("write X.md") exists. A leg that fails the contract stops the run. A **human gate** after a leg pauses the run (exit code 2) until approved, and the team budget stops it when exhausted.
+- **DAG workflow engine** (`jebat/orchestration/workflow_engine.py`): programmatic `create_workflow` / `add_task` / `execute_workflow` with dependencies, parallel ready tasks, retry, transitive skips and progress tracking. It is in-memory, not durable job scheduling: a synchronous callable runs in a thread, so timeout/cancellation stops awaiting it but cannot kill its side effects. Use process isolation for hard termination.
+
+```mermaid
+flowchart TD
+    subgraph cli["CLI entry (jebat ...)"]
+        TEAM["agentix team run go-to-market"]
+        WFE["workflow_engine<br/>programmatic DAG"]
+    end
+    subgraph team["Agentix team pipeline (agentix_team.py)"]
+        MANIFEST["team YAML<br/>pipeline, spawns roster,<br/>budget, gates"]
+        VALID["validate<br/>unique legs, roster,<br/>gates, budget"]
+        LEG["leg N: specialist<br/>run in jailed workspace"]
+        QA{"qa-verifier<br/>non-empty? no provider<br/>error? artifacts exist?"}
+        GATE{"human gate<br/>after this leg?"}
+        BUDGET{"team budget<br/>tokens / wall clock"}
+        REPORT["final report +<br/>run record"]
+    end
+    subgraph dag["DAG engine (orchestration/workflow_engine.py)"]
+        GRAPH["tasks with dependencies"]
+        READY["ready tasks run in parallel"]
+        RETRY["retry / skip descendants"]
+    end
+    subgraph mem["Memory core (~/.jebat)"]
+        DREAM["AutoMimpi<br/>dream + reports"]
+        KB["WikiStore SQLite<br/>pages + learning records"]
+        SELF["SelfLearn / Advisor<br/>deterministic analysis"]
+    end
+    TEAM --> MANIFEST --> VALID --> LEG --> QA
+    QA -->|pass| GATE
+    QA -->|fail| REPORT
+    GATE -->|no| BUDGET
+    GATE -->|yes, pause| REPORT
+    BUDGET -->|within| LEG
+    BUDGET -->|exhausted| REPORT
+    WFE --> GRAPH --> READY --> RETRY
+    LEG -.->|session_learning_commit| DREAM
+    DREAM --> KB
+    SELF --> KB
+    KB -.->|advisorReady| LEG
+```
+
+Source: `docs/diagrams/06-orchestration.mmd`.
+
+### Memory core
+
+One store under `~/.jebat` (or the workspace's `.jebat`), with three views over it:
+
+| Component | Implementation | Role |
+|---|---|---|
+| Memory | `jebat/features/memory/` | Six types (working, episodic, semantic, procedural, relational, vector); facts carry project name and canonical root |
+| AutoMimpi | `automimpi.py` | Dream cycle: strengthens eligible traces, prunes weak ones, extracts patterns/generalizations, then runs SelfLearn and builds a profile + suggestions |
+| SelfLearn | `automimpi.py` (`SelfLearn`) | Deterministic project-scoped analysis: coverage, velocity, retention, evidence buckets, recurring tool failures, ranked recommendations. No model calls |
+| Advisor + KB | `learning_advisor.py`, `wiki_core.py` | Cited advice and reviewer feedback persisted as `learning_records` in the wiki's SQLite file |
+
+- **Where data lives**: traces in the memory store; the canonical dream state in `~/.jebat/memory/dream_state.json` (a workspace `.dream-state.json` is only a mirror); persisted dream/advice/session reports in the wiki `index.db` (`learning_records`); wiki pages as `~/.jebat/wiki/pages/<slug>.md` with an FTS5 index.
+- **Audit before commit**: `jebat learning dream --dry-run` produces the same report without writing anything and lists `would_prune` ids.
+- **Hygiene**: `jebat wiki lint` reports orphans, broken `[[wikilinks]]` and stale pages without modifying them.
+- **Honest limits**: memory strength is not task competence; the dream counter is shared across projects in one store; the in-process dream lock is not a cross-process transaction.
