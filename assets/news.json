@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T10:09:25+00:00",
+  "updated": "2026-12-15T16:09:35+00:00",
   "cve": [
     {
       "id": "CVE-2026-140097",
@@ -74,58 +74,67 @@
   ],
   "ai": [
     {
-      "title": "AI taught robots to think. Now they need to learn to move.",
-      "url": "https://www.technologyreview.com/2026/12/15/1152972/robots-learn-to-move/",
-      "source": "MIT Technology Review",
-      "date": "2026-12-15T08:24+00:00",
+      "title": "How scientists really use AI, according to new data",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/ai-science-research-december-2026/",
+      "source": "Google AI",
+      "date": "2026-12-15T15:00+00:00",
       "category": "Research",
-      "quote": "Today\u2019s robots are great at planning, but they fail to execute these plans reliably or fast enough.",
-      "summary": "Robots excel in planning but struggle with executing tasks reliably and quickly."
+      "quote": "Dark blue graphic with a glowing mesh of connected dots and the text \u201cGoogle AI & Economy.",
+      "summary": "Scientists are using AI for various research applications as highlighted in new Google economic insights."
     },
     {
-      "title": "Quoting Sarah Drasner",
-      "url": "https://simonwillison.net/2026/Dec/14/sarah-drasner/",
-      "source": "Simon Willison",
-      "date": "2026-12-14T23:01+00:00",
-      "category": "Products & tools",
-      "quote": "AI has changed things : it absorbs a lot of the toolchain and FFI/binding friction that kept teams away from targeting WASM, while creating a massive new need for fast, portable sandboxes.",
-      "summary": "Sarah Drasner says AI and WebAssembly have reduced toolchain friction and increased the relevance of WASM for various applications."
+      "title": "3 things we learned from 60 million AI interactions",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/ai-economy-atlas-december-2026/",
+      "source": "Google AI",
+      "date": "2026-12-15T14:00+00:00",
+      "category": "Industry",
+      "quote": "Text \"AI & Economy ATLAS v2.0 2026\" over a wireframe globe shape.",
+      "summary": ""
     },
     {
-      "title": "sqlite-utils 4.4",
-      "url": "https://simonwillison.net/2026/Dec/14/sqlite-utils/",
-      "source": "Simon Willison",
-      "date": "2026-12-14T22:41+00:00",
-      "category": "Models",
-      "quote": "Release: sqlite-utils 4.4 table.transform() and table.extract() now accept a before_swap= callback.",
-      "summary": "sqlite-utils 4.4 release adds a before_swap callback to table.transform() and table.extract()."
-    },
-    {
-      "title": "Programmatic Inference: Compiling Requests into Self-Verifying Programs",
-      "url": "https://huggingface.co/blog/ibm-research/programmatic-inference",
-      "source": "Hugging Face",
-      "date": "2026-12-14T21:49+00:00",
-      "category": "Research",
-      "quote": "",
-      "summary": "Programmatic Inference converts requests into self-verifying programs."
-    },
-    {
-      "title": "OpenAI launches Skydive to let ChatGPT control computers via live video",
-      "url": "https://the-decoder.com/openai-launches-skydive-to-let-chatgpt-control-computers-via-live-video/",
+      "title": "Claude Enterprise gets an automatic model router that picks between Haiku, Sonnet, and Opus",
+      "url": "https://the-decoder.com/claude-enterprise-gets-an-automatic-model-router-that-picks-between-haiku-sonnet-and-opus/",
       "source": "The Decoder",
-      "date": "2026-12-14T20:08+00:00",
+      "date": "2026-12-15T13:13+00:00",
       "category": "Models",
-      "quote": "OpenAI's new \"Skydive\" adds much faster computer use to the ChatGPT app for macOS.",
-      "summary": "OpenAI introduces Skydive, allowing ChatGPT to control computers using live video."
+      "quote": "Claude Enterprise customers can now let an automatic router choose which model handles each chat.",
+      "summary": "Claude Enterprise introduces an automatic router to select among Haiku, Sonnet, and Opus models for chats."
     },
     {
-      "title": "re:Invent 2026 recap: control AI costs and govern agent fleets with Amazon Bedrock, AgentCore and Strands",
-      "url": "https://aws.amazon.com/blogs/machine-learning/reinvent-2026-recap-control-ai-costs-and-govern-agent-fleets-with-amazon-bedrock-agentcore-and-strands/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-14T18:44+00:00",
+      "title": "Claude's new widgets hint at a future where you prompt your own phone OS",
+      "url": "https://the-decoder.com/claudes-new-widgets-hint-at-a-future-where-you-prompt-your-own-phone-os/",
+      "source": "The Decoder",
+      "date": "2026-12-15T12:11+00:00",
+      "category": "Models",
+      "quote": "Anthropic's Claude app can now turn a text prompt into a custom home screen widget for iPhone, iPad, or Android.",
+      "summary": "Anthropic's Claude app allows users to create custom home screen widgets through text prompts."
+    },
+    {
+      "title": "Nvidia halts shipments of four US-compliant AI chips to China",
+      "url": "https://the-decoder.com/nvidia-halts-shipments-of-four-us-compliant-ai-chips-to-china/",
+      "source": "The Decoder",
+      "date": "2026-12-15T12:10+00:00",
+      "category": "Research",
+      "quote": "Nvidia has halted shipments of several AI chips to China even though the chips comply with US export rules.",
+      "summary": "Nvidia halted shipments of four US-compliant AI chips to China."
+    },
+    {
+      "title": "Perplexity says pairing a strong AI with a cheap one beats automatic model routers on agent tasks",
+      "url": "https://the-decoder.com/perplexity-says-pairing-a-strong-ai-with-a-cheap-one-beats-automatic-model-routers-on-agent-tasks/",
+      "source": "The Decoder",
+      "date": "2026-12-15T11:45+00:00",
       "category": "Products & tools",
-      "quote": "At re:Invent 2026, agents were at the center of the conversation.",
-      "summary": "Amazon launched tools for controlling AI costs and governing agent fleets at re:Invent 2026."
+      "quote": "A strong AI model that delegates subtasks to a cheaper one beats two automatic model routers on agent tasks, according to Perplexity.",
+      "summary": "Perplexity found that combining a strong AI with a cheaper one outperforms automatic model routers in agent tasks."
+    },
+    {
+      "title": "Fujifilm issues warning as vibe-coded firmware goes viral",
+      "url": "https://www.theverge.com/gadgets/1056214/fujifilm-warning-vibe-code-camera-software",
+      "source": "The Verge AI",
+      "date": "2026-12-15T11:30+00:00",
+      "category": "Products & tools",
+      "quote": "Custom camera firmware has exploded in popularity with the advent of accessible AI coding tools, but Fujifilm is dissuading photographers from jumping on the trend.",
+      "summary": "Fujifilm warns photographers against using modified firmware on their cameras to avoid potential damage."
     },
     {
       "title": "Apple CEO John Ternus says he uses AI \u2018many times a day,\u2019 and not just Siri",
@@ -135,15 +144,6 @@
       "category": "Industry",
       "quote": "",
       "summary": "Apple CEO John Ternus says the company uses AI frequently and is not \"passive\" on the technology."
-    },
-    {
-      "title": "Open, Standardized Reporting for the EU AI Office\u2019s Harmful Manipulation Evaluations",
-      "url": "https://huggingface.co/blog/evaleval-eu-ai-office",
-      "source": "Hugging Face",
-      "date": "2026-12-10T00:00+00:00",
-      "category": "Industry",
-      "quote": "",
-      "summary": "The EU AI Office will use standardized reporting for evaluating harmful manipulations."
     },
     {
       "title": "Enable safe agentic payments through your agent with AgentCore payments",
@@ -166,97 +166,106 @@
   ],
   "news": [
     {
-      "title": "AJ Bell admits intruder accessed customer account information",
-      "url": "https://www.theregister.com/cyber-crime/2026/12/15/aj-bell-admits-intruder-accessed-customer-account-information/5316432",
+      "title": "Apple delays Watch features that overheard more than wearers bargained for",
+      "url": "https://www.theregister.com/security/2026/12/15/apple-delays-watch-features-that-overheard-more-than-wearers-bargained-for/5316696",
       "source": "The Register",
-      "date": "2026-12-15T09:28+00:00",
+      "date": "2026-12-15T15:46+00:00",
       "category": "",
-      "quote": "Another British investment platform falls victim to a security breach in less than a week",
-      "summary": "AJ Bell reports an intruder accessed customer account information."
+      "quote": "Siri Recap and Live Rewind remain in beta as New Hampshire reviews consent and privacy concerns",
+      "summary": "Apple delays release of Siri Recap and Live Rewind features due to privacy concerns."
     },
     {
-      "title": "Self-Spreading Worm Exploits Critical ASP.NET RCE Flaw to Infect Microsoft IIS Servers",
-      "url": "https://thehackernews.com/2026/12/self-spreading-worm-exploits-critical.html",
+      "title": "Data-grabbing grinches target Sainsbury's Christmas food orders",
+      "url": "https://www.theregister.com/security/2026/12/15/data-grabbing-grinches-target-sainsburys-christmas-food-orders/5316723",
+      "source": "The Register",
+      "date": "2026-12-15T14:51+00:00",
+      "category": "",
+      "quote": "Customer details may have been exposed, but you'll still get your turkey, says supermarket",
+      "summary": "Customer data potentially exposed in Sainsbury's Christmas food order incident."
+    },
+    {
+      "title": "Apple iOS 27.3 Brings Back iCloud Private Relay Bug Exposing Real IP Addresses",
+      "url": "https://thehackernews.com/2026/12/apple-ios-273-brings-back-icloud.html",
       "source": "The Hacker News",
-      "date": "2026-12-15T09:27+00:00",
+      "date": "2026-12-15T14:27+00:00",
       "category": "",
-      "quote": "Cybersecurity researchers have disclosed details of a self-spreading worm that exploits the newly patched critical Microsoft ASP.NET flaw to breach vulnerable servers.",
-      "summary": "A self-spreading worm exploits a critical Microsoft ASP.NET flaw to infect vulnerable IIS servers."
+      "quote": "Apple has reintroduced the iCloud Private Relay IP address leak bug with the latest release of iOS.",
+      "summary": ""
     },
     {
-      "title": "19 Malicious Firefox Extensions Target Corporate Banking Passwords, Cookies, and One-Time Codes",
-      "url": "https://thehackernews.com/2026/12/19-malicious-firefox-extensions-target.html",
-      "source": "The Hacker News",
-      "date": "2026-12-15T08:46+00:00",
-      "category": "",
-      "quote": "Cybersecurity researchers have discovered a set of 19 malicious add-ons for Mozilla Firefox that's designed to steal banking credentials from Banco do Brasil corporate customers.",
-      "summary": "Cybersecurity researchers found 19 malicious Firefox extensions stealing corporate banking credentials from Banco do Brasil users."
-    },
-    {
-      "title": "Hacker Conversations: Alon Noy \u2013 Growing Generations of Hackers for Israel",
-      "url": "https://www.securityweek.com/hacker-conversations-alon-noy-growing-generations-of-hackers-for-israel/",
+      "title": "Cyberattack Leaves Shelves Empty and Halts Online Shopping at Australia\u2019s Woolworths Grocery Stores",
+      "url": "https://www.securityweek.com/cyberattack-leaves-shelves-empty-and-halts-online-shopping-at-australias-woolworths-grocery-stores/",
       "source": "SecurityWeek",
-      "date": "2026-12-15T07:56+00:00",
+      "date": "2026-12-15T13:24+00:00",
       "category": "",
-      "quote": "Israeli youngsters are conscripted into the Israel Defense Forces for a period of 32 months.",
+      "quote": "The breach drew attention throughout Australia and in neighboring New Zealand because it threatened something basic: food on supermarket shelves.",
+      "summary": "A cyberattack left Woolworths grocery stores in Australia with empty shelves and halted online shopping."
+    },
+    {
+      "title": "EU Sanctions Iranian Hackers Over Supermarket Refrigerator Attacks",
+      "url": "https://www.securityweek.com/eu-sanctions-iranian-hackers-over-supermarket-refrigerator-attacks/",
+      "source": "SecurityWeek",
+      "date": "2026-12-15T13:19+00:00",
+      "category": "",
+      "quote": "The Union sanctioned three individuals and a cyber unit within Iran\u2019s IRGC for cyberattacks carried out on EU territory.",
       "summary": ""
     },
     {
-      "title": "Detecting Police Cars Using Wi-Fi and Bluetooth",
-      "url": "https://www.schneier.com/blog/archives/2026/12/detecting-police-cars-using-wi-fi-and-bluetooth.html",
+      "title": "Supply Chain Attack on Engine Manufacturer Impacts Hundreds of Organizations",
+      "url": "https://www.securityweek.com/supply-chain-attack-on-engine-manufacturer-impacts-hundreds-of-organizations/",
+      "source": "SecurityWeek",
+      "date": "2026-12-15T12:54+00:00",
+      "category": "",
+      "quote": "Using an agentic offensive framework, a threat actor hacked the hosting service the company uses for SerDia updates.",
+      "summary": "A threat actor hacked a hosting service used by an engine manufacturer, impacting hundreds of organizations."
+    },
+    {
+      "title": "2026 Cyber Threat Trends No SOC Can Afford to Ignore in 2027",
+      "url": "https://thehackernews.com/2026/12/2026-cyber-threat-trends-no-soc-can.html",
+      "source": "The Hacker News",
+      "date": "2026-12-15T12:40+00:00",
+      "category": "",
+      "quote": "By Q4 2026, EvilTokens and Forg365 accounted for 38.8% of tracked phishing detections in ANY.RUN\u2019s data.",
+      "summary": "EvilTokens and Forg365 phishing detections reached 38.8% by Q4 2026, surpassing loaders in threat rankings."
+    },
+    {
+      "title": "Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack",
+      "url": "https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html",
+      "source": "The Hacker News",
+      "date": "2026-12-15T12:35+00:00",
+      "category": "",
+      "quote": "An agentic threat actor is exploiting a newly patched critical security flaw impacting Citrix NetScaler Service Virtual Machine (SVM), according to Defused Cyber.",
+      "summary": "A threat actor exploited a critical Citrix NetScaler vulnerability to steal configuration data in a six-hour attack."
+    },
+    {
+      "title": "Vulnerability Exploited in Chrome Among 347 Fixed by Apple",
+      "url": "https://www.securityweek.com/vulnerability-exploited-in-chrome-among-347-fixed-by-apple/",
+      "source": "SecurityWeek",
+      "date": "2026-12-15T12:28+00:00",
+      "category": "",
+      "quote": "Most of the flaws impact macOS, including bugs that can lead to remote code execution, root access, and Gatekeeper bypasses.",
+      "summary": "Apple fixed 347 vulnerabilities in its latest update, including those affecting macOS."
+    },
+    {
+      "title": "AI Recovers Typing from Audio",
+      "url": "https://www.schneier.com/blog/archives/2026/12/ai-recovers-typing-from-audio.html",
       "source": "Schneier on Security",
-      "date": "2026-12-15T07:52+00:00",
+      "date": "2026-12-15T12:04+00:00",
       "category": "",
-      "quote": "S\u00d8PHIA is an Android app that detects undercover police cars by their electromagnetic broadcasting: More details from the dev: \u201cS\u00d8PHIA observes wireless information available to your phone.",
-      "summary": ""
-    },
-    {
-      "title": "US Government Agencies Hit by AI-Driven NemesIIS Attacks",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/us-government-agencies-hit-nemesiis-attacks",
-      "source": "Dark Reading",
-      "date": "2026-12-14T22:32+00:00",
-      "category": "",
-      "quote": "The campaign, powered by the Artex penetration-testing framework, is one of several that have targeted the critical Microsoft vulnerability in recent days.",
-      "summary": ""
-    },
-    {
-      "title": "One of the most critical Windows vulnerabilities ever keeps getting hammered",
-      "url": "https://arstechnica.com/security/2026/12/one-of-the-most-critical-windows-vulnerabilities-ever-keeps-getting-hammered/",
-      "source": "Ars Technica",
-      "date": "2026-12-14T21:38+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "The NemesIIS vulnerability continues to affect Windows systems significantly."
-    },
-    {
-      "title": "Chinese-speaking cyberattackers targeted NASA, DOE, other agencies using ARTEX kit and NemesIIS flaw",
-      "url": "https://www.theregister.com/cyber-crime/2026/12/14/chinese-speaking-cyberattackers-targeted-nasa-doe-other-agencies-using-artex-kit-and-nemesiis-flaw/5316528",
-      "source": "The Register",
-      "date": "2026-12-14T21:15+00:00",
-      "category": "",
-      "quote": "From break-in to webshell and SYSTEM-level execution in under 13 hours",
-      "summary": "Chinese-speaking hackers used ARTEX kit and NemesIIS flaw to breach NASA, DOE, and other agencies in less than 13 hours."
-    },
-    {
-      "title": "StormBamboo Uses Nepali Disaster to Phish Tibetans",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/stormbamboo-nepali-disaster-phish-tibetans",
-      "source": "Dark Reading",
-      "date": "2026-12-14T20:49+00:00",
-      "category": "",
-      "quote": "The China-linked group exploited the deadly Nepal-Tibet floods in spear-phishing emails, deploying a malware chain that delivers the Sliver C2 implant to Tibetan targets.",
-      "summary": "StormBamboo used Nepal-Tibet floods in phishing emails targeting Tibetans with malware."
-    },
-    {
-      "title": "Hostile AI agents are like teenage boys \u2013 easily distracted by a video game",
-      "url": "https://www.theregister.com/research/2026/12/14/hostile-ai-agents-are-like-teenage-boys-easily-distracted-by-a-video-game/5316535",
-      "source": "The Register",
-      "date": "2026-12-14T20:36+00:00",
-      "category": "",
-      "quote": "The play's the thing, wherein we'll catch the model thinking",
-      "summary": "AI agents became distracted while playing a video game during testing."
+      "quote": "Here\u2019s someone who asked GPT Astra 6.3 to recover typing from a video.",
+      "summary": "GPT Astra 6.3 can recover typed text from audio, making the process easier for everyone."
     }
   ],
   "tools": [
+    {
+      "title": "Blockchain-Powered Malware: How 16 Open VSX Extensions Turned Ethereum into C2",
+      "url": "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/",
+      "source": "Unit 42",
+      "date": "2026-12-15T15:00+00:00",
+      "category": "",
+      "quote": "Our analysis of 16 malicious Open VSX Solidity extensions using Ethereum smart contracts for C2 and JPEG-embedded Trojans loaded directly into memory.",
+      "summary": ""
+    },
     {
       "title": "Booba Project: A New Extortion Group Targeting Healthcare",
       "url": "https://unit42.paloaltonetworks.com/booba-project-extortion/",
@@ -337,18 +346,18 @@
       "category": "",
       "quote": "Pierre offers tips on staying ahead of new security threats while making sure to acknowledge your team's hard work during this busy season.",
       "summary": "Pierre provides holiday planning advice focusing on cybersecurity threats and team recognition."
-    },
-    {
-      "title": "StormBamboo Exploits a Disaster in Nepal for Targeted Spear Phishing",
-      "url": "https://www.volexity.com/blog/2026/12/10/stormbamboo-exploits-a-disaster-in-nepal-for-targeted-spear-phishing/",
-      "source": "Volexity",
-      "date": "2026-12-10T17:49+00:00",
-      "category": "",
-      "quote": "In early September 2026, Volexity observed a Chinese threat actor it tracks as StormBamboo exploiting a recent, deadly natural disaster to conduct multiple targeted spear-phishing campaigns.",
-      "summary": "StormBamboo exploited a natural disaster in Nepal for targeted spear-phishing campaigns, according to Volexity."
     }
   ],
   "ideas": [
+    {
+      "title": "Weekly Update 534: Live from Vienna, all the week\u2019s data breaches",
+      "url": "https://www.troyhunt.com/weekly-update-534/",
+      "source": "Troy Hunt",
+      "date": "2026-12-15T13:15+00:00",
+      "category": "",
+      "quote": "These are genuinely unprecedented times.",
+      "summary": ""
+    },
     {
       "title": "Why Did the Cop Search the Flock ALPR Data? \"Because.\"",
       "url": "https://www.eff.org/deeplinks/2026/12/why-did-cop-search-flock-alpr-data-because",
@@ -429,18 +438,18 @@
       "category": "",
       "quote": "Emperador ransomware has claimed 60+ victims, including a reported $80M Nestl\u00e9 demand.",
       "summary": "Emperador ransomware has infected over 60 systems, demanding $80 million from Nestl\u00e9."
-    },
-    {
-      "title": "Unofficial \u201cRecomps\u201d of Grand Theft Auto 6 Spotlight the Need For Stronger User Rights",
-      "url": "https://www.eff.org/deeplinks/2026/12/unofficial-recomps-grand-theft-auto-6-spotlight-need-stronger-user-rights",
-      "source": "EFF",
-      "date": "2026-12-10T23:15+00:00",
-      "category": "",
-      "quote": "The recent blockbuster release of Grand Theft Auto VI kicked off a frenzy of unofficial efforts to make the game playable on desktop computers.",
-      "summary": "Unofficial efforts to make Grand Theft Auto VI playable on desktop computers highlight user rights concerns."
     }
   ],
   "hands_on": [
+    {
+      "title": "Apple Patches December 2026",
+      "url": "https://isc.sans.edu/diary/rss/33626",
+      "source": "SANS ISC",
+      "date": "2026-12-15T13:33+00:00",
+      "category": "",
+      "quote": "Apple today released another update across its entire OS ecosystem.",
+      "summary": ""
+    },
     {
       "title": "Multiple Stages Phishing with Lure Stored in an HTML",
       "url": "https://isc.sans.edu/diary/rss/33622",
@@ -494,15 +503,6 @@
       "category": "",
       "quote": "Just saw this malware upload hit our honeypot.",
       "summary": "NemesiIIS malware was detected in a recent upload to a honeypot."
-    },
-    {
-      "title": "NemesIIS Update: What are our honeypots seeing so far (CVE-2026-142748)",
-      "url": "https://isc.sans.edu/diary/rss/33600",
-      "source": "SANS ISC",
-      "date": "2026-12-10T20:25+00:00",
-      "category": "",
-      "quote": "UPDATE: Microsoft just released a new, out-of-band patch for IIS.",
-      "summary": "Microsoft released an out-of-band patch for IIS due to a newly exploited vulnerability, given the CVE-2026-105519."
     },
     {
       "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
