@@ -1,0 +1,36 @@
+flowchart TD
+    subgraph cli["CLI entry (jebat ...)"]
+        TEAM["agentix team run go-to-market"]
+        WFE["workflow_engine<br/>programmatic DAG"]
+    end
+    subgraph team["Agentix team pipeline (agentix_team.py)"]
+        MANIFEST["team YAML<br/>pipeline, spawns roster,<br/>budget, gates"]
+        VALID["validate<br/>unique legs, roster,<br/>gates, budget"]
+        LEG["leg N: specialist<br/>run in jailed workspace"]
+        QA{"qa-verifier<br/>non-empty? no provider<br/>error? artifacts exist?"}
+        GATE{"human gate<br/>after this leg?"}
+        BUDGET{"team budget<br/>tokens / wall clock"}
+        REPORT["final report +<br/>run record"]
+    end
+    subgraph dag["DAG engine (orchestration/workflow_engine.py)"]
+        GRAPH["tasks with dependencies"]
+        READY["ready tasks run in parallel"]
+        RETRY["retry / skip descendants"]
+    end
+    subgraph mem["Memory core (~/.jebat)"]
+        DREAM["AutoMimpi<br/>dream + reports"]
+        KB["WikiStore SQLite<br/>pages + learning records"]
+        SELF["SelfLearn / Advisor<br/>deterministic analysis"]
+    end
+    TEAM --> MANIFEST --> VALID --> LEG --> QA
+    QA -->|pass| GATE
+    QA -->|fail| REPORT
+    GATE -->|no| BUDGET
+    GATE -->|yes, pause| REPORT
+    BUDGET -->|within| LEG
+    BUDGET -->|exhausted| REPORT
+    WFE --> GRAPH --> READY --> RETRY
+    LEG -.->|session_learning_commit| DREAM
+    DREAM --> KB
+    SELF --> KB
+    KB -.->|advisorReady| LEG
