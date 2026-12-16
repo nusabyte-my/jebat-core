@@ -1,0 +1,96 @@
+<!-- Memory core: dream state, retention, learning records, agentix runs -->
+<div>
+  <h2 style="margin-bottom:var(--space-lg)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;opacity:.75"><path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4.5 3 5.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3c1.8-1.2 3-3.3 3-5.7a7 7 0 0 0-7-7z"/><line x1="10" y1="22" x2="14" y2="22"/></svg> Memory Core</h2>
+  <p class="text-muted mb-lg">What the system remembers: AutoMimpi dreams, SelfLearn retention, the knowledge base and agent runs.</p>
+
+  <div class="flex gap-sm mb-lg">
+    <button class="btn btn-sm" id="mem-refresh"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg> Refresh</button>
+    <input class="input" id="mem-query" placeholder="Search learning records..." style="max-width:360px" />
+  </div>
+
+  <h3 class="text-sm mb-sm">Dream state</h3>
+  <div class="grid grid-auto" id="mem-status"></div>
+
+  <h3 class="text-sm mb-sm" style="margin-top:var(--space-lg)">Learning records <span class="text-muted" id="mem-records-count"></span></h3>
+  <div id="mem-records"></div>
+
+  <h3 class="text-sm mb-sm" style="margin-top:var(--space-lg)">Agentix runs <span class="text-muted" id="mem-runs-count"></span></h3>
+  <div id="mem-runs"></div>
+</div>
+
+<script>
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = v => (v === null || v === undefined || v === '') ? 'n/a' : esc(v);
+
+  function tile(label, value, hint) {
+    return `<div class="card"><div class="card-header"><div class="card-title text-sm">${esc(label)}</div></div>
+      <div class="text-xl">${fmt(value)}</div>${hint ? `<p class="text-sm text-muted">${esc(hint)}</p>` : ''}</div>`;
+  }
+
+  async function loadMemory() {
+    const box = document.getElementById('mem-status');
+    if (!box) return;
+    try {
+      const res = await API.request('/webui/api/memory');
+      const d = await res.json();
+      if (!d.available) {
+        box.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-title">Unavailable</div><p class="text-sm text-muted">${esc(d.reason)}</p></div>`;
+        return;
+      }
+      const dr = d.dream || {}, rt = d.retention || {}, kb = d.kb || {};
+      box.innerHTML = [
+        tile('Dreams', dr.dream_count, d.counter_scope),
+        tile('Last consolidation', dr.last_dream_at),
+        tile('Memories', dr.memory_count),
+        tile('Project traces', d.project?.traces, d.project?.name),
+        tile('Avg strength', rt.avg_strength),
+        tile('At risk', rt.at_risk, rt.healthy_ratio != null ? `healthy ratio ${rt.healthy_ratio}` : ''),
+        tile('KB records', d.kb?.records_by_kind ? Object.values(kb.records_by_kind).reduce((a, b) => a + b, 0) : 0),
+      ].join('');
+    } catch { box.innerHTML = '<div class="text-red text-sm">Failed to load memory status</div>'; }
+  }
+
+  async function loadRecords() {
+    const box = document.getElementById('mem-records');
+    const count = document.getElementById('mem-records-count');
+    if (!box) return;
+    const q = document.getElementById('mem-query')?.value || '';
+    try {
+      const res = await API.request(`/webui/api/learning/records?limit=20&q=${encodeURIComponent(q)}`);
+      const d = await res.json();
+      if (!d.available) { box.innerHTML = `<p class="text-sm text-muted">${esc(d.reason)}</p>`; return; }
+      if (d.error) { box.innerHTML = `<p class="text-red text-sm">${esc(d.error)}</p>`; return; }
+      if (count) count.textContent = `(${d.count})`;
+      box.innerHTML = (d.records || []).map(r => `
+        <div class="card mb-sm">
+          <div class="card-header"><div class="card-title text-sm">${esc(r.title || r.record_id)}</div>
+          <span class="badge badge-muted">${esc(r.kind)}</span></div>
+          <p class="text-sm text-muted">${esc(r.content)}</p>
+          <p class="text-sm text-muted">${esc(r.updated_at)} · ${r.evidence_count} evidence</p>
+        </div>`).join('') || '<p class="text-sm text-muted">No records yet. A dream or an advise run writes one.</p>';
+    } catch { box.innerHTML = '<div class="text-red text-sm">Failed to load records</div>'; }
+  }
+
+  async function loadRuns() {
+    const box = document.getElementById('mem-runs');
+    const count = document.getElementById('mem-runs-count');
+    if (!box) return;
+    try {
+      const res = await API.request('/webui/api/agentix/runs?limit=10');
+      const d = await res.json();
+      if (!d.available) { box.innerHTML = `<p class="text-sm text-muted">${esc(d.reason)}</p>`; return; }
+      if (count) count.textContent = `(${d.count})`;
+      box.innerHTML = (d.runs || []).map(r => `
+        <div class="card mb-sm">
+          <div class="card-header"><div class="card-title text-sm">${esc(r.solution || r.run_id)}</div>
+          <span class="badge badge-muted">${esc(r.provider || '')} ${esc(r.model || '')}</span></div>
+          <p class="text-sm text-muted">${esc((r.task || '').slice(0, 200))}</p>
+          <p class="text-sm text-muted">${esc(r.ts)} · ${r.tool_calls} tool calls · answer ${r.answer_size} chars</p>
+        </div>`).join('') || '<p class="text-sm text-muted">No agent runs recorded.</p>';
+    } catch { box.innerHTML = '<div class="text-red text-sm">Failed to load runs</div>'; }
+  }
+
+  loadMemory(); loadRecords(); loadRuns();
+  document.getElementById('mem-refresh')?.addEventListener('click', () => { loadMemory(); loadRecords(); loadRuns(); });
+  document.getElementById('mem-query')?.addEventListener('keydown', e => { if (e.key === 'Enter') loadRecords(); });
+</script>
