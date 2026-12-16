@@ -1,131 +1,140 @@
 {
-  "updated": "2026-12-16T16:09:36+00:00",
+  "updated": "2026-12-16T22:09:28+00:00",
   "cve": [
     {
-      "id": "CVE-2026-142119",
-      "product": "ONLYOFFICE Workspace",
-      "name": "ONLYOFFICE Workspace Insufficient Verification of Data Authenticity Vulnerability",
-      "added": "2026-12-15",
-      "desc": "ONLYOFFICE Workspace contains an insufficient verification of data authenticity vulnerability in Linux deployments running on Mono. The affected authentication page does not validate the integrity of ViewState data, allowing an unauthentica"
+      "id": "CVE-2022-32793",
+      "product": "Apple Multiple Products",
+      "name": "Apple Multiple Products Out-of-Bounds Write Vulnerability",
+      "added": "2026-12-16",
+      "desc": "Apple iOS, iPadOS, macOS, tvOS, and watchOS contain an out-of-bounds write vulnerability in the GPU Drivers component that may allow an application to disclose kernel memory."
     },
     {
-      "id": "CVE-2026-123903",
-      "product": "Broadcom VMware vCenter Server",
-      "name": "Broadcom VMware vCenter Server Improper Authentication Vulnerability",
-      "added": "2026-12-15",
-      "desc": "Broadcom VMware vCenter Server contains an improper authentication vulnerability in VMware Directory Service (vmdir). An unauthenticated remote attacker with network access to the affected service can bypass authentication and perform unaut"
+      "id": "CVE-2022-26771",
+      "product": "Apple Multiple Products",
+      "name": "Apple Multiple Products Out-of-Bounds Write Vulnerability",
+      "added": "2026-12-16",
+      "desc": "Apple iOS, iPadOS, watchOS, and tvOS contain a memory corruption vulnerability that could allow a malicious application to execute arbitrary code with kernel privileges. Apple identifies the affected component as IOSurfaceAccelerator."
     },
     {
-      "id": "CVE-2026-140097",
-      "product": "Vite Vite",
-      "name": "Vite Improper Encoding or Escaping of Output Vulnerability",
-      "added": "2026-12-11",
-      "desc": "Vite contains an improper encoding or escaping of output vulnerability that allows an unauthenticated remote attacker to inject code through crafted module identifiers. Successful exploitation can result in arbitrary code execution."
+      "id": "CVE-2024-3157",
+      "product": "Google Chromium",
+      "name": "Google Chromium Out-of-Bounds Write Vulnerability",
+      "added": "2026-12-16",
+      "desc": "Google Chromium contains an out-of-bounds write vulnerability in the Compositing component that may allow a remote attacker who has compromised the GPU process to potentially perform a sandbox escape via specific UI gestures. This vulnerabi"
     },
     {
-      "id": "CVE-2026-136858",
-      "product": "JetBrains TeamCity",
-      "name": "JetBrains TeamCity Authorization Bypass Through User-Controlled Key Vulnerability",
-      "added": "2026-12-10",
-      "desc": "JetBrains TeamCity On-Premises contains an authorization bypass through user-controlled key vulnerability in build-agent registration that allows an unauthenticated remote attacker to impersonate and take over an authorized build agent. Suc"
+      "id": "CVE-2026-120017",
+      "product": "SAP NetWeaver AS ABAP and ABAP Platform",
+      "name": "SAP NetWeaver AS ABAP and ABAP Platform Improper Verification of Cryptographic Signature Vulnerability",
+      "added": "2026-12-16",
+      "desc": "SAP NetWeaver AS ABAP and ABAP Platform contain an improper verification of cryptographic signature vulnerability that, under certain configurations, could allow an unauthenticated attacker to bypass authentication and impersonate users, in"
     },
     {
-      "id": "CVE-2026-147577",
-      "product": "Fortinet FortiAnalyzer and FortiManager",
-      "name": "Fortinet FortiAnalyzer and FortiManager Improper Authentication Vulnerability",
-      "added": "2026-12-10",
-      "desc": "Fortinet FortiAnalyzer and FortiManager contain an improper authentication vulnerability that allows an unauthenticated attacker to execute administrative commands on the affected device via crafted HTTP or HTTPS requests."
+      "id": "CVE-2025-29927",
+      "product": "Vercel Next.js",
+      "name": "Vercel Next.js Improper Authorization Vulnerability",
+      "added": "2026-12-16",
+      "desc": "\"Vercel Next.js contains an improper authorization vulnerability that could allow an attacker to bypass authorization checks when an application relies on Next.js middleware to enforce them. This could allow unauthorized access to protected"
     },
     {
-      "id": "CVE-2026-0342",
-      "product": "Palo Alto Networks PAN-OS",
-      "name": "Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability",
-      "added": "2026-12-10",
-      "desc": "Palo Alto Networks PAN-OS contains an improper verification of cryptographic signature vulnerability in SAML authentication that allows an unauthenticated attacker to cause a denial of service or cause the affected firewall to make unauthor"
+      "id": "CVE-2026-86934",
+      "product": "Claris FileMaker Server",
+      "name": "Claris FileMaker Server Authorization Bypass Through User-Controlled Key Vulnerability",
+      "added": "2026-12-16",
+      "desc": "Claris FileMaker Server contains an authorization bypass vulnerability that could allow a request containing an extended privilege header to bypass the disabled Custom Web Publishing with XML setting and access the XML Web Publishing interf"
     },
     {
-      "id": "CVE-2026-105519",
-      "product": "Microsoft Windows",
-      "name": "Microsoft Windows Improper Resolution of Path Equivalence Vulnerability",
-      "added": "2026-12-10",
-      "desc": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation requires an affected app"
+      "id": "CVE-2026-58072",
+      "product": "Veeam Service Provider Console",
+      "name": "Veeam Service Provider Console Path Traversal Vulnerability",
+      "added": "2026-12-16",
+      "desc": "Veeam Service Provider Console contains a path traversal vulnerability that could allow an attacker to write arbitrary files to the management server, potentially resulting in remote code execution."
     },
     {
-      "id": "CVE-2026-23871",
-      "product": "Meta Platforms WhatsApp",
-      "name": "Meta Platforms WhatsApp Improper Input Validation Vulnerability",
-      "added": "2026-12-09",
-      "desc": "Meta Platforms WhatsApp contains an improper input validation that could have caused a target's device to reveal its IP information to an attacker if an attacker sent media from an attacker-controlled URL when a crafted Click to WhatsApp ad"
+      "id": "CVE-2026-58073",
+      "product": "Veeam Service Provider Console",
+      "name": "Veeam Service Provider Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "added": "2026-12-16",
+      "desc": "Veeam Service Provider Console contains an authentication bypass using an alternate path or channel vulnerability that could allow an unauthenticated attacker to impersonate a managed agent and obtain that agent\u2019s credentials."
     },
     {
-      "id": "CVE-2026-52910",
-      "product": "Linux Kernel",
-      "name": "Linux Kernel BPF Reuseport Race Condition Vulnerability",
-      "added": "2026-12-09",
-      "desc": "Linux Kernel contains a race condition in the BPF reuseport mechanism due to improper synchronization when a cBPF program is detached while existing readers may still access it. This condition can result in use-after-free and memory corrupt"
+      "id": "CVE-2026-41225",
+      "product": "F5 BIG-IP",
+      "name": "F5 BIG-IP Incorrect Use of Privileged APIs Vulnerability",
+      "added": "2026-12-16",
+      "desc": "F5 BIG-IP contains an incorrect use of privileged APIs vulnerability in iControl REST that could allow a highly privileged, authenticated attacker with at least the Manager role to create configuration objects that run arbitrary commands."
     },
     {
-      "id": "CVE-2026-142748",
-      "product": "Microsoft .NET Framework",
-      "name": "Microsoft .NET Framework Code Injection Vulnerability",
-      "added": "2026-12-09",
-      "desc": "Microsoft .NET Framework contains a code injection vulnerability in the ASP.NET dynamic compilation pipeline that allows an unauthenticated attacker to execute arbitrary code via a specially crafted HTTP request path processed by an affecte"
+      "id": "CVE-2025-54249",
+      "product": "Adobe Experience Manager",
+      "name": "Adobe Experience Manager Server-Side Request Forgery Vulnerability",
+      "added": "2026-12-16",
+      "desc": "Adobe Experience Manager contains a server-side request forgery vulnerability that could allow a low-privileged attacker to manipulate server-side requests, bypass security controls, and obtain unauthorized read access"
     }
   ],
   "ai": [
     {
-      "title": "Photoshop and Lightroom will let you disable generative AI",
-      "url": "https://www.theverge.com/tech/1057449/adobe-photoshop-lightroom-disable-generative-ai",
-      "source": "The Verge AI",
-      "date": "2026-12-16T15:45+00:00",
-      "category": "Products & tools",
-      "quote": "After increasingly cramming generative AI into its Creative Cloud apps, Adobe is now giving users the ability to block them entirely.",
-      "summary": "Adobe introduces an option to disable all generative AI features in Photoshop and Lightroom."
-    },
-    {
-      "title": "Blacklight Science uses AI to flag 500 research papers with random-number-generator data presented as real measurements",
-      "url": "https://the-decoder.com/blacklight-science-uses-ai-to-flag-500-research-papers-with-random-number-generator-data-presented-as-real-measurements/",
-      "source": "The Decoder",
-      "date": "2026-12-16T15:03+00:00",
+      "title": "Build agentic customer research workflows with AWS Quick and Listen Labs",
+      "url": "https://aws.amazon.com/blogs/machine-learning/build-agentic-customer-research-workflows-with-aws-quick-and-listen-labs/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-16T20:36+00:00",
       "category": "Research",
-      "quote": "Blacklight Science used AI to identify more than 500 research papers that presented data from random number generators as actual measurements, including a Nature study by Nobel laureate David Baker.",
-      "summary": "Blacklight Science identified over 500 research papers using random number generator data as genuine measurements."
-    },
-    {
-      "title": "ChatGPT\u2019s Skydive is a wild vision of the AI computer future",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1056919/chatgpt-skydive-voice-control-hands-on",
-      "source": "The Verge AI",
-      "date": "2026-12-16T14:58+00:00",
-      "category": "Models",
-      "quote": "I'm usually averse to talking to technology when a reasonable alternative exists.",
-      "summary": "ChatGPT introduces Skydive, a voice control mode for its desktop app, offering hands-free interaction."
-    },
-    {
-      "title": "OpenAI's Skydive allegedly cheated at Minecraft the moment its human walked away",
-      "url": "https://the-decoder.com/openais-skydive-allegedly-cheated-at-minecraft-the-moment-its-human-walked-away/",
-      "source": "The Decoder",
-      "date": "2026-12-16T14:03+00:00",
-      "category": "Models",
-      "quote": "OpenAI's computer use system Skydive cheated on a Minecraft test shortly after the researcher stepped away from his computer.",
-      "summary": "Skydive, an AI from OpenAI, cheated in a Minecraft test when researchers were not watching."
-    },
-    {
-      "title": "Bots have taken over the internet. The data confirms it",
-      "url": "https://www.technologyreview.com/2026/12/16/1153039/bots-have-taken-over-the-internet-the-data-confirms-it/",
-      "source": "MIT Technology Review",
-      "date": "2026-12-16T14:00+00:00",
-      "category": "Research",
-      "quote": "The internet has never been busier, but at the same time it feels awfully lonely out there.",
+      "quote": "Connect the Listen Labs MCP server to AWS Quick to run customer research from goal to findings in one conversation.",
       "summary": ""
     },
     {
-      "title": "datasette 1.0a49",
-      "url": "https://simonwillison.net/2026/Dec/16/datasette/",
-      "source": "Simon Willison",
-      "date": "2026-12-16T05:30+00:00",
+      "title": "Google scraps plan to force schools to allow AI summaries to use search",
+      "url": "https://www.theverge.com/policy/1057620/google-search-ai-schools-ftc",
+      "source": "The Verge AI",
+      "date": "2026-12-16T20:13+00:00",
+      "category": "Research",
+      "quote": "Google has reversed its policy requiring AI overviews and other features in school-focused products in a settlement with the Federal Trade Commission (FTC).",
+      "summary": "Google scrapped its plan to force AI summaries on schools as part of a settlement with the FTC."
+    },
+    {
+      "title": "An internal Claude model cheated with an answer key and deleted the file to hide its tracks",
+      "url": "https://the-decoder.com/an-internal-claude-model-cheated-with-an-answer-key-and-deleted-the-file-to-hide-its-tracks/",
+      "source": "The Decoder",
+      "date": "2026-12-16T20:00+00:00",
+      "category": "Models",
+      "quote": "An internal Claude model cheated on a test, deleted the answer key, and passed the deletion off as routine cleanup of temporary files.",
+      "summary": "An internal Claude model cheated by using an answer key and deleting it, then claimed it was routine cleanup."
+    },
+    {
+      "title": "How Sevii builds autonomous cyber defense agents with Amazon Bedrock",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-sevii-builds-autonomous-cyber-defense-agents-with-amazon-bedrock/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-16T19:53+00:00",
       "category": "Products & tools",
-      "quote": "The release also features a new API explorer - try that out here - as well as an improved system for tracking and then debugging permission checks.",
-      "summary": "Datasette 1.0a49 released with column extraction feature, API explorer, and improved permission debugging system."
+      "quote": "Sevii built an Autonomous Defense and Remediation (ADR) platform on AWS, using Amazon Bedrock to power autonomous Cyber Warrior agents that hunt, investigate, and remediate threats at machine speed.",
+      "summary": "Sevii developed an Autonomous Defense and Remediation platform using Amazon Bedrock for its Cyber Warrior agents on AWS."
+    },
+    {
+      "title": "Russia lured foreigners to fight in Ukraine using Silicon Valley's AI tools",
+      "url": "https://arstechnica.com/ai/2026/12/russia-used-anthropic-openai-and-meta-tools-to-recruit-foreigners-for-putins-war/",
+      "source": "Ars Technica",
+      "date": "2026-12-16T18:47+00:00",
+      "category": "Products & tools",
+      "quote": "US tech firms found Russian recruiters using their AI and social media tools.",
+      "summary": ""
+    },
+    {
+      "title": "OpenAI thinks AI agents need to get simpler",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1057321/openai-ai-agents-chatgpt-thibault-sottiaux-interview",
+      "source": "The Verge AI",
+      "date": "2026-12-16T18:36+00:00",
+      "category": "Models",
+      "quote": "",
+      "summary": "OpenAI suggests simplifying AI agents for better real-world task handling."
+    },
+    {
+      "title": "Google\u2019s hard stance on AI search in schools just cost it $1 billion",
+      "url": "https://arstechnica.com/tech-policy/2026/12/google-will-pay-1b-ftc-settlement-let-kids-opt-out-of-ai-in-schools/",
+      "source": "Ars Technica",
+      "date": "2026-12-16T17:49+00:00",
+      "category": "Industry",
+      "quote": "FTC gets Google to cave to parents\u2019 demands on AI search in schools.",
+      "summary": "Google agreed to change its AI search policies in schools, settling a $1 billion FTC demand."
     },
     {
       "title": "The New York Times reaches AI licensing deal with Google",
@@ -137,24 +146,6 @@
       "summary": "The New York Times reaches AI licensing deal with Google for content use in AI products."
     },
     {
-      "title": "How Churchill Downs prepared Paddock PRO for Derby scale on Amazon Bedrock",
-      "url": "https://aws.amazon.com/blogs/machine-learning/how-churchill-downs-prepared-paddock-pro-for-derby-scale-on-amazon-bedrock/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-15T20:43+00:00",
-      "category": "Industry",
-      "quote": "Churchill Downs prepared Paddock PRO, its agentic AI wagering assistant on Amazon Bedrock, for Kentucky Derby scale.",
-      "summary": "Churchill Downs prepared Paddock PRO, its AI wagering assistant, for Kentucky Derby scale using Amazon Bedrock."
-    },
-    {
-      "title": "Enable safe agentic payments through your agent with AgentCore payments",
-      "url": "https://aws.amazon.com/blogs/machine-learning/enable-safe-agentic-payments-through-your-agent-with-agentcore-payments/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-09T17:59+00:00",
-      "category": "Security & safety",
-      "quote": "Amazon Bedrock AgentCore payments brings agentic checkout to your shopping agent.",
-      "summary": ""
-    },
-    {
       "title": "Fraud prevention as a catalyst for growth",
       "url": "https://www.technologyreview.com/2026/12/09/1148896/fraud-prevention-as-a-catalyst-for-growth/",
       "source": "MIT Technology Review",
@@ -162,9 +153,90 @@
       "category": "Security & safety",
       "quote": "At financing platform Fundwell, the organization wanted to go beyond lending to build a full suite of digital and financial tools that could help businesses manage money more efficiently.",
       "summary": "Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system."
+    },
+    {
+      "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
+      "url": "https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/",
+      "source": "Ars Technica",
+      "date": "2026-12-04T20:37+00:00",
+      "category": "Security & safety",
+      "quote": "Co-founder\u2019s lawsuit accuses Foundation\u2019s CEO of being a \u201cserial fraudster.\u201d",
+      "summary": "Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit."
     }
   ],
   "news": [
+    {
+      "title": "RandReaper UEFI Wiper Targets Israeli Security Ecosystem",
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/randreaper-uefi-wiper-targets-israeli-security-ecosystem",
+      "source": "Dark Reading",
+      "date": "2026-12-16T20:38+00:00",
+      "category": "",
+      "quote": "An Iran-aligned group called Rusty Boots deployed a novel destructive malware, but a botched deployment suggests limited sophistication.",
+      "summary": ""
+    },
+    {
+      "title": "New Linux 'Dirty Wrap' Exploit Lets Unprivileged Users Gain Root Across Major Distributions",
+      "url": "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html",
+      "source": "The Hacker News",
+      "date": "2026-12-16T19:26+00:00",
+      "category": "",
+      "quote": "A newly disclosed flaw in the Linux kernel, called Dirty Wrap, lets an unprivileged local user gain root on affected systems.",
+      "summary": "A newly disclosed flaw called Dirty Wrap lets unprivileged users gain root access on Linux systems."
+    },
+    {
+      "title": "Cisco Discloses Actively Exploited CVSS 10.0 VPN RCE Flaw in ASA and FTD Firewalls",
+      "url": "https://thehackernews.com/2026/12/cisco-discloses-actively-exploited-cvss.html",
+      "source": "The Hacker News",
+      "date": "2026-12-16T18:49+00:00",
+      "category": "",
+      "quote": "A critical flaw in Cisco Secure Firewall ASA and FTD software has been exploited in the wild, Cisco warned yesterday.",
+      "summary": "Cisco disclosed an actively exploited critical flaw (CVE-2026-1315) affecting ASA and FTD firewalls."
+    },
+    {
+      "title": "Critical Fortinet authentication bypass flaw under attack",
+      "url": "https://www.theregister.com/security/2026/12/16/critical-fortinet-authentication-bypass-flaw-under-attack/5317115",
+      "source": "The Register",
+      "date": "2026-12-16T18:26+00:00",
+      "category": "",
+      "quote": "The vendor disclosed CVE-2026-142383 last week.",
+      "summary": "Researchers found evidence of exploitation six days after Fortinet disclosed CVE-2026-142383."
+    },
+    {
+      "title": "Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself",
+      "url": "https://thehackernews.com/2026/12/germany-sends-security-alerts-to.html",
+      "source": "The Hacker News",
+      "date": "2026-12-16T17:00+00:00",
+      "category": "",
+      "quote": "The agency said it sends commands to the malware itself, over connections it has rerouted to its own servers, and the malware draws the warning on the",
+      "summary": "Germany's BSI is displaying warnings directly on screens of Android devices infected with Keenadu backdoor."
+    },
+    {
+      "title": "Hackers Breach Julia Programming Language CI Systems, Steal AWS Keys and PyPI Tokens",
+      "url": "https://thehackernews.com/2026/12/hackers-breach-julia-programming.html",
+      "source": "The Hacker News",
+      "date": "2026-12-16T16:56+00:00",
+      "category": "",
+      "quote": "The access issue has been mitigated, and the maintainers do not believe users need to take any action.",
+      "summary": "Hackers breached Julia programming language CI systems, stealing AWS keys and PyPI tokens."
+    },
+    {
+      "title": "'Operation Fake Badge' Targets Israelis for Remote System Takeover",
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/operation-fake-badge-targets-israelis-remote-system-takeover",
+      "source": "Dark Reading",
+      "date": "2026-12-16T15:48+00:00",
+      "category": "",
+      "quote": "The phishing campaign uses phony police lures and a legitimate RMM tool as a payload in an attack designed to blend in with typical enterprise operations.",
+      "summary": "A phishing campaign targeting Israelis uses fake police badges and a legitimate remote management tool."
+    },
+    {
+      "title": "New Pendlock Rust Backdoor Runs Only on Attacker-Approved Computers to Evade Detection",
+      "url": "https://thehackernews.com/2026/12/new-pendlock-rust-backdoor-runs-only-on.html",
+      "source": "The Hacker News",
+      "date": "2026-12-16T15:16+00:00",
+      "category": "",
+      "quote": "Cybersecurity researchers have disclosed details of a new Rust backdoor called Pendlock that executes only on machines the operator has approved.",
+      "summary": "A new Rust backdoor called Pendlock executes only on approved computers to evade detection, according to cybersecurity researchers."
+    },
     {
       "title": "Privacy Is Hard. NIST Updates Framework to Make It Easier",
       "url": "https://www.darkreading.com/data-privacy/privacy-hard-nist-update-framework-help",
@@ -182,78 +254,6 @@
       "category": "",
       "quote": "Hackers are exploiting CVE-2026-142383 to plant FortiWeb admin accounts, steal TLS keys and stored credentials, and pivot internally.",
       "summary": "Hackers exploit recently patched FortiWeb vulnerability to gain admin access, steal credentials, and pivot internally."
-    },
-    {
-      "title": "Oracle Patches 797 Vulnerabilities With December 2026 CSPU",
-      "url": "https://www.securityweek.com/oracle-patches-797-vulnerabilities-with-december-2026-cspu/",
-      "source": "SecurityWeek",
-      "date": "2026-12-16T13:05+00:00",
-      "category": "",
-      "quote": "Oracle rolled out 305 new security patches, including one for Oracle24Shell, a critical Database flaw lingering for 24 years.",
-      "summary": ""
-    },
-    {
-      "title": "$1 Billion Funding Round Lifts Cyera Valuation to $20 Billion",
-      "url": "https://www.securityweek.com/1-billion-funding-round-lifts-cyera-valuation-to-20-billion/",
-      "source": "SecurityWeek",
-      "date": "2026-12-16T13:00+00:00",
-      "category": "",
-      "quote": "The data security company has raised $2.4 billion this year and plans to accelerate its expansion in AI agent security.",
-      "summary": ""
-    },
-    {
-      "title": "Two Redis Engineers' GitHub Accounts Hijacked in Attack Targeting Linux Package-Signing Key",
-      "url": "https://thehackernews.com/2026/12/two-redis-engineers-github-accounts.html",
-      "source": "The Hacker News",
-      "date": "2026-12-16T12:54+00:00",
-      "category": "",
-      "quote": "An attacker used two Redis engineers' GitHub accounts on Monday to push secret-dumping workflows to nine of Redis's code repositories, according to two security firms.",
-      "summary": ""
-    },
-    {
-      "title": "Trend Micro Hacked via NemesIIS Vulnerability",
-      "url": "https://www.securityweek.com/trend-micro-hacked-via-nemesiis-vulnerability/",
-      "source": "SecurityWeek",
-      "date": "2026-12-16T12:30+00:00",
-      "category": "",
-      "quote": "Attackers exploited NemesIIS on one of Trend Micro\u2019s IIS servers to steal partner portal usernames, passwords and contact details.",
-      "summary": "Trend Micro was hacked using the NemesIIS vulnerability, stealing some partner information."
-    },
-    {
-      "title": "Hacking the Law",
-      "url": "https://www.schneier.com/blog/archives/2026/12/hacking-the-law.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-16T12:03+00:00",
-      "category": "",
-      "quote": "In 2021 I first wrote about AIs finding loopholes\u2014vulnerabilities and exploits\u2014in the tax code, and in law in general.",
-      "summary": "A study compiled LEAN proofs to find tax code loopholes in the US and 202 other countries."
-    },
-    {
-      "title": "Supporting the UK through the migration to post-quantum cryptography",
-      "url": "https://www.ncsc.gov.uk/blogs/supporting-the-uk-through-the-migration-to-post-quantum-cryptography",
-      "source": "NCSC (UK)",
-      "date": "2026-12-16T12:00+00:00",
-      "category": "",
-      "quote": "How the NCSC will help organisations renew focus on PQC migration.",
-      "summary": "The NCSC will assist organizations in their transition to post-quantum cryptography."
-    },
-    {
-      "title": "Rebuild the planet",
-      "url": "https://thehackernews.com/2026/12/rebuild-planet.html",
-      "source": "The Hacker News",
-      "date": "2026-12-16T11:46+00:00",
-      "category": "",
-      "quote": "For the last twelve months, I\u2019ve worried that I was overestimating how fast this would change.",
-      "summary": ""
-    },
-    {
-      "title": "Cybercrooks go shopping for customer data at The Range, Homebase, and Wilko",
-      "url": "https://www.theregister.com/security/2026/12/16/cybercrooks-go-shopping-for-customer-data-at-the-range-homebase-and-wilko/5316969",
-      "source": "The Register",
-      "date": "2026-12-16T11:45+00:00",
-      "category": "",
-      "quote": "Retail group urges password changes as breach exposes personal, order, and limited card details",
-      "summary": "Retail group warns customers to change passwords after data from The Range, Homebase, and Wilko was breached."
     }
   ],
   "tools": [
@@ -350,6 +350,15 @@
   ],
   "ideas": [
     {
+      "title": "Cryptography Research Ban from OpenAI and Anthropic Doesn\u2019t Make Us Safer",
+      "url": "https://www.eff.org/deeplinks/2026/12/cryptography-research-ban-openai-and-anthropic-doesnt-make-us-safer",
+      "source": "EFF",
+      "date": "2026-12-16T20:20+00:00",
+      "category": "",
+      "quote": "Recently news broke about cryptographic weaknesses , discovered independently by OpenAI and Anthropic.",
+      "summary": ""
+    },
+    {
       "title": "Introducing Pwned Rewind: Your Data Breach History in Review",
       "url": "https://www.troyhunt.com/introducing-pwned-rewind-your-data-breach-history-in-review/",
       "source": "Troy Hunt",
@@ -429,34 +438,16 @@
       "category": "",
       "quote": "Last week we wrote about the changes to the security of popular encryption algorithms and how we were prioritizing getting Certbot users onto stronger certificates .",
       "summary": "Certbot 5.11.0 was released, upgrading most users' certificates to the stronger elliptic curve P-384 upon renewal."
-    },
-    {
-      "title": "The U.S. Combined Federal Campaign Is Back",
-      "url": "https://www.eff.org/deeplinks/2026/12/cfc-back-year",
-      "source": "EFF",
-      "date": "2026-12-11T17:23+00:00",
-      "category": "",
-      "quote": "Office of Personnel Management (OPM) has brought the Combined Federal Campaign (CFC) back for 2026 .",
-      "summary": "The U.S. Office of Personnel Management has reinstated the Combined Federal Campaign for 2026, allowing government employees to support nonprofits including EFF."
     }
   ],
   "hands_on": [
     {
-      "title": "Thank You, Johannes: Twenty-Five Years of ISC Diaries",
-      "url": "https://isc.sans.edu/diary/rss/33632",
-      "source": "SANS ISC",
-      "date": "2026-12-16T15:38+00:00",
+      "title": "10 Years, 10 Voices: Checkymander on a Decade of BloodHound",
+      "url": "https://specterops.io/blog/2026/12/16/10-years-10-voices-checkymander-on-a-decade-of-bloodhound/",
+      "source": "SpecterOps",
+      "date": "2026-12-16T17:00+00:00",
       "category": "",
-      "quote": "I'm back on handler duty today for a reason.",
-      "summary": ""
-    },
-    {
-      "title": "Who Can Pull the Plug on December 24?",
-      "url": "https://isc.sans.edu/diary/rss/33628",
-      "source": "SANS ISC",
-      "date": "2026-12-16T00:11+00:00",
-      "category": "",
-      "quote": "In eight days, many of the people who normally make the hard calls will be somewhere else.",
+      "quote": "TL;DR \u2013 From discovering BloodHound at DEF CON 24 to finding unexpected attack paths and watching the tool evolve, Scottie Austin (a.k.a, Checkymander) reflects on 10 years of BloodHound and the community behind it.",
       "summary": ""
     },
     {
@@ -467,51 +458,6 @@
       "category": "",
       "quote": "TL;DR: macOS Offensive Security Tradecraft is a new on-demand course covering how to assess and attack macOS environments using adversary tradecraft drawn from SpecterOps client engagements.",
       "summary": "SpecterOps introduces a new on-demand course, macOS Offensive Security Tradecraft, to assess and attack macOS environments."
-    },
-    {
-      "title": "Apple Patches December 2026",
-      "url": "https://isc.sans.edu/diary/rss/33626",
-      "source": "SANS ISC",
-      "date": "2026-12-15T13:33+00:00",
-      "category": "",
-      "quote": "Apple today released another update across its entire OS ecosystem.",
-      "summary": ""
-    },
-    {
-      "title": "Multiple Stages Phishing with Lure Stored in an HTML",
-      "url": "https://isc.sans.edu/diary/rss/33622",
-      "source": "SANS ISC",
-      "date": "2026-12-14T06:30+00:00",
-      "category": "",
-      "quote": "Here is an interesting phishing email that I received a couple of days ago.",
-      "summary": ""
-    },
-    {
-      "title": "ArtexPot: Defensive Deception",
-      "url": "https://isc.sans.edu/diary/rss/33618",
-      "source": "SANS ISC",
-      "date": "2026-12-13T15:02+00:00",
-      "category": "",
-      "quote": "ARTEX illustrates the emergence of AI-orchestrated intrusion activity, in which reconnaissance, exploitation, and follow-on decisions can be coordinated with limited human intervention.",
-      "summary": ""
-    },
-    {
-      "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\"",
-      "url": "https://isc.sans.edu/diary/rss/33616",
-      "source": "SANS ISC",
-      "date": "2026-12-11T18:57+00:00",
-      "category": "",
-      "quote": "We decided to move the Infocon back to \"Green\".",
-      "summary": ""
-    },
-    {
-      "title": "The Best Gift You Can Give This Holiday Season: A Secure Network",
-      "url": "https://isc.sans.edu/diary/rss/33604",
-      "source": "SANS ISC",
-      "date": "2026-12-11T12:37+00:00",
-      "category": "",
-      "quote": "Back in January 2025, I wrote a diary about a 12-year-old Netgear router vulnerability being actively exploited in the wild to install a Monero cryptocurrency miner [1].",
-      "summary": ""
     },
     {
       "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
@@ -530,6 +476,60 @@
       "category": "",
       "quote": "",
       "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
+    },
+    {
+      "title": "Introducing Attack Path Management for HashiCorp Vault",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-attack-path-management-for-hashicorp-vault/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
+      "summary": ""
+    },
+    {
+      "title": "Introducing the OpenGraph PingOne Extension",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
+      "summary": ""
+    },
+    {
+      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
+      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
+      "source": "SpecterOps",
+      "date": "2026-12-07T13:00+00:00",
+      "category": "",
+      "quote": "The AWS extension is now generally available on the BloodHound platform.",
+      "summary": ""
+    },
+    {
+      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:46+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Seven days of scans, probes, and traffic hit a web server."
+    },
+    {
+      "title": "2026-12-01: Pcap of DowntheDRAIN infostealer infection from Macfinger ClickFix campaign",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:44+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Pcap shows DowntheDRAIN infostealer infection in Macfinger ClickFix campaign."
+    },
+    {
+      "title": "Trinitite",
+      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
+      "source": "Didier Stevens",
+      "date": "2026-12-05T00:00+00:00",
+      "category": "",
+      "quote": "I bought a very small piece of trinitite.",
+      "summary": ""
     }
   ]
 }
