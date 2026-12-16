@@ -1996,6 +1996,30 @@ async def serve_spa():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@webui_router.get("/webui/api/memory")
+async def webui_memory_overview():
+    """Dream counter, retention, at-risk memories and KB counts for this host."""
+    from jebat.features.memory.memory_views import memory_status
+
+    return memory_status(Path.cwd())
+
+
+@webui_router.get("/webui/api/learning/records")
+async def webui_learning_records(q: str = "", kind: str = "", limit: int = 20):
+    """Persisted learning records (dreams, advice, session reports), newest first."""
+    from jebat.features.memory.memory_views import learning_records
+
+    return learning_records(Path.cwd(), query=q, kind=kind, limit=max(1, min(100, limit)))
+
+
+@webui_router.get("/webui/api/agentix/runs")
+async def webui_agentix_runs(limit: int = 20):
+    """Agentix run registry, newest first."""
+    from jebat.features.memory.memory_views import agentix_runs
+
+    return agentix_runs(max(1, min(100, limit)))
+
+
 class WebUIAuditRequest(BaseModel):
     markup: Optional[str] = ""
     copy_text: Optional[str] = ""
