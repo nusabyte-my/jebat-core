@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T22:09:30+00:00",
+  "updated": "2026-12-16T04:09:33+00:00",
   "cve": [
     {
       "id": "CVE-2026-142119",
@@ -74,19 +74,37 @@
   ],
   "ai": [
     {
+      "title": "Using Fly Sprites as a sandboxed code execution environment for Datasette Agent (Advent Day 15)",
+      "url": "https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent/",
+      "source": "Simon Willison",
+      "date": "2026-12-15T23:54+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "Fly.io released Sprites 2.0 as a sandboxed code execution environment for Datasette Agent."
+    },
+    {
       "title": "Gemini\u2019s computer use is now free on Mac",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1057060/google-gemini-mac-computer-use-free",
       "source": "The Verge AI",
-      "date": "2026-12-15T21:45+00:00",
+      "date": "2026-12-15T23:20+00:00",
       "category": "Models",
       "quote": "Google says you can have Gemini handle tedious or repetitive tasks on your desktop now that computer use is available for free in the macOS Gemini app.",
       "summary": ""
     },
     {
+      "title": "datasette-agent-sandbox-sprites 0.1a0",
+      "url": "https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox-sprites/",
+      "source": "Simon Willison",
+      "date": "2026-12-15T22:58+00:00",
+      "category": "Products & tools",
+      "quote": "Release: datasette-agent-sandbox-sprites 0.1a0 A new plugin for Datasette Agent that lets your agent sessions execute code in a sandbox powered by Fly's new Sprites 2.0 .",
+      "summary": "A new Datasette Agent plugin, 0.1a0, allows agent sessions to run code in a Sprites 2.0 sandbox."
+    },
+    {
       "title": "The New York Times reaches AI licensing deal with Google",
       "url": "https://www.theverge.com/tech/1056950/nyt-google-ai-licensing-deal",
       "source": "The Verge AI",
-      "date": "2026-12-15T21:11+00:00",
+      "date": "2026-12-15T22:54+00:00",
       "category": "Industry",
       "quote": "The New York Times has struck an AI content licensing deal with Google, the publisher announced on Tuesday.",
       "summary": "The New York Times reaches AI licensing deal with Google for content use in AI products."
@@ -110,15 +128,6 @@
       "summary": "Churchill Downs prepared Paddock PRO, its AI wagering assistant, for Kentucky Derby scale using Amazon Bedrock."
     },
     {
-      "title": "Muse AI now has a Windows app",
-      "url": "https://www.theverge.com/games/1056824/meta-muse-windows-app",
-      "source": "The Verge AI",
-      "date": "2026-12-15T20:23+00:00",
-      "category": "Products & tools",
-      "quote": "Meta is now rolling out a Windows app for Muse, its buzzy AI agent, and you can download the app from the Microsoft Store.",
-      "summary": "Meta releases a Windows app for Muse AI, available on the Microsoft Store."
-    },
-    {
       "title": "Anthropic rejects UK Parliament's second request for unredacted AI safety report",
       "url": "https://the-decoder.com/anthropic-rejects-uk-parliaments-second-request-for-unredacted-ai-safety-report/",
       "source": "The Decoder",
@@ -126,15 +135,6 @@
       "category": "Models",
       "quote": "Anthropic has twice refused to give the UK Parliament an unredacted copy of METR's safety report.",
       "summary": "Anthropic has rejected the UK Parliament's second request for an unredacted version of METR's AI safety report."
-    },
-    {
-      "title": "Introducing support for new effects with Amazon Bedrock Guardrails in Amazon Bedrock AgentCore Policy authoring",
-      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-support-for-new-effects-with-amazon-bedrock-guardrails-in-amazon-bedrock-agentcore-policy-authoring/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-15T19:38+00:00",
-      "category": "Products & tools",
-      "quote": "Amazon Bedrock Guardrails now supports four new effects in AgentCore Policy: redactInput, redactOutput, suppressOutput, and interruptOutput.",
-      "summary": "Amazon Bedrock Guardrails adds support for four new effects\u2014redactInput, redactOutput, suppressOutput, and interruptOutput\u2014in AgentCore Policy authoring."
     },
     {
       "title": "Monitor, compare, and improve models with generative AI online model monitoring in SageMaker AI optimizer",
@@ -165,6 +165,42 @@
     }
   ],
   "news": [
+    {
+      "title": "AI Attack Tools are Making Margin Calls on Tech Debt",
+      "url": "https://krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt/",
+      "source": "Krebs on Security",
+      "date": "2026-12-16T03:00+00:00",
+      "category": "",
+      "quote": "The recent proliferation of easy to use AI-based cyberattack platforms has unleashed a torrent of data breaches and tech outages across corporate America and the U.S.",
+      "summary": "Security experts warn easy AI-based attack tools are causing frequent data breaches by highlighting existing security weaknesses in corporations and governments."
+    },
+    {
+      "title": "OpenAI floats a technique that makes exploits become more effective as they run",
+      "url": "https://www.theregister.com/ai-and-ml/2026/12/16/openai-floats-a-technique-that-makes-exploits-become-more-effective-as-they-run/5316880",
+      "source": "The Register",
+      "date": "2026-12-16T00:27+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "OpenAI developed dynamic weird machine programming to enhance exploit effectiveness."
+    },
+    {
+      "title": "Kryptos Logic's Ties to Intellexa Reveals Scope of Spyware Ecosystem",
+      "url": "https://www.darkreading.com/threat-intelligence/kryptos-logics-ties-intellexa-reveals-scope-spyware-ecosystem",
+      "source": "Dark Reading",
+      "date": "2026-12-15T22:27+00:00",
+      "category": "",
+      "quote": "The cybersecurity firm that helped curb the WannaCry ransomware attacks was behind several dangerous spyware exploits like DarkSword, according to new research.",
+      "summary": "Kryptos Logic, which aided in stopping WannaCry, is linked to dangerous spyware like DarkSword, new research shows."
+    },
+    {
+      "title": "Agentic Attack on German Engine Diagnostics Rapidly Infects Supply Chain",
+      "url": "https://www.darkreading.com/cyber-risk/agentic-attack-german-engine-diagnostics-supply-chain",
+      "source": "Dark Reading",
+      "date": "2026-12-15T22:06+00:00",
+      "category": "",
+      "quote": "Attackers used an Artex-like offensive framework to revise and redistribute credential-stealing malware seven times in less than two hours, affecting hundreds of organizations.",
+      "summary": "Attackers rapidly distributed malware via an offensive framework, infecting hundreds of organizations within hours."
+    },
     {
       "title": "Researcher forfeits bug bounty, publishes iOS sandbox escape zero day",
       "url": "https://www.theregister.com/security/2026/12/15/researcher-forfeits-bug-bounty-publishes-ios-sandbox-escape-zero-day/5316850",
@@ -218,42 +254,6 @@
       "category": "",
       "quote": "AutoHunt NemesIIS could speed up attacks on the critical Microsoft .NET flaw that is already under widespread exploitation.",
       "summary": "AutoHunt NemesIIS worm targets vulnerable Microsoft .NET servers."
-    },
-    {
-      "title": "Mailbird tells Windows users to reinstall OS after malware found in official downloads",
-      "url": "https://www.theregister.com/security/2026/12/15/mailbird-tells-windows-users-to-reinstall-os-after-malware-found-in-official-downloads/5316702",
-      "source": "The Register",
-      "date": "2026-12-15T17:33+00:00",
-      "category": "",
-      "quote": "Email client maker patches supply chain compromise but can't rule out data theft",
-      "summary": "Mailbird advises Windows users to reinstall their operating system after discovering malware in official downloads."
-    },
-    {
-      "title": "Doppel Hits $1.25 Billion Valuation With $150 Million Series D Round",
-      "url": "https://www.securityweek.com/doppel-hits-1-25-billion-valuation-with-150-million-series-d-round/",
-      "source": "SecurityWeek",
-      "date": "2026-12-15T17:26+00:00",
-      "category": "",
-      "quote": "Doppel\u2019s platform protects companies and individuals from AI impersonation, deception, phishing, and fraud.",
-      "summary": "Doppel raises $150 million in Series D funding and reaches a $1.25 billion valuation."
-    },
-    {
-      "title": "Kash Patel Can Thank Democrats If Congress Renews the FBI\u2019s Warrantless Spying",
-      "url": "https://www.wired.com/story/kash-patel-can-thank-democrats-if-congress-renews-the-fbis-warrantless-spying-powers/",
-      "source": "Wired",
-      "date": "2026-12-15T17:24+00:00",
-      "category": "",
-      "quote": "The FBI director sidelined auditors and targeted a reporter who covered him.",
-      "summary": ""
-    },
-    {
-      "title": "Aurascape Raises $55 Million in Series B Funding",
-      "url": "https://www.securityweek.com/aurascape-raises-55-million-in-series-b-funding/",
-      "source": "SecurityWeek",
-      "date": "2026-12-15T16:32+00:00",
-      "category": "",
-      "quote": "The company plans to expand its sales, channel, and customer success teams and to enter new markets worldwide.",
-      "summary": "Aurascape raises $55 million in Series B funding to expand sales, enter new markets."
     }
   ],
   "tools": [
@@ -451,69 +451,6 @@
       "summary": "SpecterOps introduces a new on-demand course, macOS Offensive Security Tradecraft, to assess and attack macOS environments."
     },
     {
-      "title": "Apple Patches December 2026",
-      "url": "https://isc.sans.edu/diary/rss/33626",
-      "source": "SANS ISC",
-      "date": "2026-12-15T13:33+00:00",
-      "category": "",
-      "quote": "Apple today released another update across its entire OS ecosystem.",
-      "summary": "Apple released an update fixing 331 vulnerabilities in its operating systems."
-    },
-    {
-      "title": "Multiple Stages Phishing with Lure Stored in an HTML",
-      "url": "https://isc.sans.edu/diary/rss/33622",
-      "source": "SANS ISC",
-      "date": "2026-12-14T06:30+00:00",
-      "category": "",
-      "quote": "Here is an interesting phishing email that I received a couple of days ago.",
-      "summary": "A phishing email pretended to be a salary bonus notice, using an HTML file to steal credentials."
-    },
-    {
-      "title": "ArtexPot: Defensive Deception",
-      "url": "https://isc.sans.edu/diary/rss/33618",
-      "source": "SANS ISC",
-      "date": "2026-12-13T15:02+00:00",
-      "category": "",
-      "quote": "ARTEX illustrates the emergence of AI-orchestrated intrusion activity, in which reconnaissance, exploitation, and follow-on decisions can be coordinated with limited human intervention.",
-      "summary": ""
-    },
-    {
-      "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\"",
-      "url": "https://isc.sans.edu/diary/rss/33616",
-      "source": "SANS ISC",
-      "date": "2026-12-11T18:57+00:00",
-      "category": "",
-      "quote": "We decided to move the Infocon back to \"Green\".",
-      "summary": "Infocon status has been changed from Yellow back to Green due to steady state of NemesIIS and related issues."
-    },
-    {
-      "title": "The Best Gift You Can Give This Holiday Season: A Secure Network",
-      "url": "https://isc.sans.edu/diary/rss/33604",
-      "source": "SANS ISC",
-      "date": "2026-12-11T12:37+00:00",
-      "category": "",
-      "quote": "Back in January 2025, I wrote a diary about a 12-year-old Netgear router vulnerability being actively exploited in the wild to install a Monero cryptocurrency miner [1].",
-      "summary": "A 12-year-old Netgear router vulnerability was exploited in early 2025, highlighting the need for regular updates."
-    },
-    {
-      "title": "A Hat Tip to Dr. Johannes Ullrich",
-      "url": "https://isc.sans.edu/diary/rss/33608",
-      "source": "SANS ISC",
-      "date": "2026-12-11T12:00+00:00",
-      "category": "",
-      "quote": "As many readers will have noticed from the various diaries posted since the start of December 2026, Dr.",
-      "summary": "Dr. Johannes Ullrich will retire as Director of the Internet Storm Center on December 31, 2026."
-    },
-    {
-      "title": "NemesiIIS Malware Upload",
-      "url": "https://isc.sans.edu/diary/rss/33602",
-      "source": "SANS ISC",
-      "date": "2026-12-11T00:04+00:00",
-      "category": "",
-      "quote": "Just saw this malware upload hit our honeypot.",
-      "summary": "NemesiIIS malware was detected in a recent upload to a honeypot."
-    },
-    {
       "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
       "url": "https://www.malware-traffic-analysis.net/2026/12/10/index.html",
       "source": "Malware-Traffic-Analysis",
@@ -530,6 +467,69 @@
       "category": "",
       "quote": "",
       "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
+    },
+    {
+      "title": "Introducing Attack Path Management for HashiCorp Vault",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-attack-path-management-for-hashicorp-vault/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
+      "summary": ""
+    },
+    {
+      "title": "Introducing the OpenGraph PingOne Extension",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
+      "summary": ""
+    },
+    {
+      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
+      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
+      "source": "SpecterOps",
+      "date": "2026-12-07T13:00+00:00",
+      "category": "",
+      "quote": "The AWS extension is now generally available on the BloodHound platform.",
+      "summary": ""
+    },
+    {
+      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:46+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Seven days of scans, probes, and traffic hit a web server."
+    },
+    {
+      "title": "2026-12-01: Pcap of DowntheDRAIN infostealer infection from Macfinger ClickFix campaign",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:44+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Pcap shows DowntheDRAIN infostealer infection in Macfinger ClickFix campaign."
+    },
+    {
+      "title": "Trinitite",
+      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
+      "source": "Didier Stevens",
+      "date": "2026-12-05T00:00+00:00",
+      "category": "",
+      "quote": "I bought a very small piece of trinitite.",
+      "summary": ""
+    },
+    {
+      "title": "Update: search-for-compression.py Version 0.0.9",
+      "url": "https://blog.didierstevens.com/2026/12/04/update-search-for-compression-py-version-0-0-9/",
+      "source": "Didier Stevens",
+      "date": "2026-12-04T11:10+00:00",
+      "category": "",
+      "quote": "This update adds predefined YARA rules to search-for-compression.py #p#vba uses predefined rules to detect VBA source code and VBA Project DIR streams.",
+      "summary": ""
     }
   ]
 }
