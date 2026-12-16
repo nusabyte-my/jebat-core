@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T04:09:33+00:00",
+  "updated": "2026-12-16T10:09:25+00:00",
   "cve": [
     {
       "id": "CVE-2026-142119",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "Google's new music model Lyria 4 can weave your guitar riffs and hummed melodies into full songs",
+      "url": "https://the-decoder.com/googles-new-music-model-lyria-4-can-weave-your-guitar-riffs-and-hummed-melodies-into-full-songs/",
+      "source": "The Decoder",
+      "date": "2026-12-16T09:08+00:00",
+      "category": "Models",
+      "quote": "Google Deepmind has released Lyria 4, a new AI music model that lets users edit individual song sections, lyrics, and stems with text prompts without regenerating the entire track.",
+      "summary": "Google released Lyria 4, an AI music model that lets users edit song sections and lyrics using text prompts."
+    },
+    {
+      "title": "datasette 1.0a49",
+      "url": "https://simonwillison.net/2026/Dec/16/datasette/",
+      "source": "Simon Willison",
+      "date": "2026-12-16T05:30+00:00",
+      "category": "Products & tools",
+      "quote": "The release also features a new API explorer - try that out here - as well as an improved system for tracking and then debugging permission checks.",
+      "summary": "Datasette 1.0a49 released with column extraction feature, API explorer, and improved permission debugging system."
+    },
+    {
       "title": "Using Fly Sprites as a sandboxed code execution environment for Datasette Agent (Advent Day 15)",
       "url": "https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent/",
       "source": "Simon Willison",
@@ -90,15 +108,6 @@
       "category": "Models",
       "quote": "Google says you can have Gemini handle tedious or repetitive tasks on your desktop now that computer use is available for free in the macOS Gemini app.",
       "summary": ""
-    },
-    {
-      "title": "datasette-agent-sandbox-sprites 0.1a0",
-      "url": "https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox-sprites/",
-      "source": "Simon Willison",
-      "date": "2026-12-15T22:58+00:00",
-      "category": "Products & tools",
-      "quote": "Release: datasette-agent-sandbox-sprites 0.1a0 A new plugin for Datasette Agent that lets your agent sessions execute code in a sandbox powered by Fly's new Sprites 2.0 .",
-      "summary": "A new Datasette Agent plugin, 0.1a0, allows agent sessions to run code in a Sprites 2.0 sandbox."
     },
     {
       "title": "The New York Times reaches AI licensing deal with Google",
@@ -126,15 +135,6 @@
       "category": "Industry",
       "quote": "Churchill Downs prepared Paddock PRO, its agentic AI wagering assistant on Amazon Bedrock, for Kentucky Derby scale.",
       "summary": "Churchill Downs prepared Paddock PRO, its AI wagering assistant, for Kentucky Derby scale using Amazon Bedrock."
-    },
-    {
-      "title": "Anthropic rejects UK Parliament's second request for unredacted AI safety report",
-      "url": "https://the-decoder.com/anthropic-rejects-uk-parliaments-second-request-for-unredacted-ai-safety-report/",
-      "source": "The Decoder",
-      "date": "2026-12-15T19:56+00:00",
-      "category": "Models",
-      "quote": "Anthropic has twice refused to give the UK Parliament an unredacted copy of METR's safety report.",
-      "summary": "Anthropic has rejected the UK Parliament's second request for an unredacted version of METR's AI safety report."
     },
     {
       "title": "Monitor, compare, and improve models with generative AI online model monitoring in SageMaker AI optimizer",
@@ -166,6 +166,78 @@
   ],
   "news": [
     {
+      "title": "Airbus's all-hands bug alarms go off 65 times as AI flaw finding goes into overdrive",
+      "url": "https://www.theregister.com/cyber-crime/2026/12/16/airbuss-all-hands-bug-alarms-go-off-65-times-as-ai-flaw-finding-goes-into-overdrive/5316379",
+      "source": "The Register",
+      "date": "2026-12-16T09:35+00:00",
+      "category": "",
+      "quote": "Planemaker logged ten P-zero panics in 2025, and reckons attackers will soon only need an hour to pounce",
+      "summary": ""
+    },
+    {
+      "title": "CISA Urges Immediate Patching of OnlyOffice Flaw Exploited as Zero-Day",
+      "url": "https://www.securityweek.com/cisa-urges-immediate-patching-of-onlyoffice-flaw-exploited-as-zero-day/",
+      "source": "SecurityWeek",
+      "date": "2026-12-16T09:30+00:00",
+      "category": "",
+      "quote": "The critical vulnerability allows remote, unauthenticated attackers to execute arbitrary commands.",
+      "summary": "CISA urges immediate patching for an exploited OnlyOffice zero-day flaw allowing remote command execution."
+    },
+    {
+      "title": "Security through obscurity is over: All software must now be open source",
+      "url": "https://www.theregister.com/security/2026/12/16/security-through-obscurity-is-over-all-software-must-now-be-open-source/5316906",
+      "source": "The Register",
+      "date": "2026-12-16T08:32+00:00",
+      "category": "",
+      "quote": "Until we adopt radical transparency, the security beatings will continue",
+      "summary": "All software must become open source to ensure security, according to experts."
+    },
+    {
+      "title": "Critical VMware vCenter Flaw Exploited in AI-Assisted Attack",
+      "url": "https://www.securityweek.com/critical-vmware-vcenter-flaw-exploited-in-ai-assisted-attack/",
+      "source": "SecurityWeek",
+      "date": "2026-12-16T08:18+00:00",
+      "category": "",
+      "quote": "A threat actor cloned public PoC code and started exploiting the bug on November 29, five days after public disclosure.",
+      "summary": "A threat actor exploited a recently disclosed VMware vCenter flaw using AI-assisted methods starting November 29."
+    },
+    {
+      "title": "New RandReaper UEFI Wiper Targets Israeli Defense-Linked Firm to Destroy Disk Data",
+      "url": "https://thehackernews.com/2026/12/new-randreaper-uefi-wiper-targets.html",
+      "source": "The Hacker News",
+      "date": "2026-12-16T07:14+00:00",
+      "category": "",
+      "quote": "According to ESET, the target of the attack was an Israeli construction and device manufacturing company with connections to the defense industry.",
+      "summary": "A new Iran-aligned threat group used a Rust-based UEFI wiper named RandReaper to target an Israeli defense-linked firm."
+    },
+    {
+      "title": "24-Year-Old Oracle24Shell Database Flaw Lets Attackers Run Server Commands Without a Login",
+      "url": "https://thehackernews.com/2026/12/24-year-old-oracle24shell-database-flaw.html",
+      "source": "The Hacker News",
+      "date": "2026-12-16T06:26+00:00",
+      "category": "",
+      "quote": "A flaw in Oracle Database allows an attacker to run operating-system commands on the server that hosts it, with network access to the database but no account on the database.",
+      "summary": "A vulnerability in Oracle Database lets attackers run server commands without login; Oracle released a fix."
+    },
+    {
+      "title": "Some RIPE Atlas location reports have been off the map for years",
+      "url": "https://www.theregister.com/networks/2026/12/16/some-ripe-atlas-location-reports-have-been-off-the-map-for-years/5316927",
+      "source": "The Register",
+      "date": "2026-12-16T06:13+00:00",
+      "category": "",
+      "quote": "Folks who host measurement probes aren\u2019t updating geolocation data, creating impossible round trip times",
+      "summary": "Measurement probe hosts are not updating geolocation data, leading to inaccurate reports for years."
+    },
+    {
+      "title": "CISA Flags Critical VMware vCenter and ONLYOFFICE Flaws Exploited in Real-World Attacks",
+      "url": "https://thehackernews.com/2026/12/cisa-flags-critical-vmware-vcenter-and.html",
+      "source": "The Hacker News",
+      "date": "2026-12-16T05:46+00:00",
+      "category": "",
+      "quote": "The vulnerabilities are listed below - CVE-2026-123903 (CVSS score: 9.8) - An improper authentication vulnerability in vCenter Server's",
+      "summary": "CISA added VMware vCenter and ONLYOFFICE Workspace security flaws to its KEV catalog due to active exploitation."
+    },
+    {
       "title": "AI Attack Tools are Making Margin Calls on Tech Debt",
       "url": "https://krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt/",
       "source": "Krebs on Security",
@@ -182,78 +254,6 @@
       "category": "",
       "quote": "",
       "summary": "OpenAI developed dynamic weird machine programming to enhance exploit effectiveness."
-    },
-    {
-      "title": "Kryptos Logic's Ties to Intellexa Reveals Scope of Spyware Ecosystem",
-      "url": "https://www.darkreading.com/threat-intelligence/kryptos-logics-ties-intellexa-reveals-scope-spyware-ecosystem",
-      "source": "Dark Reading",
-      "date": "2026-12-15T22:27+00:00",
-      "category": "",
-      "quote": "The cybersecurity firm that helped curb the WannaCry ransomware attacks was behind several dangerous spyware exploits like DarkSword, according to new research.",
-      "summary": "Kryptos Logic, which aided in stopping WannaCry, is linked to dangerous spyware like DarkSword, new research shows."
-    },
-    {
-      "title": "Agentic Attack on German Engine Diagnostics Rapidly Infects Supply Chain",
-      "url": "https://www.darkreading.com/cyber-risk/agentic-attack-german-engine-diagnostics-supply-chain",
-      "source": "Dark Reading",
-      "date": "2026-12-15T22:06+00:00",
-      "category": "",
-      "quote": "Attackers used an Artex-like offensive framework to revise and redistribute credential-stealing malware seven times in less than two hours, affecting hundreds of organizations.",
-      "summary": "Attackers rapidly distributed malware via an offensive framework, infecting hundreds of organizations within hours."
-    },
-    {
-      "title": "Researcher forfeits bug bounty, publishes iOS sandbox escape zero day",
-      "url": "https://www.theregister.com/security/2026/12/15/researcher-forfeits-bug-bounty-publishes-ios-sandbox-escape-zero-day/5316850",
-      "source": "The Register",
-      "date": "2026-12-15T21:58+00:00",
-      "category": "",
-      "quote": "Bug hunter claims Apple has been sitting on their report since summer, so they're going public before someone beats them to it",
-      "summary": "A researcher is publishing an iOS sandbox escape vulnerability after Apple failed to respond to the report."
-    },
-    {
-      "title": "'SoftSeal' Flaw Let Hackers Spoof 100+ Brands via Microsoft 365",
-      "url": "https://www.darkreading.com/perimeter/softseal-flaw-hackers-spoof-100-brands-microsoft-365",
-      "source": "Dark Reading",
-      "date": "2026-12-15T21:06+00:00",
-      "category": "",
-      "quote": "Attackers chained four legitimate Microsoft 365 features together to send tens of millions of emails impersonating GitHub, Cisco, Hilton, and dozens more.",
-      "summary": "Attackers used Microsoft 365 features to spoof over 100 brands in millions of emails."
-    },
-    {
-      "title": "Border Patrol Agent Charged With Murder in Alex Pretti\u2019s Killing",
-      "url": "https://www.wired.com/story/border-patrol-agent-charged-with-murder-in-alex-prettis-killing/",
-      "source": "Wired",
-      "date": "2026-12-15T20:01+00:00",
-      "category": "",
-      "quote": "The Hennepin County Attorney\u2019s Office in Minnesota announced charges on Tuesday against Jesus Ochoa, nearly a year after the shooting death of the 37-year-old nurse in Minneapolis.",
-      "summary": "Jesus Ochoa was charged with murder in the death of Alex Pretti, a 37-year-old nurse shot by border patrol in Minneapolis last year."
-    },
-    {
-      "title": "NemesIIS worm comes alive, hunts and infects unpatched Microsoft IIS servers",
-      "url": "https://www.theregister.com/security/2026/12/15/nemesiis-worm-comes-alive-hunts-and-infects-unpatched-microsoft-iis-servers/5316807",
-      "source": "The Register",
-      "date": "2026-12-15T19:44+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "NemesIIS worm automatically hunts and infects unpatched Microsoft IIS servers."
-    },
-    {
-      "title": "MacBook jiggles caught on sensors let researchers log keystrokes",
-      "url": "https://www.theregister.com/security/2026/12/15/macbook-jiggles-caught-on-sensors-let-researchers-log-keystrokes/5316780",
-      "source": "The Register",
-      "date": "2026-12-15T17:59+00:00",
-      "category": "",
-      "quote": "IMU data accessible without a permission prompt could help",
-      "summary": ""
-    },
-    {
-      "title": "Self-Spreading NemesIIS Worm Targeting Vulnerable Servers",
-      "url": "https://www.darkreading.com/vulnerabilities-threats/self-spreading-nemesiis-worm-vulnerable-servers",
-      "source": "Dark Reading",
-      "date": "2026-12-15T17:46+00:00",
-      "category": "",
-      "quote": "AutoHunt NemesIIS could speed up attacks on the critical Microsoft .NET flaw that is already under widespread exploitation.",
-      "summary": "AutoHunt NemesIIS worm targets vulnerable Microsoft .NET servers."
     }
   ],
   "tools": [
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "Who Can Pull the Plug on December 24?",
+      "url": "https://isc.sans.edu/diary/rss/33628",
+      "source": "SANS ISC",
+      "date": "2026-12-16T00:11+00:00",
+      "category": "",
+      "quote": "In eight days, many of the people who normally make the hard calls will be somewhere else.",
+      "summary": ""
+    },
+    {
       "title": "Introducing macOS Offensive Security Tradecraft",
       "url": "https://specterops.io/blog/2026/12/15/macos-offensive-security-tradecraft-course/",
       "source": "SpecterOps",
@@ -449,6 +458,60 @@
       "category": "",
       "quote": "TL;DR: macOS Offensive Security Tradecraft is a new on-demand course covering how to assess and attack macOS environments using adversary tradecraft drawn from SpecterOps client engagements.",
       "summary": "SpecterOps introduces a new on-demand course, macOS Offensive Security Tradecraft, to assess and attack macOS environments."
+    },
+    {
+      "title": "Apple Patches December 2026",
+      "url": "https://isc.sans.edu/diary/rss/33626",
+      "source": "SANS ISC",
+      "date": "2026-12-15T13:33+00:00",
+      "category": "",
+      "quote": "Apple today released another update across its entire OS ecosystem.",
+      "summary": ""
+    },
+    {
+      "title": "Multiple Stages Phishing with Lure Stored in an HTML",
+      "url": "https://isc.sans.edu/diary/rss/33622",
+      "source": "SANS ISC",
+      "date": "2026-12-14T06:30+00:00",
+      "category": "",
+      "quote": "Here is an interesting phishing email that I received a couple of days ago.",
+      "summary": ""
+    },
+    {
+      "title": "ArtexPot: Defensive Deception",
+      "url": "https://isc.sans.edu/diary/rss/33618",
+      "source": "SANS ISC",
+      "date": "2026-12-13T15:02+00:00",
+      "category": "",
+      "quote": "ARTEX illustrates the emergence of AI-orchestrated intrusion activity, in which reconnaissance, exploitation, and follow-on decisions can be coordinated with limited human intervention.",
+      "summary": ""
+    },
+    {
+      "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\"",
+      "url": "https://isc.sans.edu/diary/rss/33616",
+      "source": "SANS ISC",
+      "date": "2026-12-11T18:57+00:00",
+      "category": "",
+      "quote": "We decided to move the Infocon back to \"Green\".",
+      "summary": ""
+    },
+    {
+      "title": "The Best Gift You Can Give This Holiday Season: A Secure Network",
+      "url": "https://isc.sans.edu/diary/rss/33604",
+      "source": "SANS ISC",
+      "date": "2026-12-11T12:37+00:00",
+      "category": "",
+      "quote": "Back in January 2025, I wrote a diary about a 12-year-old Netgear router vulnerability being actively exploited in the wild to install a Monero cryptocurrency miner [1].",
+      "summary": ""
+    },
+    {
+      "title": "A Hat Tip to Dr. Johannes Ullrich",
+      "url": "https://isc.sans.edu/diary/rss/33608",
+      "source": "SANS ISC",
+      "date": "2026-12-11T12:00+00:00",
+      "category": "",
+      "quote": "As many readers will have noticed from the various diaries posted since the start of December 2026, Dr.",
+      "summary": ""
     },
     {
       "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
@@ -467,69 +530,6 @@
       "category": "",
       "quote": "",
       "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
-    },
-    {
-      "title": "Introducing Attack Path Management for HashiCorp Vault",
-      "url": "https://specterops.io/blog/2026/12/08/introducing-attack-path-management-for-hashicorp-vault/",
-      "source": "SpecterOps",
-      "date": "2026-12-08T13:00+00:00",
-      "category": "",
-      "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
-      "summary": ""
-    },
-    {
-      "title": "Introducing the OpenGraph PingOne Extension",
-      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
-      "source": "SpecterOps",
-      "date": "2026-12-08T13:00+00:00",
-      "category": "",
-      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
-      "summary": ""
-    },
-    {
-      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
-      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
-      "source": "SpecterOps",
-      "date": "2026-12-07T13:00+00:00",
-      "category": "",
-      "quote": "The AWS extension is now generally available on the BloodHound platform.",
-      "summary": ""
-    },
-    {
-      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-06T15:46+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Seven days of scans, probes, and traffic hit a web server."
-    },
-    {
-      "title": "2026-12-01: Pcap of DowntheDRAIN infostealer infection from Macfinger ClickFix campaign",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-06T15:44+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Pcap shows DowntheDRAIN infostealer infection in Macfinger ClickFix campaign."
-    },
-    {
-      "title": "Trinitite",
-      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
-      "source": "Didier Stevens",
-      "date": "2026-12-05T00:00+00:00",
-      "category": "",
-      "quote": "I bought a very small piece of trinitite.",
-      "summary": ""
-    },
-    {
-      "title": "Update: search-for-compression.py Version 0.0.9",
-      "url": "https://blog.didierstevens.com/2026/12/04/update-search-for-compression-py-version-0-0-9/",
-      "source": "Didier Stevens",
-      "date": "2026-12-04T11:10+00:00",
-      "category": "",
-      "quote": "This update adds predefined YARA rules to search-for-compression.py #p#vba uses predefined rules to detect VBA source code and VBA Project DIR streams.",
-      "summary": ""
     }
   ]
 }
