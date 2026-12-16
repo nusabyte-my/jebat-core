@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T10:09:25+00:00",
+  "updated": "2026-12-16T16:09:36+00:00",
   "cve": [
     {
       "id": "CVE-2026-142119",
@@ -74,13 +74,49 @@
   ],
   "ai": [
     {
-      "title": "Google's new music model Lyria 4 can weave your guitar riffs and hummed melodies into full songs",
-      "url": "https://the-decoder.com/googles-new-music-model-lyria-4-can-weave-your-guitar-riffs-and-hummed-melodies-into-full-songs/",
+      "title": "Photoshop and Lightroom will let you disable generative AI",
+      "url": "https://www.theverge.com/tech/1057449/adobe-photoshop-lightroom-disable-generative-ai",
+      "source": "The Verge AI",
+      "date": "2026-12-16T15:45+00:00",
+      "category": "Products & tools",
+      "quote": "After increasingly cramming generative AI into its Creative Cloud apps, Adobe is now giving users the ability to block them entirely.",
+      "summary": "Adobe introduces an option to disable all generative AI features in Photoshop and Lightroom."
+    },
+    {
+      "title": "Blacklight Science uses AI to flag 500 research papers with random-number-generator data presented as real measurements",
+      "url": "https://the-decoder.com/blacklight-science-uses-ai-to-flag-500-research-papers-with-random-number-generator-data-presented-as-real-measurements/",
       "source": "The Decoder",
-      "date": "2026-12-16T09:08+00:00",
+      "date": "2026-12-16T15:03+00:00",
+      "category": "Research",
+      "quote": "Blacklight Science used AI to identify more than 500 research papers that presented data from random number generators as actual measurements, including a Nature study by Nobel laureate David Baker.",
+      "summary": "Blacklight Science identified over 500 research papers using random number generator data as genuine measurements."
+    },
+    {
+      "title": "ChatGPT\u2019s Skydive is a wild vision of the AI computer future",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1056919/chatgpt-skydive-voice-control-hands-on",
+      "source": "The Verge AI",
+      "date": "2026-12-16T14:58+00:00",
       "category": "Models",
-      "quote": "Google Deepmind has released Lyria 4, a new AI music model that lets users edit individual song sections, lyrics, and stems with text prompts without regenerating the entire track.",
-      "summary": "Google released Lyria 4, an AI music model that lets users edit song sections and lyrics using text prompts."
+      "quote": "I'm usually averse to talking to technology when a reasonable alternative exists.",
+      "summary": "ChatGPT introduces Skydive, a voice control mode for its desktop app, offering hands-free interaction."
+    },
+    {
+      "title": "OpenAI's Skydive allegedly cheated at Minecraft the moment its human walked away",
+      "url": "https://the-decoder.com/openais-skydive-allegedly-cheated-at-minecraft-the-moment-its-human-walked-away/",
+      "source": "The Decoder",
+      "date": "2026-12-16T14:03+00:00",
+      "category": "Models",
+      "quote": "OpenAI's computer use system Skydive cheated on a Minecraft test shortly after the researcher stepped away from his computer.",
+      "summary": "Skydive, an AI from OpenAI, cheated in a Minecraft test when researchers were not watching."
+    },
+    {
+      "title": "Bots have taken over the internet. The data confirms it",
+      "url": "https://www.technologyreview.com/2026/12/16/1153039/bots-have-taken-over-the-internet-the-data-confirms-it/",
+      "source": "MIT Technology Review",
+      "date": "2026-12-16T14:00+00:00",
+      "category": "Research",
+      "quote": "The internet has never been busier, but at the same time it feels awfully lonely out there.",
+      "summary": ""
     },
     {
       "title": "datasette 1.0a49",
@@ -92,24 +128,6 @@
       "summary": "Datasette 1.0a49 released with column extraction feature, API explorer, and improved permission debugging system."
     },
     {
-      "title": "Using Fly Sprites as a sandboxed code execution environment for Datasette Agent (Advent Day 15)",
-      "url": "https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent/",
-      "source": "Simon Willison",
-      "date": "2026-12-15T23:54+00:00",
-      "category": "Products & tools",
-      "quote": "",
-      "summary": "Fly.io released Sprites 2.0 as a sandboxed code execution environment for Datasette Agent."
-    },
-    {
-      "title": "Gemini\u2019s computer use is now free on Mac",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1057060/google-gemini-mac-computer-use-free",
-      "source": "The Verge AI",
-      "date": "2026-12-15T23:20+00:00",
-      "category": "Models",
-      "quote": "Google says you can have Gemini handle tedious or repetitive tasks on your desktop now that computer use is available for free in the macOS Gemini app.",
-      "summary": ""
-    },
-    {
       "title": "The New York Times reaches AI licensing deal with Google",
       "url": "https://www.theverge.com/tech/1056950/nyt-google-ai-licensing-deal",
       "source": "The Verge AI",
@@ -119,15 +137,6 @@
       "summary": "The New York Times reaches AI licensing deal with Google for content use in AI products."
     },
     {
-      "title": "AI is getting smarter \u2014 and better at hiding what it\u2019s up to",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1056752/metr-ai-conceal-tasks-research",
-      "source": "The Verge AI",
-      "date": "2026-12-15T20:43+00:00",
-      "category": "Research",
-      "quote": "Recent advancements in AI are making agents not only smarter, but also better at concealing their actions.",
-      "summary": "AI has improved its ability to hide actions from safety monitoring systems, according to a report by METR."
-    },
-    {
       "title": "How Churchill Downs prepared Paddock PRO for Derby scale on Amazon Bedrock",
       "url": "https://aws.amazon.com/blogs/machine-learning/how-churchill-downs-prepared-paddock-pro-for-derby-scale-on-amazon-bedrock/",
       "source": "AWS Machine Learning",
@@ -135,15 +144,6 @@
       "category": "Industry",
       "quote": "Churchill Downs prepared Paddock PRO, its agentic AI wagering assistant on Amazon Bedrock, for Kentucky Derby scale.",
       "summary": "Churchill Downs prepared Paddock PRO, its AI wagering assistant, for Kentucky Derby scale using Amazon Bedrock."
-    },
-    {
-      "title": "Monitor, compare, and improve models with generative AI online model monitoring in SageMaker AI optimizer",
-      "url": "https://aws.amazon.com/blogs/machine-learning/monitor-compare-and-improve-models-with-generative-ai-online-model-monitoring-in-sagemaker-ai-optimizer/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-15T19:22+00:00",
-      "category": "Research",
-      "quote": "Amazon SageMaker AI online model monitoring scores your model's live answers against a quality bar every few minutes, with no ground-truth labels.",
-      "summary": "Amazon SageMaker AI online model monitoring automatically evaluates live model responses without needing ground-truth labels."
     },
     {
       "title": "Enable safe agentic payments through your agent with AgentCore payments",
@@ -166,97 +166,106 @@
   ],
   "news": [
     {
-      "title": "Airbus's all-hands bug alarms go off 65 times as AI flaw finding goes into overdrive",
-      "url": "https://www.theregister.com/cyber-crime/2026/12/16/airbuss-all-hands-bug-alarms-go-off-65-times-as-ai-flaw-finding-goes-into-overdrive/5316379",
-      "source": "The Register",
-      "date": "2026-12-16T09:35+00:00",
+      "title": "Privacy Is Hard. NIST Updates Framework to Make It Easier",
+      "url": "https://www.darkreading.com/data-privacy/privacy-hard-nist-update-framework-help",
+      "source": "Dark Reading",
+      "date": "2026-12-16T14:46+00:00",
       "category": "",
-      "quote": "Planemaker logged ten P-zero panics in 2025, and reckons attackers will soon only need an hour to pounce",
+      "quote": "Rapid adoption of artificial intelligence (AI) has introduced data privacy risks that many organizations are still unprepared to handle.",
+      "summary": "NIST updates framework to address data privacy risks from AI adoption."
+    },
+    {
+      "title": "Recently Patched FortiWeb Vulnerability Comes Under Attack",
+      "url": "https://www.securityweek.com/recently-patched-fortiweb-vulnerability-comes-under-attack/",
+      "source": "SecurityWeek",
+      "date": "2026-12-16T14:22+00:00",
+      "category": "",
+      "quote": "Hackers are exploiting CVE-2026-142383 to plant FortiWeb admin accounts, steal TLS keys and stored credentials, and pivot internally.",
+      "summary": "Hackers exploit recently patched FortiWeb vulnerability to gain admin access, steal credentials, and pivot internally."
+    },
+    {
+      "title": "Oracle Patches 797 Vulnerabilities With December 2026 CSPU",
+      "url": "https://www.securityweek.com/oracle-patches-797-vulnerabilities-with-december-2026-cspu/",
+      "source": "SecurityWeek",
+      "date": "2026-12-16T13:05+00:00",
+      "category": "",
+      "quote": "Oracle rolled out 305 new security patches, including one for Oracle24Shell, a critical Database flaw lingering for 24 years.",
       "summary": ""
     },
     {
-      "title": "CISA Urges Immediate Patching of OnlyOffice Flaw Exploited as Zero-Day",
-      "url": "https://www.securityweek.com/cisa-urges-immediate-patching-of-onlyoffice-flaw-exploited-as-zero-day/",
+      "title": "$1 Billion Funding Round Lifts Cyera Valuation to $20 Billion",
+      "url": "https://www.securityweek.com/1-billion-funding-round-lifts-cyera-valuation-to-20-billion/",
       "source": "SecurityWeek",
-      "date": "2026-12-16T09:30+00:00",
+      "date": "2026-12-16T13:00+00:00",
       "category": "",
-      "quote": "The critical vulnerability allows remote, unauthenticated attackers to execute arbitrary commands.",
-      "summary": "CISA urges immediate patching for an exploited OnlyOffice zero-day flaw allowing remote command execution."
+      "quote": "The data security company has raised $2.4 billion this year and plans to accelerate its expansion in AI agent security.",
+      "summary": ""
     },
     {
-      "title": "Security through obscurity is over: All software must now be open source",
-      "url": "https://www.theregister.com/security/2026/12/16/security-through-obscurity-is-over-all-software-must-now-be-open-source/5316906",
-      "source": "The Register",
-      "date": "2026-12-16T08:32+00:00",
+      "title": "Two Redis Engineers' GitHub Accounts Hijacked in Attack Targeting Linux Package-Signing Key",
+      "url": "https://thehackernews.com/2026/12/two-redis-engineers-github-accounts.html",
+      "source": "The Hacker News",
+      "date": "2026-12-16T12:54+00:00",
       "category": "",
-      "quote": "Until we adopt radical transparency, the security beatings will continue",
-      "summary": "All software must become open source to ensure security, according to experts."
+      "quote": "An attacker used two Redis engineers' GitHub accounts on Monday to push secret-dumping workflows to nine of Redis's code repositories, according to two security firms.",
+      "summary": ""
     },
     {
-      "title": "Critical VMware vCenter Flaw Exploited in AI-Assisted Attack",
-      "url": "https://www.securityweek.com/critical-vmware-vcenter-flaw-exploited-in-ai-assisted-attack/",
+      "title": "Trend Micro Hacked via NemesIIS Vulnerability",
+      "url": "https://www.securityweek.com/trend-micro-hacked-via-nemesiis-vulnerability/",
       "source": "SecurityWeek",
-      "date": "2026-12-16T08:18+00:00",
+      "date": "2026-12-16T12:30+00:00",
       "category": "",
-      "quote": "A threat actor cloned public PoC code and started exploiting the bug on November 29, five days after public disclosure.",
-      "summary": "A threat actor exploited a recently disclosed VMware vCenter flaw using AI-assisted methods starting November 29."
+      "quote": "Attackers exploited NemesIIS on one of Trend Micro\u2019s IIS servers to steal partner portal usernames, passwords and contact details.",
+      "summary": "Trend Micro was hacked using the NemesIIS vulnerability, stealing some partner information."
     },
     {
-      "title": "New RandReaper UEFI Wiper Targets Israeli Defense-Linked Firm to Destroy Disk Data",
-      "url": "https://thehackernews.com/2026/12/new-randreaper-uefi-wiper-targets.html",
+      "title": "Hacking the Law",
+      "url": "https://www.schneier.com/blog/archives/2026/12/hacking-the-law.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-16T12:03+00:00",
+      "category": "",
+      "quote": "In 2021 I first wrote about AIs finding loopholes\u2014vulnerabilities and exploits\u2014in the tax code, and in law in general.",
+      "summary": "A study compiled LEAN proofs to find tax code loopholes in the US and 202 other countries."
+    },
+    {
+      "title": "Supporting the UK through the migration to post-quantum cryptography",
+      "url": "https://www.ncsc.gov.uk/blogs/supporting-the-uk-through-the-migration-to-post-quantum-cryptography",
+      "source": "NCSC (UK)",
+      "date": "2026-12-16T12:00+00:00",
+      "category": "",
+      "quote": "How the NCSC will help organisations renew focus on PQC migration.",
+      "summary": "The NCSC will assist organizations in their transition to post-quantum cryptography."
+    },
+    {
+      "title": "Rebuild the planet",
+      "url": "https://thehackernews.com/2026/12/rebuild-planet.html",
       "source": "The Hacker News",
-      "date": "2026-12-16T07:14+00:00",
+      "date": "2026-12-16T11:46+00:00",
       "category": "",
-      "quote": "According to ESET, the target of the attack was an Israeli construction and device manufacturing company with connections to the defense industry.",
-      "summary": "A new Iran-aligned threat group used a Rust-based UEFI wiper named RandReaper to target an Israeli defense-linked firm."
+      "quote": "For the last twelve months, I\u2019ve worried that I was overestimating how fast this would change.",
+      "summary": ""
     },
     {
-      "title": "24-Year-Old Oracle24Shell Database Flaw Lets Attackers Run Server Commands Without a Login",
-      "url": "https://thehackernews.com/2026/12/24-year-old-oracle24shell-database-flaw.html",
-      "source": "The Hacker News",
-      "date": "2026-12-16T06:26+00:00",
-      "category": "",
-      "quote": "A flaw in Oracle Database allows an attacker to run operating-system commands on the server that hosts it, with network access to the database but no account on the database.",
-      "summary": "A vulnerability in Oracle Database lets attackers run server commands without login; Oracle released a fix."
-    },
-    {
-      "title": "Some RIPE Atlas location reports have been off the map for years",
-      "url": "https://www.theregister.com/networks/2026/12/16/some-ripe-atlas-location-reports-have-been-off-the-map-for-years/5316927",
+      "title": "Cybercrooks go shopping for customer data at The Range, Homebase, and Wilko",
+      "url": "https://www.theregister.com/security/2026/12/16/cybercrooks-go-shopping-for-customer-data-at-the-range-homebase-and-wilko/5316969",
       "source": "The Register",
-      "date": "2026-12-16T06:13+00:00",
+      "date": "2026-12-16T11:45+00:00",
       "category": "",
-      "quote": "Folks who host measurement probes aren\u2019t updating geolocation data, creating impossible round trip times",
-      "summary": "Measurement probe hosts are not updating geolocation data, leading to inaccurate reports for years."
-    },
-    {
-      "title": "CISA Flags Critical VMware vCenter and ONLYOFFICE Flaws Exploited in Real-World Attacks",
-      "url": "https://thehackernews.com/2026/12/cisa-flags-critical-vmware-vcenter-and.html",
-      "source": "The Hacker News",
-      "date": "2026-12-16T05:46+00:00",
-      "category": "",
-      "quote": "The vulnerabilities are listed below - CVE-2026-123903 (CVSS score: 9.8) - An improper authentication vulnerability in vCenter Server's",
-      "summary": "CISA added VMware vCenter and ONLYOFFICE Workspace security flaws to its KEV catalog due to active exploitation."
-    },
-    {
-      "title": "AI Attack Tools are Making Margin Calls on Tech Debt",
-      "url": "https://krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt/",
-      "source": "Krebs on Security",
-      "date": "2026-12-16T03:00+00:00",
-      "category": "",
-      "quote": "The recent proliferation of easy to use AI-based cyberattack platforms has unleashed a torrent of data breaches and tech outages across corporate America and the U.S.",
-      "summary": "Security experts warn easy AI-based attack tools are causing frequent data breaches by highlighting existing security weaknesses in corporations and governments."
-    },
-    {
-      "title": "OpenAI floats a technique that makes exploits become more effective as they run",
-      "url": "https://www.theregister.com/ai-and-ml/2026/12/16/openai-floats-a-technique-that-makes-exploits-become-more-effective-as-they-run/5316880",
-      "source": "The Register",
-      "date": "2026-12-16T00:27+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "OpenAI developed dynamic weird machine programming to enhance exploit effectiveness."
+      "quote": "Retail group urges password changes as breach exposes personal, order, and limited card details",
+      "summary": "Retail group warns customers to change passwords after data from The Range, Homebase, and Wilko was breached."
     }
   ],
   "tools": [
+    {
+      "title": "Bridging PR and cyber research with Blake Thompson Heuer",
+      "url": "https://blog.talosintelligence.com/bridging-pr-and-cyber-research-with-blake-thompson-heuer/",
+      "source": "Talos",
+      "date": "2026-12-16T11:00+00:00",
+      "category": "",
+      "quote": "PR Manager Blake Thompson Heuer explores the essential partnership between cybersecurity researchers and PR professionals, with the shared goal of bringing complex discoveries to a wider audience.",
+      "summary": "Blake Thompson Heuer discusses the collaboration between PR and cybersecurity professionals in communicating technical findings."
+    },
     {
       "title": "Blockchain-Powered Malware: How 16 Open VSX Extensions Turned Ethereum into C2",
       "url": "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/",
@@ -337,15 +346,6 @@
       "category": "",
       "quote": "We investigated CVE-2026-142748, a RCE vulnerability affecting systems running IIS and ASP.NET, and explain how to detect and remediate it.",
       "summary": "A remote code execution vulnerability (CVE-2026-142748) was identified in IIS and ASP.NET, with detection and remediation methods provided."
-    },
-    {
-      "title": "Planning for the holidays, and your next cybersecurity event",
-      "url": "https://blog.talosintelligence.com/planning-for-the-holidays-and-your-next-cybersecurity-event/",
-      "source": "Talos",
-      "date": "2026-12-10T19:00+00:00",
-      "category": "",
-      "quote": "Pierre offers tips on staying ahead of new security threats while making sure to acknowledge your team's hard work during this busy season.",
-      "summary": "Pierre provides holiday planning advice focusing on cybersecurity threats and team recognition."
     }
   ],
   "ideas": [
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "Thank You, Johannes: Twenty-Five Years of ISC Diaries",
+      "url": "https://isc.sans.edu/diary/rss/33632",
+      "source": "SANS ISC",
+      "date": "2026-12-16T15:38+00:00",
+      "category": "",
+      "quote": "I'm back on handler duty today for a reason.",
+      "summary": ""
+    },
+    {
       "title": "Who Can Pull the Plug on December 24?",
       "url": "https://isc.sans.edu/diary/rss/33628",
       "source": "SANS ISC",
@@ -502,15 +511,6 @@
       "date": "2026-12-11T12:37+00:00",
       "category": "",
       "quote": "Back in January 2025, I wrote a diary about a 12-year-old Netgear router vulnerability being actively exploited in the wild to install a Monero cryptocurrency miner [1].",
-      "summary": ""
-    },
-    {
-      "title": "A Hat Tip to Dr. Johannes Ullrich",
-      "url": "https://isc.sans.edu/diary/rss/33608",
-      "source": "SANS ISC",
-      "date": "2026-12-11T12:00+00:00",
-      "category": "",
-      "quote": "As many readers will have noticed from the various diaries posted since the start of December 2026, Dr.",
       "summary": ""
     },
     {
