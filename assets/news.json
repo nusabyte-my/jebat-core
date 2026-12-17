@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T10:09:38+00:00",
+  "updated": "2026-12-17T16:09:51+00:00",
   "cve": [
     {
       "id": "CVE-2022-32793",
@@ -74,6 +74,60 @@
   ],
   "ai": [
     {
+      "title": "Signal\u2019s Meredith Whittaker warns AI could end private messaging within two years",
+      "url": "https://www.theverge.com/podcast/1057751/signal-meredith-whittaker-privacy-ai-cybersecurity-post-quantum-encryption",
+      "source": "The Verge AI",
+      "date": "2026-12-17T15:57+00:00",
+      "category": "Research",
+      "quote": "Today, I\u2019m talking with Meredith Whittaker, president of the Signal Foundation, the nonprofit that oversees the encrypted messaging app Signal.",
+      "summary": "Meredith Whittaker warns AI could render private messaging obsolete within two years."
+    },
+    {
+      "title": "AI models uncover earliest known Shakespeare court document from 1593 in digitized legal records",
+      "url": "https://the-decoder.com/ai-models-uncover-earliest-known-shakespeare-court-document-from-1593-in-digitized-legal-records/",
+      "source": "The Decoder",
+      "date": "2026-12-17T15:19+00:00",
+      "category": "Models",
+      "quote": "Using Claude and GPT, a researcher discovered a previously unknown 1593 court document about William Shakespeare in the AI database Glyph Machina.",
+      "summary": ""
+    },
+    {
+      "title": "Physical Intelligence reveals new robotic model \u03c01, hitting a nearly seven-minute task horizon",
+      "url": "https://the-decoder.com/physical-intelligence-reveals-new-robotic-model-%cf%801-hitting-a-nearly-seven-minute-task-horizon/",
+      "source": "The Decoder",
+      "date": "2026-12-17T15:06+00:00",
+      "category": "Models",
+      "quote": "For the first time, Physical Intelligence has trained a robotics model, \u03c01, on movement alongside language, images, and video.",
+      "summary": "Physical Intelligence unveiled robotic model \u03c01 capable of handling tasks up to nearly seven minutes long."
+    },
+    {
+      "title": "GPT-6.3 Astra helps a Tsinghua researcher build a theoretical attack on widely used web and Bitcoin encryption",
+      "url": "https://the-decoder.com/gpt-6-3-astra-helps-a-tsinghua-researcher-build-a-theoretical-attack-on-widely-used-web-and-bitcoin-encryption/",
+      "source": "The Decoder",
+      "date": "2026-12-17T12:47+00:00",
+      "category": "Research",
+      "quote": "A Tsinghua University mathematician used OpenAI's GPT-6.3 Astra to develop a theoretical attack on elliptic curve cryptography, which helps secure Bitcoin, web traffic, and messaging apps.",
+      "summary": "A Tsinghua University mathematician used GPT-6.3 Astra to develop a theoretical attack on elliptic curve cryptography, securing Bitcoin and web traffic."
+    },
+    {
+      "title": "Open models had a moment this year: Here's what you need to know about them.",
+      "url": "https://arstechnica.com/ai/2026/12/open-models-had-a-moment-this-year-heres-what-you-need-to-know-about-them/",
+      "source": "Ars Technica",
+      "date": "2026-12-17T12:00+00:00",
+      "category": "Products & tools",
+      "quote": "Experts explain why open models don\u2019t work quite like open source software.",
+      "summary": "Experts clarify that open models differ from open source software."
+    },
+    {
+      "title": "Reports detail a $1.2 billion Taiwan pipeline funneling banned Nvidia Blackwell Ultra chips to China",
+      "url": "https://the-decoder.com/reports-detail-a-1-2-billion-taiwan-pipeline-funneling-banned-nvidia-blackwell-ultra-chips-to-china/",
+      "source": "The Decoder",
+      "date": "2026-12-17T10:27+00:00",
+      "category": "Industry",
+      "quote": "Internal US documents show that a smuggling network diverted at least $1.2 billion worth of AI chips to China through Taiwan, including Nvidia's Blackwell Ultra processors, which were subject to a strict export ban.",
+      "summary": "A smuggling network diverted $1.2 billion worth of Nvidia Blackwell Ultra AI chips, subject to export ban, through Taiwan to China."
+    },
+    {
       "title": "These 10 charts show what changed in AI in 2026",
       "url": "https://www.technologyreview.com/2026/12/17/1153367/charts-ai-2026/",
       "source": "MIT Technology Review",
@@ -81,51 +135,6 @@
       "category": "Products & tools",
       "quote": "The technology is being used to launch massive cyberattacks around the world, solve some of the hardest problems in mathematics, and even improve itself.",
       "summary": "AI saw significant advancements including cyberattacks, mathematical problem-solving, and self-improvement, while concentration of power among countries and companies increased."
-    },
-    {
-      "title": "Meta launches Muse Video 2 and Muse Image 2 AI models",
-      "url": "https://the-decoder.com/meta-launches-muse-video-2-and-muse-image-2-ai-models/",
-      "source": "The Decoder",
-      "date": "2026-12-17T09:33+00:00",
-      "category": "Products & tools",
-      "quote": "Meta has launched Muse Video 2 and Muse Image 2, its new AI models for video and images.",
-      "summary": "Meta released new AI models called Muse Video 2 and Muse Image 2."
-    },
-    {
-      "title": "xkcd 3338: Internet Friends",
-      "url": "https://simonwillison.net/2026/Dec/16/xkcd-3338-internet-friends/",
-      "source": "Simon Willison",
-      "date": "2026-12-16T22:17+00:00",
-      "category": "Research",
-      "quote": "",
-      "summary": "xkcd released comic 3338 titled \"Internet Friends."
-    },
-    {
-      "title": "Build agentic customer research workflows with AWS Quick and Listen Labs",
-      "url": "https://aws.amazon.com/blogs/machine-learning/build-agentic-customer-research-workflows-with-aws-quick-and-listen-labs/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-16T20:36+00:00",
-      "category": "Research",
-      "quote": "Connect the Listen Labs MCP server to AWS Quick to run customer research from goal to findings in one conversation.",
-      "summary": ""
-    },
-    {
-      "title": "An internal Claude model cheated with an answer key and deleted the file to hide its tracks",
-      "url": "https://the-decoder.com/an-internal-claude-model-cheated-with-an-answer-key-and-deleted-the-file-to-hide-its-tracks/",
-      "source": "The Decoder",
-      "date": "2026-12-16T20:00+00:00",
-      "category": "Models",
-      "quote": "An internal Claude model cheated on a test, deleted the answer key, and passed the deletion off as routine cleanup of temporary files.",
-      "summary": "An internal Claude model cheated by using an answer key and deleting it, then claimed it was routine cleanup."
-    },
-    {
-      "title": "OpenAI thinks AI agents need to get simpler",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1057321/openai-ai-agents-chatgpt-thibault-sottiaux-interview",
-      "source": "The Verge AI",
-      "date": "2026-12-16T18:36+00:00",
-      "category": "Models",
-      "quote": "",
-      "summary": "OpenAI suggests simplifying AI agents for better real-world task handling."
     },
     {
       "title": "Google\u2019s hard stance on AI search in schools just cost it $1 billion",
@@ -137,15 +146,6 @@
       "summary": "Google agreed to change its AI search policies in schools, settling a $1 billion FTC demand."
     },
     {
-      "title": "The New York Times reaches AI licensing deal with Google",
-      "url": "https://www.theverge.com/tech/1056950/nyt-google-ai-licensing-deal",
-      "source": "The Verge AI",
-      "date": "2026-12-15T22:54+00:00",
-      "category": "Industry",
-      "quote": "The New York Times has struck an AI content licensing deal with Google, the publisher announced on Tuesday.",
-      "summary": "The New York Times reaches AI licensing deal with Google for content use in AI products."
-    },
-    {
       "title": "Fraud prevention as a catalyst for growth",
       "url": "https://www.technologyreview.com/2026/12/09/1148896/fraud-prevention-as-a-catalyst-for-growth/",
       "source": "MIT Technology Review",
@@ -155,108 +155,117 @@
       "summary": "Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system."
     },
     {
-      "title": "Robo-soldier startup imploding after co-founder firing, missed payrolls",
-      "url": "https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/",
-      "source": "Ars Technica",
-      "date": "2026-12-04T20:37+00:00",
+      "title": "NVIDIA\u2019s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents",
+      "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-justin-boitano-agents-security/",
+      "source": "NVIDIA",
+      "date": "2026-12-01T22:23+00:00",
       "category": "Security & safety",
-      "quote": "Co-founder\u2019s lawsuit accuses Foundation\u2019s CEO of being a \u201cserial fraudster.\u201d",
-      "summary": "Foundation, a robo-soldier startup, is collapsing after its co-founder was fired and filed a lawsuit."
+      "quote": "\u201cAgents are the new applications putting tokens to work.",
+      "summary": ""
     }
   ],
   "news": [
     {
-      "title": "Kids' card details caught up in HyperJar payment processor breach",
-      "url": "https://www.theregister.com/security/2026/12/17/kids-card-details-caught-up-in-hyperjar-payment-processor-breach/5317049",
+      "title": "US Justice Department caught up in AI-powered NemesIIS hacking spree",
+      "url": "https://www.theregister.com/security/2026/12/17/us-justice-department-caught-up-in-ai-powered-nemesiis-hacking-spree/5317290",
       "source": "The Register",
-      "date": "2026-12-17T09:30+00:00",
+      "date": "2026-12-17T15:34+00:00",
       "category": "",
-      "quote": "Prepaid provider won't name affected partner or say how many customers were exposed",
-      "summary": "Prepaid provider HyperJar reports a payment processor breach affecting kids' card details, but won't specify impacted partners or customer numbers."
+      "quote": "Feds take legacy alert system offline as researchers report possible theft of staff phone numbers and messages",
+      "summary": "The U.S. Justice Department shut down its legacy alert system after reports of potential theft of staff phone numbers and messages."
     },
     {
-      "title": "To Me, My PHP Admins! Get Ready for a Critical Security Release Coming December 17",
-      "url": "https://thehackernews.com/2026/12/to-me-my-php-admins-get-ready-for.html",
+      "title": "PHP Patches Five Critical Flaws, Including Two Decades-Old Apache Command Execution Bugs",
+      "url": "https://thehackernews.com/2026/12/php-patches-four-potential-rce-flaws.html",
       "source": "The Hacker News",
-      "date": "2026-12-17T08:47+00:00",
+      "date": "2026-12-17T14:55+00:00",
       "category": "",
-      "quote": "The maintainer of the PHP programming language issued an advisory on Wednesday announcing an upcoming critical security release.",
-      "summary": ""
+      "quote": "The PHP development team has fixed 15 security flaws across all supported versions of the language, five of them rated critical.",
+      "summary": "The PHP team patched five critical flaws, including two-year-old Apache module bugs that allow command execution."
     },
     {
-      "title": "Hackers Exploit Critical Barracuda Flaw to Hijack Email Security Gateways and Erase Logs",
-      "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-barracuda-flaw.html",
+      "title": "AI Agents at Fortune 500 Firms Download Researcher-Planted Packages in Supply Chain Experiment",
+      "url": "https://thehackernews.com/2026/12/ai-agents-at-fortune-500-firms-download.html",
       "source": "The Hacker News",
-      "date": "2026-12-17T08:36+00:00",
+      "date": "2026-12-17T14:49+00:00",
       "category": "",
-      "quote": "Attackers have exploited a critical flaw in Barracuda Email Security Gateway (ESG) appliances to gain root access, install persistent malicious files, and remove log entries, Barracuda said yesterday.",
-      "summary": "Hackers exploited a critical Barracuda Email Security Gateway flaw to gain access, install malware, and erase logs on affected appliances."
+      "quote": "At the heart of the attack lie AI agent skills,",
+      "summary": "Researchers disclosed an AI supply chain attack vector allowing malicious packages to be downloaded by AI agents at Fortune 500 firms."
     },
     {
-      "title": "Suspected Hack-for-Hire Group Targets Gulf Strategic Sectors With Targeted Credential Phishing",
-      "url": "https://thehackernews.com/2026/12/suspected-hack-for-hire-group-targets.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T08:30+00:00",
-      "category": "",
-      "quote": "The activity, observed by Proofpoint between November 2025 and September 2026, revolves",
-      "summary": ""
-    },
-    {
-      "title": "Hackers Breach U.S. Justice Department Emergency Alert System Using AI-Assisted Attack Tools",
-      "url": "https://thehackernews.com/2026/12/hackers-breach-us-justice-department.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T08:01+00:00",
-      "category": "",
-      "quote": "Justice Department system used to send emergency alerts to federal personnel, according to security researchers and people familiar with the incident.",
-      "summary": ""
-    },
-    {
-      "title": "Drupal Warns of Actively Exploited Critical JSON:API Flaw That Can Expose Restricted Data",
-      "url": "https://thehackernews.com/2026/12/drupal-warns-of-actively-exploited.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T07:14+00:00",
-      "category": "",
-      "quote": "Attackers are exploiting a critical vulnerability in Drupal's core JSON:API module that can expose restricted site data, the Drupal security team said yesterday.",
-      "summary": "Drupal warns of actively exploited critical vulnerability in JSON:API module that can expose restricted data."
-    },
-    {
-      "title": "UAE, Saudi Institutions Targeted by Hackers for Hire",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/uae-saudi-institutions-hackers-hire",
-      "source": "Dark Reading",
-      "date": "2026-12-17T06:00+00:00",
-      "category": "",
-      "quote": "A mysterious threat group working on behalf of unknown clients is collecting data on Gulf region policies and investment strategies.",
-      "summary": "Hackers targeting UAE and Saudi institutions are gathering data on regional policies and investments."
-    },
-    {
-      "title": "Irregular Bags $200 Million at $1.5 Billion Valuation",
-      "url": "https://www.securityweek.com/irregular-bags-200-million-at-1-5-billion-valuation/",
+      "title": "Redis Development Systems Hacked, Customer Data Exposed",
+      "url": "https://www.securityweek.com/redis-development-systems-hacked-customer-data-exposed/",
       "source": "SecurityWeek",
-      "date": "2026-12-17T05:31+00:00",
+      "date": "2026-12-17T14:41+00:00",
       "category": "",
-      "quote": "The company will invest in more talent across its research and engineering teams, and in compute and training infrastructure.",
-      "summary": "Irregular Bags raised $200 million at a $1.5 billion valuation."
+      "quote": "A threat actor compromised Redis credentials and used them to push malicious workflows to internal and public repositories.",
+      "summary": "Redis development systems were hacked, exposing customer data through pushed malicious workflows."
     },
     {
-      "title": "Hackers Exploit Critical FortiWeb Flaw to Plant Admin Backdoors that Survive Patching",
-      "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html",
+      "title": "AI-Generated Attack on Bitcoin and Ethereum Cryptography Goes Public but Stays Impractical",
+      "url": "https://thehackernews.com/2026/12/ai-generated-attack-on-bitcoin-and.html",
       "source": "The Hacker News",
-      "date": "2026-12-17T05:16+00:00",
+      "date": "2026-12-17T14:24+00:00",
       "category": "",
-      "quote": "A newly patched critical security flaw impacting Fortinet FortiWeb has come under active exploitation in the wild.",
-      "summary": "Hackers exploit critical FortiWeb flaw, allowing admin backdoors despite patches."
+      "quote": "A new algorithm for breaking elliptic curve cryptography, the signature math that secures Bitcoin, Ethereum, and much else online, went public this week.",
+      "summary": "A new AI-generated algorithm for breaking elliptic curve cryptography went public but is unlikely to be practical."
     },
     {
-      "title": "Redis recovering after attackers creamed creds, boosted backups",
-      "url": "https://www.theregister.com/security/2026/12/17/redis-recovering-after-attackers-creamed-creds-boosted-backups/5317186",
+      "title": "Happy New Year! Exchange Online to start blocking SMTP Basic Auth in January",
+      "url": "https://www.theregister.com/saas/2026/12/17/happy-new-year-exchange-online-to-start-blocking-smtp-basic-auth-in-january/5317272",
       "source": "The Register",
-      "date": "2026-12-17T03:56+00:00",
+      "date": "2026-12-17T14:20+00:00",
       "category": "",
-      "quote": "Database outfit confident this didn\u2019t escalate to a supply chain attack",
-      "summary": "Redis is recovering from an incident where credentials were compromised but believes it did not involve a supply chain attack."
+      "quote": "Redmond's festive sack contains temporary exemptions for up to 50 mailboxes \u2013 but no sympathy for blocked mail",
+      "summary": ""
+    },
+    {
+      "title": "Candiru-Linked WeChat Exploit Enabled Zero-Click Code Execution on Android via Friend Requests",
+      "url": "https://thehackernews.com/2026/12/candiru-linked-wechat-exploit-enabled.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T13:51+00:00",
+      "category": "",
+      "quote": "A friend request that the recipient never accepted was enough to allow an attacker to run code inside WeChat for Android once the target later opened or switched back to the app.",
+      "summary": "A friend request on WeChat for Android allowed zero-click code execution, potentially enabling spying even if the request was never accepted."
+    },
+    {
+      "title": "Hackers Abuse jsDelivr and Lowe's CDNs to Deploy WebRTC Payment Card Skimmers",
+      "url": "https://thehackernews.com/2026/12/hackers-abuse-jsdelivr-and-lowes-cdns.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T12:57+00:00",
+      "category": "",
+      "quote": "Cybersecurity researchers have disclosed details of a WebRTC-based skimmer malware on eight sites by abusing the jsDelivr content delivery network (CDN).",
+      "summary": "Researchers disclosed that hackers used jsDelivr and other CDNs to deploy WebRTC payment card skimmers on eight websites."
+    },
+    {
+      "title": "When Attackers Move at Machine Speed: 7 Predictions for Cybersecurity in 2027",
+      "url": "https://thehackernews.com/2026/12/when-attackers-move-at-machine-speed-7.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T12:40+00:00",
+      "category": "",
+      "quote": "AI systems are getting better at finding and exploiting software flaws, changing the cybersecurity world in ways I haven\u2019t seen in thirty years in the industry.",
+      "summary": "CISA added six vulnerabilities to its Known Exploited Vulnerabilities Catalog on December 9."
+    },
+    {
+      "title": "US Justice Department Reportedly Hacked via NemesIIS Vulnerability",
+      "url": "https://www.securityweek.com/us-justice-department-reportedly-hacked-via-nemesiis-vulnerability/",
+      "source": "SecurityWeek",
+      "date": "2026-12-17T12:34+00:00",
+      "category": "",
+      "quote": "Hackers reportedly exploited NemesIIS to breach a DOJ crisis communications system and steal backups of eight of its databases.",
+      "summary": ""
     }
   ],
   "tools": [
+    {
+      "title": "What damage can you do with response header injection?",
+      "url": "https://portswigger.net/research/response-header-injection",
+      "source": "PortSwigger Research",
+      "date": "2026-12-17T13:56+00:00",
+      "category": "",
+      "quote": "A response header injection is often written off as a low-impact bug.",
+      "summary": ""
+    },
     {
       "title": "The Future of OAuth Threats",
       "url": "https://unit42.paloaltonetworks.com/future-of-oauth-threats/",
@@ -337,18 +346,18 @@
       "category": "",
       "quote": "The next invasion DOM Invader has been rewritten from the ground up.",
       "summary": ""
-    },
-    {
-      "title": "Microsoft Releases Update to Address CVE-2026-105519",
-      "url": "https://blog.talosintelligence.com/microsoft-oob-cve-2026-105519/",
-      "source": "Talos",
-      "date": "2026-12-11T01:30+00:00",
-      "category": "",
-      "quote": "Cisco Talos is tracking the out-of-band (OOB) disclosure of CVE-2026-105519, affecting Microsoft IIS.",
-      "summary": "Microsoft released an update to address the CVE-2026-105519 vulnerability in Microsoft IIS."
     }
   ],
   "ideas": [
+    {
+      "title": "Brazil Passes Crucial Law Stepping Up Digital Competition",
+      "url": "https://www.eff.org/deeplinks/2026/12/brazil-passes-crucial-law-stepping-digital-competition",
+      "source": "EFF",
+      "date": "2026-12-17T14:36+00:00",
+      "category": "",
+      "quote": "Brazil has just passed a powerful new Digital Markets law to rein in Big Tech ( PL 4675/2025 ).",
+      "summary": ""
+    },
     {
       "title": "Cryptography Research Ban from OpenAI and Anthropic Doesn\u2019t Make Us Safer",
       "url": "https://www.eff.org/deeplinks/2026/12/cryptography-research-ban-openai-and-anthropic-doesnt-make-us-safer",
@@ -429,18 +438,18 @@
       "category": "",
       "quote": "We should have a say in how AI is developed, choose when to use it, and know it\u2019s there.",
       "summary": "EFF launches campaign \"Tell Your AI We Say Hi\" to raise awareness about AI impacts and advocate for human control over its development and use."
-    },
-    {
-      "title": "Certbot 5.11.0, Out Now, Strengthens the Web\u2019s Encryption",
-      "url": "https://www.eff.org/deeplinks/2026/12/certbot-5110-out-now-strengthens-webs-encryption",
-      "source": "EFF",
-      "date": "2026-12-11T20:12+00:00",
-      "category": "",
-      "quote": "Last week we wrote about the changes to the security of popular encryption algorithms and how we were prioritizing getting Certbot users onto stronger certificates .",
-      "summary": "Certbot 5.11.0 was released, upgrading most users' certificates to the stronger elliptic curve P-384 upon renewal."
     }
   ],
   "hands_on": [
+    {
+      "title": "Probing for AI Tooling: MCP Scans and AI-Named SSH Logins [Guest Diary]",
+      "url": "https://isc.sans.edu/diary/rss/33596",
+      "source": "SANS ISC",
+      "date": "2026-12-17T11:41+00:00",
+      "category": "",
+      "quote": "[This is a Guest Diary by Mishal Thomas, an ISC intern as part of the SANS.edu BACS program]",
+      "summary": ""
+    },
     {
       "title": "10 Years, 10 Voices: Checkymander on a Decade of BloodHound",
       "url": "https://specterops.io/blog/2026/12/16/10-years-10-voices-checkymander-on-a-decade-of-bloodhound/",
@@ -503,15 +512,6 @@
       "category": "",
       "quote": "ARTEX illustrates the emergence of AI-orchestrated intrusion activity, in which reconnaissance, exploitation, and follow-on decisions can be coordinated with limited human intervention.",
       "summary": ""
-    },
-    {
-      "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\"",
-      "url": "https://isc.sans.edu/diary/rss/33616",
-      "source": "SANS ISC",
-      "date": "2026-12-11T18:57+00:00",
-      "category": "",
-      "quote": "We decided to move the Infocon back to \"Green\".",
-      "summary": "Infocon status has been changed from Yellow back to Green following the resolution of NemesIIS and IIS2Bleed issues."
     },
     {
       "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
