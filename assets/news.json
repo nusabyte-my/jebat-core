@@ -1,6 +1,27 @@
 {
-  "updated": "2026-12-17T16:09:51+00:00",
+  "updated": "2026-12-17T22:09:26+00:00",
   "cve": [
+    {
+      "id": "CVE-2026-151754",
+      "product": "Barracuda Networks Email Security Gateway (ESG)",
+      "name": "Barracuda Email Security Gateway OS Command Injection Vulnerability",
+      "added": "2026-12-17",
+      "desc": "Barracuda Email Security Gateway (ESG) contains an OS command injection vulnerability that allows an unauthenticated remote attacker with access to the web interface to execute arbitrary operating system commands. Successful exploitation ma"
+    },
+    {
+      "id": "CVE-2026-154269",
+      "product": "Drupal Core",
+      "name": "Drupal Core Missing Authorization Vulnerability",
+      "added": "2026-12-17",
+      "desc": "Drupal Core contains a missing authorization vulnerability in the JSON:API component that does not sufficiently enforce access restrictions on certain data and values. An unauthenticated remote attacker could exploit this vulnerability to a"
+    },
+    {
+      "id": "CVE-2026-133146",
+      "product": "Ping Identity PingAM",
+      "name": "Ping Identity PingAM Incomplete List of Disallowed Inputs Vulnerability",
+      "added": "2026-12-17",
+      "desc": "Ping Identity PingAM contains an incomplete list of disallowed inputs vulnerability that could allow an attacker to register a username matching a reserved identity and gain temporary, unintended elevated access. The issue affects default, "
+    },
     {
       "id": "CVE-2022-32793",
       "product": "Apple Multiple Products",
@@ -49,92 +70,80 @@
       "name": "Veeam Service Provider Console Path Traversal Vulnerability",
       "added": "2026-12-16",
       "desc": "Veeam Service Provider Console contains a path traversal vulnerability that could allow an attacker to write arbitrary files to the management server, potentially resulting in remote code execution."
-    },
-    {
-      "id": "CVE-2026-58073",
-      "product": "Veeam Service Provider Console",
-      "name": "Veeam Service Provider Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
-      "added": "2026-12-16",
-      "desc": "Veeam Service Provider Console contains an authentication bypass using an alternate path or channel vulnerability that could allow an unauthenticated attacker to impersonate a managed agent and obtain that agent\u2019s credentials."
-    },
-    {
-      "id": "CVE-2026-41225",
-      "product": "F5 BIG-IP",
-      "name": "F5 BIG-IP Incorrect Use of Privileged APIs Vulnerability",
-      "added": "2026-12-16",
-      "desc": "F5 BIG-IP contains an incorrect use of privileged APIs vulnerability in iControl REST that could allow a highly privileged, authenticated attacker with at least the Manager role to create configuration objects that run arbitrary commands."
-    },
-    {
-      "id": "CVE-2025-54249",
-      "product": "Adobe Experience Manager",
-      "name": "Adobe Experience Manager Server-Side Request Forgery Vulnerability",
-      "added": "2026-12-16",
-      "desc": "Adobe Experience Manager contains a server-side request forgery vulnerability that could allow a low-privileged attacker to manipulate server-side requests, bypass security controls, and obtain unauthorized read access"
     }
   ],
   "ai": [
     {
-      "title": "Signal\u2019s Meredith Whittaker warns AI could end private messaging within two years",
-      "url": "https://www.theverge.com/podcast/1057751/signal-meredith-whittaker-privacy-ai-cybersecurity-post-quantum-encryption",
+      "title": "Congress found a guy they\u2019re madder at than Jensen Huang",
+      "url": "https://www.theverge.com/policy/1058656/commerce-secretary-howard-lutnick-senate-hearing",
       "source": "The Verge AI",
-      "date": "2026-12-17T15:57+00:00",
+      "date": "2026-12-17T21:56+00:00",
       "category": "Research",
-      "quote": "Today, I\u2019m talking with Meredith Whittaker, president of the Signal Foundation, the nonprofit that oversees the encrypted messaging app Signal.",
-      "summary": "Meredith Whittaker warns AI could render private messaging obsolete within two years."
+      "quote": "Commerce Secretary Howard Lutnick confronted a skeptical - and often openly contemptuous - bipartisan panel of senators with \"LFG\" energy.",
+      "summary": "Senators expressed skepticism and criticism towards Commerce Secretary Howard Lutnick during his testimony on alleged chip smuggling."
     },
     {
-      "title": "AI models uncover earliest known Shakespeare court document from 1593 in digitized legal records",
-      "url": "https://the-decoder.com/ai-models-uncover-earliest-known-shakespeare-court-document-from-1593-in-digitized-legal-records/",
-      "source": "The Decoder",
-      "date": "2026-12-17T15:19+00:00",
+      "title": "OpenAI reportedly delays smart speaker as it mulls potential business use",
+      "url": "https://arstechnica.com/gadgets/2026/12/openai-reportedly-delays-smart-speaker-as-it-mulls-potential-business-use/",
+      "source": "Ars Technica",
+      "date": "2026-12-17T21:45+00:00",
       "category": "Models",
-      "quote": "Using Claude and GPT, a researcher discovered a previously unknown 1593 court document about William Shakespeare in the AI database Glyph Machina.",
+      "quote": "",
+      "summary": "OpenAI delayed the unveiling of its smart speaker for this year."
+    },
+    {
+      "title": "Datasette Paper, collaborative markdown documents inside of Datasette (Datasette Advent Day 17)",
+      "url": "https://simonwillison.net/2026/Dec/17/datasette-paper/",
+      "source": "Simon Willison",
+      "date": "2026-12-17T21:14+00:00",
+      "category": "Research",
+      "quote": "",
+      "summary": "Alex Garcia demonstrated Datasette Paper, a collaborative markdown editing plugin for Datasette, allowing multiple authors and embedding custom widgets."
+    },
+    {
+      "title": "Claude's new Quick Write feature lets you dictate into almost any desktop app",
+      "url": "https://the-decoder.com/claudes-new-quick-write-feature-lets-you-dictate-into-almost-any-desktop-app/",
+      "source": "The Decoder",
+      "date": "2026-12-17T20:02+00:00",
+      "category": "Models",
+      "quote": "Anthropic has added \"Quick Write\" to Claude's desktop app.",
+      "summary": "Anthropic added \"Quick Write\" to Claude's desktop app, allowing users to dictate into most apps with a keyboard shortcut."
+    },
+    {
+      "title": "Suspected AI-powered cyberattacks continue to hit the private sector and US government",
+      "url": "https://the-decoder.com/suspected-ai-powered-cyberattacks-continue-to-hit-the-private-sector-and-us-government/",
+      "source": "The Decoder",
+      "date": "2026-12-17T19:25+00:00",
+      "category": "Security & safety",
+      "quote": "US insurer Allstate attributes weeks of IT disruptions to suspected AI-powered cyberattacks that hit customer service and new business.",
       "summary": ""
     },
     {
-      "title": "Physical Intelligence reveals new robotic model \u03c01, hitting a nearly seven-minute task horizon",
-      "url": "https://the-decoder.com/physical-intelligence-reveals-new-robotic-model-%cf%801-hitting-a-nearly-seven-minute-task-horizon/",
-      "source": "The Decoder",
-      "date": "2026-12-17T15:06+00:00",
-      "category": "Models",
-      "quote": "For the first time, Physical Intelligence has trained a robotics model, \u03c01, on movement alongside language, images, and video.",
-      "summary": "Physical Intelligence unveiled robotic model \u03c01 capable of handling tasks up to nearly seven minutes long."
-    },
-    {
-      "title": "GPT-6.3 Astra helps a Tsinghua researcher build a theoretical attack on widely used web and Bitcoin encryption",
-      "url": "https://the-decoder.com/gpt-6-3-astra-helps-a-tsinghua-researcher-build-a-theoretical-attack-on-widely-used-web-and-bitcoin-encryption/",
-      "source": "The Decoder",
-      "date": "2026-12-17T12:47+00:00",
-      "category": "Research",
-      "quote": "A Tsinghua University mathematician used OpenAI's GPT-6.3 Astra to develop a theoretical attack on elliptic curve cryptography, which helps secure Bitcoin, web traffic, and messaging apps.",
-      "summary": "A Tsinghua University mathematician used GPT-6.3 Astra to develop a theoretical attack on elliptic curve cryptography, securing Bitcoin and web traffic."
-    },
-    {
-      "title": "Open models had a moment this year: Here's what you need to know about them.",
-      "url": "https://arstechnica.com/ai/2026/12/open-models-had-a-moment-this-year-heres-what-you-need-to-know-about-them/",
+      "title": "LG announces \"AI sidekick\" software for its 2027 monitors",
+      "url": "https://arstechnica.com/gadgets/2026/12/lg-announces-ai-sidekick-software-for-its-2027-monitors/",
       "source": "Ars Technica",
-      "date": "2026-12-17T12:00+00:00",
+      "date": "2026-12-17T19:18+00:00",
       "category": "Products & tools",
-      "quote": "Experts explain why open models don\u2019t work quite like open source software.",
-      "summary": "Experts clarify that open models differ from open source software."
+      "quote": "With AIbyME, the new monitors can have an area dedicated to a chatbot.",
+      "summary": ""
     },
     {
-      "title": "Reports detail a $1.2 billion Taiwan pipeline funneling banned Nvidia Blackwell Ultra chips to China",
-      "url": "https://the-decoder.com/reports-detail-a-1-2-billion-taiwan-pipeline-funneling-banned-nvidia-blackwell-ultra-chips-to-china/",
-      "source": "The Decoder",
-      "date": "2026-12-17T10:27+00:00",
+      "title": "Introducing EmbeddingGemma for Biomedicine",
+      "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
+      "source": "Google AI",
+      "date": "2026-12-17T17:00+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "EmbeddingGemma launched for biomedicine applications."
+    },
+    {
+      "title": "Mapping the AI Evaluation Ecosystem: Expertise, Access and Openness",
+      "url": "https://huggingface.co/blog/mapping-evaluation-ecosystem",
+      "source": "Hugging Face",
+      "date": "2026-12-17T00:00+00:00",
       "category": "Industry",
-      "quote": "Internal US documents show that a smuggling network diverted at least $1.2 billion worth of AI chips to China through Taiwan, including Nvidia's Blackwell Ultra processors, which were subject to a strict export ban.",
-      "summary": "A smuggling network diverted $1.2 billion worth of Nvidia Blackwell Ultra AI chips, subject to export ban, through Taiwan to China."
-    },
-    {
-      "title": "These 10 charts show what changed in AI in 2026",
-      "url": "https://www.technologyreview.com/2026/12/17/1153367/charts-ai-2026/",
-      "source": "MIT Technology Review",
-      "date": "2026-12-17T09:40+00:00",
-      "category": "Products & tools",
-      "quote": "The technology is being used to launch massive cyberattacks around the world, solve some of the hardest problems in mathematics, and even improve itself.",
-      "summary": "AI saw significant advancements including cyberattacks, mathematical problem-solving, and self-improvement, while concentration of power among countries and companies increased."
+      "quote": "",
+      "summary": "A report maps the ecosystem of AI evaluation focusing on expertise, access, and openness."
     },
     {
       "title": "Google\u2019s hard stance on AI search in schools just cost it $1 billion",
@@ -153,18 +162,90 @@
       "category": "Security & safety",
       "quote": "At financing platform Fundwell, the organization wanted to go beyond lending to build a full suite of digital and financial tools that could help businesses manage money more efficiently.",
       "summary": "Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system."
-    },
-    {
-      "title": "NVIDIA\u2019s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents",
-      "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-justin-boitano-agents-security/",
-      "source": "NVIDIA",
-      "date": "2026-12-01T22:23+00:00",
-      "category": "Security & safety",
-      "quote": "\u201cAgents are the new applications putting tokens to work.",
-      "summary": ""
     }
   ],
   "news": [
+    {
+      "title": "What We Missed: Chinese Code Found in Air Force's Platform One",
+      "url": "https://www.darkreading.com/application-security/what-we-missed-chinese-code-air-force-platform-one",
+      "source": "Dark Reading",
+      "date": "2026-12-17T21:30+00:00",
+      "category": "",
+      "quote": "In this video, Dark Reading editors discuss some of the news they didn't get a chance to cover, including a major breach at HashiCorp and a new warning from Microsoft regarding AI safety.",
+      "summary": "Chinese code was found in Air Force's Platform One, according to a discussion by Dark Reading editors."
+    },
+    {
+      "title": "OpenAI's GPT-6.3 Astra guesses iPhone PINs from videos of thumb movements",
+      "url": "https://www.theregister.com/security/2026/12/17/openais-gpt-63-astra-guesses-iphone-pins-from-videos-of-thumb-movements/5317387",
+      "source": "The Register",
+      "date": "2026-12-17T21:06+00:00",
+      "category": "",
+      "quote": "Thumb movements spill secrets while shredded Epstein documents pieced back together",
+      "summary": "OpenAI's GPT-6.3 Astra can guess iPhone PINs from video of thumb movements."
+    },
+    {
+      "title": "An American Accused of Hacking Motorola Vanished in a Plane. We Found It\u2014and Him",
+      "url": "https://www.wired.com/story/an-american-accused-of-hacking-motorola-vanished-in-a-plane-we-found-it-and-him/",
+      "source": "Wired",
+      "date": "2026-12-17T20:47+00:00",
+      "category": "",
+      "quote": "Andrew Mahn disappeared earlier this week in a small plane that took off in New Hampshire.",
+      "summary": "Andrew Mahn, accused of hacking Motorola, vanished during a flight from New Hampshire and was found in Russia."
+    },
+    {
+      "title": "Imagine a social network without the surveillance",
+      "url": "https://www.theregister.com/security/2026/12/17/nodle-uses-mutual-contact-discovery-mcd-protocol-to-create-a-social-network-without-the-surveillance/5317494",
+      "source": "The Register",
+      "date": "2026-12-17T20:32+00:00",
+      "category": "",
+      "quote": "Nodle deploys Mutual Contact Discovery protocol to bring contacts together in private",
+      "summary": "Nodle uses Mutual Contact Discovery for private contact sharing."
+    },
+    {
+      "title": "Critical Node.js 26 JSON.parse Flaw Could Allow Unauthenticated Remote Code Execution",
+      "url": "https://thehackernews.com/2026/12/critical-nodejs-26-jsonparse-flaw-could.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T19:48+00:00",
+      "category": "",
+      "quote": "A critical flaw in the JSON.parse() function built into Node.js 26 lets a remote attacker who can send JSON to an application crash it, no login needed.",
+      "summary": "A critical flaw in Node.js 26 allows unauthenticated remote code execution via JSON.parse(), prompting an urgent upgrade."
+    },
+    {
+      "title": "New Cryptanalytic Results Against ECC",
+      "url": "https://www.schneier.com/blog/archives/2026/12/new-cryptanalytic-results-against-ecc.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-17T19:07+00:00",
+      "category": "",
+      "quote": "Eike Kiltz, a human cryptographer, just published a new cryptanalytic result against ECC.",
+      "summary": "Eike Kiltz published new cryptanalytic results against ECC, improving on previous work by Kaiya Zhang."
+    },
+    {
+      "title": "ThreatsDay: 18-Second Account Hijack, AI-Powered Bank Hacks, 100+ Critical Flaws and 17 More Stories",
+      "url": "https://thehackernews.com/2026/12/threatsday-18-second-account-hijack-ai.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T18:55+00:00",
+      "category": "",
+      "quote": "How much work does a hacker actually have to do these days?",
+      "summary": ""
+    },
+    {
+      "title": "PHP Security Updates Resolve Critical Code Execution Vulnerabilities",
+      "url": "https://www.securityweek.com/php-security-updates-resolve-critical-code-execution-vulnerabilities/",
+      "source": "SecurityWeek",
+      "date": "2026-12-17T18:35+00:00",
+      "category": "",
+      "quote": "The new PHP releases resolve five critical security defects, three high-severity issues, and seven moderate-severity flaws.",
+      "summary": "PHP released updates to fix five critical security defects, including three high-severity issues and seven moderate-severity flaws."
+    },
+    {
+      "title": "Oracle squashes critical database bug that's been lurking since 2002",
+      "url": "https://www.theregister.com/security/2026/12/17/oracle-squashes-critical-database-bug-thats-been-lurking-since-2002/5317373",
+      "source": "The Register",
+      "date": "2026-12-17T17:35+00:00",
+      "category": "",
+      "quote": "Oracle24Shell allows code execution without credentials as NHS England warns exploitation is likely",
+      "summary": "Oracle fixed a critical database bug from 2002 that could allow code execution without credentials, warned by NHS England."
+    },
     {
       "title": "US Justice Department caught up in AI-powered NemesIIS hacking spree",
       "url": "https://www.theregister.com/security/2026/12/17/us-justice-department-caught-up-in-ai-powered-nemesiis-hacking-spree/5317290",
@@ -173,90 +254,18 @@
       "category": "",
       "quote": "Feds take legacy alert system offline as researchers report possible theft of staff phone numbers and messages",
       "summary": "The U.S. Justice Department shut down its legacy alert system after reports of potential theft of staff phone numbers and messages."
-    },
-    {
-      "title": "PHP Patches Five Critical Flaws, Including Two Decades-Old Apache Command Execution Bugs",
-      "url": "https://thehackernews.com/2026/12/php-patches-four-potential-rce-flaws.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T14:55+00:00",
-      "category": "",
-      "quote": "The PHP development team has fixed 15 security flaws across all supported versions of the language, five of them rated critical.",
-      "summary": "The PHP team patched five critical flaws, including two-year-old Apache module bugs that allow command execution."
-    },
-    {
-      "title": "AI Agents at Fortune 500 Firms Download Researcher-Planted Packages in Supply Chain Experiment",
-      "url": "https://thehackernews.com/2026/12/ai-agents-at-fortune-500-firms-download.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T14:49+00:00",
-      "category": "",
-      "quote": "At the heart of the attack lie AI agent skills,",
-      "summary": "Researchers disclosed an AI supply chain attack vector allowing malicious packages to be downloaded by AI agents at Fortune 500 firms."
-    },
-    {
-      "title": "Redis Development Systems Hacked, Customer Data Exposed",
-      "url": "https://www.securityweek.com/redis-development-systems-hacked-customer-data-exposed/",
-      "source": "SecurityWeek",
-      "date": "2026-12-17T14:41+00:00",
-      "category": "",
-      "quote": "A threat actor compromised Redis credentials and used them to push malicious workflows to internal and public repositories.",
-      "summary": "Redis development systems were hacked, exposing customer data through pushed malicious workflows."
-    },
-    {
-      "title": "AI-Generated Attack on Bitcoin and Ethereum Cryptography Goes Public but Stays Impractical",
-      "url": "https://thehackernews.com/2026/12/ai-generated-attack-on-bitcoin-and.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T14:24+00:00",
-      "category": "",
-      "quote": "A new algorithm for breaking elliptic curve cryptography, the signature math that secures Bitcoin, Ethereum, and much else online, went public this week.",
-      "summary": "A new AI-generated algorithm for breaking elliptic curve cryptography went public but is unlikely to be practical."
-    },
-    {
-      "title": "Happy New Year! Exchange Online to start blocking SMTP Basic Auth in January",
-      "url": "https://www.theregister.com/saas/2026/12/17/happy-new-year-exchange-online-to-start-blocking-smtp-basic-auth-in-january/5317272",
-      "source": "The Register",
-      "date": "2026-12-17T14:20+00:00",
-      "category": "",
-      "quote": "Redmond's festive sack contains temporary exemptions for up to 50 mailboxes \u2013 but no sympathy for blocked mail",
-      "summary": ""
-    },
-    {
-      "title": "Candiru-Linked WeChat Exploit Enabled Zero-Click Code Execution on Android via Friend Requests",
-      "url": "https://thehackernews.com/2026/12/candiru-linked-wechat-exploit-enabled.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T13:51+00:00",
-      "category": "",
-      "quote": "A friend request that the recipient never accepted was enough to allow an attacker to run code inside WeChat for Android once the target later opened or switched back to the app.",
-      "summary": "A friend request on WeChat for Android allowed zero-click code execution, potentially enabling spying even if the request was never accepted."
-    },
-    {
-      "title": "Hackers Abuse jsDelivr and Lowe's CDNs to Deploy WebRTC Payment Card Skimmers",
-      "url": "https://thehackernews.com/2026/12/hackers-abuse-jsdelivr-and-lowes-cdns.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T12:57+00:00",
-      "category": "",
-      "quote": "Cybersecurity researchers have disclosed details of a WebRTC-based skimmer malware on eight sites by abusing the jsDelivr content delivery network (CDN).",
-      "summary": "Researchers disclosed that hackers used jsDelivr and other CDNs to deploy WebRTC payment card skimmers on eight websites."
-    },
-    {
-      "title": "When Attackers Move at Machine Speed: 7 Predictions for Cybersecurity in 2027",
-      "url": "https://thehackernews.com/2026/12/when-attackers-move-at-machine-speed-7.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T12:40+00:00",
-      "category": "",
-      "quote": "AI systems are getting better at finding and exploiting software flaws, changing the cybersecurity world in ways I haven\u2019t seen in thirty years in the industry.",
-      "summary": "CISA added six vulnerabilities to its Known Exploited Vulnerabilities Catalog on December 9."
-    },
-    {
-      "title": "US Justice Department Reportedly Hacked via NemesIIS Vulnerability",
-      "url": "https://www.securityweek.com/us-justice-department-reportedly-hacked-via-nemesiis-vulnerability/",
-      "source": "SecurityWeek",
-      "date": "2026-12-17T12:34+00:00",
-      "category": "",
-      "quote": "Hackers reportedly exploited NemesIIS to breach a DOJ crisis communications system and steal backups of eight of its databases.",
-      "summary": ""
     }
   ],
   "tools": [
+    {
+      "title": "Pour one out for our incident response friends",
+      "url": "https://blog.talosintelligence.com/pour-one-out-for-our-incident-response-friends/",
+      "source": "Talos",
+      "date": "2026-12-17T19:00+00:00",
+      "category": "",
+      "quote": "In this newsletter, Joe talks about our new reality of AOF-based attacks, what can we do for our responders, and how to stay sane.",
+      "summary": "Joe discusses AOF-based attacks, support for responders, and maintaining sanity in the newsletter."
+    },
     {
       "title": "What damage can you do with response header injection?",
       "url": "https://portswigger.net/research/response-header-injection",
@@ -264,7 +273,7 @@
       "date": "2026-12-17T13:56+00:00",
       "category": "",
       "quote": "A response header injection is often written off as a low-impact bug.",
-      "summary": ""
+      "summary": "A response header injection can silently exfiltrate secrets and poison browser caches."
     },
     {
       "title": "The Future of OAuth Threats",
@@ -337,15 +346,6 @@
       "category": "",
       "quote": "Analysis of Microsoft IIS flaws CVE-2026-142748 (NemesIIS), CVE-2026-145705 (IIS2Bleed) and CVE-2026-105519.",
       "summary": "Critical unauthenticated vulnerabilities in Microsoft IIS and ASP.NET are actively exploited according to analysis by Unit 42."
-    },
-    {
-      "title": "DOM Invader v3",
-      "url": "https://portswigger.net/research/dom-invader-v3",
-      "source": "PortSwigger Research",
-      "date": "2026-12-11T11:02+00:00",
-      "category": "",
-      "quote": "The next invasion DOM Invader has been rewritten from the ground up.",
-      "summary": ""
     }
   ],
   "ideas": [
@@ -356,7 +356,16 @@
       "date": "2026-12-17T14:36+00:00",
       "category": "",
       "quote": "Brazil has just passed a powerful new Digital Markets law to rein in Big Tech ( PL 4675/2025 ).",
-      "summary": ""
+      "summary": "Brazil passes Digital Markets law to regulate Big Tech and promote competitive digital markets."
+    },
+    {
+      "title": "California\u2019s Incarcerated Youth Need Access to Technology as Law Requires",
+      "url": "https://www.eff.org/press/releases/californias-incarcerated-youth-need-access-technology-law-requires",
+      "source": "EFF",
+      "date": "2026-12-17T08:00+00:00",
+      "category": "",
+      "quote": "Signed into law in 2018, AB 2448 requires that youth in custody have access to technology for education and authorizes access to technologies\u2014such as video visits\u2014to maintain family relationships.",
+      "summary": "A new report finds California county juvenile detention facilities are not complying with state laws requiring access to technology for incarcerated youth."
     },
     {
       "title": "Cryptography Research Ban from OpenAI and Anthropic Doesn\u2019t Make Us Safer",
@@ -429,18 +438,27 @@
       "category": "",
       "quote": "If you've been feeling anxious lately about the rise of AI-powered cyber attacks, there might be a sliver of good news.",
       "summary": "Researchers find that playing Tetris can help derail AI hacking agents."
-    },
-    {
-      "title": "Who's Watching AI? We Are. Tell Your AI: We Say Hi.",
-      "url": "https://www.eff.org/deeplinks/2026/12/tell-your-ai-we-say-hi",
-      "source": "EFF",
-      "date": "2026-12-11T20:27+00:00",
-      "category": "",
-      "quote": "We should have a say in how AI is developed, choose when to use it, and know it\u2019s there.",
-      "summary": "EFF launches campaign \"Tell Your AI We Say Hi\" to raise awareness about AI impacts and advocate for human control over its development and use."
     }
   ],
   "hands_on": [
+    {
+      "title": "Introducing Manticore, a Go library for Building Security Tools",
+      "url": "https://specterops.io/blog/2026/12/17/introducing-manticore-a-go-library-for-building-security-tools/",
+      "source": "SpecterOps",
+      "date": "2026-12-17T17:00+00:00",
+      "category": "",
+      "quote": "TL;DR: I\u2019m releasing Manticore, an open-source, cross-platform Go library to help people build offensive and defensive security tools.",
+      "summary": "Manticore, an open-source Go library for building security tools, has been released."
+    },
+    {
+      "title": "PTP\u2019s next chapter: entering the public markets",
+      "url": "https://www.pentestpartners.com/security-blog/ptps-next-chapter-entering-the-public-markets/",
+      "source": "Pen Test Partners",
+      "date": "2026-12-17T14:02+00:00",
+      "category": "",
+      "quote": "You may have seen an announcement that Northcoders plc is acquiring Pen Test Partners (PTP).",
+      "summary": "Pen Test Partners is becoming part of Northcoders plc in a transaction structured as a reverse takeover."
+    },
     {
       "title": "Probing for AI Tooling: MCP Scans and AI-Named SSH Logins [Guest Diary]",
       "url": "https://isc.sans.edu/diary/rss/33596",
@@ -448,7 +466,7 @@
       "date": "2026-12-17T11:41+00:00",
       "category": "",
       "quote": "[This is a Guest Diary by Mishal Thomas, an ISC intern as part of the SANS.edu BACS program]",
-      "summary": ""
+      "summary": "Mishal Thomas writes about probing for AI tooling in a guest diary."
     },
     {
       "title": "10 Years, 10 Voices: Checkymander on a Decade of BloodHound",
@@ -512,24 +530,6 @@
       "category": "",
       "quote": "ARTEX illustrates the emergence of AI-orchestrated intrusion activity, in which reconnaissance, exploitation, and follow-on decisions can be coordinated with limited human intervention.",
       "summary": ""
-    },
-    {
-      "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/10/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-10T17:12+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
-    },
-    {
-      "title": "2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/09/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-09T13:56+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
     }
   ]
 }
