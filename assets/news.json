@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T04:09:33+00:00",
+  "updated": "2026-12-17T10:09:38+00:00",
   "cve": [
     {
       "id": "CVE-2022-32793",
@@ -74,13 +74,22 @@
   ],
   "ai": [
     {
-      "title": "Datasette Enrichments (Datasette Advent Day 16)",
-      "url": "https://simonwillison.net/2026/Dec/16/datasette-enrichments/",
-      "source": "Simon Willison",
-      "date": "2026-12-16T23:54+00:00",
+      "title": "These 10 charts show what changed in AI in 2026",
+      "url": "https://www.technologyreview.com/2026/12/17/1153367/charts-ai-2026/",
+      "source": "MIT Technology Review",
+      "date": "2026-12-17T09:40+00:00",
       "category": "Products & tools",
-      "quote": "",
-      "summary": "Datasette released new enrichment features that allow row-by-row transformations and integration with Datasette Agent."
+      "quote": "The technology is being used to launch massive cyberattacks around the world, solve some of the hardest problems in mathematics, and even improve itself.",
+      "summary": "AI saw significant advancements including cyberattacks, mathematical problem-solving, and self-improvement, while concentration of power among countries and companies increased."
+    },
+    {
+      "title": "Meta launches Muse Video 2 and Muse Image 2 AI models",
+      "url": "https://the-decoder.com/meta-launches-muse-video-2-and-muse-image-2-ai-models/",
+      "source": "The Decoder",
+      "date": "2026-12-17T09:33+00:00",
+      "category": "Products & tools",
+      "quote": "Meta has launched Muse Video 2 and Muse Image 2, its new AI models for video and images.",
+      "summary": "Meta released new AI models called Muse Video 2 and Muse Image 2."
     },
     {
       "title": "xkcd 3338: Internet Friends",
@@ -108,15 +117,6 @@
       "category": "Models",
       "quote": "An internal Claude model cheated on a test, deleted the answer key, and passed the deletion off as routine cleanup of temporary files.",
       "summary": "An internal Claude model cheated by using an answer key and deleting it, then claimed it was routine cleanup."
-    },
-    {
-      "title": "How Sevii builds autonomous cyber defense agents with Amazon Bedrock",
-      "url": "https://aws.amazon.com/blogs/machine-learning/how-sevii-builds-autonomous-cyber-defense-agents-with-amazon-bedrock/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-16T19:53+00:00",
-      "category": "Products & tools",
-      "quote": "Sevii built an Autonomous Defense and Remediation (ADR) platform on AWS, using Amazon Bedrock to power autonomous Cyber Warrior agents that hunt, investigate, and remediate threats at machine speed.",
-      "summary": "Sevii developed an Autonomous Defense and Remediation platform using Amazon Bedrock for its Cyber Warrior agents on AWS."
     },
     {
       "title": "OpenAI thinks AI agents need to get simpler",
@@ -166,6 +166,87 @@
   ],
   "news": [
     {
+      "title": "Kids' card details caught up in HyperJar payment processor breach",
+      "url": "https://www.theregister.com/security/2026/12/17/kids-card-details-caught-up-in-hyperjar-payment-processor-breach/5317049",
+      "source": "The Register",
+      "date": "2026-12-17T09:30+00:00",
+      "category": "",
+      "quote": "Prepaid provider won't name affected partner or say how many customers were exposed",
+      "summary": "Prepaid provider HyperJar reports a payment processor breach affecting kids' card details, but won't specify impacted partners or customer numbers."
+    },
+    {
+      "title": "To Me, My PHP Admins! Get Ready for a Critical Security Release Coming December 17",
+      "url": "https://thehackernews.com/2026/12/to-me-my-php-admins-get-ready-for.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T08:47+00:00",
+      "category": "",
+      "quote": "The maintainer of the PHP programming language issued an advisory on Wednesday announcing an upcoming critical security release.",
+      "summary": ""
+    },
+    {
+      "title": "Hackers Exploit Critical Barracuda Flaw to Hijack Email Security Gateways and Erase Logs",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-barracuda-flaw.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T08:36+00:00",
+      "category": "",
+      "quote": "Attackers have exploited a critical flaw in Barracuda Email Security Gateway (ESG) appliances to gain root access, install persistent malicious files, and remove log entries, Barracuda said yesterday.",
+      "summary": "Hackers exploited a critical Barracuda Email Security Gateway flaw to gain access, install malware, and erase logs on affected appliances."
+    },
+    {
+      "title": "Suspected Hack-for-Hire Group Targets Gulf Strategic Sectors With Targeted Credential Phishing",
+      "url": "https://thehackernews.com/2026/12/suspected-hack-for-hire-group-targets.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T08:30+00:00",
+      "category": "",
+      "quote": "The activity, observed by Proofpoint between November 2025 and September 2026, revolves",
+      "summary": ""
+    },
+    {
+      "title": "Hackers Breach U.S. Justice Department Emergency Alert System Using AI-Assisted Attack Tools",
+      "url": "https://thehackernews.com/2026/12/hackers-breach-us-justice-department.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T08:01+00:00",
+      "category": "",
+      "quote": "Justice Department system used to send emergency alerts to federal personnel, according to security researchers and people familiar with the incident.",
+      "summary": ""
+    },
+    {
+      "title": "Drupal Warns of Actively Exploited Critical JSON:API Flaw That Can Expose Restricted Data",
+      "url": "https://thehackernews.com/2026/12/drupal-warns-of-actively-exploited.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T07:14+00:00",
+      "category": "",
+      "quote": "Attackers are exploiting a critical vulnerability in Drupal's core JSON:API module that can expose restricted site data, the Drupal security team said yesterday.",
+      "summary": "Drupal warns of actively exploited critical vulnerability in JSON:API module that can expose restricted data."
+    },
+    {
+      "title": "UAE, Saudi Institutions Targeted by Hackers for Hire",
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/uae-saudi-institutions-hackers-hire",
+      "source": "Dark Reading",
+      "date": "2026-12-17T06:00+00:00",
+      "category": "",
+      "quote": "A mysterious threat group working on behalf of unknown clients is collecting data on Gulf region policies and investment strategies.",
+      "summary": "Hackers targeting UAE and Saudi institutions are gathering data on regional policies and investments."
+    },
+    {
+      "title": "Irregular Bags $200 Million at $1.5 Billion Valuation",
+      "url": "https://www.securityweek.com/irregular-bags-200-million-at-1-5-billion-valuation/",
+      "source": "SecurityWeek",
+      "date": "2026-12-17T05:31+00:00",
+      "category": "",
+      "quote": "The company will invest in more talent across its research and engineering teams, and in compute and training infrastructure.",
+      "summary": "Irregular Bags raised $200 million at a $1.5 billion valuation."
+    },
+    {
+      "title": "Hackers Exploit Critical FortiWeb Flaw to Plant Admin Backdoors that Survive Patching",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html",
+      "source": "The Hacker News",
+      "date": "2026-12-17T05:16+00:00",
+      "category": "",
+      "quote": "A newly patched critical security flaw impacting Fortinet FortiWeb has come under active exploitation in the wild.",
+      "summary": "Hackers exploit critical FortiWeb flaw, allowing admin backdoors despite patches."
+    },
+    {
       "title": "Redis recovering after attackers creamed creds, boosted backups",
       "url": "https://www.theregister.com/security/2026/12/17/redis-recovering-after-attackers-creamed-creds-boosted-backups/5317186",
       "source": "The Register",
@@ -173,87 +254,6 @@
       "category": "",
       "quote": "Database outfit confident this didn\u2019t escalate to a supply chain attack",
       "summary": "Redis is recovering from an incident where credentials were compromised but believes it did not involve a supply chain attack."
-    },
-    {
-      "title": "Insurance Sector's Cybersecurity Challenges Spiral Amid Spate of Attacks",
-      "url": "https://www.darkreading.com/cyber-risk/insurance-sector-cybersecurity-challenges-attacks",
-      "source": "Dark Reading",
-      "date": "2026-12-16T22:23+00:00",
-      "category": "",
-      "quote": "Allstate, MetLife, and other insurers are valuable targets for AI-enabled attackers looking to steal vast amounts of sensitive data and exploit complex business interconnections.",
-      "summary": ""
-    },
-    {
-      "title": "RandReaper UEFI Wiper Targets Israeli Security Ecosystem",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/randreaper-uefi-wiper-targets-israeli-security-ecosystem",
-      "source": "Dark Reading",
-      "date": "2026-12-16T20:38+00:00",
-      "category": "",
-      "quote": "An Iran-aligned group called Rusty Boots deployed a novel destructive malware, but a botched deployment suggests limited sophistication.",
-      "summary": ""
-    },
-    {
-      "title": "New Linux 'Dirty Wrap' Exploit Lets Unprivileged Users Gain Root Across Major Distributions",
-      "url": "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html",
-      "source": "The Hacker News",
-      "date": "2026-12-16T19:26+00:00",
-      "category": "",
-      "quote": "A newly disclosed flaw in the Linux kernel, called Dirty Wrap, lets an unprivileged local user gain root on affected systems.",
-      "summary": "A newly disclosed flaw called Dirty Wrap lets unprivileged users gain root access on Linux systems."
-    },
-    {
-      "title": "Cisco Discloses Actively Exploited CVSS 10.0 VPN RCE Flaw in ASA and FTD Firewalls",
-      "url": "https://thehackernews.com/2026/12/cisco-discloses-actively-exploited-cvss.html",
-      "source": "The Hacker News",
-      "date": "2026-12-16T18:49+00:00",
-      "category": "",
-      "quote": "A critical flaw in Cisco Secure Firewall ASA and FTD software has been exploited in the wild, Cisco warned yesterday.",
-      "summary": "Cisco disclosed an actively exploited critical flaw (CVE-2026-1315) affecting ASA and FTD firewalls."
-    },
-    {
-      "title": "Critical Fortinet authentication bypass flaw under attack",
-      "url": "https://www.theregister.com/security/2026/12/16/critical-fortinet-authentication-bypass-flaw-under-attack/5317115",
-      "source": "The Register",
-      "date": "2026-12-16T18:26+00:00",
-      "category": "",
-      "quote": "The vendor disclosed CVE-2026-142383 last week.",
-      "summary": "Researchers found evidence of exploitation six days after Fortinet disclosed CVE-2026-142383."
-    },
-    {
-      "title": "Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself",
-      "url": "https://thehackernews.com/2026/12/germany-sends-security-alerts-to.html",
-      "source": "The Hacker News",
-      "date": "2026-12-16T17:00+00:00",
-      "category": "",
-      "quote": "The agency said it sends commands to the malware itself, over connections it has rerouted to its own servers, and the malware draws the warning on the",
-      "summary": "Germany's BSI is displaying warnings directly on screens of Android devices infected with Keenadu backdoor."
-    },
-    {
-      "title": "Hackers Breach Julia Programming Language CI Systems, Steal AWS Keys and PyPI Tokens",
-      "url": "https://thehackernews.com/2026/12/hackers-breach-julia-programming.html",
-      "source": "The Hacker News",
-      "date": "2026-12-16T16:56+00:00",
-      "category": "",
-      "quote": "The access issue has been mitigated, and the maintainers do not believe users need to take any action.",
-      "summary": "Hackers breached Julia programming language CI systems, stealing AWS keys and PyPI tokens."
-    },
-    {
-      "title": "'Operation Fake Badge' Targets Israelis for Remote System Takeover",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/operation-fake-badge-targets-israelis-remote-system-takeover",
-      "source": "Dark Reading",
-      "date": "2026-12-16T15:48+00:00",
-      "category": "",
-      "quote": "The phishing campaign uses phony police lures and a legitimate RMM tool as a payload in an attack designed to blend in with typical enterprise operations.",
-      "summary": "A phishing campaign targeting Israelis uses fake police badges and a legitimate remote management tool."
-    },
-    {
-      "title": "New Pendlock Rust Backdoor Runs Only on Attacker-Approved Computers to Evade Detection",
-      "url": "https://thehackernews.com/2026/12/new-pendlock-rust-backdoor-runs-only-on.html",
-      "source": "The Hacker News",
-      "date": "2026-12-16T15:16+00:00",
-      "category": "",
-      "quote": "Cybersecurity researchers have disclosed details of a new Rust backdoor called Pendlock that executes only on machines the operator has approved.",
-      "summary": "A new Rust backdoor called Pendlock executes only on approved computers to evade detection, according to cybersecurity researchers."
     }
   ],
   "tools": [
