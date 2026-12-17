@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T22:09:28+00:00",
+  "updated": "2026-12-17T04:09:33+00:00",
   "cve": [
     {
       "id": "CVE-2022-32793",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "Datasette Enrichments (Datasette Advent Day 16)",
+      "url": "https://simonwillison.net/2026/Dec/16/datasette-enrichments/",
+      "source": "Simon Willison",
+      "date": "2026-12-16T23:54+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "Datasette released new enrichment features that allow row-by-row transformations and integration with Datasette Agent."
+    },
+    {
+      "title": "xkcd 3338: Internet Friends",
+      "url": "https://simonwillison.net/2026/Dec/16/xkcd-3338-internet-friends/",
+      "source": "Simon Willison",
+      "date": "2026-12-16T22:17+00:00",
+      "category": "Research",
+      "quote": "",
+      "summary": "xkcd released comic 3338 titled \"Internet Friends."
+    },
+    {
       "title": "Build agentic customer research workflows with AWS Quick and Listen Labs",
       "url": "https://aws.amazon.com/blogs/machine-learning/build-agentic-customer-research-workflows-with-aws-quick-and-listen-labs/",
       "source": "AWS Machine Learning",
@@ -81,15 +99,6 @@
       "category": "Research",
       "quote": "Connect the Listen Labs MCP server to AWS Quick to run customer research from goal to findings in one conversation.",
       "summary": ""
-    },
-    {
-      "title": "Google scraps plan to force schools to allow AI summaries to use search",
-      "url": "https://www.theverge.com/policy/1057620/google-search-ai-schools-ftc",
-      "source": "The Verge AI",
-      "date": "2026-12-16T20:13+00:00",
-      "category": "Research",
-      "quote": "Google has reversed its policy requiring AI overviews and other features in school-focused products in a settlement with the Federal Trade Commission (FTC).",
-      "summary": "Google scrapped its plan to force AI summaries on schools as part of a settlement with the FTC."
     },
     {
       "title": "An internal Claude model cheated with an answer key and deleted the file to hide its tracks",
@@ -108,15 +117,6 @@
       "category": "Products & tools",
       "quote": "Sevii built an Autonomous Defense and Remediation (ADR) platform on AWS, using Amazon Bedrock to power autonomous Cyber Warrior agents that hunt, investigate, and remediate threats at machine speed.",
       "summary": "Sevii developed an Autonomous Defense and Remediation platform using Amazon Bedrock for its Cyber Warrior agents on AWS."
-    },
-    {
-      "title": "Russia lured foreigners to fight in Ukraine using Silicon Valley's AI tools",
-      "url": "https://arstechnica.com/ai/2026/12/russia-used-anthropic-openai-and-meta-tools-to-recruit-foreigners-for-putins-war/",
-      "source": "Ars Technica",
-      "date": "2026-12-16T18:47+00:00",
-      "category": "Products & tools",
-      "quote": "US tech firms found Russian recruiters using their AI and social media tools.",
-      "summary": ""
     },
     {
       "title": "OpenAI thinks AI agents need to get simpler",
@@ -165,6 +165,24 @@
     }
   ],
   "news": [
+    {
+      "title": "Redis recovering after attackers creamed creds, boosted backups",
+      "url": "https://www.theregister.com/security/2026/12/17/redis-recovering-after-attackers-creamed-creds-boosted-backups/5317186",
+      "source": "The Register",
+      "date": "2026-12-17T03:56+00:00",
+      "category": "",
+      "quote": "Database outfit confident this didn\u2019t escalate to a supply chain attack",
+      "summary": "Redis is recovering from an incident where credentials were compromised but believes it did not involve a supply chain attack."
+    },
+    {
+      "title": "Insurance Sector's Cybersecurity Challenges Spiral Amid Spate of Attacks",
+      "url": "https://www.darkreading.com/cyber-risk/insurance-sector-cybersecurity-challenges-attacks",
+      "source": "Dark Reading",
+      "date": "2026-12-16T22:23+00:00",
+      "category": "",
+      "quote": "Allstate, MetLife, and other insurers are valuable targets for AI-enabled attackers looking to steal vast amounts of sensitive data and exploit complex business interconnections.",
+      "summary": ""
+    },
     {
       "title": "RandReaper UEFI Wiper Targets Israeli Security Ecosystem",
       "url": "https://www.darkreading.com/cyberattacks-data-breaches/randreaper-uefi-wiper-targets-israeli-security-ecosystem",
@@ -236,27 +254,18 @@
       "category": "",
       "quote": "Cybersecurity researchers have disclosed details of a new Rust backdoor called Pendlock that executes only on machines the operator has approved.",
       "summary": "A new Rust backdoor called Pendlock executes only on approved computers to evade detection, according to cybersecurity researchers."
-    },
-    {
-      "title": "Privacy Is Hard. NIST Updates Framework to Make It Easier",
-      "url": "https://www.darkreading.com/data-privacy/privacy-hard-nist-update-framework-help",
-      "source": "Dark Reading",
-      "date": "2026-12-16T14:46+00:00",
-      "category": "",
-      "quote": "Rapid adoption of artificial intelligence (AI) has introduced data privacy risks that many organizations are still unprepared to handle.",
-      "summary": "NIST updates framework to address data privacy risks from AI adoption."
-    },
-    {
-      "title": "Recently Patched FortiWeb Vulnerability Comes Under Attack",
-      "url": "https://www.securityweek.com/recently-patched-fortiweb-vulnerability-comes-under-attack/",
-      "source": "SecurityWeek",
-      "date": "2026-12-16T14:22+00:00",
-      "category": "",
-      "quote": "Hackers are exploiting CVE-2026-142383 to plant FortiWeb admin accounts, steal TLS keys and stored credentials, and pivot internally.",
-      "summary": "Hackers exploit recently patched FortiWeb vulnerability to gain admin access, steal credentials, and pivot internally."
     }
   ],
   "tools": [
+    {
+      "title": "The Future of OAuth Threats",
+      "url": "https://unit42.paloaltonetworks.com/future-of-oauth-threats/",
+      "source": "Unit 42",
+      "date": "2026-12-16T23:00+00:00",
+      "category": "",
+      "quote": "Static OAuth tokens leave AI agents vulnerable to prompt injection hijacks.",
+      "summary": "Static OAuth tokens expose AI agents to prompt injection attacks, according to Unit 42's analysis."
+    },
     {
       "title": "Bridging PR and cyber research with Blake Thompson Heuer",
       "url": "https://blog.talosintelligence.com/bridging-pr-and-cyber-research-with-blake-thompson-heuer/",
@@ -337,15 +346,6 @@
       "category": "",
       "quote": "Cisco Talos is tracking the out-of-band (OOB) disclosure of CVE-2026-105519, affecting Microsoft IIS.",
       "summary": "Microsoft released an update to address the CVE-2026-105519 vulnerability in Microsoft IIS."
-    },
-    {
-      "title": "NemesIIS (CVE-2026-142748): Remote code execution in IIS",
-      "url": "https://securitylabs.datadoghq.com/articles/nemesiis-exploitation-and-detection/",
-      "source": "Datadog Security Labs",
-      "date": "2026-12-11T00:00+00:00",
-      "category": "",
-      "quote": "We investigated CVE-2026-142748, a RCE vulnerability affecting systems running IIS and ASP.NET, and explain how to detect and remediate it.",
-      "summary": "A remote code execution vulnerability (CVE-2026-142748) was identified in IIS and ASP.NET, with detection and remediation methods provided."
     }
   ],
   "ideas": [
@@ -356,7 +356,7 @@
       "date": "2026-12-16T20:20+00:00",
       "category": "",
       "quote": "Recently news broke about cryptographic weaknesses , discovered independently by OpenAI and Anthropic.",
-      "summary": ""
+      "summary": "OpenAI and Anthropic found cryptographic weaknesses and are increasing safeguards, while others upgrade to stronger algorithms."
     },
     {
       "title": "Introducing Pwned Rewind: Your Data Breach History in Review",
@@ -448,7 +448,25 @@
       "date": "2026-12-16T17:00+00:00",
       "category": "",
       "quote": "TL;DR \u2013 From discovering BloodHound at DEF CON 24 to finding unexpected attack paths and watching the tool evolve, Scottie Austin (a.k.a, Checkymander) reflects on 10 years of BloodHound and the community behind it.",
-      "summary": ""
+      "summary": "Scottie Austin reflects on 10 years of developing and evolving BloodHound for Active Directory security."
+    },
+    {
+      "title": "Thank You, Johannes: Twenty-Five Years of ISC Diaries",
+      "url": "https://isc.sans.edu/diary/rss/33632",
+      "source": "SANS ISC",
+      "date": "2026-12-16T15:38+00:00",
+      "category": "",
+      "quote": "I'm back on handler duty today for a reason.",
+      "summary": "Dr. Johannes Ullrich, SANS.edu's Dean of Research, is retiring on December 31; colleagues gathered to express gratitude."
+    },
+    {
+      "title": "Who Can Pull the Plug on December 24?",
+      "url": "https://isc.sans.edu/diary/rss/33628",
+      "source": "SANS ISC",
+      "date": "2026-12-16T00:11+00:00",
+      "category": "",
+      "quote": "In eight days, many of the people who normally make the hard calls will be somewhere else.",
+      "summary": "Many decision-makers will be absent for key dates starting December 24."
     },
     {
       "title": "Introducing macOS Offensive Security Tradecraft",
@@ -458,6 +476,42 @@
       "category": "",
       "quote": "TL;DR: macOS Offensive Security Tradecraft is a new on-demand course covering how to assess and attack macOS environments using adversary tradecraft drawn from SpecterOps client engagements.",
       "summary": "SpecterOps introduces a new on-demand course, macOS Offensive Security Tradecraft, to assess and attack macOS environments."
+    },
+    {
+      "title": "Apple Patches December 2026",
+      "url": "https://isc.sans.edu/diary/rss/33626",
+      "source": "SANS ISC",
+      "date": "2026-12-15T13:33+00:00",
+      "category": "",
+      "quote": "Apple today released another update across its entire OS ecosystem.",
+      "summary": "Apple released an update fixing 331 vulnerabilities in its operating systems."
+    },
+    {
+      "title": "Multiple Stages Phishing with Lure Stored in an HTML",
+      "url": "https://isc.sans.edu/diary/rss/33622",
+      "source": "SANS ISC",
+      "date": "2026-12-14T06:30+00:00",
+      "category": "",
+      "quote": "Here is an interesting phishing email that I received a couple of days ago.",
+      "summary": "A phishing email masquerading as a December salary bonus contained an HTML file stealing credentials."
+    },
+    {
+      "title": "ArtexPot: Defensive Deception",
+      "url": "https://isc.sans.edu/diary/rss/33618",
+      "source": "SANS ISC",
+      "date": "2026-12-13T15:02+00:00",
+      "category": "",
+      "quote": "ARTEX illustrates the emergence of AI-orchestrated intrusion activity, in which reconnaissance, exploitation, and follow-on decisions can be coordinated with limited human intervention.",
+      "summary": ""
+    },
+    {
+      "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\"",
+      "url": "https://isc.sans.edu/diary/rss/33616",
+      "source": "SANS ISC",
+      "date": "2026-12-11T18:57+00:00",
+      "category": "",
+      "quote": "We decided to move the Infocon back to \"Green\".",
+      "summary": "Infocon status has been changed from Yellow back to Green following the resolution of NemesIIS and IIS2Bleed issues."
     },
     {
       "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
@@ -476,60 +530,6 @@
       "category": "",
       "quote": "",
       "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
-    },
-    {
-      "title": "Introducing Attack Path Management for HashiCorp Vault",
-      "url": "https://specterops.io/blog/2026/12/08/introducing-attack-path-management-for-hashicorp-vault/",
-      "source": "SpecterOps",
-      "date": "2026-12-08T13:00+00:00",
-      "category": "",
-      "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
-      "summary": ""
-    },
-    {
-      "title": "Introducing the OpenGraph PingOne Extension",
-      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
-      "source": "SpecterOps",
-      "date": "2026-12-08T13:00+00:00",
-      "category": "",
-      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
-      "summary": ""
-    },
-    {
-      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
-      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
-      "source": "SpecterOps",
-      "date": "2026-12-07T13:00+00:00",
-      "category": "",
-      "quote": "The AWS extension is now generally available on the BloodHound platform.",
-      "summary": ""
-    },
-    {
-      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-06T15:46+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Seven days of scans, probes, and traffic hit a web server."
-    },
-    {
-      "title": "2026-12-01: Pcap of DowntheDRAIN infostealer infection from Macfinger ClickFix campaign",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-06T15:44+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Pcap shows DowntheDRAIN infostealer infection in Macfinger ClickFix campaign."
-    },
-    {
-      "title": "Trinitite",
-      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
-      "source": "Didier Stevens",
-      "date": "2026-12-05T00:00+00:00",
-      "category": "",
-      "quote": "I bought a very small piece of trinitite.",
-      "summary": ""
     }
   ]
 }
