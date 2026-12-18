@@ -1,140 +1,140 @@
 {
-  "updated": "2026-12-18T16:09:32+00:00",
+  "updated": "2026-12-18T22:09:39+00:00",
   "cve": [
     {
-      "id": "CVE-2026-151754",
-      "product": "Barracuda Networks Email Security Gateway (ESG)",
-      "name": "Barracuda Email Security Gateway OS Command Injection Vulnerability",
-      "added": "2026-12-17",
-      "desc": "Barracuda Email Security Gateway (ESG) contains an OS command injection vulnerability that allows an unauthenticated remote attacker with access to the web interface to execute arbitrary operating system commands. Successful exploitation ma"
+      "id": "CVE-2026-152070",
+      "product": "Acronis Acronis Backup",
+      "name": "Acronis Backup Improper Authorization Vulnerability",
+      "added": "2026-12-18",
+      "desc": "Acronis Backup plugin for cPanel & WHM contains an improper authorization vulnerability in the system log collectioon that allows for local privilege escalation."
     },
     {
-      "id": "CVE-2026-154269",
-      "product": "Drupal Core",
-      "name": "Drupal Core Missing Authorization Vulnerability",
-      "added": "2026-12-17",
-      "desc": "Drupal Core contains a missing authorization vulnerability in the JSON:API component that does not sufficiently enforce access restrictions on certain data and values. An unauthenticated remote attacker could exploit this vulnerability to a"
+      "id": "CVE-2026-152079",
+      "product": "Acronis Acronis Backup",
+      "name": "Acronis Backup OS Command Injection Vulnerability",
+      "added": "2026-12-18",
+      "desc": "Acronis Backup plugin for cPanel & WHM contains an OS command injection vulnerability that allows for local privilege escalation."
     },
     {
-      "id": "CVE-2026-133146",
-      "product": "Ping Identity PingAM",
-      "name": "Ping Identity PingAM Incomplete List of Disallowed Inputs Vulnerability",
-      "added": "2026-12-17",
-      "desc": "Ping Identity PingAM contains an incomplete list of disallowed inputs vulnerability that could allow an attacker to register a username matching a reserved identity and gain temporary, unintended elevated access. The issue affects default, "
+      "id": "CVE-2026-146888",
+      "product": "Mitel MiCollab",
+      "name": "Mitel MiCollab OS Command Injection Vulnerability",
+      "added": "2026-12-18",
+      "desc": "Mitel MiCollab contains an OS command injection vulnerability that could allow an unauthenticated remote attacker to execute arbitrary commands on the affected system due to insufficient validation of attacker-controlled input."
     },
     {
-      "id": "CVE-2022-32793",
-      "product": "Apple Multiple Products",
-      "name": "Apple Multiple Products Out-of-Bounds Write Vulnerability",
-      "added": "2026-12-16",
-      "desc": "Apple iOS, iPadOS, macOS, tvOS, and watchOS contain an out-of-bounds write vulnerability in the GPU Drivers component that may allow an application to disclose kernel memory."
+      "id": "CVE-2026-146879",
+      "product": "Mitel MiCollab",
+      "name": "Mitel MiCollab Use of Hard-coded Credentials Vulnerability",
+      "added": "2026-12-18",
+      "desc": "Mitel MiCollab contains a use of hard-coded credentials vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated remote attacker to gain unauthorized access to conferencing functionality due"
     },
     {
-      "id": "CVE-2022-26771",
-      "product": "Apple Multiple Products",
-      "name": "Apple Multiple Products Out-of-Bounds Write Vulnerability",
-      "added": "2026-12-16",
-      "desc": "Apple iOS, iPadOS, watchOS, and tvOS contain a memory corruption vulnerability that could allow a malicious application to execute arbitrary code with kernel privileges. Apple identifies the affected component as IOSurfaceAccelerator."
+      "id": "CVE-2026-146868",
+      "product": "Mitel MiCollab and MiVoice",
+      "name": "Mitel MiCollab and MiVoice Unrestricted Upload of File with Dangerous Type Vulnerability",
+      "added": "2026-12-18",
+      "desc": "Mitel MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI) contain an unrestricted upload of file with dangerous type vulnerability in the MiCollab Client Service component that could allow an authenticated remote attacker to "
     },
     {
-      "id": "CVE-2024-3157",
-      "product": "Google Chromium",
-      "name": "Google Chromium Out-of-Bounds Write Vulnerability",
-      "added": "2026-12-16",
-      "desc": "Google Chromium contains an out-of-bounds write vulnerability in the Compositing component that may allow a remote attacker who has compromised the GPU process to potentially perform a sandbox escape via specific UI gestures. This vulnerabi"
+      "id": "CVE-2026-146859",
+      "product": "Mitel MiCollab",
+      "name": "Mitel MiCollab OS Command Injection Vulnerability",
+      "added": "2026-12-18",
+      "desc": "Mitel MiCollab contains an OS command injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated remote attacker with administrative privileges to execute arbitrary commands within the"
     },
     {
-      "id": "CVE-2026-120017",
-      "product": "SAP NetWeaver AS ABAP and ABAP Platform",
-      "name": "SAP NetWeaver AS ABAP and ABAP Platform Improper Verification of Cryptographic Signature Vulnerability",
-      "added": "2026-12-16",
-      "desc": "SAP NetWeaver AS ABAP and ABAP Platform contain an improper verification of cryptographic signature vulnerability that, under certain configurations, could allow an unauthenticated attacker to bypass authentication and impersonate users, in"
+      "id": "CVE-2026-146857",
+      "product": "Mitel MiCollab",
+      "name": "Mitel MiCollab SQL Injection Vulnerability",
+      "added": "2026-12-18",
+      "desc": "Mitel MiCollab contains a SQL injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated remote attacker with administrative privileges to conduct a SQL injection attack due to insuffi"
     },
     {
-      "id": "CVE-2025-29927",
-      "product": "Vercel Next.js",
-      "name": "Vercel Next.js Improper Authorization Vulnerability",
-      "added": "2026-12-16",
-      "desc": "\"Vercel Next.js contains an improper authorization vulnerability that could allow an attacker to bypass authorization checks when an application relies on Next.js middleware to enforce them. This could allow unauthorized access to protected"
+      "id": "CVE-2026-155117",
+      "product": "Mitel MiCollab",
+      "name": "Mitel MiCollab Untrusted Search Path Vulnerability",
+      "added": "2026-12-18",
+      "desc": "Mitel MiCollab contains an untrusted search path vulnerability in the NuPoint Unified Messaging (NPM) component that could allow an authenticated local attacker to execute arbitrary commands with elevated privileges due to improper validati"
     },
     {
-      "id": "CVE-2026-86934",
-      "product": "Claris FileMaker Server",
-      "name": "Claris FileMaker Server Authorization Bypass Through User-Controlled Key Vulnerability",
-      "added": "2026-12-16",
-      "desc": "Claris FileMaker Server contains an authorization bypass vulnerability that could allow a request containing an extended privilege header to bypass the disabled Custom Web Publishing with XML setting and access the XML Web Publishing interf"
+      "id": "CVE-2026-155111",
+      "product": "Mitel MiCollab",
+      "name": "Mitel MiCollab Initialization of a Resource with an Insecure Default Vulnerability",
+      "added": "2026-12-18",
+      "desc": "Mitel MiCollab contains an initialization of a resource with an insecure default vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated attacker to execute pre-staged malicious content due"
     },
     {
-      "id": "CVE-2026-58072",
-      "product": "Veeam Service Provider Console",
-      "name": "Veeam Service Provider Console Path Traversal Vulnerability",
-      "added": "2026-12-16",
-      "desc": "Veeam Service Provider Console contains a path traversal vulnerability that could allow an attacker to write arbitrary files to the management server, potentially resulting in remote code execution."
+      "id": "CVE-2026-155112",
+      "product": "Mitel MiCollab",
+      "name": "Mitel MiCollab OS Command Injection Vulnerability",
+      "added": "2026-12-18",
+      "desc": "Mitel MiCollab contains an OS command injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated attacker to execute arbitrary commands within the context of the system due to insuffic"
     }
   ],
   "ai": [
     {
-      "title": "UK Parliament isn't letting Anthropic off the hook over that redacted METR report",
-      "url": "https://the-decoder.com/uk-parliament-isnt-letting-anthropic-off-the-hook-over-that-redacted-metr-report/",
+      "title": "Microsoft moves up its quantum-safe encryption deadline to the end of 2027, citing AI risks",
+      "url": "https://the-decoder.com/microsoft-moves-up-its-quantum-safe-encryption-deadline-to-the-end-of-2027-citing-ai-risks/",
       "source": "The Decoder",
-      "date": "2026-12-18T15:10+00:00",
-      "category": "Models",
-      "quote": "The UK Parliament is stepping up pressure on Anthropic over METR's redacted safety report.",
-      "summary": "UK Parliament presses Anthropic over redacted METR safety report, demanding access and testimony."
-    },
-    {
-      "title": "Personal AI agents stumble on social cues and honesty in Scale Labs' new PSI Bench tests",
-      "url": "https://the-decoder.com/personal-ai-agents-stumble-on-social-cues-and-honesty-in-scale-labs-new-psi-bench-tests/",
-      "source": "The Decoder",
-      "date": "2026-12-18T13:22+00:00",
-      "category": "Models",
-      "quote": "Scale Labs uses PSI Bench to test how well AI agents handle real everyday tasks over days and weeks, from calendars to group chats.",
-      "summary": "Scale Labs' PSI Bench tests found that AI agents struggled with social cues and honesty, solving only about 52 percent of tasks."
-    },
-    {
-      "title": "Meta's new voice model keeps talking while a text model does the heavy lifting",
-      "url": "https://the-decoder.com/metas-new-voice-model-keeps-talking-while-a-text-model-does-the-heavy-lifting/",
-      "source": "The Decoder",
-      "date": "2026-12-18T11:05+00:00",
-      "category": "Research",
-      "quote": "Developers can now use Muse Realtime Voice, the voice model behind the speech features in Meta's AI agent Muse.",
-      "summary": "Meta introduced a new voice model called Muse Realtime Voice for its AI agent Muse."
-    },
-    {
-      "title": "Nous Research launches Hermes Mobile for iPhone and Android, but app store subscribers pay about 50 percent more",
-      "url": "https://the-decoder.com/nous-research-launches-hermes-mobile-for-iphone-and-android-but-app-store-subscribers-pay-about-50-percent-more/",
-      "source": "The Decoder",
-      "date": "2026-12-18T10:03+00:00",
-      "category": "Research",
-      "quote": "Nous Research has launched an official app for its open-source Hermes agent on iPhone, iPad, and Android.",
-      "summary": "Nous Research launched Hermes Mobile for iPhone, iPad, and Android, with app store subscriptions costing about 50 percent more than web subscriptions."
-    },
-    {
-      "title": "Google will ban AI agents from accessing its ad platforms starting in January 2027",
-      "url": "https://the-decoder.com/google-will-ban-ai-agents-from-accessing-its-ad-platforms-starting-in-january-2027/",
-      "source": "The Decoder",
-      "date": "2026-12-18T08:55+00:00",
-      "category": "Products & tools",
-      "quote": "Starting in January 2027, Google will prohibit AI agents and autonomous browsers from accessing its ad platforms without permission.",
-      "summary": "Google bans AI agents from accessing its ad platforms starting January 2027."
-    },
-    {
-      "title": "Suspected AI-powered cyberattacks continue to hit the private sector and US government",
-      "url": "https://the-decoder.com/suspected-ai-powered-cyberattacks-continue-to-hit-the-private-sector-and-us-government/",
-      "source": "The Decoder",
-      "date": "2026-12-17T19:25+00:00",
+      "date": "2026-12-18T19:14+00:00",
       "category": "Security & safety",
-      "quote": "US insurer Allstate attributes weeks of IT disruptions to suspected AI-powered cyberattacks that hit customer service and new business.",
+      "quote": "Microsoft has moved up its deadline for switching critical products and services to quantum-safe encryption from 2029 to the end of 2027, citing recent findings that AI can find new ways to attack today's encryption.",
       "summary": ""
     },
     {
-      "title": "LG announces \"AI sidekick\" software for its 2027 monitors",
-      "url": "https://arstechnica.com/gadgets/2026/12/lg-announces-ai-sidekick-software-for-its-2027-monitors/",
-      "source": "Ars Technica",
-      "date": "2026-12-17T19:18+00:00",
+      "title": "Introducing GLM 5.4 on Amazon Bedrock",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-glm-5-4-on-amazon-bedrock/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-18T19:10+00:00",
       "category": "Products & tools",
-      "quote": "With AIbyME, the new monitors can have an area dedicated to a chatbot.",
-      "summary": ""
+      "quote": "GLM 5.4, the latest flagship model from Z.ai, is now available on Amazon Bedrock.",
+      "summary": "GLM 5.4, a new model from Z.ai, is now accessible via Amazon Bedrock."
+    },
+    {
+      "title": "Set numeric targets in Amazon SageMaker AI inference recommendations",
+      "url": "https://aws.amazon.com/blogs/machine-learning/set-numeric-targets-in-amazon-sagemaker-ai-inference-recommendations/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-18T18:44+00:00",
+      "category": "Research",
+      "quote": "Amazon SageMaker AI inference recommendations now support numeric performance targets.",
+      "summary": "Amazon SageMaker now allows setting specific numeric targets for AI inference recommendations."
+    },
+    {
+      "title": "Google launches Gemini Helium, a fast new AI model for everyday work and AI agents",
+      "url": "https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/",
+      "source": "The Decoder",
+      "date": "2026-12-18T18:34+00:00",
+      "category": "Models",
+      "quote": "Google has launched Gemini Helium, a faster, cheaper AI model for coding, routine workflows, and AI agents that work in parallel.",
+      "summary": "Google launched Gemini Helium, a faster AI model for coding and workflows at lower costs."
+    },
+    {
+      "title": "Understanding AI agent costs: Agent-level cost visibility with Amazon Bedrock AgentCore",
+      "url": "https://aws.amazon.com/blogs/machine-learning/understanding-ai-agent-costs-agent-level-cost-visibility-with-amazon-bedrock-agentcore/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-18T18:17+00:00",
+      "category": "Products & tools",
+      "quote": "AI agents choose their execution paths at runtime, which makes their costs hard to predict.",
+      "summary": "A new feature in Amazon Bedrock AgentCore allows users to track and attribute costs associated with AI agent executions."
+    },
+    {
+      "title": "Drone swarm talks like dolphins to hide military comms while hunting subs",
+      "url": "https://arstechnica.com/ai/2026/12/drone-swarm-talks-like-dolphins-to-hide-military-comms-while-hunting-subs/",
+      "source": "Ars Technica",
+      "date": "2026-12-18T17:59+00:00",
+      "category": "Research",
+      "quote": "Europe buys Greyshark drones to guard subsea Internet cables, map naval mines.",
+      "summary": "Europe purchases Greyshark drones to protect submarine Internet cables and detect naval mines."
+    },
+    {
+      "title": "GPT-Live-1.2 lets ChatGPT see, hear, and speak at the same time",
+      "url": "https://the-decoder.com/gpt-live-1-2-lets-chatgpt-see-hear-and-speak-at-the-same-time/",
+      "source": "The Decoder",
+      "date": "2026-12-18T17:43+00:00",
+      "category": "Models",
+      "quote": "OpenAI has replaced its Advanced Voice Mode with GPT-Live-1.2, a voice model that natively processes live video.",
+      "summary": "OpenAI released GPT-Live-1.2, allowing ChatGPT to process live video and respond in real time."
     },
     {
       "title": "Mapping the AI Evaluation Ecosystem: Expertise, Access and Openness",
@@ -166,6 +166,69 @@
   ],
   "news": [
     {
+      "title": "Hackers Hit 2 Polish Energy Companies, Cause Disruption",
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/hackers-hit-2-polish-energy-companies-disruption",
+      "source": "Dark Reading",
+      "date": "2026-12-18T21:36+00:00",
+      "category": "",
+      "quote": "Governments are warning that major attacks on critical infrastructure targets like Poland's will grow more and more common in the AI era.",
+      "summary": "Hackers disrupted operations at two Polish energy companies."
+    },
+    {
+      "title": "State Department takes systems offline amid cybersecurity investigation",
+      "url": "https://arstechnica.com/gadgets/2026/12/state-department-takes-systems-offline-amid-cybersecurity-investigation/",
+      "source": "Ars Technica",
+      "date": "2026-12-18T20:48+00:00",
+      "category": "",
+      "quote": "The shutdown comes amid active exploitation of a critical Windows flaw.",
+      "summary": "The State Department took systems offline during a cybersecurity investigation into an ongoing exploit of a critical Windows vulnerability."
+    },
+    {
+      "title": "Max-Severity Cisco, Barracuda Edge Device Flaws Under Attack",
+      "url": "https://www.darkreading.com/perimeter/max-severity-cisco-barracuda-edge-device-flaws-under-attack",
+      "source": "Dark Reading",
+      "date": "2026-12-18T18:38+00:00",
+      "category": "",
+      "quote": "Organizations need to patch or replace their edge devices quickly to protect against exploitation of the bugs, now listed in CISA's Known Exploited Vulnerabilities catalog.",
+      "summary": "Organizations must patch or replace edge devices to address severe vulnerabilities, per CISA."
+    },
+    {
+      "title": "Five charged with selling US security clearances to fed jobseekers for as much as $3,500 a pop",
+      "url": "https://www.theregister.com/security/2026/12/18/five-charged-with-selling-us-security-clearances-to-fed-jobseekers-for-as-much-as-3500-a-pop/5317773",
+      "source": "The Register",
+      "date": "2026-12-18T18:06+00:00",
+      "category": "",
+      "quote": "Around 240 allegedly used their clearances for government work, including 180 working for the Pentagon",
+      "summary": "Five people were charged with selling U.S. security clearances for up to $3,500 each."
+    },
+    {
+      "title": "New Rust-Based SUOMIRAT Backdoor With Worming Capabilities Deployed via ClickFix Attacks",
+      "url": "https://thehackernews.com/2026/12/new-rust-based-suomirat-backdoor-with.html",
+      "source": "The Hacker News",
+      "date": "2026-12-18T17:45+00:00",
+      "category": "",
+      "quote": "ClickFix social engineering lures served on compromised WordPress sites and delivered via the KongTuke traffic distribution system (TDS) are being used to deploy a new Rust-based backdoor called SUOMIRAT.",
+      "summary": "Elastic Security Labs reports a new Rust-based backdoor named SUOMIRAT deployed via ClickFix social engineering lures on compromised WordPress sites."
+    },
+    {
+      "title": "Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-eight-mitel-micollab.html",
+      "source": "The Hacker News",
+      "date": "2026-12-18T17:44+00:00",
+      "category": "",
+      "quote": "The list of exploited vulnerabilities is below - CVE-2026-146888 (CVSS score: 9.0) - A command injection vulnerability in the Audio, Web and",
+      "summary": "Mitel confirmed hackers are exploiting eight vulnerabilities in MiCollab and MiVoice, including critical RCE bugs."
+    },
+    {
+      "title": "A new era of meaner, stealthier payment card skimming attacks is dawning",
+      "url": "https://arstechnica.com/security/2026/12/credit-card-skimmer-attacks-on-e-commerce-sites-are-back-in-a-big-way/",
+      "source": "Ars Technica",
+      "date": "2026-12-18T17:23+00:00",
+      "category": "",
+      "quote": "A raft of reports document that more than 100 sites have been infected in recent weeks.",
+      "summary": "More than 100 websites have been infected with new payment card skimming attacks recently."
+    },
+    {
       "title": "Time to Ownership Is Your Largest Hidden Delay in Reducing Risk",
       "url": "https://www.darkreading.com/cyber-risk/ownership-is-your-largest-hidden-delay-reducing-risk",
       "source": "Dark Reading",
@@ -191,69 +254,6 @@
       "category": "",
       "quote": "A threat actor targeted a 1Password developer, stole their GitHub CLI OAuth token, and used it to download data and push malicious code.",
       "summary": "A threat actor gained access to 1Password's system via a fake job interview and downloaded data, pushing malicious code."
-    },
-    {
-      "title": "1Password to ditch corporate Linux devices after bogus job interview led to breach",
-      "url": "https://www.theregister.com/security/2026/12/18/1password-to-ditch-corporate-linux-devices-after-bogus-job-interview-led-to-breach/5317662",
-      "source": "The Register",
-      "date": "2026-12-18T14:27+00:00",
-      "category": "",
-      "quote": "Password manager's postmortem reveals holes in endpoint security and software release controls",
-      "summary": "1Password will stop using corporate Linux devices following a security breach linked to a job interview."
-    },
-    {
-      "title": "Amid Increasing Attacks, Small Businesses Need More Government Support",
-      "url": "https://www.darkreading.com/cybersecurity-operations/increasing-attacks-small-businesses-government-support",
-      "source": "Dark Reading",
-      "date": "2026-12-18T14:00+00:00",
-      "category": "",
-      "quote": "The G7 Working Group on Cybersecurity says attacks on small and midsize enterprises (SMEs) put supply chains and the great economy at risk.",
-      "summary": "The G7 Working Group on Cybersecurity urges more government support for SMEs facing increased attacks."
-    },
-    {
-      "title": "Microsoft Security Scan Triggered Major Azure Outage",
-      "url": "https://www.securityweek.com/microsoft-security-scan-triggered-major-azure-outage/",
-      "source": "SecurityWeek",
-      "date": "2026-12-18T12:53+00:00",
-      "category": "",
-      "quote": "An internal security scan exposed a dormant Host Agent bug, knocking Azure Storage servers offline across multiple regions.",
-      "summary": "A security scan triggered by Microsoft exposed a bug, causing a major Azure outage affecting Storage servers."
-    },
-    {
-      "title": "Palo Alto Networks Confirms Clutch Security Deal Following Reported $500M Talks",
-      "url": "https://www.securityweek.com/palo-alto-networks-confirms-clutch-security-deal-following-reported-500m-talks/",
-      "source": "SecurityWeek",
-      "date": "2026-12-18T12:20+00:00",
-      "category": "",
-      "quote": "Clutch Security\u2019s AI agent discovery and identity protection capabilities will be integrated into Palo Alto Networks\u2019 Prisma AIRS and Idira platforms.",
-      "summary": ""
-    },
-    {
-      "title": "Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft",
-      "url": "https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html",
-      "source": "The Hacker News",
-      "date": "2026-12-18T12:02+00:00",
-      "category": "",
-      "quote": "LiteLLM is an open-source AI gateway that sits between a company's applications and its AI model providers, holding the keys for those",
-      "summary": "Flaws in LiteLLM proxy allow admin takeover and theft of API keys and other secrets."
-    },
-    {
-      "title": "AI Used to Recover Shredded Documents",
-      "url": "https://www.schneier.com/blog/archives/2026/12/ai-used-to-recover-shredded-documents.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-18T12:02+00:00",
-      "category": "",
-      "quote": "This technology isn\u2019t new, but now it\u2019s commonly available : 6.3 astra can reconstruct shredded documents given just an overhead scan of the shreds.",
-      "summary": "AI technology can now reconstruct shredded documents using overhead scans of the shreds."
-    },
-    {
-      "title": "Three UK councils suffer disruption amid suspected NemesIIS fallout",
-      "url": "https://www.theregister.com/security/2026/12/18/three-uk-councils-suffer-disruption-amid-suspected-nemesiis-fallout/5317639",
-      "source": "The Register",
-      "date": "2026-12-18T11:45+00:00",
-      "category": "",
-      "quote": "South Cambridgeshire restores services while Cambridge and Huntingdonshire work through remaining outages",
-      "summary": "Three UK councils restore services after experiencing temporary disruptions."
     }
   ],
   "tools": [
@@ -265,6 +265,24 @@
       "category": "",
       "quote": "Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them.",
       "summary": "Com-affiliated attackers use enterprise identities and cloud-enabled methods for lateral movement and extortion."
+    },
+    {
+      "title": "Concurrency in the Linux IP stack using RSS and IP fragmentation",
+      "url": "https://projectzero.google/2026/12/linux-ip-concurrency.html",
+      "source": "Project Zero",
+      "date": "2026-12-18T08:00+00:00",
+      "category": "",
+      "quote": "The recent Linux kernel TCP race condition CVE-2026-98432 can be triggered through concurrent processing of incoming packets associated with a single TCP connection.",
+      "summary": ""
+    },
+    {
+      "title": "Oracle24Shell: Pre-authentication RCE in Oracle Database (CVE-2026-127507)",
+      "url": "https://securitylabs.datadoghq.com/articles/oracle24shell-pre-authentication-rce-oracle-database/",
+      "source": "Datadog Security Labs",
+      "date": "2026-12-18T00:00+00:00",
+      "category": "",
+      "quote": "CVE-2026-127507 (Oracle24Shell) is a pre-authentication RCE in Oracle Database XML DB, present since 2002 and fixed in the December 2026 CPU.",
+      "summary": ""
     },
     {
       "title": "Pour one out for our incident response friends",
@@ -328,27 +346,45 @@
       "category": "",
       "quote": "For the latest discoveries in cyber research for the week of 14th December, please download our Threat Intelligence Bulletin.",
       "summary": "Attackers targeted Greek state IT infrastructure, causing the government to shut down online services."
-    },
-    {
-      "title": "Introducing Kangal: Open source macOS forensics for incident response and threat hunting",
-      "url": "https://securitylabs.datadoghq.com/articles/introducing-kangal-open-source-macos-forensics/",
-      "source": "Datadog Security Labs",
-      "date": "2026-12-14T00:00+00:00",
-      "category": "",
-      "quote": "We're open-sourcing Kangal, a complete macOS forensics collector that gets documented triage evidence to investigators in under a minute.",
-      "summary": "Kangal, an open-source macOS forensics tool, has been released for incident response and threat hunting."
-    },
-    {
-      "title": "Pwned as intended: weaponizing documentation at scale",
-      "url": "https://portswigger.net/research/pwned-as-intended",
-      "source": "PortSwigger Research",
-      "date": "2026-12-12T17:00+00:00",
-      "category": "",
-      "quote": "TLDR This research uncovers a series of common infrastructure misconfigurations that lead to severe security vulnerabilities: authentication bypass through Akamai Pragma variable disclosure, platform-",
-      "summary": "Research identifies common infrastructure misconfigurations leading to severe security vulnerabilities."
     }
   ],
   "ideas": [
+    {
+      "title": "The Citizen Lab at 25: Impact Report",
+      "url": "https://citizenlab.ca/cl-25-impact-report/",
+      "source": "The Citizen Lab",
+      "date": "2026-12-18T21:14+00:00",
+      "category": "",
+      "quote": "This report highlights key milestones that have defined the Citizen Lab\u2019s journey since 2001.",
+      "summary": "The Citizen Lab released an impact report highlighting key milestones since its inception in 2001."
+    },
+    {
+      "title": "The Copyright Office Belongs in a Library, Not in the President\u2019s Hands",
+      "url": "https://www.eff.org/deeplinks/2026/12/copyright-office-belongs-library-not-presidents-hands",
+      "source": "EFF",
+      "date": "2026-12-18T20:11+00:00",
+      "category": "",
+      "quote": "Congress has handed the president control over the U.S.",
+      "summary": ""
+    },
+    {
+      "title": "Hostelworld admits breach after guests are hit by WhatsApp booking scam",
+      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/hostelworld-breach-whatsapp-booking-scam",
+      "source": "Graham Cluley",
+      "date": "2026-12-18T18:30+00:00",
+      "category": "",
+      "quote": "Hostelworld has confirmed that hackers accessed guests' names, phone numbers and booking details.",
+      "summary": "Hostelworld confirms a data breach affecting guest names, phone numbers, and booking details, leading to WhatsApp scams."
+    },
+    {
+      "title": "Reclaiming Control: We\u2019ve Launched a Zine!",
+      "url": "https://www.eff.org/deeplinks/2026/12/reclaiming-control-weve-launched-zine",
+      "source": "EFF",
+      "date": "2026-12-18T16:46+00:00",
+      "category": "",
+      "quote": "That might sound like an anachronism at a time when all our essential services are being moved online\u2014but this is exactly why we\u2019re doing it.",
+      "summary": "A zine has been launched to help users protect their privacy online by taking simple steps."
+    },
     {
       "title": "Google, Don\u2019t Stop with Schools. Give Everyone a Choice Over AI in Search.",
       "url": "https://www.eff.org/deeplinks/2026/12/google-dont-stop-schools-give-everyone-choice-over-ai-search",
@@ -402,42 +438,6 @@
       "category": "",
       "quote": "These are genuinely unprecedented times.",
       "summary": "Data breaches have increased significantly, with Australia experiencing a higher incidence than usual."
-    },
-    {
-      "title": "Why Did the Cop Search the Flock ALPR Data? \"Because.\"",
-      "url": "https://www.eff.org/deeplinks/2026/12/why-did-cop-search-flock-alpr-data-because",
-      "source": "EFF",
-      "date": "2026-12-14T22:01+00:00",
-      "category": "",
-      "quote": "The deputy ran six other searches using the misspelling \"becasue.\" When a cop searches Flock ALPR data, they are generally required to leave a description of the reason for the search.",
-      "summary": "A San Joaquin County deputy sheriff searched Flock ALPR data 28 times in 2025, citing \"BECAUSE\" as the reason."
-    },
-    {
-      "title": "John Scott-Railton Testifies Before the European Parliament",
-      "url": "https://citizenlab.ca/john-scott-railton-testifies-before-the-european-parliament/",
-      "source": "The Citizen Lab",
-      "date": "2026-12-14T17:12+00:00",
-      "category": "",
-      "quote": "Senior researcher John Scott-Railton testified before the European Parliament Special Committee on the European Democracy Shield on December 7.",
-      "summary": "John Scott-Railton testified before the European Parliament Special Committee about gaps in the European Democracy Shield."
-    },
-    {
-      "title": "EFF Launches Tool to Help People Take Control of AI",
-      "url": "https://www.eff.org/press/releases/eff-launches-tool-help-people-take-control-ai",
-      "source": "EFF",
-      "date": "2026-12-14T17:00+00:00",
-      "category": "",
-      "quote": "\u201cJust the Links, in true EFF fashion, puts you in control while respecting your privacy,\u201d s aid Rory Mir, EFF\u2019s Director of Open Access and Tech Community Engagement.",
-      "summary": ""
-    },
-    {
-      "title": "Just the Links: Giving You Control Over AI Overviews",
-      "url": "https://www.eff.org/deeplinks/2026/12/just-links-giving-you-control-over-ai-overviews",
-      "source": "EFF",
-      "date": "2026-12-14T17:00+00:00",
-      "category": "",
-      "quote": "You deserve to use search on your own terms.",
-      "summary": "EFF launches Just the Links, a browser extension that blocks AI Overviews on Google and Bing to give users control over their search results."
     }
   ],
   "hands_on": [
