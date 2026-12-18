@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T04:09:35+00:00",
+  "updated": "2026-12-18T10:09:31+00:00",
   "cve": [
     {
       "id": "CVE-2026-151754",
@@ -74,13 +74,40 @@
   ],
   "ai": [
     {
-      "title": "Meta\u2019s massive AI data center is putting Congress\u2019 new permitting law to the test",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1058774/meta-ai-data-center-baaja-permitting-law",
-      "source": "The Verge AI",
-      "date": "2026-12-18T02:01+00:00",
+      "title": "Google will ban AI agents from accessing its ad platforms starting in January 2027",
+      "url": "https://the-decoder.com/google-will-ban-ai-agents-from-accessing-its-ad-platforms-starting-in-january-2027/",
+      "source": "The Decoder",
+      "date": "2026-12-18T08:55+00:00",
+      "category": "Products & tools",
+      "quote": "Starting in January 2027, Google will prohibit AI agents and autonomous browsers from accessing its ad platforms without permission.",
+      "summary": "Google bans AI agents from accessing its ad platforms starting January 2027."
+    },
+    {
+      "title": "Quoting Hang Xu",
+      "url": "https://simonwillison.net/2026/Dec/18/hang-xu/",
+      "source": "Simon Willison",
+      "date": "2026-12-18T08:03+00:00",
       "category": "Research",
-      "quote": "To power Meta's planned data center in rural Louisiana, local utility Entergy wants to build seven new gas-fired power plants.",
-      "summary": "Local utility Entergy seeks approval to build seven gas-fired power plants to support Meta\u2019s planned data center in Louisiana."
+      "quote": "Unlike previous methods of building products from simple MVPs to big and complex products, Al design tools go broad and complex first, thus requiring the designer to actively scale it back down.",
+      "summary": "Hang Xu argues that AI design tools create complex products, forcing designers to decide which features to remove."
+    },
+    {
+      "title": "llm-openai-via-codex 0.1a1",
+      "url": "https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/",
+      "source": "Simon Willison",
+      "date": "2026-12-18T07:10+00:00",
+      "category": "Models",
+      "quote": "Release: llm-openai-via-codex 0.1a1 I fixed this plugin for compatibility with the latest LLM releases.",
+      "summary": "llm-openai-via-codex 0.1a1 released to fix compatibility with new LLM versions."
+    },
+    {
+      "title": "Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters",
+      "url": "https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts",
+      "source": "Hugging Face",
+      "date": "2026-12-18T05:00+00:00",
+      "category": "Research",
+      "quote": "",
+      "summary": "NVIDIA released Nemotron 3.5 for Arabic ASR, emphasizing prompt language importance."
     },
     {
       "title": "People are going viral turning GPT-6.3 Astra into a surveillance machine",
@@ -90,24 +117,6 @@
       "category": "Models",
       "quote": "Or so an explosion of viral clips would have you believe.",
       "summary": ""
-    },
-    {
-      "title": "Quoting Gilad Edelman",
-      "url": "https://simonwillison.net/2026/Dec/18/gilad-edelman/",
-      "source": "Simon Willison",
-      "date": "2026-12-18T00:27+00:00",
-      "category": "Models",
-      "quote": "The victims, too, are readers, who trust the gatekeepers at journals and publishing houses to exhibit genuine literary taste.",
-      "summary": "Gilad Edelman argues that AI use in writing undermines credibility for genuine literary talent and reader trust."
-    },
-    {
-      "title": "Fine-Tuning NVIDIA Nemotron 3.5 Decision for Model Handoff in Agents",
-      "url": "https://huggingface.co/blog/nvidia/nemotron-decide-handoff",
-      "source": "Hugging Face",
-      "date": "2026-12-17T22:51+00:00",
-      "category": "Research",
-      "quote": "",
-      "summary": "NVIDIA fine-tuned Nemotron 3.5 for model handoff in agents."
     },
     {
       "title": "Suspected AI-powered cyberattacks continue to hit the private sector and US government",
@@ -126,15 +135,6 @@
       "category": "Products & tools",
       "quote": "With AIbyME, the new monitors can have an area dedicated to a chatbot.",
       "summary": ""
-    },
-    {
-      "title": "Introducing EmbeddingGemma for Biomedicine",
-      "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
-      "source": "Google AI",
-      "date": "2026-12-17T17:00+00:00",
-      "category": "Products & tools",
-      "quote": "",
-      "summary": "EmbeddingGemma launched for biomedicine applications."
     },
     {
       "title": "Mapping the AI Evaluation Ecosystem: Expertise, Access and Openness",
@@ -166,94 +166,94 @@
   ],
   "news": [
     {
-      "title": "How AI Enables Proactive Prevention: Introducing 'Frontier Virtual Patching'",
-      "url": "https://www.theregister.com/security/2026/12/18/sponsored-how-ai-enables-proactive-prevention-introducing-frontier-virtual-patching/5317061",
+      "title": "Blue Badge holders' personal details exposed in parking supplier breach",
+      "url": "https://www.theregister.com/security/2026/12/18/blue-badge-holders-personal-details-exposed-in-parking-supplier-breach/5317266",
       "source": "The Register",
-      "date": "2026-12-18T01:00+00:00",
+      "date": "2026-12-18T09:30+00:00",
       "category": "",
-      "quote": "",
-      "summary": "AI enables proactive prevention by closing the dual exposure window with Frontier Virtual Patching."
+      "quote": "APCOA warns customers addresses, vehicle registrations, and transaction histories affected, but payment data untouched",
+      "summary": "APCOA notifies customers of a breach exposing personal details like addresses and vehicle registrations."
     },
     {
-      "title": "Secure hybrid clouds and AI workloads with next-gen software firewalls",
-      "url": "https://www.theregister.com/security/2026/12/18/sponsored-secure-hybrid-clouds-and-ai-workloads-with-next-gen-software-firewalls/5317072",
-      "source": "The Register",
-      "date": "2026-12-18T00:01+00:00",
+      "title": "Barracuda Warns of Third Exploited ESG Vulnerability Since November",
+      "url": "https://www.securityweek.com/barracuda-warns-of-third-exploited-esg-vulnerability-since-november/",
+      "source": "SecurityWeek",
+      "date": "2026-12-18T09:12+00:00",
       "category": "",
-      "quote": "",
-      "summary": "Next-gen software firewalls offer secure protection for hybrid clouds and AI workloads."
+      "quote": "Attackers exploited CVE-2026-151754 to gain root access to Barracuda ESG appliances, delete logs, and plant persistent files.",
+      "summary": "Barracuda warns attackers exploited a vulnerability in ESG appliances, gaining root access and deleting logs."
     },
     {
-      "title": "Cisco inferno: 10.0-rated firewall flaw already under attack",
-      "url": "https://www.theregister.com/patches/2026/12/17/cisco-inferno-100-rated-firewall-flaw-already-under-attack/5317544",
-      "source": "The Register",
-      "date": "2026-12-17T23:32+00:00",
+      "title": "SonicWall Fixes SMA 1000 Flaw After Suspected Attacks",
+      "url": "https://www.securityweek.com/sonicwall-fixes-sma-1000-flaw-after-suspected-attacks/",
+      "source": "SecurityWeek",
+      "date": "2026-12-18T09:06+00:00",
       "category": "",
-      "quote": "CVE-2026-131524 allows attackers to get root and run rampant",
+      "quote": "An authentication bypass could allow unauthenticated attackers to read the SMA 1000 appliance\u2019s configuration and take over the operating system.",
+      "summary": "SonicWall patched a flaw in the SMA 1000 appliance that allowed unauthenticated attackers to read configurations and potentially take over the OS."
+    },
+    {
+      "title": "CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal",
+      "url": "https://thehackernews.com/2026/12/cisa-flags-21-flaws-under-active-attack.html",
+      "source": "The Hacker News",
+      "date": "2026-12-18T08:56+00:00",
+      "category": "",
+      "quote": "The first vulnerability is CVE-2026-133146 (CVSS score: 9.5), an incomplete list of disallowed inputs vulnerability in",
+      "summary": "CISA added three security flaws to its KEV catalog, including issues with Ping Identity PingAM, Barracuda ESG, and Drupal Core, indicating active exploitation."
+    },
+    {
+      "title": "Three critical VMware vulns allow attackers to execute code on the host",
+      "url": "https://www.theregister.com/virtualization/2026/12/18/three-critical-vmware-vulns-allow-attackers-to-execute-code-on-the-host/5317592",
+      "source": "The Register",
+      "date": "2026-12-18T06:11+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Three critical VMware vulnerabilities allow code execution; one involves a VM escape via a virtual SVGA device."
+    },
+    {
+      "title": "1Password Hack Began With a Fake Job Interview and Led to Customer Account Data Theft",
+      "url": "https://thehackernews.com/2026/12/1password-hack-began-with-fake-job.html",
+      "source": "The Hacker News",
+      "date": "2026-12-18T06:04+00:00",
+      "category": "",
+      "quote": "The company found no evidence that encrypted vaults or the keys that protect them were accessed or downloaded.",
+      "summary": "An attacker used a stolen developer token to steal customer account data from 1Password before the company rolled back the service."
+    },
+    {
+      "title": "Hackers Exploit Two More Acronis Backup Flaws in cPanel Privilege Escalation Attacks",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-two-more-acronis-backup.html",
+      "source": "The Hacker News",
+      "date": "2026-12-18T06:00+00:00",
+      "category": "",
+      "quote": "Attackers have used two more flaws in the Acronis Backup plugin for cPanel & WHM in \"limited, targeted attacks,\" Acronis, the backup and data protection company, said this week.",
+      "summary": "Attackers exploited two Acronis Backup plugin flaws in cPanel for privilege escalation attacks."
+    },
+    {
+      "title": "Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution",
+      "url": "https://thehackernews.com/2026/12/critical-servicenow-ai-platform-bug.html",
+      "source": "The Hacker News",
+      "date": "2026-12-18T05:21+00:00",
+      "category": "",
+      "quote": "ServiceNow has shipped updates to fix three security flaws in the ServiceNow AI Platform, including one critical-rated flaw that could allow arbitrary code execution on an affected instance.",
       "summary": ""
     },
     {
-      "title": "Abbott Suffers 14M+ Data Breach & Class 1 Device Recall",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/abbott-14m-data-breach-class-1-device-recall",
-      "source": "Dark Reading",
-      "date": "2026-12-17T22:35+00:00",
+      "title": "SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability",
+      "url": "https://thehackernews.com/2026/12/sonicwall-warns-of-suspected.html",
+      "source": "The Hacker News",
+      "date": "2026-12-18T05:21+00:00",
       "category": "",
-      "quote": "The healthcare giant is juggling cyber incidents across two separate divisions, which affect millions.",
-      "summary": "Abbott faces a 14 million record data breach and recalls a class 1 medical device."
+      "quote": "SonicWall has released security fixes to address a critical vulnerability impacting SMA 1000 Series appliances that's believed to have witnessed exploitation attempts in the wild.",
+      "summary": ""
     },
     {
-      "title": "Inception joins the ARTEX hacking party",
-      "url": "https://www.theregister.com/cyber-crime/2026/12/17/inception-joins-the-artex-hacking-party/5317534",
-      "source": "The Register",
-      "date": "2026-12-17T22:28+00:00",
+      "title": "Four Critical VMware Flaws Could Enable VM Escape and Arbitrary Code Execution on Hosts",
+      "url": "https://thehackernews.com/2026/12/four-critical-vmware-flaws-could-enable.html",
+      "source": "The Hacker News",
+      "date": "2026-12-18T05:18+00:00",
       "category": "",
-      "quote": "Unit 42 spotted the extortionists using the AI framework to target orgs",
-      "summary": "Unit 42 reported hackers using Inception for targeted attacks."
-    },
-    {
-      "title": "Spyware maker vibe coded a zero-click exploit in WeChat",
-      "url": "https://www.theregister.com/research/2026/12/17/spyware-maker-vibe-coded-a-zero-click-exploit-in-wechat/5317501",
-      "source": "The Register",
-      "date": "2026-12-17T22:02+00:00",
-      "category": "",
-      "quote": "'First public signal' that spyware companies are using commercial LLMs to develop attack chains",
-      "summary": "Spyware maker Vibe developed a zero-click exploit for WeChat, signaling new tactics."
-    },
-    {
-      "title": "What We Missed: Chinese Code Found in Air Force's Platform One",
-      "url": "https://www.darkreading.com/application-security/what-we-missed-chinese-code-air-force-platform-one",
-      "source": "Dark Reading",
-      "date": "2026-12-17T21:30+00:00",
-      "category": "",
-      "quote": "In this video, Dark Reading editors discuss some of the news they didn't get a chance to cover, including a major breach at HashiCorp and a new warning from Microsoft regarding AI safety.",
-      "summary": "Chinese code was found in Air Force's Platform One, according to a discussion by Dark Reading editors."
-    },
-    {
-      "title": "OpenAI's GPT-6.3 Astra guesses iPhone PINs from videos of thumb movements",
-      "url": "https://www.theregister.com/security/2026/12/17/openais-gpt-63-astra-guesses-iphone-pins-from-videos-of-thumb-movements/5317387",
-      "source": "The Register",
-      "date": "2026-12-17T21:06+00:00",
-      "category": "",
-      "quote": "Small test hints at shoulder-surfing risks while shredded Epstein documents pieced back together",
-      "summary": "OpenAI's GPT-6.3 Astra can guess iPhone PINs from video of thumb movements."
-    },
-    {
-      "title": "An American Accused of Hacking Motorola Vanished in a Plane. We Found It\u2014and Him",
-      "url": "https://www.wired.com/story/an-american-accused-of-hacking-motorola-vanished-in-a-plane-we-found-it-and-him/",
-      "source": "Wired",
-      "date": "2026-12-17T20:47+00:00",
-      "category": "",
-      "quote": "Andrew Mahn disappeared earlier this week in a small plane that took off in New Hampshire.",
-      "summary": "Andrew Mahn, accused of hacking Motorola, vanished during a flight from New Hampshire and was found in Russia."
-    },
-    {
-      "title": "Imagine a social network without the surveillance",
-      "url": "https://www.theregister.com/security/2026/12/17/nodle-uses-mutual-contact-discovery-mcd-protocol-to-create-a-social-network-without-the-surveillance/5317494",
-      "source": "The Register",
-      "date": "2026-12-17T20:32+00:00",
-      "category": "",
-      "quote": "Nodle deploys Mutual Contact Discovery protocol to bring contacts together in private",
-      "summary": "Nodle uses Mutual Contact Discovery for private contact sharing."
+      "quote": "The vulnerabilities are listed below - CVE-2026-149556 (CVSS score: 9.3) - A heap out-of-bounds memory access vulnerability in the SVGA device",
+      "summary": ""
     }
   ],
   "tools": [
