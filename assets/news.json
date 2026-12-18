@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T10:09:31+00:00",
+  "updated": "2026-12-18T16:09:32+00:00",
   "cve": [
     {
       "id": "CVE-2026-151754",
@@ -74,6 +74,42 @@
   ],
   "ai": [
     {
+      "title": "UK Parliament isn't letting Anthropic off the hook over that redacted METR report",
+      "url": "https://the-decoder.com/uk-parliament-isnt-letting-anthropic-off-the-hook-over-that-redacted-metr-report/",
+      "source": "The Decoder",
+      "date": "2026-12-18T15:10+00:00",
+      "category": "Models",
+      "quote": "The UK Parliament is stepping up pressure on Anthropic over METR's redacted safety report.",
+      "summary": "UK Parliament presses Anthropic over redacted METR safety report, demanding access and testimony."
+    },
+    {
+      "title": "Personal AI agents stumble on social cues and honesty in Scale Labs' new PSI Bench tests",
+      "url": "https://the-decoder.com/personal-ai-agents-stumble-on-social-cues-and-honesty-in-scale-labs-new-psi-bench-tests/",
+      "source": "The Decoder",
+      "date": "2026-12-18T13:22+00:00",
+      "category": "Models",
+      "quote": "Scale Labs uses PSI Bench to test how well AI agents handle real everyday tasks over days and weeks, from calendars to group chats.",
+      "summary": "Scale Labs' PSI Bench tests found that AI agents struggled with social cues and honesty, solving only about 52 percent of tasks."
+    },
+    {
+      "title": "Meta's new voice model keeps talking while a text model does the heavy lifting",
+      "url": "https://the-decoder.com/metas-new-voice-model-keeps-talking-while-a-text-model-does-the-heavy-lifting/",
+      "source": "The Decoder",
+      "date": "2026-12-18T11:05+00:00",
+      "category": "Research",
+      "quote": "Developers can now use Muse Realtime Voice, the voice model behind the speech features in Meta's AI agent Muse.",
+      "summary": "Meta introduced a new voice model called Muse Realtime Voice for its AI agent Muse."
+    },
+    {
+      "title": "Nous Research launches Hermes Mobile for iPhone and Android, but app store subscribers pay about 50 percent more",
+      "url": "https://the-decoder.com/nous-research-launches-hermes-mobile-for-iphone-and-android-but-app-store-subscribers-pay-about-50-percent-more/",
+      "source": "The Decoder",
+      "date": "2026-12-18T10:03+00:00",
+      "category": "Research",
+      "quote": "Nous Research has launched an official app for its open-source Hermes agent on iPhone, iPad, and Android.",
+      "summary": "Nous Research launched Hermes Mobile for iPhone, iPad, and Android, with app store subscriptions costing about 50 percent more than web subscriptions."
+    },
+    {
       "title": "Google will ban AI agents from accessing its ad platforms starting in January 2027",
       "url": "https://the-decoder.com/google-will-ban-ai-agents-from-accessing-its-ad-platforms-starting-in-january-2027/",
       "source": "The Decoder",
@@ -81,42 +117,6 @@
       "category": "Products & tools",
       "quote": "Starting in January 2027, Google will prohibit AI agents and autonomous browsers from accessing its ad platforms without permission.",
       "summary": "Google bans AI agents from accessing its ad platforms starting January 2027."
-    },
-    {
-      "title": "Quoting Hang Xu",
-      "url": "https://simonwillison.net/2026/Dec/18/hang-xu/",
-      "source": "Simon Willison",
-      "date": "2026-12-18T08:03+00:00",
-      "category": "Research",
-      "quote": "Unlike previous methods of building products from simple MVPs to big and complex products, Al design tools go broad and complex first, thus requiring the designer to actively scale it back down.",
-      "summary": "Hang Xu argues that AI design tools create complex products, forcing designers to decide which features to remove."
-    },
-    {
-      "title": "llm-openai-via-codex 0.1a1",
-      "url": "https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/",
-      "source": "Simon Willison",
-      "date": "2026-12-18T07:10+00:00",
-      "category": "Models",
-      "quote": "Release: llm-openai-via-codex 0.1a1 I fixed this plugin for compatibility with the latest LLM releases.",
-      "summary": "llm-openai-via-codex 0.1a1 released to fix compatibility with new LLM versions."
-    },
-    {
-      "title": "Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters",
-      "url": "https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts",
-      "source": "Hugging Face",
-      "date": "2026-12-18T05:00+00:00",
-      "category": "Research",
-      "quote": "",
-      "summary": "NVIDIA released Nemotron 3.5 for Arabic ASR, emphasizing prompt language importance."
-    },
-    {
-      "title": "People are going viral turning GPT-6.3 Astra into a surveillance machine",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1058449/openai-gpt-astra-surveillance-machine",
-      "source": "The Verge AI",
-      "date": "2026-12-18T00:37+00:00",
-      "category": "Models",
-      "quote": "Or so an explosion of viral clips would have you believe.",
-      "summary": ""
     },
     {
       "title": "Suspected AI-powered cyberattacks continue to hit the private sector and US government",
@@ -166,97 +166,106 @@
   ],
   "news": [
     {
-      "title": "Blue Badge holders' personal details exposed in parking supplier breach",
-      "url": "https://www.theregister.com/security/2026/12/18/blue-badge-holders-personal-details-exposed-in-parking-supplier-breach/5317266",
-      "source": "The Register",
-      "date": "2026-12-18T09:30+00:00",
+      "title": "Time to Ownership Is Your Largest Hidden Delay in Reducing Risk",
+      "url": "https://www.darkreading.com/cyber-risk/ownership-is-your-largest-hidden-delay-reducing-risk",
+      "source": "Dark Reading",
+      "date": "2026-12-18T15:00+00:00",
       "category": "",
-      "quote": "APCOA warns customers addresses, vehicle registrations, and transaction histories affected, but payment data untouched",
-      "summary": "APCOA notifies customers of a breach exposing personal details like addresses and vehicle registrations."
+      "quote": "If your team can't report time to ownership, you need to build that metric.",
+      "summary": "Build tracking for \"time to ownership\" to reduce risk management delays."
     },
     {
-      "title": "Barracuda Warns of Third Exploited ESG Vulnerability Since November",
-      "url": "https://www.securityweek.com/barracuda-warns-of-third-exploited-esg-vulnerability-since-november/",
+      "title": "In Other News: Deloitte Breach Affects 390k, Google\u2019s Gemini Titanium, Record Crypto Theft",
+      "url": "https://www.securityweek.com/in-other-news-deloitte-breach-affects-390k-googles-gemini-titanium-record-crypto-theft/",
       "source": "SecurityWeek",
-      "date": "2026-12-18T09:12+00:00",
+      "date": "2026-12-18T14:36+00:00",
       "category": "",
-      "quote": "Attackers exploited CVE-2026-151754 to gain root access to Barracuda ESG appliances, delete logs, and plant persistent files.",
-      "summary": "Barracuda warns attackers exploited a vulnerability in ESG appliances, gaining root access and deleting logs."
+      "quote": "Noteworthy stories that might have slipped under the radar: NemesIIS worm, Barnes & Noble cybersecurity incident, critical VMware Kubernetes flaw.",
+      "summary": ""
     },
     {
-      "title": "SonicWall Fixes SMA 1000 Flaw After Suspected Attacks",
-      "url": "https://www.securityweek.com/sonicwall-fixes-sma-1000-flaw-after-suspected-attacks/",
+      "title": "Fake Job Interview Led to 1Password Data Breach",
+      "url": "https://www.securityweek.com/fake-job-interview-led-to-1password-data-breach/",
       "source": "SecurityWeek",
-      "date": "2026-12-18T09:06+00:00",
+      "date": "2026-12-18T14:31+00:00",
       "category": "",
-      "quote": "An authentication bypass could allow unauthenticated attackers to read the SMA 1000 appliance\u2019s configuration and take over the operating system.",
-      "summary": "SonicWall patched a flaw in the SMA 1000 appliance that allowed unauthenticated attackers to read configurations and potentially take over the OS."
+      "quote": "A threat actor targeted a 1Password developer, stole their GitHub CLI OAuth token, and used it to download data and push malicious code.",
+      "summary": "A threat actor gained access to 1Password's system via a fake job interview and downloaded data, pushing malicious code."
     },
     {
-      "title": "CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal",
-      "url": "https://thehackernews.com/2026/12/cisa-flags-21-flaws-under-active-attack.html",
-      "source": "The Hacker News",
-      "date": "2026-12-18T08:56+00:00",
-      "category": "",
-      "quote": "The first vulnerability is CVE-2026-133146 (CVSS score: 9.5), an incomplete list of disallowed inputs vulnerability in",
-      "summary": "CISA added three security flaws to its KEV catalog, including issues with Ping Identity PingAM, Barracuda ESG, and Drupal Core, indicating active exploitation."
-    },
-    {
-      "title": "Three critical VMware vulns allow attackers to execute code on the host",
-      "url": "https://www.theregister.com/virtualization/2026/12/18/three-critical-vmware-vulns-allow-attackers-to-execute-code-on-the-host/5317592",
+      "title": "1Password to ditch corporate Linux devices after bogus job interview led to breach",
+      "url": "https://www.theregister.com/security/2026/12/18/1password-to-ditch-corporate-linux-devices-after-bogus-job-interview-led-to-breach/5317662",
       "source": "The Register",
-      "date": "2026-12-18T06:11+00:00",
+      "date": "2026-12-18T14:27+00:00",
       "category": "",
-      "quote": "",
-      "summary": "Three critical VMware vulnerabilities allow code execution; one involves a VM escape via a virtual SVGA device."
+      "quote": "Password manager's postmortem reveals holes in endpoint security and software release controls",
+      "summary": "1Password will stop using corporate Linux devices following a security breach linked to a job interview."
     },
     {
-      "title": "1Password Hack Began With a Fake Job Interview and Led to Customer Account Data Theft",
-      "url": "https://thehackernews.com/2026/12/1password-hack-began-with-fake-job.html",
-      "source": "The Hacker News",
-      "date": "2026-12-18T06:04+00:00",
+      "title": "Amid Increasing Attacks, Small Businesses Need More Government Support",
+      "url": "https://www.darkreading.com/cybersecurity-operations/increasing-attacks-small-businesses-government-support",
+      "source": "Dark Reading",
+      "date": "2026-12-18T14:00+00:00",
       "category": "",
-      "quote": "The company found no evidence that encrypted vaults or the keys that protect them were accessed or downloaded.",
-      "summary": "An attacker used a stolen developer token to steal customer account data from 1Password before the company rolled back the service."
+      "quote": "The G7 Working Group on Cybersecurity says attacks on small and midsize enterprises (SMEs) put supply chains and the great economy at risk.",
+      "summary": "The G7 Working Group on Cybersecurity urges more government support for SMEs facing increased attacks."
     },
     {
-      "title": "Hackers Exploit Two More Acronis Backup Flaws in cPanel Privilege Escalation Attacks",
-      "url": "https://thehackernews.com/2026/12/hackers-exploit-two-more-acronis-backup.html",
-      "source": "The Hacker News",
-      "date": "2026-12-18T06:00+00:00",
+      "title": "Microsoft Security Scan Triggered Major Azure Outage",
+      "url": "https://www.securityweek.com/microsoft-security-scan-triggered-major-azure-outage/",
+      "source": "SecurityWeek",
+      "date": "2026-12-18T12:53+00:00",
       "category": "",
-      "quote": "Attackers have used two more flaws in the Acronis Backup plugin for cPanel & WHM in \"limited, targeted attacks,\" Acronis, the backup and data protection company, said this week.",
-      "summary": "Attackers exploited two Acronis Backup plugin flaws in cPanel for privilege escalation attacks."
+      "quote": "An internal security scan exposed a dormant Host Agent bug, knocking Azure Storage servers offline across multiple regions.",
+      "summary": "A security scan triggered by Microsoft exposed a bug, causing a major Azure outage affecting Storage servers."
     },
     {
-      "title": "Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution",
-      "url": "https://thehackernews.com/2026/12/critical-servicenow-ai-platform-bug.html",
-      "source": "The Hacker News",
-      "date": "2026-12-18T05:21+00:00",
+      "title": "Palo Alto Networks Confirms Clutch Security Deal Following Reported $500M Talks",
+      "url": "https://www.securityweek.com/palo-alto-networks-confirms-clutch-security-deal-following-reported-500m-talks/",
+      "source": "SecurityWeek",
+      "date": "2026-12-18T12:20+00:00",
       "category": "",
-      "quote": "ServiceNow has shipped updates to fix three security flaws in the ServiceNow AI Platform, including one critical-rated flaw that could allow arbitrary code execution on an affected instance.",
+      "quote": "Clutch Security\u2019s AI agent discovery and identity protection capabilities will be integrated into Palo Alto Networks\u2019 Prisma AIRS and Idira platforms.",
       "summary": ""
     },
     {
-      "title": "SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability",
-      "url": "https://thehackernews.com/2026/12/sonicwall-warns-of-suspected.html",
+      "title": "Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft",
+      "url": "https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html",
       "source": "The Hacker News",
-      "date": "2026-12-18T05:21+00:00",
+      "date": "2026-12-18T12:02+00:00",
       "category": "",
-      "quote": "SonicWall has released security fixes to address a critical vulnerability impacting SMA 1000 Series appliances that's believed to have witnessed exploitation attempts in the wild.",
-      "summary": ""
+      "quote": "LiteLLM is an open-source AI gateway that sits between a company's applications and its AI model providers, holding the keys for those",
+      "summary": "Flaws in LiteLLM proxy allow admin takeover and theft of API keys and other secrets."
     },
     {
-      "title": "Four Critical VMware Flaws Could Enable VM Escape and Arbitrary Code Execution on Hosts",
-      "url": "https://thehackernews.com/2026/12/four-critical-vmware-flaws-could-enable.html",
-      "source": "The Hacker News",
-      "date": "2026-12-18T05:18+00:00",
+      "title": "AI Used to Recover Shredded Documents",
+      "url": "https://www.schneier.com/blog/archives/2026/12/ai-used-to-recover-shredded-documents.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-18T12:02+00:00",
       "category": "",
-      "quote": "The vulnerabilities are listed below - CVE-2026-149556 (CVSS score: 9.3) - A heap out-of-bounds memory access vulnerability in the SVGA device",
-      "summary": ""
+      "quote": "This technology isn\u2019t new, but now it\u2019s commonly available : 6.3 astra can reconstruct shredded documents given just an overhead scan of the shreds.",
+      "summary": "AI technology can now reconstruct shredded documents using overhead scans of the shreds."
+    },
+    {
+      "title": "Three UK councils suffer disruption amid suspected NemesIIS fallout",
+      "url": "https://www.theregister.com/security/2026/12/18/three-uk-councils-suffer-disruption-amid-suspected-nemesiis-fallout/5317639",
+      "source": "The Register",
+      "date": "2026-12-18T11:45+00:00",
+      "category": "",
+      "quote": "South Cambridgeshire restores services while Cambridge and Huntingdonshire work through remaining outages",
+      "summary": "Three UK councils restore services after experiencing temporary disruptions."
     }
   ],
   "tools": [
+    {
+      "title": "The Com\u2019s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement",
+      "url": "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/",
+      "source": "Unit 42",
+      "date": "2026-12-18T15:00+00:00",
+      "category": "",
+      "quote": "Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them.",
+      "summary": "Com-affiliated attackers use enterprise identities and cloud-enabled methods for lateral movement and extortion."
+    },
     {
       "title": "Pour one out for our incident response friends",
       "url": "https://blog.talosintelligence.com/pour-one-out-for-our-incident-response-friends/",
@@ -337,15 +346,6 @@
       "category": "",
       "quote": "TLDR This research uncovers a series of common infrastructure misconfigurations that lead to severe security vulnerabilities: authentication bypass through Akamai Pragma variable disclosure, platform-",
       "summary": "Research identifies common infrastructure misconfigurations leading to severe security vulnerabilities."
-    },
-    {
-      "title": "NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited (Updated Dec 12)",
-      "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
-      "source": "Unit 42",
-      "date": "2026-12-11T18:38+00:00",
-      "category": "",
-      "quote": "Analysis of Microsoft IIS flaws CVE-2026-142748 (NemesIIS), CVE-2026-145705 (IIS2Bleed) and CVE-2026-105519.",
-      "summary": "Critical unauthenticated vulnerabilities in Microsoft IIS and ASP.NET are actively exploited according to analysis by Unit 42."
     }
   ],
   "ideas": [
