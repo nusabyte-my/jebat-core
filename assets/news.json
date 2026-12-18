@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T22:09:26+00:00",
+  "updated": "2026-12-18T04:09:35+00:00",
   "cve": [
     {
       "id": "CVE-2026-151754",
@@ -74,40 +74,40 @@
   ],
   "ai": [
     {
-      "title": "Congress found a guy they\u2019re madder at than Jensen Huang",
-      "url": "https://www.theverge.com/policy/1058656/commerce-secretary-howard-lutnick-senate-hearing",
+      "title": "Meta\u2019s massive AI data center is putting Congress\u2019 new permitting law to the test",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1058774/meta-ai-data-center-baaja-permitting-law",
       "source": "The Verge AI",
-      "date": "2026-12-17T21:56+00:00",
+      "date": "2026-12-18T02:01+00:00",
       "category": "Research",
-      "quote": "Commerce Secretary Howard Lutnick confronted a skeptical - and often openly contemptuous - bipartisan panel of senators with \"LFG\" energy.",
-      "summary": "Senators expressed skepticism and criticism towards Commerce Secretary Howard Lutnick during his testimony on alleged chip smuggling."
+      "quote": "To power Meta's planned data center in rural Louisiana, local utility Entergy wants to build seven new gas-fired power plants.",
+      "summary": "Local utility Entergy seeks approval to build seven gas-fired power plants to support Meta\u2019s planned data center in Louisiana."
     },
     {
-      "title": "OpenAI reportedly delays smart speaker as it mulls potential business use",
-      "url": "https://arstechnica.com/gadgets/2026/12/openai-reportedly-delays-smart-speaker-as-it-mulls-potential-business-use/",
-      "source": "Ars Technica",
-      "date": "2026-12-17T21:45+00:00",
+      "title": "People are going viral turning GPT-6.3 Astra into a surveillance machine",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1058449/openai-gpt-astra-surveillance-machine",
+      "source": "The Verge AI",
+      "date": "2026-12-18T00:37+00:00",
       "category": "Models",
-      "quote": "",
-      "summary": "OpenAI delayed the unveiling of its smart speaker for this year."
+      "quote": "Or so an explosion of viral clips would have you believe.",
+      "summary": ""
     },
     {
-      "title": "Datasette Paper, collaborative markdown documents inside of Datasette (Datasette Advent Day 17)",
-      "url": "https://simonwillison.net/2026/Dec/17/datasette-paper/",
+      "title": "Quoting Gilad Edelman",
+      "url": "https://simonwillison.net/2026/Dec/18/gilad-edelman/",
       "source": "Simon Willison",
-      "date": "2026-12-17T21:14+00:00",
-      "category": "Research",
-      "quote": "",
-      "summary": "Alex Garcia demonstrated Datasette Paper, a collaborative markdown editing plugin for Datasette, allowing multiple authors and embedding custom widgets."
+      "date": "2026-12-18T00:27+00:00",
+      "category": "Models",
+      "quote": "The victims, too, are readers, who trust the gatekeepers at journals and publishing houses to exhibit genuine literary taste.",
+      "summary": "Gilad Edelman argues that AI use in writing undermines credibility for genuine literary talent and reader trust."
     },
     {
-      "title": "Claude's new Quick Write feature lets you dictate into almost any desktop app",
-      "url": "https://the-decoder.com/claudes-new-quick-write-feature-lets-you-dictate-into-almost-any-desktop-app/",
-      "source": "The Decoder",
-      "date": "2026-12-17T20:02+00:00",
-      "category": "Models",
-      "quote": "Anthropic has added \"Quick Write\" to Claude's desktop app.",
-      "summary": "Anthropic added \"Quick Write\" to Claude's desktop app, allowing users to dictate into most apps with a keyboard shortcut."
+      "title": "Fine-Tuning NVIDIA Nemotron 3.5 Decision for Model Handoff in Agents",
+      "url": "https://huggingface.co/blog/nvidia/nemotron-decide-handoff",
+      "source": "Hugging Face",
+      "date": "2026-12-17T22:51+00:00",
+      "category": "Research",
+      "quote": "",
+      "summary": "NVIDIA fine-tuned Nemotron 3.5 for model handoff in agents."
     },
     {
       "title": "Suspected AI-powered cyberattacks continue to hit the private sector and US government",
@@ -166,6 +166,60 @@
   ],
   "news": [
     {
+      "title": "How AI Enables Proactive Prevention: Introducing 'Frontier Virtual Patching'",
+      "url": "https://www.theregister.com/security/2026/12/18/sponsored-how-ai-enables-proactive-prevention-introducing-frontier-virtual-patching/5317061",
+      "source": "The Register",
+      "date": "2026-12-18T01:00+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "AI enables proactive prevention by closing the dual exposure window with Frontier Virtual Patching."
+    },
+    {
+      "title": "Secure hybrid clouds and AI workloads with next-gen software firewalls",
+      "url": "https://www.theregister.com/security/2026/12/18/sponsored-secure-hybrid-clouds-and-ai-workloads-with-next-gen-software-firewalls/5317072",
+      "source": "The Register",
+      "date": "2026-12-18T00:01+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Next-gen software firewalls offer secure protection for hybrid clouds and AI workloads."
+    },
+    {
+      "title": "Cisco inferno: 10.0-rated firewall flaw already under attack",
+      "url": "https://www.theregister.com/patches/2026/12/17/cisco-inferno-100-rated-firewall-flaw-already-under-attack/5317544",
+      "source": "The Register",
+      "date": "2026-12-17T23:32+00:00",
+      "category": "",
+      "quote": "CVE-2026-131524 allows attackers to get root and run rampant",
+      "summary": ""
+    },
+    {
+      "title": "Abbott Suffers 14M+ Data Breach & Class 1 Device Recall",
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/abbott-14m-data-breach-class-1-device-recall",
+      "source": "Dark Reading",
+      "date": "2026-12-17T22:35+00:00",
+      "category": "",
+      "quote": "The healthcare giant is juggling cyber incidents across two separate divisions, which affect millions.",
+      "summary": "Abbott faces a 14 million record data breach and recalls a class 1 medical device."
+    },
+    {
+      "title": "Inception joins the ARTEX hacking party",
+      "url": "https://www.theregister.com/cyber-crime/2026/12/17/inception-joins-the-artex-hacking-party/5317534",
+      "source": "The Register",
+      "date": "2026-12-17T22:28+00:00",
+      "category": "",
+      "quote": "Unit 42 spotted the extortionists using the AI framework to target orgs",
+      "summary": "Unit 42 reported hackers using Inception for targeted attacks."
+    },
+    {
+      "title": "Spyware maker vibe coded a zero-click exploit in WeChat",
+      "url": "https://www.theregister.com/research/2026/12/17/spyware-maker-vibe-coded-a-zero-click-exploit-in-wechat/5317501",
+      "source": "The Register",
+      "date": "2026-12-17T22:02+00:00",
+      "category": "",
+      "quote": "'First public signal' that spyware companies are using commercial LLMs to develop attack chains",
+      "summary": "Spyware maker Vibe developed a zero-click exploit for WeChat, signaling new tactics."
+    },
+    {
       "title": "What We Missed: Chinese Code Found in Air Force's Platform One",
       "url": "https://www.darkreading.com/application-security/what-we-missed-chinese-code-air-force-platform-one",
       "source": "Dark Reading",
@@ -180,7 +234,7 @@
       "source": "The Register",
       "date": "2026-12-17T21:06+00:00",
       "category": "",
-      "quote": "Thumb movements spill secrets while shredded Epstein documents pieced back together",
+      "quote": "Small test hints at shoulder-surfing risks while shredded Epstein documents pieced back together",
       "summary": "OpenAI's GPT-6.3 Astra can guess iPhone PINs from video of thumb movements."
     },
     {
@@ -200,60 +254,6 @@
       "category": "",
       "quote": "Nodle deploys Mutual Contact Discovery protocol to bring contacts together in private",
       "summary": "Nodle uses Mutual Contact Discovery for private contact sharing."
-    },
-    {
-      "title": "Critical Node.js 26 JSON.parse Flaw Could Allow Unauthenticated Remote Code Execution",
-      "url": "https://thehackernews.com/2026/12/critical-nodejs-26-jsonparse-flaw-could.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T19:48+00:00",
-      "category": "",
-      "quote": "A critical flaw in the JSON.parse() function built into Node.js 26 lets a remote attacker who can send JSON to an application crash it, no login needed.",
-      "summary": "A critical flaw in Node.js 26 allows unauthenticated remote code execution via JSON.parse(), prompting an urgent upgrade."
-    },
-    {
-      "title": "New Cryptanalytic Results Against ECC",
-      "url": "https://www.schneier.com/blog/archives/2026/12/new-cryptanalytic-results-against-ecc.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-17T19:07+00:00",
-      "category": "",
-      "quote": "Eike Kiltz, a human cryptographer, just published a new cryptanalytic result against ECC.",
-      "summary": "Eike Kiltz published new cryptanalytic results against ECC, improving on previous work by Kaiya Zhang."
-    },
-    {
-      "title": "ThreatsDay: 18-Second Account Hijack, AI-Powered Bank Hacks, 100+ Critical Flaws and 17 More Stories",
-      "url": "https://thehackernews.com/2026/12/threatsday-18-second-account-hijack-ai.html",
-      "source": "The Hacker News",
-      "date": "2026-12-17T18:55+00:00",
-      "category": "",
-      "quote": "How much work does a hacker actually have to do these days?",
-      "summary": ""
-    },
-    {
-      "title": "PHP Security Updates Resolve Critical Code Execution Vulnerabilities",
-      "url": "https://www.securityweek.com/php-security-updates-resolve-critical-code-execution-vulnerabilities/",
-      "source": "SecurityWeek",
-      "date": "2026-12-17T18:35+00:00",
-      "category": "",
-      "quote": "The new PHP releases resolve five critical security defects, three high-severity issues, and seven moderate-severity flaws.",
-      "summary": "PHP released updates to fix five critical security defects, including three high-severity issues and seven moderate-severity flaws."
-    },
-    {
-      "title": "Oracle squashes critical database bug that's been lurking since 2002",
-      "url": "https://www.theregister.com/security/2026/12/17/oracle-squashes-critical-database-bug-thats-been-lurking-since-2002/5317373",
-      "source": "The Register",
-      "date": "2026-12-17T17:35+00:00",
-      "category": "",
-      "quote": "Oracle24Shell allows code execution without credentials as NHS England warns exploitation is likely",
-      "summary": "Oracle fixed a critical database bug from 2002 that could allow code execution without credentials, warned by NHS England."
-    },
-    {
-      "title": "US Justice Department caught up in AI-powered NemesIIS hacking spree",
-      "url": "https://www.theregister.com/security/2026/12/17/us-justice-department-caught-up-in-ai-powered-nemesiis-hacking-spree/5317290",
-      "source": "The Register",
-      "date": "2026-12-17T15:34+00:00",
-      "category": "",
-      "quote": "Feds take legacy alert system offline as researchers report possible theft of staff phone numbers and messages",
-      "summary": "The U.S. Justice Department shut down its legacy alert system after reports of potential theft of staff phone numbers and messages."
     }
   ],
   "tools": [
@@ -350,6 +350,15 @@
   ],
   "ideas": [
     {
+      "title": "Google, Don\u2019t Stop with Schools. Give Everyone a Choice Over AI in Search.",
+      "url": "https://www.eff.org/deeplinks/2026/12/google-dont-stop-schools-give-everyone-choice-over-ai-search",
+      "source": "EFF",
+      "date": "2026-12-17T21:52+00:00",
+      "category": "",
+      "quote": "Google announced that as part of an FTC settlement , it will let schools choose a version of its search tools without AI features.",
+      "summary": "Google agreed to let schools choose search tools without AI as part of an FTC settlement."
+    },
+    {
       "title": "Brazil Passes Crucial Law Stepping Up Digital Competition",
       "url": "https://www.eff.org/deeplinks/2026/12/brazil-passes-crucial-law-stepping-digital-competition",
       "source": "EFF",
@@ -429,18 +438,18 @@
       "category": "",
       "quote": "You deserve to use search on your own terms.",
       "summary": "EFF launches Just the Links, a browser extension that blocks AI Overviews on Google and Bing to give users control over their search results."
-    },
-    {
-      "title": "AI hacking agents can be derailed by a game of Tetris, researchers find",
-      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/ai-hacking-agents-derailed-game-tetris",
-      "source": "Graham Cluley",
-      "date": "2026-12-14T14:16+00:00",
-      "category": "",
-      "quote": "If you've been feeling anxious lately about the rise of AI-powered cyber attacks, there might be a sliver of good news.",
-      "summary": "Researchers find that playing Tetris can help derail AI hacking agents."
     }
   ],
   "hands_on": [
+    {
+      "title": "Proactive Leadership Communication as Part of Incident Management",
+      "url": "https://isc.sans.edu/diary/rss/33636",
+      "source": "SANS ISC",
+      "date": "2026-12-18T01:04+00:00",
+      "category": "",
+      "quote": "If you have spent any time on the front lines of incident response or security operations, you already know how this routine plays out.",
+      "summary": ""
+    },
     {
       "title": "Introducing Manticore, a Go library for Building Security Tools",
       "url": "https://specterops.io/blog/2026/12/17/introducing-manticore-a-go-library-for-building-security-tools/",
@@ -521,15 +530,6 @@
       "category": "",
       "quote": "Here is an interesting phishing email that I received a couple of days ago.",
       "summary": "A phishing email masquerading as a December salary bonus contained an HTML file stealing credentials."
-    },
-    {
-      "title": "ArtexPot: Defensive Deception",
-      "url": "https://isc.sans.edu/diary/rss/33618",
-      "source": "SANS ISC",
-      "date": "2026-12-13T15:02+00:00",
-      "category": "",
-      "quote": "ARTEX illustrates the emergence of AI-orchestrated intrusion activity, in which reconnaissance, exploitation, and follow-on decisions can be coordinated with limited human intervention.",
-      "summary": ""
     }
   ]
 }
