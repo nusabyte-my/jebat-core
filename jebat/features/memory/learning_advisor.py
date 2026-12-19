@@ -6,11 +6,11 @@ import hashlib
 import json
 import re
 from dataclasses import asdict
-from pathlib import Path
 from typing import Any
 
 from .automimpi import DreamReport, SelfLearn, project_traces
 from jebat.features.wiki.wiki_core import WikiStore
+from jebat.project_scope import canonical_project_root, project_root_name
 
 
 def redact_learning_text(text: str) -> str:
@@ -28,8 +28,8 @@ class LearningAdvisor:
     def __init__(self, memory, kb: WikiStore, project_root: str):
         self.memory = memory
         self.kb = kb
-        self.project_root = str(Path(project_root).resolve())
-        self.project = Path(self.project_root).name or "workspace"
+        self.project_root = canonical_project_root(project_root)
+        self.project = project_root_name(self.project_root)
 
     def advise(self, focus: str = "", limit: int = 5, analysis: dict | None = None) -> dict[str, Any]:
         if not isinstance(focus, str) or len(focus) > 500:

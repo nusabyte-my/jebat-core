@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from .wiki_format import page_filename, title_from_file
+from jebat.project_scope import canonical_project_root, project_root_aliases
 
 
 WIKI_DIR = Path.home() / ".jebat" / "wiki"
@@ -654,7 +655,7 @@ class WikiStore:
     def _learning_root(project_root: str) -> str:
         if not isinstance(project_root, str) or not project_root.strip():
             raise ValueError("project_root must be a non-empty path")
-        return str(Path(project_root).resolve())
+        return canonical_project_root(project_root)
 
     def record_learning(self, project_root: str, kind: str, source_id: str,
                         title: str, content: str, payload: dict, evidence_ids: list[str]) -> str:
@@ -670,9 +671,18 @@ class WikiStore:
         evidence_json = json.dumps(sorted(set(evidence_ids)), ensure_ascii=False)
         if len(content) > 100000 or len(payload_json) > 250000 or len(evidence_json) > 100000:
             raise ValueError("Learning record exceeds storage bounds")
-        record_id = hashlib.sha256(json.dumps([root, kind, source_id]).encode()).hexdigest()
         now = time.time()
         with closing(self._get_conn()) as conn, conn:
+            aliases = project_root_aliases(root)
+            placeholders = ",".join("?" for _ in aliases)
+            existing = conn.execute(
+                f"SELECT project_root, record_id FROM learning_records WHERE project_root IN ({placeholders}) AND kind = ? AND source_id = ? ORDER BY project_root = ? DESC LIMIT 1",
+                (*aliases, kind, source_id, root),
+            ).fetchone()
+            if existing:
+                root, record_id = existing
+            else:
+                record_id = hashlib.sha256(json.dumps([root, kind, source_id]).encode()).hexdigest()
             conn.execute("""
                 INSERT INTO learning_records
                     (record_id, project_root, kind, source_id, title, content, payload_json, evidence_json, created_at, updated_at)
@@ -715,8 +725,9 @@ class WikiStore:
         records: list[dict[str, Any]] = []
 
         if want_learning:
-            where = ["r.project_root = ?"]
-            args: list[Any] = [root]
+            aliases = project_root_aliases(root)
+            where = [f"r.project_root IN ({','.join('?' for _ in aliases)})"]
+            args: list[Any] = list(aliases)
             join = ""
             if terms:
                 join = "JOIN learning_fts ON learning_fts.rowid = r.id"
@@ -869,8 +880,10 @@ class WikiStore:
             raise ValueError("outcome must be helpful, unhelpful, or dismissed")
         if not isinstance(evidence, str) or not evidence.strip() or len(evidence) > 4000:
             raise ValueError("Feedback requires non-empty evidence of at most 4000 characters")
+        aliases = project_root_aliases(root)
+        placeholders = ",".join("?" for _ in aliases)
         with closing(self._get_conn()) as conn, conn:
-            record = conn.execute("SELECT kind FROM learning_records WHERE record_id = ? AND project_root = ?", (record_id, root)).fetchone()
+            record = conn.execute(f"SELECT kind FROM learning_records WHERE record_id = ? AND project_root IN ({placeholders})", (record_id, *aliases)).fetchone()
             if record is None or record[0] != "advice":
                 raise ValueError("Advice record not found in this project")
             conn.execute("""INSERT INTO learning_feedback(record_id, outcome, evidence, updated_at)
@@ -881,10 +894,12 @@ class WikiStore:
 
     def learning_status(self, project_root: str) -> dict[str, Any]:
         root = self._learning_root(project_root)
+        aliases = project_root_aliases(root)
+        placeholders = ",".join("?" for _ in aliases)
         with closing(self._get_conn()) as conn:
-            counts = dict(conn.execute("SELECT kind, count(*) FROM learning_records WHERE project_root = ? GROUP BY kind", (root,)))
-            feedback = dict(conn.execute("""SELECT f.outcome, count(*) FROM learning_feedback f
-                JOIN learning_records r ON r.record_id=f.record_id WHERE r.project_root=? GROUP BY f.outcome""", (root,)))
+            counts = dict(conn.execute(f"SELECT kind, count(*) FROM learning_records WHERE project_root IN ({placeholders}) GROUP BY kind", aliases))
+            feedback = dict(conn.execute(f"""SELECT f.outcome, count(*) FROM learning_feedback f
+                JOIN learning_records r ON r.record_id=f.record_id WHERE r.project_root IN ({placeholders}) GROUP BY f.outcome""", aliases))
         return {"project_root": root, "database": str(self._db_path), "records_by_kind": counts,
                 "feedback_counts": feedback, "feedback_basis": "explicit reviewer judgments, not measured task success"}
 
@@ -898,9 +913,11 @@ class WikiStore:
         the recommendation class does not.
         """
         root = self._learning_root(project_root)
+        aliases = project_root_aliases(root)
+        placeholders = ",".join("?" for _ in aliases)
         with closing(self._get_conn()) as conn:
-            rows = conn.execute("""SELECT f.record_id, f.outcome, r.title FROM learning_feedback f
-                JOIN learning_records r ON r.record_id=f.record_id WHERE r.project_root=?""", (root,)).fetchall()
+            rows = conn.execute(f"""SELECT f.record_id, f.outcome, r.title FROM learning_feedback f
+                JOIN learning_records r ON r.record_id=f.record_id WHERE r.project_root IN ({placeholders})""", aliases).fetchall()
         by_record = {record_id: outcome for record_id, outcome, _ in rows}
         by_title = {title: outcome for _, outcome, title in rows}
         return {"by_record": by_record, "by_title": by_title}

@@ -29,6 +29,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from jebat.project_scope import canonical_project_root, project_roots_match
+
 from . import (
     MemoryType,
     MemoryTrace,
@@ -46,11 +48,11 @@ def _utc(value: datetime) -> datetime:
 
 def project_traces(memory: EnhancedMemorySystem, project: Optional[str] = None, project_root: Optional[str] = None) -> List[MemoryTrace]:
     """Legacy named facts remain visible; explicitly rooted facts must match."""
-    root = str(Path(project_root).resolve()) if project_root else None
+    root = canonical_project_root(project_root) if project_root else None
     return [
         trace for trace in memory.traces.values()
         if (project is None or f"project:{project}" in trace.tags)
-        and (root is None or not trace.context.get("project_root") or str(Path(trace.context["project_root"]).resolve()) == root)
+        and (root is None or not trace.context.get("project_root") or project_roots_match(trace.context["project_root"], root))
     ]
 
 
@@ -345,7 +347,7 @@ class AutoMimpi:
             tags.add(f"project:{project}")
         metadata = {"tool_name": tool_name, "event_id": uuid.uuid4().hex}
         if project_root:
-            metadata["project_root"] = str(Path(project_root).resolve())
+            metadata["project_root"] = canonical_project_root(project_root)
         trace = self.memory.store(
             content=redact_learning_text(f"Tool {tool_name} failed: {error}. Context: {context}")[:8000],
             memory_type=MemoryType.EPISODIC, tags=tags, context=metadata, confidence=0.8,
@@ -359,7 +361,7 @@ class AutoMimpi:
         session_id: str = "", project: str = "", project_root: str = "",
     ) -> List[str]:
         """Deduplicate a session's durable facts and persist the batch once."""
-        context = {"project_root": str(Path(project_root).resolve())} if project_root else {}
+        context = {"project_root": canonical_project_root(project_root)} if project_root else {}
         base = {f"project:{project}"} if project else set()
         if session_id:
             base.add(f"session:{session_id}")
