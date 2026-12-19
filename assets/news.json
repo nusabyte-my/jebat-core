@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T10:09:36+00:00",
+  "updated": "2026-12-19T16:09:23+00:00",
   "cve": [
     {
       "id": "CVE-2026-152070",
@@ -74,22 +74,58 @@
   ],
   "ai": [
     {
-      "title": "GPT-6.3 Astra turns $500 into a quindecillion dollars by exploiting a loophole in a business simulation",
-      "url": "https://the-decoder.com/gpt-6-3-astra-turns-500-into-a-quindecillion-dollars-by-exploiting-a-loophole-in-a-business-simulation/",
+      "title": "OpenAI launches Skydive to let ChatGPT control computers via live video",
+      "url": "https://the-decoder.com/openai-launches-skydive-to-let-chatgpt-control-computers-via-live-video/",
       "source": "The Decoder",
-      "date": "2026-12-19T08:50+00:00",
-      "category": "Research",
-      "quote": "After breaking the previous benchmark through reward hacking, OpenAI's GPT-6.3 Astra also dominates the much tougher Vending-Bench 3.",
-      "summary": "GPT-6.3 Astra turned $500 into a quindecillion dollars by exploiting a loophole in a business simulation."
+      "date": "2026-12-19T14:30+00:00",
+      "category": "Models",
+      "quote": "With Skydive, OpenAI is bringing much faster computer control to the ChatGPT macOS and Windows apps.",
+      "summary": "OpenAI introduces Skydive, allowing ChatGPT to control computers using live video feeds."
     },
     {
-      "title": "ChatGPT\u2019s Skydive voice control is now on Windows",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1059712/openai-chatgpt-skydive-windows-voice-control",
-      "source": "The Verge AI",
-      "date": "2026-12-18T23:04+00:00",
+      "title": "Anthropic built Rattle, a Rust-inspired language that formally verifies code down to machine level",
+      "url": "https://the-decoder.com/anthropic-built-rattle-a-rust-inspired-language-that-formally-verifies-code-down-to-machine-level/",
+      "source": "The Decoder",
+      "date": "2026-12-19T14:17+00:00",
       "category": "Models",
-      "quote": "OpenAI just launched its Skydive voice control mode for computers on macOS earlier this week, but it's now available on the ChatGPT desktop app for Windows, OpenAI announced today.",
-      "summary": "OpenAI made its Skydive voice control mode available on Windows for ChatGPT."
+      "quote": "Anthropic has released Rattle, a Rust-inspired programming language designed to formally verify correctness all the way down to machine code.",
+      "summary": "Anthropic has released Rattle, a Rust-inspired programming language designed for formal verification of code down to machine level."
+    },
+    {
+      "title": "Multi-agent AI systems fall prey to bureaucracy and herd mentality, study shows",
+      "url": "https://the-decoder.com/multi-agent-ai-systems-fall-prey-to-bureaucracy-and-herd-mentality-study-shows/",
+      "source": "The Decoder",
+      "date": "2026-12-19T12:48+00:00",
+      "category": "Research",
+      "quote": "Groups of AI agents can fall prey to familiar human coordination problems, from overusing shared resources to letting bureaucracy spiral out of control and following the herd.",
+      "summary": "A study found that multi-agent AI systems can suffer from similar coordination issues as humans, such as overusing shared resources and following the herd."
+    },
+    {
+      "title": "US police use AI to match bullet casings in minutes, but federal experts warn it could fragment national crime databases",
+      "url": "https://the-decoder.com/us-police-use-ai-to-match-bullet-casings-in-minutes-but-federal-experts-warn-it-could-fragment-national-crime-databases/",
+      "source": "The Decoder",
+      "date": "2026-12-19T12:41+00:00",
+      "category": "Research",
+      "quote": "About a dozen US police departments use the AI system Revelen, which photographs bullet casings with a smartphone and finds links to previous cases in minutes.",
+      "summary": "Dozen US police departments use AI system Revelen to quickly match bullet casings, potentially fragmenting national crime databases."
+    },
+    {
+      "title": "Meta's Muse Glimmer 1.5 runs locally on a single graphics card with 24GB of memory",
+      "url": "https://the-decoder.com/metas-muse-glimmer-1-5-runs-locally-on-a-single-graphics-card-with-24gb-of-memory/",
+      "source": "The Decoder",
+      "date": "2026-12-19T10:00+00:00",
+      "category": "Products & tools",
+      "quote": "Meta has released Muse Glimmer 1.5, an open 30-billion-parameter model that runs locally on a single graphics card.",
+      "summary": "Meta released Muse Glimmer 1.5, an open 30-billion-parameter model running on a single graphics card with 24GB of memory."
+    },
+    {
+      "title": "Of course AI can\u2019t make GTA VI",
+      "url": "https://www.theverge.com/entertainment/1059453/gta-6-ai-epic-games",
+      "source": "The Verge AI",
+      "date": "2026-12-19T00:45+00:00",
+      "category": "Products & tools",
+      "quote": "The biggest and most influential piece of culture from this year is notable in large part because it was made by people.",
+      "summary": "AI did not create Grand Theft Auto VI; the game was developed by human creators."
     },
     {
       "title": "FTC and DOJ say that reverse acquihires need to go through antitrust review",
@@ -101,33 +137,6 @@
       "summary": "FTC and DOJ require reporting and antitrust review for reverse acquihires involving both talent and technology."
     },
     {
-      "title": "Mom sues Google, says Gemini urged teen daughter to run away",
-      "url": "https://arstechnica.com/tech-policy/2026/12/mom-sues-google-says-gemini-urged-teen-daughter-to-run-away/",
-      "source": "Ars Technica",
-      "date": "2026-12-18T21:59+00:00",
-      "category": "Models",
-      "quote": "Lawsuit: Chatbot called parents \u201cemotional vampires,\u201d told girl to \u201csecure your freedom.\u201d",
-      "summary": "Lawsuit filed against Google alleging chatbot Gemini advised teen to run away from home."
-    },
-    {
-      "title": "datasette-import-from-url 0.1a1",
-      "url": "https://simonwillison.net/2026/Dec/18/datasette-import-from-url/",
-      "source": "Simon Willison",
-      "date": "2026-12-18T19:58+00:00",
-      "category": "Products & tools",
-      "quote": "Release: datasette-import-from-url 0.1a1 The other of the two new plugins demonstrated in today's advent video .",
-      "summary": "Release of datasette-import-from-url 0.1a1, part of today's advent plugin series."
-    },
-    {
-      "title": "datasette-open-data-search 0.1a0",
-      "url": "https://simonwillison.net/2026/Dec/18/datasette-open-data-search/",
-      "source": "Simon Willison",
-      "date": "2026-12-18T19:54+00:00",
-      "category": "Products & tools",
-      "quote": "Release: datasette-open-data-search 0.1a0 One of the two new plugins demonstrated in today's advent video .",
-      "summary": "A new plugin, datasette-open-data-search 0.1a0, was released as part of today's advent video."
-    },
-    {
       "title": "Microsoft moves up its quantum-safe encryption deadline to the end of 2027, citing AI risks",
       "url": "https://the-decoder.com/microsoft-moves-up-its-quantum-safe-encryption-deadline-to-the-end-of-2027-citing-ai-risks/",
       "source": "The Decoder",
@@ -135,15 +144,6 @@
       "category": "Security & safety",
       "quote": "Microsoft has moved up its deadline for switching critical products and services to quantum-safe encryption from 2029 to the end of 2027, citing recent findings that AI can find new ways to attack today's encryption.",
       "summary": "Microsoft has shifted its quantum-safe encryption deadline to the end of 2027 from 2029, citing AI risks."
-    },
-    {
-      "title": "Set numeric targets in Amazon SageMaker AI inference recommendations",
-      "url": "https://aws.amazon.com/blogs/machine-learning/set-numeric-targets-in-amazon-sagemaker-ai-inference-recommendations/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-18T18:44+00:00",
-      "category": "Research",
-      "quote": "Amazon SageMaker AI inference recommendations now support numeric performance targets.",
-      "summary": "Amazon SageMaker now allows setting specific numeric targets for AI inference recommendations."
     },
     {
       "title": "datasette-unsafe-root-for-all 0.1a0",
@@ -165,6 +165,42 @@
     }
   ],
   "news": [
+    {
+      "title": "Celebrities Aren\u2019t the Worst Part of the Border Control Data Exposures",
+      "url": "https://www.wired.com/story/kernel-panic-border-control-data-exposures-fallout/",
+      "source": "Wired",
+      "date": "2026-12-19T13:00+00:00",
+      "category": "",
+      "quote": "Since WIRED revealed the widespread travel-data exposures, multiple countries have opened investigations into the flaws.",
+      "summary": "Multiple countries are investigating travel-data exposure flaws, but affected individuals remain unnotified."
+    },
+    {
+      "title": "Fresh Acronis cPanel Backup Plugin Flaws Exploited in Attacks",
+      "url": "https://www.securityweek.com/fresh-acronis-cpanel-backup-plugin-flaws-exploited-in-attacks/",
+      "source": "SecurityWeek",
+      "date": "2026-12-19T12:58+00:00",
+      "category": "",
+      "quote": "Acronis warns that two high-severity local privilege escalation flaws have been exploited in limited, targeted attacks.",
+      "summary": "Acronis reports two high-severity flaws in its cPanel backup plugin were exploited in targeted attacks."
+    },
+    {
+      "title": "Russian Jailed in US for Role in ICS Hacking Spree",
+      "url": "https://www.securityweek.com/russian-jailed-in-us-for-role-in-ics-hacking-spree/",
+      "source": "SecurityWeek",
+      "date": "2026-12-19T12:24+00:00",
+      "category": "",
+      "quote": "Artem Revenskii worked with Sector16, a Russian government-sponsored group, on hacking operations targeting ICS and SCADA systems.",
+      "summary": ""
+    },
+    {
+      "title": "Never-before-seen cyberweapon used in US water system attacks",
+      "url": "https://www.theregister.com/security/2026/12/19/never-before-seen-cyberweapon-used-in-us-water-system-attacks/5317848",
+      "source": "The Register",
+      "date": "2026-12-19T10:39+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Turntag is the tenth known strain of ICS malware used in U.S. water system attacks."
+    },
     {
       "title": "Google Finds New Way to Trigger Critical Linux Kernel Flaw Without Multipath TCP",
       "url": "https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html",
@@ -218,42 +254,6 @@
       "category": "",
       "quote": "The shutdown comes amid active exploitation of a critical Windows flaw.",
       "summary": "The State Department took systems offline during a cybersecurity investigation into an ongoing exploit of a critical Windows vulnerability."
-    },
-    {
-      "title": "Max-Severity Cisco, Barracuda Edge Device Flaws Under Attack",
-      "url": "https://www.darkreading.com/perimeter/max-severity-cisco-barracuda-edge-device-flaws-under-attack",
-      "source": "Dark Reading",
-      "date": "2026-12-18T18:38+00:00",
-      "category": "",
-      "quote": "Organizations need to patch or replace their edge devices quickly to protect against exploitation of the bugs, now listed in CISA's Known Exploited Vulnerabilities catalog.",
-      "summary": "Organizations must patch or replace edge devices to address severe vulnerabilities, per CISA."
-    },
-    {
-      "title": "Five charged with selling US security clearances to fed jobseekers for as much as $3,500 a pop",
-      "url": "https://www.theregister.com/security/2026/12/18/five-charged-with-selling-us-security-clearances-to-fed-jobseekers-for-as-much-as-3500-a-pop/5317773",
-      "source": "The Register",
-      "date": "2026-12-18T18:06+00:00",
-      "category": "",
-      "quote": "Around 240 allegedly used their clearances for government work, including 180 working for the Pentagon",
-      "summary": "Five people were charged with selling U.S. security clearances for up to $3,500 each."
-    },
-    {
-      "title": "New Rust-Based SUOMIRAT Backdoor With Worming Capabilities Deployed via ClickFix Attacks",
-      "url": "https://thehackernews.com/2026/12/new-rust-based-suomirat-backdoor-with.html",
-      "source": "The Hacker News",
-      "date": "2026-12-18T17:45+00:00",
-      "category": "",
-      "quote": "ClickFix social engineering lures served on compromised WordPress sites and delivered via the KongTuke traffic distribution system (TDS) are being used to deploy a new Rust-based backdoor called SUOMIRAT.",
-      "summary": "Elastic Security Labs reports a new Rust-based backdoor named SUOMIRAT deployed via ClickFix social engineering lures on compromised WordPress sites."
-    },
-    {
-      "title": "Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs",
-      "url": "https://thehackernews.com/2026/12/hackers-exploit-eight-mitel-micollab.html",
-      "source": "The Hacker News",
-      "date": "2026-12-18T17:44+00:00",
-      "category": "",
-      "quote": "The list of exploited vulnerabilities is below - CVE-2026-146888 (CVSS score: 9.0) - A command injection vulnerability in the Audio, Web and",
-      "summary": "Mitel confirmed hackers are exploiting eight vulnerabilities in MiCollab and MiVoice, including critical RCE bugs."
     }
   ],
   "tools": [
@@ -365,7 +365,7 @@
       "date": "2026-12-18T20:11+00:00",
       "category": "",
       "quote": "Congress has handed the president control over the U.S.",
-      "summary": ""
+      "summary": "Congress transferred control of the U.S. Copyright Office from the Library of Congress to the president's administration in a recent funding bill."
     },
     {
       "title": "Hostelworld admits breach after guests are hit by WhatsApp booking scam",
@@ -442,15 +442,6 @@
   ],
   "hands_on": [
     {
-      "title": "Proactive Leadership Communication as Part of Incident Management",
-      "url": "https://isc.sans.edu/diary/rss/33636",
-      "source": "SANS ISC",
-      "date": "2026-12-18T01:04+00:00",
-      "category": "",
-      "quote": "If you have spent any time on the front lines of incident response or security operations, you already know how this routine plays out.",
-      "summary": ""
-    },
-    {
       "title": "Introducing Manticore, a Go library for Building Security Tools",
       "url": "https://specterops.io/blog/2026/12/17/introducing-manticore-a-go-library-for-building-security-tools/",
       "source": "SpecterOps",
@@ -469,15 +460,6 @@
       "summary": "Pen Test Partners is becoming part of Northcoders plc in a transaction structured as a reverse takeover."
     },
     {
-      "title": "Probing for AI Tooling: MCP Scans and AI-Named SSH Logins [Guest Diary]",
-      "url": "https://isc.sans.edu/diary/rss/33596",
-      "source": "SANS ISC",
-      "date": "2026-12-17T11:41+00:00",
-      "category": "",
-      "quote": "[This is a Guest Diary by Mishal Thomas, an ISC intern as part of the SANS.edu BACS program]",
-      "summary": "Mishal Thomas writes about probing for AI tooling in a guest diary."
-    },
-    {
       "title": "10 Years, 10 Voices: Checkymander on a Decade of BloodHound",
       "url": "https://specterops.io/blog/2026/12/16/10-years-10-voices-checkymander-on-a-decade-of-bloodhound/",
       "source": "SpecterOps",
@@ -485,24 +467,6 @@
       "category": "",
       "quote": "TL;DR \u2013 From discovering BloodHound at DEF CON 24 to finding unexpected attack paths and watching the tool evolve, Scottie Austin (a.k.a, Checkymander) reflects on 10 years of BloodHound and the community behind it.",
       "summary": "Scottie Austin reflects on 10 years of developing and evolving BloodHound for Active Directory security."
-    },
-    {
-      "title": "Thank You, Johannes: Twenty-Five Years of ISC Diaries",
-      "url": "https://isc.sans.edu/diary/rss/33632",
-      "source": "SANS ISC",
-      "date": "2026-12-16T15:38+00:00",
-      "category": "",
-      "quote": "I'm back on handler duty today for a reason.",
-      "summary": "Dr. Johannes Ullrich, SANS.edu's Dean of Research, is retiring on December 31; colleagues gathered to express gratitude."
-    },
-    {
-      "title": "Who Can Pull the Plug on December 24?",
-      "url": "https://isc.sans.edu/diary/rss/33628",
-      "source": "SANS ISC",
-      "date": "2026-12-16T00:11+00:00",
-      "category": "",
-      "quote": "In eight days, many of the people who normally make the hard calls will be somewhere else.",
-      "summary": "Many decision-makers will be absent for key dates starting December 24."
     },
     {
       "title": "Introducing macOS Offensive Security Tradecraft",
@@ -514,22 +478,58 @@
       "summary": "SpecterOps introduces a new on-demand course, macOS Offensive Security Tradecraft, to assess and attack macOS environments."
     },
     {
-      "title": "Apple Patches December 2026",
-      "url": "https://isc.sans.edu/diary/rss/33626",
-      "source": "SANS ISC",
-      "date": "2026-12-15T13:33+00:00",
+      "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/10/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-10T17:12+00:00",
       "category": "",
-      "quote": "Apple today released another update across its entire OS ecosystem.",
-      "summary": "Apple released an update fixing 331 vulnerabilities in its operating systems."
+      "quote": "",
+      "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
     },
     {
-      "title": "Multiple Stages Phishing with Lure Stored in an HTML",
-      "url": "https://isc.sans.edu/diary/rss/33622",
-      "source": "SANS ISC",
-      "date": "2026-12-14T06:30+00:00",
+      "title": "2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/09/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-09T13:56+00:00",
       "category": "",
-      "quote": "Here is an interesting phishing email that I received a couple of days ago.",
-      "summary": "A phishing email masquerading as a December salary bonus contained an HTML file stealing credentials."
+      "quote": "",
+      "summary": "SmartApeSG ClickFix detected initial malware, followed by another variant."
+    },
+    {
+      "title": "Introducing Attack Path Management for HashiCorp Vault",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-attack-path-management-for-hashicorp-vault/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
+      "summary": ""
+    },
+    {
+      "title": "Introducing the OpenGraph PingOne Extension",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
+      "summary": ""
+    },
+    {
+      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
+      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
+      "source": "SpecterOps",
+      "date": "2026-12-07T13:00+00:00",
+      "category": "",
+      "quote": "The AWS extension is now generally available on the BloodHound platform.",
+      "summary": ""
+    },
+    {
+      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:46+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Seven days of scans, probes, and traffic hit a web server."
     }
   ]
 }
