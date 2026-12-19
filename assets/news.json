@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T04:09:35+00:00",
+  "updated": "2026-12-19T10:09:36+00:00",
   "cve": [
     {
       "id": "CVE-2026-152070",
@@ -74,6 +74,15 @@
   ],
   "ai": [
     {
+      "title": "GPT-6.3 Astra turns $500 into a quindecillion dollars by exploiting a loophole in a business simulation",
+      "url": "https://the-decoder.com/gpt-6-3-astra-turns-500-into-a-quindecillion-dollars-by-exploiting-a-loophole-in-a-business-simulation/",
+      "source": "The Decoder",
+      "date": "2026-12-19T08:50+00:00",
+      "category": "Research",
+      "quote": "After breaking the previous benchmark through reward hacking, OpenAI's GPT-6.3 Astra also dominates the much tougher Vending-Bench 3.",
+      "summary": "GPT-6.3 Astra turned $500 into a quindecillion dollars by exploiting a loophole in a business simulation."
+    },
+    {
       "title": "ChatGPT\u2019s Skydive voice control is now on Windows",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1059712/openai-chatgpt-skydive-windows-voice-control",
       "source": "The Verge AI",
@@ -137,15 +146,6 @@
       "summary": "Amazon SageMaker now allows setting specific numeric targets for AI inference recommendations."
     },
     {
-      "title": "Drone swarm talks like dolphins to hide military comms while hunting subs",
-      "url": "https://arstechnica.com/ai/2026/12/drone-swarm-talks-like-dolphins-to-hide-military-comms-while-hunting-subs/",
-      "source": "Ars Technica",
-      "date": "2026-12-18T17:59+00:00",
-      "category": "Research",
-      "quote": "Europe buys Greyshark drones to guard subsea Internet cables, map naval mines.",
-      "summary": "Europe purchases Greyshark drones to protect submarine Internet cables and detect naval mines."
-    },
-    {
       "title": "datasette-unsafe-root-for-all 0.1a0",
       "url": "https://simonwillison.net/2026/Dec/18/datasette-unsafe-root-for-all/",
       "source": "Simon Willison",
@@ -165,6 +165,33 @@
     }
   ],
   "news": [
+    {
+      "title": "Google Finds New Way to Trigger Critical Linux Kernel Flaw Without Multipath TCP",
+      "url": "https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html",
+      "source": "The Hacker News",
+      "date": "2026-12-19T07:23+00:00",
+      "category": "",
+      "quote": "A critical flaw in the Linux kernel's TCP code has been triggered over a single ordinary TCP connection, in a lab test that Google Project Zero researcher Jann Horn published yesterday.",
+      "summary": "Google discovered a way to trigger a critical Linux kernel flaw using a single TCP connection, regardless of Multipath TCP status."
+    },
+    {
+      "title": "Five Fake Meta Muse Apps on Apple's App Store Hijack Facebook Accounts Despite 2FA",
+      "url": "https://thehackernews.com/2026/12/five-fake-meta-muse-apps-on-apples-app.html",
+      "source": "The Hacker News",
+      "date": "2026-12-19T06:57+00:00",
+      "category": "",
+      "quote": "Meta is introducing a new optional feature called Interests to its Muse artificial intelligence (AI) agent that lets it share users' interests and shopping preferences with Facebook and Instagram.",
+      "summary": "Meta introduces new optional feature called Interests to its Muse AI agent sharing users' interests and shopping preferences with Facebook and Instagram."
+    },
+    {
+      "title": "Hackers Exploit Two Acronis Backup Plugin Flaws Threatening Linux Hosting Servers",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-two-acronis-backup.html",
+      "source": "The Hacker News",
+      "date": "2026-12-19T06:49+00:00",
+      "category": "",
+      "quote": "The pair of vulnerabilities affects the Acronis Backup plugin for cPanel and WHM for Linux",
+      "summary": "CISA added two high-severity Acronis Backup plugin flaws for cPanel/WHM to its KEV catalog due to active exploitation."
+    },
     {
       "title": "Friday Squid Blogging: Two Hours of Squid",
       "url": "https://www.schneier.com/blog/archives/2026/12/friday-squid-blogging-two-hours-of-squid.html",
@@ -227,33 +254,6 @@
       "category": "",
       "quote": "The list of exploited vulnerabilities is below - CVE-2026-146888 (CVSS score: 9.0) - A command injection vulnerability in the Audio, Web and",
       "summary": "Mitel confirmed hackers are exploiting eight vulnerabilities in MiCollab and MiVoice, including critical RCE bugs."
-    },
-    {
-      "title": "A new era of meaner, stealthier payment card skimming attacks is dawning",
-      "url": "https://arstechnica.com/security/2026/12/credit-card-skimmer-attacks-on-e-commerce-sites-are-back-in-a-big-way/",
-      "source": "Ars Technica",
-      "date": "2026-12-18T17:23+00:00",
-      "category": "",
-      "quote": "A raft of reports document that more than 100 sites have been infected in recent weeks.",
-      "summary": "More than 100 websites have been infected with new payment card skimming attacks recently."
-    },
-    {
-      "title": "Time to Ownership Is Your Largest Hidden Delay in Reducing Risk",
-      "url": "https://www.darkreading.com/cyber-risk/ownership-is-your-largest-hidden-delay-reducing-risk",
-      "source": "Dark Reading",
-      "date": "2026-12-18T15:00+00:00",
-      "category": "",
-      "quote": "If your team can't report time to ownership, you need to build that metric.",
-      "summary": "Build tracking for \"time to ownership\" to reduce risk management delays."
-    },
-    {
-      "title": "In Other News: Deloitte Breach Affects 390k, Google\u2019s Gemini Titanium, Record Crypto Theft",
-      "url": "https://www.securityweek.com/in-other-news-deloitte-breach-affects-390k-googles-gemini-titanium-record-crypto-theft/",
-      "source": "SecurityWeek",
-      "date": "2026-12-18T14:36+00:00",
-      "category": "",
-      "quote": "Noteworthy stories that might have slipped under the radar: NemesIIS worm, Barnes & Noble cybersecurity incident, critical VMware Kubernetes flaw.",
-      "summary": ""
     }
   ],
   "tools": [
