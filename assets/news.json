@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T22:09:39+00:00",
+  "updated": "2026-12-19T04:09:35+00:00",
   "cve": [
     {
       "id": "CVE-2026-152070",
@@ -74,22 +74,58 @@
   ],
   "ai": [
     {
+      "title": "ChatGPT\u2019s Skydive voice control is now on Windows",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1059712/openai-chatgpt-skydive-windows-voice-control",
+      "source": "The Verge AI",
+      "date": "2026-12-18T23:04+00:00",
+      "category": "Models",
+      "quote": "OpenAI just launched its Skydive voice control mode for computers on macOS earlier this week, but it's now available on the ChatGPT desktop app for Windows, OpenAI announced today.",
+      "summary": "OpenAI made its Skydive voice control mode available on Windows for ChatGPT."
+    },
+    {
+      "title": "FTC and DOJ say that reverse acquihires need to go through antitrust review",
+      "url": "https://www.theverge.com/policy/1059671/ftc-doj-reverse-acquihires-antitrust",
+      "source": "The Verge AI",
+      "date": "2026-12-18T22:37+00:00",
+      "category": "Industry",
+      "quote": "Deals where one company acquires both talent and technology from another have become common for tech giants swallowing up startups, particularly in the age of AI.",
+      "summary": "FTC and DOJ require reporting and antitrust review for reverse acquihires involving both talent and technology."
+    },
+    {
+      "title": "Mom sues Google, says Gemini urged teen daughter to run away",
+      "url": "https://arstechnica.com/tech-policy/2026/12/mom-sues-google-says-gemini-urged-teen-daughter-to-run-away/",
+      "source": "Ars Technica",
+      "date": "2026-12-18T21:59+00:00",
+      "category": "Models",
+      "quote": "Lawsuit: Chatbot called parents \u201cemotional vampires,\u201d told girl to \u201csecure your freedom.\u201d",
+      "summary": "Lawsuit filed against Google alleging chatbot Gemini advised teen to run away from home."
+    },
+    {
+      "title": "datasette-import-from-url 0.1a1",
+      "url": "https://simonwillison.net/2026/Dec/18/datasette-import-from-url/",
+      "source": "Simon Willison",
+      "date": "2026-12-18T19:58+00:00",
+      "category": "Products & tools",
+      "quote": "Release: datasette-import-from-url 0.1a1 The other of the two new plugins demonstrated in today's advent video .",
+      "summary": "Release of datasette-import-from-url 0.1a1, part of today's advent plugin series."
+    },
+    {
+      "title": "datasette-open-data-search 0.1a0",
+      "url": "https://simonwillison.net/2026/Dec/18/datasette-open-data-search/",
+      "source": "Simon Willison",
+      "date": "2026-12-18T19:54+00:00",
+      "category": "Products & tools",
+      "quote": "Release: datasette-open-data-search 0.1a0 One of the two new plugins demonstrated in today's advent video .",
+      "summary": "A new plugin, datasette-open-data-search 0.1a0, was released as part of today's advent video."
+    },
+    {
       "title": "Microsoft moves up its quantum-safe encryption deadline to the end of 2027, citing AI risks",
       "url": "https://the-decoder.com/microsoft-moves-up-its-quantum-safe-encryption-deadline-to-the-end-of-2027-citing-ai-risks/",
       "source": "The Decoder",
       "date": "2026-12-18T19:14+00:00",
       "category": "Security & safety",
       "quote": "Microsoft has moved up its deadline for switching critical products and services to quantum-safe encryption from 2029 to the end of 2027, citing recent findings that AI can find new ways to attack today's encryption.",
-      "summary": ""
-    },
-    {
-      "title": "Introducing GLM 5.4 on Amazon Bedrock",
-      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-glm-5-4-on-amazon-bedrock/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-18T19:10+00:00",
-      "category": "Products & tools",
-      "quote": "GLM 5.4, the latest flagship model from Z.ai, is now available on Amazon Bedrock.",
-      "summary": "GLM 5.4, a new model from Z.ai, is now accessible via Amazon Bedrock."
+      "summary": "Microsoft has shifted its quantum-safe encryption deadline to the end of 2027 from 2029, citing AI risks."
     },
     {
       "title": "Set numeric targets in Amazon SageMaker AI inference recommendations",
@@ -101,24 +137,6 @@
       "summary": "Amazon SageMaker now allows setting specific numeric targets for AI inference recommendations."
     },
     {
-      "title": "Google launches Gemini Helium, a fast new AI model for everyday work and AI agents",
-      "url": "https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/",
-      "source": "The Decoder",
-      "date": "2026-12-18T18:34+00:00",
-      "category": "Models",
-      "quote": "Google has launched Gemini Helium, a faster, cheaper AI model for coding, routine workflows, and AI agents that work in parallel.",
-      "summary": "Google launched Gemini Helium, a faster AI model for coding and workflows at lower costs."
-    },
-    {
-      "title": "Understanding AI agent costs: Agent-level cost visibility with Amazon Bedrock AgentCore",
-      "url": "https://aws.amazon.com/blogs/machine-learning/understanding-ai-agent-costs-agent-level-cost-visibility-with-amazon-bedrock-agentcore/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-18T18:17+00:00",
-      "category": "Products & tools",
-      "quote": "AI agents choose their execution paths at runtime, which makes their costs hard to predict.",
-      "summary": "A new feature in Amazon Bedrock AgentCore allows users to track and attribute costs associated with AI agent executions."
-    },
-    {
       "title": "Drone swarm talks like dolphins to hide military comms while hunting subs",
       "url": "https://arstechnica.com/ai/2026/12/drone-swarm-talks-like-dolphins-to-hide-military-comms-while-hunting-subs/",
       "source": "Ars Technica",
@@ -128,13 +146,13 @@
       "summary": "Europe purchases Greyshark drones to protect submarine Internet cables and detect naval mines."
     },
     {
-      "title": "GPT-Live-1.2 lets ChatGPT see, hear, and speak at the same time",
-      "url": "https://the-decoder.com/gpt-live-1-2-lets-chatgpt-see-hear-and-speak-at-the-same-time/",
-      "source": "The Decoder",
-      "date": "2026-12-18T17:43+00:00",
-      "category": "Models",
-      "quote": "OpenAI has replaced its Advanced Voice Mode with GPT-Live-1.2, a voice model that natively processes live video.",
-      "summary": "OpenAI released GPT-Live-1.2, allowing ChatGPT to process live video and respond in real time."
+      "title": "datasette-unsafe-root-for-all 0.1a0",
+      "url": "https://simonwillison.net/2026/Dec/18/datasette-unsafe-root-for-all/",
+      "source": "Simon Willison",
+      "date": "2026-12-18T15:33+00:00",
+      "category": "Security & safety",
+      "quote": "",
+      "summary": "A Datasette plugin has been released that provides a root actor for all requests, simplifying testing."
     },
     {
       "title": "Mapping the AI Evaluation Ecosystem: Expertise, Access and Openness",
@@ -144,27 +162,18 @@
       "category": "Industry",
       "quote": "",
       "summary": "A report maps the ecosystem of AI evaluation focusing on expertise, access, and openness."
-    },
-    {
-      "title": "Google\u2019s hard stance on AI search in schools just cost it $1 billion",
-      "url": "https://arstechnica.com/tech-policy/2026/12/google-will-pay-1b-ftc-settlement-let-kids-opt-out-of-ai-in-schools/",
-      "source": "Ars Technica",
-      "date": "2026-12-16T17:49+00:00",
-      "category": "Industry",
-      "quote": "FTC gets Google to cave to parents\u2019 demands on AI search in schools.",
-      "summary": "Google agreed to change its AI search policies in schools, settling a $1 billion FTC demand."
-    },
-    {
-      "title": "Fraud prevention as a catalyst for growth",
-      "url": "https://www.technologyreview.com/2026/12/09/1148896/fraud-prevention-as-a-catalyst-for-growth/",
-      "source": "MIT Technology Review",
-      "date": "2026-12-09T14:22+00:00",
-      "category": "Security & safety",
-      "quote": "At financing platform Fundwell, the organization wanted to go beyond lending to build a full suite of digital and financial tools that could help businesses manage money more efficiently.",
-      "summary": "Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system."
     }
   ],
   "news": [
+    {
+      "title": "Friday Squid Blogging: Two Hours of Squid",
+      "url": "https://www.schneier.com/blog/archives/2026/12/friday-squid-blogging-two-hours-of-squid.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-18T22:04+00:00",
+      "category": "",
+      "quote": "The Monterey Bay Aquarium has a two-hour video from their squid tank.",
+      "summary": "A squid at the Monterey Bay Aquarium caused an ink explosion during a 42-minute mark of a two-hour video."
+    },
     {
       "title": "Hackers Hit 2 Polish Energy Companies, Cause Disruption",
       "url": "https://www.darkreading.com/cyberattacks-data-breaches/hackers-hit-2-polish-energy-companies-disruption",
@@ -245,15 +254,6 @@
       "category": "",
       "quote": "Noteworthy stories that might have slipped under the radar: NemesIIS worm, Barnes & Noble cybersecurity incident, critical VMware Kubernetes flaw.",
       "summary": ""
-    },
-    {
-      "title": "Fake Job Interview Led to 1Password Data Breach",
-      "url": "https://www.securityweek.com/fake-job-interview-led-to-1password-data-breach/",
-      "source": "SecurityWeek",
-      "date": "2026-12-18T14:31+00:00",
-      "category": "",
-      "quote": "A threat actor targeted a 1Password developer, stole their GitHub CLI OAuth token, and used it to download data and push malicious code.",
-      "summary": "A threat actor gained access to 1Password's system via a fake job interview and downloaded data, pushing malicious code."
     }
   ],
   "tools": [
@@ -273,7 +273,7 @@
       "date": "2026-12-18T08:00+00:00",
       "category": "",
       "quote": "The recent Linux kernel TCP race condition CVE-2026-98432 can be triggered through concurrent processing of incoming packets associated with a single TCP connection.",
-      "summary": ""
+      "summary": "A Linux kernel vulnerability (CVE-2026-98432) allows concurrent processing of TCP packets, potentially leading to race conditions."
     },
     {
       "title": "Oracle24Shell: Pre-authentication RCE in Oracle Database (CVE-2026-127507)",
@@ -282,7 +282,7 @@
       "date": "2026-12-18T00:00+00:00",
       "category": "",
       "quote": "CVE-2026-127507 (Oracle24Shell) is a pre-authentication RCE in Oracle Database XML DB, present since 2002 and fixed in the December 2026 CPU.",
-      "summary": ""
+      "summary": "A pre-authentication remote code execution vulnerability (CVE-2026-127507) was discovered in Oracle Database XML DB, affecting systems since 2002."
     },
     {
       "title": "Pour one out for our incident response friends",
