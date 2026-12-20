@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T10:09:35+00:00",
+  "updated": "2026-12-20T16:09:35+00:00",
   "cve": [
     {
       "id": "CVE-2026-152070",
@@ -74,22 +74,40 @@
   ],
   "ai": [
     {
-      "title": "The year AI got better, and the backlash got worse",
-      "url": "https://www.theverge.com/podcast/1059120/ai-backlash-2026-anthropic-openai-jensen-huang-nvidia-year-end-review",
-      "source": "The Verge AI",
-      "date": "2026-12-20T00:06+00:00",
+      "title": "Tech companies are using terms of service to block independent AI tests",
+      "url": "https://the-decoder.com/tech-companies-are-using-terms-of-service-to-block-independent-ai-tests/",
+      "source": "The Decoder",
+      "date": "2026-12-20T15:54+00:00",
       "category": "Research",
-      "quote": "Today, Verge senior AI reporter Hayden Field is back for our end-of-year AI review, where we dig into your questions about AI and how we cover it.",
-      "summary": "AI capabilities improved significantly this year, leading to increased public concern."
+      "quote": "Stanford researchers analyzed more than 30,000 sets of terms of service and licensing agreements from tech companies and other providers.",
+      "summary": "Tech companies are restricting independent AI testing through terms of service, making it harder for researchers to evaluate AI systems."
     },
     {
-      "title": "How datasette.io (and the Datasette advent calendar) are built on top of Datasette (Advent Day 19)",
-      "url": "https://simonwillison.net/2026/Dec/19/datasette-io/",
-      "source": "Simon Willison",
-      "date": "2026-12-19T23:56+00:00",
+      "title": "OpenAI shows the AI self-optimization potential Anthropic warned about",
+      "url": "https://the-decoder.com/openai-shows-the-ai-self-optimization-potential-anthropic-warned-about/",
+      "source": "The Decoder",
+      "date": "2026-12-20T13:58+00:00",
+      "category": "Research",
+      "quote": "In 28 hours, OpenAI's models wrote inference code for Etched chips whose architecture wasn't in their training data.",
+      "summary": "OpenAI's models optimized code and improved performance beyond their training data, raising concerns similar to those from Anthropic."
+    },
+    {
+      "title": "OpenAI claims to have solved another prestigious Millennium Prize problem in mathematics",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem",
+      "source": "The Verge AI",
+      "date": "2026-12-20T11:59+00:00",
       "category": "Models",
-      "quote": "",
-      "summary": "datasette.io and the Datasette advent calendar are built using Datasette, showcasing how these projects leverage its capabilities."
+      "quote": "OpenAI says it has solved one of mathematics' most fiendish open problems, overcoming a challenge that has eluded some of the world's best mathematicians for decades.",
+      "summary": "OpenAI claims to have solved a prestigious mathematics problem, potentially adding to its list of significant AI achievements."
+    },
+    {
+      "title": "OpenAI claims its internal AI model has cracked another major unsolved problem in mathematics",
+      "url": "https://the-decoder.com/openai-claims-its-internal-ai-model-has-cracked-another-major-unsolved-problem-in-mathematics/",
+      "source": "The Decoder",
+      "date": "2026-12-20T11:15+00:00",
+      "category": "Models",
+      "quote": "OpenAI says an internal AI model has produced a proof of the weak form of the Birch and Swinnerton-Dyer conjecture, a Millennium Prize Problem that's gone unsolved for more than 60 years.",
+      "summary": ""
     },
     {
       "title": "Quoting Maciej Ceg\u0142owski",
@@ -99,33 +117,6 @@
       "category": "Industry",
       "quote": "There was a sharp divide between participants who used AI coding assistants in their work, and those who had only interacted with them in text.",
       "summary": "Maciej Ceg\u0142owski noted a divide at an AI summit, with coders seeing AI as transformative and humanities scholars skeptical."
-    },
-    {
-      "title": "OpenAI's AI agents took on more research decisions while humans lost track",
-      "url": "https://the-decoder.com/openais-ai-agents-took-on-more-research-decisions-while-humans-lost-track/",
-      "source": "The Decoder",
-      "date": "2026-12-19T18:46+00:00",
-      "category": "Research",
-      "quote": "OpenAI's AI system Codex made 16 times as many research design decisions in November as it did in April.",
-      "summary": "OpenAI's AI system Codex made significantly more research design decisions than humans, who struggled to recall key choices."
-    },
-    {
-      "title": "OpenAI launches Skydive to let ChatGPT control computers via live video",
-      "url": "https://the-decoder.com/openai-launches-skydive-to-let-chatgpt-control-computers-via-live-video/",
-      "source": "The Decoder",
-      "date": "2026-12-19T14:30+00:00",
-      "category": "Models",
-      "quote": "With Skydive, OpenAI is bringing much faster computer control to the ChatGPT macOS and Windows apps.",
-      "summary": "OpenAI introduces Skydive, allowing ChatGPT to control computers using live video feeds."
-    },
-    {
-      "title": "Meta's Muse Glimmer 1.5 runs locally on a single graphics card with 24GB of memory",
-      "url": "https://the-decoder.com/metas-muse-glimmer-1-5-runs-locally-on-a-single-graphics-card-with-24gb-of-memory/",
-      "source": "The Decoder",
-      "date": "2026-12-19T10:00+00:00",
-      "category": "Products & tools",
-      "quote": "Meta has released Muse Glimmer 1.5, an open 30-billion-parameter model that runs locally on a single graphics card.",
-      "summary": "Meta released Muse Glimmer 1.5, an open 30-billion-parameter model running on a single graphics card with 24GB of memory."
     },
     {
       "title": "Of course AI can\u2019t make GTA VI",
@@ -146,6 +137,15 @@
       "summary": "FTC and DOJ require reporting and antitrust review for reverse acquihires involving both talent and technology."
     },
     {
+      "title": "Search open data portals and import data into Datasette (Datasette Advent Day 18)",
+      "url": "https://simonwillison.net/2026/Dec/18/search-open-data-portals/",
+      "source": "Simon Willison",
+      "date": "2026-12-18T21:31+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "New plugins allow importing data into Datasette from URLs and Socrata portals."
+    },
+    {
       "title": "datasette-unsafe-root-for-all 0.1a0",
       "url": "https://simonwillison.net/2026/Dec/18/datasette-unsafe-root-for-all/",
       "source": "Simon Willison",
@@ -161,10 +161,19 @@
       "date": "2026-12-09T14:22+00:00",
       "category": "Security & safety",
       "quote": "At financing platform Fundwell, the organization wanted to go beyond lending to build a full suite of digital and financial tools that could help businesses manage money more efficiently.",
-      "summary": ""
+      "summary": "Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system."
     }
   ],
   "news": [
+    {
+      "title": "Mitel Details Eight Exploited MiCollab Flaws as CISA Sounds Alarm",
+      "url": "https://www.securityweek.com/mitel-details-eight-exploited-micollab-flaws-as-cisa-sounds-alarm/",
+      "source": "SecurityWeek",
+      "date": "2026-12-20T11:00+00:00",
+      "category": "",
+      "quote": "CISA has added all eight defects to its KEV catalog, urging federal civilian agencies to patch them within three days.",
+      "summary": "CISA has added eight Mitel MiCollab flaws to its KEV catalog and urged agencies to patch them."
+    },
     {
       "title": "Celebrities Aren\u2019t the Worst Part of the Border Control Data Exposures",
       "url": "https://www.wired.com/story/kernel-panic-border-control-data-exposures-fallout/",
@@ -245,15 +254,6 @@
       "category": "",
       "quote": "Governments are warning that major attacks on critical infrastructure targets like Poland's will grow more and more common in the AI era.",
       "summary": "Hackers disrupted operations at two Polish energy companies."
-    },
-    {
-      "title": "State Department takes systems offline amid cybersecurity investigation",
-      "url": "https://arstechnica.com/gadgets/2026/12/state-department-takes-systems-offline-amid-cybersecurity-investigation/",
-      "source": "Ars Technica",
-      "date": "2026-12-18T20:48+00:00",
-      "category": "",
-      "quote": "The shutdown comes amid active exploitation of a critical Windows flaw.",
-      "summary": "The State Department took systems offline during a cybersecurity investigation into an ongoing exploit of a critical Windows vulnerability."
     }
   ],
   "tools": [
