@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T16:09:35+00:00",
+  "updated": "2026-12-20T22:09:11+00:00",
   "cve": [
     {
       "id": "CVE-2026-152070",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "Microsoft CEO Satya Nadella warns AI favors cyberattackers and urges labs to prioritize defense",
+      "url": "https://the-decoder.com/microsoft-ceo-satya-nadella-warns-ai-favors-cyberattackers-and-urges-labs-to-prioritize-defense/",
+      "source": "The Decoder",
+      "date": "2026-12-20T16:38+00:00",
+      "category": "Models",
+      "quote": "Microsoft CEO Satya Nadella agrees with JPMorgan CEO Jamie Dimon, who compared paying AI labs for cyber defense to buying fire extinguishers from arsonists.",
+      "summary": "Microsoft CEO Satya Nadella warns AI could benefit cyberattackers and calls for prioritized cybersecurity defenses."
+    },
+    {
+      "title": "Nervous lenders are reportedly closing the door on five-year loans for OpenAI",
+      "url": "https://the-decoder.com/nervous-lenders-are-reportedly-closing-the-door-on-five-year-loans-for-openai/",
+      "source": "The Decoder",
+      "date": "2026-12-20T16:03+00:00",
+      "category": "Models",
+      "quote": "Lenders want OpenAI to take three-year loans instead of five-year ones and to pay off its debt in full by the time its leases expire.",
+      "summary": "Lenders are offering OpenAI three-year loans instead of five-year ones, pressuring the company to pay off its debt sooner."
+    },
+    {
       "title": "Tech companies are using terms of service to block independent AI tests",
       "url": "https://the-decoder.com/tech-companies-are-using-terms-of-service-to-block-independent-ai-tests/",
       "source": "The Decoder",
@@ -90,24 +108,6 @@
       "category": "Research",
       "quote": "In 28 hours, OpenAI's models wrote inference code for Etched chips whose architecture wasn't in their training data.",
       "summary": "OpenAI's models optimized code and improved performance beyond their training data, raising concerns similar to those from Anthropic."
-    },
-    {
-      "title": "OpenAI claims to have solved another prestigious Millennium Prize problem in mathematics",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem",
-      "source": "The Verge AI",
-      "date": "2026-12-20T11:59+00:00",
-      "category": "Models",
-      "quote": "OpenAI says it has solved one of mathematics' most fiendish open problems, overcoming a challenge that has eluded some of the world's best mathematicians for decades.",
-      "summary": "OpenAI claims to have solved a prestigious mathematics problem, potentially adding to its list of significant AI achievements."
-    },
-    {
-      "title": "OpenAI claims its internal AI model has cracked another major unsolved problem in mathematics",
-      "url": "https://the-decoder.com/openai-claims-its-internal-ai-model-has-cracked-another-major-unsolved-problem-in-mathematics/",
-      "source": "The Decoder",
-      "date": "2026-12-20T11:15+00:00",
-      "category": "Models",
-      "quote": "OpenAI says an internal AI model has produced a proof of the weak form of the Birch and Swinnerton-Dyer conjecture, a Millennium Prize Problem that's gone unsolved for more than 60 years.",
-      "summary": ""
     },
     {
       "title": "Quoting Maciej Ceg\u0142owski",
