@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T22:09:13+00:00",
+  "updated": "2026-12-20T04:09:40+00:00",
   "cve": [
     {
       "id": "CVE-2026-152070",
@@ -74,6 +74,24 @@
   ],
   "ai": [
     {
+      "title": "The year AI got better, and the backlash got worse",
+      "url": "https://www.theverge.com/podcast/1059120/ai-backlash-2026-anthropic-openai-jensen-huang-nvidia-year-end-review",
+      "source": "The Verge AI",
+      "date": "2026-12-20T00:06+00:00",
+      "category": "Research",
+      "quote": "Today, Verge senior AI reporter Hayden Field is back for our end-of-year AI review, where we dig into your questions about AI and how we cover it.",
+      "summary": "AI capabilities improved significantly this year, leading to increased public concern."
+    },
+    {
+      "title": "How datasette.io (and the Datasette advent calendar) are built on top of Datasette (Advent Day 19)",
+      "url": "https://simonwillison.net/2026/Dec/19/datasette-io/",
+      "source": "Simon Willison",
+      "date": "2026-12-19T23:56+00:00",
+      "category": "Models",
+      "quote": "",
+      "summary": "datasette.io and the Datasette advent calendar are built using Datasette, showcasing how these projects leverage its capabilities."
+    },
+    {
       "title": "Quoting Maciej Ceg\u0142owski",
       "url": "https://simonwillison.net/2026/Dec/19/maciej-ceglowski/",
       "source": "Simon Willison",
@@ -92,15 +110,6 @@
       "summary": "OpenAI's AI system Codex made significantly more research design decisions than humans, who struggled to recall key choices."
     },
     {
-      "title": "Our favorite Installer things of 2026",
-      "url": "https://www.theverge.com/tech/1059462/best-things-installer-2026",
-      "source": "The Verge AI",
-      "date": "2026-12-19T18:42+00:00",
-      "category": "Research",
-      "quote": "156, your guide to the best and Verge-iest stuff in the world.",
-      "summary": "Mira Murati and AI computers were highlighted in recent news."
-    },
-    {
       "title": "OpenAI launches Skydive to let ChatGPT control computers via live video",
       "url": "https://the-decoder.com/openai-launches-skydive-to-let-chatgpt-control-computers-via-live-video/",
       "source": "The Decoder",
@@ -108,15 +117,6 @@
       "category": "Models",
       "quote": "With Skydive, OpenAI is bringing much faster computer control to the ChatGPT macOS and Windows apps.",
       "summary": "OpenAI introduces Skydive, allowing ChatGPT to control computers using live video feeds."
-    },
-    {
-      "title": "Anthropic built Rattle, a Rust-inspired language that formally verifies code down to machine level",
-      "url": "https://the-decoder.com/anthropic-built-rattle-a-rust-inspired-language-that-formally-verifies-code-down-to-machine-level/",
-      "source": "The Decoder",
-      "date": "2026-12-19T14:17+00:00",
-      "category": "Models",
-      "quote": "Anthropic has released Rattle, a Rust-inspired programming language designed to formally verify correctness all the way down to machine code.",
-      "summary": "Anthropic has released Rattle, a Rust-inspired programming language designed for formal verification of code down to machine level."
     },
     {
       "title": "Meta's Muse Glimmer 1.5 runs locally on a single graphics card with 24GB of memory",
