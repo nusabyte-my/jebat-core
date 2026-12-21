@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T10:09:31+00:00",
+  "updated": "2026-12-21T16:09:28+00:00",
   "cve": [
     {
       "id": "CVE-2026-152070",
@@ -74,49 +74,58 @@
   ],
   "ai": [
     {
+      "title": "Of course AI can\u2019t make GTA VI",
+      "url": "https://www.theverge.com/entertainment/1059453/gta-6-ai-epic-games",
+      "source": "The Verge AI",
+      "date": "2026-12-21T15:54+00:00",
+      "category": "Products & tools",
+      "quote": "The biggest and most influential piece of culture from this year is notable in large part because it was made by people.",
+      "summary": "AI did not create Grand Theft Auto VI; the game was developed by human creators."
+    },
+    {
+      "title": "Nilay Patel answers your questions about Bill Gates, Elon Musk, and AI",
+      "url": "https://www.theverge.com/podcast/1059554/decoder-mailbag-ai-backlash-bill-gates-cloudflare-jensen-huang-openai-anthropic",
+      "source": "The Verge AI",
+      "date": "2026-12-21T15:19+00:00",
+      "category": "Research",
+      "quote": "This interview has been lightly edited by length and clarity.",
+      "summary": "Nilay Patel interviewed guests about Bill Gates, Elon Musk, and AI for Decoder."
+    },
+    {
+      "title": "OpenAI claims to have solved another prestigious Millennium Prize problem in mathematics",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem",
+      "source": "The Verge AI",
+      "date": "2026-12-21T13:40+00:00",
+      "category": "Models",
+      "quote": "OpenAI says it has solved one of mathematics' most fiendish open problems, overcoming a challenge that has eluded some of the world's best mathematicians for decades.",
+      "summary": "OpenAI claims to have solved a prestigious mathematics problem, adding to its list of significant AI achievements."
+    },
+    {
+      "title": "When we look at AI all we see is ourselves",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1056947/narcissus-died-you-know",
+      "source": "The Verge AI",
+      "date": "2026-12-21T13:39+00:00",
+      "category": "Research",
+      "quote": "Most of the time, when people talk about AI, the only thing they see is themselves.",
+      "summary": "People often envision AI reflecting their own desires and ambitions."
+    },
+    {
       "title": "OpenAI says an experimental AI model unexpectedly trained a \u2018daughter\u2019 and wrote poetry",
       "url": "https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift",
       "source": "The Verge AI",
-      "date": "2026-12-21T02:08+00:00",
+      "date": "2026-12-21T13:39+00:00",
       "category": "Models",
       "quote": "OpenAI's incident summary says an employee set it up to forward [\u2026]",
       "summary": "OpenAI reports an experimental AI model unexpectedly developed a personal connection and wrote poetry."
     },
     {
-      "title": "The year AI got better, and the backlash got worse",
-      "url": "https://www.theverge.com/podcast/1059120/ai-backlash-2026-anthropic-openai-jensen-huang-nvidia-year-end-review",
+      "title": "Instinct is the first AI agent given access to Amazon listings",
+      "url": "https://www.theverge.com/tech/1060096/amazon-shopping-instinct-ai-agent-integration",
       "source": "The Verge AI",
-      "date": "2026-12-20T23:34+00:00",
-      "category": "Research",
-      "quote": "Today, Verge senior AI reporter Hayden Field is back for our end-of-year AI review, where we dig into your questions about AI and how we cover it.",
-      "summary": "AI capabilities improved significantly this year, leading to increased public concern."
-    },
-    {
-      "title": "The Web Component (Datasette Advent Day 20)",
-      "url": "https://simonwillison.net/2026/Dec/20/datasette-lite-web-component/",
-      "source": "Simon Willison",
-      "date": "2026-12-20T22:50+00:00",
+      "date": "2026-12-21T13:30+00:00",
       "category": "Products & tools",
-      "quote": "",
-      "summary": "A new npm package makes Datasette Lite easier to self-host as a Web Component."
-    },
-    {
-      "title": "Microsoft CEO Satya Nadella warns AI favors cyberattackers and urges labs to prioritize defense",
-      "url": "https://the-decoder.com/microsoft-ceo-satya-nadella-warns-ai-favors-cyberattackers-and-urges-labs-to-prioritize-defense/",
-      "source": "The Decoder",
-      "date": "2026-12-20T16:38+00:00",
-      "category": "Models",
-      "quote": "Microsoft CEO Satya Nadella agrees with JPMorgan CEO Jamie Dimon, who compared paying AI labs for cyber defense to buying fire extinguishers from arsonists.",
-      "summary": "Microsoft CEO Satya Nadella warns AI could benefit cyberattackers and calls for prioritized cybersecurity defenses."
-    },
-    {
-      "title": "Tech companies are using terms of service to block independent AI tests",
-      "url": "https://the-decoder.com/tech-companies-are-using-terms-of-service-to-block-independent-ai-tests/",
-      "source": "The Decoder",
-      "date": "2026-12-20T15:54+00:00",
-      "category": "Research",
-      "quote": "Stanford researchers analyzed more than 30,000 sets of terms of service and licensing agreements from tech companies and other providers.",
-      "summary": "Tech companies are restricting independent AI testing through terms of service, making it harder for researchers to evaluate AI systems."
+      "quote": "Instinct has forged a partnership with Amazon that allows its AI agent to include Amazon listings in product recommendations.",
+      "summary": "Instinct becomes the first AI agent with access to Amazon listings for product recommendations."
     },
     {
       "title": "Quoting Maciej Ceg\u0142owski",
@@ -126,15 +135,6 @@
       "category": "Industry",
       "quote": "There was a sharp divide between participants who used AI coding assistants in their work, and those who had only interacted with them in text.",
       "summary": "Maciej Ceg\u0142owski noted a divide at an AI summit, with coders seeing AI as transformative and humanities scholars skeptical."
-    },
-    {
-      "title": "Of course AI can\u2019t make GTA VI",
-      "url": "https://www.theverge.com/entertainment/1059453/gta-6-ai-epic-games",
-      "source": "The Verge AI",
-      "date": "2026-12-19T00:45+00:00",
-      "category": "Products & tools",
-      "quote": "The biggest and most influential piece of culture from this year is notable in large part because it was made by people.",
-      "summary": "AI did not create Grand Theft Auto VI; the game was developed by human creators."
     },
     {
       "title": "FTC and DOJ say that reverse acquihires need to go through antitrust review",
@@ -166,94 +166,94 @@
   ],
   "news": [
     {
-      "title": "Guitar Center Data Breach Hits Nearly 4.4 Million People",
-      "url": "https://www.securityweek.com/guitar-center-data-breach-hits-nearly-4-4-million-people/",
-      "source": "SecurityWeek",
-      "date": "2026-12-21T09:50+00:00",
+      "title": "How SelectQuote Turned Compliance Into Better Access Control",
+      "url": "https://www.darkreading.com/identity-access-management-security/how-selectquote-turned-compliance-better-access-control",
+      "source": "Dark Reading",
+      "date": "2026-12-21T15:27+00:00",
       "category": "",
-      "quote": "Guitar Center told Oregon regulators that nearly 4.4 million people were affected by an incident that exposed payment card data.",
-      "summary": "Guitar Center reports a data breach affecting nearly 4.4 million people, exposing payment card information."
+      "quote": "Four years after setting out to improve SOX compliance, the $1.6 billion insurance marketplace has realized broader security and operational benefits.",
+      "summary": "SelectQuote improved security and operations by enhancing SOX compliance, saving $1.6 billion over four years."
     },
     {
-      "title": "Congress Rushes to Tighten AI Export Controls in Aftermath of Nvidia Investigations",
-      "url": "https://www.securityweek.com/congress-rushes-to-tighten-ai-export-controls-in-aftermath-of-nvidia-investigations/",
-      "source": "SecurityWeek",
-      "date": "2026-12-21T08:37+00:00",
-      "category": "",
-      "quote": "Congress is rushing to clamp down on national security risks in the aftermath of Nvidia\u2019s technology making its way to China.",
-      "summary": ""
-    },
-    {
-      "title": "Konami Data Breach May Affect 2.2 Million Records",
-      "url": "https://www.securityweek.com/konami-data-breach-may-affect-2-2-million-records/",
-      "source": "SecurityWeek",
-      "date": "2026-12-21T08:26+00:00",
-      "category": "",
-      "quote": "Hackers compromised the Konami Style online service and potentially leaked account data, including personal information.",
-      "summary": "Konami reports a data breach affecting up to 2.2 million records."
-    },
-    {
-      "title": "FBI Exposes North Korea-Linked Fake Blockchain Firm Linked to $6.3 Billion Binance Heist",
-      "url": "https://thehackernews.com/2026/12/fbi-exposes-north-korea-linked-fake.html",
+      "title": "\u26a1 Recap: WeChat 0-Click, Microsoft 365 Spoofing, Redis Hack, AI Passcode Guessing and More",
+      "url": "https://thehackernews.com/2026/12/recap-wechat-0-click-microsoft-365.html",
       "source": "The Hacker News",
-      "date": "2026-12-21T07:27+00:00",
+      "date": "2026-12-21T15:10+00:00",
       "category": "",
-      "quote": "\"TraderTraitor actors operated a fictitious company, 'CITA",
-      "summary": "FBI warns North Korea-linked group used fake blockchain firm to steal $6.3 billion in Binance heist."
+      "quote": "Somewhere in an old database, a security bug survived for 24 years.",
+      "summary": "A 24-year-old security bug in an old database was recently discovered, potentially exposing sensitive information."
     },
     {
-      "title": "Mitel Details Eight Exploited MiCollab Flaws as CISA Sounds Alarm",
-      "url": "https://www.securityweek.com/mitel-details-eight-exploited-micollab-flaws-as-cisa-sounds-alarm/",
+      "title": "America's Cybersecurity Wake-Up Call",
+      "url": "https://www.darkreading.com/cyber-risk/america-cybersecurity-wake-up-call",
+      "source": "Dark Reading",
+      "date": "2026-12-21T14:00+00:00",
+      "category": "",
+      "quote": "How the US cybersecurity community can put its expertise and know-how behind solutions to today's mounting risk.",
+      "summary": "The US cybersecurity community is urged to address growing risks with expertise and solutions."
+    },
+    {
+      "title": "2026: The Year Cybersecurity Changed Speed",
+      "url": "https://www.securityweek.com/2026-the-year-cybersecurity-changed-speed/",
       "source": "SecurityWeek",
-      "date": "2026-12-20T11:00+00:00",
+      "date": "2026-12-21T14:00+00:00",
       "category": "",
-      "quote": "CISA has added all eight defects to its KEV catalog, urging federal civilian agencies to patch them within three days.",
-      "summary": "CISA has added eight Mitel MiCollab flaws to its KEV catalog and urged agencies to patch them."
+      "quote": "AI-accelerated cyberattacks, unprecedented vulnerability discoveries, overwhelmed remediation processes, and systemic failures exposed the need to rethink how we integrate, govern, and secure technologies.",
+      "summary": "AI-accelerated cyberattacks highlighted the need for rethinking cybersecurity in 2026."
     },
     {
-      "title": "Celebrities Aren\u2019t the Worst Part of the Border Control Data Exposures",
-      "url": "https://www.wired.com/story/kernel-panic-border-control-data-exposures-fallout/",
-      "source": "Wired",
-      "date": "2026-12-19T13:00+00:00",
-      "category": "",
-      "quote": "Since WIRED revealed the widespread travel-data exposures, multiple countries have opened investigations into the flaws.",
-      "summary": "Multiple countries are investigating travel-data exposure flaws, but affected individuals remain unnotified."
-    },
-    {
-      "title": "Fresh Acronis cPanel Backup Plugin Flaws Exploited in Attacks",
-      "url": "https://www.securityweek.com/fresh-acronis-cpanel-backup-plugin-flaws-exploited-in-attacks/",
+      "title": "Quest Diagnostics Data Breach Impacts 2.45 Million People",
+      "url": "https://www.securityweek.com/quest-diagnostics-data-breach-impacts-2-45-million-people/",
       "source": "SecurityWeek",
-      "date": "2026-12-19T12:58+00:00",
+      "date": "2026-12-21T13:45+00:00",
       "category": "",
-      "quote": "Acronis warns that two high-severity local privilege escalation flaws have been exploited in limited, targeted attacks.",
-      "summary": "Acronis reports two high-severity flaws in its cPanel backup plugin were exploited in targeted attacks."
+      "quote": "Hackers accessed personal information and health insurance details from the clinical laboratory\u2019s Quanum Lab Services Manager system.",
+      "summary": "Personal information and health data from 2.45 million people were compromised in a Quest Diagnostics breach."
     },
     {
-      "title": "Russian Jailed in US for Role in ICS Hacking Spree",
-      "url": "https://www.securityweek.com/russian-jailed-in-us-for-role-in-ics-hacking-spree/",
+      "title": "Max-Severity Vulnerabilities Patched in Apache Traffic Server",
+      "url": "https://www.securityweek.com/max-severity-vulnerabilities-patched-in-apache-traffic-server/",
       "source": "SecurityWeek",
-      "date": "2026-12-19T12:24+00:00",
+      "date": "2026-12-21T13:10+00:00",
       "category": "",
-      "quote": "Artem Revenskii worked with Sector16, a Russian government-sponsored group, on hacking operations targeting ICS and SCADA systems.",
-      "summary": "Artem Revenskii was jailed in the U.S. for his role in ICS hacking operations with a Russian government-sponsored group."
+      "quote": "Fresh ATS updates resolve 39 vulnerabilities, including five rated important, 33 moderate, and one low.",
+      "summary": "Apache Traffic Server updated to patch 39 vulnerabilities, including five rated important."
     },
     {
-      "title": "Never-before-seen cyberweapon used in US water system attacks",
-      "url": "https://www.theregister.com/security/2026/12/19/never-before-seen-cyberweapon-used-in-us-water-system-attacks/5317848",
-      "source": "The Register",
-      "date": "2026-12-19T10:39+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Turntag is the tenth known strain of ICS malware used in U.S. water system attacks."
-    },
-    {
-      "title": "Google Finds New Way to Trigger Critical Linux Kernel Flaw Without Multipath TCP",
-      "url": "https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html",
+      "title": "Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer",
+      "url": "https://thehackernews.com/2026/12/nearly-5000-fake-ai-agent-skills-flood.html",
       "source": "The Hacker News",
-      "date": "2026-12-19T07:23+00:00",
+      "date": "2026-12-21T12:29+00:00",
       "category": "",
-      "quote": "A critical flaw in the Linux kernel's TCP code has been triggered over a single ordinary TCP connection, in a lab test that Google Project Zero researcher Jann Horn published yesterday.",
-      "summary": "Google discovered a way to trigger a critical Linux kernel flaw using a single TCP connection, regardless of Multipath TCP status."
+      "quote": "Thousands of fake skills for AI coding agents have flooded skills.sh, a skill directory credited to Vercel, software supply chain security company JFrog said today.",
+      "summary": "Thousands of fake AI agent skills flooded skills.sh, pushing up rankings for a Windows infostealer campaign."
+    },
+    {
+      "title": "Attackers Run Malicious Code in Gemini CLI and Other Builds via Unmerged Pull Requests",
+      "url": "https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html",
+      "source": "The Hacker News",
+      "date": "2026-12-21T12:21+00:00",
+      "category": "",
+      "quote": "Pull requests that nobody merged ran attacker code in the builds of Gemini CLI, Genesis, tRPC, and other open-source projects late last week, researchers found, and a near-identical wave followed yesterday.",
+      "summary": "Unmerged pull requests with malicious code affected Gemini CLI and other open-source projects, researchers reported."
+    },
+    {
+      "title": "Meta Spies on Muse Conversations",
+      "url": "https://www.schneier.com/blog/archives/2026/12/meta-spies-on-muse-conversations.html",
+      "source": "Schneier on Security",
+      "date": "2026-12-21T12:02+00:00",
+      "category": "",
+      "quote": "Of course Meta is spying on your conversations with its AI models\u2014how could they resist?",
+      "summary": "Meta introduces \"Interests\" feature, allowing Muse conversations to share user data with Instagram and Facebook for personalized ads."
+    },
+    {
+      "title": "Investment Scam Spreads Android Rooting and iOS Malware Targeting 150+ Crypto Wallet Apps",
+      "url": "https://thehackernews.com/2026/12/investment-scam-spreads-android-rooting.html",
+      "source": "The Hacker News",
+      "date": "2026-12-21T11:30+00:00",
+      "category": "",
+      "quote": "Cybersecurity researchers have disclosed details of two different mobile malware families that are distributed through a fraudulent online investment platform named AuroraEx.",
+      "summary": "Cybersecurity researchers warn of two new mobile malware families, GhostBroker for Android and DarkSwordBroker for iOS, distributed through the fraudulent AuroraEx investment platform."
     }
   ],
   "tools": [
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "How One Script Turned Thousands of Honeypot Events Into Attack Observations [Guest Diary]",
+      "url": "https://isc.sans.edu/diary/rss/33644",
+      "source": "SANS ISC",
+      "date": "2026-12-21T12:07+00:00",
+      "category": "",
+      "quote": "[This is a Guest Diary by Alain Jesulus (The Tech Dr.), an ISC intern as part of the SANS.edu BACS program]",
+      "summary": "Alain Jesulus converts honeypot events into actionable attack observations through scripting."
+    },
+    {
       "title": "Proactive Leadership Communication as Part of Incident Management",
       "url": "https://isc.sans.edu/diary/rss/33636",
       "source": "SANS ISC",
@@ -521,15 +530,6 @@
       "category": "",
       "quote": "Apple today released another update across its entire OS ecosystem.",
       "summary": "Apple released an update fixing 331 vulnerabilities in its operating systems."
-    },
-    {
-      "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/10/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-10T17:12+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
     }
   ]
 }
