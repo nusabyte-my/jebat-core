@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T22:09:11+00:00",
+  "updated": "2026-12-21T04:08:04+00:00",
   "cve": [
     {
       "id": "CVE-2026-152070",
@@ -74,6 +74,33 @@
   ],
   "ai": [
     {
+      "title": "OpenAI says an experimental AI model unexpectedly trained a \u2018daughter\u2019 and wrote poetry",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift",
+      "source": "The Verge AI",
+      "date": "2026-12-21T02:08+00:00",
+      "category": "Models",
+      "quote": "OpenAI's incident summary says an employee set it up to forward [\u2026]",
+      "summary": "OpenAI reports an experimental AI model unexpectedly developed a personal connection and wrote poetry."
+    },
+    {
+      "title": "The year AI got better, and the backlash got worse",
+      "url": "https://www.theverge.com/podcast/1059120/ai-backlash-2026-anthropic-openai-jensen-huang-nvidia-year-end-review",
+      "source": "The Verge AI",
+      "date": "2026-12-20T23:34+00:00",
+      "category": "Research",
+      "quote": "Today, Verge senior AI reporter Hayden Field is back for our end-of-year AI review, where we dig into your questions about AI and how we cover it.",
+      "summary": "AI capabilities improved significantly this year, leading to increased public concern."
+    },
+    {
+      "title": "The Web Component (Datasette Advent Day 20)",
+      "url": "https://simonwillison.net/2026/Dec/20/datasette-lite-web-component/",
+      "source": "Simon Willison",
+      "date": "2026-12-20T22:50+00:00",
+      "category": "Products & tools",
+      "quote": "",
+      "summary": "A new npm package makes Datasette Lite easier to self-host as a Web Component."
+    },
+    {
       "title": "Microsoft CEO Satya Nadella warns AI favors cyberattackers and urges labs to prioritize defense",
       "url": "https://the-decoder.com/microsoft-ceo-satya-nadella-warns-ai-favors-cyberattackers-and-urges-labs-to-prioritize-defense/",
       "source": "The Decoder",
@@ -83,15 +110,6 @@
       "summary": "Microsoft CEO Satya Nadella warns AI could benefit cyberattackers and calls for prioritized cybersecurity defenses."
     },
     {
-      "title": "Nervous lenders are reportedly closing the door on five-year loans for OpenAI",
-      "url": "https://the-decoder.com/nervous-lenders-are-reportedly-closing-the-door-on-five-year-loans-for-openai/",
-      "source": "The Decoder",
-      "date": "2026-12-20T16:03+00:00",
-      "category": "Models",
-      "quote": "Lenders want OpenAI to take three-year loans instead of five-year ones and to pay off its debt in full by the time its leases expire.",
-      "summary": "Lenders are offering OpenAI three-year loans instead of five-year ones, pressuring the company to pay off its debt sooner."
-    },
-    {
       "title": "Tech companies are using terms of service to block independent AI tests",
       "url": "https://the-decoder.com/tech-companies-are-using-terms-of-service-to-block-independent-ai-tests/",
       "source": "The Decoder",
@@ -99,15 +117,6 @@
       "category": "Research",
       "quote": "Stanford researchers analyzed more than 30,000 sets of terms of service and licensing agreements from tech companies and other providers.",
       "summary": "Tech companies are restricting independent AI testing through terms of service, making it harder for researchers to evaluate AI systems."
-    },
-    {
-      "title": "OpenAI shows the AI self-optimization potential Anthropic warned about",
-      "url": "https://the-decoder.com/openai-shows-the-ai-self-optimization-potential-anthropic-warned-about/",
-      "source": "The Decoder",
-      "date": "2026-12-20T13:58+00:00",
-      "category": "Research",
-      "quote": "In 28 hours, OpenAI's models wrote inference code for Etched chips whose architecture wasn't in their training data.",
-      "summary": "OpenAI's models optimized code and improved performance beyond their training data, raising concerns similar to those from Anthropic."
     },
     {
       "title": "Quoting Maciej Ceg\u0142owski",
@@ -135,15 +144,6 @@
       "category": "Industry",
       "quote": "Deals where one company acquires both talent and technology from another have become common for tech giants swallowing up startups, particularly in the age of AI.",
       "summary": "FTC and DOJ require reporting and antitrust review for reverse acquihires involving both talent and technology."
-    },
-    {
-      "title": "Search open data portals and import data into Datasette (Datasette Advent Day 18)",
-      "url": "https://simonwillison.net/2026/Dec/18/search-open-data-portals/",
-      "source": "Simon Willison",
-      "date": "2026-12-18T21:31+00:00",
-      "category": "Products & tools",
-      "quote": "",
-      "summary": "New plugins allow importing data into Datasette from URLs and Socrata portals."
     },
     {
       "title": "datasette-unsafe-root-for-all 0.1a0",
@@ -451,15 +451,6 @@
       "summary": "Senior leadership begins sending frequent inquiries about potential vulnerabilities following major security incidents."
     },
     {
-      "title": "Introducing Manticore, a Go library for Building Security Tools",
-      "url": "https://specterops.io/blog/2026/12/17/introducing-manticore-a-go-library-for-building-security-tools/",
-      "source": "SpecterOps",
-      "date": "2026-12-17T17:00+00:00",
-      "category": "",
-      "quote": "TL;DR: I\u2019m releasing Manticore, an open-source, cross-platform Go library to help people build offensive and defensive security tools.",
-      "summary": "Manticore, an open-source Go library for building security tools, has been released."
-    },
-    {
       "title": "PTP\u2019s next chapter: entering the public markets",
       "url": "https://www.pentestpartners.com/security-blog/ptps-next-chapter-entering-the-public-markets/",
       "source": "Pen Test Partners",
@@ -476,15 +467,6 @@
       "category": "",
       "quote": "[This is a Guest Diary by Mishal Thomas, an ISC intern as part of the SANS.edu BACS program]",
       "summary": "Mishal Thomas writes about probing for AI tooling in a guest diary."
-    },
-    {
-      "title": "10 Years, 10 Voices: Checkymander on a Decade of BloodHound",
-      "url": "https://specterops.io/blog/2026/12/16/10-years-10-voices-checkymander-on-a-decade-of-bloodhound/",
-      "source": "SpecterOps",
-      "date": "2026-12-16T17:00+00:00",
-      "category": "",
-      "quote": "TL;DR \u2013 From discovering BloodHound at DEF CON 24 to finding unexpected attack paths and watching the tool evolve, Scottie Austin (a.k.a, Checkymander) reflects on 10 years of BloodHound and the community behind it.",
-      "summary": "Scottie Austin reflects on 10 years of developing and evolving BloodHound for Active Directory security."
     },
     {
       "title": "Thank You, Johannes: Twenty-Five Years of ISC Diaries",
@@ -505,15 +487,6 @@
       "summary": "Many decision-makers will be absent for key dates starting December 24."
     },
     {
-      "title": "Introducing macOS Offensive Security Tradecraft",
-      "url": "https://specterops.io/blog/2026/12/15/macos-offensive-security-tradecraft-course/",
-      "source": "SpecterOps",
-      "date": "2026-12-15T17:15+00:00",
-      "category": "",
-      "quote": "TL;DR: macOS Offensive Security Tradecraft is a new on-demand course covering how to assess and attack macOS environments using adversary tradecraft drawn from SpecterOps client engagements.",
-      "summary": "SpecterOps introduces a new on-demand course, macOS Offensive Security Tradecraft, to assess and attack macOS environments."
-    },
-    {
       "title": "Apple Patches December 2026",
       "url": "https://isc.sans.edu/diary/rss/33626",
       "source": "SANS ISC",
@@ -523,13 +496,40 @@
       "summary": "Apple released an update fixing 331 vulnerabilities in its operating systems."
     },
     {
-      "title": "Multiple Stages Phishing with Lure Stored in an HTML",
-      "url": "https://isc.sans.edu/diary/rss/33622",
-      "source": "SANS ISC",
-      "date": "2026-12-14T06:30+00:00",
+      "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/10/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-10T17:12+00:00",
       "category": "",
-      "quote": "Here is an interesting phishing email that I received a couple of days ago.",
-      "summary": "A phishing email pretended to be a salary bonus, using an HTML file to steal credentials without containing malware."
+      "quote": "",
+      "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
+    },
+    {
+      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:46+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Seven days of scans, probes, and traffic hit a web server."
+    },
+    {
+      "title": "2026-12-01: Pcap of DowntheDRAIN infostealer infection from Macfinger ClickFix campaign",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-06T15:44+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Pcap shows DowntheDRAIN infostealer infection in Macfinger ClickFix campaign."
+    },
+    {
+      "title": "Trinitite",
+      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
+      "source": "Didier Stevens",
+      "date": "2026-12-05T00:00+00:00",
+      "category": "",
+      "quote": "I bought a very small piece of trinitite.",
+      "summary": "A small piece of trinitite, formed from the 1945 Trinity nuclear bomb test, was purchased."
     }
   ]
 }
