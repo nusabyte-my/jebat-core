@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T04:08:04+00:00",
+  "updated": "2026-12-21T10:09:31+00:00",
   "cve": [
     {
       "id": "CVE-2026-152070",
@@ -166,6 +166,42 @@
   ],
   "news": [
     {
+      "title": "Guitar Center Data Breach Hits Nearly 4.4 Million People",
+      "url": "https://www.securityweek.com/guitar-center-data-breach-hits-nearly-4-4-million-people/",
+      "source": "SecurityWeek",
+      "date": "2026-12-21T09:50+00:00",
+      "category": "",
+      "quote": "Guitar Center told Oregon regulators that nearly 4.4 million people were affected by an incident that exposed payment card data.",
+      "summary": "Guitar Center reports a data breach affecting nearly 4.4 million people, exposing payment card information."
+    },
+    {
+      "title": "Congress Rushes to Tighten AI Export Controls in Aftermath of Nvidia Investigations",
+      "url": "https://www.securityweek.com/congress-rushes-to-tighten-ai-export-controls-in-aftermath-of-nvidia-investigations/",
+      "source": "SecurityWeek",
+      "date": "2026-12-21T08:37+00:00",
+      "category": "",
+      "quote": "Congress is rushing to clamp down on national security risks in the aftermath of Nvidia\u2019s technology making its way to China.",
+      "summary": ""
+    },
+    {
+      "title": "Konami Data Breach May Affect 2.2 Million Records",
+      "url": "https://www.securityweek.com/konami-data-breach-may-affect-2-2-million-records/",
+      "source": "SecurityWeek",
+      "date": "2026-12-21T08:26+00:00",
+      "category": "",
+      "quote": "Hackers compromised the Konami Style online service and potentially leaked account data, including personal information.",
+      "summary": "Konami reports a data breach affecting up to 2.2 million records."
+    },
+    {
+      "title": "FBI Exposes North Korea-Linked Fake Blockchain Firm Linked to $6.3 Billion Binance Heist",
+      "url": "https://thehackernews.com/2026/12/fbi-exposes-north-korea-linked-fake.html",
+      "source": "The Hacker News",
+      "date": "2026-12-21T07:27+00:00",
+      "category": "",
+      "quote": "\"TraderTraitor actors operated a fictitious company, 'CITA",
+      "summary": "FBI warns North Korea-linked group used fake blockchain firm to steal $6.3 billion in Binance heist."
+    },
+    {
       "title": "Mitel Details Eight Exploited MiCollab Flaws as CISA Sounds Alarm",
       "url": "https://www.securityweek.com/mitel-details-eight-exploited-micollab-flaws-as-cisa-sounds-alarm/",
       "source": "SecurityWeek",
@@ -218,42 +254,6 @@
       "category": "",
       "quote": "A critical flaw in the Linux kernel's TCP code has been triggered over a single ordinary TCP connection, in a lab test that Google Project Zero researcher Jann Horn published yesterday.",
       "summary": "Google discovered a way to trigger a critical Linux kernel flaw using a single TCP connection, regardless of Multipath TCP status."
-    },
-    {
-      "title": "Five Fake Meta Muse Apps on Apple's App Store Hijack Facebook Accounts Despite 2FA",
-      "url": "https://thehackernews.com/2026/12/five-fake-meta-muse-apps-on-apples-app.html",
-      "source": "The Hacker News",
-      "date": "2026-12-19T06:57+00:00",
-      "category": "",
-      "quote": "Meta is introducing a new optional feature called Interests to its Muse artificial intelligence (AI) agent that lets it share users' interests and shopping preferences with Facebook and Instagram.",
-      "summary": "Meta introduces new optional feature called Interests to its Muse AI agent sharing users' interests and shopping preferences with Facebook and Instagram."
-    },
-    {
-      "title": "Hackers Exploit Two Acronis Backup Plugin Flaws Threatening Linux Hosting Servers",
-      "url": "https://thehackernews.com/2026/12/hackers-exploit-two-acronis-backup.html",
-      "source": "The Hacker News",
-      "date": "2026-12-19T06:49+00:00",
-      "category": "",
-      "quote": "The pair of vulnerabilities affects the Acronis Backup plugin for cPanel and WHM for Linux",
-      "summary": "CISA added two high-severity Acronis Backup plugin flaws for cPanel/WHM to its KEV catalog due to active exploitation."
-    },
-    {
-      "title": "Friday Squid Blogging: Two Hours of Squid",
-      "url": "https://www.schneier.com/blog/archives/2026/12/friday-squid-blogging-two-hours-of-squid.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-18T22:04+00:00",
-      "category": "",
-      "quote": "The Monterey Bay Aquarium has a two-hour video from their squid tank.",
-      "summary": "A squid at the Monterey Bay Aquarium caused an ink explosion during a 42-minute mark of a two-hour video."
-    },
-    {
-      "title": "Hackers Hit 2 Polish Energy Companies, Cause Disruption",
-      "url": "https://www.darkreading.com/cyberattacks-data-breaches/hackers-hit-2-polish-energy-companies-disruption",
-      "source": "Dark Reading",
-      "date": "2026-12-18T21:36+00:00",
-      "category": "",
-      "quote": "Governments are warning that major attacks on critical infrastructure targets like Poland's will grow more and more common in the AI era.",
-      "summary": "Hackers disrupted operations at two Polish energy companies."
     }
   ],
   "tools": [
@@ -451,6 +451,15 @@
       "summary": "Senior leadership begins sending frequent inquiries about potential vulnerabilities following major security incidents."
     },
     {
+      "title": "Introducing Manticore, a Go library for Building Security Tools",
+      "url": "https://specterops.io/blog/2026/12/17/introducing-manticore-a-go-library-for-building-security-tools/",
+      "source": "SpecterOps",
+      "date": "2026-12-17T17:00+00:00",
+      "category": "",
+      "quote": "TL;DR: I\u2019m releasing Manticore, an open-source, cross-platform Go library to help people build offensive and defensive security tools.",
+      "summary": ""
+    },
+    {
       "title": "PTP\u2019s next chapter: entering the public markets",
       "url": "https://www.pentestpartners.com/security-blog/ptps-next-chapter-entering-the-public-markets/",
       "source": "Pen Test Partners",
@@ -467,6 +476,15 @@
       "category": "",
       "quote": "[This is a Guest Diary by Mishal Thomas, an ISC intern as part of the SANS.edu BACS program]",
       "summary": "Mishal Thomas writes about probing for AI tooling in a guest diary."
+    },
+    {
+      "title": "10 Years, 10 Voices: Checkymander on a Decade of BloodHound",
+      "url": "https://specterops.io/blog/2026/12/16/10-years-10-voices-checkymander-on-a-decade-of-bloodhound/",
+      "source": "SpecterOps",
+      "date": "2026-12-16T17:00+00:00",
+      "category": "",
+      "quote": "TL;DR \u2013 From discovering BloodHound at DEF CON 24 to finding unexpected attack paths and watching the tool evolve, Scottie Austin (a.k.a, Checkymander) reflects on 10 years of BloodHound and the community behind it.",
+      "summary": ""
     },
     {
       "title": "Thank You, Johannes: Twenty-Five Years of ISC Diaries",
@@ -487,6 +505,15 @@
       "summary": "Many decision-makers will be absent for key dates starting December 24."
     },
     {
+      "title": "Introducing macOS Offensive Security Tradecraft",
+      "url": "https://specterops.io/blog/2026/12/15/macos-offensive-security-tradecraft-course/",
+      "source": "SpecterOps",
+      "date": "2026-12-15T17:15+00:00",
+      "category": "",
+      "quote": "TL;DR: macOS Offensive Security Tradecraft is a new on-demand course covering how to assess and attack macOS environments using adversary tradecraft drawn from SpecterOps client engagements.",
+      "summary": ""
+    },
+    {
       "title": "Apple Patches December 2026",
       "url": "https://isc.sans.edu/diary/rss/33626",
       "source": "SANS ISC",
@@ -503,33 +530,6 @@
       "category": "",
       "quote": "",
       "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
-    },
-    {
-      "title": "2026-12-04: Seven days of scans and probes and traffic hitting my web server",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-06T15:46+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Seven days of scans, probes, and traffic hit a web server."
-    },
-    {
-      "title": "2026-12-01: Pcap of DowntheDRAIN infostealer infection from Macfinger ClickFix campaign",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-06T15:44+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Pcap shows DowntheDRAIN infostealer infection in Macfinger ClickFix campaign."
-    },
-    {
-      "title": "Trinitite",
-      "url": "https://blog.didierstevens.com/2026/12/05/trinitite/",
-      "source": "Didier Stevens",
-      "date": "2026-12-05T00:00+00:00",
-      "category": "",
-      "quote": "I bought a very small piece of trinitite.",
-      "summary": "A small piece of trinitite, formed from the 1945 Trinity nuclear bomb test, was purchased."
     }
   ]
 }
