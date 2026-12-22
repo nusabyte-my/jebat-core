@@ -25,7 +25,9 @@ GGUF_DIR = Path(__file__).parent / "gguf"
 MODEL_NAME = "Qwen/Qwen2.5-Coder-7B-Instruct"
 MAX_SEQ_LENGTH = 2048
 LORA_RANK = 16
-SERVER = "root@<JEBAT_MODEL_HOST>"
+SERVER = os.environ.get("JEBAT_VPS_HOST", "")
+if not SERVER:
+    raise SystemExit("set JEBAT_VPS_HOST=user@host")
 REMOTE_GGUF = "/tmp/jebat-builder.gguf"
 REMOTE_MODELFILE = "/tmp/Modelfile"
 
