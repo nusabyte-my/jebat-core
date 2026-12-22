@@ -345,6 +345,7 @@ def prompt_with_autocomplete(
     history: list[str] | None = None,
     on_viewer: Callable[[], None] | None = None,
     status_bar: Callable[[], str] | None = None,
+    arg_completers: dict[str, Callable[[], Sequence[str]]] | None = None,
 ) -> str:
     """Read a line with inline suggestions for `/commands` and `@files`.
 
@@ -355,7 +356,8 @@ def prompt_with_autocomplete(
 
     on_viewer, when given, is bound to Ctrl+O (the tool-card viewer), and
     status_bar, when given, renders as the prompt's bottom toolbar -- the
-    prompt and its state are one component.
+    prompt and its state are one component. arg_completers maps a command
+    to a function returning its argument choices (`/model` -> models).
     """
     try:
         from prompt_toolkit import PromptSession
@@ -368,15 +370,30 @@ def prompt_with_autocomplete(
     command_words = [name for name, _ in entries]
 
     class SlashCompleter(Completer):
-        """Complete `/cmd` at the start of the line only."""
+        """Complete `/cmd`, then its argument from a per-command source."""
 
         def get_completions(self, document, complete_event):
             text = document.text_before_cursor
-            if not text.startswith("/") or " " in text:
+            if not text.startswith("/"):
                 return
-            for name in command_words:
-                if name.startswith(text):
-                    yield Completion(name, start_position=-len(text))
+            if " " not in text:
+                for name in command_words:
+                    if name.startswith(text):
+                        yield Completion(name, start_position=-len(text))
+                return
+            cmd, _, partial = text.partition(" ")
+            if " " in partial:
+                return  # only the first argument completes
+            source = (arg_completers or {}).get(cmd)
+            if source is None:
+                return
+            try:
+                choices = source()
+            except Exception:
+                return
+            for value in choices:
+                if value.lower().startswith(partial.lower()):
+                    yield Completion(value, start_position=-len(partial))
 
     class AtFileCompleter(Completer):
         """Fuzzy, gitignore-aware completion for `@path` mentions."""

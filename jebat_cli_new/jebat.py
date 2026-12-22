@@ -2065,8 +2065,13 @@ AGENT_PROFILES = {
 }
 
 
-def _create_agent(profile_name, registry, taskdb, skills):
-    """Create an agent from a profile."""
+def _create_agent(profile_name, registry, taskdb, skills, parent=None):
+    """Create an agent from a profile.
+
+    parent: the calling agent. Its recent turns are shared with the
+    sub-agent so a delegated task ("review that fix") has the context it
+    refers to instead of starting blind.
+    """
     profile = AGENT_PROFILES.get(profile_name)
     if not profile:
         return None
@@ -2074,17 +2079,20 @@ def _create_agent(profile_name, registry, taskdb, skills):
     agent.system_prompt = profile["system"]
     agent.profile_name = profile_name
     agent.allowed_tools = set(profile.get("tools") or []) or None
+    if parent is not None:
+        agent.messages = list(getattr(parent, "messages", [])[-8:])
     return agent
 
 
-def _delegate_to_agent(agent_name, task, registry, taskdb, skills, isolate=False):
+def _delegate_to_agent(agent_name, task, registry, taskdb, skills, isolate=False, parent=None):
     """Delegate a task to a sub-agent.
 
     isolate=True runs it in its own git worktree (when the cwd is a repo)
     so concurrent sub-agents never edit the same files; the sub-agent's
     diff is saved as a patch under ~/.jebat/patches and reported back.
+    parent shares its recent turns with the sub-agent.
     """
-    agent = _create_agent(agent_name, registry, taskdb, skills)
+    agent = _create_agent(agent_name, registry, taskdb, skills, parent=parent)
     if not agent:
         return f"Unknown agent: {agent_name}"
     if not isolate:
@@ -3215,16 +3223,21 @@ def _interactive_command_picker():
 # SESSION HISTORY
 # ═══════════════════════════════════════════════════════════════════
 
-def _save_session_history(messages, taskdb):
+def _save_session_history(messages, taskdb, model: str = ""):
     """Save conversation to disk, and mirror it into the shared session store.
 
     The JSON file stays the CLI's own artifact (fork/resume read it). The
     SessionStore copy is what makes the same conversation resumable from the
     desktop, mobile or an MCP client.
+
+    model is stored as a meta row so a resumed session comes back on the
+    model it ran with (loaders filter to rows that have a "role").
     """
     if messages:
         path = SESSIONS_DIR / f"session_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.json"
         serializable = [{"role": m.role, "content": m.content} for m in messages]
+        if model:
+            serializable.append({"meta": "model", "model": model})
         path.write_text(json.dumps(serializable, indent=2, ensure_ascii=False), encoding="utf-8")
         try:
             _mirror_session(serializable)
