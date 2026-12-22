@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from jebat.tools import register_tool
+from jebat.project_scope import canonical_project_root, foreign_windows_root, project_root_name
 from jebat.features.memory import (
     EnhancedMemorySystem,
     MemoryType,
@@ -72,8 +73,8 @@ def _scope(
     D:\\Jebat, so its cwd names the hub, not the caller's workspace: remote
     callers pass their workspace in, and cwd stays the fallback.
     """
-    root = str(Path(project_root).expanduser().resolve()) if project_root else str(Path.cwd().resolve())
-    name = project.strip() if isinstance(project, str) and project.strip() else (Path(root).name or "workspace")
+    root = canonical_project_root(project_root) if project_root else str(Path.cwd().resolve())
+    name = project.strip() if isinstance(project, str) and project.strip() else project_root_name(root)
     return name, root
 
 
@@ -130,6 +131,9 @@ def _mirror_dream_state_to_workspace(project_root: Optional[str] = None) -> Opti
     failure — callers may treat mirror failure as non-fatal but must surface it.
     """
     from jebat.features.memory.automimpi import load_dream_state
+
+    if project_root and foreign_windows_root(project_root):
+        return None
 
     state = load_dream_state()
     last = state.get("last_dream")
