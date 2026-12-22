@@ -349,12 +349,10 @@ sudo bash infra/deploy/setup-webhook-deploy.sh --secret your-webhook-secret</cod
 <p>Then add a repository webhook pointing at <code>https://your-host/deploy-webhook</code>
 with the same secret. The listener writes to
 <code>/etc/systemd/system/jebat-deploy-webhook.service</code> and logs to journald.</p>
-<h3><span class="mk" aria-hidden="true">###</span>Route B — GitHub Actions CI/CD</h3>
-<p><code>.github/workflows/ci-cd.yml</code> runs unit tests, integration tests,
-coverage, lint and build, then deploys via SSH: staging first, production on
-<code>push</code> to <code>main</code> only.</p>
-<div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code># Required repository secret
-VPS_SSH_PRIVATE_KEY   # private key whose public half is on both hosts</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+<h3><span class="mk" aria-hidden="true">###</span>Route B — Local CI (no hosted Actions)</h3>
+<p>GitHub-hosted Actions are not used. Run the suite locally with
+<code>.venv/bin/python -m pytest</code> and deploy with
+<code>scripts/auto-deploy.sh</code> (or the webhook from Route A).</p>
 <h3><span class="mk" aria-hidden="true">###</span>Manual / first-time host setup</h3>
 <div class="fence"><div class="fence-head" aria-hidden="true"><span>```bash</span></div><pre><code>apt install -y python3.12 python3-pip git nginx
 npm install -g pm2
