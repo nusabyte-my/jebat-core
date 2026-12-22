@@ -16,6 +16,7 @@ the confirm tier; listing stays auto.
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -221,7 +222,7 @@ async def agentix_deploy(solution: str, target: str = "local") -> Dict[str, Any]
         return {
             "solution": str(sol),
             "target": str(target),
-            "result": _deploy(sol, str(target), "72.62.255.206"),
+            "result": _deploy(sol, str(target), os.environ.get("JEBAT_VPS_HOST", "")),
         }
 
     try:

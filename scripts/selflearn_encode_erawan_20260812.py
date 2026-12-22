@@ -37,7 +37,7 @@ FACTS = [
         "command", 0.85,
     ),
     (
-        "Erawan-QSys prod topology: Hostinger dual-stack erawanhq, IPv6 2a02:4780:5e:20bd::1 (ssh -6 -i ~/.ssh/id_ed25519-hostinger opsadmin@...), IPv4 72.60.42.163, domain qpos.erawanwellness.com. V2 checkout /opt/erawanQPOS-v2, pm2 erawan-api-v2 (4001) + erawan-web-v2 (5501), nginx 443. DB docker erawanqpos-postgres-1 on 127.0.0.1:5433. Repo+pm2 root-owned (sudo git/pm2). 72.62.254.65 is NOT production.",
+        "Erawan-QSys prod topology: Hostinger dual-stack erawanhq, IPv6 <ERAWAN_IPV6> (ssh -6 -i ~/.ssh/id_ed25519-hostinger opsadmin@...), IPv4 <ERAWAN_IPV4>, domain qpos.erawanwellness.com. V2 checkout /opt/erawanQPOS-v2, pm2 erawan-api-v2 (4001) + erawan-web-v2 (5501), nginx 443. DB docker erawanqpos-postgres-1 on 127.0.0.1:5433. Repo+pm2 root-owned (sudo git/pm2). <JEBAT_INGRESS_HOST> is NOT production.",
         "environment", 0.9,
     ),
     (

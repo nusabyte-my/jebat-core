@@ -30,7 +30,7 @@
 
 set -euo pipefail
 
-VPS_HOST="${VPS_HOST:-root@72.62.255.206}"
+VPS_HOST="${VPS_HOST:?set VPS_HOST (user@host)}"
 VPS_CODE_DIR="${VPS_CODE_DIR:-/var/www/jebat-core}"
 LOCAL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"

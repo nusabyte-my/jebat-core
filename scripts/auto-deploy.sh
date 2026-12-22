@@ -22,7 +22,7 @@ REPO_DIR="${JEBAT_REPO_DIR:-/var/www/jebat-core}"
 WEB_DIR="${JEBAT_WEB_DIR:-/var/www/jebat.online}"
 
 # API host (where the real jebat-api PM2 process lives).
-API_HOST="${JEBAT_API_HOST:-root@72.62.255.206}"
+API_HOST="${JEBAT_API_HOST:?set JEBAT_API_HOST (user@host)}"
 API_DIR="${JEBAT_API_DIR:-/var/www/jebat-core}"
 API_PORT="${JEBAT_API_PORT:-8000}"
 API_PM2_NAME="${JEBAT_PM2_NAME:-jebat-api}"

@@ -53,7 +53,7 @@ SESSION_TRACES = [
         "importance": 0.75,
     },
     {
-        "content": "[NusaByte][environment] Cloudflare fleet = 5 zones: wirasiber.my, jebat.online, nusabyte.my, prodigylearning.com.my, serambitiffin.my. ALL share identical weak posture: cache_level=aggressive, NO cache rules, min_tls=1.0, HSTS disabled. jebat.online + nusabyte.my use Cloudflare Tunnel CNAMEs (*.cfargotunnel.com). SECURITY FINDING: auth.nusabyte.my -> 72.62.255.206 is NOT proxied (origin IP exposed, no WAF). Cache rule template: /assets/* -> override TTL 86400 immutable; /api/* -> cache:false; / -> cache:false.",
+        "content": "[NusaByte][environment] Cloudflare fleet = 5 zones: wirasiber.my, jebat.online, nusabyte.my, prodigylearning.com.my, serambitiffin.my. ALL share identical weak posture: cache_level=aggressive, NO cache rules, min_tls=1.0, HSTS disabled. jebat.online + nusabyte.my use Cloudflare Tunnel CNAMEs (*.cfargotunnel.com). SECURITY FINDING: auth.nusabyte.my -> <JEBAT_MODEL_HOST> is NOT proxied (origin IP exposed, no WAF). Cache rule template: /assets/* -> override TTL 86400 immutable; /api/* -> cache:false; / -> cache:false.",
         "memory_type": MemoryType.SEMANTIC,
         "tags": {"project:NusaByte", "category:environment", "cloudflare", "security", "dns", "project"},
         "importance": 0.8,

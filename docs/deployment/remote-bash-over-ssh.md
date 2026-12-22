@@ -35,7 +35,7 @@ fight over the same metacharacters.**
 ```powershell
 # Default: remote = bash -s (reads script from stdin)
 .\scripts\Invoke-RemoteBash.ps1 `
-  -Target "ssh -6 -o BatchMode=yes -i ~/.ssh/id_ed25519-hostinger opsadmin@2a02:4780:5e:20bd::1" `
+  -Target "ssh -6 -o BatchMode=yes -i ~/.ssh/id_ed25519-hostinger opsadmin@<ERAWAN_IPV6>" `
   -ScriptFile .\deploy.sh
 
 # Inline script with pipes / $() / for-do (all safe — they live in stdin, not argv):

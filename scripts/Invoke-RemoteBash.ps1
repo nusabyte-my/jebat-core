@@ -22,7 +22,7 @@
 
     Usage:
         # real SSH (default remote command = "bash -s"):
-        .\Invoke-RemoteBash.ps1 -Target "ssh -6 -i ~/.ssh/id_ed25519-hostinger opsadmin@2a02:4780:5e:20bd::1" -ScriptFile .\deploy.sh
+        .\Invoke-RemoteBash.ps1 -Target "ssh -6 -i ~/.ssh/id_ed25519-hostinger opsadmin@<ERAWAN_IPV6>" -ScriptFile .\deploy.sh
 
         # inline script:
         .\Invoke-RemoteBash.ps1 -Target "ssh ... opsadmin@host" -ScriptBlock 'echo hi; whoami'
@@ -47,7 +47,7 @@
 [CmdletBinding()]
 param(
     # Full ssh client invocation INCLUDING options and host, e.g.
-    #   "ssh -6 -o BatchMode=yes -i ~/.ssh/key opsadmin@2a02:4780:5e:20bd::1"
+    #   "ssh -6 -o BatchMode=yes -i ~/.ssh/key opsadmin@<ERAWAN_IPV6>"
     # First token = executable; rest = argv. Quoted tokens with spaces are kept intact.
     [Parameter(Mandatory = $true)]
     [string] $Target,
