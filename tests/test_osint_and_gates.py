@@ -262,9 +262,14 @@ def test_osint_recon_refuses_without_scope(tmp_path, monkeypatch):
     assert out["status"] == "refused"
 
 
-def test_identity_footprint_reports_missing_tools():
+def test_identity_footprint_reports_missing_tools(monkeypatch):
     from jebat.features.pentest import pentest_tools
 
+    # Never run the real sherlock: it probes dozens of sites (slow, online).
+    async def _fake_run(cmd, timeout=0):
+        return {"note": "sherlock not installed (stubbed)", "output": ""}
+
+    monkeypatch.setattr(pentest_tools, "_run_tool", _fake_run)
     out = asyncio.run(pentest_tools.pentest_identity_footprint(username="someone"))
     assert "not installed" in out["username"]["note"] or out["username"]["accounts"]
 

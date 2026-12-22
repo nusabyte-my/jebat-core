@@ -54,6 +54,38 @@ def read_openai_sse(resp, on_token=None, usage_out: dict | None = None) -> str:
 
 
 
+def openai_native_body(request: CompletionRequest, model: str | None = None) -> dict:
+    """Request body for the native tool-calling path (any OpenAI-compatible API)."""
+    from jebat_cli_new.function_calling import openai_messages, openai_tools
+
+    body = {
+        "model": model or request.model,
+        "messages": openai_messages(request.messages or
+                                    [{"role": "user", "content": request.prompt}]),
+        "temperature": request.temperature,
+        "max_tokens": request.max_tokens,
+        "stream": False,
+    }
+    if request.tool_schemas:
+        body["tools"] = openai_tools(request.tool_schemas)
+    return body
+
+
+def openai_native_response(raw: dict, provider: str, request: CompletionRequest) -> CompletionResponse:
+    """Parse a native tool-calling reply (any OpenAI-compatible API)."""
+    from jebat_cli_new.function_calling import openai_tool_calls, openai_usage
+
+    msg = raw["choices"][0]["message"]
+    return CompletionResponse(
+        text=msg.get("content") or "",
+        model=raw.get("model", request.model),
+        provider=provider,
+        tokens_used=openai_usage(raw.get("usage")),
+        latency_ms=0,
+        tool_calls=openai_tool_calls(msg),
+    )
+
+
 class OpenAIProviderImpl:
     def __init__(self, config: ProviderConfig):
         self.config = config
@@ -64,18 +96,7 @@ class OpenAIProviderImpl:
         url = f"{self.api_base}/chat/completions"
         native = bool(request.messages or request.tool_schemas)
         if native:
-            from jebat_cli_new.function_calling import openai_messages, openai_tools, openai_usage
-
-            body = {
-                "model": request.model or self.config.model,
-                "messages": openai_messages(request.messages or
-                                            [{"role": "user", "content": request.prompt}]),
-                "temperature": request.temperature,
-                "max_tokens": request.max_tokens,
-                "stream": False,
-            }
-            if request.tool_schemas:
-                body["tools"] = openai_tools(request.tool_schemas)
+            body = openai_native_body(request)
         else:
             body = {
                 "model": request.model or self.config.model,
@@ -95,17 +116,9 @@ class OpenAIProviderImpl:
         latency_ms = int((time.perf_counter() - t0) * 1000)
 
         if native:
-            from jebat_cli_new.function_calling import openai_tool_calls
-
-            msg = raw["choices"][0]["message"]
-            return CompletionResponse(
-                text=msg.get("content") or "",
-                model=raw.get("model", request.model),
-                provider=self.config.id,
-                tokens_used=openai_usage(raw.get("usage")),
-                latency_ms=latency_ms,
-                tool_calls=openai_tool_calls(msg),
-            )
+            out = openai_native_response(raw, self.config.id, request)
+            out.latency_ms = latency_ms
+            return out
 
         text = raw["choices"][0]["message"]["content"]
         usage = raw.get("usage", {})

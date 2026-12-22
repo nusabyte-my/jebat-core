@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog | JEBAT</title>
-<meta name="description" content="What changed in each JEBAT release. Current: v9.1.0.">
+<meta name="description" content="What changed in each JEBAT release. Current: v9.2.0.">
 <meta name="theme-color" content="#101112">
 <link rel="canonical" href="https://jebat.online/changelog.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="JEBAT">
 <meta property="og:title" content="Changelog | JEBAT">
-<meta property="og:description" content="What changed in each JEBAT release. Current: v9.1.0.">
+<meta property="og:description" content="What changed in each JEBAT release. Current: v9.2.0.">
 <meta property="og:url" content="https://jebat.online/changelog.html">
 <meta property="og:image" content="https://jebat.online/assets/og-jebat.png">
 <meta property="og:image:width" content="1200">
@@ -39,7 +39,7 @@
       <li><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener"><span class="bufnr" aria-hidden="true">10</span><span class="ic" aria-hidden="true">&#xF09B;</span>github</a></li>
     </ul>
   </nav>
-  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.1.0</a><a class="btn btn-primary" href="#install">Install</a></div>
+  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.2.0</a><a class="btn btn-primary" href="#install">Install</a></div>
 </header>
 <div class="nv-layout" id="layout">
   <nav class="tree" id="tree" aria-label="Files">
@@ -62,7 +62,23 @@
       <div class="md">
         <h1 id="page-title"><span class="mk" aria-hidden="true">#</span>Changelog</h1>
 <p>Releases of JEBAT core (<code>jebat</code> Python package, <code>jebat</code> CLI, MCP server) and the <code>@nusabyte/jebat</code> npm launcher. Newest first. The site renders this file at <a href="https://jebat.online/changelog.html">https://jebat.online/changelog.html</a>.</p>
-        <p class="meta">Current release: <strong>v9.1.0</strong>. Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+        <p class="meta">Current release: <strong>v9.2.0</strong>. Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+      </div>
+    </section>
+<section class="buf" id="v9-2-0" data-file="CHANGELOG/v9-2-0.md" aria-labelledby="v9-2-0-title">
+      <div class="md">
+<h2 id="v9-2-0-title"><span class="mk" aria-hidden="true">##</span>9.2.0 (2026-12-22)</h2>
+<p>The CLI and the Pencak harness get a full pass: correctness fixes, native tool calling, checkpoints, pluggable seams, and a faster start. Every change below is covered by the test suite.</p>
+<h3><span class="mk" aria-hidden="true">###</span>CLI</h3>
+<ul><li><span class="mk" aria-hidden="true">-</span>The model now sees the conversation: tool results and earlier turns were flattened away, leaving only the last message.</li><li><span class="mk" aria-hidden="true">-</span>Native function calling for OpenAI, Anthropic, Gemini and GitHub Models; text-parsed tool calls remain the fallback.</li><li><span class="mk" aria-hidden="true">-</span>Streaming in the REPL (one shared SSE reader), with real token counts from the API's <code>usage</code> when it sends one.</li><li><span class="mk" aria-hidden="true">-</span>Tool profiles are enforced: a delegated role can only call the tools its profile declares.</li><li><span class="mk" aria-hidden="true">-</span>Extension hooks now wrap every tool call, built-in tools included, exactly once.</li><li><span class="mk" aria-hidden="true">-</span>Provider retries with exponential backoff, capped per request.</li><li><span class="mk" aria-hidden="true">-</span><code>--thinking</code> reaches providers (Anthropic maps it to an extended-thinking budget); role flags override the run's model.</li><li><span class="mk" aria-hidden="true">-</span><code>--profile</code> actually isolates state (sessions, memory, providers, auth, checkpoints).</li><li><span class="mk" aria-hidden="true">-</span><code>--json</code> for the <code>code</code> subcommand; the tool-round cap is configurable and says when it stops a turn.</li></ul>
+<h3><span class="mk" aria-hidden="true">###</span>UI/UX</h3>
+<ul><li><span class="mk" aria-hidden="true">-</span>Startup is about 6x faster (SQLAlchemy and an unused rich import left the CLI import path).</li><li><span class="mk" aria-hidden="true">-</span>Compact identity header by default (JEBAT, version, NUSABYTE, <code>nusabyte.my</code>); <code>/banner art</code> brings back the centered wordmark, whose J now has its full hook and base.</li><li><span class="mk" aria-hidden="true">-</span>Persistent status line above the prompt (model, mode, git branch, context %, cost) with configurable segments.</li><li><span class="mk" aria-hidden="true">-</span>Hierarchical approvals: once / always this tool / always this command / no.</li><li><span class="mk" aria-hidden="true">-</span>Session checkpoints with <code>/checkpoint</code>, <code>/rollback</code> and <code>/undo</code>.</li><li><span class="mk" aria-hidden="true">-</span>Folded tool cards, reopened with <code>/tool log</code> or the interactive <code>Ctrl+O</code> viewer.</li><li><span class="mk" aria-hidden="true">-</span>Inline <code>/command</code> and <code>@file</code> autocomplete, honest width-aware key hints, semantic themes with a live preview (<code>/themes</code>).</li><li><span class="mk" aria-hidden="true">-</span>The thinking spinner cycles emoji and shows a joke about the task.</li><li><span class="mk" aria-hidden="true">-</span>Terminal commands stream their output live.</li></ul>
+<h3><span class="mk" aria-hidden="true">###</span>Harness (Pencak)</h3>
+<ul><li><span class="mk" aria-hidden="true">-</span>Penyerang reads back the domain's <code>EXPERIENCE.md</code>, closing the write-only learning loop.</li><li><span class="mk" aria-hidden="true">-</span>Probe role edits are run-scoped instead of mutating the global <code>ROLES</code> table.</li><li><span class="mk" aria-hidden="true">-</span>Pluggable seams: <code>ContextPolicy</code>, <code>ModelAdapter</code> and <code>ToolExecutor</code>, injectable via <code>Engine(...)</code>.</li><li><span class="mk" aria-hidden="true">-</span>Session log derived from the ledger: <code>jebat harness runs</code>, <code>export --id</code>, and <code>fork --id --dest</code> (a re-chained, verifiable, resumable fork).</li></ul>
+<h3><span class="mk" aria-hidden="true">###</span>Fixed</h3>
+<ul><li><span class="mk" aria-hidden="true">-</span><code>AGENT_PROFILES</code> was shadowed by a second table, so <code>/delegate</code> raised <code>KeyError</code>.</li><li><span class="mk" aria-hidden="true">-</span><code>/swarm</code> had an unreachable duplicate branch; <code>/ghost</code> was advertised with no handler; <code>/editor</code> lost its text; <code>/details</code> and checkpoint setup were about to become locals in the REPL split.</li><li><span class="mk" aria-hidden="true">-</span><code>swarm.dispatch_single</code>: the pentest branch called a nonexistent <code>to_dict()</code>, and the generic loop read nonexistent <code>iterations</code>/<code>tool_calls</code>; orchestrated results also dropped raw-scan findings.</li><li><span class="mk" aria-hidden="true">-</span>Dead code removed (<code>Agent._call</code>, <code>_show_command_picker</code>, <code>_extract_steps</code>, <code>tool_brainstorm</code>, <code>_sanitize_path</code>, <code>one_shot_requested</code>, the unused <code>repl.py</code>/<code>slash_commands.py</code>).</li></ul>
+<h3><span class="mk" aria-hidden="true">###</span>Tests</h3>
+<ul><li><span class="mk" aria-hidden="true">-</span>The CLI went from 25 tests to a real suite: agent context, checkpoints, hooks, context policy, startup, streaming, tool profiles, guardrails, worktree isolation, banner, spinner and UI quick wins.</li><li><span class="mk" aria-hidden="true">-</span>Hermetic pentest/OSINT suites: network lookups are stubbed, so they run in under a second instead of minutes and no longer fail intermittently. Full suite: 1003+ passing.</li></ul>
       </div>
     </section>
 <section class="buf" id="v9-1-0" data-file="CHANGELOG/v9-1-0.md" aria-labelledby="v9-1-0-title">
@@ -141,7 +157,7 @@
           <a class="nb-logo" href="https://nusabyte.my/" aria-label="NusaByte, makers of JEBAT, nusabyte.my">
             <picture><source type="image/webp" srcset="assets/nusabyte-logo-reversed.webp"><img src="assets/nusabyte-logo-reversed.png" alt="" width="104" height="23" loading="lazy" decoding="async"></picture>
           </a>
-          <p class="foot-meta">JEBAT v9.1.0, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
+          <p class="foot-meta">JEBAT v9.2.0, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
           <button type="button" class="keys-toggle" id="keys-toggle" aria-pressed="true" hidden>Keyboard shortcuts</button>
         </div>
       </div>

@@ -470,25 +470,14 @@ SPINNER_IS_TTY = CHROME_IS_TTY and hasattr(sys.stderr, "isatty") and sys.stderr.
 _BANNER_STYLE = "auto"
 
 def _banner_for(cfg=None, registry=None):
-    """Banner with the live provider/model line, honouring --banner.
+    """Banner with the live provider line, honouring --banner.
 
-    On the first run for this profile the full wordmark shows once, so a
-    new user sees the identity; every later start stays compact. An
-    explicit --banner art/none always wins, and the marker is only written
-    when colour is on (a piped run shouldn't consume the surprise).
+    Provider kind, model, host and readiness ride in the subtitle: one
+    block instead of a banner followed by a separate Setup line.
     """
     style = globals().get("_BANNER_STYLE", "auto")
     if style == "none":
         return
-    if style in ("auto", "compact") and _COLOR:
-        first_run = not _seen_marker().exists()
-        try:
-            _seen_marker().parent.mkdir(parents=True, exist_ok=True)
-            _seen_marker().touch()
-        except OSError:
-            first_run = False
-        if first_run:
-            style = "art"
     subtitle = None
     try:
         if cfg is None and registry is not None:
@@ -496,15 +485,12 @@ def _banner_for(cfg=None, registry=None):
         if cfg is not None:
             host = getattr(cfg, "api_base", "") or ""
             host = host.split("//")[-1].split("/")[0]
-            subtitle = f"{cfg.model}" + (f" · {host}" if host else "")
+            subtitle = f"{cfg.kind} · {cfg.model}" + (f" · {host}" if host else "") + " · ready"
+        else:
+            subtitle = "no provider configured · run `jebat provider add`"
     except Exception:
         subtitle = None
     banner(subtitle=subtitle, version=JEBAT_VERSION, style=style)
-
-
-def _seen_marker():
-    """Per-profile marker: this install has already shown the art banner."""
-    return _JEBAT_HOME / ".banner-seen"
 
 
 
@@ -607,7 +593,10 @@ class ThinkingSpinner:
         self._msg = ""
         self._start_time = 0
 
-    def start(self, msg="Thinking"):
+    def start(self, msg="Thinking", topic=""):
+        # topic is accepted for the shared spinner contract (theme.py's
+        # spinner shows topic-aware jokes); this lighter one renders a
+        # simple frame and ignores it.
         if not SPINNER_IS_TTY:
             return
         self._stop.clear()
@@ -1944,7 +1933,15 @@ class ContextTracker:
         self.tools_used = []
         self.decisions = []
         self.errors = []
+        # (turn, estimated prompt tokens, provider tokens) per agent step:
+        # the context growth that /ctx shows.
+        self.turns = []
         self.start_time = time.time()
+
+    def track_turn(self, context_tokens, spent_tokens=0):
+        self.turns.append({"turn": len(self.turns) + 1,
+                           "context": int(context_tokens),
+                           "tokens": int(spent_tokens)})
 
     def track_file_read(self, path):
         if path not in self.files_read:
@@ -1971,6 +1968,8 @@ class ContextTracker:
             "tools_used": len(self.tools_used),
             "decisions": len(self.decisions),
             "errors": len(self.errors),
+            "turns": len(self.turns),
+            "context": self.turns[-1]["context"] if self.turns else 0,
             "elapsed": f"{elapsed:.1f}s",
         }
 
@@ -1982,8 +1981,13 @@ class ContextTracker:
             f"  {C.CYAN}Tools Used:{C.RESET}     {s['tools_used']}",
             f"  {C.CYAN}Decisions:{C.RESET}      {s['decisions']}",
             f"  {C.CYAN}Errors:{C.RESET}         {s['errors']}",
+            f"  {C.CYAN}Context:{C.RESET}        ~{s['context']:,} tok over {s['turns']} turn(s)",
             f"  {C.CYAN}Elapsed:{C.RESET}        {s['elapsed']}",
         ]
+        if self.turns:
+            lines.append(f"  {C.DIM}Context growth (turn: prompt est -> spent):{C.RESET}")
+            for t in self.turns[-6:]:
+                lines.append(f"    {t['turn']:>2}: {t['context']:>7,} -> {t['tokens']:>6,} tok")
         if self.files_read:
             lines.append(f"  {C.DIM}Recent reads:{C.RESET}")
             for fp in self.files_read[-5:]:
@@ -2385,7 +2389,11 @@ class Agent:
         if limiter is not None and not limiter.allow():
             raise ProviderError(
                 f"rate limit reached ({limiter.max_per_minute}/min) — wait a moment and retry")
-        self.spinner.start("JEBAT thinking")
+        # The run's own topic drives the spinner's joke, so the wait
+        # comments on this task ("fix the test") rather than on code in general.
+        last_user = next((m.get("content", "") for m in reversed(messages)
+                          if m.get("role") == "user"), "")
+        self.spinner.start("JEBAT thinking", topic=last_user[:400])
         try:
             # Prepend mode system prompt
             mode_info = MODES.get(self.mode, MODES["code"])
@@ -2403,6 +2411,7 @@ class Agent:
                 structured = list(messages)
                 if mode_prefix:
                     structured.insert(0, {"role": "system", "content": mode_prefix.strip()})
+            self._attempts_this_turn = 0  # budget is per request: retries + fallback
             try:
                 return self._complete_with_retry(cfg, prompt, model, on_token=on_token,
                                                  messages=structured, tool_schemas=tool_schemas)
@@ -2430,11 +2439,21 @@ class Agent:
     RETRYABLE = ("timeout", "timed out", "rate limit", "429", "500", "502", "503",
                  "504", "overloaded", "connection", "temporarily")
     MAX_ATTEMPTS = 3
+    # Total provider calls per turn, retries AND fallback included. Without
+    # this cap a retried primary (3) plus a retried fallback (3) meant six
+    # sequential waits before an error finally surfaced.
+    MAX_TOTAL_ATTEMPTS = 4
 
     def _complete_with_retry(self, cfg, prompt, model, on_token=None, messages=None, tool_schemas=None):
-        """_complete_with with exponential backoff on transient errors."""
+        """_complete_with with exponential backoff on transient errors.
+
+        Stops early when the turn's total attempt budget is spent.
+        """
         delay = 1.0
         for attempt in range(1, self.MAX_ATTEMPTS + 1):
+            if getattr(self, "_attempts_this_turn", 0) >= self.MAX_TOTAL_ATTEMPTS:
+                raise ProviderError("provider attempt budget exhausted for this turn")
+            self._attempts_this_turn = getattr(self, "_attempts_this_turn", 0) + 1
             try:
                 return self._complete_with(cfg, prompt, model, on_token=on_token,
                                            messages=messages, tool_schemas=tool_schemas)
@@ -2505,13 +2524,21 @@ class Agent:
                 memory_store(f"file:{ts}", str(c)[:200])
 
     def _summarize_tool_args(self, tool_name, args):
-        """One-line summary of tool call for status display."""
+        """One-line summary of tool call for status display.
+
+        Values are shortened BEFORE joining: dumping the whole args dict and
+        slicing the string showed a path followed by a chopped-off file body.
+        The full arguments stay available in /tool log.
+        """
         if tool_name == "terminal":
             return args.get("command", "")[:60]
         elif tool_name == "read_file":
             return args.get("path", "")
         elif tool_name == "write_file":
-            return args.get("path", "")
+            path = args.get("path", "")
+            content = str(args.get("content", ""))
+            return path + (f" ({len(content.splitlines())} lines, {len(content)} B)"
+                           if content else "")
         elif tool_name == "search_files":
             return args.get("pattern", "")
         elif tool_name == "codebase_inspect":
@@ -2524,7 +2551,14 @@ class Agent:
             return args.get("path", ".")
         elif tool_name == "export_backup":
             return args.get("output", "backup.json")
-        return json.dumps(args, ensure_ascii=False)[:60]
+        # Generic: shorten each value, then the joined result.
+        short = {}
+        for key, value in args.items():
+            text = value if isinstance(value, (int, float, bool)) else str(value)
+            if isinstance(text, str) and len(text) > 24:
+                text = text[:24].replace("\n", "⏎") + f"…({len(str(value))} B)"
+            short[key] = text
+        return json.dumps(short, ensure_ascii=False)[:60]
 
     def _auto_commit_if_needed(self, task, tool_actions):
         """Auto-commit if enabled and there are changes."""
@@ -2546,6 +2580,8 @@ class Agent:
     def step(self, task: str, provider=None, model=None, fallback=None, on_token=None) -> AgentStep:
         """Execute a single task with tool loop."""
         self.iterations = 0
+        self.truncated = False  # True when the tool-round cap stopped the turn
+        self._attempts_this_turn = 0  # provider calls (retries + fallback) this turn
         turn_tokens = 0  # this turn's spend; self.total_tokens is the session sum
         tool_actions = []
         tool_log = []
@@ -2579,7 +2615,11 @@ class Agent:
             cprint(f"  {C.DIM}💡 Advisor pre-flight: Use /advisor score to evaluate plan feasibility.{C.RESET}")
             messages.append({"role": "user", "content": "First, analyze and create a numbered plan. Then execute step by step."})
 
-        while self.iterations < 10:
+        # The cap is a guard against runaway loops, not a silent stop: when it
+        # is hit the user is told, so a half-finished task is never mistaken
+        # for a finished one.
+        max_rounds = int(getattr(self, "max_tool_rounds", 10) or 10)
+        while self.iterations < max_rounds:
             self.iterations += 1
             # Advertise tools natively when the provider speaks the dialect;
             # the text parser below stays as the fallback for the rest.
@@ -2592,6 +2632,10 @@ class Agent:
             self.total_tokens += resp.tokens_used
             turn_tokens += resp.tokens_used
             self.total_latency += resp.latency_ms
+            tracker = getattr(self, "context_tracker", None)
+            if tracker is not None:
+                tracker.track_turn(self._estimate_context_tokens(messages),
+                                   resp.tokens_used)
 
             # Native tool calls win when present; otherwise parse them out of
             # the text the way every non-tool provider still expects.
@@ -2636,7 +2680,13 @@ class Agent:
                     if is_err:
                         tracker.track_error(result[:200])
                 status = f"{C.RED}✗{C.RESET}" if is_err else f"{C.GREEN}✓{C.RESET}"
-                cprint(f"  {status}  {name} {C.DIM}{summary_line} ({tool_ms:.0f}ms){C.RESET}")
+                # Tool card: one summary row by default, the output folded
+                # beneath it. /details (or Ctrl+O in a full TUI) expands it;
+                # the full text always lives in the _TOOL_LOG ring buffer.
+                lines_out = result.count("\n") + 1 if result else 0
+                fold = (f" {C.TEXT_MUTED}▸ {lines_out} line{'s' if lines_out != 1 else ''}{C.RESET}"
+                        if lines_out > 1 and not _DETAIL_MODE else "")
+                cprint(f"  {status}  {name} {C.DIM}{summary_line} ({tool_ms:.0f}ms){C.RESET}{fold}")
                 # Detail mode — show full output
                 if _DETAIL_MODE and result and not is_err:
                     for rl in result.splitlines()[:20]:
@@ -2666,6 +2716,11 @@ class Agent:
 
             if not calls:
                 break
+        else:
+            # The loop ran out of rounds with tool calls still pending.
+            cprint(f"  {C.YELLOW}⏸{C.RESET} {C.DIM}stopped after {max_rounds} tool rounds"
+                   f" (max_tool_rounds) — say \"continue\" to keep going{C.RESET}")
+            self.truncated = True
 
         # Check for FINAL_ANSWER
         final_answer = text
@@ -3048,6 +3103,7 @@ COMMANDS = [
     ("/ping",       "Test provider connectivity"),
     ("/export-md",  "Export chat as markdown"),
     ("/skin",       "Switch UI skin"),
+    ("/themes",     "Switch theme (default/system/light)"),
     ("/think",      "Toggle think mode"),
     ("/verbose",    "Toggle verbose output"),
     ("/yolo",       "Toggle or set automatic tool approvals"),
@@ -3089,6 +3145,7 @@ COMMANDS = [
     ("/resume",     "Select and restore a saved session"),
     ("/checkpoint", "Seal the current file-edit checkpoint"),
     ("/rollback",   "Restore files from the last checkpoint"),
+    ("/undo",       "Restore files from the last checkpoint (alias)"),
     ("/thinking",   "Toggle thinking block visibility"),
 ]
 
@@ -3230,7 +3287,7 @@ def _print_categorized_help():
         ("💾 Export",        ["/export", "/export-md", "/commit"]),
         ("🤖 Agent",        ["/agents", "/swarm", "/delegate", "/auth", "/apikey"]),
         ("🛡️  Security",     ["/validate", "/ratelimit"]),
-        ("🎨 UI",           ["/skin", "/think", "/verbose", "/compact", "/details", "/thinking", "/editor", "/ghost", "/plan"]),
+        ("🎨 UI",           ["/skin", "/themes", "/think", "/verbose", "/compact", "/details", "/thinking", "/editor", "/ghost", "/plan"]),
     ]
     print()
     cprint(f"  {C.NEON_CYAN}{C.BOLD}JEBAT REPL Commands{C.RESET} {C.DIM}v{JEBAT_VERSION}{C.RESET}")
@@ -3240,6 +3297,14 @@ def _print_categorized_help():
         for cmd in cmds:
             desc = cmd_map.get(cmd, "")
             cprint(f"    {C.NEON_CYAN}{cmd:16s}{C.RESET} {C.TEXT_DIM}{desc}{C.RESET}")
+    # Key bindings live here, not in the one-line prompt hint.
+    from jebat_cli_new.status_line import HINT_SEGMENTS
+
+    cprint(f"  {C.NEON_PURPLE}{C.BOLD}⌨️  Keys{C.RESET}")
+    for key, label in HINT_SEGMENTS:
+        cprint(f"    {C.NEON_CYAN}{key:16s}{C.RESET} {C.TEXT_DIM}{label}{C.RESET}")
+    cprint(f"    {C.NEON_CYAN}{'Ctrl+O':16s}{C.RESET} {C.TEXT_DIM}open the tool-card viewer{C.RESET}")
+    cprint(f"    {C.NEON_CYAN}{'↑ / Ctrl+R':16s}{C.RESET} {C.TEXT_DIM}history / search history{C.RESET}")
     print()
     cprint(f"  {C.DIM}Tip: Type {C.NEON_GREEN}/{C.RESET}{C.DIM} to see all commands{C.RESET}")
     print()
@@ -3740,10 +3805,6 @@ def main():
         # Show banner
         cfg = registry.get_active()
         _banner_for(cfg)
-        if cfg:
-            show_setup(cfg.kind, cfg.model, cfg.api_base, "Ready")
-        else:
-            show_setup("none", "none", "none", "No provider")
 
         # CQ-9: Auto-load session if requested
         agent = None
@@ -3923,10 +3984,8 @@ def main():
             global STDOUT_IS_PAYLOAD
             STDOUT_IS_PAYLOAD = True
             cfg = registry.get_active()
-            if CHROME_IS_TTY:
+            if CHROME_IS_TTY and not code_options.json_output:
                 _banner_for(cfg)
-                if cfg:
-                    show_setup(cfg.kind, cfg.model, cfg.api_base, "Running")
 
             start_time = time.time()
             step = agent.step(
@@ -3936,13 +3995,32 @@ def main():
             )
             elapsed = time.time() - start_time
 
+            model_str = step.response.model or code_options.model or (cfg.model if cfg else "unknown")
+            cost = estimate_cost(model_str, step.tokens)
+            if code_options.json_output:
+                # Scriptable: one JSON object on stdout, no chrome.
+                from jebat_cli_new.cli import emit_json
+
+                emit_json({
+                    "prompt": prompt,
+                    "response": step.response.text,
+                    "provider": cfg.kind if cfg else "none",
+                    "model": model_str,
+                    "tokens": step.tokens,
+                    "latency_ms": step.latency_ms,
+                    "elapsed_s": round(elapsed, 2),
+                    "tools": step.tool_actions,
+                    "iterations": getattr(agent, "iterations", 0),
+                    "cost_usd": cost,
+                    "status": "ok",
+                })
+                return
+
             # Answer — clean markdown style
             if not STDOUT_IS_PAYLOAD:
                 cprint()
             _print_answer(step.response.text)
 
-            model_str = cfg.model if cfg else "unknown"
-            cost = estimate_cost(model_str, step.tokens)
             bottom_bar(cfg.kind if cfg else "unknown", model_str, tokens=step.tokens, tool_count=len(step.tool_actions), elapsed_s=elapsed, cost_usd=cost)
 
             # Drop into REPL after one-shot only if BOTH ends are terminals.
@@ -3957,8 +4035,6 @@ def main():
         # No one-shot prompt: start the coding REPL.
         cfg = registry.get_active()
         _banner_for(cfg)
-        if cfg:
-            show_setup(cfg.kind, cfg.model, cfg.api_base, "Ready")
         repl(registry, taskdb, skills, persist_session=not ns.no_session)
 
     elif args[0] == "chat":
@@ -3976,8 +4052,6 @@ def main():
         cfg = registry.get_active()
         if CHROME_IS_TTY:
             _banner_for(cfg)
-            if cfg:
-                show_setup(cfg.kind, cfg.model, cfg.api_base, "Chat")
 
         if prompt:
             answer = agent.chat(prompt, provider=chat_options.provider,
@@ -4095,8 +4169,6 @@ def main():
         agent = Agent(registry, taskdb, skills)
         cfg = registry.get_active()
         _banner_for(cfg)
-        if cfg:
-            show_setup(cfg.kind, cfg.model, cfg.api_base, "Running")
         step = agent.step(prompt)
         cprint()
         _print_answer(step.response.text)

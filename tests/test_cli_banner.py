@@ -32,6 +32,32 @@ def test_compact_header_has_both_marks():
     assert "██" not in out
 
 
+def test_default_banner_is_compact():
+    """Default startup must not fill the screen with the wordmark."""
+    out = _capture(lambda: theme.banner(version="9.0.1"))
+    assert "JEBAT" in out and "NUSABYTE" in out
+    assert "██" not in out, "the art wordmark is on request (/banner art), not the default"
+
+
+def test_art_banner_shows_the_full_wordmark_centered():
+    out = _capture(lambda: theme.banner(version="9.0.1", style="art"))
+    # The wordmark rows are the block-art lines (the last row is all
+    # double-line corners, so filter on the art characters, not "██").
+    art_lines = [l for l in out.splitlines() if l.strip() and set(l.strip()) <= set("█╗║╔═╝╚ ")]
+    assert len(art_lines) == 6, f"expected the six-row wordmark, got {len(art_lines)} rows"
+    # centered: the widest row is indented toward the middle. Rows may start
+    # further left (the J's hook sticks out), so compare the widest row.
+    widest = max(art_lines, key=lambda l: len(l.rstrip()))
+    indent = len(widest) - len(widest.lstrip())
+    assert indent > 2, "wordmark should sit toward the middle, not the left edge"
+
+
+def test_banner_attributes_nusabyte_with_its_site():
+    out = _capture(lambda: theme.banner(version="9.0.1"))
+    brand = [l for l in out.splitlines() if "NUSABYTE" in l and "JEBAT" not in l]
+    assert brand and "nusabyte.my" in brand[0], f"brand line missing its site: {brand}"
+
+
 def test_compact_header_centers_version_between_marks():
     out = _capture(lambda: theme.banner(version="9.0.1", style="compact"))
     line = next(l for l in out.splitlines() if "JEBAT" in l and "NUSABYTE" in l)

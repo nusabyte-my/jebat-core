@@ -1,4 +1,5 @@
 """The Pencak loop: plan -> dispatch -> execute -> gate -> record -> iterate."""
+import asyncio
 import json
 import time
 import uuid
@@ -11,6 +12,42 @@ from .mcp import MCPBridge
 from .policy import tier_policy
 from .roles import ROLES, ORDER
 from .evaluate import check_gate
+
+
+def _load_findings(source) -> tuple[list | None, str]:
+    """Findings for the structured gates, from a declared mission source.
+
+    [source] is either a list of finding dicts or a tool spec:
+        {"tool": "pentest_secrets", "args": {"path": "."}}
+    Tools are imported lazily so the harness never depends on the pentest
+    stack at import time. Returns (findings, error): findings is None on any
+    failure, which makes a structured gate fail rather than pass.
+    """
+    if isinstance(source, list):
+        return source, ""
+    if not isinstance(source, dict) or not source.get("tool"):
+        return None, f"invalid findings_source: {source!r}"
+    try:
+        from jebat.features.pentest import pentest_tools
+
+        fn = getattr(pentest_tools, source["tool"], None)
+        if fn is None:
+            return None, f"unknown tool: {source['tool']}"
+        out = asyncio.run(fn(**(source.get("args") or {})))
+    except Exception as exc:  # noqa: BLE001 - evidence, not control flow
+        return None, f"{source['tool']} failed: {type(exc).__name__}: {exc}"
+    if not isinstance(out, dict):
+        return None, f"{source['tool']} returned {type(out).__name__}, not a dict"
+    if out.get("error"):
+        return None, f"{source['tool']}: {out['error']}"
+    # Tools report both a count ("findings": 2) and the rows ("items"):
+    # the gates need the rows, so a list wins over a number.
+    findings = out.get("findings") if isinstance(out.get("findings"), list) else None
+    if findings is None and isinstance(out.get("items"), list):
+        findings = out["items"]
+    if not isinstance(findings, list):
+        return None, f"{source['tool']} returned no findings list"
+    return findings, ""
 
 
 class Engine:
@@ -244,6 +281,11 @@ class Engine:
             gates = crit.get("gates", [])
             breaker = crit.get("circuit_breaker", 3)
             self._role_timeout = role_timeout(crit)
+        # Optional evidence for the structured findings_* gates: a mission can
+        # point at a pentest run whose findings are fetched once per run and
+        # judged against the gates. A failed fetch is recorded as evidence and
+        # leaves findings None, so a structured gate can never pass on it.
+        self._findings_source = crit.get("findings_source") if not mission_class == "freeform" else None
         max_iterations = max(1, int(max_iterations or 1))
         # Harness² harnessing-level state: the domain key and the
         # Penyerang edit adopted this run, if any. The domain is
@@ -258,6 +300,12 @@ class Engine:
             self._harness_domain = None
         self.bus.emit("turn.started", run_id=self.run_id, task=mission[:200])
         root_ev = self._record("pencak", "run.start", {"task": mission}, {"run_id": self.run_id})
+        self._findings, self._findings_error = None, ""
+        if self._findings_source:
+            self._findings, self._findings_error = _load_findings(self._findings_source)
+            self._record("Pawang", "findings.load", self._findings_source,
+                         {"count": None if self._findings is None else len(self._findings),
+                          "error": self._findings_error}, parent=root_ev["id"])
         if not gates:
             self.bus.emit("gate.warning", reason="no gates defined — verdict is advisory only")
         else:
@@ -313,8 +361,15 @@ class Engine:
 
             # 3. GATE — Hakim judges every gate.
             verdicts = []
+            needs_findings = any(g.get("type", "").startswith("findings_") for g in gates)
+            if needs_findings and self._findings_source is None:
+                # Not an error, but the operator must know the structured
+                # gates are judging nothing: they will all fail.
+                self.bus.emit("gate.warning",
+                              reason="findings_* gates without findings_source will fail")
             for gate in gates:
-                v = check_gate(gate, result_text, llm=self.llm if gate.get("type") == "llm" else None)
+                v = check_gate(gate, result_text, llm=self.llm if gate.get("type") == "llm" else None,
+                               findings=self._findings, findings_error=self._findings_error)
                 verdicts.append(v)
                 self._record("Hakim", "gate." + v["name"], gate, v, parent=root_ev["id"])
                 self.bus.emit("gate.evaluated", gate=v["name"], passed=v["passed"], reason=v["reason"])

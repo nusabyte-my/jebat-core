@@ -81,6 +81,100 @@ _COLOR = USE_COLOR
 _ANSI_RE = re.compile(r"\033\[[0-9;]*m")
 
 
+# ─── Semantic Theme Tokens ──────────────────────────────────────
+#
+# The palette above is raw ANSI names (NEON_CYAN, BORDER); components used
+# them ad hoc. A theme maps ROLES -- what a thing IS -- onto palette
+# entries, so a skin can change the look without touching call sites
+# (opencode's lesson). `jebat_theme` below is the resolved theme.
+
+ROLES = (
+    "text", "muted", "faint", "accent", "interactive",
+    "success", "warning", "error", "info",
+    "border", "surface",
+    "diff_add", "diff_del", "diff_ctx",
+    "mark_top", "mark_bottom",
+)
+
+THEMES: Dict[str, Dict[str, str]] = {
+    # The shipped look: cyan-to-purple tactical palette.
+    "default": {
+        "text": "WHITE", "muted": "TEXT_DIM", "faint": "TEXT_MUTED",
+        "accent": "NEON_CYAN", "interactive": "NEON_PURPLE",
+        "success": "NEON_GREEN", "warning": "NEON_AMBER", "error": "RED",
+        "info": "CYAN", "border": "BORDER", "surface": "SURFACE",
+        "diff_add": "GREEN", "diff_del": "RED", "diff_ctx": "DIM",
+        "mark_top": "NEON_CYAN", "mark_bottom": "NEON_PURPLE",
+    },
+    # Follows the terminal's own 16 colours.
+    "system": {
+        "text": "WHITE", "muted": "GRAY", "faint": "GRAY",
+        "accent": "CYAN", "interactive": "MAGENTA",
+        "success": "GREEN", "warning": "YELLOW", "error": "RED",
+        "info": "CYAN", "border": "GRAY", "surface": "",
+        "diff_add": "GREEN", "diff_del": "RED", "diff_ctx": "DIM",
+        "mark_top": "CYAN", "mark_bottom": "MAGENTA",
+    },
+    # For light terminal backgrounds: dark ink instead of neon.
+    "light": {
+        "text": "\033[38;5;236m", "muted": "\033[38;5;240m", "faint": "\033[38;5;245m",
+        "accent": "\033[38;5;30m", "interactive": "\033[38;5;90m",
+        "success": "\033[38;5;28m", "warning": "\033[38;5;130m",
+        "error": "\033[38;5;124m", "info": "\033[38;5;25m",
+        "border": "\033[38;5;250m", "surface": "\033[48;5;253m",
+        "diff_add": "\033[38;5;28m", "diff_del": "\033[38;5;124m",
+        "diff_ctx": "\033[38;5;240m",
+        "mark_top": "\033[38;5;30m", "mark_bottom": "\033[38;5;90m",
+    },
+}
+
+_ACTIVE_THEME = "default"
+
+
+class _Theme:
+    """Attribute access to the active theme's roles: theme.text, theme.error.
+
+    Themed code reads `theme.accent` instead of `C.NEON_CYAN`, so switching
+    skins is one assignment rather than a rewrite of every call site.
+    """
+
+    def __getattr__(self, role: str) -> str:
+        if role.startswith("_"):
+            raise AttributeError(role)
+        if role not in ROLES:
+            raise AttributeError(f"unknown theme role: {role}")
+        spec = THEMES.get(_ACTIVE_THEME, THEMES["default"]).get(role, "")
+        if not spec:
+            return ""
+        if spec.startswith("\033"):
+            return spec if USE_COLOR else ""
+        return getattr(C, spec, "") if USE_COLOR else ""
+
+    def __dir__(self):
+        return list(ROLES)
+
+
+theme = _Theme()
+
+
+def set_theme(name: str) -> bool:
+    """Switch the active theme. Unknown names are refused."""
+    global _ACTIVE_THEME
+    if name not in THEMES:
+        return False
+    _ACTIVE_THEME = name
+    return True
+
+
+def active_theme() -> str:
+    return _ACTIVE_THEME
+
+
+def theme_names() -> List[str]:
+    return list(THEMES)
+
+
+
 # ─── Wrapping ────────────────────────────────────────────────────
 
 def _wrap(text: str, width: int) -> List[str]:
@@ -111,14 +205,16 @@ def _wrap(text: str, width: int) -> List[str]:
 
 # ─── Wordmark + Banner ───────────────────────────────────────────
 
-# JEBAT wordmark — ANSI Shadow. Six rows, 38 cols.
+# JEBAT wordmark — ANSI Shadow. Six rows, 45 cols.
+# The J used to be a bare column with a top hook and no bottom curve, so it
+# read as a cut-off "I". It now has its full hook and base.
 _WORDMARK = (
-    "██╗ ███████╗██████╗  █████╗ ████████╗",
-    "██║ ██╔════╝██╔══██╗██╔══██╗╚══██╔══╝",
-    "██║ █████╗  ██████╔╝███████║   ██║   ",
-    "██║ ██╔══╝  ██╔══██╗██╔══██║   ██║   ",
-    "██║ ███████╗██████╔╝██║  ██║   ██║   ",
-    "╚═╝ ╚══════╝╚═════╝ ╚═╝  ╚═╝   ╚═╝   ",
+    "     ██╗ ███████╗ ██████╗   █████╗  ████████╗",
+    "     ██║ ██╔════╝ ██╔══██╗ ██╔══██╗ ╚══██╔══╝",
+    "     ██║ █████╗   ██████╔╝ ███████║    ██║   ",
+    "██   ██║ ██╔══╝   ██╔══██╗ ██╔══██║    ██║   ",
+    "╚█████╔╝ ███████╗ ██████╔╝ ██║  ██║    ██║   ",
+    " ╚════╝  ╚══════╝ ╚═════╝  ╚═╝  ╚═╝    ╚═╝   ",
 )
 
 # One-line marks for the compact header: the identity at a glance.
@@ -130,7 +226,7 @@ _MARK_TOP = (0, 255, 255)
 _MARK_BOTTOM = (175, 135, 255)
 
 # Widest row plus its two-space gutter.
-WORDMARK_WIDTH = 40
+WORDMARK_WIDTH = 47
 
 
 def _lerp256(c1, c2, t):
@@ -186,40 +282,79 @@ def boot_animation(rows=None, steps: int = 6, delay: float = 0.04) -> None:
 def banner(subtitle=None, version=None, style: str = "auto", animate: bool = False):
     """JEBAT banner.
 
-    style: "art" always shows the six-row wordmark, "plain" never does,
-    "compact" (the default from "auto") shows a one-line identity header,
-    "none" prints nothing. Piped output stays plain so logs stay readable.
+    style: "compact"/"auto" show the one-line identity header (JEBAT, the
+    version, NUSABYTE); "art" shows the full six-row wordmark centered;
+    "plain" prints just the name; "none" prints nothing.
 
-    The compact header is one line, centered: JEBAT on the left, the
-    version in the middle, NUSABYTE on the right. At a glance it says
-    who made this and where you are, without eating the screen.
+    Compact is the default: the wordmark is beautiful but it pushed the
+    prompt half a screen down on every start. /banner art brings it back.
+
+    A terminal cannot render a PNG logo, so Nusabyte is a text wordmark
+    plus its site; the image assets stay for the WebUI and dashboard.
     """
     if style == "none":
         return
     width = _terminal_width()
-    # "auto" means compact: the six-row wordmark pushed the prompt half a
-    # screen down on every start. Ask for it with --banner art or /banner art.
-    art = style == "art"
     print()
-    if art:
+    if style == "art":
         if animate:
             boot_animation()
-        last = len(_WORDMARK) - 1
-        for i, row in enumerate(_WORDMARK):
-            col = _lerp256(_MARK_TOP, _MARK_BOTTOM, i / last)
-            print(f"  \033[38;5;{col}m\033[1m{row}\033[0m")
-    else:
+        center_rows(_WORDMARK, width, indent=0, color_rows=True)
+        _art_tail(width, version, subtitle)
+        print()
+        return
+    if style in ("auto", "compact"):
         _identity_header(width, version)
+    else:
+        centered = "JEBAT".center(min(width, WORDMARK_WIDTH) + 2).rstrip()
+        print(f"  {C.NEON_CYAN}{C.BOLD}{centered}{C.RESET}" if USE_COLOR else f"  {centered}")
 
     dim, reset = (C.DIM, C.RESET) if USE_COLOR else ("", "")
-    rule = f"{C.BORDER}┄┄┄{C.RESET} " if USE_COLOR else "--- "
-    tail = f"{C.NEON_PURPLE}⚔{C.RESET}  " if USE_COLOR else ""
-    ver = f"  {dim}v{version}{reset}" if version and art else ""
+    # One line carries the tagline, the model and the host; the version is
+    # already in the header above, so it is not repeated here.
+    line = "unified coding agent" + (f" · {subtitle}" if subtitle else "")
+    print(f"  {dim}{line}{reset}")
+    _brand_line(width)
     print()
-    print(f"  {rule}{tail}{dim}unified coding agent{reset}{ver}")
-    if subtitle:
-        print(f"  {dim}{subtitle}{reset}")
-    print()
+
+
+def _art_tail(width: int, version, subtitle) -> None:
+    """Tagline under the big wordmark: version, model and host on one line."""
+    dim, reset = (C.DIM, C.RESET) if USE_COLOR else ("", "")
+    bits = [b for b in ("unified coding agent",
+                       f"v{version}" if version else "",
+                       subtitle or "") if b]
+    print(f"  {dim}{' · '.join(bits)}{reset}")
+
+
+def center_rows(rows, width, indent=2, color_rows=False):
+    """Print block rows centered in the terminal.
+
+    The wordmark is 38 columns wide; left-aligning it looked cropped on a
+    wide terminal. Each row is padded to the same width before centering
+    so the art keeps its shape.
+    """
+    art_width = max(len(r) for r in rows)
+    pad = max(indent, (width - art_width) // 2)
+    last = max(1, len(rows) - 1)
+    for i, row in enumerate(rows):
+        if color_rows and USE_COLOR:
+            col = _lerp256(_MARK_TOP, _MARK_BOTTOM, i / last)
+            print(f"{' ' * pad}\033[38;5;{col}m\033[1m{row}\033[0m")
+        else:
+            print(f"{' ' * pad}{row}")
+
+
+def _brand_line(width: int) -> None:
+    """Attribution: Nusabyte mark on the left, its site on the right."""
+    if USE_COLOR:
+        mark = f"\033[38;5;{_lerp256(_MARK_TOP, _MARK_BOTTOM, 1.0)}m{C.BOLD}NUSABYTE{C.RESET}"
+        site = f"{C.TEXT_DIM}nusabyte.my{C.RESET}"
+    else:
+        mark, site = "NUSABYTE", "nusabyte.my"
+    span = min(width, WORDMARK_WIDTH) + 2
+    gap = max(2, span - len("NUSABYTE") - len("nusabyte.my"))
+    print(f"  {mark}{' ' * gap}{site}")
 
 
 def _identity_header(width: int, version=None) -> None:
@@ -524,6 +659,44 @@ THINK_QUOTES = [
     "Optimism is an occupational hazard of programming.",
 ]
 
+# Faces that spin while a turn runs. Kept to single-width-ish emoji that most
+# terminals already have, so the spinner never turns into a row of boxes.
+THINK_EMOJI = ["🤔", "🧠", "⚙️", "🔍", "🛠️", "✨", "🌀", "💡", "🧩", "⚡"]
+
+# Topic-aware jokes: (pattern, joke). The first matching pattern wins, so
+# a run about "fix the test" gets the test joke, not the generic one.
+THINK_JOKES = [
+    (r"\btest|pytest|coverage|assert", "Writing the test first… the bug is already nervous."),
+    (r"\bbug|fix|error|crash|traceback", "Reading the stack trace like tea leaves."),
+    (r"\brefactor|clean|rename", "Renaming things. Only two hard problems, after all."),
+    (r"\bregex|pattern", "Now I have a problem, so I used a regex. Now I have two."),
+    (r"\bdoc|readme|comment|explain", "Explaining it to you so I understand it myself."),
+    (r"\bdeploy|docker|ci|build|release", "Shipping it. What could possibly go wrong?"),
+    (r"\bperf|slow|optimi|fast", "Measuring twice, cutting once."),
+    (r"\bsecurity|auth|secret|token|vuln", "Checking the locks before handing out keys."),
+    (r"\bsql|database|query|migrat", "Asking the database nicely. It answers in rows."),
+    (r"\bui|css|design|theme|color|font", "Aligning pixels. They know what they did."),
+    (r"\bgit|commit|branch|merge|rebase", "git commit -m 'it works, don't touch it'"),
+    (r"\bagent|llm|model|prompt|token", "Counting tokens like a shopkeeper counts coins."),
+]
+THINK_JOKES_GENERIC = [
+    "Compiling thoughts. No warnings so far.",
+    "This would be faster with a smaller model. Or a bigger one.",
+    "Pretending to be a stack machine for a moment.",
+    "Somewhere, a semicolon is missing.",
+    "Thinking in O(1) but feeling O(n²).",
+    "The rubber duck is taking notes.",
+]
+
+
+def joke_for(topic: str) -> str:
+    """A joke matching the topic, or a generic one when nothing matches."""
+    text = (topic or "").lower()
+    for pattern, joke in THINK_JOKES:
+        if re.search(pattern, text):
+            return joke
+    return random.choice(THINK_JOKES_GENERIC)
+
 SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
 
 
@@ -532,11 +705,13 @@ class ThinkingSpinner:
         self._stop = threading.Event()
         self._thread = None
         self._msg = ""
+        self._topic = ""
         self._start_time = 0.0
 
-    def start(self, msg: str = "Thinking"):
+    def start(self, msg: str = "Thinking", topic: str = ""):
         self._stop.clear()
         self._msg = msg
+        self._topic = topic or msg
         self._start_time = time.time()
         if _RICH:
             self._live = _RichLive(
@@ -571,9 +746,10 @@ class ThinkingSpinner:
         secs = int(elapsed % 60)
         time_str = f"{mins}m{secs:02d}s" if mins else f"{secs}s"
         max_quote = 40
-        quote = _spinner_quote(elapsed)
+        quote = _spinner_quote(elapsed, self._topic)
         quote_display = quote[:max_quote] + "..." if len(quote) > max_quote else quote
-        return f"⏳ {self._msg}... [{bar}] {pct}% {time_str}  {quote_display}"
+        emoji = THINK_EMOJI[int(elapsed / 0.6) % len(THINK_EMOJI)]
+        return f"{emoji} {self._msg}... [{bar}] {pct}% {time_str}  {quote_display}"
 
     def _run_rich(self):
         from rich.text import Text as _Text
@@ -590,7 +766,7 @@ class ThinkingSpinner:
     def _run_fallback(self):
         i = 0
         last_quote = time.time()
-        quote = random.choice(THINK_QUOTES)
+        quote = joke_for(self._topic)
         while not self._stop.is_set():
             now = time.time()
             elapsed = now - self._start_time
@@ -601,11 +777,12 @@ class ThinkingSpinner:
             secs = int(elapsed % 60)
             time_str = f"{mins}m{secs:02d}s" if mins else f"{secs}s"
             if now - last_quote > 3:
-                quote = random.choice(THINK_QUOTES)
+                quote = _spinner_quote(elapsed, self._topic)
                 last_quote = now
             max_quote = 40
             quote_display = quote[:max_quote] + "..." if len(quote) > max_quote else quote
-            text = f"\r  {C.CYAN}⏳{C.RESET} {self._msg}... {C.DIM}[{bar}] {pct}% {time_str}{C.RESET}  {C.DIM}{quote_display}{C.RESET}"
+            emoji = THINK_EMOJI[i % len(THINK_EMOJI)]
+            text = f"\r  {C.CYAN}{emoji}{C.RESET} {self._msg}... {C.DIM}[{bar}] {pct}% {time_str}{C.RESET}  {C.DIM}{quote_display}{C.RESET}"
             sys.stdout.write(text)
             sys.stdout.flush()
             i += 1
@@ -615,10 +792,16 @@ class ThinkingSpinner:
 _SPINNER_QUOTE_IDX = {"i": 0}
 
 
-def _spinner_quote(elapsed: float) -> str:
-    """Quote that rotates every ~3s without re-seeding random per frame."""
+def _spinner_quote(elapsed: float, topic: str = "") -> str:
+    """Quote that rotates every ~3s without re-seeding random per frame.
+
+    With a topic, the run's own joke leads and a classic quote follows, so
+    the wait comments on the work instead of only on programming in general.
+    """
+    jokes = [joke_for(topic)] if topic else []
+    pool = jokes + THINK_QUOTES
     idx = int(elapsed // 3)
-    return THINK_QUOTES[idx % len(THINK_QUOTES)]
+    return pool[idx % len(pool)]
 
 
 # ─── Streaming Markdown Renderer ─────────────────────────────────

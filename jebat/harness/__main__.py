@@ -12,12 +12,13 @@ from .config import WORKSPACE
 
 def main():
     p = argparse.ArgumentParser(prog="jebat.harness", description="JEBAT Pencak — the form behind every agent")
-    p.add_argument("command", nargs="?", default="status", choices=["init", "run", "status", "verify", "trace", "stream", "mcp", "serve"])
+    p.add_argument("command", nargs="?", default="status", choices=["init", "run", "status", "verify", "trace", "stream", "mcp", "serve", "runs", "export", "fork"])
     p.add_argument("--task", help="mission for a run")
     p.add_argument("--root", default=str(WORKSPACE))
     p.add_argument("--iterations", type=int, default=3)
     p.add_argument("--confirmed", action="store_true", help="auto-confirm CONFIRM/DANGER MCP tools")
-    p.add_argument("--id", help="evidence id to trace")
+    p.add_argument("--id", help="evidence id (trace) or run id (export/fork)")
+    p.add_argument("--dest", help="destination workspace for fork")
     p.add_argument("--n", type=int, default=20)
     p.add_argument("--host", default="127.0.0.1", help="serve bind host")
     p.add_argument("--port", type=int, default=8765, help="serve bind port")
@@ -84,6 +85,26 @@ def main():
             k = t.get("_meta", {}).get("jebat/safetyTier", "default")
             tiers[k] = tiers.get(k, 0) + 1
         print(f"jebat.online MCP: {len(tools)} tools, tiers={tiers}")
+    elif a.command == "runs":
+        from . import session_log
+        runs = session_log.list_runs(eng.root)
+        if not runs:
+            print("no runs in the ledger yet")
+        for r in runs:
+            print(f"{r['run_id']}  {r['verdict'] or 'advisory':10s} {r['rows']:4d} rows  {r['domain']}")
+    elif a.command == "export":
+        from . import session_log
+        if not a.id:
+            p.error("export requires --id <run id> (see 'jebat harness runs')")
+        print(session_log.export(eng.root, a.id))
+    elif a.command == "fork":
+        from . import session_log
+        if not a.id or not a.dest:
+            p.error("fork requires --id <run id> and --dest <workspace>")
+        out = session_log.fork(eng.root, a.id, a.dest)
+        print(json.dumps(out, indent=2))
+        if out.get("chain_ok") is False:
+            sys.exit(1)
     elif a.command == "serve":
         from .server import serve
         serve(host=a.host, port=a.port, root=a.root, token=a.token, auto_confirm=a.confirmed)
