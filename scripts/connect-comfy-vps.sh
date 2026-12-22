@@ -3,4 +3,4 @@
 set -euo pipefail
 ssh -N -T -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes \
   -R 127.0.0.1:8189:127.0.0.1:8189 \
-  root@72.62.255.206
+  "${VPS_HOST:?set VPS_HOST (user@host)}"

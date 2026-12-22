@@ -4,7 +4,7 @@
 
 set -e
 
-VPS_HOST="root@72.62.255.206"
+VPS_HOST="${VPS_HOST:?set VPS_HOST (user@host)}"
 VPS_CODE_DIR="/var/www/jebat-core"
 # Repo root, not scripts/ — this rsync is destructive (--delete); mirroring
 # scripts/ over /var/www/jebat-core would wipe the API host's code tree.

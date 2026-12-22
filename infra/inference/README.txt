@@ -142,13 +142,13 @@ starts on login). Units in ~/.config/systemd/user/:
 REMOTE BACKENDS (already wired)
 -------------------------------
   remote_ollama:
-    The Jebat central Ollama box (72.62.255.206:11434) is configured as
+    The Jebat central Ollama box (<JEBAT_MODEL_HOST>:11434) is configured as
     `remote_ollama` in config.yaml. It serves bigger models (qwen2.5:14b,
     hermes3, phi3, llama3.1:8b) that won't fit this 15GB laptop.
     - It is reachable from the VPS network / tunnel, NOT from local Wi-Fi,
       so from this laptop it shows "down" in /health — the router keeps
       working and the other backends stay up.
-    - To use it locally, reach it via the VPS (ssh -L 11434:72.62.255.206:11434
+    - To use it locally, reach it via the VPS (ssh -L 11434:<JEBAT_MODEL_HOST>:11434
       user@vps) or a tunnel, then `model@remote_ollama` routes there.
     - The remote-routing code path is verified (stand-in test passed).
 

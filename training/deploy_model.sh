@@ -3,13 +3,13 @@
 # Usage: bash deploy_model.sh <path-to-gguf-file>
 #
 # Prerequisites:
-#   - SSH key configured for root@72.62.255.206
+#   - SSH key configured for $JEBAT_VPS_HOST
 #   - GGUF file from Colab (downloaded to local machine)
 
 set -e
 
 GGUF_PATH="${1:-jebat-builder-Q4_K_M.gguf}"
-SERVER="root@72.62.255.206"
+SERVER="${JEBAT_VPS_HOST:?set JEBAT_VPS_HOST (user@host)}"
 REMOTE_PATH="/tmp/jebat-builder.gguf"
 
 if [ ! -f "$GGUF_PATH" ]; then

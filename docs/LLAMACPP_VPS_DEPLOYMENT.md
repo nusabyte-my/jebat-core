@@ -4,7 +4,7 @@ This runbook makes `llama.cpp` the primary local chat backend for JEBAT.
 
 ## Current Public Topology
 
-The live public service uses a two-node path: `jebat.online` terminates public traffic on `72.62.254.65`, while the JEBAT API, WebUI, and `llama.cpp` runtime operate on `72.62.255.206`. The public node reaches the private API and WebUI through the persistent upstream tunnel. The API uses `LLAMA_CPP_HOST=http://host.docker.internal:8081` inside the production container.
+The live public service uses a two-node path: `jebat.online` terminates public traffic on `<JEBAT_INGRESS_HOST>`, while the JEBAT API, WebUI, and `llama.cpp` runtime operate on `<JEBAT_MODEL_HOST>`. The public node reaches the private API and WebUI through the persistent upstream tunnel. The API uses `LLAMA_CPP_HOST=http://host.docker.internal:8081` inside the production container.
 
 Do not expose the model port publicly. Restrict it to the API host or a private network path.
 

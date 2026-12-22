@@ -1,11 +1,11 @@
 <# 
 .SYNOPSIS
 JEBAT VPS Deployer - PowerShell version for Windows
-Deploys jebatcore to VPS at 72.62.254.65 (.206)
+Deploys jebatcore to the VPS configured with VPS_HOST.
 #>
 
 param(
-    [string]$VpsHost = "root@72.62.254.65",
+    [string]$VpsHost = $env:VPS_HOST,
     [string]$VpsCodeDir = "/var/www/jebat-core",
     [string]$VpsWebDir = "/var/www/jebat.online"
 )

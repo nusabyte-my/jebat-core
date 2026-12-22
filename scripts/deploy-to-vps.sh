@@ -5,11 +5,11 @@
 set -e
 
 # Production Mainframe VPS (.206)
-VPS_HOST="root@72.62.255.206"
+VPS_HOST="${VPS_HOST:?set VPS_HOST (user@host)}"
 VPS_KEY="$HOME/.ssh/id_ed25519_vps"
 VPS_CODE_DIR="/var/www/jebat-core"
 VPS_WEB_DIR="/var/www/jebat.online/out"
-PUBLIC_VPS_HOST="root@72.62.254.65"
+PUBLIC_VPS_HOST="${PUBLIC_VPS_HOST:?set PUBLIC_VPS_HOST (user@host)}"
 PUBLIC_WEB_DIR="/var/www/jebat.online"
 LOCAL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 AUTH_HELPER="$LOCAL_DIR/scripts/vps_auth_helper.py"

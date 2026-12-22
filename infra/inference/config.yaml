@@ -64,7 +64,8 @@ vllm:
 # (router shows it "down" in /health but the rest keeps working).
 remote_ollama:
   enabled: true
-  base_url: http://72.62.255.206:11434
+  # Set JEBAT_OLLAMA_URL to the remote GPU host (e.g. http://10.0.0.5:11434).
+  base_url: ${JEBAT_OLLAMA_URL:-http://127.0.0.1:11434}
 
 # ---- ROUTING RULES ---------------------------------------------------------
 # The router picks a backend for a model name in this order:
