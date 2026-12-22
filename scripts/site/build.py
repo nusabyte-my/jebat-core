@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PARTIALS = ROOT / "scripts" / "site" / "partials"
 PAGES = ROOT / "scripts" / "site" / "pages"
-UPDATED = "14 December 2026"
+UPDATED = "22 December 2026"
 # one version for the whole site, read from the package itself
 VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)
 MK = '<span class="mk" aria-hidden="true">{}</span>'

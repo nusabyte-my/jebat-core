@@ -1,6 +1,6 @@
 [project]
 name = "jebat"
-version = "9.0.1"
+version = "9.1.0"
 description = "Self-hosted agent runtime and MCP server. Every tool call is classified before it runs, risky calls wait for a person, and harness runs are recorded in a hash-chained ledger."
 readme = "README.md"
 requires-python = ">=3.11"
