@@ -1357,7 +1357,12 @@ def _announce_whats_new() -> None:
     idx = lines.index(heading)
     bullet = next((l.strip() for l in lines[idx + 1:] if l.strip().startswith("- ")), "")
     if bullet:
-        bullet = bullet[2:][:100]
+        # A whole bullet overflows the line: keep the first clause, cut at a
+        # word boundary, and mark the cut so it never reads as complete.
+        bullet = bullet[2:]
+        if len(bullet) > 64:
+            cut = bullet[:64].rsplit(" ", 1)[0].rstrip(" ,;:—")
+            bullet = cut + "…"
     _j.cprint(f"  {_j.C.DIM}what's new in v{_j.VERSION}{_j.C.RESET} {_j.C.TEXT_DIM}{title}{_j.C.RESET}"
               + (f" {_j.C.DIM}· {bullet}{_j.C.RESET}" if bullet else ""))
 
