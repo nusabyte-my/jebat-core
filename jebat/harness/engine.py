@@ -15,7 +15,7 @@ from .evaluate import check_gate
 
 class Engine:
     def __init__(self, root=None, llm=None, mcp=None, auto_confirm=False,
-                 policy=None):
+                 policy=None, context_policy=None, tools=None):
         self.root = ensure_workspace(root)
         self.llm = llm or LLM()
         self.mcp = mcp or MCPBridge()
@@ -25,10 +25,30 @@ class Engine:
         self.ledger = Ledger(self.root)
         self.memory = Memory(self.root)
         self.bus = Bus()
+        # Swappable seams (see seams.py): context assembly and tool calls.
+        # `llm` above is the model adapter; the defaults reproduce the
+        # original hard-wired behavior exactly.
+        from .seams import ContextPolicy, ToolExecutor
+
+        self.context_policy = context_policy or ContextPolicy()
+        self.tool_executor = tools or ToolExecutor()
         self.auto_confirm = auto_confirm
         self.initiator = "person"  # per-run: who asked for this work
         self.circuit = 0
         self.run_id = None
+        # Bendahara's per-run account: token totals and cost.
+        self.tokens_spent = 0
+        self.token_budget = 0
+        self.prompt_tokens_spent = 0
+        self.cost_usd = 0.0
+        self.usage_unpriced = False
+        self._role_timeout = None
+        self._harness_domain = None
+        self._adopted_edit = None
+        # Run-scoped role prompt overrides (Penyerang probes). Kept per
+        # engine, never written back to the global ROLES table: an edit
+        # adopted in one run must not leak into the next.
+        self.role_overrides: dict[str, str] = {}
 
     def mission(self):
         return (self.root / "mission.md").read_text()
@@ -45,18 +65,25 @@ class Engine:
             meta.update(extra)
         return self.ledger.record(actor, action, inp, out, parent, meta)
 
+    def _record_usage(self, role_name, out):
+        """Per-call token usage on the role row, priced with the shared table.
+
+        The ledger keeps hashes of inputs/outputs, so usage rides in metadata:
+        a run's spend stays auditable and joins to its run.verdict row.
+        """
+        from .usage import estimate_cost
+        prompt = int(out.get("prompt_tokens") or 0)
+        completion = int(out.get("tokens") or 0)
+        model = str(out.get("model") or "")
+        usd, priced = estimate_cost(model, prompt, completion)
+        return {"usage": {"prompt_tokens": prompt, "completion_tokens": completion,
+                          "model": model, "cost_usd": round(usd, 6),
+                          "priced": priced}}
+
     def _role(self, key, task, context):
         role = ROLES[key]
-        sys = role["system"] + "\n\nMEMORY (L1):\n" + (self.memory.read_l1() or "none")
-        # Phase 4: executor roles get the domain's curated tool guidance
-        # (winning tools from ledger correlation) — 150 -> the ~6 that
-        # actually decided this shape.
-        if key in ("pawang", "hulubalang") and self._harness_domain:
-            from . import tool_stats
-            tip = tool_stats.guidance(self.memory.root, self._harness_domain)
-            if tip:
-                sys += "\n\n" + tip
-        user = f"TASK:\n{task}\n\nCONTEXT:\n{context[:2500]}"
+        sys = self.context_policy.system_prompt(self, key, role)
+        user = self.context_policy.user_prompt(task, context)
         last_exc: Exception | None = None
         # One retry with backoff: transient ollama hiccups must not burn an
         # iteration. Degrade only on the second failure.
@@ -64,6 +91,13 @@ class Engine:
             try:
                 out = self.llm.chat(sys, user, timeout=self._role_timeout)
                 self.tokens_spent += int(out.get("tokens", 0) or 0)
+                self.prompt_tokens_spent += int(out.get("prompt_tokens", 0) or 0)
+                from .usage import estimate_cost
+                _usd, _priced = estimate_cost(str(out.get("model") or ""),
+                                              int(out.get("prompt_tokens", 0) or 0),
+                                              int(out.get("tokens", 0) or 0))
+                self.cost_usd += _usd
+                self.usage_unpriced = self.usage_unpriced or not _priced
                 if self.token_budget and self.tokens_spent > self.token_budget:
                     raise RuntimeError(
                         f"token budget exceeded: {self.tokens_spent} > {self.token_budget}")
@@ -85,22 +119,14 @@ class Engine:
                 "tokens": 0,
                 "error": str(last_exc),
             }
-        return {"role": role["name"], "text": out["text"], "tokens": out["tokens"]}
+        return {"role": role["name"], "text": out["text"], "tokens": out["tokens"],
+                "prompt_tokens": out.get("prompt_tokens", 0), "model": out.get("model", "")}
 
     def _dispatch(self, tool, args, parent_id=None):
-        """Role tool call via jebat.online MCP, tier-gated through the
-        CEL boundary; the decision is ledgered with the initiator stamp
-        and the run's domain (Phase 4 ledger correlation key)."""
-        self.bus.emit("tool.called", tool=tool, args=args,
-                      initiator=self.initiator)
-        res = self.mcp.call_tool(tool, args, confirmed=self.auto_confirm,
-                                 initiator=self.initiator, run_id=self.run_id)
-        pol = res.get("policy", {})
-        self.bus.emit("tool.result", tool=tool, tier=res.get("tier"),
-                      ok="error" not in res, policy=pol.get("action"))
-        self._record("mcp", f"tool.{tool}", args, res, parent=parent_id,
-                     extra={"domain": self._harness_domain or ""})
-        return res
+        """Role tool call through the ToolExecutor seam (the MCP bridge by
+        default), tier-gated through the CEL boundary; the decision is
+        ledgered with the initiator stamp and the run's domain."""
+        return self.tool_executor.call(self, tool, args, parent_id=parent_id)
 
     def _record_verdict(self, verdict: str, root_id=None):
         """One Bendahara row per run carrying the FINAL verdict — the
@@ -110,17 +136,33 @@ class Engine:
             {"run_id": self.run_id}, {"verdict": verdict},
             parent=root_id,
             extra={"verdict": verdict,
-                   "domain": self._harness_domain or ""})
+                   "domain": self._harness_domain or "",
+                   "tokens": getattr(self, "tokens_spent", 0),
+                   "prompt_tokens": getattr(self, "prompt_tokens_spent", 0),
+                   "completion_tokens": getattr(self, "tokens_spent", 0),
+                   "cost_usd": round(getattr(self, "cost_usd", 0.0), 6),
+                   "usage_unpriced": getattr(self, "usage_unpriced", False)})
 
     def _penyerang(self, failed_gates, mission, result_text):
         """Harness² Propose: one minimal component diff for the
-        repeated failure. Returns a parsed edit dict or None."""
+        repeated failure. Returns a parsed edit dict or None.
+
+        The domain's EXPERIENCE.md rides in the prompt: lessons from past
+        adopted edits of the same mission shape steer this proposal
+        (harnessing-level recursion read side, not just the write side).
+        """
         prompt = (
             f"The mission failed these gates TWICE: {failed_gates}.\n"
             f"MISSION (truncated): {mission[:400]}\n"
             f"LAST RESULT (truncated): {result_text[:600]}\n"
-            "Propose ONE minimal harness edit as JSON."
         )
+        if self._harness_domain:
+            from . import harness_library
+            past = harness_library.experience(self.memory.root,
+                                              self._harness_domain)
+            if past:
+                prompt += f"PAST HARNESS LESSONS for {self._harness_domain}:\n{past[:1500]}\n"
+        prompt += "Propose ONE minimal harness edit as JSON."
         out = self._role("penyerang", prompt, "")
         try:
             import re as _re
@@ -162,10 +204,10 @@ class Engine:
                 return list(change["gates"]), self._plan_tasks(plan, mission)
             return gates, self._plan_tasks(plan, mission)
         if comp == "role":
-            # Role prompt override for the rest of the run.
-            from . import roles as _roles
-            if target in _roles.ROLES:
-                _roles.ROLES[target]["system"] = str(change)
+            # Role prompt override for the rest of the run, held on this
+            # engine only (the global ROLES table is never mutated).
+            if target in ROLES:
+                self.role_overrides[target] = str(change)
             return gates, self._plan_tasks(plan, mission)
         return gates, self._plan_tasks(plan, mission)
 
@@ -185,6 +227,9 @@ class Engine:
         self.initiator = initiator if initiator in ("person", "routine", "channel") else "person"
         self.circuit = 0  # breaker state is per-run, never leaks into the next run
         self.tokens_spent = 0
+        self.prompt_tokens_spent = 0
+        self.cost_usd = 0.0
+        self.usage_unpriced = False
         self.token_budget = int(token_budget or 0)
         mission = task or self.mission()
         crit = self.criteria()
@@ -232,8 +277,10 @@ class Engine:
 
         # 1. PLAN — Panglima decomposes, never executes.
         self.bus.emit("agent.thinking", agent="Panglima", delta="planning")
-        plan = self._role("panglima", mission, "")["text"]
-        self._record("Panglima", "plan", mission, plan, parent=root_ev["id"])
+        plan_out = self._role("panglima", mission, "")
+        plan = plan_out["text"]
+        self._record("Panglima", "plan", mission, plan, parent=root_ev["id"],
+                     extra=self._record_usage("Panglima", plan_out))
         self.bus.emit("agent.done", agent="Panglima", result=plan[:300])
 
         tasks = [x.strip() for x in plan.splitlines() if x.strip() and x.strip()[0].isdigit()]
@@ -253,7 +300,8 @@ class Engine:
                 context = "MISSION:\n" + mission + "\n---\n" + "\n---\n".join(iteration_results)
                 out = self._role(key, instruction, context)
                 iteration_results.append(f"[{out['role']}] {out['text']}")
-                self._record(out["role"], "execute", instruction, out["text"], parent=root_ev["id"])
+                self._record(out["role"], "execute", instruction, out["text"], parent=root_ev["id"],
+                             extra=self._record_usage(out["role"], out))
                 self.bus.emit("agent.done", agent=out["role"], result=out["text"][:200])
 
             results.extend(iteration_results)
@@ -390,6 +438,9 @@ class Engine:
             "iterations": iterations_run,
             "gates": verdicts,
             "tokens": self.tokens_spent,
+            "prompt_tokens": self.prompt_tokens_spent,
+            "cost_usd": round(self.cost_usd, 6),
+            "usage_unpriced": self.usage_unpriced,
             "report": str(rp),
             "report_text": report,
             "ledger": str(self.ledger.path),

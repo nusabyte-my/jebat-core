@@ -90,10 +90,10 @@ export const ChatResponseSchema = z.object({
   thinking_steps: z.number().int().nonnegative(),
   execution_time: z.number(),
   user_id: z.string().optional(),
-  swarm_lead: z.record(z.unknown()).optional(),
-  reducer: z.record(z.unknown()).optional(),
-  doctrine: z.record(z.unknown()).optional(),
-  security_layer: z.record(z.unknown()).optional(),
+  swarm_lead: z.record(z.string(), z.unknown()).optional(),
+  reducer: z.record(z.string(), z.unknown()).optional(),
+  doctrine: z.record(z.string(), z.unknown()).optional(),
+  security_layer: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const MessageSchema = z.object({
@@ -131,7 +131,7 @@ export const OpenAIChatResponseSchema = z.object({
   created: z.number().int().positive(),
   model: z.string(),
   choices: z.array(OpenAIChatChoiceSchema),
-  usage: z.record(z.number().int()),
+  usage: z.record(z.string(), z.number().int()),
 });
 
 // Memory schemas
@@ -142,7 +142,7 @@ export const MemoryItemSchema = z.object({
   user_id: z.string(),
   created_at: z.string().datetime(),
   heat_score: z.number().min(0).max(1),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const MemoryListResponseSchema = PaginatedResponseSchema(MemoryItemSchema);
@@ -151,7 +151,7 @@ export const MemoryCreateRequestSchema = z.object({
   content: z.string().min(1),
   user_id: z.string(),
   layer: z.enum(['M0_IMMEDIATE', 'M1_EPISODIC', 'M2_SEMANTIC', 'M3_PROCEDURAL', 'M4_STRATEGIC']).default('M1_EPISODIC'),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const MemorySearchRequestSchema = z.object({
@@ -201,7 +201,7 @@ export const ChannelInfoSchema = z.object({
   name: z.string(),
   description: z.string(),
   status: z.enum(['connected', 'disconnected', 'connecting', 'error']),
-  config: z.record(z.unknown()).default({}),
+  config: z.record(z.string(), z.unknown()).default({}),
 });
 
 export const ChannelConfigSchema = z.object({
@@ -236,14 +236,14 @@ export const StatusResponseSchema = z.object({
   status: z.string(),
   version: z.string(),
   timestamp: z.string().datetime(),
-  components: z.record(z.string()),
+  components: z.record(z.string(), z.unknown()),
 });
 
 export const MetricsResponseSchema = z.object({
-  ultra_loop: z.record(z.unknown()).default({}),
-  ultra_think: z.record(z.unknown()).default({}),
-  memory: z.record(z.unknown()).default({}),
-  orchestrator: z.record(z.unknown()).default({}),
+  ultra_loop: z.record(z.string(), z.unknown()).default({}),
+  ultra_think: z.record(z.string(), z.unknown()).default({}),
+  memory: z.record(z.string(), z.unknown()).default({}),
+  orchestrator: z.record(z.string(), z.unknown()).default({}),
   timestamp: z.string().datetime(),
 });
 
@@ -256,7 +256,7 @@ export const SwarmTaskRequestSchema = z.object({
   enable_search: z.boolean().default(true),
   search_queries: z.array(z.string()).default([]),
   max_agents: z.number().int().positive().max(8).default(5),
-  parameters: z.record(z.unknown()).default({}),
+  parameters: z.record(z.string(), z.unknown()).default({}),
 });
 
 export const SwarmTaskResponseSchema = z.object({
@@ -266,12 +266,12 @@ export const SwarmTaskResponseSchema = z.object({
   execution_time: z.number(),
   result: z.unknown().optional(),
   error: z.string().optional(),
-  swarm_lead: z.record(z.unknown()).optional(),
-  reducer: z.record(z.unknown()).optional(),
-  doctrine: z.record(z.unknown()).optional(),
-  security_layer: z.record(z.unknown()).optional(),
+  swarm_lead: z.record(z.string(), z.unknown()).optional(),
+  reducer: z.record(z.string(), z.unknown()).optional(),
+  doctrine: z.record(z.string(), z.unknown()).optional(),
+  security_layer: z.record(z.string(), z.unknown()).optional(),
   full_orchestration: z.boolean().default(false),
-  stats: z.record(z.unknown()).default({}),
+  stats: z.record(z.string(), z.unknown()).default({}),
 });
 
 export const SwarmPlanResponseSchema = z.object({
@@ -283,10 +283,10 @@ export const SwarmPlanResponseSchema = z.object({
   search_enabled: z.boolean(),
   require_consensus: z.boolean(),
   full_orchestration: z.boolean(),
-  security_layer: z.record(z.unknown()).default({}),
-  swarm_lead: z.record(z.unknown()).optional(),
-  ranked_agents: z.array(z.record(z.unknown())).default([]),
-  selected_agents: z.array(z.record(z.unknown())).default([]),
+  security_layer: z.record(z.string(), z.unknown()).default({}),
+  swarm_lead: z.record(z.string(), z.unknown()).optional(),
+  ranked_agents: z.array(z.record(z.string(), z.unknown())).default([]),
+  selected_agents: z.array(z.record(z.string(), z.unknown())).default([]),
 });
 
 // Type exports (inferred from schemas)

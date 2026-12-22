@@ -8,6 +8,7 @@ Usage:
 """
 
 import argparse
+import html
 import logging
 import os
 import sys
@@ -450,7 +451,7 @@ async def not_found(request: Request, exc):
     if path.startswith("/webui/api") or path.startswith("/api"):
         return JSONResponse(status_code=404, content={"error": "Not found"})
     return HTMLResponse(
-        ERROR_PAGE.format(code=404, icon="🔍", title="Page Not Found", detail=f"The page <code>{path}</code> doesn't exist."),
+        ERROR_PAGE.format(code=404, icon="🔍", title="Page Not Found", detail=f"The page <code>{html.escape(path)}</code> doesn't exist."),
         status_code=404,
     )
 

@@ -1,0 +1,1451 @@
+"""Interactive REPL console.
+
+The command chain is split: each slash command is its own handler taking a
+ReplState (see _DISPATCH), instead of one 900-line function with a 60-branch
+elif chain.
+
+A small set of helper names (cprint, C, the tool functions, the state paths)
+is still late-bound from the jebat module by _bind(), because jebat.py
+imports this module while it is still initializing and owns live state that
+--profile rebinds after import. The helpers must be bound before a handler
+runs; _dispatch_command checks that and fails loudly instead of raising a
+bare NameError.
+"""
+from __future__ import annotations
+
+import os
+import time
+from pathlib import Path
+
+
+# The names _bind() manages. Anything already overridden in this module's
+# globals (a test's monkeypatch, a host's injection) is left alone.
+_SHIM_NAMES: list[str] = [
+    "AGENT_PROFILES",
+    "Agent",
+    "AgentMessage",
+    "AutoOrchestrator",
+    "BRAINSTORM_PROMPTS",
+    "C",
+    "CHECKPOINTS_DIR",
+    "CHROME_IS_TTY",
+    "MODES",
+    "RateLimiter",
+    "VERSION",
+    "_JEBAT_HOME",
+    "_add_api_key",
+    "_announce_update",
+    "_auto_mimpi_check",
+    "_banner_for",
+    "_compact_messages",
+    "_delegate_to_agent",
+    "_editor_input",
+    "_expand_file_refs",
+    "_fork_session",
+    "_format_model_row",
+    "_get_models_for_provider",
+    "_interactive_add_provider",
+    "_interactive_command_picker",
+    "_interactive_remove_provider",
+    "_interactive_test_provider",
+    "_list_auth",
+    "_load_dream_state",
+    "_load_session_by_id",
+    "_load_session_history",
+    "_maybe_auto_compact",
+    "_multiline_input",
+    "_print_answer",
+    "_print_categorized_help",
+    "_run_dream",
+    "_run_shell_inline",
+    "_save_session_history",
+    "_session_files",
+    "_show_matches",
+    "_validate_input",
+    "bottom_bar",
+    "cprint",
+    "estimate_cost",
+    "format_cost",
+    "memory_list",
+    "memory_store",
+    "panel",
+    "tool_dependency_audit",
+    "tool_diff_preview",
+    "tool_export_backup",
+    "tool_framework_detect",
+    "tool_framework_scaffold",
+    "tool_port_scan",
+    "tool_provider_health",
+    "tool_security_scan",
+]
+# Names a caller overrode in this module's globals (e.g. patch.object).
+_OVERRIDDEN: set[str] = set()
+
+
+def _bind() -> None:
+    """Refresh every shimmed name from the jebat module.
+
+    Called at the start of each console run: jebat.py owns the live state
+    (paths rebound by --profile, the per-session _CHECKPOINTER), so the
+    console must never keep a stale copy. A name a caller patched since
+    the last bind is left alone -- see _BOUND.
+    """
+    from jebat_cli_new import jebat as _j
+
+    g = globals()
+    for name in _SHIM_NAMES:
+        live = getattr(_j, name, None)
+        if name in _BOUND and g.get(name) is not _BOUND[name]:
+            continue  # patched by a caller (e.g. patch.object) since last bind
+        g[name] = live
+        _BOUND[name] = live
+
+
+# What _bind() last assigned per name, so a later bind can tell a shim
+# apart from a deliberate override.
+_BOUND: dict[str, object] = {}
+
+
+
+
+
+from dataclasses import dataclass
+
+
+@dataclass
+class ReplState:
+    """Everything a slash-command handler may read or change.
+
+    Handlers used to be branches of one 900-line function closing over its
+    locals. Passing this explicitly keeps the command chain testable and
+    makes it obvious which commands mutate session state.
+    """
+    agent: Any
+    registry: Any
+    taskdb: Any
+    skills: Any
+    arg: str = ""
+    cmd: str = ""
+    prompt: str = ""
+    queued_prompt: Any = None
+    show_thinking: bool = False
+    persist_session: bool = True
+    checkpointer: Any = None
+
+
+def _cmd_exit(st: "ReplState") -> str | None:
+    """/exit /quit /q"""
+    if st.agent.messages and st.persist_session:
+        _save_session_history(st.agent.messages, st.taskdb)
+    cprint(f"\n  {C.DIM}Goodbye. 👋{C.RESET}\n")
+    return "exit"
+
+    return None
+
+
+def _cmd_palette(st: "ReplState") -> str | None:
+    """/"""
+    picked = _interactive_command_picker()
+    if picked:
+        picked_cmd, picked_arg = picked
+        st.queued_prompt = picked_cmd + (f" {picked_arg}" if picked_arg else "")
+    return None
+
+
+def _cmd_load_jebat(st: "ReplState") -> str | None:
+    """/load-jebat"""
+    from jebat_cli_new.load_jebat import load_jebat
+    load_jebat()
+
+    return None
+
+
+def _cmd_help(st: "ReplState") -> str | None:
+    """/help"""
+    _print_categorized_help()
+    cprint()
+
+    return None
+
+
+def _cmd_clear(st: "ReplState") -> str | None:
+    """/clear"""
+    os.system("cls" if os.name == "nt" else "clear")
+    st.agent.messages.clear()
+    cprint(f"  {C.GREEN}Screen cleared.{C.RESET}")
+
+    return None
+
+
+def _cmd_plan(st: "ReplState") -> str | None:
+    """/plan"""
+    st.agent.plan_first = not st.agent.plan_first
+    state = "ON" if st.agent.plan_first else "OFF"
+    cprint(f"  Plan mode: {C.CYAN}{state}{C.RESET}")
+    if st.agent.plan_first:
+        cprint(f"  {C.DIM}💡 Tip: Use {C.CYAN}/advisor score <plan> --criteria risky,feasible,optimal{C.RESET}{C.DIM} to test feasibility.{C.RESET}")
+
+    return None
+
+
+def _cmd_provider(st: "ReplState") -> str | None:
+    """/provider"""
+    if not st.arg:
+        providers = st.registry.list_all()
+        cprint(f"\n  {C.BOLD}Providers:{C.RESET}")
+        for p in providers:
+            active = f" {C.GREEN}*{C.RESET}" if p.id == st.registry.active_id else ""
+            key_mask = f" {C.DIM}key:••••{p.api_key[-4:]}{C.RESET}" if p.api_key else ""
+            cprint(f"    {C.CYAN}{p.id}{C.RESET}: {p.kind} / {p.model}{active}{key_mask}")
+        cprint(f"\n  {C.DIM}Commands:{C.RESET}")
+        cprint(f"    {C.CYAN}/provider add{C.RESET}       Connect a new provider (interactive wizard)")
+        cprint(f"    {C.CYAN}/provider remove{C.RESET}    Remove a provider")
+        cprint(f"    {C.CYAN}/provider test{C.RESET}      Test all providers")
+        cprint(f"    {C.CYAN}/provider <id>{C.RESET}      Switch active provider")
+    elif st.arg.startswith("add"):
+        kind = st.arg.split(maxsplit=1)[1].strip() if len(st.arg.split()) > 1 else ""
+        _interactive_add_provider(st.registry, kind if kind else None)
+    elif st.arg.startswith("remove") or st.arg.startswith("rm"):
+        _interactive_remove_provider(st.registry)
+    elif st.arg.startswith("test") or st.arg.startswith("ping"):
+        _interactive_test_provider(st.registry)
+    else:
+        if st.registry.use(st.arg):
+            cprint(f"  {C.GREEN}Switched to:{C.RESET} {st.arg}")
+        else:
+            cprint(f"  {C.RED}Unknown provider: {st.arg}{C.RESET}")
+
+    return None
+
+
+def _cmd_model(st: "ReplState") -> str | None:
+    """/model"""
+    cfg_now = st.registry.get_active()
+    if not st.arg:
+        if cfg_now:
+            cprint(f"\n  {C.NEON_CYAN}Current:{C.RESET} {C.BOLD}{cfg_now.model}{C.RESET} on {cfg_now.name}")
+        # Show curated model catalog for active provider
+        if cfg_now:
+            models = _get_models_for_provider(cfg_now.kind)
+            if models:
+                cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Models for {cfg_now.name}:{C.RESET}")
+                print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
+                for i, m in enumerate(models):
+                    print(_format_model_row(i + 1, m, cfg_now.model))
+                print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
+                cprint(f"  {C.DIM}Use: /model <number or name>{C.RESET}")
+            else:
+                cprint(f"  {C.DIM}No curated models for {cfg_now.kind}. Type: /model <model-name>{C.RESET}")
+        else:
+            cprint(f"  {C.DIM}No provider configured. Use: /provider add{C.RESET}")
+    else:
+        cfg = st.registry.get_active()
+        if cfg:
+            # Support number selection from catalog
+            models = _get_models_for_provider(cfg.kind)
+            if st.arg.isdigit() and models:
+                idx = int(st.arg) - 1
+                if 0 <= idx < len(models):
+                    selected = models[idx]
+                    cfg.model = selected[0]
+                    st.registry.save()
+                    cprint(f"  {C.GREEN}✓{C.RESET} Model set to: {C.BOLD}{selected[1]}{C.RESET} ({selected[0]})")
+                else:
+                    cprint(f"  {C.RED}Invalid number.{C.RESET}")
+            else:
+                cfg.model = st.arg
+                st.registry.save()
+                cprint(f"  {C.GREEN}✓{C.RESET} Model set to: {C.CYAN}{st.arg}{C.RESET}")
+        else:
+            cprint(f"  {C.RED}No provider configured.{C.RESET}")
+
+    return None
+
+
+def _cmd_think(st: "ReplState") -> str | None:
+    """/think"""
+    st.agent.plan_first = not st.agent.plan_first
+    state = "ON" if st.agent.plan_first else "OFF"
+    cprint(f"  Think mode: {C.CYAN}{state}{C.RESET}")
+
+    return None
+
+
+def _cmd_verbose(st: "ReplState") -> str | None:
+    """/verbose"""
+    st.agent.verbose = not st.agent.verbose
+    state = "ON" if st.agent.verbose else "OFF"
+    cprint(f"  Verbose: {C.CYAN}{state}{C.RESET}")
+
+    return None
+
+
+def _cmd_yolo(st: "ReplState") -> str | None:
+    """/yolo"""
+    setting = st.arg.strip().lower()
+    if setting in ("on", "off"):
+        st.agent.yolo = setting == "on"
+    elif not setting:
+        st.agent.yolo = not st.agent.yolo
+    else:
+        cprint(f"  {C.DIM}Usage: /yolo [on|off]{C.RESET}")
+        return None
+    state = "ON — automatic approvals" if st.agent.yolo else "OFF — staged approvals"
+    cprint(f"  Tool approvals: {C.CYAN}{state}{C.RESET}")
+
+    return None
+
+
+def _cmd_compact(st: "ReplState") -> str | None:
+    """/compact"""
+    if not st.agent.messages or len(st.agent.messages) < 4:
+        cprint(f"  {C.DIM}Not enough conversation to compact.{C.RESET}")
+    else:
+        cprint(f"  {C.CYAN}⏳{C.RESET} {C.DIM}Compacting {len(st.agent.messages)} messages...{C.RESET}")
+        st.agent.messages = _compact_messages(st.agent, st.agent.messages)
+        cprint(f"  {C.GREEN}✓{C.RESET} Compacted to {len(st.agent.messages)} message(s). Context reclaimed.")
+
+    return None
+
+
+def _cmd_memory(st: "ReplState") -> str | None:
+    """/memory"""
+    mem = memory_list()
+    if mem:
+        lines = [f"  {C.CYAN}{k}{C.RESET}: {v}" for k, v in mem.items()]
+        panel("Memory", "\n".join(lines))
+    else:
+        cprint(f"  {C.DIM}No memory entries.{C.RESET}")
+
+    return None
+
+
+def _cmd_mem_plus(st: "ReplState") -> str | None:
+    """/mem+"""
+    if not st.arg:
+        cprint(f"  {C.DIM}Usage: /mem+ key value{C.RESET}")
+    else:
+        parts = st.arg.split(maxsplit=1)
+        key = parts[0]
+        value = parts[1] if len(parts) > 1 else ""
+        memory_store(key, value)
+        cprint(f"  {C.GREEN}Stored:{C.RESET} {key}")
+
+    return None
+
+
+def _cmd_mem(st: "ReplState") -> str | None:
+    """/mem"""
+    mem = memory_list()
+    if mem:
+        for k, v in mem.items():
+            cprint(f"  {C.CYAN}{k}{C.RESET}: {v}")
+    else:
+        cprint(f"  {C.DIM}No memory entries.{C.RESET}")
+
+    return None
+
+
+def _cmd_tasks(st: "ReplState") -> str | None:
+    """/tasks"""
+    tasks = st.taskdb.list_tasks(10)
+    if tasks:
+        lines = []
+        for t in tasks:
+            tag_str = f" [{C.YELLOW}{t[4]}{C.RESET}]" if t[4] else ""
+            lines.append(f"  {C.CYAN}#{t[0]}{C.RESET} {t[1][:16]} {C.DIM}{t[2][:50]}{C.RESET}{tag_str}")
+        panel("Recent Tasks", "\n".join(lines))
+    else:
+        cprint(f"  {C.DIM}No tasks yet.{C.RESET}")
+
+    return None
+
+
+def _cmd_task(st: "ReplState") -> str | None:
+    """/task"""
+    if not st.arg:
+        cprint(f"  {C.DIM}Usage: /task <id>{C.RESET}")
+    else:
+        try:
+            tid = int(st.arg)
+            row = st.taskdb.get_task(tid)
+            if row:
+                lines = [
+                    f"  {C.CYAN}ID:{C.RESET} {row[0]}",
+                    f"  {C.CYAN}Time:{C.RESET} {row[1]}",
+                    f"  {C.CYAN}Prompt:{C.RESET} {row[2][:100]}",
+                    f"  {C.CYAN}Response:{C.RESET} {(row[3] or '')[:200]}",
+                    f"  {C.CYAN}Tokens:{C.RESET} {row[4]}  {C.CYAN}Status:{C.RESET} {row[5]}  {C.CYAN}Tag:{C.RESET} {row[6] or 'none'}",
+                ]
+                panel(f"Task #{tid}", "\n".join(lines))
+            else:
+                cprint(f"  {C.RED}Task #{tid} not found.{C.RESET}")
+        except ValueError:
+            cprint(f"  {C.RED}Invalid task ID.{C.RESET}")
+
+    return None
+
+
+def _cmd_session(st: "ReplState") -> str | None:
+    """/session"""
+    if st.agent.messages:
+        path = st.taskdb.save_session(st.agent.messages)
+        cprint(f"  {C.GREEN}Session saved:{C.RESET} {path}")
+    else:
+        cprint(f"  {C.DIM}No messages to save.{C.RESET}")
+
+    return None
+
+
+def _cmd_sessions(st: "ReplState") -> str | None:
+    """/sessions"""
+    sessions = st.taskdb.load_sessions()
+    if sessions:
+        lines = [f"  {C.CYAN}{s['file']}{C.RESET} — {s['messages']} messages" for s in sessions]
+        panel("Saved Sessions", "\n".join(lines))
+    else:
+        cprint(f"  {C.DIM}No sessions saved yet.{C.RESET}")
+
+    return None
+
+
+def _cmd_health(st: "ReplState") -> str | None:
+    """/health"""
+    lines = []
+    try:
+        from jebat.features.memory import EnhancedMemorySystem
+        mem = EnhancedMemorySystem()
+        traces = list(mem.traces.values())
+        strengths = [t.calculate_current_strength() for t in traces]
+        healthy = sum(1 for s in strengths if s > 0.5)
+        health_pct = (healthy / len(strengths) * 100) if strengths else 0
+        lines.append(f"  Memory: {len(traces)} traces, {health_pct:.0f}% healthy")
+    except Exception:
+        lines.append("  Memory: unavailable")
+    state = _load_dream_state()
+    lines.append(f"  Dreams: {state.get('dream_count', 0)} total, {state.get('sessions_since_dream', 0)} sessions since last")
+    cfg = st.registry.get_active()
+    if cfg:
+        lines.append(f"  Provider: {cfg.kind}/{cfg.model}")
+    else:
+        lines.append("  Provider: none")
+    jebat_dir = Path.home() / '.jebat'
+    if jebat_dir.exists():
+        total = sum(f.stat().st_size for f in jebat_dir.rglob('*') if f.is_file())
+        lines.append(f"  Storage: {total / 1024:.0f} KB in ~/.jebat/")
+    panel("System Health", "\n".join(lines))
+
+    return None
+
+
+def _cmd_advisor(st: "ReplState") -> str | None:
+    """/advisor"""
+    if not st.arg:
+        cprint(f"  {C.DIM}Usage: /advisor classify <text> --categories cat1,cat2,cat3{C.RESET}")
+        cprint(f"  {C.DIM}       /advisor verify <text> --claim <claim>{C.RESET}")
+        cprint(f"  {C.DIM}       /advisor score <text> --criteria low,medium,high{C.RESET}")
+    else:
+        # Parse subcommand
+        parts = st.arg.split(maxsplit=1)
+        sub = parts[0] if parts else ""
+        rest = parts[1] if len(parts) > 1 else ""
+        try:
+            import asyncio
+            from routers.advisor import _decide
+            if sub == "classify" and "--categories" in rest:
+                text, _, cats = rest.partition("--categories")
+                categories = [c.strip() for c in cats.strip().split(",")]
+                questions = {"category": {"type": "Choice", "instructions": "Classify", "candidates": categories}}
+                answers, _ = asyncio.run(_decide(text.strip(), questions))
+                result = answers.get("category", {})
+                cprint(f"  {C.GREEN}Category:{C.RESET} {result.get('answer', '?')} ({result.get('confidence', 0):.0%})")
+            elif sub == "verify" and "--claim" in rest:
+                text, _, claim = rest.partition("--claim")
+                questions = {"check": {"type": "Noul", "instructions": claim.strip()}}
+                answers, _ = asyncio.run(_decide(text.strip(), questions))
+                result = answers.get("check", {})
+                prob = result.get("probability", 0.5)
+                verdict = f"{C.GREEN}YES{C.RESET}" if result.get("answer") else f"{C.RED}NO{C.RESET}"
+                cprint(f"  {verdict} ({prob:.0%} confidence)")
+            elif sub == "score" and "--criteria" in rest:
+                text, _, crits = rest.partition("--criteria")
+                criteria = [c.strip() for c in crits.strip().split(",")]
+                questions = {"rating": {"type": "Score", "instructions": "Rate", "criteria": criteria}}
+                answers, _ = asyncio.run(_decide(text.strip(), questions))
+                result = answers.get("rating", {})
+                score_val = result.get("answer", 0)
+                cprint(f"  {C.CYAN}Score:{C.RESET} {score_val}/{len(criteria)-1}")
+            else:
+                cprint(f"  {C.DIM}Unknown subcommand. Use classify/verify/score.{C.RESET}")
+        except Exception as e:
+            cprint(f"  {C.RED}Advisor error: {e}{C.RESET}")
+
+    return None
+
+
+def _cmd_providers(st: "ReplState") -> str | None:
+    """/providers"""
+    result = tool_provider_health()
+    panel("Provider Health", result)
+
+    return None
+
+
+def _cmd_diff(st: "ReplState") -> str | None:
+    """/diff"""
+    result = tool_diff_preview(st.arg if st.arg else None)
+    panel("Git Diff", result)
+
+    return None
+
+
+def _cmd_tool(st: "ReplState") -> str | None:
+    """/tool /tools"""
+    from jebat_cli_new.tool_command import run_tool_command
+    import shlex
+    try:
+        tokens = shlex.split(st.arg) if st.arg else ["list"]
+    except ValueError as exc:
+        cprint(f"  {C.RED}Tool command error: {exc}{C.RESET}")
+        return None
+    if st.agent.yolo and "--yolo" not in tokens:
+        tokens.append("--yolo")
+    rc = run_tool_command(tokens)
+    if rc:
+        cprint(f"  {C.YELLOW}Tool command exited with code {rc}.{C.RESET}")
+
+    return None
+
+
+def _cmd_export(st: "ReplState") -> str | None:
+    """/export"""
+    output = st.arg if st.arg else None
+    result = tool_export_backup(output)
+    panel("Export", result)
+
+    return None
+
+
+def _cmd_dream(st: "ReplState") -> str | None:
+    """/dream /mimpi"""
+    cprint(f"  {C.DIM}Running dream cycle...{C.RESET}")
+    _run_dream(st.taskdb)
+
+    return None
+
+
+def _cmd_history(st: "ReplState") -> str | None:
+    """/history"""
+    sessions = _load_session_history()
+    if sessions:
+        lines = [f"  {C.CYAN}{s['file']}{C.RESET} — {s['count']} messages" for s in sessions]
+        panel("Session History", "\n".join(lines))
+    else:
+        cprint(f"  {C.DIM}No sessions saved yet.{C.RESET}")
+
+    return None
+
+
+def _cmd_swarm(st: "ReplState") -> str | None:
+    """/swarm"""
+    if not st.arg:
+        cprint(f"  {C.YELLOW}Usage: /swarm <task>{C.RESET}")
+        cprint(f"  {C.DIM}Auto-orchestrates: analyzes codebase, splits task, picks agents.{C.RESET}")
+    else:
+        orch = AutoOrchestrator(lambda: Agent(st.registry, st.taskdb, st.skills, yolo=st.agent.yolo, verbose=st.agent.verbose, plan_first=False))
+        result = orch.run(st.arg)
+        panel("Auto-Orchestration Result", result)
+
+    return None
+
+
+def _cmd_agentdb(st: "ReplState") -> str | None:
+    """/agentdb"""
+    runs = st.taskdb.get_agent_runs(10)
+    if runs:
+        lines = []
+        for r in runs:
+            ts, task_text, prov, mdl, tok, lat, tc, stat, ghost = r
+            ghost_str = " 👻" if ghost else ""
+            lines.append(f"  {C.CYAN}{ts[:19]}{C.RESET} {prov}/{mdl} {tok:,}tok {lat}ms {tc}tools {C.DIM}{task_text[:40]}{C.RESET}{ghost_str}")
+        panel("Agent Runs (agent_runs)", "\n".join(lines))
+    else:
+        cprint(f"  {C.DIM}No st.agent runs recorded yet.{C.RESET}")
+
+    return None
+
+
+def _cmd_commit(st: "ReplState") -> str | None:
+    """/commit"""
+    if not st.arg:
+        cprint(f"  {C.DIM}Usage: /commit <message>{C.RESET}")
+    else:
+        import subprocess
+        try:
+            staged = subprocess.run(["git", "add", "-A"], capture_output=True, text=True)
+            result = staged if staged.returncode else subprocess.run(
+                ["git", "commit", "-m", st.arg], capture_output=True, text=True
+            )
+            panel("Git Commit", result.stdout + result.stderr)
+        except OSError as exc:
+            panel("Git Commit", f"Commit failed: {exc}")
+
+    return None
+
+
+def _cmd_skill(st: "ReplState") -> str | None:
+    """/skill"""
+    if not st.arg:
+        cprint(f"  {C.DIM}Usage: /skill <name> — loads it into this session{C.RESET}")
+    else:
+        info = st.skills.get_skill_info(st.arg)
+        if info:
+            if info.get("name", st.arg) not in st.agent.active_skill_names:
+                st.agent.active_skill_names.append(info.get("name", st.arg))
+            cprint(f"  {C.GREEN}✓{C.RESET} {C.CYAN}{info.get('name', st.arg)}{C.RESET} ({info.get('source', '?')}) {C.DIM}loaded{C.RESET}")
+            desc = info.get("description", "")
+            if desc:
+                cprint(f"  {C.DIM}{desc}{C.RESET}")
+            cprint(f"  {C.DIM}Path: {info.get('path', '?')}{C.RESET}")
+        else:
+            cprint(f"  {C.RED}Skill not found: {st.arg}{C.RESET}")
+
+    return None
+
+
+def _cmd_status(st: "ReplState") -> str | None:
+    """/status"""
+    cfg = st.registry.get_active()
+    procs = len([m for m in st.agent.messages if m.role == "assistant"])
+    ctx = st.agent._estimate_context_tokens(st.agent.messages)
+    cprint(f"  {C.BOLD}JEBAT Status:{C.RESET}")
+    cprint(f"    {C.CYAN}Provider{C.RESET}  {cfg.kind if cfg else 'none'}")
+    cprint(f"    {C.CYAN}Model{C.RESET}     {cfg.model if cfg else 'none'}")
+    cprint(f"    {C.CYAN}Messages{C.RESET}  {procs}")
+    cprint(f"    {C.CYAN}Iterations{C.RESET} {st.agent.iterations}")
+    cprint(f"    {C.CYAN}Tokens{C.RESET}    ~{st.agent.total_tokens}")
+    cprint(f"    {C.CYAN}Latency{C.RESET}   {st.agent.total_latency:.1f}s")
+    cprint(f"    {C.CYAN}Context{C.RESET}   {ctx} tokens (~)")
+    cprint(f"    {C.CYAN}Ghost{C.RESET}     { 'ON' if st.agent.ghost_mode else 'OFF'}")
+    cprint(f"    {C.CYAN}Plan{C.RESET}      { 'ON' if st.agent.plan_first else 'OFF'}")
+    cprint(f"    {C.CYAN}Verbose{C.RESET}   { 'ON' if st.agent.verbose else 'OFF'}")
+
+    return None
+
+
+def _cmd_ping(st: "ReplState") -> str | None:
+    """/ping"""
+    cprint(f"  {C.CYAN}Pinging providers...{C.RESET}")
+    _interactive_test_provider(st.registry)
+
+    return None
+
+
+def _cmd_mode(st: "ReplState") -> str | None:
+    """/mode"""
+    arg_lower = (st.arg or "").lower()
+    if arg_lower and arg_lower in MODES:
+        st.agent.mode = arg_lower
+        m = MODES[arg_lower]
+        cprint(f"  {m['icon']} Mode: {m['color']}{m['name']}{C.RESET} — {m['desc']}")
+        cprint(f"  {C.DIM}Tools: {', '.join(m['tools'])}{C.RESET}")
+    elif arg_lower == "list" or not st.arg:
+        cprint(f"  {C.BOLD}Modes:{C.RESET}")
+        for key, m in MODES.items():
+            marker = f" {C.GREEN}←{C.RESET}" if key == st.agent.mode else ""
+            cprint(f"    {m['icon']} {m['color']}{key:12s}{C.RESET} {m['desc']}{marker}")
+        cprint(f"  {C.DIM}Usage: /mode <name>{C.RESET}")
+    else:
+        cprint(f"  {C.RED}Unknown mode: {st.arg}{C.RESET}. Use /mode list")
+
+    return None
+
+
+def _cmd_brainstorm(st: "ReplState") -> str | None:
+    """/brainstorm"""
+    topic = st.arg or "general"
+    mode = "default"
+    if ":" in topic:
+        parts = topic.split(":", 1)
+        mode = parts[0].strip().lower()
+        topic = parts[1].strip()
+    prompt = BRAINSTORM_PROMPTS.get(mode, BRAINSTORM_PROMPTS["default"])
+    cprint(f"  {C.MAGENTA}🧠 Brainstorm:{C.RESET} {topic} (mode: {mode})")
+    messages = [{"role": "system", "content": prompt}, {"role": "user", "content": topic}]
+    st.agent.spinner.start("Brainstorming")
+    resp = st.agent._call_llm(messages)
+    st.agent.spinner.stop()
+    _print_answer(resp.text)
+    cprint(f"  {C.DIM}💡 Tip: Use {C.CYAN}/advisor score <idea> --criteria weak,viable,strong{C.RESET}{C.DIM} to rank ideas.{C.RESET}")
+
+    return None
+
+
+def _cmd_scan(st: "ReplState") -> str | None:
+    """/scan"""
+    path = st.arg or "."
+    cprint(f"  {C.RED}🛡️ Security Scan:{C.RESET} {path}")
+    result = tool_security_scan(path)
+    _print_answer(result)
+
+    return None
+
+
+def _cmd_audit(st: "ReplState") -> str | None:
+    """/audit"""
+    path = st.arg or "."
+    cprint(f"  {C.YELLOW}📋 Dependency Audit:{C.RESET} {path}")
+    result = tool_dependency_audit(path)
+    _print_answer(result)
+
+    return None
+
+
+def _cmd_ports(st: "ReplState") -> str | None:
+    """/ports"""
+    host = st.arg or "127.0.0.1"
+    cprint(f"  {C.CYAN}🔌 Port Scan:{C.RESET} {host}")
+    result = tool_port_scan(host)
+    _print_answer(result)
+
+    return None
+
+
+def _cmd_detect(st: "ReplState") -> str | None:
+    """/detect"""
+    path = st.arg or "."
+    cprint(f"  {C.CYAN}🔍 Framework Detection:{C.RESET} {path}")
+    result = tool_framework_detect(path)
+    _print_answer(result)
+
+    return None
+
+
+def _cmd_scaffold(st: "ReplState") -> str | None:
+    """/scaffold"""
+    if not st.arg:
+        cprint(f"  {C.DIM}Usage: /scaffold <framework> [name]{C.RESET}")
+        cprint(f"  {C.DIM}Available: fastapi, flask, express{C.RESET}")
+    else:
+        parts = st.arg.split()
+        fw = parts[0]
+        name = parts[1] if len(parts) > 1 else f"my-{fw}-app"
+        cprint(f"  {C.GREEN}📁 Scaffold:{C.RESET} {fw} → {name}")
+        result = tool_framework_scaffold(fw, name)
+        _print_answer(result)
+
+    return None
+
+
+def _cmd_ctx(st: "ReplState") -> str | None:
+    """/ctx"""
+    if hasattr(st.agent, "context_tracker"):
+        st.agent.context_tracker.display()
+    else:
+        cprint(f"  {C.DIM}Context tracker not active. Run a task first.{C.RESET}")
+
+    return None
+
+
+def _cmd_memory_plus(st: "ReplState") -> str | None:
+    """/memory+"""
+    if not st.arg:
+        cprint(f"  {C.DIM}Usage: /memory+ <key> = <value>{C.RESET}")
+    elif "=" in st.arg:
+        key, val = st.arg.split("=", 1)
+        memory_store(key.strip(), val.strip())
+        cprint(f"  {C.GREEN}Stored:{C.RESET} {key.strip()}")
+    else:
+        cprint(f"  {C.DIM}Usage: /memory+ <key> = <value>{C.RESET}")
+
+    return None
+
+
+def _cmd_recall(st: "ReplState") -> str | None:
+    """/recall"""
+    query = st.arg or ""
+    try:
+        from jebat.features.memory import EnhancedMemorySystem
+        mem = EnhancedMemorySystem()
+        traces = list(mem.traces.values())
+        if query:
+            traces = [t for t in traces if query.lower() in t.content.lower() or any(query.lower() in tag.lower() for tag in t.tags)]
+        if not traces:
+            cprint(f"  {C.DIM}No memories found{' for: ' + query if query else ''}.{C.RESET}")
+        else:
+            traces.sort(key=lambda t: t.calculate_current_strength(), reverse=True)
+            lines = []
+            for t in traces[:10]:
+                strength = t.calculate_current_strength()
+                bar = '█' * int(strength * 5) + '░' * (5 - int(strength * 5))
+                lines.append(f"  {bar} {C.CYAN}{t.content[:60]}{C.RESET} {C.DIM}[{', '.join(sorted(t.tags)[:3])}]{C.RESET}")
+            panel(f"Recall ({len(traces)} found)", "\n".join(lines))
+    except Exception as e:
+        cprint(f"  {C.RED}Memory error: {e}{C.RESET}")
+
+    return None
+
+
+def _cmd_delegate(st: "ReplState") -> str | None:
+    """/delegate"""
+    isolate = st.arg.startswith("--isolated")
+    rest = st.arg
+    if isolate:
+        rest = st.arg[len("--isolated"):].strip()
+    if not rest or ":" not in rest:
+        cprint(f"  {C.DIM}Usage: /delegate [--isolated] <agent>:<task>{C.RESET}")
+        cprint(f"  {C.DIM}Agents: {', '.join(AGENT_PROFILES.keys())}{C.RESET}")
+    else:
+        agent_name, task = rest.split(":", 1)
+        agent_name = agent_name.strip().lower()
+        if agent_name in AGENT_PROFILES:
+            profile = AGENT_PROFILES[agent_name]
+            cprint(f"  {profile['icon']} Delegating to {agent_name}..."
+                   + (f" {C.DIM}(isolated worktree){C.RESET}" if isolate else ""))
+            result = _delegate_to_agent(agent_name, task.strip(), st.registry, st.taskdb, st.skills,
+                                        isolate=isolate)
+            _print_answer(result)
+        else:
+            cprint(f"  {C.RED}Unknown agent: {agent_name}{C.RESET}")
+
+    return None
+
+
+def _cmd_auth(st: "ReplState") -> str | None:
+    """/auth"""
+    result = _list_auth()
+    _print_answer(result)
+
+    return None
+
+
+def _cmd_apikey(st: "ReplState") -> str | None:
+    """/apikey"""
+    if not st.arg or ":" not in st.arg:
+        cprint(f"  {C.DIM}Usage: /apikey <name>:<key>{C.RESET}")
+    else:
+        name, key = st.arg.split(":", 1)
+        _add_api_key(name.strip(), key.strip())
+        cprint(f"  {C.GREEN}API key stored for {name.strip()}{C.RESET}")
+
+    return None
+
+
+def _cmd_ratelimit(st: "ReplState") -> str | None:
+    """/ratelimit"""
+    if not hasattr(st.agent, "rate_limiter"):
+        st.agent.rate_limiter = RateLimiter()
+    cprint(f"  {C.CYAN}Rate Limiter:{C.RESET}")
+    cprint(f"    Max per minute: {st.agent.rate_limiter.max_per_minute}")
+    cprint(f"    Remaining: {st.agent.rate_limiter.remaining()}")
+
+    return None
+
+
+def _cmd_validate(st: "ReplState") -> str | None:
+    """/validate"""
+    if not st.arg:
+        cprint(f"  {C.DIM}Usage: /validate <string>{C.RESET}")
+    else:
+        valid, msg = _validate_input(st.arg)
+        if valid:
+            cprint(f"  {C.GREEN}✓ Valid input{C.RESET}")
+        else:
+            cprint(f"  {C.RED}✗ Invalid: {msg}{C.RESET}")
+
+    return None
+
+
+def _cmd_db(st: "ReplState") -> str | None:
+    """/db"""
+    if not st.arg:
+        tasks = st.taskdb.list_tasks(5)
+        cprint(f"  {C.CYAN}Recent Tasks:{C.RESET}")
+        for t in tasks:
+            cprint(f"    [{t[3]}] {t[2][:60]}")
+    elif st.arg == "stats":
+        cprint(f"  {C.CYAN}Database Stats:{C.RESET}")
+        cprint(f"    Tasks: {len(st.taskdb.list_tasks(100))}")
+
+    return None
+
+
+def _cmd_search(st: "ReplState") -> str | None:
+    """/search"""
+    if not st.arg:
+        cprint(f"  {C.DIM}Usage: /search <query>{C.RESET}")
+    else:
+        tasks = st.taskdb.list_tasks(50)
+        matches = [t for t in tasks if st.arg.lower() in t[2].lower()]
+        if matches:
+            cprint(f"  {C.CYAN}Found {len(matches)} tasks:{C.RESET}")
+            for t in matches[:10]:
+                cprint(f"    [{t[3]}] {t[2][:70]}")
+        else:
+            cprint(f"  {C.DIM}No tasks matching: {st.arg}{C.RESET}")
+
+    return None
+
+
+def _cmd_pentest(st: "ReplState") -> str | None:
+    """/pentest"""
+    cprint(f"  {C.RED}🏴 Penetration Testing Checklist:{C.RESET}")
+    checklist = [
+        "1. RECON — Enumerate subdomains, ports, services",
+        "2. SCANNING — Vulnerability scan (nuclei, nikto)",
+        "3. ENUMERATION — Directory brute, parameter fuzzing",
+        "4. EXPLOITATION — Test for SQLi, XSS, SSRF, RCE",
+        "5. PRIVILEGE ESCALATION — Lateral movement",
+        "6. POST-EXPLOIT — Data exfil, persistence",
+        "7. REPORT — Document findings, CVSS scores",
+        "",
+        "Tools: nmap, nuclei, nikto, sqlmap, ffuf, gobuster, metasploit",
+        "Use /scan for code, /ports for network, /audit for deps",
+    ]
+    _print_answer("\n".join(checklist))
+
+    return None
+
+
+def _cmd_export_md(st: "ReplState") -> str | None:
+    """/export-md"""
+    md_lines = ["# JEBAT Chat Export\n"]
+    for m in st.agent.messages:
+        if m.role == "user":
+            md_lines.append(f"## User\n{m.content}\n")
+        elif m.role == "assistant":
+            md_lines.append(f"## JEBAT\n{m.content}\n")
+    out = _JEBAT_HOME / f"jebat_chat_{int(time.time())}.md"
+    out.write_text("\n".join(md_lines), encoding="utf-8")
+    cprint(f"  {C.GREEN}Exported:{C.RESET} {out}")
+
+    return None
+
+
+def _cmd_banner(st: "ReplState") -> str | None:
+    """/banner"""
+    from jebat_cli_new import jebat as _j
+
+    style = st.arg.strip().lower()
+    if style in ("auto", "compact", "art", "plain", "none"):
+        _j._BANNER_STYLE = style
+    elif style:
+        cprint(f"  {C.DIM}Usage: /banner [compact|art|plain|none]{C.RESET}")
+        return None
+    _banner_for(registry=st.registry)
+
+    return None
+
+
+def _cmd_version(st: "ReplState") -> str | None:
+    """/version"""
+    cprint(f"  JEBAT v{VERSION}")
+
+    return None
+
+
+def _cmd_skills(st: "ReplState") -> str | None:
+    """/st.skills"""
+    skill_list = st.skills.list_skills()
+    if skill_list:
+        installed = [(n, s) for n, s in skill_list if s == "installed"]
+        bundled = [(n, s) for n, s in skill_list if s == "bundled"]
+        lines = []
+        if installed:
+            lines.append(f"  {C.GREEN}Installed:{C.RESET}")
+            for n, s in installed:
+                lines.append(f"    {C.CYAN}{n}{C.RESET}")
+        if bundled:
+            lines.append(f"  {C.DIM}Bundled:{C.RESET}")
+            for n, s in bundled:
+                lines.append(f"    {C.DIM}{n}{C.RESET}")
+        panel(f"Skills ({len(skill_list)} total)", "\n".join(lines))
+    else:
+        cprint(f"  {C.DIM}No st.skills available.{C.RESET}")
+
+    return None
+
+
+def _cmd_skin(st: "ReplState") -> str | None:
+    """/skin"""
+    skins = ["default", "tactical", "minimal", "matrix"]
+    if st.arg and st.arg in skins:
+        cprint(f"  Skin set to: {C.CYAN}{st.arg}{C.RESET}")
+    else:
+        cprint(f"  Available skins: {', '.join(skins)}")
+        if st.arg:
+            cprint(f"  {C.RED}Unknown skin: {st.arg}{C.RESET}")
+
+    return None
+
+
+def _cmd_agents(st: "ReplState") -> str | None:
+    """/agents"""
+    lines = [
+        f"  {C.CYAN}{name}{C.RESET} — {profile.get('description', 'Specialist: ' + ', '.join(profile.get('keywords', [])[:4]))}"
+        for name, profile in AGENT_PROFILES.items()
+    ]
+    lines.append(f"  {C.DIM}Delegate: /delegate <agent>:<task> · Orchestrate: /swarm <task>{C.RESET}")
+    panel("Available Agents", "\n".join(lines))
+
+    return None
+
+
+def _cmd_details(st: "ReplState") -> str | None:
+    """/details"""
+    _j._DETAIL_MODE = not _j._DETAIL_MODE
+    state = "ON" if _j._DETAIL_MODE else "OFF"
+    cprint(f"  Detail mode: {C.CYAN}{state}{C.RESET}")
+
+    return None
+
+
+def _cmd_editor(st: "ReplState") -> str | None:
+    """/editor"""
+    text = _editor_input()
+    if not text:
+        return None
+    # Fall through to regular prompt processing: hand the text back to the
+    # REPL loop, which runs it as a prompt.
+    st.prompt = text
+    return "fallthrough"
+
+
+def _cmd_fork(st: "ReplState") -> str | None:
+    """/fork"""
+    if st.agent.messages:
+        fork_path = _fork_session(st.agent.messages)
+        cprint(f"  {C.GREEN}✓{C.RESET} Session forked to: {C.DIM}{fork_path}{C.RESET}")
+        cprint(f"  {C.DIM}Continuing in forked session.{C.RESET}")
+    else:
+        cprint(f"  {C.DIM}No conversation to fork.{C.RESET}")
+
+    return None
+
+
+def _cmd_continue(st: "ReplState") -> str | None:
+    """/continue"""
+    sessions = _session_files()
+    if st.arg:
+        loaded = _load_session_by_id(st.arg)
+        if loaded:
+            st.agent.messages = loaded
+            cprint(f"  {C.GREEN}✓{C.RESET} Loaded {len(loaded)} messages from session matching '{st.arg}'")
+        else:
+            cprint(f"  {C.RED}✗{C.RESET} No session matching '{st.arg}'")
+    elif sessions:
+        latest = sessions[0]
+        loaded = _load_session_by_id(latest.stem)
+        if loaded:
+            st.agent.messages = loaded
+            cprint(f"  {C.GREEN}✓{C.RESET} Continued from {latest.name} ({len(loaded)} messages)")
+        else:
+            cprint(f"  {C.DIM}Could not load latest session.{C.RESET}")
+    else:
+        cprint(f"  {C.DIM}No saved sessions found.{C.RESET}")
+
+    return None
+
+
+def _cmd_resume(st: "ReplState") -> str | None:
+    """/resume"""
+    from jebat_cli_new.resume import load_by_id, pick
+    picked = load_by_id(st.arg.strip()) if st.arg.strip() else pick()
+    if picked:
+        path, saved = picked
+        st.agent.messages = [
+            AgentMessage(role=message["role"], content=message.get("content", ""))
+            for message in saved
+        ]
+        cprint(f"  {C.GREEN}✓{C.RESET} Resumed {path.name} ({len(saved)} messages)")
+
+    return None
+
+
+def _cmd_checkpoint(st: "ReplState") -> str | None:
+    """/checkpoint"""
+    sealed = st._CHECKPOINTER.commit() if st._CHECKPOINTER else None
+    current = st._CHECKPOINTER.current if st._CHECKPOINTER else None
+    if sealed:
+        cprint(f"  {C.GREEN}✓{C.RESET} Checkpoint sealed: {C.DIM}{sealed.name}{C.RESET}")
+    elif current and current.entries:
+        cprint(f"  {C.CYAN}Checkpoint in progress:{C.RESET} {len(current.entries)} file(s) captured")
+    else:
+        cprint(f"  {C.DIM}No file edits since the last checkpoint.{C.RESET}")
+
+    return None
+
+
+def _cmd_rollback(st: "ReplState") -> str | None:
+    """/rollback"""
+    if not st._CHECKPOINTER:
+        cprint(f"  {C.DIM}Rollback is unavailable in this session.{C.RESET}")
+    else:
+        out = st._CHECKPOINTER.rollback(st.arg.strip() or None)
+        if out.get("error"):
+            cprint(f"  {C.RED}✗{C.RESET} {out['error']}")
+            if out.get("available"):
+                cprint(f"  {C.DIM}Available: {', '.join(out['available'])}{C.RESET}")
+        else:
+            cprint(f"  {C.GREEN}✓{C.RESET} Rolled back {out['checkpoint']}: "
+                   f"{out['restored']} restored, {out['deleted']} deleted")
+            for err in out.get("errors", []):
+                cprint(f"  {C.RED}  {err}{C.RESET}")
+
+    return None
+
+
+def _cmd_ghost(st: "ReplState") -> str | None:
+    """/ghost"""
+    if st.arg.lower() in ("on", "off"):
+        st.agent.ghost_mode = st.arg.lower() == "on"
+    else:
+        st.agent.ghost_mode = not st.agent.ghost_mode
+    state = "ON" if st.agent.ghost_mode else "OFF"
+    cprint(f"  Ghost mode: {C.CYAN}{state}{C.RESET} {C.DIM}(silent tool output){C.RESET}")
+
+    return None
+
+
+def _cmd_thinking(st: "ReplState") -> str | None:
+    """/thinking"""
+    st.show_thinking = not st.show_thinking
+    state = "ON" if st.show_thinking else "OFF"
+    cprint(f"  Thinking visibility: {C.CYAN}{state}{C.RESET}")
+
+    return None
+
+
+def _cmd_cost(st: "ReplState") -> str | None:
+    """/cost"""
+    if not st.arg:
+        cprint(f"  {C.DIM}Usage: /cost <model> <tokens>{C.RESET}")
+    else:
+        parts = st.arg.split()
+        model = parts[0] if len(parts) > 0 else "unknown"
+        tokens = int(parts[1]) if len(parts) > 1 else 1000
+        cost = estimate_cost(model, tokens)
+        cprint(f"  {C.GREEN}Estimated cost for {model} ({tokens:,} tokens): {format_cost(cost)}{C.RESET}")
+
+    return None
+
+
+def _cmd_unknown(st: "ReplState") -> str | None:
+    """anything unrecognized"""
+    cprint(f"  {C.RED}Unknown command: {st.cmd}{C.RESET}")
+    _show_matches(st.cmd)
+
+    return None
+
+
+
+_DISPATCH = {
+    '/': _cmd_palette,
+    '/advisor': _cmd_advisor,
+    '/agentdb': _cmd_agentdb,
+    '/agents': _cmd_agents,
+    '/apikey': _cmd_apikey,
+    '/audit': _cmd_audit,
+    '/auth': _cmd_auth,
+    '/banner': _cmd_banner,
+    '/brainstorm': _cmd_brainstorm,
+    '/checkpoint': _cmd_checkpoint,
+    '/clear': _cmd_clear,
+    '/commit': _cmd_commit,
+    '/compact': _cmd_compact,
+    '/continue': _cmd_continue,
+    '/cost': _cmd_cost,
+    '/ctx': _cmd_ctx,
+    '/db': _cmd_db,
+    '/delegate': _cmd_delegate,
+    '/details': _cmd_details,
+    '/detect': _cmd_detect,
+    '/diff': _cmd_diff,
+    '/dream': _cmd_dream,
+    '/editor': _cmd_editor,
+    '/exit': _cmd_exit,
+    '/export': _cmd_export,
+    '/export-md': _cmd_export_md,
+    '/fork': _cmd_fork,
+    '/ghost': _cmd_ghost,
+    '/health': _cmd_health,
+    '/help': _cmd_help,
+    '/history': _cmd_history,
+    '/load-jebat': _cmd_load_jebat,
+    '/mem': _cmd_mem,
+    '/mem+': _cmd_mem_plus,
+    '/memory': _cmd_memory,
+    '/memory+': _cmd_memory_plus,
+    '/mimpi': _cmd_dream,
+    '/mode': _cmd_mode,
+    '/model': _cmd_model,
+    '/pentest': _cmd_pentest,
+    '/ping': _cmd_ping,
+    '/plan': _cmd_plan,
+    '/ports': _cmd_ports,
+    '/provider': _cmd_provider,
+    '/providers': _cmd_providers,
+    '/q': _cmd_exit,
+    '/quit': _cmd_exit,
+    '/ratelimit': _cmd_ratelimit,
+    '/recall': _cmd_recall,
+    '/resume': _cmd_resume,
+    '/rollback': _cmd_rollback,
+    '/scaffold': _cmd_scaffold,
+    '/scan': _cmd_scan,
+    '/search': _cmd_search,
+    '/session': _cmd_session,
+    '/sessions': _cmd_sessions,
+    '/skill': _cmd_skill,
+    '/skills': _cmd_skills,
+    '/skin': _cmd_skin,
+    '/status': _cmd_status,
+    '/swarm': _cmd_swarm,
+    '/task': _cmd_task,
+    '/tasks': _cmd_tasks,
+    '/think': _cmd_think,
+    '/thinking': _cmd_thinking,
+    '/tool': _cmd_tool,
+    '/tools': _cmd_tool,
+    '/validate': _cmd_validate,
+    '/verbose': _cmd_verbose,
+    '/version': _cmd_version,
+    '/yolo': _cmd_yolo,
+}
+
+
+def _dispatch_command(st: ReplState) -> str | None:
+    """Run the handler for st.cmd (unknown commands get _cmd_unknown).
+
+    The chain's first branch is the exit command, so it is tried first:
+    the remaining commands are its `elif`s and were never reachable from
+    the table alone.
+    """
+    _bind()  # handlers use the helper names (cprint, C, ...) directly
+    if cprint is None or C is None:
+        raise RuntimeError(
+            "repl_console is not bound: import jebat_cli_new.jebat first "
+            "(it seeds the helper names at the end of its import)")
+    if st.cmd in ("/exit", "/quit", "/q"):
+        return _cmd_exit(st)
+    return _DISPATCH.get(st.cmd, _cmd_unknown)(st)
+
+
+def _context_window(model: str) -> int:
+    """The model's context window from the catalog, or 0 when unknown.
+
+    MODEL_CATALOG rows are (id, name, ctx, max_out, in_cost, out_cost, caps).
+    Returning 0 rather than a guess keeps the footer honest: no percentage
+    is better than a wrong one.
+    """
+    from jebat_cli_new import jebat as _j
+
+    wanted = (model or "").strip().lower()
+    for rows in _j.MODEL_CATALOG.values():
+        for row in rows:
+            if str(row[0]).lower() == wanted:
+                try:
+                    return int(row[2])
+                except (IndexError, TypeError, ValueError):
+                    return 0
+    return 0
+
+
+def _short_model(model: str, width: int = 28) -> str:
+    """Shorten a model id for the prompt line.
+
+    `nvidia/nemotron-3-ultra-550b-a55b` is long enough to wrap the prompt on
+    a narrow terminal; keep the vendor and the tail of the name, which is
+    the part that identifies the model.
+    """
+    if not model or len(model) <= width:
+        return model or "?"
+    head, _, tail = model.partition("/")
+    if tail and len(head) + 3 + len(tail) > width:
+        keep = width - len(head) - 6
+        return f"{head}/…{tail[-keep:]}" if keep > 4 else model[-width:]
+    return model[-width:]
+
+
+def repl(*args, **kwargs):
+    """Public entry: bind live names, then run the console."""
+    _bind()
+    return _repl(*args, **kwargs)
+
+
+def _repl(registry, taskdb, skills, agent=None, persist_session=True):
+    """Interactive REPL, preserving an existing agent's conversation when supplied."""
+    from jebat_cli_new import jebat as _j
+
+    _announce_update()
+    cfg = registry.get_active()
+    if agent is None:
+        agent = Agent(registry, taskdb, skills, verbose=False, plan_first=False)
+    # Checkpoints for this session: every file the agent writes is
+    # snapshotted first, and /rollback restores it.
+    try:
+        from jebat_cli_new.checkpoints import CheckpointManager
+
+        _j._CHECKPOINTER = CheckpointManager(
+            CHECKPOINTS_DIR, time.strftime("%Y%m%d-%H%M%S"))
+    except Exception:
+        _j._CHECKPOINTER = None
+    _CHECKPOINTER = _j._CHECKPOINTER
+    show_thinking = False  # CQ-11: thinking block visibility
+
+    # Auto-mimpi check
+    _auto_mimpi_check(taskdb)
+
+    # Extensions may want to run once the agent exists.
+    try:
+        from jebat_cli_new import extensions as _ext
+
+        _ext.start(agent)
+    except Exception:
+        pass
+
+    # Same evidence-backed advisor as MCP; no model or delegated agent is started.
+    # The learning advisor used to run (and print a panel) on every start.
+    # It is slow, noisy and not what you need to begin: keep it behind
+    # /advisor and /status, and show one compact hint line instead.
+    print()
+    cprint(f"  {C.DIM}/help commands · {C.RESET}{C.NEON_CYAN}@file{C.RESET}{C.DIM} attach · {C.RESET}{C.NEON_GREEN}!cmd{C.RESET}{C.DIM} shell · {C.RESET}{C.NEON_PURPLE}\"\"\"{C.RESET}{C.DIM} multi-line · Ctrl+C cancel{C.RESET}")
+    print()
+
+    messages = []
+    queued_prompt = None
+
+    while True:
+        try:
+            cfg = registry.get_active()
+            model_str = cfg.model if cfg else "none"
+            # Mode-aware prompt. The mode chip only appears off the default
+            # mode: a permanent icon is noise, a changing one is signal.
+            mode_info = MODES.get(agent.mode, {})
+            mode_icon = mode_info.get("icon", "💻")
+            mode_color = mode_info.get("color", C.CYAN)
+            mode_chip = ("" if agent.mode == "code"
+                         else f"{mode_color}{mode_icon}{C.RESET} ")
+            if queued_prompt is not None:
+                prompt, queued_prompt = queued_prompt, None
+            else:
+                prompt = input(f"  {mode_chip}{C.NEON_CYAN}{_short_model(model_str)}{C.RESET} {C.BORDER}❯{C.RESET} ").strip()
+        except (EOFError, KeyboardInterrupt):
+            # Save session on exit
+            if agent.messages:
+                _save_session_history(agent.messages, taskdb)
+                cprint(f"\n  {C.DIM}Session saved.{C.RESET}")
+            cprint(f"\n  {C.DIM}Goodbye. 👋{C.RESET}\n")
+            break
+
+        if not prompt:
+            continue
+
+        # CQ-4: ! shell prefix — run inline, show output, inject into context
+        if prompt.startswith("!"):
+            shell_cmd = prompt[1:].strip()
+            if shell_cmd:
+                cprint(f"  {C.DIM}$ {shell_cmd}{C.RESET}")
+                output = _run_shell_inline(shell_cmd)
+                cprint(f"  {C.DIM}{output}{C.RESET}")
+                # Inject into agent context for follow-up questions
+                agent.messages.append(AgentMessage(role="user", content=f"Shell output of `{shell_cmd}`:\n{output}"))
+            continue
+
+        # CQ-5: Triple-quote multi-line mode
+        if prompt.strip() == '"""':
+            prompt = _multiline_input()
+            if not prompt:
+                continue
+
+        # Slash commands
+        if prompt.startswith("/"):
+            parts = prompt.split(maxsplit=1)
+            cmd = parts[0].lower()
+            arg = parts[1] if len(parts) > 1 else ""
+
+            # Extension commands take precedence over the built-in chain, so a
+            # loaded extension can override a built-in and an unknown /cmd is
+            # never forwarded to the LLM as a prompt.
+            from jebat_cli_new import extensions as _ext
+
+            if _ext.has_command(cmd):
+                result = _ext.run_command(cmd, arg, agent)
+                if result:
+                    cprint(f"  {result}")
+                continue
+
+            st = ReplState(
+                agent=agent, registry=registry, taskdb=taskdb, skills=skills,
+                arg=arg, cmd=cmd, prompt=prompt, queued_prompt=queued_prompt,
+                show_thinking=show_thinking, persist_session=persist_session,
+                checkpointer=_CHECKPOINTER,
+            )
+            outcome = _dispatch_command(st)
+            # Handlers may change session state; carry it back to the loop.
+            show_thinking = st.show_thinking
+            queued_prompt = st.queued_prompt
+            prompt = st.prompt
+            if outcome == "exit":
+                break
+            if outcome != "fallthrough":
+                continue
+
+        # A handler asked to fall through (/editor): run the prompt it set.
+
+        # CQ-3: Expand @file references in prompt
+        prompt = _expand_file_refs(prompt)
+
+        # Regular prompt — run agent
+        cfg = registry.get_active()
+        model_str = cfg.model if cfg else "none"
+
+        start_time = time.time()
+        try:
+            if _maybe_auto_compact(agent):
+                cprint(f"  {C.DIM}Context compacted automatically ({len(agent.messages)} messages kept).{C.RESET}")
+            # Live output: print tokens as they arrive, but only to a real
+            # terminal. Piped or scripted runs keep the buffered answer.
+            on_token = None
+            if CHROME_IS_TTY and not agent.ghost_mode:
+                _stream_state = {"printed": False}
+
+                def on_token(chunk: str) -> None:
+                    if not _stream_state["printed"]:
+                        cprint(f"\n  {C.NEON_CYAN}▍{C.RESET} ", end="")
+                        _stream_state["printed"] = True
+                    print(chunk, end="", flush=True)
+
+            step = agent.step(prompt, on_token=on_token)
+            if on_token is not None and locals().get("_stream_state", {}).get("printed"):
+                print()  # close the streamed line before the formatted answer
+        except KeyboardInterrupt:
+            # Ctrl+C during a run cancels the turn, not the session.
+            cprint(f"\n  {C.YELLOW}Cancelled.{C.RESET} {C.DIM}The turn was interrupted; your session is intact.{C.RESET}")
+            continue
+        elapsed = time.time() - start_time
+
+        # CQ-11: Show thinking blocks if enabled
+        if show_thinking and step.response.text:
+            import re as _re
+            thinking_match = _re.search(r'<think(?:ing)?>(.*?)</think(?:ing)?>', step.response.text, _re.DOTALL)
+            if thinking_match:
+                thought_text = thinking_match.group(1).strip()
+                cprint(f"\n  {C.BORDER}╭── {C.YELLOW}💭 Thinking ({elapsed:.1f}s){C.RESET}{C.BORDER} {'─' * 50}╮{C.RESET}")
+                for tl in thought_text.splitlines()[:15]:
+                    cprint(f"  {C.BORDER}│{C.RESET}  {C.ITALIC}{C.DIM}{tl}{C.RESET}")
+                if len(thought_text.splitlines()) > 15:
+                    cprint(f"  {C.BORDER}│{C.RESET}  {C.DIM}... {len(thought_text.splitlines()) - 15} more lines{C.RESET}")
+                cprint(f"  {C.BORDER}╰{'─' * 72}╯{C.RESET}")
+
+        # Answer — clean markdown style
+        cprint()
+        _print_answer(step.response.text)
+
+        # Turn footer: the bar below carries tokens, tools, time and cost, so
+        # there is no separate per-turn line. Context percentage uses the
+        # model's real window from the catalog (0 = unknown, no fake 200k).
+        cost = estimate_cost(model_str, step.tokens)
+        bottom_bar(cfg.kind if cfg else "unknown", model_str, tokens=step.tokens,
+                   tool_count=len(step.tool_actions), elapsed_s=elapsed, cost_usd=cost,
+                   ctx_max=_context_window(model_str))

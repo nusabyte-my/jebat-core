@@ -320,3 +320,6 @@ game-studio-builds/
 /jebat-online-seo-plan-*.md
 /openharness-research.md
 /agentix-telegram-guide.md
+
+# temporary test artifacts
+tests/_tmp_resume/

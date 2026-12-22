@@ -11,12 +11,16 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from jebat_cli_new.jebat import SESSIONS_DIR  # the one definition
+def _sessions_dir() -> Path:
+    """Read the live constant: --profile rebinds it after import."""
+    from jebat_cli_new import jebat as _jebat
+
+    return _jebat.SESSIONS_DIR
 
 
 def _sessions() -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
-    for f in sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True)[:10]:
+    for f in sorted(_sessions_dir().glob("session_*.json"), reverse=True)[:10]:
         try:
             data = json.loads(f.read_text(encoding="utf-8"))
         except Exception:
@@ -76,7 +80,7 @@ def pick() -> Optional[Tuple[Path, List[Dict[str, str]]]]:
 
 def load_by_id(session_id: str) -> Optional[Tuple[Path, List[Dict[str, str]]]]:
     """Partial-match load without the interactive picker."""
-    for f in sorted(SESSIONS_DIR.glob("session_*.json"), reverse=True):
+    for f in sorted(_sessions_dir().glob("session_*.json"), reverse=True):
         if session_id in f.name or session_id in f.stem:
             data = json.loads(f.read_text(encoding="utf-8"))
             return f, [m for m in data if isinstance(m, dict) and "role" in m]

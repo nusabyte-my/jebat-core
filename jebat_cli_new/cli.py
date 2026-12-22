@@ -25,10 +25,10 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 SUBCOMMANDS = (
     "repl", "code", "agent", "chat", "think", "provider", "model",
     "mcp", "config", "agentix", "learning", "wiki", "workflow", "doctor", "workbench",
-    "status", "webui", "tool", "tools", "init", "harness", "warkah", "sync",
+    "status", "webui", "tool", "tools", "init", "harness", "warkah", "sync", "acp",
 )
 
-MODES = ("text", "json", "rpc", "rpc-ui")
+MODES = ("text", "json", "rpc", "rpc-ui", "acp")
 
 THINKING_LEVELS = ("off", "minimal", "low", "medium", "high", "xhigh", "max", "auto")
 
@@ -264,9 +264,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--auto-commit", "-a", dest="auto_commit", action="store_true",
                    help="Git commit after file changes")
 
-    p.add_argument("--banner", choices=("auto", "art", "plain", "none"),
+    p.add_argument("--banner", choices=("auto", "compact", "art", "plain", "none"),
                    default="auto",
-                   help="Banner style: auto (by terminal), art, plain, or none")
+                   help="Banner style: auto/compact (one-line identity header), "
+                        "art (full wordmark), plain, or none")
     p.add_argument("--export", metavar="PATH",
                    help="Write the run as a markdown transcript to PATH and exit")
     p.add_argument("-e", "--extension", action="append", default=[],
@@ -354,6 +355,15 @@ def parse(tokens: Sequence[str]) -> Tuple[Optional[argparse.Namespace], List[str
 
     if ns.profile:
         apply_profile(ns.profile)
+        # The CLI's state paths were computed at import, before HOME moved;
+        # recompute them now so the profile actually isolates sessions,
+        # memory, providers, auth and checkpoints.
+        try:
+            from jebat_cli_new import jebat as _jebat_mod
+
+            _jebat_mod._rebind_home()
+        except Exception:
+            pass
 
     if ns.cwd:
         try:
@@ -396,7 +406,7 @@ def parse(tokens: Sequence[str]) -> Tuple[Optional[argparse.Namespace], List[str
         value = getattr(ns, f"role_{role}", None)
         if value:
             ns.role_models[role] = value
-    ns.quiet = bool(ns.quiet or ns.mode in ("json", "rpc", "rpc-ui"))
+    ns.quiet = bool(ns.quiet or ns.mode in ("json", "rpc", "rpc-ui", "acp"))
     if ns.quiet:
         # Keep stdout machine-clean: no ANSI, no spinner, no banner.
         from jebat_cli_new.theme import C

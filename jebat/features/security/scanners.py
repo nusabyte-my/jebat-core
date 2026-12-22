@@ -103,13 +103,20 @@ def gitleaks(root: Path) -> ScanOutcome:
 
 def bandit(root: Path) -> ScanOutcome:
     """Python security issues, from `bandit -f json`."""
-    if not (shutil.which("bandit") or _module("bandit")):
+    cli = shutil.which("bandit")
+    if not (cli or _module("bandit")):
         return ScanOutcome("bandit", False, note="bandit not installed")
+    # Prefer the installed binary: a pipx shim runs under its own interpreter,
+    # where `sys.executable -m bandit` would silently find nothing.
+    cmd = [cli, "-r", ".", "-f", "json", "-q"] if cli else [
+        sys.executable, "-m", "bandit", "-r", ".", "-f", "json", "-q"]
     try:
-        proc = _run([sys.executable, "-m", "bandit", "-r", ".", "-f", "json", "-q"], root, timeout=300)
+        proc = _run(cmd, root, timeout=300)
         data = json.loads(proc.stdout or "{}")
     except (subprocess.TimeoutExpired, OSError, ValueError) as e:
         return ScanOutcome("bandit", False, note=f"bandit failed: {type(e).__name__}")
+    if not data:
+        return ScanOutcome("bandit", False, note=f"bandit produced no JSON report (exit {proc.returncode})")
     findings = [
         Finding(
             scanner="bandit", version="cli", rule=str(r.get("test_id", "")),
@@ -131,13 +138,17 @@ def bandit(root: Path) -> ScanOutcome:
 
 def pip_audit(root: Path) -> ScanOutcome:
     """Known-vulnerable Python dependencies, from `pip-audit -f json`."""
-    if not (shutil.which("pip-audit") or _module("pip_audit")):
+    cli = shutil.which("pip-audit")
+    if not (cli or _module("pip_audit")):
         return ScanOutcome("pip-audit", False, note="pip-audit not installed")
+    cmd = ([cli] if cli else [sys.executable, "-m", "pip_audit"]) + ["-f", "json", "--progress-spinner", "off"]
     try:
-        proc = _run([sys.executable, "-m", "pip_audit", "-f", "json", "--progress-spinner", "off"], root, timeout=300)
+        proc = _run(cmd, root, timeout=300)
         data = json.loads(proc.stdout or "{}")
     except (subprocess.TimeoutExpired, OSError, ValueError) as e:
         return ScanOutcome("pip-audit", False, note=f"pip-audit failed: {type(e).__name__}")
+    if not data:
+        return ScanOutcome("pip-audit", False, note=f"pip-audit produced no JSON report (exit {proc.returncode})")
     findings = []
     for dep in data.get("dependencies", []):
         for vuln in dep.get("vulns", []):

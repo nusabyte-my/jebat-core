@@ -8,7 +8,7 @@ import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Optional, Protocol
+from typing import Any, Dict, List, Optional, Protocol
 
 # Browser-like User-Agent for urllib requests. Cloudflare-fronted endpoints
 # (e.g. jebat.online/ollama) return HTTP 403 for the default Python-urllib UA.
@@ -69,6 +69,22 @@ class CompletionRequest:
     max_tokens: int = 4096
     stream: bool = False
     tools: bool = False
+    # Reasoning effort: "off".."max" or "auto". Providers that expose a
+    # reasoning knob read this; the rest ignore it.
+    thinking: str = ""
+    # Native function calling: structured messages (system/user/assistant/
+    # tool) and tool schemas. When either is set the adapter uses the API's
+    # native format instead of the flattened `prompt` string.
+    messages: List[Dict[str, Any]] = field(default_factory=list)
+    tool_schemas: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class ToolCall:
+    """One tool invocation requested by the model."""
+    id: str
+    name: str
+    args: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -78,6 +94,8 @@ class CompletionResponse:
     provider: str
     tokens_used: int = 0
     latency_ms: int = 0
+    # Native tool calls the model asked for (empty when it answered in text).
+    tool_calls: List[ToolCall] = field(default_factory=list)
 
 
 class Provider(Protocol):

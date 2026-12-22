@@ -129,7 +129,8 @@ class LLM:
                 if cut > 0:
                     content = content[cut:].lstrip()
             usage = out.get("usage", {})
-            return {"text": content, "tokens": usage.get("completion_tokens", 0), "model": model}
+            return {"text": content, "tokens": usage.get("completion_tokens", 0),
+                    "prompt_tokens": usage.get("prompt_tokens", 0), "model": model}
         raise RuntimeError(f"LLM unreachable from all endpoints: {last_error}")
 
     def chat_stream(self, system, user, temperature=0.2, max_tokens=600, history=None, on_delta=None):
@@ -195,5 +196,5 @@ class LLM:
             if not text.strip() and saw_reasoning_only and max_tokens < 2400:
                 return self.chat_stream(system, user, temperature=temperature,
                                         max_tokens=2400, history=history, on_delta=on_delta)
-            return {"text": text, "tokens": 0, "model": self.model}
+            return {"text": text, "tokens": 0, "prompt_tokens": 0, "model": self.model}
         raise RuntimeError(f"LLM unreachable from all endpoints: {last_error}")

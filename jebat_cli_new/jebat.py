@@ -45,6 +45,36 @@ EXPORT_DIR = _JEBAT_HOME / "exports"
 # dream. This module used to keep a second, CWD-relative counter, so the session
 # gate, /status, and the engine reported different totals for the same history.
 DREAM_DIR = Path(".") / ".jebat" / "dreams"
+CHECKPOINTS_DIR = _JEBAT_HOME / "checkpoints"
+
+
+def _rebind_home() -> None:
+    """Recompute state paths after HOME moved (--profile).
+
+    Every path above is fixed at import, but `--profile` changes HOME
+    afterwards, so without this the profile shared the default
+    sessions, memory, providers and checkpoints. Callers that hold a
+    reference to a constant (resume.py holds SESSIONS_DIR) must re-import
+    it after this runs.
+    """
+    global _JEBAT_HOME, PROVIDER_FILE, MEMORY_FILE, SESSIONS_DIR
+    global AUDIT_DB, TASKS_DB, COST_DB, EXPORT_DIR, CHECKPOINTS_DIR
+    _JEBAT_HOME = Path.home() / ".jebat"
+    PROVIDER_FILE = _JEBAT_HOME / "jebat-cli-providers.json"
+    MEMORY_FILE = _JEBAT_HOME / "memory.json"
+    SESSIONS_DIR = _JEBAT_HOME / "sessions"
+    AUDIT_DB = _JEBAT_HOME / "audit.db"
+    TASKS_DB = _JEBAT_HOME / "tasks.db"
+    COST_DB = _JEBAT_HOME / "costs.db"
+    EXPORT_DIR = _JEBAT_HOME / "exports"
+    CHECKPOINTS_DIR = _JEBAT_HOME / "checkpoints"
+    SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
+    EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+
+# The live checkpoint manager for this process, set by the REPL (and by
+# hosts that want checkpointed writes). execute_tool is module-level, so the
+# session state has to live here rather than on an Agent instance.
+_CHECKPOINTER = None
 
 # Ensure directories exist
 SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
@@ -440,10 +470,25 @@ SPINNER_IS_TTY = CHROME_IS_TTY and hasattr(sys.stderr, "isatty") and sys.stderr.
 _BANNER_STYLE = "auto"
 
 def _banner_for(cfg=None, registry=None):
-    """Banner with the live provider/model line, honouring --banner."""
+    """Banner with the live provider/model line, honouring --banner.
+
+    On the first run for this profile the full wordmark shows once, so a
+    new user sees the identity; every later start stays compact. An
+    explicit --banner art/none always wins, and the marker is only written
+    when colour is on (a piped run shouldn't consume the surprise).
+    """
     style = globals().get("_BANNER_STYLE", "auto")
     if style == "none":
         return
+    if style in ("auto", "compact") and _COLOR:
+        first_run = not _seen_marker().exists()
+        try:
+            _seen_marker().parent.mkdir(parents=True, exist_ok=True)
+            _seen_marker().touch()
+        except OSError:
+            first_run = False
+        if first_run:
+            style = "art"
     subtitle = None
     try:
         if cfg is None and registry is not None:
@@ -455,6 +500,11 @@ def _banner_for(cfg=None, registry=None):
     except Exception:
         subtitle = None
     banner(subtitle=subtitle, version=JEBAT_VERSION, style=style)
+
+
+def _seen_marker():
+    """Per-profile marker: this install has already shown the art banner."""
+    return _JEBAT_HOME / ".banner-seen"
 
 
 
@@ -866,177 +916,13 @@ class TaskDB:
 # TOOLS
 # ═══════════════════════════════════════════════════════════════════
 
-DANGEROUS_CMDS = ["rm -rf", "rm -r /", "del /s", "format", "mkfs", "> /dev/"]
-DANGEROUS_FILES = ["/etc/passwd", "/etc/shadow", "~/.ssh/"]
-
-
-def is_dangerous(cmd: str) -> bool:
-    return any(d in cmd.lower() for d in DANGEROUS_CMDS)
-
-
-def is_dangerous_file(path: str) -> bool:
-    return any(d in path.lower() for d in DANGEROUS_FILES)
-
-
-def execute_tool(name: str, args: Dict[str, Any], yolo: bool = False) -> str:
-    try:
-        if name == "read_file":
-            path = args.get("path", "")
-            offset = max(1, args.get("offset", 1))
-            limit = args.get("limit", 200)
-            with open(path, "r", encoding="utf-8", errors="replace") as f:
-                lines = f.readlines()
-            out = []
-            for i, line in enumerate(lines[offset - 1:offset + limit - 1], start=offset):
-                out.append(f"{i:6d} | {line.rstrip()}")
-            return "\n".join(out)
-
-        elif name == "write_file":
-            path = args.get("path") or args.get("filename") or ""
-            content = args.get("content", "")
-            if not yolo and is_dangerous_file(path):
-                return f"BLOCKED: dangerous file {path}"
-            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-            # CQ-6: Show diff preview before writing
-            if not yolo and os.path.isfile(path):
-                import difflib
-                try:
-                    with open(path, "r", encoding="utf-8", errors="replace") as f:
-                        old = f.read()
-                    diff_lines = list(difflib.unified_diff(
-                        old.splitlines(keepends=True),
-                        content.splitlines(keepends=True),
-                        fromfile=f"a/{path}", tofile=f"b/{path}", lineterm=""
-                    ))
-                    if diff_lines:
-                        adds = sum(1 for l in diff_lines if l.startswith('+') and not l.startswith('+++'))
-                        dels = sum(1 for l in diff_lines if l.startswith('-') and not l.startswith('---'))
-                        cprint(f"\n  {C.NEON_AMBER}{C.BOLD}Diff: {path}{C.RESET} {C.GREEN}+{adds}{C.RESET} {C.RED}-{dels}{C.RESET}")
-                        cprint(f"  {C.BORDER}{'─' * 70}{C.RESET}")
-                        for dl in diff_lines[:40]:
-                            dl = dl.rstrip('\n')
-                            if dl.startswith('+++') or dl.startswith('---'):
-                                cprint(f"  {C.BOLD}{dl}{C.RESET}")
-                            elif dl.startswith('@@'):
-                                cprint(f"  {C.CYAN}{dl}{C.RESET}")
-                            elif dl.startswith('+'):
-                                cprint(f"  {C.GREEN}{dl}{C.RESET}")
-                            elif dl.startswith('-'):
-                                cprint(f"  {C.RED}{dl}{C.RESET}")
-                            else:
-                                cprint(f"  {C.DIM}{dl}{C.RESET}")
-                        if len(diff_lines) > 40:
-                            cprint(f"  {C.DIM}... {len(diff_lines) - 40} more lines{C.RESET}")
-                        cprint(f"  {C.BORDER}{'─' * 70}{C.RESET}")
-                        try:
-                            from jebat_cli_new.safety import confirm_action
-
-                            if not confirm_action(f"Apply changes to {path}", f"+{adds} -{dels}"):
-                                return f"REJECTED: write to {path} cancelled by user"
-                        except Exception:
-                            return f"REJECTED: write to {path} cancelled"
-                except Exception:
-                    pass  # Fall through to write if diff fails
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(content)
-            return f"Written {len(content)} bytes to {path}"
-
-        elif name == "terminal":
-            cmd = args.get("command", "")
-            timeout = args.get("timeout", 120)
-            workdir = args.get("workdir", None)
-            if not yolo and is_dangerous(cmd):
-                return "BLOCKED: dangerous command"
-            import subprocess
-            result = subprocess.run(
-                cmd, shell=True, capture_output=True, text=True,
-                timeout=timeout, cwd=workdir, encoding="utf-8", errors="replace",
-            )
-            output = result.stdout + result.stderr
-            if len(output) > 2000:
-                output = output[:2000] + "... (truncated)"
-            return output or "(no output)"
-
-        elif name == "search_files":
-            pattern = args.get("pattern", "")
-            path = args.get("path", ".")
-            limit = args.get("limit", 50)
-            import fnmatch
-            matches = []
-            for root, dirs, files in os.walk(path):
-                for f in files:
-                    if fnmatch.fnmatch(f, pattern) or fnmatch.fnmatch(f.lower(), pattern.lower()):
-                        matches.append(os.path.join(root, f))
-                        if len(matches) >= limit:
-                            return "\n".join(matches)
-            return "\n".join(matches) if matches else "No matches"
-
-        elif name == "list_dir":
-            path = args.get("path", ".")
-            pattern = args.get("pattern", "*")
-            import fnmatch
-            entries = []
-            try:
-                for entry in sorted(os.listdir(path)):
-                    if fnmatch.fnmatch(entry, pattern):
-                        full = os.path.join(path, entry)
-                        size = os.path.getsize(full) if os.path.isfile(full) else 0
-                        kind = "file" if os.path.isfile(full) else "dir"
-                        entries.append(f"{kind:4s} {size:8d} {entry}")
-            except Exception as e:
-                return f"Error: {e}"
-            return "\n".join(entries) if entries else "(empty)"
-
-        elif name == "memory_store":
-            key = args.get("key", "")
-            value = args.get("value", "")
-            return memory_store(key, value)
-
-        elif name == "memory_recall":
-            key = args.get("key", "")
-            return memory_recall(key)
-
-        elif name == "memory_list":
-            mem = memory_list()
-            return json.dumps(mem, indent=2, ensure_ascii=False) if mem else "No memory entries."
-
-        elif name == "codebase_inspect":
-            path = args.get("path", ".")
-            return _codebase_inspect(path)
-
-        elif name == "read_project_context":
-            path = args.get("path", ".")
-            return _read_project_context(path)
-
-        elif name == "detect_ide_environment":
-            return _detect_ide_environment()
-
-        elif name == "provider_health":
-            return tool_provider_health()
-
-        elif name == "diff_preview":
-            return tool_diff_preview(args.get("path"))
-
-        elif name == "export_backup":
-            return tool_export_backup(args.get("output"))
-
-        # Not one of the built-ins above: it may live in the shared registry
-        # (feature tools such as agent_sandbox), which the module-level
-        # executor knows how to reach.
-        from jebat_cli_new.tools import execute_tool as _execute_shared
-
-        out = _execute_shared(name, args, yolo=yolo)
-        if out.startswith("Unknown shared tool") and name in ("shell", "bash", "terminal", "run_command", "exec"):
-            return (
-                f"There is no `{name}` tool. To run a command, call agent_sandbox with "
-                'agent_id="<your agent id>" and shell="<the command>".'
-            )
-        return out
-
-    except Exception as e:
-        return f"Error: {e}"
-
-
+# ═══════════════════════════════════════════════════════════════════
+# TOOLS
+# ═══════════════════════════════════════════════════════════════════
+# Execution lives in tool_exec.py; re-exported for existing callers.
+from jebat_cli_new.tool_exec import (  # noqa: E402,F401
+    DANGEROUS_CMDS, DANGEROUS_FILES, execute_tool, is_dangerous, is_dangerous_file,
+)
 
 # ═══════════════════════════════════════════════════════════════════
 # CQ-3: @file REFERENCE EXPANSION
@@ -1143,13 +1029,22 @@ def _editor_input() -> str:
 # CQ-10: /compact — REAL CONTEXT SUMMARIZATION
 # ═══════════════════════════════════════════════════════════════════
 
-def _compact_messages(agent, messages: list) -> list:
-    """Summarize conversation history using the LLM, return compacted messages."""
+def _compact_messages(agent, messages: list, keep_recent: int = 0) -> list:
+    """Summarize conversation history using the LLM, return compacted messages.
+
+    keep_recent: messages to carry over verbatim after the summary. A
+    summary loses the exact text of the turn in progress, so the recent
+    tail (the current task and its last answers) stays intact.
+    """
     if len(messages) < 4:
+        return messages
+    tail = list(messages[-keep_recent:]) if keep_recent else []
+    head = messages[:-keep_recent] if keep_recent else messages
+    if len(head) < 4:
         return messages
     # Build a summary prompt from conversation
     conv_text = ""
-    for m in messages:
+    for m in head:
         role = m.role if hasattr(m, 'role') else m.get('role', '?')
         content = m.content if hasattr(m, 'content') else m.get('content', '')
         conv_text += f"[{role}]: {content[:500]}\n"
@@ -1161,9 +1056,28 @@ def _compact_messages(agent, messages: list) -> list:
     try:
         summary = agent.chat(summary_prompt)
         # Replace messages with a single context message
-        return [AgentMessage(role="system", content=f"Previous context (compacted):\n{summary}")]
+        return [AgentMessage(role="system", content=f"Previous context (compacted):\n{summary}")] + tail
     except Exception:
         return messages
+
+
+# Context policy: compact automatically before a step once the estimated
+# context passes this many tokens, keeping the most recent turns verbatim.
+AUTO_COMPACT_TOKENS = 60_000
+AUTO_COMPACT_KEEP = 4
+
+
+def _maybe_auto_compact(agent) -> bool:
+    """Compact in place when the transcript is large. Returns True if it ran."""
+    if not agent.messages or len(agent.messages) < 8:
+        return False
+    if agent._estimate_context_tokens(
+            [{"content": m.content} for m in agent.messages]) < AUTO_COMPACT_TOKENS:
+        return False
+    before = len(agent.messages)
+    agent.messages = _compact_messages(agent, agent.messages, keep_recent=AUTO_COMPACT_KEEP)
+    return len(agent.messages) < before
+
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -1834,10 +1748,6 @@ Think laterally. Make unexpected connections.""",
 }
 
 
-def tool_brainstorm(topic, mode="default"):
-    """Structured brainstorming on a topic."""
-    prompt = BRAINSTORM_PROMPTS.get(mode, BRAINSTORM_PROMPTS["default"])
-    return f"  {C.CYAN}Brainstorm Mode:{C.RESET} {mode}\n  {C.CYAN}Topic:{C.RESET} {topic}\n\n  Prompt loaded. Ask me to brainstorm this topic."
 # ═══════════════════════════════════════════════════════════════════
 # AUTO-MIMPI (autoDream)
 # ═══════════════════════════════════════════════════════════════════
@@ -1896,78 +1806,9 @@ def _run_dream(taskdb):
 # ═══════════════════════════════════════════════════════════════════
 # PROVIDER REGISTRY
 # ═══════════════════════════════════════════════════════════════════
-
-@dataclass
-class ProviderConfig:
-    id: str
-    name: str
-    api_base: str
-    model: str
-    api_key: Optional[str] = None
-    kind: str = "ollama"
-    auth_method: str = "key"
-    auth_ref: Optional[str] = None
-    active: bool = False
-    meta: Dict[str, Any] = field(default_factory=dict)
-
-
-class ProviderRegistry:
-    def __init__(self):
-        self.configs: Dict[str, ProviderConfig] = {}
-        self.active_id: str = ""
-        self._load()
-
-    def _load(self):
-        if PROVIDER_FILE.exists():
-            try:
-                data = json.loads(PROVIDER_FILE.read_text(encoding="utf-8"))
-                if isinstance(data, list):
-                    data = {item.get("id", str(i)): item for i, item in enumerate(data) if isinstance(item, dict)}
-                elif isinstance(data, dict) and "providers" in data:
-                    # v7.2 hybrid format: {"active": "id", "providers": [...]}
-                    data = {item.get("id", str(i)): item for i, item in enumerate(data["providers"]) if isinstance(item, dict)}
-                for key, cfg in data.items():
-                    if not isinstance(cfg, dict):
-                        continue
-                    known = {f for f in ProviderConfig.__dataclass_fields__}
-                    self.configs[key] = ProviderConfig(**{k: v for k, v in cfg.items() if k in known})
-                    if cfg.get("active"):
-                        self.active_id = key
-            except Exception:
-                pass
-        if not self.active_id and self.configs:
-            self.active_id = list(self.configs.keys())[0]
-
-    def save(self):
-        data = {}
-        for key, cfg in self.configs.items():
-            data[key] = {
-                "id": cfg.id, "name": cfg.name, "api_base": cfg.api_base,
-                "model": cfg.model, "api_key": cfg.api_key, "kind": cfg.kind,
-                "auth_method": getattr(cfg, "auth_method", "key"),
-                "auth_ref": getattr(cfg, "auth_ref", None),
-                "active": key == self.active_id,
-            }
-        PROVIDER_FILE.parent.mkdir(parents=True, exist_ok=True)
-        PROVIDER_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
-
-    def get_active(self):
-        return self.configs.get(self.active_id)
-
-    def list_all(self):
-        return list(self.configs.values())
-
-    def register(self, key, cfg):
-        self.configs[key] = cfg
-        self.save()
-
-    def use(self, key):
-        if key in self.configs:
-            self.active_id = key
-            self.save()
-            return True
-        return False
-
+# Lives in provider_registry.py; re-exported so existing imports of
+# `from jebat_cli_new.jebat import ProviderRegistry` keep working.
+from jebat_cli_new.provider_registry import ProviderConfig, ProviderRegistry  # noqa: E402,F401
 
 # ═══════════════════════════════════════════════════════════════════
 # AGENT
@@ -2090,10 +1931,6 @@ def _parse_tool_calls(text: str) -> List[dict]:
                 pass
     return calls
 
-
-def _extract_steps(text: str) -> List[str]:
-    return [l.strip() for l in text.splitlines()
-            if l.strip() and l.strip()[0].isdigit() and "." in l.strip()[:4]]
 
 # ═══════════════════════════════════════════════════════════════════
 # CONTEXT TRACKER
@@ -2219,16 +2056,45 @@ def _create_agent(profile_name, registry, taskdb, skills):
     agent = Agent(registry, taskdb, skills)
     agent.system_prompt = profile["system"]
     agent.profile_name = profile_name
+    agent.allowed_tools = set(profile.get("tools") or []) or None
     return agent
 
 
-def _delegate_to_agent(agent_name, task, registry, taskdb, skills):
-    """Delegate a task to a sub-agent."""
+def _delegate_to_agent(agent_name, task, registry, taskdb, skills, isolate=False):
+    """Delegate a task to a sub-agent.
+
+    isolate=True runs it in its own git worktree (when the cwd is a repo)
+    so concurrent sub-agents never edit the same files; the sub-agent's
+    diff is saved as a patch under ~/.jebat/patches and reported back.
+    """
     agent = _create_agent(agent_name, registry, taskdb, skills)
     if not agent:
         return f"Unknown agent: {agent_name}"
-    result = agent.step(task)
-    return result.response.text
+    if not isolate:
+        return agent.step(task).response.text
+    from jebat_cli_new.worktree_isolation import IsolatedWorktree
+
+    wt = IsolatedWorktree()
+    cwd = os.getcwd()
+    try:
+        with wt as workspace:
+            os.chdir(workspace)
+            try:
+                answer = agent.step(task).response.text
+            finally:
+                os.chdir(cwd)
+    except KeyboardInterrupt:
+        raise
+    if not wt.isolated:
+        return answer
+    if not wt.patch.strip():
+        return answer + "\n\n(no file changes in the isolated worktree)"
+    patch_dir = _JEBAT_HOME / "patches"
+    patch_dir.mkdir(parents=True, exist_ok=True)
+    patch_path = patch_dir / f"{agent_name}-{time.strftime('%Y%m%d-%H%M%S')}.patch"
+    patch_path.write_text(wt.patch, encoding="utf-8")
+    return answer + f"\n\n(isolated worktree diff saved: {patch_path})"
+
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -2306,19 +2172,28 @@ AUTH_DIR = _JEBAT_HOME / "auth"
 AUTH_FILE = AUTH_DIR / "tokens.json"
 
 
+
+def _auth_paths():
+    """Auth paths under the CURRENT home; --profile rebinds it after import."""
+    base = _JEBAT_HOME / "auth"
+    return base, base / "tokens.json"
+
+
 def _load_auth():
-    AUTH_DIR.mkdir(parents=True, exist_ok=True)
-    if AUTH_FILE.exists():
+    auth_dir, auth_file = _auth_paths()
+    auth_dir.mkdir(parents=True, exist_ok=True)
+    if auth_file.exists():
         try:
-            return json.loads(AUTH_FILE.read_text(encoding="utf-8"))
+            return json.loads(auth_file.read_text(encoding="utf-8"))
         except Exception:
             pass
     return {"tokens": {}, "api_keys": {}}
 
 
 def _save_auth(data):
-    AUTH_DIR.mkdir(parents=True, exist_ok=True)
-    AUTH_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    auth_dir, auth_file = _auth_paths()
+    auth_dir.mkdir(parents=True, exist_ok=True)
+    auth_file.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
 def _generate_token(name, expires_in=86400):
@@ -2377,11 +2252,7 @@ def _validate_input(text, max_length=10000):
     return True, ""
 
 
-def _sanitize_path(path):
-    path = os.path.normpath(path)
-    if ".." in path:
-        return None
-    return path
+
 
 
 
@@ -2394,6 +2265,9 @@ class Agent:
         self.registry = registry
         self.taskdb = taskdb
         self.skills = skills
+        # None = no restriction. A profile sets this to its declared tools,
+        # so a delegated agent can only use what its role allows.
+        self.allowed_tools: Optional[set] = None
         self.messages: List[AgentMessage] = []
         self.yolo = yolo
         self.verbose = verbose
@@ -2435,19 +2309,54 @@ class Agent:
             return OpenAIProviderImpl(cfg)
         return OllamaProviderImpl(cfg)
 
-    def _complete_with(self, cfg, prompt, model, on_token=None) -> CompletionResponse:
+    def _complete_with(self, cfg, prompt, model, on_token=None, messages=None, tool_schemas=None) -> CompletionResponse:
         req = CompletionRequest(
             provider=cfg.kind, model=model or cfg.model,
             prompt=prompt, temperature=0.2,
-            max_tokens=getattr(self, "max_output_tokens", 16000)
+            max_tokens=getattr(self, "max_output_tokens", 16000),
+            thinking=getattr(self, "thinking_level", "") or "",
+            messages=list(messages or []),
+            tool_schemas=list(tool_schemas or []),
         )
         impl = self._provider_impl(cfg)
         # Providers that can stream do so when a host asked for live text;
-        # everyone else keeps the one-shot path.
+        # everyone else keeps the one-shot path. Native tool calling needs the
+        # structured response, so it never streams.
         stream_fn = getattr(impl, "complete_stream", None)
-        if on_token is not None and stream_fn is not None:
+        if on_token is not None and stream_fn is not None and not req.tool_schemas:
             return stream_fn(req, on_token=on_token)
         return impl.complete(req)
+
+    def _native_tools(self) -> list:
+        """Tool schemas to advertise natively, honoring this agent's profile."""
+        try:
+            from jebat_cli_new.tools import TOOL_DEFINITIONS
+        except Exception:
+            return []
+        schemas = []
+        for d in TOOL_DEFINITIONS:
+            name = d.get("name", "")
+            if not name:
+                continue
+            if self.allowed_tools is not None and name not in self.allowed_tools:
+                continue
+            schemas.append({"name": name, "description": d.get("description", ""),
+                            "parameters": d.get("parameters") or {}})
+        return schemas
+
+
+    def _tools_prompt(self) -> str:
+        """SYSTEM_PROMPT with the tool list narrowed to this agent's profile.
+
+        AGENT_PROFILES declares each role's tools; before this they were
+        ignored, so a delegated reviewer could run terminal commands.
+        """
+        if not self.allowed_tools:
+            return SYSTEM_PROMPT
+        kept = [line for line in SYSTEM_PROMPT.splitlines()
+                if not line.startswith("- ")
+                or line.split("(")[0].strip()[2:].strip() in self.allowed_tools]
+        return "\n".join(kept)
 
     def _skill_context(self) -> str:
         """Render the --skills selection into the system prompt.
@@ -2463,24 +2372,40 @@ class Agent:
             return ""
         return "\n\n## Active skills\n" + body if body else ""
 
-    def _call_llm(self, messages, provider=None, model=None, fallback=None, on_token=None) -> CompletionResponse:
+    def _call_llm(self, messages, provider=None, model=None, fallback=None, on_token=None,
+                  tool_schemas=None) -> CompletionResponse:
         cfg = self.registry.get_active()
         if provider:
             cfg = self.registry.configs.get(provider)
         if not cfg:
             return CompletionResponse(text="Error: no provider configured.", model="", provider="")
+        # The rate limiter used to be display-only. Enforce it before the
+        # call: a refused call is an honest error, never a silent hang.
+        limiter = getattr(self, "rate_limiter", None)
+        if limiter is not None and not limiter.allow():
+            raise ProviderError(
+                f"rate limit reached ({limiter.max_per_minute}/min) — wait a moment and retry")
         self.spinner.start("JEBAT thinking")
         try:
             # Prepend mode system prompt
             mode_info = MODES.get(self.mode, MODES["code"])
             mode_prefix = mode_info.get("system", "") + "\n\n" if self.mode != "code" else ""
-            # Providers take one prompt string, so the system message has to be
-            # flattened in — sending only messages[-1] dropped the whole system
-            # prompt, including any injected skill bodies.
+            # Providers take one prompt string. Keep the system message on top
+            # and flatten the REST of the conversation in order: a tool loop
+            # re-reads its own earlier TOOL_RESULT messages, so dropping all but
+            # messages[-1] silently threw away every tool result but the last.
             system = next((m["content"] for m in messages if m.get("role") == "system"), "")
-            prompt = mode_prefix + (system + "\n\n" if system else "") + (messages[-1]["content"] if messages else "")
+            convo = [m["content"] for m in messages if m.get("role") != "system"]
+            prompt = mode_prefix + (system + "\n\n" if system else "") + "\n\n".join(convo)
+            # Native function calling: the structured form of the same messages.
+            structured = None
+            if tool_schemas:
+                structured = list(messages)
+                if mode_prefix:
+                    structured.insert(0, {"role": "system", "content": mode_prefix.strip()})
             try:
-                return self._complete_with(cfg, prompt, model, on_token=on_token)
+                return self._complete_with_retry(cfg, prompt, model, on_token=on_token,
+                                                 messages=structured, tool_schemas=tool_schemas)
             except Exception as primary_exc:
                 # A provider outage or dead key should degrade to the configured
                 # fallback model, not end the turn.
@@ -2490,7 +2415,8 @@ class Agent:
                 if not (fb_model and fb_cfg and (fb_cfg.id != cfg.id or fb_model != (model or cfg.model))):
                     raise ProviderError(f"{type(primary_exc).__name__}: {primary_exc}") from primary_exc
                 try:
-                    return self._complete_with(fb_cfg, prompt, fb_model, on_token=on_token)
+                    return self._complete_with_retry(fb_cfg, prompt, fb_model, on_token=on_token,
+                                                     messages=structured, tool_schemas=tool_schemas)
                 except Exception as fb_exc:
                     raise ProviderError(
                         f"{type(primary_exc).__name__}: {primary_exc}; "
@@ -2498,6 +2424,28 @@ class Agent:
                     ) from fb_exc
         finally:
             self.spinner.stop()
+
+    # Transient provider failures (429, 5xx, dropped connections) deserve a
+    # retry; a bad key or a bad request does not.
+    RETRYABLE = ("timeout", "timed out", "rate limit", "429", "500", "502", "503",
+                 "504", "overloaded", "connection", "temporarily")
+    MAX_ATTEMPTS = 3
+
+    def _complete_with_retry(self, cfg, prompt, model, on_token=None, messages=None, tool_schemas=None):
+        """_complete_with with exponential backoff on transient errors."""
+        delay = 1.0
+        for attempt in range(1, self.MAX_ATTEMPTS + 1):
+            try:
+                return self._complete_with(cfg, prompt, model, on_token=on_token,
+                                           messages=messages, tool_schemas=tool_schemas)
+            except Exception as exc:
+                msg = str(exc).lower()
+                if attempt == self.MAX_ATTEMPTS or not any(t in msg for t in self.RETRYABLE):
+                    raise
+                cprint(f"  {C.DIM}provider error ({type(exc).__name__}), "
+                       f"retry {attempt}/{self.MAX_ATTEMPTS - 1} in {delay:.0f}s{C.RESET}")
+                time.sleep(delay)
+                delay *= 2
 
     def _get_relevant_memory(self, task):
         """Context memory loop — retrieve relevant memories before each task."""
@@ -2595,48 +2543,10 @@ class Agent:
         if ok:
             print(f"  {C.GREEN}✓{C.RESET} Auto-committed: {msg}")
 
-    def _call(self, messages_list):
-        """Call LLM with message list format."""
-        cfg = self.registry.get_active()
-        if not cfg:
-            return CompletionResponse(text="Error: no provider configured.", model="", provider="")
-        self.spinner.start("JEBAT thinking")
-        try:
-            kind = cfg.kind.lower()
-            # Convert messages to prompt
-            prompt = ""
-            for m in messages_list:
-                if m["role"] == "system":
-                    prompt += m["content"] + "\n\n"
-                elif m["role"] == "user":
-                    prompt += f"User: {m['content']}\n"
-                elif m["role"] == "assistant":
-                    prompt += f"Assistant: {m['content']}\n"
-            req = CompletionRequest(
-                provider=cfg.kind, model=cfg.model,
-                prompt=prompt, temperature=0.2,
-                max_tokens=getattr(self, "max_output_tokens", 16000)
-            )
-            if kind == "ollama":
-                provider_impl = OllamaProviderImpl(cfg)
-            elif kind == "openai":
-                provider_impl = OpenAIProviderImpl(cfg)
-            elif kind == "anthropic":
-                provider_impl = AnthropicProviderImpl(cfg)
-            elif kind in CUSTOM_PROVIDER_IDS or kind in OPENAI_COMPAT_KINDS:
-                provider_impl = OpenAIProviderImpl(cfg)
-            else:
-                provider_impl = OllamaProviderImpl(cfg)
-            resp = provider_impl.complete(req)
-        except Exception as e:
-            self.spinner.stop()
-            raise ProviderError(f"{type(e).__name__}: {e}") from e
-        self.spinner.stop()
-        return resp
-
     def step(self, task: str, provider=None, model=None, fallback=None, on_token=None) -> AgentStep:
         """Execute a single task with tool loop."""
         self.iterations = 0
+        turn_tokens = 0  # this turn's spend; self.total_tokens is the session sum
         tool_actions = []
         tool_log = []
         start_time = time.time()
@@ -2652,9 +2562,17 @@ class Agent:
             mem_str = "\nRelevant memory:\n" + "\n".join(f"- {k}: {v}" for k, v in list(mem_ctx.items())[:5])
 
         messages = [
-            {"role": "system", "content": SYSTEM_PROMPT + self._skill_context() + mem_str},
-            {"role": "user", "content": task}
+            {"role": "system", "content": self._tools_prompt() + self._skill_context() + mem_str},
         ]
+        # Prior turns ride along so follow-ups ("now refactor that") have the
+        # conversation they refer to. Bounded to the last few turns: this is
+        # history for coherence, not a replacement for /compact.
+        for m in self.messages[-8:]:
+            role = getattr(m, "role", None) or (m.get("role") if isinstance(m, dict) else "user")
+            content = getattr(m, "content", None) or (m.get("content", "") if isinstance(m, dict) else "")
+            if content:
+                messages.append({"role": role, "content": str(content)[:4000]})
+        messages.append({"role": "user", "content": task})
 
         # Optional planning phase
         if self.plan_first:
@@ -2663,18 +2581,42 @@ class Agent:
 
         while self.iterations < 10:
             self.iterations += 1
-            resp = self._call_llm(messages, provider=provider, model=model, fallback=fallback, on_token=on_token)
+            # Advertise tools natively when the provider speaks the dialect;
+            # the text parser below stays as the fallback for the rest.
+            tool_schemas = self._native_tools()
+            resp = self._call_llm(messages, provider=provider, model=model, fallback=fallback,
+                                  on_token=on_token, tool_schemas=tool_schemas)
             # A fallback call answers under its own model id; report what ran.
             model_str = resp.model or model_str
             text = resp.text
             self.total_tokens += resp.tokens_used
+            turn_tokens += resp.tokens_used
             self.total_latency += resp.latency_ms
 
-            # Show tool calls — CQ-7: collapsible output
-            tool_calls = _parse_tool_calls(text)
-            for tc in tool_calls:
+            # Native tool calls win when present; otherwise parse them out of
+            # the text the way every non-tool provider still expects.
+            native = getattr(resp, "tool_calls", None) or []
+            if native:
+                calls = [{"tool": tc.name, "args": tc.args, "id": tc.id} for tc in native]
+                messages.append({"role": "assistant", "content": text,
+                                 "tool_calls": native})
+            else:
+                calls = [{"tool": tc.get("tool", ""), "args": tc.get("args", {})}
+                         for tc in _parse_tool_calls(text)]
+            for tc in calls:
                 name = tc.get("tool", "")
                 args = tc.get("args", {})
+                if self.allowed_tools is not None and name not in self.allowed_tools:
+                    # A role may only use the tools its profile declares.
+                    cprint(f"  {C.RED}✗{C.RESET} {name} {C.DIM}not allowed for this agent profile{C.RESET}")
+                    denied = (f"TOOL_DENIED[{name}]: not in this agent's tool profile. "
+                              f"Allowed: {', '.join(sorted(self.allowed_tools)) or 'none'}.")
+                    if tc.get("id"):
+                        messages.append({"role": "tool", "tool_call_id": tc["id"], "content": denied})
+                    else:
+                        messages.append({"role": "assistant", "content": text})
+                        messages.append({"role": "user", "content": denied})
+                    continue
                 cprint(f"  {C.DIM}⚙️  {name}{C.RESET} {C.DIM}{self._summarize_tool_args(name, args)}{C.RESET}")
                 tool_start = time.time()
                 result = execute_tool(name, args, yolo=self.yolo)
@@ -2682,6 +2624,17 @@ class Agent:
                 # Smart summary line
                 summary_line = _tool_summary(name, args, result, tool_ms)
                 is_err = result.startswith("Error:") or result.startswith("BLOCKED:")
+                # /ctx used to show an always-empty tracker because nothing
+                # ever fed it. Record the tool and any touched file here.
+                tracker = getattr(self, "context_tracker", None)
+                if tracker is not None:
+                    tracker.track_tool(name, success=not is_err)
+                    path_arg = args.get("path") if isinstance(args, dict) else None
+                    if path_arg:
+                        (tracker.track_file_write if name in ("write_file", "patch", "file_patch")
+                         else tracker.track_file_read)(path_arg)
+                    if is_err:
+                        tracker.track_error(result[:200])
                 status = f"{C.RED}✗{C.RESET}" if is_err else f"{C.GREEN}✓{C.RESET}"
                 cprint(f"  {status}  {name} {C.DIM}{summary_line} ({tool_ms:.0f}ms){C.RESET}")
                 # Detail mode — show full output
@@ -2703,10 +2656,15 @@ class Agent:
                     "ok": not (result.startswith(("[TOOL_SCHEMA_ERROR", "Unknown", "There is no `")) or result[:20].startswith("Error")),
                     "out": result[:600],
                 })
-                messages.append({"role": "assistant", "content": text})
-                messages.append({"role": "user", "content": f"TOOL_RESULT[{name}]: {result[:2000]}"})
+                if tc.get("id"):
+                    # Native call: the result goes back as a tool message.
+                    messages.append({"role": "tool", "tool_call_id": tc["id"],
+                                     "content": result[:2000]})
+                else:
+                    messages.append({"role": "assistant", "content": text})
+                    messages.append({"role": "user", "content": f"TOOL_RESULT[{name}]: {result[:2000]}"})
 
-            if not tool_calls:
+            if not calls:
                 break
 
         # Check for FINAL_ANSWER
@@ -2725,7 +2683,7 @@ class Agent:
         if self.taskdb:
             self.taskdb.log_agent_run(
                 task, cfg.kind if cfg else "unknown", model_str,
-                self.total_tokens, elapsed_ms, len(tool_actions),
+                turn_tokens, elapsed_ms, len(tool_actions),
                 ghost_mode=self.ghost_mode, response_preview=final_answer[:200]
             )
 
@@ -2738,10 +2696,10 @@ class Agent:
         return AgentStep(
             prompt=task,
             response=CompletionResponse(text=final_answer, model=model_str, provider=cfg.kind if cfg else "",
-                                       tokens_used=self.total_tokens, latency_ms=elapsed_ms),
+                                       tokens_used=turn_tokens, latency_ms=elapsed_ms),
             tool_actions=tool_actions,
             tool_log=tool_log,
-            tokens=self.total_tokens,
+            tokens=turn_tokens,
             latency_ms=elapsed_ms,
         )
 
@@ -2873,7 +2831,7 @@ class SkillManager:
 # AUTO-ORCHESTRATOR
 # ═══════════════════════════════════════════════════════════════════
 
-AGENT_PROFILES = {
+TASK_PROFILES = {
     "code_review": {"plan_first": True, "verbose": True, "keywords": ["review", "audit", "check", "pr", "pull request", "security"]},
     "testing": {"plan_first": True, "verbose": False, "keywords": ["test", "spec", "coverage", "assert"]},
     "refactor": {"plan_first": True, "verbose": True, "keywords": ["refactor", "cleanup", "reorganize", "simplify"]},
@@ -2889,7 +2847,7 @@ AGENT_PROFILES = {
 def _classify_task(task):
     task_lower = task.lower()
     scores = {}
-    for profile, config in AGENT_PROFILES.items():
+    for profile, config in TASK_PROFILES.items():
         score = sum(1 for kw in config["keywords"] if kw in task_lower)
         scores[profile] = score
     best = max(scores, key=scores.get)
@@ -2957,7 +2915,7 @@ class AutoOrchestrator:
         results = []
         for i, subtask in enumerate(subtasks, 1):
             profile_name = _classify_task(subtask)
-            profile = AGENT_PROFILES[profile_name]
+            profile = TASK_PROFILES[profile_name]
             print(f"  {C.CYAN}║{C.RESET}   {C.GREEN}→{C.RESET} {profile_name} agent: {subtask[:60]}")
 
             agent = self.agent_factory()
@@ -3129,6 +3087,8 @@ COMMANDS = [
     ("/fork",       "Fork current session into a new branch"),
     ("/continue",   "Continue from last saved session"),
     ("/resume",     "Select and restore a saved session"),
+    ("/checkpoint", "Seal the current file-edit checkpoint"),
+    ("/rollback",   "Restore files from the last checkpoint"),
     ("/thinking",   "Toggle thinking block visibility"),
 ]
 
@@ -3179,32 +3139,6 @@ def _interactive_command_picker():
     from jebat_cli_new.command_palette import choose_command
 
     return choose_command(_all_commands(), interactive=sys.stdin.isatty() and sys.stdout.isatty())
-
-
-def _show_command_picker():
-    """Show numbered command list."""
-    cprint(f"\n  {C.BOLD}JEBAT Commands{C.RESET}")
-    cprint(f"  {C.DIM}{'─' * 50}{C.RESET}")
-    current_category = ""
-    for i, (cmd, desc) in enumerate(COMMANDS, 1):
-        # Simple category detection
-        if cmd in ("/help", "/clear", "/exit", "/plan"):
-            cat = "Core"
-        elif cmd in ("/provider", "/model", "/providers"):
-            cat = "Provider"
-        elif cmd in ("/memory", "/mem+", "/tasks", "/session", "/sessions"):
-            cat = "Session"
-        elif cmd in ("/health", "/diff", "/export"):
-            cat = "Tools"
-        elif cmd in ("/swarm", "/mimpi", "/history", "/ghost", "/agents"):
-            cat = "Agent"
-        else:
-            cat = "System"
-        if cat != current_category:
-            current_category = cat
-            cprint(f"\n  {C.CYAN}{cat}:{C.RESET}")
-        cprint(f"    {C.GREEN}{i:2d}{C.RESET}. {C.BOLD}{cmd}{C.RESET}  {C.DIM}{desc}{C.RESET}")
-    cprint()
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -3310,852 +3244,36 @@ def _print_categorized_help():
     cprint(f"  {C.DIM}Tip: Type {C.NEON_GREEN}/{C.RESET}{C.DIM} to see all commands{C.RESET}")
     print()
 
-def repl(registry, taskdb, skills, agent=None, persist_session=True):
-    """Interactive REPL, preserving an existing agent's conversation when supplied."""
-    global _DETAIL_MODE
-    cfg = registry.get_active()
-    if agent is None:
-        agent = Agent(registry, taskdb, skills, verbose=False, plan_first=False)
-    show_thinking = False  # CQ-11: thinking block visibility
+def _announce_update() -> None:
+    """Print an update notice when a newer release exists -- never blocks.
 
-    # Auto-mimpi check
-    _auto_mimpi_check(taskdb)
+    The check runs on a daemon thread, so an offline machine or a slow
+    API costs the REPL nothing; the notice appears above the next prompt
+    if (and only if) the answer says there is something newer.
+    """
+    import threading
 
-    # Extensions may want to run once the agent exists.
-    try:
-        from jebat_cli_new import extensions as _ext
-
-        _ext.start(agent)
-    except Exception:
-        pass
-
-    # Same evidence-backed advisor as MCP; no model or delegated agent is started.
-    try:
-        from jebat.tools.automimpi_tools import _get_learning_advisor, _get_selflearn
-
-        root = str(Path.cwd().resolve())
-        analysis = _get_selflearn().analyze(Path.cwd().name, root)
-        advice = _get_learning_advisor().advise(limit=3, analysis=analysis)
-        lines = [f"Project: {root}",
-                 f"Evidence: {advice['memory_count']} memories; retention {analysis['retention_health']['avg_strength']:.0%}",
-                 "Retention is not a task-success probability."]
-        lines.extend(f"{item['priority']}: {item['message']} [{item['record_id'][:12]}]" for item in advice["recommendations"])
-        panel("Learning Advisor", "\n".join(lines), width=60)
-    except Exception as exc:
-        cprint(f"Learning advisor unavailable: {exc}")
-
-    print()
-    cprint(f"  {C.DIM}Type / for commands, /help for list, Ctrl+C to cancel{C.RESET}")
-    cprint(f"  {C.DIM}Shortcuts: {C.NEON_CYAN}@file{C.RESET}{C.DIM} attach · {C.NEON_GREEN}!cmd{C.RESET}{C.DIM} shell · {C.NEON_PURPLE}\"\"\"{C.RESET}{C.DIM} multi-line{C.RESET}")
-    print()
-
-    messages = []
-    queued_prompt = None
-
-    while True:
+    def check() -> None:
         try:
-            cfg = registry.get_active()
-            model_str = cfg.model if cfg else "none"
-            # CQ-12: Mode-aware prompt with colored border
-            mode_info = MODES.get(agent.mode, {})
-            mode_icon = mode_info.get("icon", "💻")
-            mode_color = mode_info.get("color", C.CYAN)
-            model_short = cfg.model.split(":")[0] if cfg and ":" in cfg.model else (cfg.model if cfg else "?")
-            if queued_prompt is not None:
-                prompt, queued_prompt = queued_prompt, None
-            else:
-                prompt = input(f"  {mode_color}{mode_icon}{C.RESET} {C.NEON_CYAN}{model_short}{C.RESET} {C.BORDER}❯{C.RESET} ").strip()
-        except (EOFError, KeyboardInterrupt):
-            # Save session on exit
-            if agent.messages:
-                _save_session_history(agent.messages, taskdb)
-                cprint(f"\n  {C.DIM}Session saved.{C.RESET}")
-            cprint(f"\n  {C.DIM}Goodbye. 👋{C.RESET}\n")
-            break
-
-        if not prompt:
-            continue
-
-        # CQ-4: ! shell prefix — run inline, show output, inject into context
-        if prompt.startswith("!"):
-            shell_cmd = prompt[1:].strip()
-            if shell_cmd:
-                cprint(f"  {C.DIM}$ {shell_cmd}{C.RESET}")
-                output = _run_shell_inline(shell_cmd)
-                cprint(f"  {C.DIM}{output}{C.RESET}")
-                # Inject into agent context for follow-up questions
-                agent.messages.append(AgentMessage(role="user", content=f"Shell output of `{shell_cmd}`:\n{output}"))
-            continue
-
-        # CQ-5: Triple-quote multi-line mode
-        if prompt.strip() == '"""':
-            prompt = _multiline_input()
-            if not prompt:
-                continue
-
-        # Slash commands
-        if prompt.startswith("/"):
-            parts = prompt.split(maxsplit=1)
-            cmd = parts[0].lower()
-            arg = parts[1] if len(parts) > 1 else ""
-
-            # Extension commands take precedence over the built-in chain, so a
-            # loaded extension can override a built-in and an unknown /cmd is
-            # never forwarded to the LLM as a prompt.
-            from jebat_cli_new import extensions as _ext
-
-            if _ext.has_command(cmd):
-                result = _ext.run_command(cmd, arg, agent)
-                if result:
-                    cprint(f"  {result}")
-                continue
-
-            if cmd in ("/exit", "/quit", "/q"):
-                if agent.messages and persist_session:
-                    _save_session_history(agent.messages, taskdb)
-                cprint(f"\n  {C.DIM}Goodbye. 👋{C.RESET}\n")
-                break
-
-            elif cmd == "/":
-                # Queue the selected command so its real handler runs on the next pass.
-                picked = _interactive_command_picker()
-                if picked:
-                    picked_cmd, picked_arg = picked
-                    queued_prompt = picked_cmd + (f" {picked_arg}" if picked_arg else "")
-                continue
-
-            elif cmd == "/load-jebat":
-                from jebat_cli_new.load_jebat import load_jebat
-
-                load_jebat()
-
-            elif cmd == "/help":
-                _print_categorized_help()
-                cprint()
-
-            elif cmd == "/clear":
-                os.system("cls" if os.name == "nt" else "clear")
-                agent.messages.clear()
-                cprint(f"  {C.GREEN}Screen cleared.{C.RESET}")
-
-            elif cmd == "/plan":
-                agent.plan_first = not agent.plan_first
-                state = "ON" if agent.plan_first else "OFF"
-                cprint(f"  Plan mode: {C.CYAN}{state}{C.RESET}")
-                if agent.plan_first:
-                    cprint(f"  {C.DIM}💡 Tip: Use {C.CYAN}/advisor score <plan> --criteria risky,feasible,optimal{C.RESET}{C.DIM} to test feasibility.{C.RESET}")
-
-            elif cmd == "/provider":
-                if not arg:
-                    providers = registry.list_all()
-                    cprint(f"\n  {C.BOLD}Providers:{C.RESET}")
-                    for p in providers:
-                        active = f" {C.GREEN}*{C.RESET}" if p.id == registry.active_id else ""
-                        key_mask = f" {C.DIM}key:••••{p.api_key[-4:]}{C.RESET}" if p.api_key else ""
-                        cprint(f"    {C.CYAN}{p.id}{C.RESET}: {p.kind} / {p.model}{active}{key_mask}")
-                    cprint(f"\n  {C.DIM}Commands:{C.RESET}")
-                    cprint(f"    {C.CYAN}/provider add{C.RESET}       Connect a new provider (interactive wizard)")
-                    cprint(f"    {C.CYAN}/provider remove{C.RESET}    Remove a provider")
-                    cprint(f"    {C.CYAN}/provider test{C.RESET}      Test all providers")
-                    cprint(f"    {C.CYAN}/provider <id>{C.RESET}      Switch active provider")
-                elif arg.startswith("add"):
-                    kind = arg.split(maxsplit=1)[1].strip() if len(arg.split()) > 1 else ""
-                    _interactive_add_provider(registry, kind if kind else None)
-                elif arg.startswith("remove") or arg.startswith("rm"):
-                    _interactive_remove_provider(registry)
-                elif arg.startswith("test") or arg.startswith("ping"):
-                    _interactive_test_provider(registry)
-                else:
-                    if registry.use(arg):
-                        cprint(f"  {C.GREEN}Switched to:{C.RESET} {arg}")
-                    else:
-                        cprint(f"  {C.RED}Unknown provider: {arg}{C.RESET}")
-
-            elif cmd == "/model":
-                cfg_now = registry.get_active()
-                if not arg:
-                    if cfg_now:
-                        cprint(f"\n  {C.NEON_CYAN}Current:{C.RESET} {C.BOLD}{cfg_now.model}{C.RESET} on {cfg_now.name}")
-                    # Show curated model catalog for active provider
-                    if cfg_now:
-                        models = _get_models_for_provider(cfg_now.kind)
-                        if models:
-                            cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Models for {cfg_now.name}:{C.RESET}")
-                            print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
-                            for i, m in enumerate(models):
-                                print(_format_model_row(i + 1, m, cfg_now.model))
-                            print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
-                            cprint(f"  {C.DIM}Use: /model <number or name>{C.RESET}")
-                        else:
-                            cprint(f"  {C.DIM}No curated models for {cfg_now.kind}. Type: /model <model-name>{C.RESET}")
-                    else:
-                        cprint(f"  {C.DIM}No provider configured. Use: /provider add{C.RESET}")
-                else:
-                    cfg = registry.get_active()
-                    if cfg:
-                        # Support number selection from catalog
-                        models = _get_models_for_provider(cfg.kind)
-                        if arg.isdigit() and models:
-                            idx = int(arg) - 1
-                            if 0 <= idx < len(models):
-                                selected = models[idx]
-                                cfg.model = selected[0]
-                                registry.save()
-                                cprint(f"  {C.GREEN}✓{C.RESET} Model set to: {C.BOLD}{selected[1]}{C.RESET} ({selected[0]})")
-                            else:
-                                cprint(f"  {C.RED}Invalid number.{C.RESET}")
-                        else:
-                            cfg.model = arg
-                            registry.save()
-                            cprint(f"  {C.GREEN}✓{C.RESET} Model set to: {C.CYAN}{arg}{C.RESET}")
-                    else:
-                        cprint(f"  {C.RED}No provider configured.{C.RESET}")
-
-            elif cmd == "/think":
-                agent.plan_first = not agent.plan_first
-                state = "ON" if agent.plan_first else "OFF"
-                cprint(f"  Think mode: {C.CYAN}{state}{C.RESET}")
-
-            elif cmd == "/verbose":
-                agent.verbose = not agent.verbose
-                state = "ON" if agent.verbose else "OFF"
-                cprint(f"  Verbose: {C.CYAN}{state}{C.RESET}")
-
-            elif cmd == "/yolo":
-                setting = arg.strip().lower()
-                if setting in ("on", "off"):
-                    agent.yolo = setting == "on"
-                elif not setting:
-                    agent.yolo = not agent.yolo
-                else:
-                    cprint(f"  {C.DIM}Usage: /yolo [on|off]{C.RESET}")
-                    continue
-                state = "ON — automatic approvals" if agent.yolo else "OFF — staged approvals"
-                cprint(f"  Tool approvals: {C.CYAN}{state}{C.RESET}")
-
-            elif cmd == "/compact":
-                if not agent.messages or len(agent.messages) < 4:
-                    cprint(f"  {C.DIM}Not enough conversation to compact.{C.RESET}")
-                else:
-                    cprint(f"  {C.CYAN}⏳{C.RESET} {C.DIM}Compacting {len(agent.messages)} messages...{C.RESET}")
-                    agent.messages = _compact_messages(agent, agent.messages)
-                    cprint(f"  {C.GREEN}✓{C.RESET} Compacted to {len(agent.messages)} message(s). Context reclaimed.")
-
-            elif cmd == "/memory":
-                mem = memory_list()
-                if mem:
-                    lines = [f"  {C.CYAN}{k}{C.RESET}: {v}" for k, v in mem.items()]
-                    panel("Memory", "\n".join(lines))
-                else:
-                    cprint(f"  {C.DIM}No memory entries.{C.RESET}")
-
-            elif cmd == "/mem+":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /mem+ key value{C.RESET}")
-                else:
-                    parts = arg.split(maxsplit=1)
-                    key = parts[0]
-                    value = parts[1] if len(parts) > 1 else ""
-                    memory_store(key, value)
-                    cprint(f"  {C.GREEN}Stored:{C.RESET} {key}")
-
-            elif cmd == "/mem":
-                mem = memory_list()
-                if mem:
-                    for k, v in mem.items():
-                        cprint(f"  {C.CYAN}{k}{C.RESET}: {v}")
-                else:
-                    cprint(f"  {C.DIM}No memory entries.{C.RESET}")
-
-            elif cmd == "/tasks":
-                tasks = taskdb.list_tasks(10)
-                if tasks:
-                    lines = []
-                    for t in tasks:
-                        tag_str = f" [{C.YELLOW}{t[4]}{C.RESET}]" if t[4] else ""
-                        lines.append(f"  {C.CYAN}#{t[0]}{C.RESET} {t[1][:16]} {C.DIM}{t[2][:50]}{C.RESET}{tag_str}")
-                    panel("Recent Tasks", "\n".join(lines))
-                else:
-                    cprint(f"  {C.DIM}No tasks yet.{C.RESET}")
-
-            elif cmd == "/task":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /task <id>{C.RESET}")
-                else:
-                    try:
-                        tid = int(arg)
-                        row = taskdb.get_task(tid)
-                        if row:
-                            lines = [
-                                f"  {C.CYAN}ID:{C.RESET} {row[0]}",
-                                f"  {C.CYAN}Time:{C.RESET} {row[1]}",
-                                f"  {C.CYAN}Prompt:{C.RESET} {row[2][:100]}",
-                                f"  {C.CYAN}Response:{C.RESET} {(row[3] or '')[:200]}",
-                                f"  {C.CYAN}Tokens:{C.RESET} {row[4]}  {C.CYAN}Status:{C.RESET} {row[5]}  {C.CYAN}Tag:{C.RESET} {row[6] or 'none'}",
-                            ]
-                            panel(f"Task #{tid}", "\n".join(lines))
-                        else:
-                            cprint(f"  {C.RED}Task #{tid} not found.{C.RESET}")
-                    except ValueError:
-                        cprint(f"  {C.RED}Invalid task ID.{C.RESET}")
-
-            elif cmd == "/session":
-                if agent.messages:
-                    path = taskdb.save_session(agent.messages)
-                    cprint(f"  {C.GREEN}Session saved:{C.RESET} {path}")
-                else:
-                    cprint(f"  {C.DIM}No messages to save.{C.RESET}")
-
-            elif cmd == "/sessions":
-                sessions = taskdb.load_sessions()
-                if sessions:
-                    lines = [f"  {C.CYAN}{s['file']}{C.RESET} — {s['messages']} messages" for s in sessions]
-                    panel("Saved Sessions", "\n".join(lines))
-                else:
-                    cprint(f"  {C.DIM}No sessions saved yet.{C.RESET}")
-
-            elif cmd == "/health":
-                lines = []
-                # Memory health
-                try:
-                    from jebat.features.memory import EnhancedMemorySystem
-                    mem = EnhancedMemorySystem()
-                    traces = list(mem.traces.values())
-                    strengths = [t.calculate_current_strength() for t in traces]
-                    healthy = sum(1 for s in strengths if s > 0.5)
-                    health_pct = (healthy / len(strengths) * 100) if strengths else 0
-                    lines.append(f"  Memory: {len(traces)} traces, {health_pct:.0f}% healthy")
-                except Exception:
-                    lines.append("  Memory: unavailable")
-                # Dream state
-                state = _load_dream_state()
-                lines.append(f"  Dreams: {state.get('dream_count', 0)} total, {state.get('sessions_since_dream', 0)} sessions since last")
-                # Provider
-                cfg = registry.get_active()
-                if cfg:
-                    lines.append(f"  Provider: {cfg.kind}/{cfg.model}")
-                else:
-                    lines.append("  Provider: none")
-                # Disk
-                jebat_dir = Path.home() / '.jebat'
-                if jebat_dir.exists():
-                    total = sum(f.stat().st_size for f in jebat_dir.rglob('*') if f.is_file())
-                    lines.append(f"  Storage: {total / 1024:.0f} KB in ~/.jebat/")
-                panel("System Health", "\n".join(lines))
-
-            elif cmd == "/advisor":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /advisor classify <text> --categories cat1,cat2,cat3{C.RESET}")
-                    cprint(f"  {C.DIM}       /advisor verify <text> --claim <claim>{C.RESET}")
-                    cprint(f"  {C.DIM}       /advisor score <text> --criteria low,medium,high{C.RESET}")
-                else:
-                    # Parse subcommand
-                    parts = arg.split(maxsplit=1)
-                    sub = parts[0] if parts else ""
-                    rest = parts[1] if len(parts) > 1 else ""
-                    try:
-                        import asyncio
-                        from routers.advisor import _decide
-                        if sub == "classify" and "--categories" in rest:
-                            text, _, cats = rest.partition("--categories")
-                            categories = [c.strip() for c in cats.strip().split(",")]
-                            questions = {"category": {"type": "Choice", "instructions": "Classify", "candidates": categories}}
-                            answers, _ = asyncio.run(_decide(text.strip(), questions))
-                            result = answers.get("category", {})
-                            cprint(f"  {C.GREEN}Category:{C.RESET} {result.get('answer', '?')} ({result.get('confidence', 0):.0%})")
-                        elif sub == "verify" and "--claim" in rest:
-                            text, _, claim = rest.partition("--claim")
-                            questions = {"check": {"type": "Noul", "instructions": claim.strip()}}
-                            answers, _ = asyncio.run(_decide(text.strip(), questions))
-                            result = answers.get("check", {})
-                            prob = result.get("probability", 0.5)
-                            verdict = f"{C.GREEN}YES{C.RESET}" if result.get("answer") else f"{C.RED}NO{C.RESET}"
-                            cprint(f"  {verdict} ({prob:.0%} confidence)")
-                        elif sub == "score" and "--criteria" in rest:
-                            text, _, crits = rest.partition("--criteria")
-                            criteria = [c.strip() for c in crits.strip().split(",")]
-                            questions = {"rating": {"type": "Score", "instructions": "Rate", "criteria": criteria}}
-                            answers, _ = asyncio.run(_decide(text.strip(), questions))
-                            result = answers.get("rating", {})
-                            score_val = result.get("answer", 0)
-                            cprint(f"  {C.CYAN}Score:{C.RESET} {score_val}/{len(criteria)-1}")
-                        else:
-                            cprint(f"  {C.DIM}Unknown subcommand. Use classify/verify/score.{C.RESET}")
-                    except Exception as e:
-                        cprint(f"  {C.RED}Advisor error: {e}{C.RESET}")
-
-            elif cmd == "/providers":
-                result = tool_provider_health()
-                panel("Provider Health", result)
-
-            elif cmd == "/diff":
-                result = tool_diff_preview(arg if arg else None)
-                panel("Git Diff", result)
-
-            elif cmd in ("/tool", "/tools"):
-                from jebat_cli_new.tool_command import run_tool_command
-
-                import shlex
-
-                try:
-                    tokens = shlex.split(arg) if arg else ["list"]
-                except ValueError as exc:
-                    cprint(f"  {C.RED}Tool command error: {exc}{C.RESET}")
-                    continue
-                if agent.yolo and "--yolo" not in tokens:
-                    tokens.append("--yolo")
-                rc = run_tool_command(tokens)
-                if rc:
-                    cprint(f"  {C.YELLOW}Tool command exited with code {rc}.{C.RESET}")
-
-            elif cmd == "/export":
-                output = arg if arg else None
-                result = tool_export_backup(output)
-                panel("Export", result)
-
-            elif cmd in ("/dream", "/mimpi"):
-                cprint(f"  {C.DIM}Running dream cycle...{C.RESET}")
-                _run_dream(taskdb)
-
-            elif cmd == "/history":
-                sessions = _load_session_history()
-                if sessions:
-                    lines = [f"  {C.CYAN}{s['file']}{C.RESET} — {s['count']} messages" for s in sessions]
-                    panel("Session History", "\n".join(lines))
-                else:
-                    cprint(f"  {C.DIM}No sessions saved yet.{C.RESET}")
-
-            elif cmd == "/swarm":
-                if not arg:
-                    cprint(f"  {C.YELLOW}Usage: /swarm <task>{C.RESET}")
-                    cprint(f"  {C.DIM}Auto-orchestrates: analyzes codebase, splits task, picks agents.{C.RESET}")
-                else:
-                    orch = AutoOrchestrator(lambda: Agent(registry, taskdb, skills, yolo=agent.yolo, verbose=agent.verbose, plan_first=False))
-                    result = orch.run(arg)
-                    panel("Auto-Orchestration Result", result)
-
-            elif cmd == "/agentdb":
-                runs = taskdb.get_agent_runs(10)
-                if runs:
-                    lines = []
-                    for r in runs:
-                        ts, task_text, prov, mdl, tok, lat, tc, stat, ghost = r
-                        ghost_str = " 👻" if ghost else ""
-                        lines.append(f"  {C.CYAN}{ts[:19]}{C.RESET} {prov}/{mdl} {tok:,}tok {lat}ms {tc}tools {C.DIM}{task_text[:40]}{C.RESET}{ghost_str}")
-                    panel("Agent Runs (agent_runs)", "\n".join(lines))
-                else:
-                    cprint(f"  {C.DIM}No agent runs recorded yet.{C.RESET}")
-
-            elif cmd == "/commit":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /commit <message>{C.RESET}")
-                else:
-                    import subprocess
-                    try:
-                        staged = subprocess.run(["git", "add", "-A"], capture_output=True, text=True)
-                        result = staged if staged.returncode else subprocess.run(
-                            ["git", "commit", "-m", arg], capture_output=True, text=True
-                        )
-                        panel("Git Commit", result.stdout + result.stderr)
-                    except OSError as exc:
-                        panel("Git Commit", f"Commit failed: {exc}")
-
-            elif cmd == "/skill":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /skill <name> — loads it into this session{C.RESET}")
-                else:
-                    info = skills.get_skill_info(arg)
-                    if info:
-                        if info.get("name", arg) not in agent.active_skill_names:
-                            agent.active_skill_names.append(info.get("name", arg))
-                        cprint(f"  {C.GREEN}✓{C.RESET} {C.CYAN}{info.get('name', arg)}{C.RESET} ({info.get('source', '?')}) {C.DIM}loaded{C.RESET}")
-                        desc = info.get("description", "")
-                        if desc:
-                            cprint(f"  {C.DIM}{desc}{C.RESET}")
-                        cprint(f"  {C.DIM}Path: {info.get('path', '?')}{C.RESET}")
-                    else:
-                        cprint(f"  {C.RED}Skill not found: {arg}{C.RESET}")
-
-            elif cmd == "/status":
-                cfg = registry.get_active()
-                procs = len([m for m in agent.messages if m.role == "assistant"])
-                ctx = agent._estimate_context_tokens(agent.messages)
-                cprint(f"  {C.BOLD}JEBAT Status:{C.RESET}")
-                cprint(f"    {C.CYAN}Provider{C.RESET}  {cfg.kind if cfg else 'none'}")
-                cprint(f"    {C.CYAN}Model{C.RESET}     {cfg.model if cfg else 'none'}")
-                cprint(f"    {C.CYAN}Messages{C.RESET}  {procs}")
-                cprint(f"    {C.CYAN}Iterations{C.RESET} {agent.iterations}")
-                cprint(f"    {C.CYAN}Tokens{C.RESET}    ~{agent.total_tokens}")
-                cprint(f"    {C.CYAN}Latency{C.RESET}   {agent.total_latency:.1f}s")
-                cprint(f"    {C.CYAN}Context{C.RESET}   {ctx} tokens (~)")
-                cprint(f"    {C.CYAN}Ghost{C.RESET}     { 'ON' if agent.ghost_mode else 'OFF'}")
-                cprint(f"    {C.CYAN}Plan{C.RESET}      { 'ON' if agent.plan_first else 'OFF'}")
-                cprint(f"    {C.CYAN}Verbose{C.RESET}   { 'ON' if agent.verbose else 'OFF'}")
-
-            elif cmd == "/ping":
-                cprint(f"  {C.CYAN}Pinging providers...{C.RESET}")
-                _interactive_test_provider(registry)
-
-            elif cmd == "/mode":
-                arg_lower = (arg or "").lower()
-                if arg_lower and arg_lower in MODES:
-                    agent.mode = arg_lower
-                    m = MODES[arg_lower]
-                    cprint(f"  {m['icon']} Mode: {m['color']}{m['name']}{C.RESET} — {m['desc']}")
-                    cprint(f"  {C.DIM}Tools: {', '.join(m['tools'])}{C.RESET}")
-                elif arg_lower == "list" or not arg:
-                    cprint(f"  {C.BOLD}Modes:{C.RESET}")
-                    for key, m in MODES.items():
-                        marker = f" {C.GREEN}←{C.RESET}" if key == agent.mode else ""
-                        cprint(f"    {m['icon']} {m['color']}{key:12s}{C.RESET} {m['desc']}{marker}")
-                    cprint(f"  {C.DIM}Usage: /mode <name>{C.RESET}")
-                else:
-                    cprint(f"  {C.RED}Unknown mode: {arg}{C.RESET}. Use /mode list")
-
-            elif cmd == "/brainstorm":
-                topic = arg or "general"
-                mode = "default"
-                if ":" in topic:
-                    parts = topic.split(":", 1)
-                    mode = parts[0].strip().lower()
-                    topic = parts[1].strip()
-                prompt = BRAINSTORM_PROMPTS.get(mode, BRAINSTORM_PROMPTS["default"])
-                cprint(f"  {C.MAGENTA}🧠 Brainstorm:{C.RESET} {topic} (mode: {mode})")
-                messages = [{"role": "system", "content": prompt}, {"role": "user", "content": topic}]
-                agent.spinner.start("Brainstorming")
-                resp = agent._call_llm(messages)
-                agent.spinner.stop()
-                _print_answer(resp.text)
-                # Advisor auto-triage hint: rank generated ideas
-                cprint(f"  {C.DIM}💡 Tip: Use {C.CYAN}/advisor score <idea> --criteria weak,viable,strong{C.RESET}{C.DIM} to rank ideas.{C.RESET}")
-            elif cmd == "/scan":
-                path = arg or "."
-                cprint(f"  {C.RED}🛡️ Security Scan:{C.RESET} {path}")
-                result = tool_security_scan(path)
-                _print_answer(result)
-
-            elif cmd == "/audit":
-                path = arg or "."
-                cprint(f"  {C.YELLOW}📋 Dependency Audit:{C.RESET} {path}")
-                result = tool_dependency_audit(path)
-                _print_answer(result)
-
-            elif cmd == "/ports":
-                host = arg or "127.0.0.1"
-                cprint(f"  {C.CYAN}🔌 Port Scan:{C.RESET} {host}")
-                result = tool_port_scan(host)
-                _print_answer(result)
-
-            elif cmd == "/detect":
-                path = arg or "."
-                cprint(f"  {C.CYAN}🔍 Framework Detection:{C.RESET} {path}")
-                result = tool_framework_detect(path)
-                _print_answer(result)
-
-            elif cmd == "/scaffold":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /scaffold <framework> [name]{C.RESET}")
-                    cprint(f"  {C.DIM}Available: fastapi, flask, express{C.RESET}")
-                else:
-                    parts = arg.split()
-                    fw = parts[0]
-                    name = parts[1] if len(parts) > 1 else f"my-{fw}-app"
-                    cprint(f"  {C.GREEN}📁 Scaffold:{C.RESET} {fw} → {name}")
-                    result = tool_framework_scaffold(fw, name)
-                    _print_answer(result)
-
-            elif cmd == "/ctx":
-                if hasattr(agent, "context_tracker"):
-                    agent.context_tracker.display()
-                else:
-                    cprint(f"  {C.DIM}Context tracker not active. Run a task first.{C.RESET}")
-
-            elif cmd == "/memory+":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /memory+ <key> = <value>{C.RESET}")
-                elif "=" in arg:
-                    key, val = arg.split("=", 1)
-                    memory_store(key.strip(), val.strip())
-                    cprint(f"  {C.GREEN}Stored:{C.RESET} {key.strip()}")
-                else:
-                    cprint(f"  {C.DIM}Usage: /memory+ <key> = <value>{C.RESET}")
-
-            elif cmd == "/recall":
-                query = arg or ""
-                try:
-                    from jebat.features.memory import EnhancedMemorySystem
-                    mem = EnhancedMemorySystem()
-                    traces = list(mem.traces.values())
-                    if query:
-                        traces = [t for t in traces if query.lower() in t.content.lower() or any(query.lower() in tag.lower() for tag in t.tags)]
-                    if not traces:
-                        cprint(f"  {C.DIM}No memories found{' for: ' + query if query else ''}.{C.RESET}")
-                    else:
-                        traces.sort(key=lambda t: t.calculate_current_strength(), reverse=True)
-                        lines = []
-                        for t in traces[:10]:
-                            strength = t.calculate_current_strength()
-                            bar = '█' * int(strength * 5) + '░' * (5 - int(strength * 5))
-                            lines.append(f"  {bar} {C.CYAN}{t.content[:60]}{C.RESET} {C.DIM}[{', '.join(sorted(t.tags)[:3])}]{C.RESET}")
-                        panel(f"Recall ({len(traces)} found)", "\n".join(lines))
-                except Exception as e:
-                    cprint(f"  {C.RED}Memory error: {e}{C.RESET}")
-            elif cmd == "/swarm":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /swarm <task>{C.RESET}")
-                else:
-                    swarm = SwarmOrchestrator(registry, taskdb, skills)
-                    result = swarm.run(arg)
-                    _print_answer(result)
-
-            elif cmd == "/delegate":
-                if not arg or ":" not in arg:
-                    cprint(f"  {C.DIM}Usage: /delegate <agent>:<task>{C.RESET}")
-                    cprint(f"  {C.DIM}Agents: {', '.join(AGENT_PROFILES.keys())}{C.RESET}")
-                else:
-                    agent_name, task = arg.split(":", 1)
-                    agent_name = agent_name.strip().lower()
-                    if agent_name in AGENT_PROFILES:
-                        profile = AGENT_PROFILES[agent_name]
-                        cprint(f"  {profile['icon']} Delegating to {agent_name}...")
-                        result = _delegate_to_agent(agent_name, task.strip(), registry, taskdb, skills)
-                        _print_answer(result)
-                    else:
-                        cprint(f"  {C.RED}Unknown agent: {agent_name}{C.RESET}")
-
-            elif cmd == "/auth":
-                result = _list_auth()
-                _print_answer(result)
-
-            elif cmd == "/apikey":
-                if not arg or ":" not in arg:
-                    cprint(f"  {C.DIM}Usage: /apikey <name>:<key>{C.RESET}")
-                else:
-                    name, key = arg.split(":", 1)
-                    _add_api_key(name.strip(), key.strip())
-                    cprint(f"  {C.GREEN}API key stored for {name.strip()}{C.RESET}")
-
-            elif cmd == "/ratelimit":
-                if not hasattr(agent, "rate_limiter"):
-                    agent.rate_limiter = RateLimiter()
-                cprint(f"  {C.CYAN}Rate Limiter:{C.RESET}")
-                cprint(f"    Max per minute: {agent.rate_limiter.max_per_minute}")
-                cprint(f"    Remaining: {agent.rate_limiter.remaining()}")
-
-            elif cmd == "/validate":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /validate <string>{C.RESET}")
-                else:
-                    valid, msg = _validate_input(arg)
-                    if valid:
-                        cprint(f"  {C.GREEN}✓ Valid input{C.RESET}")
-                    else:
-                        cprint(f"  {C.RED}✗ Invalid: {msg}{C.RESET}")
-
-            elif cmd == "/db":
-                if not arg:
-                    tasks = taskdb.list_tasks(5)
-                    cprint(f"  {C.CYAN}Recent Tasks:{C.RESET}")
-                    for t in tasks:
-                        cprint(f"    [{t[3]}] {t[2][:60]}")
-                elif arg == "stats":
-                    cprint(f"  {C.CYAN}Database Stats:{C.RESET}")
-                    cprint(f"    Tasks: {len(taskdb.list_tasks(100))}")
-
-            elif cmd == "/search":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /search <query>{C.RESET}")
-                else:
-                    tasks = taskdb.list_tasks(50)
-                    matches = [t for t in tasks if arg.lower() in t[2].lower()]
-                    if matches:
-                        cprint(f"  {C.CYAN}Found {len(matches)} tasks:{C.RESET}")
-                        for t in matches[:10]:
-                            cprint(f"    [{t[3]}] {t[2][:70]}")
-                    else:
-                        cprint(f"  {C.DIM}No tasks matching: {arg}{C.RESET}")
-
-            elif cmd == "/pentest":
-                cprint(f"  {C.RED}🏴 Penetration Testing Checklist:{C.RESET}")
-                checklist = [
-                    "1. RECON — Enumerate subdomains, ports, services",
-                    "2. SCANNING — Vulnerability scan (nuclei, nikto)",
-                    "3. ENUMERATION — Directory brute, parameter fuzzing",
-                    "4. EXPLOITATION — Test for SQLi, XSS, SSRF, RCE",
-                    "5. PRIVILEGE ESCALATION — Lateral movement",
-                    "6. POST-EXPLOIT — Data exfil, persistence",
-                    "7. REPORT — Document findings, CVSS scores",
-                    "",
-                    "Tools: nmap, nuclei, nikto, sqlmap, ffuf, gobuster, metasploit",
-                    "Use /scan for code, /ports for network, /audit for deps",
-                ]
-                _print_answer("\n".join(checklist))
-
-            elif cmd == "/export-md":
-                md_lines = ["# JEBAT Chat Export\n"]
-                for m in agent.messages:
-                    if m.role == "user":
-                        md_lines.append(f"## User\n{m.content}\n")
-                    elif m.role == "assistant":
-                        md_lines.append(f"## JEBAT\n{m.content}\n")
-                out = _JEBAT_HOME / f"jebat_chat_{int(time.time())}.md"
-                out.write_text("\n".join(md_lines), encoding="utf-8")
-                cprint(f"  {C.GREEN}Exported:{C.RESET} {out}")
-
-            elif cmd == "/banner":
-                _banner_for(registry=registry)
-
-            elif cmd == "/version":
-                cprint(f"  JEBAT v{VERSION}")
-
-            elif cmd == "/skills":
-                skill_list = skills.list_skills()
-                if skill_list:
-                    installed = [(n, s) for n, s in skill_list if s == "installed"]
-                    bundled = [(n, s) for n, s in skill_list if s == "bundled"]
-                    lines = []
-                    if installed:
-                        lines.append(f"  {C.GREEN}Installed:{C.RESET}")
-                        for n, s in installed:
-                            lines.append(f"    {C.CYAN}{n}{C.RESET}")
-                    if bundled:
-                        lines.append(f"  {C.DIM}Bundled:{C.RESET}")
-                        for n, s in bundled:
-                            lines.append(f"    {C.DIM}{n}{C.RESET}")
-                    panel(f"Skills ({len(skill_list)} total)", "\n".join(lines))
-                else:
-                    cprint(f"  {C.DIM}No skills available.{C.RESET}")
-
-            elif cmd == "/skin":
-                skins = ["default", "tactical", "minimal", "matrix"]
-                if arg and arg in skins:
-                    cprint(f"  Skin set to: {C.CYAN}{arg}{C.RESET}")
-                else:
-                    cprint(f"  Available skins: {', '.join(skins)}")
-                    if arg:
-                        cprint(f"  {C.RED}Unknown skin: {arg}{C.RESET}")
-
-            elif cmd == "/agents":
-                lines = [
-                    f"  {C.CYAN}{name}{C.RESET} — {profile.get('description', 'Specialist: ' + ', '.join(profile.get('keywords', [])[:4]))}"
-                    for name, profile in AGENT_PROFILES.items()
-                ]
-                lines.append(f"  {C.DIM}Delegate: /delegate <agent>:<task> · Orchestrate: /swarm <task>{C.RESET}")
-                panel("Available Agents", "\n".join(lines))
-
-            elif cmd == "/details":
-                _DETAIL_MODE = not _DETAIL_MODE
-                state = "ON" if _DETAIL_MODE else "OFF"
-                cprint(f"  Detail mode: {C.CYAN}{state}{C.RESET}")
-
-            elif cmd == "/editor":
-                text = _editor_input()
-                if text:
-                    prompt = text
-                    # Fall through to regular prompt processing below
-                    # We need to NOT continue here
-                else:
-                    continue
-
-            elif cmd == "/fork":
-                if agent.messages:
-                    fork_path = _fork_session(agent.messages)
-                    cprint(f"  {C.GREEN}✓{C.RESET} Session forked to: {C.DIM}{fork_path}{C.RESET}")
-                    cprint(f"  {C.DIM}Continuing in forked session.{C.RESET}")
-                else:
-                    cprint(f"  {C.DIM}No conversation to fork.{C.RESET}")
-
-            elif cmd == "/continue":
-                sessions = _session_files()
-                if arg:
-                    loaded = _load_session_by_id(arg)
-                    if loaded:
-                        agent.messages = loaded
-                        cprint(f"  {C.GREEN}✓{C.RESET} Loaded {len(loaded)} messages from session matching '{arg}'")
-                    else:
-                        cprint(f"  {C.RED}✗{C.RESET} No session matching '{arg}'")
-                elif sessions:
-                    latest = sessions[0]
-                    loaded = _load_session_by_id(latest.stem)
-                    if loaded:
-                        agent.messages = loaded
-                        cprint(f"  {C.GREEN}✓{C.RESET} Continued from {latest.name} ({len(loaded)} messages)")
-                    else:
-                        cprint(f"  {C.DIM}Could not load latest session.{C.RESET}")
-                else:
-                    cprint(f"  {C.DIM}No saved sessions found.{C.RESET}")
-
-            elif cmd == "/resume":
-                from jebat_cli_new.resume import load_by_id, pick
-
-                picked = load_by_id(arg.strip()) if arg.strip() else pick()
-                if picked:
-                    path, saved = picked
-                    agent.messages = [
-                        AgentMessage(role=message["role"], content=message.get("content", ""))
-                        for message in saved
-                    ]
-                    cprint(f"  {C.GREEN}✓{C.RESET} Resumed {path.name} ({len(saved)} messages)")
-
-            elif cmd == "/thinking":
-                show_thinking = not show_thinking
-                state = "ON" if show_thinking else "OFF"
-                cprint(f"  Thinking visibility: {C.CYAN}{state}{C.RESET}")
-
-            elif cmd == "/cost":
-                if not arg:
-                    cprint(f"  {C.DIM}Usage: /cost <model> <tokens>{C.RESET}")
-                else:
-                    parts = arg.split()
-                    model = parts[0] if len(parts) > 0 else "unknown"
-                    tokens = int(parts[1]) if len(parts) > 1 else 1000
-                    cost = estimate_cost(model, tokens)
-                    cprint(f"  {C.GREEN}Estimated cost for {model} ({tokens:,} tokens): {format_cost(cost)}{C.RESET}")
-            else:
-                # Unrecognized slash command — don't ship it to the LLM.
-                cprint(f"  {C.RED}Unknown command: {cmd}{C.RESET}")
-                _show_matches(cmd)
-            continue
-
-        # /editor fell through — prompt already set
-        if prompt.startswith("/editor") and not prompt.startswith("/editor "):
-            continue  # already handled above
-
-        # CQ-3: Expand @file references in prompt
-        prompt = _expand_file_refs(prompt)
-
-        # Regular prompt — run agent
-        cfg = registry.get_active()
-        model_str = cfg.model if cfg else "none"
-
-        start_time = time.time()
-        step = agent.step(prompt)
-        elapsed = time.time() - start_time
-
-        # CQ-11: Show thinking blocks if enabled
-        if show_thinking and step.response.text:
-            import re as _re
-            thinking_match = _re.search(r'<think(?:ing)?>(.*?)</think(?:ing)?>', step.response.text, _re.DOTALL)
-            if thinking_match:
-                thought_text = thinking_match.group(1).strip()
-                cprint(f"\n  {C.BORDER}╭── {C.YELLOW}💭 Thinking ({elapsed:.1f}s){C.RESET}{C.BORDER} {'─' * 50}╮{C.RESET}")
-                for tl in thought_text.splitlines()[:15]:
-                    cprint(f"  {C.BORDER}│{C.RESET}  {C.ITALIC}{C.DIM}{tl}{C.RESET}")
-                if len(thought_text.splitlines()) > 15:
-                    cprint(f"  {C.BORDER}│{C.RESET}  {C.DIM}... {len(thought_text.splitlines()) - 15} more lines{C.RESET}")
-                cprint(f"  {C.BORDER}╰{'─' * 72}╯{C.RESET}")
-
-        # Answer — clean markdown style
-        cprint()
-        _print_answer(step.response.text)
-
-        # CQ-8: Per-turn cost + token display
-        cost = estimate_cost(model_str, step.tokens)
-        cost_str = f" · {C.NEON_GREEN}${cost:.4f}{C.RESET}" if cost > 0 else ""
-        cprint(f"  {C.DIM}{step.tokens:,} tok · {elapsed:.1f}s{C.RESET}{cost_str}")
-
-        # Status + bottom bar
-        bottom_bar(cfg.kind if cfg else "unknown", model_str, tokens=step.tokens, tool_count=len(step.tool_actions), elapsed_s=elapsed, cost_usd=cost)
+            from jebat_cli_new.load_jebat import latest_release, update_summary
+
+            summary = update_summary(release=latest_release(allow_network=True))
+            if summary["update_available"]:
+                release = summary["release"] or {}
+                print(
+                    f"  Update available: {summary['current']} -> {summary['latest']}"
+                    + (f" ({release['url']})" if release.get("url") else "")
+                    + ". Run: jebat load-jebat"
+                )
+        except Exception:
+            pass  # a notice is a convenience; its failure is not the session's
+
+    threading.Thread(target=check, name="update-check", daemon=True).start()
+
+
+# The interactive console lives in repl_console.py (see its docstring
+# for how the ~60 module names are shimmed). Re-exported for callers.
+from jebat_cli_new.repl_console import repl  # noqa: E402,F401
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -4484,6 +3602,13 @@ def _run_one_shot(ns, registry, taskdb, skills, prompt, cfg):
         agent.thinking_level = ns.thinking
     if ns.role_models:
         agent.role_models = ns.role_models
+        # The run's model is the "default" role: an explicit --smol/--slow/...
+        # override applies to this run, so --role picks and the flags tune.
+        chosen = ns.role_models.get(getattr(ns, "role", None) or "default")
+        if not chosen and getattr(ns, "role", None) in ns.role_models:
+            chosen = ns.role_models[ns.role]
+        if chosen:
+            ns.model = chosen
 
     if ns.mode != "json" and not getattr(ns, "quiet", False) and CHROME_IS_TTY:
         cfg_kind = cfg.kind if cfg else "none"
@@ -4570,6 +3695,12 @@ def main():
         from jebat_cli_new.rpc import run_rpc
 
         return run_rpc(ns)
+
+    # ACP (Agent Client Protocol) also owns stdio: an editor hosts us.
+    if ns.mode == "acp" or ns.command == "acp":
+        from jebat_cli_new.acp import run_acp
+
+        return run_acp(ns)
 
     # A bare prompt or an explicit one-shot is handled before subcommand
     # dispatch so `jebat -p "..."`, `--mode json` and `jebat "..."` all work.
@@ -4983,4 +4114,11 @@ if __name__ == "__main__":
     # agentix, config, tools); None from REPL paths means success.
     raise SystemExit(main())
 
+# Every module-level name exists now: seed repl_console's shims so
+# patch.object and hosts can target them before the first repl() call.
+try:
+    from jebat_cli_new import repl_console as _repl_console
 
+    _repl_console._bind()
+except Exception:
+    pass
