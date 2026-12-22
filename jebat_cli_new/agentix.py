@@ -32,6 +32,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import os
 import sys
 import time
 import uuid
@@ -336,6 +337,8 @@ def _deploy_mcp(sol: Path) -> str:
 
 
 def _deploy_vps(sol: Path, host: str) -> str:
+    if not host:
+        raise SystemExit("vps deploy needs --host or JEBAT_VPS_HOST")
     info = _build(sol)
     remote = f"/var/www/jebat-core/agentix/{info['name']}"
     cmd = ["scp", "-r", str(sol.resolve()), f"root@{host}:{remote}"]
@@ -711,7 +714,7 @@ def run_agentix_command(tokens: Sequence[str]) -> int:
     deploy = sub.add_parser("deploy", help="Deploy a built solution")
     deploy.add_argument("path")
     deploy.add_argument("--target", choices=["local", "mcp", "vps"], default="local")
-    deploy.add_argument("--host", default="<JEBAT_MODEL_HOST>", help="VPS host for --target vps")
+    deploy.add_argument("--host", default=os.environ.get("JEBAT_VPS_HOST", ""), help="VPS host for --target vps (or set JEBAT_VPS_HOST)")
 
     status = sub.add_parser("status", help="Show solution/registry status")
     status.add_argument("path", nargs="?", help="optional solution directory")
