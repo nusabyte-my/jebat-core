@@ -37,14 +37,13 @@ def test_default_banner_is_the_pixel_identity():
     out = _capture(lambda: theme.banner(version="9.2.0"))
     assert "Welcome to Nusabyte" in out
     assert "CLI Version 9.2.0" in out
-    # block-letter wordmark and the Nusabyte mark, side by side
-    assert "██████" in out
+    # block-letter wordmark and the half-block Nusabyte mark, side by side
+    assert "██╗" in out, "expected the block JEBAT wordmark"
+    assert "▀" in out or "▄" in out, "expected the half-block Nusabyte mark"
     assert "⌜" in out and "⌝" in out and "⌞" in out and "⌟" in out
-    # not the six-row ANSI-shadow wordmark
-    assert "╔" not in out
-    # never wider than the terminal
+    # never wider than a conservative 80-column terminal
     for line in out.splitlines():
-        assert len(theme._clean(line)) <= 80
+        assert len(theme._clean(line)) <= 80, line
 
 
 def test_welcome_card_style():

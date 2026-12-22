@@ -329,30 +329,23 @@ def banner(subtitle=None, version=None, style: str = "auto", animate: bool = Fal
 
 # ─── Pixel banner: block JEBAT + the Nusabyte mark ───────────────
 
-_PIXEL_LETTERS = {
-    "J": ("██████", "    ██", "    ██", "    ██", "██  ██", "██████"),
-    "E": ("██████", "██    ", "█████ ", "██    ", "██    ", "██████"),
-    "B": ("█████ ", "██  ██", "█████ ", "██  ██", "██  ██", "█████ "),
-    "A": (" ████ ", "██  ██", "██████", "██  ██", "██  ██", "██  ██"),
-    "T": ("██████", "  ██  ", "  ██  ", "  ██  ", "  ██  ", "  ██  "),
-}
+# The wordmark is the ANSI Shadow JEBAT above: 3D block letters with a
+# crisp lower-right shadow, the classic terminal splash look.
+_PIXEL_WORDMARK = _WORDMARK
 
-_PIXEL_WORDMARK = tuple(
-    " ".join(_PIXEL_LETTERS[c][row] for c in "JEBAT") for row in range(6)
-)
-
-# The Nusabyte mark: the folded paper-plane from the logo, in blocks.
-# Hand-drawn from assets/nusabyte-logo-reversed.png: nose pointing down,
-# two wings up-left and up-right, a fold between them.
+# The Nusabyte mark, rendered from assets/nusabyte-logo-reversed.png with
+# HALF-BLOCK characters (▀▄█): each cell packs two pixel rows, so the thin
+# outline of the folded paper-plane survives at terminal resolution.
 _NUSABYTE_MARK = (
-    "       ████████████",
-    "     ██████████ ████",
-    "   ██████████  ████",
-    "    ████████  ████",
-    "      ██████  ████",
-    "        ████ ████",
-    "          █████",
-    "           ███",
+    "           ▄▄▄▄▄▄██████▄",
+    " ▄▄▄▄████▀▀▀▀▀▀▀       █",
+    "██▀    ▄▄▄▄▄▄▄███▀▄   ██",
+    " ▀▀████▀▀▀▀▀    ▄█▀  ██▀",
+    "     ▀▀▀██▄▄   ▄██  ██▀",
+    "          ██▄  ██  ▄█▀",
+    "           ▀████  ▄█▀",
+    "            ▀██▀ ▄██",
+    "              ██▄█▀",
 )
 
 
@@ -369,7 +362,8 @@ def _pixel_banner(width: int, version) -> None:
     height = max(len(left), len(right))
     gap = 5
     block_w = left_w + gap + right_w
-    if width < block_w + 8:
+    # The bracket row is indent + block_w + 4 wide, with at least 2 of indent.
+    if width < block_w + 6:
         _identity_header(width, version)
         return
 
@@ -380,7 +374,7 @@ def _pixel_banner(width: int, version) -> None:
         return [r.ljust(w) for r in padded]
 
     left, right = align(left, left_w), align(right, right_w)
-    indent = " " * max(2, (width - block_w) // 2)
+    indent = " " * max(2, (width - (block_w + 4)) // 2)
     dim, reset = (C.DIM, C.RESET) if USE_COLOR else ("", "")
     border = C.BORDER if USE_COLOR else ""
 
