@@ -59,7 +59,7 @@
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "typedoc": "^0.25.0",
-    "happy-dom": "^13.0.0"
+    "happy-dom": "^21.0.4"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0"
