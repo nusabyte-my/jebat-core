@@ -342,14 +342,17 @@ _PIXEL_WORDMARK = tuple(
 )
 
 # The Nusabyte mark: the folded paper-plane from the logo, in blocks.
+# Hand-drawn from assets/nusabyte-logo-reversed.png: nose pointing down,
+# two wings up-left and up-right, a fold between them.
 _NUSABYTE_MARK = (
-    "████████████",
-    " ██       ██",
-    "  ██  ██   ██",
-    "   ██ ██    ██",
-    "    ███      ██",
-    "     ██       ██",
-    "      █        ██",
+    "       ████████████",
+    "     ██████████ ████",
+    "   ██████████  ████",
+    "    ████████  ████",
+    "      ██████  ████",
+    "        ████ ████",
+    "          █████",
+    "           ███",
 )
 
 
