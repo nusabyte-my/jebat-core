@@ -203,6 +203,8 @@ jebat-core/
 # But keep core system files (root only)
 !/docs/*.md
 !/README.md
+!/CHANGELOG.md
+!assets/fonts/LICENSES.md
 !/AGENTS.md
 !/IDENTITY.md
 !/SOUL.md

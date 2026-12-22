@@ -1,11 +1,10 @@
-# JEBAT v9.0.1 — Sovereign Agent OS & Agent Workstation
+# JEBAT v9.1.0 — Sovereign Agent OS & Agent Workstation
 
-![Version](https://img.shields.io/badge/version-v9.0.1--stable-10b981?style=flat-square)
+![Version](https://img.shields.io/badge/version-v9.1.0--stable-10b981?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-71717a?style=flat-square)
 ![Python](https://img.shields.io/badge/python-%3E%3D3.11-10b981?style=flat-square)
-![npm](https://img.shields.io/badge/npm-%40nusabyte%2Fjebat%409.0.1-10b981?style=flat-square)
+![npm](https://img.shields.io/badge/npm-%40nusabyte%2Fjebat%409.1.0-10b981?style=flat-square)
 ![MCP](https://img.shields.io/badge/MCP-native-8b5cf6?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-847%20passing-10b981?style=flat-square)
 
 > **Sovereign execution, private memory, and audited intelligence.**
 
@@ -33,7 +32,7 @@ npx @nusabyte/jebat webui            # WebUI at http://127.0.0.1:8787/webui/
 ```bash
 git clone https://github.com/nusabyte-my/jebat-core.git
 cd jebat-core
-curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash
+bash install.sh
 jebat repl
 ```
 
@@ -46,14 +45,16 @@ The installer provisions Python, a venv and the `jebat` launcher in `~/.local` (
 | **Safety** | Three tiers -- `auto` runs, `confirm` asks, `dangerous` refuses -- enforced at the MCP gate and the CLI |
 | **Ledger** | Every tool call recorded in a hash-chained, tamper-evident ledger you can inspect and verify |
 | **One REPL** | `jebat repl` -- agent loop + shell; slash commands are a registry, not hardcoded |
-| **Agentix** | Solution lifecycle: `create` → `build` → `eval` → `deploy` → `run`, with teams and parallel runs |
+| **Agentix** | Solution lifecycle: `create` -> `build` -> `eval` -> `deploy` -> `run`, with teams and parallel runs |
 | **MCP both ways** | The server exposes every registered tool over stdio or stateless Streamable HTTP (`/mcp`); the client calls other MCP servers as native tools |
 | **Memory** | 6-type eternal memory (working, episodic, semantic, procedural, emotional, prospective), heat-scored, in your own SQLite |
 | **autoMimpi / SelfLearn** | Dream-cycle consolidation of session traces; per-project adaptation without cross-contamination |
-| **Providers** | 16 registered backends, OpenAI-compatible, with explicit key resolution (`key` / `env` / `store`) |
+| **Providers** | OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama, llama.cpp, 9Router, and custom OpenAI-compatible backends, with explicit key resolution (`key` / `env` / `store`) |
 | **Air-gap** | Local models, self-hosted deploy (local, Docker, VPS), E2EE gateway holding the keys |
-| **Domain suites** | Game Studio (`game_build`, `game_playtest`, `game_balance`), Design (`design_antislop_check`, `design_visual_critique`) and Cybersecurity (`pentest_scan`, `sec_scan`, `sec_sbom`) as first-class tools |
-| **WebUI** | Next.js dashboard (`webui/`) across chat, missions, memories, agents, analytics, channels, settings, plus the studio pages |
+| **Domain suites** | Game Studio (`game_build`, `game_playtest`, `game_balance`, `game_spec`, `game_design_audit`), Design (`design_antislop_check`, `design_visual_critique`, `design_visual_qa`) and Cybersecurity (`pentest_scan`, `pentest_orchestrate`, `sec_scan`, `sec_sbom`) as first-class tools |
+| **Workbench** | Parallel git worktrees per task, a rebase-and-verify merge queue, shared sessions and bots |
+| **Harness** | Governed autonomy loop with least-privilege roles, machine-verifiable gates and the hash-chained ledger; its WebUI at `/nv/` (`jebat harness serve`) |
+| **WebUI** | Next.js dashboard (`webui/`) plus the harness UI |
 
 ## MCP
 
@@ -66,7 +67,7 @@ jebat mcp serve --transport stdio     # serve for an IDE
 JEBAT_MCP_TOOLS_ALLOW=file_read,grep jebat mcp serve --transport stdio  # narrow the allowlist
 ```
 
-A `tools/call` walks one governed path: allowlist → gate (`safety_tier`) → execution → hash-chained ledger. Confirm and dangerous tools return `approval_required` with the exact arguments instead of running. For a remote deployment, put authentication in front of the HTTP transport (`JEBAT_API_KEY`) and never expose it unauthenticated.
+A `tools/call` walks one governed path: allowlist -> gate (`safety_tier`) -> execution -> hash-chained ledger. Confirm and dangerous tools return `approval_required` with the exact arguments instead of running. For a remote deployment, put authentication in front of the HTTP transport (`JEBAT_API_KEY`) and never expose it unauthenticated.
 
 Full setup: [MCP.md](MCP.md) and [WORKSTATION_MCP_GUIDE.md](WORKSTATION_MCP_GUIDE.md).
 
@@ -77,25 +78,18 @@ jebat repl                          # interactive console (/ for the palette)
 jebat chat "..." | code "..." | agent "..."
 jebat workflow list                 # 9 operator playbooks
 jebat learning analyze|advise|dream|status|search|feedback
-jebat memory store|search|stats
-jebat file read|write|patch|search|undo|tree
-jebat tools list|inspect
+jebat wiki list|search|show
+jebat tools list                    # the tool catalog
 jebat agentix create|build|eval|deploy|run|team|runs|doctor
+jebat workbench --help              # parallel worktrees and the merge queue
+jebat harness serve                 # governed autonomy loop, /nv/ WebUI
+jebat provider add|list             # provider configuration
+jebat mcp serve|pair|ide-config
 jebat config import -s omp|opencode|claude
 jebat doctor                        # registry/build/budget checks
 ```
 
 The REPL is the primary surface: `/help`, `/tool list`, `/resume <id>`, `/compact`, `/safety auto|confirm|dangerous`, `@FILE` to attach, `!COMMAND` to run a shell command into context.
-
-## Platform Suite
-
-Five products sharing one memory layer and MCP bus: **JEBAT Core** (the engine), **Sahabat** (companion -- briefing, meetings), **Keris** (pentest orchestrator), **Pandai** (skills, code tools), **Perisai** (multi-channel bots -- Telegram, Discord, Slack, Signal, Matrix, WhatsApp).
-
-```bash
-jebat keris scan example.com --profile quick     # quick | standard | full | vuln
-jebat nexus list|add|send|broadcast|health|stats
-jebat companion chat|briefing|meeting|stats
-```
 
 ## Configuration
 
@@ -105,8 +99,8 @@ jebat companion chat|briefing|meeting|stats
 llm:
   provider: ollama
   model: qwen2.5-coder:7b
-  api_base: https://jebat.online/ollama
-  fallback_providers: [openai, anthropic, openrouter, groq]
+  api_base: http://127.0.0.1:11434
+  fallback_providers: [openai, anthropic, openrouter]
 safety:
   default_tier: confirm
   sandbox_restricted: true
@@ -115,7 +109,7 @@ agent:
   stream_tokens: true
 ```
 
-The install seeds **JEBAT Online** (`https://jebat.online/v1`, OpenAI-compatible) as the active default; local Ollama is registered but inactive. Switch with `/provider <id>`. Public services at [jebat.online](https://jebat.online): `/api/status`, `/swagger`, `/openapi.json`, `/webui/`.
+The installer seeds a local unified router (`http://127.0.0.1:8000/v1`) as the active provider, registers local Ollama (`http://127.0.0.1:11434`) as inactive, and adds the JEBAT Online MCP endpoint. Switch with `/provider <id>`. Public services at [jebat.online](https://jebat.online): `/api/status`, `/swagger`, `/openapi.json`, `/webui/`.
 
 ## Architecture
 
@@ -124,14 +118,15 @@ jebat/
   core/          agent loop, orchestrator, delegation
   mcp/           one package, both directions: server, client, transport, prompts, resources
   repl/          the single REPL: loop, ui, commands, wordmark, palette, cards, picker
-  features/      capability suites (game_studio, security, companion, sentinel, nexus, image_gen, ...)
+  features/      capability suites (game_studio, security, pentest, sentinel, memory, wiki, ...)
   llm/           multi-provider routing
   services/      API + WebUI (FastAPI + Next.js dashboard)
-  harness/       hash-chained evidence ledger, sessions
+  harness/       governed autonomy loop, hash-chained evidence ledger, sessions
+  workbench/     parallel git worktrees and the merge queue
   orchestration/ DAG workflow engine
   multitenancy/  tenant isolation
 jebat_cli_new/   the CLI entry point (`jebat`), Agentix and its specialist catalog
-webui/           Next.js 15 dashboard
+webui/           Next.js dashboard
 ```
 
 ## Security
@@ -146,7 +141,7 @@ webui/           Next.js 15 dashboard
 ## Development
 
 ```bash
-.venv/bin/python -m pytest tests -q        # 784 passed, 5 skipped
+.venv/bin/python -m pytest tests -q
 ```
 
 Platform support: macOS, Linux, Windows (PowerShell/CMD/Git Bash), WSL2.
@@ -158,9 +153,10 @@ Platform support: macOS, Linux, Windows (PowerShell/CMD/Git Bash), WSL2.
 - [docs/JEBAT_WORKFLOWS.md](docs/JEBAT_WORKFLOWS.md) -- operating workflows and the learning lifecycle
 - [docs/LLAMACPP_VPS_DEPLOYMENT.md](docs/LLAMACPP_VPS_DEPLOYMENT.md) -- inference deployment runbook
 - [jebat_cli_new/README.md](jebat_cli_new/README.md) -- CLI quick reference
+- [CHANGELOG.md](CHANGELOG.md) -- release notes
 
 ## License
 
-MIT. Developed and maintained by **NusaByte** (Shaidan Shaari / humm1ngb1rd).
+MIT. Developed and maintained by **NusaByte IT Solutions** ([nusabyte-my](https://github.com/nusabyte-my)).
 
 🗡️ **JEBAT** -- *Because warriors remember everything that matters.*

@@ -1,6 +1,6 @@
 {
   "name": "@nusabyte/jebat",
-  "version": "9.0.1",
+  "version": "9.1.0",
   "mcpName": "io.github.nusabyte-my/jebat-core",
   "description": "npm launcher for JEBAT, a self-hosted agent runtime and MCP server that holds risky tool calls for approval.",
   "type": "module",

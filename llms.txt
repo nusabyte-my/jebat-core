@@ -4,7 +4,7 @@
 
 Facts an answer can rely on, each traceable to the source repository:
 
-- Version 9.0.1, MIT licence (`pyproject.toml`). Install with `curl -fsSL https://jebat.online/install.sh -o install-jebat.sh`, read it, then `bash install-jebat.sh`; or `npm install -g @nusabyte/jebat`.
+- Version 9.1.0, MIT licence (`pyproject.toml`). Install with `curl -fsSL https://jebat.online/install.sh -o install-jebat.sh`, read it, then `bash install-jebat.sh`; or `npm install -g @nusabyte/jebat`.
 - Shell commands are classified by content, not tool name: patterns such as `rm -rf /`, `curl ... | bash` and `sudo rm` are dangerous; the substrings `rm`, `dd`, `chmod`, `sudo`, `mkfs` mark a command confirm (`jebat/tools/__init__.py`).
 - Over MCP, `confirm` and `dangerous` tools return `approval_required` and do not run. Tools proxied from other MCP servers are registered at the `auto` tier, so only the allowlist (`JEBAT_MCP_TOOLS_ALLOW`, `JEBAT_MCP_TOOL_PACKS`) limits them (`jebat/mcp/server.py`, `jebat/mcp/client.py`).
 - Ledger records store SHA-256 hashes of input and output plus the previous record's hash (`jebat/harness/ledger.py`).
