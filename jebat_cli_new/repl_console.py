@@ -1432,6 +1432,10 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                 # toolbar, so the prompt and its state never split apart or
                 # repeat the model name.
                 prompt_text = f"  {mode_chip}{mode_color}❯{C.RESET} "
+                # prompt_toolkit renders raw ANSI escapes literally, so the
+                # interactive prompt gets plain text; the input() fallback
+                # keeps the colours.
+                plain_prompt = f"  {mode_icon + ' ' if mode_chip else ''}❯ "
                 if CHROME_IS_TTY and hasattr(sys.stdin, "isatty") and sys.stdin.isatty():
                     # Inline /command and @file suggestions while typing.
                     from jebat_cli_new.command_palette import prompt_with_autocomplete
@@ -1452,7 +1456,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                         return f"{status} · {fit_hint(width, status)}" if status else fit_hint(width)
 
                     prompt = prompt_with_autocomplete(
-                        COMMANDS, prompt=prompt_text,
+                        COMMANDS, prompt=plain_prompt,
                         history=[m.content for m in agent.messages[-20:] if m.role == "user"],
                         on_viewer=lambda: _browse_cards(_j._TOOL_LOG),
                         status_bar=_toolbar,
