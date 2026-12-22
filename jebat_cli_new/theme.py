@@ -282,14 +282,13 @@ def boot_animation(rows=None, steps: int = 6, delay: float = 0.04) -> None:
 def banner(subtitle=None, version=None, style: str = "auto", animate: bool = False):
     """JEBAT banner.
 
-    style: "card"/"auto" (default) print a small welcome card — name,
-    version, NUSABYTE attribution and the provider line, no ASCII art;
-    "art" shows the six-row wordmark centered; "compact" is the one-line
-    identity header; "plain" prints just the name; "none" prints nothing.
+    style: "pixel"/"auto" (default) print the block JEBAT wordmark beside the
+    Nusabyte mark, framed by corner brackets; "card" a small bordered welcome
+    card; "art" the six-row ANSI-shadow wordmark centered; "compact" the
+    one-line identity header; "plain" just the name; "none" nothing.
 
-    The welcome card is the default because the wordmark is beautiful but
-    pushed the prompt half a screen down on every start. /banner art brings
-    it back.
+    The pixel banner is the default: it is the identity at a glance (JEBAT,
+    the Nusabyte mark, the version) without filling the screen.
 
     A terminal cannot render a PNG logo, so Nusabyte is a text wordmark
     plus its site; the image assets stay for the WebUI and dashboard.
@@ -305,7 +304,11 @@ def banner(subtitle=None, version=None, style: str = "auto", animate: bool = Fal
         _art_tail(width, version, subtitle)
         print()
         return
-    if style in ("auto", "card"):
+    if style in ("auto", "pixel"):
+        _pixel_banner(width, version)
+        print()
+        return
+    if style == "card":
         _welcome_card(width, version, subtitle)
         print()
         return
@@ -322,6 +325,76 @@ def banner(subtitle=None, version=None, style: str = "auto", animate: bool = Fal
     print(f"  {dim}{line}{reset}")
     _brand_line(width)
     print()
+
+
+# ─── Pixel banner: block JEBAT + the Nusabyte mark ───────────────
+
+_PIXEL_LETTERS = {
+    "J": ("██████", "    ██", "    ██", "    ██", "██  ██", "██████"),
+    "E": ("██████", "██    ", "█████ ", "██    ", "██    ", "██████"),
+    "B": ("█████ ", "██  ██", "█████ ", "██  ██", "██  ██", "█████ "),
+    "A": (" ████ ", "██  ██", "██████", "██  ██", "██  ██", "██  ██"),
+    "T": ("██████", "  ██  ", "  ██  ", "  ██  ", "  ██  ", "  ██  "),
+}
+
+_PIXEL_WORDMARK = tuple(
+    " ".join(_PIXEL_LETTERS[c][row] for c in "JEBAT") for row in range(6)
+)
+
+# The Nusabyte mark: the folded paper-plane from the logo, in blocks.
+_NUSABYTE_MARK = (
+    "████████████",
+    " ██       ██",
+    "  ██  ██   ██",
+    "   ██ ██    ██",
+    "    ███      ██",
+    "     ██       ██",
+    "      █        ██",
+)
+
+
+def _pixel_banner(width: int, version) -> None:
+    """Block JEBAT beside the Nusabyte mark, inside corner brackets.
+
+    Two columns of block art, vertically aligned, with the welcome line
+    above and the version below -- the identity at a glance. Falls back to
+    the one-line header when the terminal is too narrow for the art.
+    """
+    left, right = list(_PIXEL_WORDMARK), list(_NUSABYTE_MARK)
+    left_w = max(len(r) for r in left)
+    right_w = max(len(r) for r in right)
+    height = max(len(left), len(right))
+    gap = 5
+    block_w = left_w + gap + right_w
+    if width < block_w + 8:
+        _identity_header(width, version)
+        return
+
+    def align(rows, w):
+        top = (height - len(rows)) // 2
+        padded = [""] * top + list(rows)
+        padded += [""] * (height - len(padded))
+        return [r.ljust(w) for r in padded]
+
+    left, right = align(left, left_w), align(right, right_w)
+    indent = " " * max(2, (width - block_w) // 2)
+    dim, reset = (C.DIM, C.RESET) if USE_COLOR else ("", "")
+    border = C.BORDER if USE_COLOR else ""
+
+    print(f"{indent}{border}⌜{' ' * (block_w + 2)}⌝{reset}")
+    print(f"{indent}  {dim}Welcome to Nusabyte{reset}")
+    last = max(1, height - 1)
+    for i in range(height):
+        if USE_COLOR:
+            lcol = _lerp256(_MARK_TOP, _MARK_BOTTOM, i / last)
+            rcol = _lerp256(_MARK_BOTTOM, _MARK_TOP, i / last)
+            lrow = f"\033[38;5;{lcol}m\033[1m{left[i]}\033[0m"
+            rrow = f"\033[38;5;{rcol}m\033[1m{right[i]}\033[0m"
+        else:
+            lrow, rrow = left[i], right[i]
+        print(f"{indent}  {lrow}{' ' * gap}{rrow}")
+    print(f"{indent}  {dim}CLI Version {version}{reset}" if version else "")
+    print(f"{indent}{border}⌞{' ' * (block_w + 2)}⌟{reset}")
 
 
 def _welcome_card(width: int, version, subtitle) -> None:
