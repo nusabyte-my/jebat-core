@@ -139,7 +139,8 @@ class ReplState:
 def _cmd_exit(st: "ReplState") -> str | None:
     """/exit /quit /q"""
     if st.agent.messages and st.persist_session:
-        _save_session_history(st.agent.messages, st.taskdb)
+        active = st.registry.get_active()
+        _save_session_history(st.agent.messages, st.taskdb, model=(active.model if active else ""))
     cprint(f"\n  {C.DIM}Goodbye. 👋{C.RESET}\n")
     return "exit"
 
@@ -173,6 +174,17 @@ def _cmd_help(st: "ReplState") -> str | None:
 
 def _cmd_clear(st: "ReplState") -> str | None:
     """/clear"""
+    # Wiping the conversation is destructive (and unrecoverable unless a
+    # checkpoint covers it), so ask first when there is something to lose.
+    if st.agent.messages:
+        try:
+            answer = input(f"  {C.DIM}Clear {len(st.agent.messages)} messages? [y/N]:{C.RESET} ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return None
+        if answer not in ("y", "yes"):
+            cprint(f"  {C.DIM}Kept.{C.RESET}")
+            return None
     os.system("cls" if os.name == "nt" else "clear")
     st.agent.messages.clear()
     cprint(f"  {C.GREEN}Screen cleared.{C.RESET}")
@@ -733,6 +745,12 @@ def _cmd_status(st: "ReplState") -> str | None:
     cprint(f"    {C.CYAN}Ghost{C.RESET}     { 'ON' if st.agent.ghost_mode else 'OFF'}")
     cprint(f"    {C.CYAN}Plan{C.RESET}      { 'ON' if st.agent.plan_first else 'OFF'}")
     cprint(f"    {C.CYAN}Verbose{C.RESET}   { 'ON' if st.agent.verbose else 'OFF'}")
+    from jebat_cli_new import desktop_bridge
+
+    desktop = (f"{C.GREEN}ON{C.RESET}  {C.DIM}DeskDive computer use{C.RESET}"
+               if desktop_bridge.available()
+               else f"{C.DIM}off  (install DeskDive for computer use){C.RESET}")
+    cprint(f"    {C.CYAN}Desktop{C.RESET}   {desktop}")
 
     return None
 
@@ -907,7 +925,7 @@ def _cmd_delegate(st: "ReplState") -> str | None:
             cprint(f"  {profile['icon']} Delegating to {agent_name}..."
                    + (f" {C.DIM}(isolated worktree){C.RESET}" if isolate else ""))
             result = _delegate_to_agent(agent_name, task.strip(), st.registry, st.taskdb, st.skills,
-                                        isolate=isolate)
+                                        isolate=isolate, parent=st.agent)
             _print_answer(result)
         else:
             cprint(f"  {C.RED}Unknown agent: {agent_name}{C.RESET}")
@@ -1201,10 +1219,19 @@ def _cmd_resume(st: "ReplState") -> str | None:
     picked = load_by_id(arg)
     if picked:
         path, saved = picked
+        from jebat_cli_new.resume import model_of
+
         st.agent.messages = [
             AgentMessage(role=message["role"], content=message.get("content", ""))
             for message in saved
         ]
+        # Come back on the model the session ran with, when it recorded one.
+        model = model_of(path)
+        active = st.registry.get_active()
+        if model and active and active.model != model:
+            active.model = model
+            st.registry.save()
+            cprint(f"  {C.DIM}Model restored: {model}{C.RESET}")
         cprint(f"  {C.GREEN}✓{C.RESET} Resumed {path.name} ({len(saved)} messages)")
 
     return None
@@ -1454,6 +1481,36 @@ def _review_plan(agent, prompt: str) -> str | None:
     return (f"{prompt}\n\nFollow this approved plan:\n{plan}")
 
 
+def _arg_completers(registry) -> dict:
+    """Per-command argument completion for the prompt.
+
+    Only sources that are already in memory: the active provider's models
+    (curated, no network) and the agent profiles. Completing `/model` with
+    a live fetch would block the keystroke, so it isn't done.
+    """
+    def models():
+        cfg = registry.get_active()
+        if not cfg:
+            return []
+        rows = _get_models_for_provider(cfg.kind)
+        return [r[0] for r in rows] + ["list"]
+
+    def themes():
+        from jebat_cli_new import theme as _theme
+
+        return _theme.theme_names()
+
+    return {
+        "/model": models,
+        "/delegate": lambda: sorted(AGENT_PROFILES),
+        "/themes": themes,
+        "/skin": themes,
+        "/banner": lambda: ["compact", "art", "card", "plain", "none"],
+        "/tool": lambda: ["list", "log", "open"],
+        "/tools": lambda: ["list", "log", "open"],
+    }
+
+
 def repl(*args, **kwargs):
     """Public entry: bind live names, then run the console."""
     _bind()
@@ -1590,6 +1647,12 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                         # The hint shows only for a new conversation, so an
                         # expert isn't paying for it every prompt.
                         status = _render_status(status_state).strip()
+                        turn_started = getattr(agent, "_turn_started", None)
+                        if turn_started:
+                            # A turn is running (the prompt is not drawn then,
+                            # but the toolbar is), so show live elapsed time.
+                            elapsed = int(time.time() - turn_started)
+                            status = f"{status} │ ⏱ {elapsed}s".strip(" │")
                         if agent.messages:
                             return status
                         try:
@@ -1603,6 +1666,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                         history=[m.content for m in agent.messages[-20:] if m.role == "user"],
                         on_viewer=lambda: _browse_cards(_j._TOOL_LOG),
                         status_bar=_toolbar,
+                        arg_completers=_arg_completers(registry),
                     ).strip()
                 else:
                     from jebat_cli_new.status_line import print_status
@@ -1618,7 +1682,8 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
             # only cancels the turn -- that handler lives around step().
             # Save session on exit
             if agent.messages:
-                _save_session_history(agent.messages, taskdb)
+                _save_session_history(agent.messages, taskdb,
+                                      model=(registry.get_active().model if registry.get_active() else ""))
                 cprint(f"\n  {C.DIM}Session saved.{C.RESET}")
             cprint(f"\n  {C.DIM}Goodbye. 👋{C.RESET}\n")
             break
@@ -1695,6 +1760,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
             prompt = approved
 
         start_time = time.time()
+        agent._turn_started = start_time
         try:
             if _maybe_auto_compact(agent):
                 cprint(f"  {C.DIM}Context compacted automatically ({len(agent.messages)} messages kept).{C.RESET}")
@@ -1717,6 +1783,8 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
             # Ctrl+C during a run cancels the turn, not the session.
             cprint(f"\n  {C.YELLOW}Cancelled.{C.RESET} {C.DIM}The turn was interrupted; your session is intact.{C.RESET}")
             continue
+        finally:
+            agent._turn_started = None
         elapsed = time.time() - start_time
 
         # CQ-11: Show thinking blocks if enabled

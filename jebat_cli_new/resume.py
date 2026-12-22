@@ -85,3 +85,15 @@ def load_by_id(session_id: str) -> Optional[Tuple[Path, List[Dict[str, str]]]]:
             data = json.loads(f.read_text(encoding="utf-8"))
             return f, [m for m in data if isinstance(m, dict) and "role" in m]
     return None
+
+
+def model_of(path: Path) -> str:
+    """The model a session ran with ("" for older sessions without one)."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    for row in data:
+        if isinstance(row, dict) and row.get("meta") == "model":
+            return str(row.get("model") or "")
+    return ""
