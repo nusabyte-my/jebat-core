@@ -438,6 +438,152 @@
     }
   });
 
+  /* ---------- pentest approvals ---------- */
+  function renderApprovals(data) {
+    const box = $('approvalsList');
+    if (!box) return;
+    box.innerHTML = '';
+    const pending = data.pending || [];
+    if (!pending.length) {
+      const empty = document.createElement('div');
+      empty.className = 'hint';
+      empty.textContent = 'no held actions';
+      box.appendChild(empty);
+      return;
+    }
+    pending.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'approval-row';
+      row.setAttribute('role', 'listitem');
+      row.innerHTML =
+        `<div class="approval-text"><div class="approval-action">${escapeHtml(r.action)}</div>` +
+        `<div class="approval-meta">${escapeHtml(r.target || '—')} · ${escapeHtml(r.id)}</div></div>`;
+      const ok = document.createElement('button');
+      ok.className = 'mini'; ok.textContent = 'approve'; ok.title = 'approve this held action';
+      const no = document.createElement('button');
+      no.className = 'mini'; no.textContent = 'deny'; no.title = 'deny this held action';
+      ok.addEventListener('click', () => decideApproval(r.id, true));
+      no.addEventListener('click', () => decideApproval(r.id, false));
+      row.appendChild(ok); row.appendChild(no);
+      box.appendChild(row);
+    });
+  }
+
+  async function loadApprovals() {
+    try {
+      const data = await api('/api/pentest/approvals');
+      renderApprovals(data);
+      if ((data.pending || []).length) clog(`${data.pending.length} held action(s) awaiting approval`);
+    } catch (err) {
+      const box = $('approvalsList');
+      if (box) box.innerHTML = `<div class="hint">approvals unavailable: ${escapeHtml(short(err.message, 60))}</div>`;
+    }
+  }
+
+  async function decideApproval(id, approved) {
+    try {
+      await api('/api/pentest/approvals/decide', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id, approved})
+      });
+      clog(`approval ${approved ? 'approved' : 'denied'}: ${id}`, 'ok');
+    } catch (err) {
+      clog(`approval failed: ${short(err.message, 60)}`, 'err');
+    }
+    loadApprovals();
+  }
+
+  const approvalsRefresh = $('approvalsRefresh');
+  if (approvalsRefresh) approvalsRefresh.addEventListener('click', loadApprovals);
+
+  /* ---------- pentest runs & schedules ---------- */
+  function renderSchedules(schedules) {
+    const box = $('pentestSchedules');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!schedules.length) {
+      box.innerHTML = '<div class="hint">no schedules</div>';
+      return;
+    }
+    schedules.forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'approval-row';
+      row.setAttribute('role', 'listitem');
+      row.innerHTML =
+        `<div class="approval-text"><div class="approval-action">${escapeHtml(s.target)}</div>` +
+        `<div class="approval-meta">${escapeHtml(s.status)} · every ${escapeHtml(String(s.interval_seconds))}s` +
+        ` · next in ${escapeHtml(String(s.next_in))}s · ticks ${escapeHtml(String(s.ticks))}` +
+        (s.last_status ? ` · last ${escapeHtml(s.last_status)}` : '') + `</div></div>`;
+      const toggle = document.createElement('button');
+      toggle.className = 'mini';
+      toggle.textContent = s.status === 'active' ? 'pause' : 'resume';
+      toggle.addEventListener('click', () => scheduleAction(s.id, s.status === 'active' ? 'pause' : 'resume'));
+      const del = document.createElement('button');
+      del.className = 'mini';
+      del.textContent = 'delete';
+      del.addEventListener('click', () => scheduleAction(s.id, 'delete'));
+      row.appendChild(toggle);
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+
+  function renderRuns(runs) {
+    const box = $('pentestRuns');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!runs.length) {
+      box.innerHTML = '<div class="hint">no runs</div>';
+      return;
+    }
+    runs.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'approval-row';
+      row.setAttribute('role', 'listitem');
+      row.innerHTML =
+        `<div class="approval-text"><div class="approval-action">${escapeHtml(r.target)} · ${escapeHtml(r.status || '')}</div>` +
+        `<div class="approval-meta">${escapeHtml(String(r.id))} · rounds ${escapeHtml(String(r.rounds ?? 0))}` +
+        ` · intents ${escapeHtml(String(r.intents_run ?? 0))}</div></div>`;
+      box.appendChild(row);
+    });
+  }
+
+  async function loadPentest() {
+    try {
+      const [sched, runs, ev] = await Promise.all([
+        api('/api/pentest/schedules'), api('/api/pentest/runs'), api('/api/pentest/evidence')
+      ]);
+      renderSchedules(sched.schedules || []);
+      renderRuns(runs.runs || []);
+      const box = $('pentestEvidence');
+      if (box) box.innerHTML = ev.ok
+        ? `evidence chain OK · ${escapeHtml(String(ev.entries))} entries`
+        : `evidence chain BROKEN at entry ${escapeHtml(String(ev.broken_at))}`;
+    } catch (err) {
+      if ($('pentestSchedules')) $('pentestSchedules').innerHTML = `<div class="hint">pentest unavailable: ${escapeHtml(short(err.message, 60))}</div>`;
+      if ($('pentestRuns')) $('pentestRuns').innerHTML = '';
+    }
+  }
+
+  async function scheduleAction(id, action) {
+    try {
+      await api('/api/pentest/schedules', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id, action})
+      });
+      clog(`schedule ${action}: ${id}`, 'ok');
+    } catch (err) {
+      clog(`schedule ${action} failed: ${short(err.message, 60)}`, 'err');
+    }
+    loadPentest();
+  }
+
+  const pentestRefresh = $('pentestRefresh');
+  if (pentestRefresh) pentestRefresh.addEventListener('click', loadPentest);
+  setInterval(() => {
+    if (document.visibilityState === 'visible') loadPentest();
+  }, 30000);
+
   /* ---------- collapsible panels ---------- */
   document.querySelectorAll('.collapse-toggle[data-target]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -465,6 +611,8 @@
   if (state.token) $('token').value = state.token;
   connectEvents();
   loadTools();
+  loadApprovals();
+  loadPentest();
   refresh();
 
   function renderSessions() {

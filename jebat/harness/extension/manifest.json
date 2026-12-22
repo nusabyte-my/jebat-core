@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "JEBAT Traffic Capture",
+  "version": "0.1.0",
+  "description": "Capture browser requests/responses into JEBAT's pentest traffic log for replay-based retesting.",
+  "permissions": ["debugger", "storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "JEBAT Capture"
+  }
+}

@@ -438,9 +438,9 @@ def agentix_runs(limit: int = 20) -> dict[str, Any]:
 
 def _approvals_path(root: Path) -> Path:
     """The pentest approval queue lives beside the other workspace state."""
-    import os
+    from jebat.features.pentest.approvals import default_path
 
-    return Path(os.environ.get("JEBAT_PENTEST_APPROVALS") or (root / "state" / "pentest-approvals.jsonl"))
+    return default_path(root)
 
 
 class PencakHandler(BaseHTTPRequestHandler):
@@ -636,6 +636,42 @@ class PencakHandler(BaseHTTPRequestHandler):
                 self._json(HTTPStatus.OK, {"request": row})
                 return
             self._json(HTTPStatus.OK, {"pending": queue.pending(), "history": queue.history()[-50:]})
+            return
+        if path == "/api/pentest/runs":
+            if not self._authorized():
+                self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+                return
+            from urllib.parse import parse_qs
+
+            from jebat.features.pentest.run_state import RunStore
+
+            store = RunStore()
+            rid = parse_qs(urlparse(self.path).query).get("id", [""])[0]
+            if rid:
+                try:
+                    self._json(HTTPStatus.OK, {"run": store.load(rid).to_dict()})
+                except (OSError, ValueError) as exc:
+                    self._json(HTTPStatus.NOT_FOUND, {"error": str(exc)})
+                return
+            self._json(HTTPStatus.OK, {"runs": store.list(), "directory": str(store.directory)})
+            return
+        if path == "/api/pentest/schedules":
+            if not self._authorized():
+                self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+                return
+            from jebat.features.pentest.scheduler import ScheduleStore
+
+            store = ScheduleStore()
+            self._json(HTTPStatus.OK, {"schedules": [s.summary() for s in store.list()],
+                                        "directory": str(store.directory)})
+            return
+        if path == "/api/pentest/evidence":
+            if not self._authorized():
+                self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+                return
+            from jebat.features.pentest import evidence
+
+            self._json(HTTPStatus.OK, evidence.verify())
             return
         if path == "/nv" or path.startswith("/nv/"):
             self._serve_static(path[3:] or "/", root=NV_ROOT, csp=NV_CSP)
@@ -880,6 +916,75 @@ class PencakHandler(BaseHTTPRequestHandler):
                 self._json(HTTPStatus.CONFLICT, {"error": "unknown id or already decided"})
                 return
             self._json(HTTPStatus.OK, {"ok": True, "request": queue.get(rid)})
+            return
+        if path == "/api/pentest/schedules":
+            if not self._authorized():
+                self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+                return
+            from jebat.features.pentest.scheduler import ScheduleStore
+
+            body = self._body()
+            action = str(body.get("action", ""))
+            sid = str(body.get("id", ""))
+            if action not in ("pause", "resume", "delete") or not sid:
+                self._json(HTTPStatus.BAD_REQUEST,
+                            {"error": "action (pause|resume|delete) and id required"})
+                return
+            store = ScheduleStore()
+            try:
+                sched = store.load(sid)
+            except (OSError, ValueError) as exc:
+                self._json(HTTPStatus.NOT_FOUND, {"error": str(exc)})
+                return
+            if action == "delete":
+                self._json(HTTPStatus.OK, {"deleted": store.delete(sid)})
+                return
+            sched.status = "paused" if action == "pause" else "active"
+            if action == "resume":
+                sched.next_run_at = 0          # due now
+            sched.updated_at = time.time()
+            store.save(sched)
+            self._json(HTTPStatus.OK, {"schedule": sched.summary()})
+            return
+        if path == "/api/pentest/traffic/ingest":
+            if not self._authorized():
+                self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+                return
+            from jebat.features.pentest.traffic_record import _MAX_BODY, _record, _redact
+
+            body = self._body()
+            raw_entries = body.get("entries")
+            if not isinstance(raw_entries, list):
+                raw_entries = [body] if body.get("url") else []
+            if not raw_entries:
+                self._json(HTTPStatus.BAD_REQUEST, {"error": "entries required"})
+                return
+            log_path = Path(os.environ.get("JEBAT_PENTEST_TRAFFIC_LOG")
+                             or (self.state.root / "state" / "pentest-traffic.jsonl"))
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            recorded = 0
+            for entry in raw_entries[:200]:
+                if not isinstance(entry, dict):
+                    continue
+                url = str(entry.get("url", "")).strip()
+                if not url.startswith(("http://", "https://")):
+                    continue
+                req_headers = {str(k): str(v) for k, v in
+                                (entry.get("request_headers") or {}).items()} \
+                    if isinstance(entry.get("request_headers"), dict) else {}
+                res_headers = {str(k): str(v) for k, v in
+                                (entry.get("response_headers") or {}).items()} \
+                    if isinstance(entry.get("response_headers"), dict) else {}
+                _record({"at": time.time(),
+                         "method": str(entry.get("method", "GET")).upper(), "url": url,
+                         "request_headers": _redact(req_headers),
+                         "request_body": str(entry.get("request_body", ""))[:_MAX_BODY],
+                         "status": entry.get("status"),
+                         "response_headers": _redact(res_headers),
+                         "response_body": str(entry.get("response_body", ""))[:_MAX_BODY]},
+                        log_path)
+                recorded += 1
+            self._json(HTTPStatus.OK, {"recorded": recorded, "log": str(log_path)})
             return
         self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 

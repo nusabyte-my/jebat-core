@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,6 +123,46 @@ def pick_from_list(
 
 def _esc_html(text: str) -> str:
     return (str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def _fuzzy(text: str, query: str) -> bool:
+    """Ordered-subsequence match, so `rcr` finds `repl_console.py`."""
+    pos = 0
+    for ch in query:
+        pos = text.find(ch, pos)
+        if pos < 0:
+            return False
+        pos += 1
+    return True
+
+
+def _project_files(root, limit: int = 400):
+    """Files under root, skipping .git and anything gitignored.
+
+    git ls-files is exact when it works (it already excludes ignored files);
+    outside a repo it falls back to a plain walk with the noisy dirs skipped.
+    """
+    from pathlib import Path
+    import subprocess
+
+    root = Path(root)
+    try:
+        out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"],
+                             cwd=root, capture_output=True, text=True, timeout=5)
+        if out.returncode == 0 and out.stdout.strip():
+            return [root / line for line in out.stdout.splitlines()][:limit]
+    except Exception:
+        pass
+    skip = {".git", "node_modules", ".venv", "__pycache__", ".next", "dist", "build"}
+    files = []
+    for path in root.rglob("*"):
+        if any(part in skip for part in path.parts):
+            continue
+        if path.is_file():
+            files.append(path)
+            if len(files) >= limit:
+                break
+    return files
 
 
 ARGUMENTS = {
@@ -337,6 +378,22 @@ def prompt_with_autocomplete(
                 if name.startswith(text):
                     yield Completion(name, start_position=-len(text))
 
+    class AtFileCompleter(Completer):
+        """Fuzzy, gitignore-aware completion for `@path` mentions."""
+
+        def get_completions(self, document, complete_event):
+            text = document.text_before_cursor
+            token = text.rsplit(" ", 1)[-1]
+            if not token.startswith("@"):
+                return
+            query = token[1:].lower()
+            cwd = Path.cwd()
+            for path in _project_files(cwd, limit=400):
+                rel = path.relative_to(cwd).as_posix()
+                if query and query not in rel.lower() and not _fuzzy(rel.lower(), query):
+                    continue
+                yield Completion("@" + rel, start_position=-len(token))
+
     bindings = KeyBindings()
     if on_viewer is not None:
         @bindings.add("c-o")
@@ -345,8 +402,23 @@ def prompt_with_autocomplete(
             on_viewer()
             event.app.invalidate()
 
+    @bindings.add("c-p")
+    def _palette(event) -> None:
+        # Ctrl+P opens the full palette (opencode's binding). `/` still gives
+        # inline completion while typing; this is the discover-it-all view.
+        # The selection is queued exactly like `/` so the normal dispatcher
+        # runs it -- no second execution path.
+        from jebat_cli_new.command_palette import choose_command
+
+        picked = choose_command(entries)
+        if picked:
+            name, arg = picked
+            event.app.exit(result=name + (f" {arg}" if arg else ""))
+        else:
+            event.app.invalidate()
+
     session = PromptSession(
-        completer=merge_completers([SlashCompleter(), PathCompleter(expanduser=True)]),
+        completer=merge_completers([SlashCompleter(), AtFileCompleter()]),
         complete_while_typing=True,
         history=InMemoryHistory(history or []),
         enable_history_search=True,

@@ -32,6 +32,19 @@ from typing import Any
 import httpx
 from jebat.features.security.outbound import get_validated, validate_outbound_host, validate_outbound_url
 
+
+def _probe_argv(cmd: list[str]) -> list[str]:
+    """Optionally wrap a probe subprocess in the pentest sandbox.
+
+    JEBAT_PENTEST_SANDBOX: unset/off -> unchanged; on -> bwrap when
+    available; required -> fail closed when bwrap is missing.
+    """
+    try:
+        from jebat.features.pentest.sandbox import probe_command
+    except Exception:  # noqa: BLE001 - sandbox is optional
+        return list(cmd)
+    return probe_command(cmd)
+
 # ── Safety Tiers ──────────────────────────────────────────────────────────
 
 class CyberSafetyTier:
@@ -368,7 +381,7 @@ async def nmap_scan(
     
     # Run nmap
     proc = await asyncio.create_subprocess_exec(
-        *cmd,
+        *_probe_argv(cmd),
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
@@ -410,7 +423,7 @@ async def dns_lookup(domain: str, record_type: str = "A") -> list[dict[str, str]
     # Use dig or nslookup
     try:
         proc = await asyncio.create_subprocess_exec(
-            "dig", "+short", domain, record_type,
+            *_probe_argv(["dig", "+short", domain, record_type]),
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
@@ -419,7 +432,7 @@ async def dns_lookup(domain: str, record_type: str = "A") -> list[dict[str, str]
     except FileNotFoundError:
         # Fallback to nslookup
         proc = await asyncio.create_subprocess_exec(
-            "nslookup", "-type=" + record_type, domain,
+            *_probe_argv(["nslookup", "-type=" + record_type, domain]),
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
@@ -593,8 +606,10 @@ async def ssl_check(domain: str, port: int = 443) -> SSLCheck:
     validate_outbound_host(domain)
     try:
         proc = await asyncio.create_subprocess_exec(
-            "openssl", "s_client", "-connect", f"{domain}:{port}",
-            "-servername", domain,
+            *_probe_argv([
+                "openssl", "s_client", "-connect", f"{domain}:{port}",
+                "-servername", domain,
+            ]),
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
@@ -602,7 +617,7 @@ async def ssl_check(domain: str, port: int = 443) -> SSLCheck:
         
         # Extract certificate
         cert_proc = await asyncio.create_subprocess_exec(
-            "openssl", "x509", "-noout", "-text",
+            *_probe_argv(["openssl", "x509", "-noout", "-text"]),
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,

@@ -20,6 +20,22 @@ def _load_registry() -> dict[str, Any]:
     return TOOL_REGISTRY
 
 
+PROMPT_DESC_MAX = 100
+
+
+def _prompt_description(text: str, name: str) -> str:
+    """One line, capped: the prompt inventory lists every tool, so a long
+    description multiplies across the registry and can push the task itself
+    out of the context budget. Full descriptions stay available via
+    shared_tool_definitions() and the tool schema."""
+    desc = (text or "").strip().splitlines()[0] if (text or "").strip() else ""
+    if not desc:
+        return f"Execute the {name} tool."
+    if len(desc) > PROMPT_DESC_MAX:
+        return desc[: PROMPT_DESC_MAX - 1].rstrip() + "…"
+    return desc
+
+
 def shared_tool_definitions() -> list[dict[str, Any]]:
     """Return shared registry tools in the CLI agent's definition format."""
     definitions: list[dict[str, Any]] = []
@@ -45,7 +61,7 @@ def shared_tool_prompt() -> str:
         "Additional JEBAT tools are available by registered name:",
     ]
     for definition in shared_tool_definitions():
-        lines.append(f"- {definition['name']}: {definition['description']}")
+        lines.append(f"- {definition['name']}: {_prompt_description(definition['description'], definition['name'])}")
     return "\n".join(lines)
 
 
