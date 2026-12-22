@@ -449,6 +449,21 @@ HANDLERS.update({
     "job_list": handle_job_list,
 })
 
+
+# ── Computer use (DeskDive over MCP, governed) ─────────────────────────────
+
+def _desktop_handler(name: str):
+    def handle(args: Dict[str, Any]) -> str:
+        from jebat_cli_new import desktop_bridge
+
+        return desktop_bridge.handle_desktop_tool(name, args)
+
+    return handle
+
+
+for _tool in ("desktop_observe", "desktop_act", "desktop_annotate", "desktop_status"):
+    HANDLERS[_tool] = _desktop_handler(_tool)
+
 _JOB_ID_PARAMS = {
     "type": "object",
     "properties": {"id": {"type": "string", "description": "Job id from job_start"}},
@@ -487,6 +502,22 @@ TOOL_DEFINITIONS.extend([
         "parameters": {"type": "object", "properties": {}},
     },
 ])
+
+
+# Computer use: only offered when DeskDive is installed, so the tool list
+# never advertises a capability this machine does not have.
+def _add_desktop_tools():
+    from jebat_cli_new import desktop_bridge
+
+    if not desktop_bridge.available():
+        return
+    existing = {d["name"] for d in TOOL_DEFINITIONS}
+    for schema in desktop_bridge.tool_schemas():
+        if schema["name"] not in existing:
+            TOOL_DEFINITIONS.append(schema)
+
+
+_add_desktop_tools()
 
 
 TOOL_DEFINITIONS.extend([
@@ -670,6 +701,23 @@ def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> st
                 ):
                     return f"Command blocked by safety: staged approval denied for '{stage}'"
             _remember_stage(stage, cmd)
+
+        if name.startswith("desktop_"):
+            # Governed computer use: observing is a read; acting is a write.
+            # DeskDive keeps its own Confirm dialog as the last line of
+            # defense, so this is the first gate, not the only one.
+            from jebat_cli_new import desktop_bridge
+
+            if (desktop_bridge.is_acting(name)
+                    and name not in _ALWAYS_APPROVED
+                    and not command_allowed(f"{name} {json.dumps(arguments, sort_keys=True)}")):
+                preview = json.dumps(arguments, ensure_ascii=False)[:400]
+                verdict = prompt_tool_approval(name, preview,
+                                               command=json.dumps(arguments, sort_keys=True))
+                if verdict == "no":
+                    return f"Desktop action blocked by user ({name})"
+                if verdict == "always":
+                    _ALWAYS_APPROVED.add(name)
 
         if name == "write_file":
             path = arguments.get("path", "")
