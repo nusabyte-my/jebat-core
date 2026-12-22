@@ -3,7 +3,7 @@ import json
 import re
 
 
-def check_gate(gate, result_text, llm=None, findings=None, findings_error=""):
+def check_gate(gate, result_text, llm=None, findings=None, findings_error="", coverage=None):
     """Evaluate one gate. Deterministic kinds first, the LLM judge last.
 
     [findings] (a list of finding dicts, e.g. scanner output) enables the
@@ -13,6 +13,11 @@ def check_gate(gate, result_text, llm=None, findings=None, findings_error=""):
       findings_min_count     at least {count} findings
     A structured gate with no findings supplied fails: absence of evidence
     is never a pass. [findings_error] (why the source failed) is reported.
+
+    [coverage] (a CoverageGraph summary dict) enables the coverage kinds:
+      coverage_min_assets      at least {count} assets recorded
+      coverage_untested_layers at most {max} of {layers} untested (default: all)
+    Without [coverage], the gate loads it from its own {target} and {db}.
     """
     name = gate.get("name", "unnamed")
     kind = gate.get("type", "contains")
@@ -23,6 +28,12 @@ def check_gate(gate, result_text, llm=None, findings=None, findings_error=""):
                 reason += f": {findings_error}"
             return {"name": name, "passed": False, "reason": reason}
         return _check_findings_gate(gate, list(findings))
+    if kind in _COVERAGE_KINDS:
+        summary = coverage if coverage is not None else _load_coverage(gate)
+        if summary is None:
+            return {"name": name, "passed": False,
+                    "reason": "no coverage recorded for the target"}
+        return _check_coverage_gate(gate, summary)
     if kind == "contains":
         passed = gate.get("value", "") in result_text
         return {"name": name, "passed": passed, "reason": f"contains '{gate.get('value')}'"}
@@ -61,6 +72,55 @@ def check_gate(gate, result_text, llm=None, findings=None, findings_error=""):
 
 
 _SEVERITY_ORDER = ("info", "low", "medium", "high", "critical")
+_COVERAGE_KINDS = ("coverage_min_assets", "coverage_untested_layers")
+
+
+def _load_coverage(gate):
+    """Read the gate's target coverage graph, or None when nothing is recorded.
+
+    A gate never creates the database: a missing file means no evidence.
+    """
+    from pathlib import Path
+
+    target = str(gate.get("target", "")).strip()
+    if not target:
+        return None
+    try:
+        from jebat.features.pentest.coverage import CoverageGraph, default_db
+    except Exception:  # noqa: BLE001 - harness can run without the pentest feature
+        return None
+    path = Path(gate.get("db") or default_db(target))
+    if not path.exists():
+        return None
+    graph = CoverageGraph(path)
+    try:
+        return graph.summary(target)
+    finally:
+        graph.close()
+
+
+def _check_coverage_gate(gate, summary):
+    name = gate.get("name", "unnamed")
+    kind = gate.get("type")
+    if kind == "coverage_min_assets":
+        want = int(gate.get("count", 1))
+        have = int(summary.get("assets", 0))
+        return {"name": name, "passed": have >= want,
+                "reason": f"{have} asset(s) >= {want}" if have >= want
+                          else f"only {have} asset(s), need {want}"}
+    if kind == "coverage_untested_layers":
+        limit = int(gate.get("max", 0))
+        layers = gate.get("layers")
+        if layers:
+            tested = set(summary.get("tested_layers") or [])
+            untested = [layer for layer in layers if layer not in tested]
+        else:
+            untested = list(summary.get("untested_layers") or [])
+        return {"name": name, "passed": len(untested) <= limit,
+                "reason": (f"{len(untested)} untested layer(s) <= {limit}"
+                           if len(untested) <= limit else
+                           f"untested: {', '.join(untested) or '?'} (max {limit})")}
+    return {"name": name, "passed": False, "reason": f"unknown coverage gate: {kind}"}
 
 
 def _severity_rank(value) -> int:

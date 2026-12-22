@@ -373,7 +373,7 @@ window.addEventListener('hashchange', syncExperienceToHash);
 const UPDATE_CONTENT = {
   mcp: {
     tag: 'MCP', title: 'One bus for every tool, in both directions.',
-    copy: 'JEBAT 9.1.0 speaks MCP 2024-11-05 through 2026-07-28 (stateless by default): its server exposes every registered tool and the client calls other MCP servers as native tools. Game Studio, Design and Cybersecurity ride the same governed path.',
+    copy: 'JEBAT 9.2.0 speaks MCP 2024-11-05 through 2026-07-28 (stateless by default): its server exposes every registered tool and the client calls other MCP servers as native tools. Game Studio, Design and Cybersecurity ride the same governed path.',
     facts: ['165 tools registered, 161 callable at the default tiers', 'Allowlist and safety gate before anything runs', 'Every call recorded in the hash-chained ledger'],
     link: '#mcp', label: 'See the governed path'
   },

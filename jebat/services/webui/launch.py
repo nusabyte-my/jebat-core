@@ -179,7 +179,7 @@ ERROR_PAGE = """<!DOCTYPE html>
 app = FastAPI(
     title="JEBAT WebUI",
     description="Sovereign AI Platform — Enterprise Web Interface",
-    version="9.1.0",
+    version="9.2.0",
 )
 
 # CORS — tightened for production
@@ -271,7 +271,7 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "jebat-webui",
-        "version": "9.1.0",
+        "version": "9.2.0",
         "timestamp": time.time(),
         "features": ["rate-limiting", "cors", "csp", "error-pages", "audit-trail", "request-id"],
     }

@@ -436,6 +436,13 @@ def agentix_runs(limit: int = 20) -> dict[str, Any]:
     return _memory_views.agentix_runs(limit)
 
 
+def _approvals_path(root: Path) -> Path:
+    """The pentest approval queue lives beside the other workspace state."""
+    import os
+
+    return Path(os.environ.get("JEBAT_PENTEST_APPROVALS") or (root / "state" / "pentest-approvals.jsonl"))
+
+
 class PencakHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     state: AppState = None  # type: ignore[assignment]
@@ -610,6 +617,25 @@ class PencakHandler(BaseHTTPRequestHandler):
             ledger = self.state.engine.ledger
             ok, idx = ledger.verify()
             self._json(HTTPStatus.OK, {"rows": ledger.tail(n), "chain": "OK" if ok else f"BROKEN at {idx}"})
+            return
+        if path == "/api/pentest/approvals":
+            if not self._authorized():
+                self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+                return
+            from urllib.parse import parse_qs
+
+            from jebat.features.pentest.approvals import ApprovalQueue
+
+            queue = ApprovalQueue(_approvals_path(self.state.root))
+            rid = parse_qs(urlparse(self.path).query).get("id", [""])[0]
+            if rid:
+                row = queue.get(rid)
+                if row is None:
+                    self._json(HTTPStatus.NOT_FOUND, {"error": "unknown id"})
+                    return
+                self._json(HTTPStatus.OK, {"request": row})
+                return
+            self._json(HTTPStatus.OK, {"pending": queue.pending(), "history": queue.history()[-50:]})
             return
         if path == "/nv" or path.startswith("/nv/"):
             self._serve_static(path[3:] or "/", root=NV_ROOT, csp=NV_CSP)
@@ -832,6 +858,28 @@ class PencakHandler(BaseHTTPRequestHandler):
                 return
             res = self.state.mcp_call(name, args, confirmed)
             self._json(HTTPStatus.OK, res)
+            return
+        if path == "/api/pentest/approvals/decide":
+            if not self._authorized():
+                self._json(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
+                return
+            from jebat.features.pentest.approvals import ApprovalQueue
+
+            body = self._body()
+            rid = body.get("id", "")
+            if not isinstance(rid, str) or not rid:
+                self._json(HTTPStatus.BAD_REQUEST, {"error": "id required"})
+                return
+            if "approved" not in body:
+                self._json(HTTPStatus.BAD_REQUEST, {"error": "approved required"})
+                return
+            queue = ApprovalQueue(_approvals_path(self.state.root))
+            ok = queue.decide(rid, bool(body["approved"]), by=str(body.get("by", "operator")),
+                              note=str(body.get("note", "")))
+            if not ok:
+                self._json(HTTPStatus.CONFLICT, {"error": "unknown id or already decided"})
+                return
+            self._json(HTTPStatus.OK, {"ok": True, "request": queue.get(rid)})
             return
         self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
