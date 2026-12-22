@@ -43,5 +43,5 @@
   },
   "keywords": ["jebat", "ai", "llm", "agents", "mcp", "sentinel", "companion", "nexus"],
   "author": "NusaByte.my <sdk@nusabyte.my>",
-  "license": "Apache-2.0"
+  "license": "MIT"
 }
