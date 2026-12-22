@@ -28,7 +28,10 @@ set "COMFYUI_DIR=%REPO%ComfyUI"
 set "MODELS_DIR=%REPO%models"
 set "PORT=8188"
 set "TUNNEL_PORT=8189"
-set "VPS=<JEBAT_MODEL_HOST>"
+if "%VPS%"=="" (
+    echo   VPS is not set. Set it to your server host, e.g.: set VPS=your-host
+    exit /b 1
+)
 set "KEY=%REPO%\.ssh\id_ed25519"
 
 echo.
