@@ -16,7 +16,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-OLLAMA_SERVER="${OLLAMA_SERVER:-<JEBAT_MODEL_HOST>}"
+OLLAMA_SERVER="${OLLAMA_SERVER:?set OLLAMA_SERVER (host running Ollama)}"
 OLLAMA_PORT="${OLLAMA_PORT:-11434}"
 
 log() { echo -e "${BLUE}[$(date '+%H:%M:%S')]${NC} $1"; }
