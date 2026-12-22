@@ -74,7 +74,7 @@ Existing specialized prompts remain available: `project-onboard`, `debug-this`, 
 | DAG tasks | `jebat/orchestration/workflow_engine.py` | Fresh state/results on each run, unique IDs, transitive skips, duplicate-task rejection, concurrent-run rejection, cancellation recovery |
 | Agentix | `agentix.py`, `agentix_llm.py`, `agentix_team.py` | Existing explicit solution/team execution, registry, budgets, workspace and human gates; live model artifacts not validated in this audit |
 | Scheduling | `jebat/features/cron/` | Existing subsystem retained; new automation playbook reviews readiness, does not enable jobs |
-| CI/release | `.github/workflows/ci-cd.yml` | Main-branch manual dispatch can build before deploy; deployments reset/check the tested SHA, not moving `origin/main` |
+| CI/release | local `.venv` + `scripts/auto-deploy.sh` | No hosted GitHub Actions (unpaid account); run the suite locally and deploy via the webhook or auto-deploy script |
 | Handoff | Existing `memory/` and project memory | Capture verified facts and blockers; never copy secrets or claim fixture results as production proof |
 
 ### Memory and dream rules
