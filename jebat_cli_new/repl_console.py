@@ -194,17 +194,21 @@ def _cmd_plan(st: "ReplState") -> str | None:
 def _cmd_provider(st: "ReplState") -> str | None:
     """/provider"""
     if not st.arg:
-        providers = st.registry.list_all()
-        cprint(f"\n  {C.BOLD}Providers:{C.RESET}")
-        for p in providers:
-            active = f" {C.GREEN}*{C.RESET}" if p.id == st.registry.active_id else ""
-            key_mask = f" {C.DIM}key:••••{p.api_key[-4:]}{C.RESET}" if p.api_key else ""
-            cprint(f"    {C.CYAN}{p.id}{C.RESET}: {p.kind} / {p.model}{active}{key_mask}")
-        cprint(f"\n  {C.DIM}Commands:{C.RESET}")
-        cprint(f"    {C.CYAN}/provider add{C.RESET}       Connect a new provider (interactive wizard)")
-        cprint(f"    {C.CYAN}/provider remove{C.RESET}    Remove a provider")
-        cprint(f"    {C.CYAN}/provider test{C.RESET}      Test all providers")
-        cprint(f"    {C.CYAN}/provider <id>{C.RESET}      Switch active provider")
+        # One active provider, not a wall of 15: /model lists them all when
+        # you need that, and this stays a short, actionable screen.
+        from jebat_cli_new.command_palette import pick_from_list
+
+        active = st.registry.get_active()
+        if active:
+            key_mask = f" {C.DIM}key:••••{active.api_key[-4:]}{C.RESET}" if active.api_key else ""
+            cprint(f"\n  {C.BOLD}Active:{C.RESET} {C.GREEN}*{C.RESET} {C.CYAN}{active.id}{C.RESET}: "
+                   f"{active.kind} / {active.model}{key_mask}")
+        cprint(f"  {C.DIM}add · remove · test · <id> to switch · /model to pick one{C.RESET}\n")
+        chosen = pick_from_list(
+            [(p.id, f"{p.name}  {p.model}") for p in st.registry.list_all()],
+            title="Switch provider")
+        if chosen and st.registry.use(chosen):
+            cprint(f"  {C.GREEN}Switched to:{C.RESET} {chosen}")
     elif st.arg.startswith("add"):
         kind = st.arg.split(maxsplit=1)[1].strip() if len(st.arg.split()) > 1 else ""
         _interactive_add_provider(st.registry, kind if kind else None)
@@ -1045,23 +1049,31 @@ def _cmd_version(st: "ReplState") -> str | None:
 
 
 def _cmd_skills(st: "ReplState") -> str | None:
-    """/st.skills"""
+    """/skills"""
     skill_list = st.skills.list_skills()
-    if skill_list:
-        installed = [(n, s) for n, s in skill_list if s == "installed"]
-        bundled = [(n, s) for n, s in skill_list if s == "bundled"]
-        lines = []
-        if installed:
-            lines.append(f"  {C.GREEN}Installed:{C.RESET}")
-            for n, s in installed:
-                lines.append(f"    {C.CYAN}{n}{C.RESET}")
-        if bundled:
-            lines.append(f"  {C.DIM}Bundled:{C.RESET}")
-            for n, s in bundled:
-                lines.append(f"    {C.DIM}{n}{C.RESET}")
-        panel(f"Skills ({len(skill_list)} total)", "\n".join(lines))
-    else:
-        cprint(f"  {C.DIM}No st.skills available.{C.RESET}")
+    if not skill_list:
+        cprint(f"  {C.DIM}No skills available.{C.RESET}")
+        return None
+    installed = [(n, s) for n, s in skill_list if s == "installed"]
+    bundled = [(n, s) for n, s in skill_list if s == "bundled"]
+    lines = []
+    if installed:
+        lines.append(f"  {C.GREEN}Installed:{C.RESET}")
+        for n, s in installed:
+            lines.append(f"    {C.CYAN}{n}{C.RESET}")
+    if bundled:
+        lines.append(f"  {C.DIM}Bundled:{C.RESET}")
+        for n, s in bundled:
+            lines.append(f"    {C.DIM}{n}{C.RESET}")
+    panel(f"Skills ({len(skill_list)} total)", "\n".join(lines))
+    # Pick one to load it into the session: browsing beats remembering a name.
+    from jebat_cli_new.command_palette import pick_from_list
+
+    chosen = pick_from_list([(n, f"{n}  ({s})") for n, s in skill_list],
+                            title="Load a skill")
+    if chosen:
+        st.arg = chosen
+        _cmd_skill(st)
 
     return None
 
@@ -1072,10 +1084,13 @@ def _cmd_skin(st: "ReplState") -> str | None:
 
     name = st.arg.strip().lower()
     if not name:
+        from jebat_cli_new.command_palette import pick_from_list
+
         cprint(f"  Active: {C.CYAN}{_theme.active_theme()}{C.RESET}")
-        cprint(f"  Available: {', '.join(_theme.theme_names())}")
-        cprint(f"  {C.DIM}Usage: /themes <name>{C.RESET}")
-        return None
+        name = pick_from_list([(n, n) for n in _theme.theme_names()],
+                              title="Select a theme") or ""
+        if not name:
+            return None
     if not _theme.set_theme(name):
         cprint(f"  {C.RED}Unknown theme: {st.arg}{C.RESET}")
         cprint(f"  {C.DIM}Available: {', '.join(_theme.theme_names())}{C.RESET}")
@@ -1167,8 +1182,23 @@ def _cmd_continue(st: "ReplState") -> str | None:
 
 def _cmd_resume(st: "ReplState") -> str | None:
     """/resume"""
-    from jebat_cli_new.resume import load_by_id, pick
-    picked = load_by_id(st.arg.strip()) if st.arg.strip() else pick()
+    from jebat_cli_new.resume import _age_label, _sessions, load_by_id
+
+    arg = st.arg.strip()
+    if not arg:
+        sessions = _sessions()
+        if not sessions:
+            cprint(f"  {C.DIM}No saved sessions found.{C.RESET}")
+            return None
+        from jebat_cli_new.command_palette import pick_from_list
+
+        arg = pick_from_list(
+            [(s["name"], f"{_age_label(s['age_s']):>7} · {s['turns']:>3} turns · {s['preview']}")
+             for s in sessions],
+            title="Resume a session") or ""
+        if not arg:
+            return None
+    picked = load_by_id(arg)
     if picked:
         path, saved = picked
         st.agent.messages = [
@@ -1385,6 +1415,43 @@ def _short_model(model: str, width: int = 28) -> str:
         keep = width - len(head) - 6
         return f"{head}/…{tail[-keep:]}" if keep > 4 else model[-width:]
     return model[-width:]
+
+
+def _review_plan(agent, prompt: str) -> str | None:
+    """Ask for a plan, show it, then approve/edit/cancel.
+
+    Returns the prompt to run (the original task plus the approved plan),
+    or None when the user cancels or the edit starts empty.
+    """
+    cprint(f"  {C.DIM}Planning…{C.RESET}")
+    try:
+        plan = agent.chat(
+            "Write a short numbered implementation plan for this task. "
+            "No code, no preamble, only the plan.\n\nTASK:\n" + prompt)
+    except Exception as exc:  # noqa: BLE001 - a failed plan is not a failed task
+        cprint(f"  {C.YELLOW}Planning failed ({exc}); running the task directly.{C.RESET}")
+        return prompt
+    cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Plan:{C.RESET}")
+    for line in (plan or "").strip().splitlines():
+        cprint(f"    {line}")
+    try:
+        choice = input(f"  {C.DIM}[Enter] approve · e edit · n cancel:{C.RESET} ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return None
+    if choice in ("n", "no", "cancel"):
+        cprint(f"  {C.DIM}Cancelled.{C.RESET}")
+        return None
+    if choice in ("e", "edit"):
+        edited = _editor_input(prefill=plan or "")
+        if not edited.strip():
+            cprint(f"  {C.DIM}Empty plan: cancelled.{C.RESET}")
+            return None
+        plan = edited
+        cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Edited plan:{C.RESET}")
+        for line in plan.splitlines():
+            cprint(f"    {line}")
+    return (f"{prompt}\n\nFollow this approved plan:\n{plan}")
 
 
 def repl(*args, **kwargs):
@@ -1617,6 +1684,15 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
         # Regular prompt — run agent
         cfg = registry.get_active()
         model_str = cfg.model if cfg else "none"
+
+        if agent.plan_first:
+            # Real plan review: get the plan, show it, let the user edit,
+            # approve or cancel before anything executes. It used to only
+            # append a "make a plan" hint and run anyway.
+            approved = _review_plan(agent, prompt)
+            if approved is None:
+                continue
+            prompt = approved
 
         start_time = time.time()
         try:

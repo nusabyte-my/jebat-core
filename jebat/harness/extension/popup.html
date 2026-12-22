@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>JEBAT Capture</title>
+  <style>
+    body { font: 12px system-ui, sans-serif; width: 260px; padding: 10px; }
+    label { display: block; margin: 6px 0; }
+    input { width: 100%; box-sizing: border-box; }
+    button { margin: 6px 4px 0 0; }
+    #status { margin-top: 8px; color: #555; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <label>Harness URL <input id="server" placeholder="http://127.0.0.1:8765"></label>
+  <label>Token <input id="token" type="password" placeholder="PENCAK_UI_TOKEN"></label>
+  <button id="save">save</button>
+  <button id="start">start</button>
+  <button id="stop">stop</button>
+  <div id="status">idle</div>
+  <script src="popup.js"></script>
+</body>
+</html>

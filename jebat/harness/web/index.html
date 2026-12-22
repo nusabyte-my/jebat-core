@@ -81,6 +81,28 @@
         </div>
       </section>
 
+      <section class="panel approvals-panel" aria-label="pentest approvals" data-collapsible>
+        <div class="panel-head">
+          <button class="collapse-toggle" data-target="approvalsBody" aria-expanded="true">Approvals</button>
+          <button id="approvalsRefresh" class="mini" title="reload the approval queue">↻</button>
+        </div>
+        <div class="collapse-body" id="approvalsBody">
+          <div id="approvalsList" class="approvals-list" role="list" aria-label="held actions"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="pentest runs and schedules" data-collapsible>
+        <div class="panel-head">
+          <button class="collapse-toggle" data-target="pentestBody" aria-expanded="true">Pentest</button>
+          <button id="pentestRefresh" class="mini" title="reload runs and schedules">↻</button>
+        </div>
+        <div class="collapse-body" id="pentestBody">
+          <div id="pentestEvidence" class="hint"></div>
+          <div id="pentestSchedules" class="approvals-list" role="list" aria-label="schedules"></div>
+          <div id="pentestRuns" class="approvals-list" role="list" aria-label="runs"></div>
+        </div>
+      </section>
+
       <section class="panel" aria-label="evidence ledger">
         <div class="panel-head">
           <h2>Evidence</h2>

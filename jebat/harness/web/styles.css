@@ -71,6 +71,11 @@ button { font: inherit; cursor: pointer; transition: border-color .12s, backgrou
 /* ---------- sessions ---------- */
 .sessions-panel { flex-shrink: 0; max-height: 190px; }
 .sessions-list { overflow-y: auto; padding: 6px; max-height: 148px; }
+.approvals-list { overflow-y: auto; padding: 6px; max-height: 148px; }
+.approval-row { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid var(--line); margin-bottom: 4px; }
+.approval-text { flex: 1; min-width: 0; }
+.approval-action { font-size: 11px; color: var(--text-1); overflow-wrap: anywhere; }
+.approval-meta { font-size: 10px; color: var(--text-2); overflow-wrap: anywhere; }
 .session-row { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid transparent; margin-bottom: 3px; transition: background .12s, border-color .12s; }
 .session-row:hover { background: var(--panel-2); border-color: var(--line); }
 .session-row.active { background: var(--panel-3); border-color: var(--cyan-dim); }

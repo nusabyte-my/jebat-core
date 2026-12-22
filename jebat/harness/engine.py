@@ -367,6 +367,12 @@ class Engine:
                 # gates are judging nothing: they will all fail.
                 self.bus.emit("gate.warning",
                               reason="findings_* gates without findings_source will fail")
+            needs_coverage = any(g.get("type", "").startswith("coverage_") for g in gates)
+            if needs_coverage and not any(g.get("target") or g.get("db") for g in gates):
+                # Same idea: a coverage gate with no target/db cannot read a
+                # graph, so it fails instead of passing on absence.
+                self.bus.emit("gate.warning",
+                              reason="coverage_* gates need a target (or db) to read the coverage graph")
             for gate in gates:
                 v = check_gate(gate, result_text, llm=self.llm if gate.get("type") == "llm" else None,
                                findings=self._findings, findings_error=self._findings_error)

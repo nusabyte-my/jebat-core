@@ -988,7 +988,7 @@ def _multiline_input() -> str:
     return "\n".join(lines)
 
 
-def _editor_input() -> str:
+def _editor_input(prefill: str = "") -> str:
     """Open $EDITOR for composing a prompt. Returns the text."""
     import tempfile
     editor = os.environ.get("EDITOR", os.environ.get("VISUAL", ""))
@@ -998,7 +998,7 @@ def _editor_input() -> str:
     try:
         import subprocess
         with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False, encoding="utf-8") as f:
-            f.write("# Enter your prompt below\n\n")
+            f.write("# Enter your prompt below\n\n" + prefill)
             tmp_path = f.name
         subprocess.run([editor, tmp_path], check=True)
         with open(tmp_path, "r", encoding="utf-8") as f:
@@ -1786,8 +1786,16 @@ def _run_dream(taskdb):
         if result["status"] not in {"ok", "skipped"}:
             _double_box("Mimpi", json.dumps(result, ensure_ascii=False))
             return
-        _double_box("Mimpi", f"Status: {result['status']}\nProcessed: {result['memories_processed']}\n"
-                    f"Patterns: {result['patterns_extracted']}\nPruned: {result['memories_pruned']}\n"
+        processed = int(result.get("memories_processed") or 0)
+        patterns = int(result.get("patterns_extracted") or 0)
+        pruned = int(result.get("memories_pruned") or 0)
+        # Nothing consolidated is the common case: one dim line, not a box
+        # with a KB record that looks like something happened.
+        if not (processed or patterns or pruned):
+            cprint(f"  {C.DIM}Mimpi: nothing new to consolidate.{C.RESET}")
+            return
+        _double_box("Mimpi", f"Status: {result['status']}\nProcessed: {processed}\n"
+                    f"Patterns: {patterns}\nPruned: {pruned}\n"
                     f"KB record: {result.get('kb_record_id', 'none (skipped)')}")
     except Exception as exc:
         _double_box("Mimpi", f"Dream cycle failed: {exc}")
@@ -1985,9 +1993,14 @@ class ContextTracker:
             f"  {C.CYAN}Elapsed:{C.RESET}        {s['elapsed']}",
         ]
         if self.turns:
-            lines.append(f"  {C.DIM}Context growth (turn: prompt est -> spent):{C.RESET}")
+            lines.append(f"  {C.DIM}Context per turn (sent → spent):{C.RESET}")
+            prev = 0
             for t in self.turns[-6:]:
-                lines.append(f"    {t['turn']:>2}: {t['context']:>7,} -> {t['tokens']:>6,} tok")
+                delta = t["context"] - prev if prev else 0
+                arrow = f" {C.DIM}(+{delta:,}){C.RESET}" if delta > 0 else ""
+                lines.append(f"    turn {t['turn']:>2}  {t['context']:>7,} tok sent"
+                             f"  {C.DIM}·{C.RESET}  {t['tokens']:>6,} spent{arrow}")
+                prev = t["context"]
         if self.files_read:
             lines.append(f"  {C.DIM}Recent reads:{C.RESET}")
             for fp in self.files_read[-5:]:

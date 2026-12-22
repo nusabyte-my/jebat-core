@@ -47,6 +47,36 @@ class MCPBridge:
                                 decision.rule, decision.initiator)
         return tier, decision
 
+    def _hold_for_approval(self, name, args, tier, decision):
+        """Queue a held confirm-tier pentest call for a person to answer.
+
+        The CLI/web/HTTP approval surfaces read the same queue, so a held call
+        is visible after the fact instead of only in a transient error. An
+        identical pending request is reused, never duplicated. Returns the
+        approval id, or None when the queue is unavailable (a hold must never
+        break the gate itself).
+        """
+        if not str(name).startswith("pentest_"):
+            return None
+        try:
+            from jebat.features.pentest.approvals import ApprovalQueue, default_path
+
+            target = ""
+            if isinstance(args, dict):
+                for key in ("target", "url", "domain", "host", "path"):
+                    if args.get(key):
+                        target = str(args[key])
+                        break
+            queue = ApprovalQueue(default_path())
+            existing = queue.pending_for(name, target)
+            if existing:
+                return existing[0]["id"]
+            return queue.request(name, target=target,
+                                 detail={"args": args, "tier": tier,
+                                         "reason": decision.reason})
+        except Exception:  # noqa: BLE001 - holding is best-effort
+            return None
+
     def _read_key(self):
         p = os.path.expanduser("~/.config/jebat/providers.env")
         if not os.path.exists(p):
@@ -91,8 +121,12 @@ class MCPBridge:
             return {"tier": tier, "error": decision.reason,
                     "policy": decision.as_dict()}
         if decision.action == "confirm":
-            return {"tier": tier, "error": decision.reason, "args": args,
-                    "policy": decision.as_dict()}
+            out = {"tier": tier, "error": decision.reason, "args": args,
+                   "policy": decision.as_dict()}
+            held = self._hold_for_approval(name, args, tier, decision)
+            if held:
+                out["approval_id"] = held
+            return out
         res = self._call("tools/call", {"name": name, "arguments": args})
         if "error" in res:
             return {"tier": tier, "error": res["error"],

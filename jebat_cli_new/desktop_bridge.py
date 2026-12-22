@@ -162,14 +162,33 @@ def handle_desktop_tool(name: str, args: Dict[str, Any], yolo: bool = False) -> 
     """Execute a desktop tool through DeskDive, governed.
 
     The approval happens before this point (tools.execute_tool's safety
-    section calls is_acting to decide); this only runs the hands and
-    ledger-safety-checks the boundary.
+    section calls is_acting to decide); this runs the hands and records the
+    outcome in the evidence ledger, so a desktop action is auditable like
+    any other governed call.
     """
     if not available():
         return ("Error: DeskDive is not installed, so JEBAT has no desktop hands. "
                 "Install it from https://github.com/lymvista/DeskDive")
     mapped = {"desktop_annotate": "overlay_annotate", "desktop_status": "session_status"}.get(name, name)
     try:
-        return DeskDiveBridge().call(mapped, args)
+        result = DeskDiveBridge().call(mapped, args)
+        outcome = {"ok": True, "tool": mapped, "result": str(result)[:500]}
+        return result
     except Exception as exc:  # noqa: BLE001 - a dead bridge is evidence, not a crash
+        outcome = {"ok": False, "tool": mapped, "error": f"{type(exc).__name__}: {exc}"}
         return f"Error: DeskDive bridge failed: {type(exc).__name__}: {exc}"
+    finally:
+        _record_desktop(name, args, outcome)
+
+
+def _record_desktop(name: str, args: Dict[str, Any], outcome: Dict[str, Any]) -> None:
+    """One ledger row per desktop action: who, what, and how it ended."""
+    try:
+        from jebat.harness.ledger import Ledger
+
+        root = Path(os.environ.get("JEBAT_HARNESS_WORKSPACE")
+                    or Path.home() / ".nusabyte" / "pencak-workspace")
+        Ledger(root).record("desktop", f"computer_use.{name}", args, outcome,
+                            metadata={"initiator": "agent", "desk_dive": True})
+    except Exception:
+        pass  # the ledger must never break the action itself
