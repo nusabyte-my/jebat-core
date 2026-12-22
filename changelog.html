@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog | JEBAT</title>
-<meta name="description" content="What changed in each JEBAT release. Current: v9.0.1.">
+<meta name="description" content="What changed in each JEBAT release. Current: v9.1.0.">
 <meta name="theme-color" content="#101112">
 <link rel="canonical" href="https://jebat.online/changelog.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="JEBAT">
 <meta property="og:title" content="Changelog | JEBAT">
-<meta property="og:description" content="What changed in each JEBAT release. Current: v9.0.1.">
+<meta property="og:description" content="What changed in each JEBAT release. Current: v9.1.0.">
 <meta property="og:url" content="https://jebat.online/changelog.html">
 <meta property="og:image" content="https://jebat.online/assets/og-jebat.png">
 <meta property="og:image:width" content="1200">
@@ -39,7 +39,7 @@
       <li><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener"><span class="bufnr" aria-hidden="true">10</span><span class="ic" aria-hidden="true">&#xF09B;</span>github</a></li>
     </ul>
   </nav>
-  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.0.1</a><a class="btn btn-primary" href="#install">Install</a></div>
+  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.1.0</a><a class="btn btn-primary" href="#install">Install</a></div>
 </header>
 <div class="nv-layout" id="layout">
   <nav class="tree" id="tree" aria-label="Files">
@@ -62,7 +62,17 @@
       <div class="md">
         <h1 id="page-title"><span class="mk" aria-hidden="true">#</span>Changelog</h1>
 <p>Releases of JEBAT core (<code>jebat</code> Python package, <code>jebat</code> CLI, MCP server) and the <code>@nusabyte/jebat</code> npm launcher. Newest first. The site renders this file at <a href="https://jebat.online/changelog.html">https://jebat.online/changelog.html</a>.</p>
-        <p class="meta">Current release: <strong>v9.0.1</strong>. Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+        <p class="meta">Current release: <strong>v9.1.0</strong>. Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+      </div>
+    </section>
+<section class="buf" id="v9-1-0" data-file="CHANGELOG/v9-1-0.md" aria-labelledby="v9-1-0-title">
+      <div class="md">
+<h2 id="v9-1-0-title"><span class="mk" aria-hidden="true">##</span>9.1.0 (2026-12-22)</h2>
+<p>Repository and release hygiene, plus WebUI and learning updates.</p>
+<h3><span class="mk" aria-hidden="true">###</span>Repository</h3>
+<ul><li><span class="mk" aria-hidden="true">-</span>Private ideation, research, planning, strategy, memory and decision notes moved out of the public repo; the paths are ignored in <code>.gitignore</code>.</li><li><span class="mk" aria-hidden="true">-</span>MIT licence unified across packages (<code>jebat-security</code> and both SDKs were Apache-2.0); the <code>jebatcore/LICENSE</code> copyright now reads 2024-2026 Shaidan Shaari and NusaByte IT Solutions.</li><li><span class="mk" aria-hidden="true">-</span>Public IP addresses removed from tracked files and from git history. Deploy scripts and configs now take hosts from the environment (<code>VPS_HOST</code>, <code>PUBLIC_VPS_HOST</code>, <code>JEBAT_VPS_HOST</code>, <code>JEBAT_API_HOST</code>, <code>OLLAMA_SERVER</code>, <code>JEBAT_OLLAMA_URL</code>); the inference router expands <code>${VAR}</code> and <code>${VAR:-default}</code> in its YAML.</li><li><span class="mk" aria-hidden="true">-</span>GitHub Actions workflows removed (no hosted Actions on this account) and CodeQL default setup disabled; run the suite locally.</li><li><span class="mk" aria-hidden="true">-</span>README refreshed for 9.1.0.</li></ul>
+<h3><span class="mk" aria-hidden="true">###</span>Core</h3>
+<ul><li><span class="mk" aria-hidden="true">-</span>WebUI: a Memory Core page, on views shared with <code>/nv/</code>.</li><li><span class="mk" aria-hidden="true">-</span>Learning: cross-platform project learning scope fix.</li></ul>
       </div>
     </section>
 <section class="buf" id="v9-0-1" data-file="CHANGELOG/v9-0-1.md" aria-labelledby="v9-0-1-title">
@@ -131,7 +141,7 @@
           <a class="nb-logo" href="https://nusabyte.my/" aria-label="NusaByte, makers of JEBAT, nusabyte.my">
             <picture><source type="image/webp" srcset="assets/nusabyte-logo-reversed.webp"><img src="assets/nusabyte-logo-reversed.png" alt="" width="104" height="23" loading="lazy" decoding="async"></picture>
           </a>
-          <p class="foot-meta">JEBAT v9.0.1, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
+          <p class="foot-meta">JEBAT v9.1.0, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
           <button type="button" class="keys-toggle" id="keys-toggle" aria-pressed="true" hidden>Keyboard shortcuts</button>
         </div>
       </div>

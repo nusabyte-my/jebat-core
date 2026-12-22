@@ -261,7 +261,7 @@ function Account({ collapsed }: { collapsed: boolean }) {
       </Button>
       {!collapsed && (
         <p className="mt-2 text-center text-[10px] text-muted-foreground" title="JEBAT runtime version">
-          JEBAT v{process.env.NEXT_PUBLIC_JEBAT_VERSION ?? '9.0.0'}
+          JEBAT v{process.env.NEXT_PUBLIC_JEBAT_VERSION ?? '9.1.0'}
         </p>
       )}
     </div>
