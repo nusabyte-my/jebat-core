@@ -31,6 +31,7 @@ If the task is specifically about identity, behavior, or operating posture, also
 ## Operating Default
 
 - Treat JEBAT and JEBATCore as the same active system for this repo.
+- Skill alias: `jebat` (e.g. "load jebat") means the `jebat-harness` skill — the governed autonomy loop (Pencak) over the jebat.online `harness_*` MCP tools or `jebat harness ...` on the CLI.
 - Default to repo-aware implementation, not generic advice.
 - Keep the active context narrow and centered on the relevant top-level subsystem (`jebat/`, `jebat_cli_new/`, `skills/`, `vault/`, ...).
 - Prefer documented JEBAT entrypoints, skills, design rules, and vault/checklists before inventing new workflows.

@@ -41,7 +41,10 @@ def test_repl_executes_palette_selection_through_normal_handler(monkeypatch) -> 
     monkeypatch.setattr(jebat, "_auto_mimpi_check", lambda _taskdb: None)
     monkeypatch.setattr(jebat, "_interactive_command_picker", lambda: ("/version", ""))
     monkeypatch.setattr(builtins, "input", lambda _prompt="": next(inputs))
-    with patch("jebat_cli_new.jebat.cprint") as output:
+    # The console is its own module now; patch where its names are bound.
+    from jebat_cli_new import repl_console
+
+    with patch.object(repl_console, "cprint") as output:
         jebat.repl(registry, taskdb, SimpleNamespace(), agent=agent, persist_session=False)
 
     assert any("JEBAT v" in str(call.args[0]) for call in output.call_args_list)

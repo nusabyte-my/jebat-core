@@ -19,7 +19,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-SURFACES = ("cli", "desktop", "mobile", "mcp", "bot")
+SURFACES = ("cli", "desktop", "mobile", "mcp", "bot", "acp")
 HISTORY_LIMIT = 40
 
 

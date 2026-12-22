@@ -411,6 +411,84 @@ def handle_mcp_call(args: Dict[str, Any]) -> str:
 HANDLERS["mcp_describe"] = handle_mcp_describe
 HANDLERS["mcp_call"] = handle_mcp_call
 
+
+# ── Background jobs ────────────────────────────────────────────────────────
+
+def handle_job_start(args: Dict[str, Any]) -> str:
+    from jebat_cli_new import jobs
+
+    command = str(args.get("command", "")).strip()
+    if not command:
+        return "Error: job_start needs a command."
+    job_id = jobs.start(command, workdir=args.get("workdir") or None)
+    return f"Started {job_id}: {command[:80]}\nUse job_output('{job_id}') to read it, job_stop('{job_id}') to stop it."
+
+
+def handle_job_output(args: Dict[str, Any]) -> str:
+    from jebat_cli_new import jobs
+
+    return jobs.output(str(args.get("id", "")))
+
+
+def handle_job_stop(args: Dict[str, Any]) -> str:
+    from jebat_cli_new import jobs
+
+    return jobs.stop(str(args.get("id", "")))
+
+
+def handle_job_list(args: Dict[str, Any]) -> str:
+    from jebat_cli_new import jobs
+
+    return jobs.list_jobs()
+
+
+HANDLERS.update({
+    "job_start": handle_job_start,
+    "job_output": handle_job_output,
+    "job_stop": handle_job_stop,
+    "job_list": handle_job_list,
+})
+
+_JOB_ID_PARAMS = {
+    "type": "object",
+    "properties": {"id": {"type": "string", "description": "Job id from job_start"}},
+    "required": ["id"],
+}
+
+TOOL_DEFINITIONS.extend([
+    {
+        "name": "job_start",
+        "description": (
+            "Run a long shell command in the background and return a job id. Use it "
+            "for builds, test suites or servers that would otherwise block the turn."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "command": {"type": "string", "description": "Shell command to run"},
+                "workdir": {"type": "string", "description": "Working directory"},
+            },
+            "required": ["command"],
+        },
+    },
+    {
+        "name": "job_output",
+        "description": "Read the captured output of a background job (and its status).",
+        "parameters": _JOB_ID_PARAMS,
+    },
+    {
+        "name": "job_stop",
+        "description": "Stop a running background job and its child processes.",
+        "parameters": _JOB_ID_PARAMS,
+    },
+    {
+        "name": "job_list",
+        "description": "List this session's background jobs with their status.",
+        "parameters": {"type": "object", "properties": {}},
+    },
+])
+
+
 TOOL_DEFINITIONS.extend([
     {
         "name": "mcp_describe",
@@ -516,10 +594,9 @@ def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> st
         from jebat_cli_new import extensions as ext
 
         if ext.has_tool(name):
-            # Extension tools get the same before/after wrapping as built-ins,
-            # otherwise a hook silently skips them.
-            ext_args = ext.before_tool(name, arguments)
-            return ext.after_tool(name, ext_args, ext.run_tool(name, ext_args))
+            # The module-level executor in jebat.py already wraps this call in
+            # before/after hooks; wrapping again here would run them twice.
+            return ext.run_tool(name, arguments)
         from jebat_cli_new.tool_bridge import execute_shared_tool
 
         return execute_shared_tool(name, arguments, yolo=yolo)
@@ -603,5 +680,9 @@ def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> st
                 verdict = prompt_tool_approval("mcp_call", preview)
                 if verdict == "no":
                     return "MCP call blocked by user (server requires approval)"
+                if verdict == "always":
+                    # Honor the verdict whoever answered: a host-supplied
+                    # prompt returning "always" must stick for the session.
+                    _ALWAYS_APPROVED.add("mcp_call")
 
     return _ext.after_tool(name, arguments, handler(arguments))

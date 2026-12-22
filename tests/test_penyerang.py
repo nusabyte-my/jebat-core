@@ -103,6 +103,26 @@ def test_penyerang_rejects_malformed_edit():
     assert out["verdict"] in ("FAIL", "BUDGET")
 
 
+def test_penyerang_role_edit_is_run_scoped():
+    """A role edit must live on the engine, not the global ROLES table."""
+    _workspace([{"name": "g1", "type": "contains", "value": "never"}])
+
+    class RoleEditLLM(ScriptedLLM):
+        def chat(self, system, user, *a, **k):
+            if "Penyerang" in system:
+                return {"text": '{"component": "role", "target": "hulubalang", '
+                                '"change": "You are Hulubalang, edited."}',
+                        "tokens": 5}
+            return super().chat(system, user, *a, **k)
+
+    from jebat.harness.roles import ROLES
+    before = ROLES["hulubalang"]["system"]
+    eng = Engine(root=ROOT, llm=RoleEditLLM())
+    eng.run(task="t", max_iterations=3)
+    assert eng.role_overrides.get("hulubalang") == "You are Hulubalang, edited."
+    assert ROLES["hulubalang"]["system"] == before, "probe leaked into global ROLES!"
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):

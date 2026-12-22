@@ -3,9 +3,23 @@ import json
 import re
 
 
-def check_gate(gate, result_text, llm=None):
+def check_gate(gate, result_text, llm=None, findings=None):
+    """Evaluate one gate. Deterministic kinds first, the LLM judge last.
+
+    [findings] (a list of finding dicts, e.g. scanner output) enables the
+    structured kinds, which judge the evidence itself instead of the prose:
+      findings_max_severity  no finding above {severity}
+      findings_absent        no finding whose {field} matches {pattern}
+      findings_min_count     at least {count} findings
+    A structured gate with no findings supplied fails: absence of evidence
+    is never a pass.
+    """
     name = gate.get("name", "unnamed")
     kind = gate.get("type", "contains")
+    if kind in ("findings_max_severity", "findings_absent", "findings_min_count"):
+        if findings is None:
+            return {"name": name, "passed": False, "reason": "no findings supplied for a structured gate"}
+        return _check_findings_gate(gate, list(findings))
     if kind == "contains":
         passed = gate.get("value", "") in result_text
         return {"name": name, "passed": passed, "reason": f"contains '{gate.get('value')}'"}
@@ -41,3 +55,40 @@ def check_gate(gate, result_text, llm=None):
                 continue
         return {"name": name, "passed": False, "reason": "judge returned unparseable output"}
     return {"name": name, "passed": False, "reason": f"unknown gate type: {kind}"}
+
+
+_SEVERITY_ORDER = ("info", "low", "medium", "high", "critical")
+
+
+def _severity_rank(value) -> int:
+    sev = str(value or "info").lower()
+    return _SEVERITY_ORDER.index(sev) if sev in _SEVERITY_ORDER else 0
+
+
+def _check_findings_gate(gate, findings):
+    import fnmatch
+
+    name = gate.get("name", "unnamed")
+    kind = gate.get("type")
+    if kind == "findings_max_severity":
+        ceiling = _severity_rank(gate.get("severity", "high"))
+        offenders = [f for f in findings if _severity_rank(f.get("severity")) > ceiling]
+        if offenders:
+            example = offenders[0].get("rule") or offenders[0].get("type") or "?"
+            reason = (f"{len(offenders)} finding(s) above {gate.get('severity', 'high')} "
+                      f"(e.g. {example})")
+        else:
+            reason = f"no finding above {gate.get('severity', 'high')}"
+        return {"name": name, "passed": not offenders, "reason": reason}
+    if kind == "findings_absent":
+        field_name = gate.get("field", "rule")
+        pattern = gate.get("pattern", "*")
+        hits = [f for f in findings if fnmatch.fnmatch(str(f.get(field_name, "")), pattern)]
+        return {"name": name, "passed": not hits,
+                "reason": f"no {field_name} matching {pattern!r}" + (f"; {len(hits)} hit(s)" if hits else "")}
+    if kind == "findings_min_count":
+        want = int(gate.get("count", 1))
+        return {"name": name, "passed": len(findings) >= want,
+                "reason": f"{len(findings)} finding(s) >= {want}" if len(findings) >= want
+                          else f"only {len(findings)} finding(s), need {want}"}
+    return {"name": name, "passed": False, "reason": f"unknown structured gate: {kind}"}

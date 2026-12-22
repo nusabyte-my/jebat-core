@@ -9,6 +9,51 @@ from typing import Callable, Optional
 from jebat_cli_new.models import ProviderConfig, CompletionRequest, CompletionResponse, resolve_api_key, BROWSER_UA
 
 
+def read_openai_sse(resp, on_token=None, usage_out: dict | None = None) -> str:
+    """Collect an OpenAI-style chat SSE stream, yielding content deltas.
+
+    Shared by every OpenAI-compatible adapter (OpenAI, GitHub Models) so
+    there is one stream reader, not one per provider. A slow model pausing
+    mid-stream is not a dead stream: give up only after several stalls.
+    When usage_out is a dict, the stream's final `usage` block (when the API
+    sends one) is written into it, so callers report real token counts.
+    """
+    collected: list[str] = []
+    stalls = 0
+    while True:
+        try:
+            raw_line = resp.readline()
+        except TimeoutError:
+            stalls += 1
+            if stalls > 3:
+                raise
+            continue
+        if not raw_line:
+            break
+        stalls = 0
+        line = raw_line.decode("utf-8").strip()
+        if not line or not line.startswith("data:"):
+            continue
+        payload_str = line[5:].strip()
+        if payload_str == "[DONE]":
+            break
+        try:
+            chunk = json.loads(payload_str)
+            if usage_out is not None and chunk.get("usage"):
+                usage_out.update(chunk["usage"])
+            choices = chunk.get("choices", [])
+            if choices:
+                content = choices[0].get("delta", {}).get("content", "")
+                if content:
+                    collected.append(content)
+                    if on_token:
+                        on_token(content)
+        except Exception:
+            continue
+    return "".join(collected).strip()
+
+
+
 class OpenAIProviderImpl:
     def __init__(self, config: ProviderConfig):
         self.config = config
@@ -17,13 +62,28 @@ class OpenAIProviderImpl:
 
     def complete(self, request: CompletionRequest) -> CompletionResponse:
         url = f"{self.api_base}/chat/completions"
-        body = {
-            "model": request.model or self.config.model,
-            "messages": [{"role": "user", "content": request.prompt}],
-            "temperature": request.temperature,
-            "max_tokens": request.max_tokens,
-            "stream": False,
-        }
+        native = bool(request.messages or request.tool_schemas)
+        if native:
+            from jebat_cli_new.function_calling import openai_messages, openai_tools, openai_usage
+
+            body = {
+                "model": request.model or self.config.model,
+                "messages": openai_messages(request.messages or
+                                            [{"role": "user", "content": request.prompt}]),
+                "temperature": request.temperature,
+                "max_tokens": request.max_tokens,
+                "stream": False,
+            }
+            if request.tool_schemas:
+                body["tools"] = openai_tools(request.tool_schemas)
+        else:
+            body = {
+                "model": request.model or self.config.model,
+                "messages": [{"role": "user", "content": request.prompt}],
+                "temperature": request.temperature,
+                "max_tokens": request.max_tokens,
+                "stream": False,
+            }
         headers = {"Content-Type": "application/json", "User-Agent": BROWSER_UA}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
@@ -33,6 +93,19 @@ class OpenAIProviderImpl:
         with urllib.request.urlopen(req, timeout=120) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
         latency_ms = int((time.perf_counter() - t0) * 1000)
+
+        if native:
+            from jebat_cli_new.function_calling import openai_tool_calls
+
+            msg = raw["choices"][0]["message"]
+            return CompletionResponse(
+                text=msg.get("content") or "",
+                model=raw.get("model", request.model),
+                provider=self.config.id,
+                tokens_used=openai_usage(raw.get("usage")),
+                latency_ms=latency_ms,
+                tool_calls=openai_tool_calls(msg),
+            )
 
         text = raw["choices"][0]["message"]["content"]
         usage = raw.get("usage", {})
@@ -67,52 +140,19 @@ class OpenAIProviderImpl:
         data = json.dumps(body).encode("utf-8")
         req = urllib.request.Request(url, data=data, headers=headers, method="POST")
         t0 = time.perf_counter()
+        _usage: dict = {}
 
-        collected_tokens: list[str] = []
-        stalls = 0
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
-                while True:
-                    try:
-                        raw_line = resp.readline()
-                    except TimeoutError:
-                        # A slow model pausing mid-stream is not a dead stream:
-                        # keep reading, give up only after several silent stalls.
-                        stalls += 1
-                        if stalls > 3:
-                            raise
-                        continue
-                    if not raw_line:
-                        break
-                    stalls = 0
-                    line = raw_line.decode("utf-8").strip()
-                    if not line or not line.startswith("data:"):
-                        continue
-                    payload_str = line[5:].strip()
-                    if payload_str == "[DONE]":
-                        break
-                    try:
-                        chunk = json.loads(payload_str)
-                        choices = chunk.get("choices", [])
-                        if choices:
-                            delta = choices[0].get("delta", {})
-                            content = delta.get("content", "")
-                            if content:
-                                collected_tokens.append(content)
-                                if on_token:
-                                    on_token(content)
-                    except Exception:
-                        continue
+                full_text = read_openai_sse(resp, on_token, _usage)
         except Exception as e:
-            collected_tokens.append(f"\n[Stream Error: {e}]")
+            full_text = f"[Stream Error: {e}]"
 
         latency_ms = int((time.perf_counter() - t0) * 1000)
-        full_text = "".join(collected_tokens).strip()
-
         return CompletionResponse(
             text=full_text,
             model=request.model or self.config.model,
             provider=self.config.id,
-            tokens_used=len(full_text.split()),
+            tokens_used=(_usage.get("total_tokens") or len(full_text.split())),
             latency_ms=latency_ms,
         )

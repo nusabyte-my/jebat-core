@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 import time
 from contextlib import contextmanager
@@ -16,6 +17,7 @@ import numpy as np
 from .models import (
     Collection,
     CollectionStats,
+    CollectionStatus,
     Document,
     DistanceMetric,
     GhostConfig,
@@ -61,6 +63,17 @@ def _deserialize_vector(blob: bytes, dimension: int) -> np.ndarray:
     return arr
 
 
+_COLLECTION_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")
+_METADATA_KEY_RE = re.compile(r"^[A-Za-z0-9_]{1,64}$")
+
+
+def _check_collection_name(name: str) -> str:
+    """Allowlist collection names before they reach SQL identifiers."""
+    if not isinstance(name, str) or not _COLLECTION_NAME_RE.fullmatch(name):
+        raise GhostError(f"Invalid collection name: {name!r}")
+    return name
+
+
 def _filter_to_sql(filter_: Optional[SearchFilter], metadata_col: str = "metadata") -> tuple[str, list[Any]]:
     """Convert SearchFilter to SQL WHERE clause + params."""
     if filter_ is None:
@@ -73,30 +86,37 @@ def _filter_to_sql(filter_: Optional[SearchFilter], metadata_col: str = "metadat
         clauses.append(sql)
         params.extend(vals)
 
+    def path(key: str) -> str:
+        if not isinstance(key, str) or not _METADATA_KEY_RE.fullmatch(key):
+            raise InvalidFilter(f"Invalid metadata key: {key!r}")
+        return f"$.{key}"
+
     def build(f: SearchFilter) -> str:
         parts = []
 
         if f.eq:
             for k, v in f.eq.items():
-                parts.append(f"json_extract({metadata_col}, '$.{k}') = ?")
-                params.append(v)
+                parts.append(f"json_extract({metadata_col}, ?) = ?")
+                params.extend([path(k), v])
 
         for op, attr in [(">", "gt"), (">=", "gte"), ("<", "lt"), ("<=", "lte")]:
             vals = getattr(f, attr) or {}
             for k, v in vals.items():
-                parts.append(f"json_extract({metadata_col}, '$.{k}') {op} ?")
-                params.append(v)
+                parts.append(f"json_extract({metadata_col}, ?) {op} ?")
+                params.extend([path(k), v])
 
         if f.in_:
             for k, vals_list in f.in_.items():
                 placeholders = ",".join(["?"] * len(vals_list))
-                parts.append(f"json_extract({metadata_col}, '$.{k}') IN ({placeholders})")
+                parts.append(f"json_extract({metadata_col}, ?) IN ({placeholders})")
+                params.append(path(k))
                 params.extend(vals_list)
 
         if f.nin:
             for k, vals_list in f.nin.items():
                 placeholders = ",".join(["?"] * len(vals_list))
-                parts.append(f"json_extract({metadata_col}, '$.{k}') NOT IN ({placeholders})")
+                parts.append(f"json_extract({metadata_col}, ?) NOT IN ({placeholders})")
+                params.append(path(k))
                 params.extend(vals_list)
 
         if f.text:
@@ -152,7 +172,13 @@ class GhostClient:
 
         # Apply pragmas
         for pragma, value in self.config.pragmas.items():
-            self._conn.execute(f"PRAGMA {pragma} = {value}")
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", str(pragma)):
+                continue
+            if isinstance(value, (int, float)):
+                safe_value = str(int(value))
+            else:
+                safe_value = "'" + str(value).replace("'", "''") + "'"
+            self._conn.execute(f"PRAGMA {pragma} = {safe_value}")
 
         # Load sqlite-vec extension
         self._load_vec_extension()
@@ -165,6 +191,14 @@ class GhostClient:
         """Load sqlite-vec extension."""
         try:
             self._conn.enable_load_extension(True)
+            # Prefer the installed python package's loadable path
+            try:
+                import sqlite_vec
+
+                self._conn.load_extension(sqlite_vec.loadable_path())
+                return
+            except Exception:
+                pass
             # Try common paths
             for ext_path in [
                 "vec0",           # pip install sqlite-vec
@@ -223,6 +257,7 @@ class GhostClient:
 
     def _create_collection_tables(self, name: str, dimension: int, metric: DistanceMetric, hnsw: HNSWParams) -> None:
         """Create vector tables for a collection."""
+        name = _check_collection_name(name)
         cur = self._conn.cursor()
 
         # Main documents table
@@ -290,6 +325,7 @@ class GhostClient:
 
     def _drop_collection_tables(self, name: str) -> None:
         """Drop all tables for a collection."""
+        name = _check_collection_name(name)
         cur = self._conn.cursor()
         cur.execute(f"DROP TABLE IF EXISTS ghost_{name}_vec")
         cur.execute(f"DROP TABLE IF EXISTS ghost_{name}_fts")
@@ -321,6 +357,7 @@ class GhostClient:
         metadata_schema: Optional[dict[str, Any]] = None,
     ) -> Collection:
         """Create a new vector collection."""
+        name = _check_collection_name(name)
         hnsw = hnsw_params or self.config.hnsw_defaults
         now = time.time()
 
@@ -359,6 +396,7 @@ class GhostClient:
 
     def get_collection(self, name: str) -> Collection:
         """Get collection metadata."""
+        name = _check_collection_name(name)
         cur = self._conn.cursor()
         cur.execute("SELECT * FROM ghost_collections WHERE name = ?", (name,))
         row = cur.fetchone()
@@ -400,6 +438,7 @@ class GhostClient:
 
     def delete_collection(self, name: str) -> bool:
         """Delete a collection and all its data."""
+        name = _check_collection_name(name)
         with self._transaction() as cur:
             cur.execute("SELECT name FROM ghost_collections WHERE name = ?", (name,))
             if not cur.fetchone():
@@ -673,7 +712,8 @@ class GhostClient:
             params = [vec.tobytes(), k]
 
         cur = self._conn.cursor()
-        if ef_search:
+        if ef_search is not None:
+            ef_search = max(1, min(int(ef_search), 4096))
             cur.execute(f"PRAGMA vec_ef_search = {ef_search}")
 
         cur.execute(query, params)

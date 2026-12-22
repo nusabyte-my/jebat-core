@@ -206,6 +206,121 @@ async def shodan_lookup(ip: str, api_key: str | None = None) -> ShodanHost:
     )
 
 
+# ── OSINT ────────────────────────────────────────────────────────────────
+# Passive, public-source lookups only. Each one degrades to a note instead
+# of raising when a tool or API key is missing.
+
+async def _dig_text(name: str, rtype: str) -> str:
+    """`dig +short` text for one record type; "" when dig is unavailable."""
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            "dig", "+short", name, rtype,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+        )
+        out, _ = await proc.communicate()
+        return out.decode(errors="replace").strip()
+    except FileNotFoundError:
+        return ""
+
+
+async def whois_lookup(domain: str) -> dict[str, Any]:
+    """Registrar, creation/expiry dates and name servers for a domain.
+
+    Safety: AUTO (read-only WHOIS query).
+    """
+    validate_outbound_host(domain)
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            "whois", domain,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+        )
+        out, _ = await proc.communicate()
+    except FileNotFoundError:
+        return {"domain": domain, "note": "whois not installed"}
+    text = out.decode(errors="replace")
+    wanted = ("Registrar:", "Creation Date:", "Registry Expiry Date:", "Updated Date:",
+              "Name Server:", "Registrant Organization:", "OrgName:", "Domain Status:")
+    fields = [ln.strip() for ln in text.splitlines() if ln.strip().startswith(wanted)]
+    return {"domain": domain, "fields": fields[:40] or ["(no whois answer)"]}
+
+
+async def asn_lookup(domain: str) -> dict[str, Any]:
+    """ASN, network prefix and holder for the domain's addresses (Team Cymru).
+
+    Safety: AUTO (read-only DNS query).
+    """
+    validate_outbound_host(domain)
+    ips_text = await _dig_text(domain, "A")
+    ips = [ln.strip() for ln in ips_text.splitlines() if ln.strip()]
+    if not ips:
+        return {"domain": domain, "asn": [], "note": "no A records"}
+    ip = ips[0]
+    reversed_ip = ".".join(reversed(ip.split(".")))
+    # Team Cymru record: "ASN | IP | BGP prefix | CC | Registry | Allocated"
+    origin = await _dig_text(f"{reversed_ip}.origin.asn.cymru.com", "TXT")
+    fields = [t.strip().strip('"') for t in origin.split("|")]
+    # The first field is the bare number ("15133"), not "AS15133".
+    number = fields[0].split()[0].lstrip("AS") if fields and fields[0] else ""
+    asn = f"AS{number}" if number.isdigit() else ""
+    holder = ""
+    if number.isdigit():
+        # ASN holder record: "ASN | CC | Registry | Allocated | AS Name"
+        who = await _dig_text(f"{number}.asn.cymru.com", "TXT")
+        who_fields = [t.strip().strip('"') for t in who.split("|")]
+        holder = who_fields[-1] if len(who_fields) > 4 else ""
+    return {"domain": domain, "ip": ip, "asn": asn, "prefix": fields[2] if len(fields) > 2 else "",
+            "holder": holder}
+
+
+async def url_history(domain: str, limit: int = 100) -> list[str]:
+    """Archived URLs for a domain from the Wayback CDX index.
+
+    Safety: AUTO (read-only public API).
+    """
+    validate_outbound_host(domain)
+    url = ("https://web.archive.org/cdx/search/cdx?url=" + domain
+           + "/*&output=json&fl=original&collapse=urlkey&limit=" + str(max(1, limit)))
+    try:
+        async with httpx.AsyncClient(timeout=30) as client:
+            response = await client.get(url)
+        if response.status_code != 200:
+            return []
+        rows = response.json()
+    except (httpx.HTTPError, ValueError):
+        return []
+    # First row is the column header.
+    return sorted({r[0] for r in rows[1:] if r and isinstance(r[0], str)})
+
+
+async def breach_lookup(email: str, api_key: str | None = None) -> dict[str, Any]:
+    """Breach names an email appeared in (Have I Been Pwned account API).
+
+    The email is sent to HIBP, so this only runs with an explicit key and
+    should be used on addresses the owner asked about.
+    Safety: AUTO (read-only public API; requires HIBP_API_KEY).
+    """
+    key = api_key or os.getenv("HIBP_API_KEY", "")
+    if not key:
+        return {"email": email, "breaches": [],
+                "note": "HIBP_API_KEY not set (https://haveibeenpwned.com/API/Key)"}
+    url = f"https://haveibeenpwned.com/api/v3/breachedaccount/{email}?truncateResponse=true"
+    try:
+        async with httpx.AsyncClient(timeout=30, headers={
+                "hibp-api-key": key, "User-Agent": "jebat-osint"}) as client:
+            response = await client.get(url)
+    except httpx.HTTPError as e:
+        return {"email": email, "breaches": [], "note": f"HIBP unreachable: {type(e).__name__}"}
+    if response.status_code == 404:  # HIBP's "no breaches" answer
+        return {"email": email, "breaches": []}
+    if response.status_code != 200:
+        return {"email": email, "breaches": [], "note": f"HIBP returned {response.status_code}"}
+    try:
+        breaches = [x.get("Name") for x in response.json()]
+    except ValueError:
+        return {"email": email, "breaches": [], "note": "HIBP returned non-JSON"}
+    return {"email": email, "breaches": breaches}
+
+
 # ── Nmap Wrapper ──────────────────────────────────────────────────────────
 
 @dataclass(slots=True)
@@ -335,6 +450,38 @@ async def dns_recon(domain: str) -> dict[str, list[dict[str, str]]]:
                 results[rtype] = records
         except Exception:
             continue
+
+    # A wildcard answer would make every "found" name meaningless later.
+    import secrets
+
+    random_name = f"jebat-wildcard-{secrets.token_hex(6)}.{domain}"
+    try:
+        if await dns_lookup(random_name, "A"):
+            results["WILDCARD"] = [{"domain": domain, "type": "A",
+                                     "value": "wildcard: every name resolves"}]
+    except Exception:
+        pass
+
+    # Zone transfer: only succeeds on a misconfigured authoritative server,
+    # which exposes the whole zone in one query.
+    for ns in [r["value"] for r in results.get("NS", [])][:3]:
+        ns_host = ns.rstrip(".")
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                "dig", "AXFR", domain, f"@{ns_host}", "+time=10", "+tries=1",
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+            )
+            out, _ = await proc.communicate()
+        except FileNotFoundError:
+            break
+        text = out.decode(errors="replace")
+        if proc.returncode == 0 and "XFR size" in text:
+            lines = [ln for ln in text.splitlines() if ln and not ln.startswith(";")]
+            results["AXFR"] = [{"domain": domain, "type": "AXFR",
+                                 "value": f"OPEN at {ns_host}: {len(lines)} records"}]
+            results.setdefault("AXFR_RECORDS", [{"domain": domain, "type": "AXFR",
+                                                  "value": ln} for ln in lines[:500]])
+            break
     
     return results
 

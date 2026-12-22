@@ -19,7 +19,6 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 try:
     from rich.console import Console as _RichConsole
     from rich.live import Live as _RichLive
-    from rich.markdown import Markdown as _RichMarkdown
     from rich.text import Text as _RichText
 
     _RICH = True
@@ -122,6 +121,10 @@ _WORDMARK = (
     "╚═╝ ╚══════╝╚═════╝ ╚═╝  ╚═╝   ╚═╝   ",
 )
 
+# One-line marks for the compact header: the identity at a glance.
+_MARK_INLINE = "JEBAT"
+_BYLINE = "NUSABYTE"
+
 # Stealth-Dark Tactical: cyan at the top fading to purple at the base.
 _MARK_TOP = (0, 255, 255)
 _MARK_BOTTOM = (175, 135, 255)
@@ -181,13 +184,22 @@ def boot_animation(rows=None, steps: int = 6, delay: float = 0.04) -> None:
 
 
 def banner(subtitle=None, version=None, style: str = "auto", animate: bool = False):
-    """JEBAT banner — wordmark, tagline and optional live-state subtitle.
+    """JEBAT banner.
 
-    style: "art" always, "plain" never, "auto" picks by terminal width and
-    colour support. Piped output stays plain so logs stay readable.
+    style: "art" always shows the six-row wordmark, "plain" never does,
+    "compact" (the default from "auto") shows a one-line identity header,
+    "none" prints nothing. Piped output stays plain so logs stay readable.
+
+    The compact header is one line, centered: JEBAT on the left, the
+    version in the middle, NUSABYTE on the right. At a glance it says
+    who made this and where you are, without eating the screen.
     """
-    art = style == "art" or (style == "auto" and USE_COLOR
-                             and _terminal_width() >= WORDMARK_WIDTH)
+    if style == "none":
+        return
+    width = _terminal_width()
+    # "auto" means compact: the six-row wordmark pushed the prompt half a
+    # screen down on every start. Ask for it with --banner art or /banner art.
+    art = style == "art"
     print()
     if art:
         if animate:
@@ -197,12 +209,12 @@ def banner(subtitle=None, version=None, style: str = "auto", animate: bool = Fal
             col = _lerp256(_MARK_TOP, _MARK_BOTTOM, i / last)
             print(f"  \033[38;5;{col}m\033[1m{row}\033[0m")
     else:
-        print(f"  {C.NEON_CYAN}{C.BOLD}JEBAT{C.RESET}" if USE_COLOR else "  JEBAT")
+        _identity_header(width, version)
 
     dim, reset = (C.DIM, C.RESET) if USE_COLOR else ("", "")
     rule = f"{C.BORDER}┄┄┄{C.RESET} " if USE_COLOR else "--- "
     tail = f"{C.NEON_PURPLE}⚔{C.RESET}  " if USE_COLOR else ""
-    ver = f"  {dim}v{version}{reset}" if version else ""
+    ver = f"  {dim}v{version}{reset}" if version and art else ""
     print()
     print(f"  {rule}{tail}{dim}unified coding agent{reset}{ver}")
     if subtitle:
@@ -210,11 +222,41 @@ def banner(subtitle=None, version=None, style: str = "auto", animate: bool = Fal
     print()
 
 
+def _identity_header(width: int, version=None) -> None:
+    """One centered line: JEBAT · vX · NUSABYTE.
+
+    No logos are printed as images -- a terminal cannot show a PNG -- so
+    the two marks are text wordmarks in the same gradient as the art.
+    """
+    if not USE_COLOR:
+        left, right = "JEBAT", "NUSABYTE"
+        mid = f" v{version} " if version else ""
+        gap = max(1, (width - len(left) - len(mid) - len(right) - 6) // 2)
+        print(f"  {left}{mid.center(gap * 2 + len(mid))}{right}")
+        return
+    left = f"\033[38;5;{_lerp256(_MARK_TOP, _MARK_BOTTOM, 0.0)}m{C.BOLD}JEBAT{C.RESET}"
+    right = f"\033[38;5;{_lerp256(_MARK_TOP, _MARK_BOTTOM, 1.0)}m{C.BOLD}NUSABYTE{C.RESET}"
+    mid = f"{C.DIM}v{version}{C.RESET}" if version else ""
+    left_w = len("JEBAT") + 2
+    right_w = len("NUSABYTE")
+    mid_w = len(mid) and (len(str(version)) + 1)
+    inner = max(1, width - left_w - right_w - mid_w - 4)
+    left_gap = inner // 2
+    right_gap = inner - left_gap
+    print(f"  {left}{' ' * left_gap}{mid}{' ' * right_gap}{right}")
+
+
 def show_setup(provider_name, model, endpoint, status="Ready"):
-    """Setup panel with provider info."""
-    _double_box("Setup",
-                f"Provider  {provider_name}\nModel     {model}\n"
-                f"Endpoint  {endpoint}\n● {status} — type /help to begin")
+    """Setup line: compact by default, a panel only when asked.
+
+    The bordered box pushed the prompt half a screen down on every start.
+    Provider, model and endpoint are already on the banner's subtitle, so
+    this line only adds what they don't: the provider kind and readiness.
+    """
+    if USE_COLOR:
+        print(f"  {C.TEXT_DIM}{provider_name}{C.RESET}  {C.NEON_GREEN}●{C.RESET} {C.DIM}{status}{C.RESET}")
+    else:
+        print(f"  {provider_name}  * {status}")
 
 # ─── Utility Functions ───────────────────────────────────────────
 
@@ -365,18 +407,30 @@ def bottom_bar(
     tool_count: int = 0,
     elapsed_s: float = 0.0,
     cost_usd: float = 0.0,
+    ctx_max: int = 0,
 ):
-    """Upgraded status bar with neon accents and visual hierarchy."""
-    ctx_max = 200000
-    pct = min(100, int(tokens / ctx_max * 100)) if tokens else 0
-    filled = pct // 5
-    bar = "█" * filled + "░" * (20 - filled)
-    if pct > 80:
-        bar_color = C.RED
-    elif pct > 50:
-        bar_color = C.YELLOW
+    """Turn footer: what just ran, and how full the context is.
+
+    ctx_max is the model's real context window when the caller knows it.
+    It used to be hard-coded to 200k, which made the percentage a lie for
+    every model with a different window; 0 means "unknown" and the bar is
+    shown as tokens only.
+    """
+    bar_width = 20
+    if ctx_max:
+        pct = min(100, int(tokens / ctx_max * 100)) if tokens else 0
+        filled = pct * bar_width // 100
+        bar = "█" * filled + "░" * (bar_width - filled)
+        if pct > 80:
+            bar_color = C.RED
+        elif pct > 50:
+            bar_color = C.YELLOW
+        else:
+            bar_color = C.NEON_GREEN
+        ctx_part = (f"{C.TEXT_DIM}│{C.RESET} {C.TEXT_DIM}{tokens:,}/{ctx_max:,} tok{C.RESET}"
+                    f" {bar_color}[{bar}]{C.RESET} {C.TEXT_DIM}{pct}%{C.RESET}")
     else:
-        bar_color = C.NEON_GREEN
+        ctx_part = f"{C.TEXT_DIM}│{C.RESET} {C.TEXT_DIM}{tokens:,} tok{C.RESET}"
 
     h = int(elapsed_s // 3600)
     m = int((elapsed_s % 3600) // 60)
@@ -388,13 +442,10 @@ def bottom_bar(
 
     # Top separator
     print(f"{C.BORDER}{'─' * 78}{C.RESET}")
-    # Hints line
-    cprint(f"  {C.TEXT_DIM}❯ type a message · {C.NEON_CYAN}/help{C.RESET} {C.TEXT_DIM}for commands · {C.NEON_PURPLE}/plan{C.RESET} {C.TEXT_DIM}toggle plan · {C.NEON_GREEN}/skills{C.RESET} {C.TEXT_DIM}browse · Ctrl+C cancel{C.RESET}")
     # Status line with colored sections
     status_parts = [
         f"{C.NEON_CYAN}{C.BOLD}{model_short}{C.RESET}",
-        f"{C.TEXT_DIM}│{C.RESET} {C.TEXT_DIM}{tokens:,}/{ctx_max:,} tok{C.RESET}",
-        f"{C.TEXT_DIM}│{C.RESET} {bar_color}[{bar}]{C.RESET} {C.TEXT_DIM}{pct}%{C.RESET}",
+        ctx_part,
         f"{C.TEXT_DIM}│{C.RESET} {C.NEON_PURPLE}⚙ {tool_count}{C.RESET}",
         f"{C.TEXT_DIM}│{C.RESET} {chain}",
         f"{C.TEXT_DIM}│{C.RESET} {C.TEXT_DIM}⏱ {time_str}{C.RESET}",

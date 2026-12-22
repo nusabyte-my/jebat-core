@@ -171,6 +171,21 @@ Return your analysis, findings, or recommendations directly.
 Use the available tools to gather information if needed."""
 
 
+def _looks_like_pentest(goal: str) -> bool:
+    text = (goal or "").lower()
+    return any(k in text for k in ("pentest", "vulnerability scan", "security scan",
+                                   "recon", "nmap", "port scan", "osint"))
+
+
+def _target_from_goal(goal: str) -> str:
+    """First domain / IP / URL-looking token in the goal, else ''."""
+    import re
+
+    m = re.search(r"(https?://[^\s,;'\"]+|(?:\d{1,3}\.){3}\d{1,3}|"
+                  r"(?:[a-z0-9-]+\.)+[a-z]{2,})", goal or "", re.IGNORECASE)
+    return m.group(0) if m else ""
+
+
 async def dispatch_single(
     role: str,
     goal: str,
@@ -212,6 +227,25 @@ async def dispatch_single(
     }
 
     if execute:
+        # A pentest goal routed to Hulubalang runs the real pentest stack,
+        # not a generic loop: the scope gate inside refuses unauthorized
+        # targets, so this is safe to reach from a normal chat.
+        if role == "hulubalang" and _looks_like_pentest(goal):
+            try:
+                from jebat.features.pentest.pentest_orchestrator import PentestOrchestrator
+                target = _target_from_goal(goal)
+                if target:
+                    orch = PentestOrchestrator()
+                    pentest = await orch.orchestrated_scan(
+                        target=target, scan_type="quick",
+                        enable_agents=True, enable_consensus=False,
+                    )
+                    result["status"] = "completed"
+                    result["response"] = orch.generate_orchestrated_report(pentest)
+                    result["pentest"] = pentest.to_dict()
+                    return result
+            except Exception as exc:  # noqa: BLE001 - fall through to the generic loop
+                result["pentest_error"] = f"{type(exc).__name__}: {exc}"
         try:
             from jebat.core.agent_loop import AgentLoop
             loop = AgentLoop(

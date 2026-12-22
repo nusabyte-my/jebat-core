@@ -41,6 +41,10 @@ def main():
         print(f"mission   : {(eng.root / 'mission.md').read_text().splitlines()[0]}")
         print(f"gates     : {len(eng.criteria().get('gates', []))}")
         print(f"ledger    : {len(eng.ledger.tail(999))} entries, chain={'OK' if ok else 'BROKEN at ' + str(idx)}")
+        from .usage import summarize
+        u = summarize(eng.ledger.path)["totals"]
+        unpriced = f", {u['unpriced_runs']} unpriced" if u["unpriced_runs"] else ""
+        print(f"usage     : {u['runs']} runs, {u['tokens']} tokens, ${u['cost_usd']:.4f}{unpriced}")
         print(f"L1 memory : {len(eng.memory.read_l1())} bytes")
     elif a.command == "verify":
         ok, idx = eng.ledger.verify()

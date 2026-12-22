@@ -98,6 +98,32 @@ def test_bandit_adapter_maps_severity(monkeypatch, tmp_path) -> None:
     assert (f.severity, f.confidence, f.cwe) == ("high", "medium", "CWE-259")
 
 
+def test_bandit_adapter_runs_the_binary_when_module_is_absent(monkeypatch, tmp_path) -> None:
+    """pipx installs a shim without making the module importable in our venv."""
+    monkeypatch.setattr(scanners, "_module", lambda name: False)
+    monkeypatch.setattr(scanners.shutil, "which",
+                        lambda name: "/home/u/.local/bin/bandit" if name == "bandit" else None)
+    seen = []
+
+    def fake_run(cmd, cwd, timeout=300):
+        seen.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, json.dumps({"results": []}), "")
+
+    monkeypatch.setattr(scanners, "_run", fake_run)
+    outcome = scanners.bandit(tmp_path)
+    assert seen[0][0] == "/home/u/.local/bin/bandit"  # the shim, not `sys.executable -m`
+    assert outcome.ran and outcome.findings == []
+
+
+def test_bandit_adapter_never_claims_a_run_without_json(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(scanners, "_module", lambda name: False)
+    monkeypatch.setattr(scanners.shutil, "which", lambda name: "/usr/bin/bandit")
+    monkeypatch.setattr(scanners, "_run",
+                        lambda cmd, cwd, timeout=300: subprocess.CompletedProcess(cmd, 1, "", "boom"))
+    outcome = scanners.bandit(tmp_path)
+    assert not outcome.ran and "no JSON report" in outcome.note
+
+
 def test_semgrep_adapter_uses_whichever_cli_is_there(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(scanners.shutil, "which", lambda name: "/usr/bin/opengrep" if name == "opengrep" else None)
 

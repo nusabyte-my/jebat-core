@@ -61,8 +61,33 @@ async def harness_status(root: str | None = None):
         "ledger_entries": len(eng.ledger.tail(999)),
         "ledger_chain": "OK" if ok else f"BROKEN at index {idx}",
         "l1_memory_bytes": len(eng.memory.read_l1()),
+        "usage": _usage_totals(eng),
         "mcp_url": eng.mcp.url,
     }
+
+
+def _usage_totals(eng) -> dict:
+    from jebat.harness.usage import summarize
+    return summarize(eng.ledger.path)["totals"]
+
+
+@register_tool(
+    "harness_usage",
+    schema={"type": "object", "properties": {
+        "last": {"type": "integer", "description": "How many recent runs to list (default 20)."},
+        "root": {"type": "string", "description": "Optional workspace root."},
+    }},
+    safety_tier="auto",
+    timeout=30,
+    description="Token usage and estimated cost per harness run, derived from the hash-chained evidence ledger (Bendahara's account book). Unpriced models are flagged, never shown as free.",
+)
+async def harness_usage(last: int = 20, root: str | None = None):
+    eng = _engine()
+    if root:
+        from jebat.harness.config import ensure_workspace
+        eng.ledger = eng.ledger.__class__(ensure_workspace(root))
+    from jebat.harness.usage import summarize
+    return summarize(eng.ledger.path, last=last)
 
 
 @register_tool(
