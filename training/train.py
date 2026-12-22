@@ -7,7 +7,7 @@ Usage:
     python train.py                    # Full training (3 epochs)
     python train.py --epochs 1         # Quick test
     python train.py --test-only        # Test a saved model
-    python train.py --deploy           # Upload GGUF to .206 server
+    python train.py --deploy           # Upload GGUF to the VPS server
 """
 
 import argparse
@@ -26,8 +26,6 @@ MODEL_NAME = "Qwen/Qwen2.5-Coder-7B-Instruct"
 MAX_SEQ_LENGTH = 2048
 LORA_RANK = 16
 SERVER = os.environ.get("JEBAT_VPS_HOST", "")
-if not SERVER:
-    raise SystemExit("set JEBAT_VPS_HOST=user@host")
 REMOTE_GGUF = "/tmp/jebat-builder.gguf"
 REMOTE_MODELFILE = "/tmp/Modelfile"
 
@@ -263,8 +261,10 @@ def export_gguf(adapter_dir):
 
 
 def deploy(gguf_path):
-    """Upload GGUF to .206 server and create Ollama model."""
-    banner("Deploying to .206 Server")
+    """Upload GGUF to the VPS server and create Ollama model."""
+    if not SERVER:
+        sys.exit("set JEBAT_VPS_HOST=user@host")
+    banner("Deploying to VPS Server")
 
     print(f"  File: {gguf_path}")
     print(f"  Server: {SERVER}")
