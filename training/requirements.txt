@@ -3,7 +3,7 @@
 # The code targets the transformers 4.x API (TrainingArguments, SFTConfig),
 # so transformers stays in 4.x until the 5.x migration is done.
 torch==2.10.0
-transformers==4.57.7
+transformers==5.25.0
 peft==0.18.2
 trl==0.29.1
 accelerate==1.14.0

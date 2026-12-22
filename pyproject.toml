@@ -36,7 +36,7 @@ ml = [
     "xgboost>=2.0.0",
     "lightgbm>=4.0.0",
     "torch>=2.2.0,<3.0.0",
-    "transformers>=4.40.0,<5.0.0",
+    "transformers>=5.25.0,<6.0.0",
 ]
 dashboard = [
     "pandas>=2.0.0",
