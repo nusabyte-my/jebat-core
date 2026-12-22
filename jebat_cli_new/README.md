@@ -71,7 +71,6 @@ Keep automatic approvals off for untrusted repositories and production systems.
 - [Installation, interactive usage, workflows, and upgrades](../docs/CLI_GUIDE.md)
 - [Custom providers](../docs/CUSTOM_PROVIDERS.md)
 - [MCP integration](../MCP.md)
-- [Agentix solutions](../docs/AGENTIC-SOLUTIONS.md)
 - [Load JEBAT startup](../docs/LOAD_JEBAT.md)
 
 ## Package layout
