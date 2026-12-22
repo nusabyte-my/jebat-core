@@ -32,21 +32,28 @@ def test_compact_header_has_both_marks():
     assert "██" not in out
 
 
-def test_default_banner_is_a_welcome_card():
-    """Default startup is a small bordered card, not ASCII art."""
-    out = _capture(lambda: theme.banner(version="9.0.1",
-                                        subtitle="openai-compat · m · host · ready"))
-    assert "JEBAT" in out and "NUSABYTE" in out and "v9.0.1" in out
-    assert "nusabyte.my" in out
-    assert "████" not in out, "the art wordmark is on request (/banner art), not the default"
-    # a bordered card, not a wall of text
-    assert "╭" in out and "╮" in out and "╰" in out and "╯" in out
-    assert out.count("│") >= 4
-    # subtitle wraps on separators: no line starts with a dangling dot
-    assert not any(l.strip().startswith("│ ·") for l in out.splitlines())
+def test_default_banner_is_the_pixel_identity():
+    """Default startup: block JEBAT + Nusabyte mark, framed, no giant art."""
+    out = _capture(lambda: theme.banner(version="9.2.0"))
+    assert "Welcome to Nusabyte" in out
+    assert "CLI Version 9.2.0" in out
+    # block-letter wordmark and the Nusabyte mark, side by side
+    assert "██████" in out
+    assert "⌜" in out and "⌝" in out and "⌞" in out and "⌟" in out
+    # not the six-row ANSI-shadow wordmark
+    assert "╔" not in out
     # never wider than the terminal
     for line in out.splitlines():
-        assert len(theme._clean(line)) <= 110
+        assert len(theme._clean(line)) <= 80
+
+
+def test_welcome_card_style():
+    out = _capture(lambda: theme.banner(version="9.0.1", style="card",
+                                        subtitle="openai-compat · m · host · ready"))
+    assert "JEBAT" in out and "NUSABYTE" in out and "nusabyte.my" in out
+    assert "╭" in out and "╯" in out
+    # subtitle wraps on separators: no line starts with a dangling dot
+    assert not any(l.strip().startswith("│ ·") for l in out.splitlines())
 
 
 def test_art_banner_shows_the_full_wordmark_centered():
@@ -63,7 +70,7 @@ def test_art_banner_shows_the_full_wordmark_centered():
 
 
 def test_banner_attributes_nusabyte_with_its_site():
-    out = _capture(lambda: theme.banner(version="9.0.1"))
+    out = _capture(lambda: theme.banner(version="9.0.1", style="card"))
     line = next(l for l in out.splitlines() if "NUSABYTE" in l)
     assert "nusabyte.my" in line, f"brand missing its site: {line}"
 
