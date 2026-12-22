@@ -1,7 +1,7 @@
 """Startup and prompt polish: banner styles, model shortening, the footer.
 
-Covers the compact identity header (JEBAT left, version middle, NUSABYTE
-right), the first-run art banner, and the honest context bar.
+Covers the default welcome card (JEBAT, version, NUSABYTE and its site, no
+ASCII art), the opt-in art wordmark, and the honest context bar.
 """
 from __future__ import annotations
 
@@ -32,11 +32,21 @@ def test_compact_header_has_both_marks():
     assert "██" not in out
 
 
-def test_default_banner_is_compact():
-    """Default startup must not fill the screen with the wordmark."""
-    out = _capture(lambda: theme.banner(version="9.0.1"))
-    assert "JEBAT" in out and "NUSABYTE" in out
-    assert "██" not in out, "the art wordmark is on request (/banner art), not the default"
+def test_default_banner_is_a_welcome_card():
+    """Default startup is a small bordered card, not ASCII art."""
+    out = _capture(lambda: theme.banner(version="9.0.1",
+                                        subtitle="openai-compat · m · host · ready"))
+    assert "JEBAT" in out and "NUSABYTE" in out and "v9.0.1" in out
+    assert "nusabyte.my" in out
+    assert "████" not in out, "the art wordmark is on request (/banner art), not the default"
+    # a bordered card, not a wall of text
+    assert "╭" in out and "╮" in out and "╰" in out and "╯" in out
+    assert out.count("│") >= 4
+    # subtitle wraps on separators: no line starts with a dangling dot
+    assert not any(l.strip().startswith("│ ·") for l in out.splitlines())
+    # never wider than the terminal
+    for line in out.splitlines():
+        assert len(theme._clean(line)) <= 110
 
 
 def test_art_banner_shows_the_full_wordmark_centered():
@@ -54,8 +64,8 @@ def test_art_banner_shows_the_full_wordmark_centered():
 
 def test_banner_attributes_nusabyte_with_its_site():
     out = _capture(lambda: theme.banner(version="9.0.1"))
-    brand = [l for l in out.splitlines() if "NUSABYTE" in l and "JEBAT" not in l]
-    assert brand and "nusabyte.my" in brand[0], f"brand line missing its site: {brand}"
+    line = next(l for l in out.splitlines() if "NUSABYTE" in l)
+    assert "nusabyte.my" in line, f"brand missing its site: {line}"
 
 
 def test_compact_header_centers_version_between_marks():

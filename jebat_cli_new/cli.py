@@ -264,9 +264,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--auto-commit", "-a", dest="auto_commit", action="store_true",
                    help="Git commit after file changes")
 
-    p.add_argument("--banner", choices=("auto", "compact", "art", "plain", "none"),
+    p.add_argument("--banner", choices=("auto", "card", "compact", "art", "plain", "none"),
                    default="auto",
-                   help="Banner style: auto/compact (one-line identity header), "
+                   help="Banner style: auto/card (welcome card), compact (one-line), "
                         "art (full wordmark), plain, or none")
     p.add_argument("--export", metavar="PATH",
                    help="Write the run as a markdown transcript to PATH and exit")

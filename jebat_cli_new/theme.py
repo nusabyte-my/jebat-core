@@ -282,12 +282,14 @@ def boot_animation(rows=None, steps: int = 6, delay: float = 0.04) -> None:
 def banner(subtitle=None, version=None, style: str = "auto", animate: bool = False):
     """JEBAT banner.
 
-    style: "compact"/"auto" show the one-line identity header (JEBAT, the
-    version, NUSABYTE); "art" shows the full six-row wordmark centered;
-    "plain" prints just the name; "none" prints nothing.
+    style: "card"/"auto" (default) print a small welcome card — name,
+    version, NUSABYTE attribution and the provider line, no ASCII art;
+    "art" shows the six-row wordmark centered; "compact" is the one-line
+    identity header; "plain" prints just the name; "none" prints nothing.
 
-    Compact is the default: the wordmark is beautiful but it pushed the
-    prompt half a screen down on every start. /banner art brings it back.
+    The welcome card is the default because the wordmark is beautiful but
+    pushed the prompt half a screen down on every start. /banner art brings
+    it back.
 
     A terminal cannot render a PNG logo, so Nusabyte is a text wordmark
     plus its site; the image assets stay for the WebUI and dashboard.
@@ -303,7 +305,11 @@ def banner(subtitle=None, version=None, style: str = "auto", animate: bool = Fal
         _art_tail(width, version, subtitle)
         print()
         return
-    if style in ("auto", "compact"):
+    if style in ("auto", "card"):
+        _welcome_card(width, version, subtitle)
+        print()
+        return
+    if style == "compact":
         _identity_header(width, version)
     else:
         centered = "JEBAT".center(min(width, WORDMARK_WIDTH) + 2).rstrip()
@@ -316,6 +322,54 @@ def banner(subtitle=None, version=None, style: str = "auto", animate: bool = Fal
     print(f"  {dim}{line}{reset}")
     _brand_line(width)
     print()
+
+
+def _welcome_card(width: int, version, subtitle) -> None:
+    """A small bordered welcome card, in the style of omp/kiro/gemini.
+
+    No block art: one line for the identity (JEBAT, version, NUSABYTE and
+    its site) and the provider line underneath, wrapped on its separators
+    so a wrapped line never starts with a dangling dot.
+    """
+    inner = max(40, min(width - 6, 76))
+    pad = 2
+    content_width = inner - pad * 2
+    if USE_COLOR:
+        border, reset, dim = C.BORDER, C.RESET, C.DIM
+        mark = f"⚔ \033[38;5;{_lerp256(_MARK_TOP, _MARK_BOTTOM, 0.0)}m{C.BOLD}JEBAT{C.RESET}"
+        brand = f"\033[38;5;{_lerp256(_MARK_TOP, _MARK_BOTTOM, 1.0)}m{C.BOLD}NUSABYTE{C.RESET}"
+    else:
+        border = reset = dim = ""
+        mark, brand = "⚔ JEBAT", "NUSABYTE"
+
+    left = mark + (f" {dim}v{version}{reset}" if version else "")
+    right = brand + (f"{dim} · nusabyte.my{reset}" if USE_COLOR else " · nusabyte.my")
+    left_w, right_w = len(_clean(left)), len(_clean(right))
+
+    content = []
+    if left_w + 2 + right_w <= content_width:
+        content.append(f"{left}{' ' * (content_width - left_w - right_w)}{right}")
+    else:
+        content.append(left)
+        content.append(right)
+
+    if subtitle:
+        current = ""
+        for bit in subtitle.split(" · "):
+            candidate = f"{current} · {bit}" if current else bit
+            if len(candidate) <= content_width:
+                current = candidate
+            else:
+                if current:
+                    content.append(f"{dim}{current}{reset}")
+                current = bit
+        if current:
+            content.append(f"{dim}{current}{reset}")
+
+    print(f"  {border}╭{'─' * inner}╮{reset}")
+    for line in content:
+        print(f"  {border}│{reset}{' ' * pad}{_pad(line, content_width)}{' ' * pad}{border}│{reset}")
+    print(f"  {border}╰{'─' * inner}╯{reset}")
 
 
 def _art_tail(width: int, version, subtitle) -> None:
