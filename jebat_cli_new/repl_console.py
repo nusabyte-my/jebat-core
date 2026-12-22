@@ -44,6 +44,7 @@ _SHIM_NAMES: list[str] = [
     "_expand_file_refs",
     "_fork_session",
     "_format_model_row",
+    "_fetch_live_models",
     "_get_models_for_provider",
     "_interactive_add_provider",
     "_interactive_command_picker",
@@ -220,46 +221,74 @@ def _cmd_provider(st: "ReplState") -> str | None:
     return None
 
 
+def _model_choices(cfg):
+    """Models to offer for one provider: curated first, then its live list.
+
+    A custom gateway (openai-compat and friends) has no curated entry, which
+    is why /model used to say "No curated models" with 15 providers set up.
+    """
+    rows = list(_get_models_for_provider(cfg.kind))
+    if rows:
+        return rows
+    live = _fetch_live_models(cfg.api_base, cfg.api_key) if cfg.api_base else []
+    return [(m, m, 0, 0, 0, 0, ["code"]) for m in live]
+
+
 def _cmd_model(st: "ReplState") -> str | None:
     """/model"""
     cfg_now = st.registry.get_active()
+    if not cfg_now:
+        cprint(f"  {C.DIM}No provider configured. Use: /provider add{C.RESET}")
+        return None
+
     if not st.arg:
-        if cfg_now:
-            cprint(f"\n  {C.NEON_CYAN}Current:{C.RESET} {C.BOLD}{cfg_now.model}{C.RESET} on {cfg_now.name}")
-        # Show curated model catalog for active provider
-        if cfg_now:
-            models = _get_models_for_provider(cfg_now.kind)
-            if models:
-                cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Models for {cfg_now.name}:{C.RESET}")
-                print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
-                for i, m in enumerate(models):
-                    print(_format_model_row(i + 1, m, cfg_now.model))
-                print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
-                cprint(f"  {C.DIM}Use: /model <number or name>{C.RESET}")
-            else:
-                cprint(f"  {C.DIM}No curated models for {cfg_now.kind}. Type: /model <model-name>{C.RESET}")
+        models = _model_choices(cfg_now)
+        cprint(f"\n  {C.NEON_CYAN}Current:{C.RESET} {C.BOLD}{cfg_now.model}{C.RESET} on {cfg_now.name}")
+        if models:
+            cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Models for {cfg_now.name}:{C.RESET}")
+            print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
+            for i, m in enumerate(models):
+                print(_format_model_row(i + 1, m, cfg_now.model))
+            print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
         else:
-            cprint(f"  {C.DIM}No provider configured. Use: /provider add{C.RESET}")
+            cprint(f"  {C.DIM}No model list from this provider (offline or no /models). "
+                   f"Use: /model <model-name>{C.RESET}")
+        # One list for everything: switching provider is as easy as a model.
+        others = [p for p in st.registry.list_all() if p.id != cfg_now.id]
+        if others:
+            cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Other providers:{C.RESET} {C.DIM}(/model p<number> to switch){C.RESET}")
+            for i, p in enumerate(others, 1):
+                cprint(f"    {C.CYAN}p{i}{C.RESET}  {p.name:18s} {C.DIM}{p.model}{C.RESET}")
+        cprint(f"\n  {C.DIM}Use: /model <number> · /model p<number> · /model <name>{C.RESET}")
+        return None
+
+    arg = st.arg.strip()
+    # p<N>: switch the active provider.
+    if arg.lower().startswith("p") and arg[1:].isdigit():
+        others = [p for p in st.registry.list_all() if p.id != cfg_now.id]
+        idx = int(arg[1:]) - 1
+        if 0 <= idx < len(others):
+            st.registry.use(others[idx].id)
+            cprint(f"  {C.GREEN}✓{C.RESET} Provider: {C.BOLD}{others[idx].name}{C.RESET} "
+                   f"({others[idx].model})")
+        else:
+            cprint(f"  {C.RED}Invalid provider number.{C.RESET}")
+        return None
+
+    models = _model_choices(cfg_now)
+    if arg.isdigit() and models:
+        idx = int(arg) - 1
+        if 0 <= idx < len(models):
+            selected = models[idx]
+            cfg_now.model = selected[0]
+            st.registry.save()
+            cprint(f"  {C.GREEN}✓{C.RESET} Model set to: {C.BOLD}{selected[1]}{C.RESET} ({selected[0]})")
+        else:
+            cprint(f"  {C.RED}Invalid number.{C.RESET}")
     else:
-        cfg = st.registry.get_active()
-        if cfg:
-            # Support number selection from catalog
-            models = _get_models_for_provider(cfg.kind)
-            if st.arg.isdigit() and models:
-                idx = int(st.arg) - 1
-                if 0 <= idx < len(models):
-                    selected = models[idx]
-                    cfg.model = selected[0]
-                    st.registry.save()
-                    cprint(f"  {C.GREEN}✓{C.RESET} Model set to: {C.BOLD}{selected[1]}{C.RESET} ({selected[0]})")
-                else:
-                    cprint(f"  {C.RED}Invalid number.{C.RESET}")
-            else:
-                cfg.model = st.arg
-                st.registry.save()
-                cprint(f"  {C.GREEN}✓{C.RESET} Model set to: {C.CYAN}{st.arg}{C.RESET}")
-        else:
-            cprint(f"  {C.RED}No provider configured.{C.RESET}")
+        cfg_now.model = arg
+        st.registry.save()
+        cprint(f"  {C.GREEN}✓{C.RESET} Model set to: {C.CYAN}{arg}{C.RESET}")
 
     return None
 
