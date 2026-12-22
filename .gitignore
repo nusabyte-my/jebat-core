@@ -83,6 +83,7 @@ log/
 .env
 .env.local
 .env.vps
+.openclaude-profile.json
 
 # Secrets & Keys
 *.key
@@ -278,7 +279,6 @@ jebat-security/jebat_security_output_liblzma/
 harness-workspace/digests/
 harness-workspace/logs/
 harness-workspace/memory/
-!harness-workspace/*.md
 /harness-workspace/repos/
 /harness-workspace/.jebat/
 /.jebat/dreams/
@@ -291,3 +291,30 @@ harness-workspace/memory/
 warkah-bot/target/
 game-studio-builds/
 /.local-verify/
+
+# Private ideation, research, plans and decision notes — kept outside the repo.
+# Local archive: ~/nusabyte/jebat-private/
+/MASTER_INDEX.md
+/SPRINT_*.md
+/docs/*PLAN*.md
+/docs/landing-v3/
+/docs/STRATEGY.md
+/docs/WARKAH-GTM.md
+/docs/JEV_CONTEXT.md
+/docs/HARNESS2-ADOPTION.md
+/docs/AGENTIC-SOLUTIONS.md
+/desktop/IDEA.md
+/desktop/docs/PLAN-*.md
+/desktop/docs/STATUS.md
+/desktop/docs/PRODUCT.md
+/harness-workspace/*.md
+/harness-workspace/scraps/
+/memory/
+/references/
+/vault/
+/JEBAT-*-Plan.md
+/JEBAT-Master-Research-Plan.md
+/JEBAT_ONLINE_UPGRADE_PLAN.md
+/jebat-online-seo-plan-*.md
+/openharness-research.md
+/agentix-telegram-guide.md
