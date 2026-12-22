@@ -76,7 +76,14 @@ _model_cache_ts: float = 0.0
 
 def load_config():
     with open(CONFIG_PATH) as f:
-        return yaml.safe_load(f)
+        raw = f.read()
+    # Allow ${VAR} and ${VAR:-default} in the YAML so host addresses stay out of git.
+    raw = re.sub(
+        r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}",
+        lambda m: os.environ.get(m.group(1), m.group(2) or ""),
+        raw,
+    )
+    return yaml.safe_load(raw)
 
 
 CFG = load_config()
