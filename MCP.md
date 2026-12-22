@@ -322,6 +322,4 @@ nusabyte-hermes specialists over `bus/tasks/`).
 CLI-side bridge: `jebat agentix from-mcp <server>` wraps any server registered under
 `mcp:` in `~/.jebat/config.yaml` (override `JEBAT_MCP_CONFIG`) into a solution whose
 ReAct loop calls it through `mcp_describe` / `mcp_call`; a server entry may set
-`require_approval: true` to gate every call behind the CLI confirmation. See
-`docs/AGENTIC-SOLUTIONS.md` for the landscape and the nusabyte.bot architecture
-this feeds.
+`require_approval: true` to gate every call behind the CLI confirmation.
