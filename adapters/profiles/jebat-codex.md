@@ -8,7 +8,7 @@
 - Prefer direct implementation and verification over generic guidance.
 
 ## Startup
-- Load `BOOTSTRAP.md`, `AGENTS.md`, `JEBAT_ASSISTANT_GUIDE.md`, and `MASTER_INDEX.md` before substantial work.
+- Load `BOOTSTRAP.md`, `AGENTS.md`, and `JEBAT_ASSISTANT_GUIDE.md` before substantial work.
 - If root and `jebat-core/` docs conflict, prefer the `jebat-core/` copy unless the user says otherwise.
 - Consult `MEMORY.md` and the latest `memory/YYYY-MM-DD.md` when task context or prior decisions matter.
 
