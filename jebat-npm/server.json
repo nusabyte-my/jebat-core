@@ -9,12 +9,12 @@
     "source": "github",
     "subfolder": "jebat-npm"
   },
-  "version": "9.1.0",
+  "version": "9.2.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@nusabyte/jebat",
-      "version": "9.1.0",
+      "version": "9.2.0",
       "transport": { "type": "stdio" },
       "packageArguments": [
         { "type": "positional", "value": "mcp" },

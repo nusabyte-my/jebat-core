@@ -4,7 +4,7 @@ Sovereign Agent OS as a local app for Linux, macOS and Windows.
 
 ## What this is
 
-The desktop surface of the JEBAT agent runtime (`jebat` CLI, v9.1.0): the
+The desktop surface of the JEBAT agent runtime (`jebat` CLI, v9.2.0): the
 Balai workspace in a native window, with the same governed tools, memory and
 ledger the CLI uses -- and the full WebUI dashboard one click away.
 
@@ -104,5 +104,5 @@ milestones are.
 
 ## Related
 
-- `~/nusabyte/jebatcore` -- the JEBAT runtime (Python, v9.1.0)
+- `~/nusabyte/jebatcore` -- the JEBAT runtime (Python, v9.2.0)
 - `jebat.online` -- the public surface and deployment tiers

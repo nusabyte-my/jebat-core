@@ -1,10 +1,10 @@
 {
- "captured_on": "2026-12-14",
+ "captured_on": "2026-12-22",
  "environment": "fresh empty home folder, no providers configured, no network keys",
  "commands": {
   "status": {
    "command": "jebat status",
-   "output": "  JEBAT v9.0.1\n  providers    0 configured · active: (none)\n  agentix      0 deployed solutions · 0 recorded runs\n  sessions     0 saved"
+   "output": "  JEBAT v9.2.0\n  providers    0 configured · active: (none)\n  agentix      0 deployed solutions · 0 recorded runs\n  sessions     0 saved"
   },
   "workflow": {
    "command": "jebat workflow list",
