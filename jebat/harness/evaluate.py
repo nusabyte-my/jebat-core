@@ -3,7 +3,7 @@ import json
 import re
 
 
-def check_gate(gate, result_text, llm=None, findings=None):
+def check_gate(gate, result_text, llm=None, findings=None, findings_error=""):
     """Evaluate one gate. Deterministic kinds first, the LLM judge last.
 
     [findings] (a list of finding dicts, e.g. scanner output) enables the
@@ -12,13 +12,16 @@ def check_gate(gate, result_text, llm=None, findings=None):
       findings_absent        no finding whose {field} matches {pattern}
       findings_min_count     at least {count} findings
     A structured gate with no findings supplied fails: absence of evidence
-    is never a pass.
+    is never a pass. [findings_error] (why the source failed) is reported.
     """
     name = gate.get("name", "unnamed")
     kind = gate.get("type", "contains")
     if kind in ("findings_max_severity", "findings_absent", "findings_min_count"):
         if findings is None:
-            return {"name": name, "passed": False, "reason": "no findings supplied for a structured gate"}
+            reason = "no findings supplied for a structured gate"
+            if findings_error:
+                reason += f": {findings_error}"
+            return {"name": name, "passed": False, "reason": reason}
         return _check_findings_gate(gate, list(findings))
     if kind == "contains":
         passed = gate.get("value", "") in result_text

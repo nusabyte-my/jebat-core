@@ -16,6 +16,7 @@ class CodeOptions:
     yolo: bool = False
     auto_commit: bool = False
     plan: bool = False
+    json_output: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,13 +36,15 @@ def parse_code_options(tokens: Sequence[str]) -> CodeOptions:
     yolo = False
     auto_commit = False
     plan = False
+    json_output = False
     index = 0
     while index < len(tokens):
         token = tokens[index]
-        if token in ("--yolo", "--auto-commit", "-a", "--plan"):
+        if token in ("--yolo", "--auto-commit", "-a", "--plan", "--json"):
             yolo = yolo or token == "--yolo"
             auto_commit = auto_commit or token in ("--auto-commit", "-a")
             plan = plan or token == "--plan"
+            json_output = json_output or token == "--json"
         elif token in ("--provider", "--model"):
             if index + 1 >= len(tokens):
                 raise ValueError(f"{token} requires a value")
@@ -61,6 +64,7 @@ def parse_code_options(tokens: Sequence[str]) -> CodeOptions:
         yolo=yolo,
         auto_commit=auto_commit,
         plan=plan,
+        json_output=json_output,
     )
 
 

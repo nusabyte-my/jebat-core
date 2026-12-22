@@ -44,9 +44,16 @@ class AnthropicProviderImpl:
                 "temperature": request.temperature,
             }
             if system_text:
-                body["system"] = system_text
+                # Prompt caching: the system block is identical every turn
+                # (banner, skills, tool docs), so cache it and pay for it once.
+                body["system"] = [{"type": "text", "text": system_text,
+                                   "cache_control": {"type": "ephemeral"}}]
             if request.tool_schemas:
-                body["tools"] = anthropic_tools(request.tool_schemas)
+                tools = anthropic_tools(request.tool_schemas)
+                # The tool schemas are stable too: cache through the last one.
+                if tools:
+                    tools[-1]["cache_control"] = {"type": "ephemeral"}
+                body["tools"] = tools
         else:
             body = {
                 "model": request.model or self.config.model,

@@ -32,7 +32,7 @@
    "about": {
     "@type": "SoftwareApplication",
     "name": "JEBAT",
-    "softwareVersion": "9.1.0"
+    "softwareVersion": "9.2.0"
    },
    "publisher": {
     "@type": "Organization",
@@ -80,7 +80,7 @@
       <li><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener"><span class="bufnr" aria-hidden="true">10</span><span class="ic" aria-hidden="true">&#xF09B;</span>github</a></li>
     </ul>
   </nav>
-  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.1.0</a><a class="btn btn-primary" href="#install">Install</a></div>
+  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.2.0</a><a class="btn btn-primary" href="#install">Install</a></div>
 </header>
 <div class="nv-layout" id="layout">
   <nav class="tree" id="tree" aria-label="Files">
@@ -103,12 +103,12 @@
       <div class="md">
         <h1 id="page-title"><span class="mk" aria-hidden="true">#</span>JEBAT documentation</h1>
 <p class="lead">Installation guides, deployment playbooks, LLM provider configuration, memory systems, agent orchestration, MCP integration, security, API reference, architecture, CLI commands, and troubleshooting for JEBAT.</p>
-<div class="callout callout-note"><p class="callout-label" aria-hidden="true">&gt; [!NOTE]</p><p><span class="sr-only">Note: </span>This page documents JEBAT <strong>9.1.0</strong> (the
+<div class="callout callout-note"><p class="callout-label" aria-hidden="true">&gt; [!NOTE]</p><p><span class="sr-only">Note: </span>This page documents JEBAT <strong>9.2.0</strong> (the
   <code>jebat</code> Python package) and MCP protocol revision
   <strong>2026-07-28</strong>. Every command, route and count below was checked
   against the running codebase — see <a href="#cli-commands">CLI Commands</a> for
   which surface exposes what.</p></div>
-        <p class="meta">JEBAT 9.1.0. Press <kbd>/</kbd> to find a section, or use the file tree.</p>
+        <p class="meta">JEBAT 9.2.0. Press <kbd>/</kbd> to find a section, or use the file tree.</p>
       </div>
     </section>
 <section class="buf" id="quickstart" data-file="docs/getting-started/quickstart.md" aria-labelledby="quickstart-title">
@@ -172,7 +172,7 @@ python -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -e .
 
 # Verify
-python -c "import jebat_cli_new; print(jebat_cli_new.__version__)"   # -&gt; 9.1.0</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
+python -c "import jebat_cli_new; print(jebat_cli_new.__version__)"   # -&gt; 9.2.0</code></pre><div class="fence-tail" aria-hidden="true"><span>```</span></div></div>
 <div class="callout callout-warning"><p class="callout-label" aria-hidden="true">&gt; [!WARNING]</p><p><span class="sr-only">Warning: </span><strong> PyPI name collision:</strong> <code>pip install jebat</code> installs an
   <em>unrelated</em> package from PyPI. JEBAT is not published under that name —
   always use the bootstrap script, the npm launcher, or an editable clone.</p></div>
@@ -586,7 +586,7 @@ python -m jebat.cli.jebat_cli delegate "Plan and implement the export feature"</
 <section class="buf" id="guide-mcp" data-file="docs/guides/guide-mcp.md" aria-labelledby="guide-mcp-title">
       <div class="md">
 <h2 id="guide-mcp-title"><span class="mk" aria-hidden="true">##</span>MCP Integration</h2>
-<p>JEBAT is a native Model Context Protocol server. The verified 9.1.0 build exposes
+<p>JEBAT is a native Model Context Protocol server. The verified 9.2.0 build exposes
 <strong>169 tools</strong> (registry count, 14 December 2026) in its default local registry (161 callable at the default tiers), plus workflow resources and prompts.
 It accepts protocol revisions <code>2024-11-05</code>, <code>2025-03-26</code>,
 <code>2025-06-18</code>, <code>2025-11-25</code>, and <code>2026-07-28</code>. Enabled integrations and allowlists
@@ -635,7 +635,7 @@ request returns <code>401</code>, not a tool list.</p>
 <tr><td>Wiki</td><td><code>wiki_search</code> · <code>wiki_create</code> · <code>wiki_edit</code> · <code>wiki_consolidate</code></td><td>read-only → confirm</td></tr>
 <tr><td>Browser</td><td><code>browser_navigate</code> · <code>browser_snapshot</code> · <code>browser_click</code> · <code>browser_vision</code></td><td>read-only → confirm</td></tr>
 <tr><td>Web</td><td><code>search_web</code> · <code>web_extract</code></td><td>read-only</td></tr>
-<tr><td>Security</td><td><code>pentest_scan</code> · <code>pentest_port_scan</code> · <code>pentest_ssl_check</code> · <code>pentest_cve_search</code></td><td>confirm</td></tr>
+<tr><td>Security</td><td><code>pentest_breach_check</code> · <code>pentest_cloud_enum</code> · <code>pentest_cms_scan</code> · <code>pentest_cve_search</code> · <code>pentest_dir_enum</code> · <code>pentest_dns_deep</code> · <code>pentest_dns_recon</code> · <code>pentest_git_secrets</code> · <code>pentest_harvester</code> · <code>pentest_header_check</code> · <code>pentest_identity_footprint</code> · <code>pentest_orchestrate</code> · <code>pentest_osint_recon</code> · <code>pentest_port_scan</code> · <code>pentest_sbom_vulns</code> · <code>pentest_scan</code> · <code>pentest_screenshot</code> · <code>pentest_secrets</code> · <code>pentest_seo_attack_surface</code> · <code>pentest_shodan</code> · <code>pentest_ssl_check</code> · <code>pentest_subdomain_enum</code> · <code>pentest_subdomain_nuclei</code> · <code>pentest_takeover</code> · <code>pentest_tls_audit</code> · <code>pentest_web_content</code> · <code>pentest_web_fingerprint</code> · <code>pentest_web_probe</code></td><td>confirm / dangerous (active scans need a signed scope)</td></tr>
 <tr><td>Advisor</td><td><code>advisor_gate</code> · <code>advisor_classify</code> · <code>advisor_score</code> · <code>advisor_verify</code></td><td>read-only</td></tr>
 <tr><td>Design & copy</td><td><code>design_visual_critique</code> · <code>ui_critique</code> · <code>copy_audit</code> · <code>component_states</code></td><td>read-only</td></tr>
 <tr><td>Agents</td><td><code>agent_execute</code> · <code>agi_execute</code> · <code>execute_code</code></td><td>confirm</td></tr>
@@ -1068,7 +1068,7 @@ Windows (adds bash to <code>PATH</code>) or run inside WSL.</p>
           <a class="nb-logo" href="https://nusabyte.my/" aria-label="NusaByte, makers of JEBAT, nusabyte.my">
             <picture><source type="image/webp" srcset="assets/nusabyte-logo-reversed.webp"><img src="assets/nusabyte-logo-reversed.png" alt="" width="104" height="23" loading="lazy" decoding="async"></picture>
           </a>
-          <p class="foot-meta">JEBAT v9.1.0, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
+          <p class="foot-meta">JEBAT v9.2.0, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
           <button type="button" class="keys-toggle" id="keys-toggle" aria-pressed="true" hidden>Keyboard shortcuts</button>
         </div>
       </div>

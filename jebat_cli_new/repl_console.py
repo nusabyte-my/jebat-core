@@ -14,6 +14,7 @@ bare NameError.
 from __future__ import annotations
 
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -64,6 +65,7 @@ _SHIM_NAMES: list[str] = [
     "_validate_input",
     "bottom_bar",
     "cprint",
+    "COMMANDS",
     "estimate_cost",
     "format_cost",
     "memory_list",
@@ -507,6 +509,28 @@ def _cmd_tool(st: "ReplState") -> str | None:
         tokens = shlex.split(st.arg) if st.arg else ["list"]
     except ValueError as exc:
         cprint(f"  {C.RED}Tool command error: {exc}{C.RESET}")
+        return None
+    if tokens and tokens[0] in ("open", "cards"):
+        # Interactive card viewer: navigate and expand tool output in place.
+        from jebat_cli_new import jebat as _j
+        from jebat_cli_new.tool_cards import browse
+
+        browse(_j._TOOL_LOG)
+        return None
+    if tokens and tokens[0] == "log":
+        # Reopen a folded tool card: the full output of the last calls.
+        from jebat_cli_new import jebat as _j
+
+        log = _j._TOOL_LOG
+        if not log:
+            cprint(f"  {C.DIM}No tool output in this session yet.{C.RESET}")
+            return None
+        want = tokens[1] if len(tokens) > 1 else "1"
+        entries = log[-int(want):] if want.isdigit() else log[-1:]
+        for entry in entries:
+            cprint(f"  {C.CYAN}{entry['name']}{C.RESET} {C.DIM}{entry['ms']:.0f}ms{C.RESET}")
+            for line in str(entry["result"]).splitlines():
+                cprint(f"    {line}")
         return None
     if st.agent.yolo and "--yolo" not in tokens:
         tokens.append("--yolo")
@@ -967,16 +991,34 @@ def _cmd_skills(st: "ReplState") -> str | None:
 
 
 def _cmd_skin(st: "ReplState") -> str | None:
-    """/skin"""
-    skins = ["default", "tactical", "minimal", "matrix"]
-    if st.arg and st.arg in skins:
-        cprint(f"  Skin set to: {C.CYAN}{st.arg}{C.RESET}")
-    else:
-        cprint(f"  Available skins: {', '.join(skins)}")
-        if st.arg:
-            cprint(f"  {C.RED}Unknown skin: {st.arg}{C.RESET}")
+    """/skin /themes"""
+    from jebat_cli_new import theme as _theme
+
+    name = st.arg.strip().lower()
+    if not name:
+        cprint(f"  Active: {C.CYAN}{_theme.active_theme()}{C.RESET}")
+        cprint(f"  Available: {', '.join(_theme.theme_names())}")
+        cprint(f"  {C.DIM}Usage: /themes <name>{C.RESET}")
+        return None
+    if not _theme.set_theme(name):
+        cprint(f"  {C.RED}Unknown theme: {st.arg}{C.RESET}")
+        cprint(f"  {C.DIM}Available: {', '.join(_theme.theme_names())}{C.RESET}")
+        return None
+    # Live preview of every role, rendered with the newly active theme.
+    t = _theme.theme
+    cprint(f"  Theme: {t.accent}{name}{C.RESET}")
+    cprint(f"  {t.text}text{C.RESET} {t.muted}muted{C.RESET} {t.faint}faint{C.RESET} "
+           f"{t.accent}accent{C.RESET} {t.interactive}interactive{C.RESET}")
+    cprint(f"  {t.success}success{C.RESET} {t.warning}warning{C.RESET} "
+           f"{t.error}error{C.RESET} {t.info}info{C.RESET} {t.border}border{C.RESET}")
+    cprint(f"  {t.diff_add}+added{C.RESET} {t.diff_del}-removed{C.RESET} {t.diff_ctx} context{C.RESET}")
 
     return None
+
+
+def _cmd_themes(st: "ReplState") -> str | None:
+    """/themes"""
+    return _cmd_skin(st)
 
 
 def _cmd_agents(st: "ReplState") -> str | None:
@@ -1191,6 +1233,7 @@ _DISPATCH = {
     '/recall': _cmd_recall,
     '/resume': _cmd_resume,
     '/rollback': _cmd_rollback,
+    '/undo': _cmd_rollback,
     '/scaffold': _cmd_scaffold,
     '/scan': _cmd_scan,
     '/search': _cmd_search,
@@ -1199,6 +1242,7 @@ _DISPATCH = {
     '/skill': _cmd_skill,
     '/skills': _cmd_skills,
     '/skin': _cmd_skin,
+    '/themes': _cmd_themes,
     '/status': _cmd_status,
     '/swarm': _cmd_swarm,
     '/task': _cmd_task,
@@ -1270,7 +1314,53 @@ def _short_model(model: str, width: int = 28) -> str:
 def repl(*args, **kwargs):
     """Public entry: bind live names, then run the console."""
     _bind()
+    _announce_whats_new()
     return _repl(*args, **kwargs)
+
+
+def _announce_whats_new() -> None:
+    """Show the top changelog entry once per version.
+
+    After an upgrade you should know what changed without reading the
+    changelog yourself; the marker keeps it to one line, once. Skipped when
+    an update notice will fire instead (the REPL's _announce_update), so
+    startup never says two things about versions.
+    """
+    from jebat_cli_new import jebat as _j
+
+    marker = _j._JEBAT_HOME / f".whats-new-{_j.VERSION}"
+    if marker.exists():
+        return
+    try:
+        from jebat_cli_new.load_jebat import latest_release, update_summary
+
+        if update_summary(release=latest_release(allow_network=False))["update_available"]:
+            return  # the update notice owns this startup
+    except Exception:
+        pass
+    changelog = Path(__file__).resolve().parents[1] / "CHANGELOG.md"
+    try:
+        text = changelog.read_text(encoding="utf-8")
+    except OSError:
+        return
+    try:
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.touch()
+    except OSError:
+        pass
+    # First version heading after the title, then its first bullet.
+    lines = text.splitlines()
+    heading = next((l for l in lines if l.startswith("## ")), "")
+    title = heading.lstrip("# ").strip()
+    if not title:
+        return
+    idx = lines.index(heading)
+    bullet = next((l.strip() for l in lines[idx + 1:] if l.strip().startswith("- ")), "")
+    if bullet:
+        bullet = bullet[2:][:100]
+    _j.cprint(f"  {_j.C.DIM}what's new in v{_j.VERSION}{_j.C.RESET} {_j.C.TEXT_DIM}{title}{_j.C.RESET}"
+              + (f" {_j.C.DIM}· {bullet}{_j.C.RESET}" if bullet else ""))
+
 
 
 def _repl(registry, taskdb, skills, agent=None, persist_session=True):
@@ -1304,16 +1394,17 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
     except Exception:
         pass
 
-    # Same evidence-backed advisor as MCP; no model or delegated agent is started.
     # The learning advisor used to run (and print a panel) on every start.
     # It is slow, noisy and not what you need to begin: keep it behind
-    # /advisor and /status, and show one compact hint line instead.
-    print()
-    cprint(f"  {C.DIM}/help commands · {C.RESET}{C.NEON_CYAN}@file{C.RESET}{C.DIM} attach · {C.RESET}{C.NEON_GREEN}!cmd{C.RESET}{C.DIM} shell · {C.RESET}{C.NEON_PURPLE}\"\"\"{C.RESET}{C.DIM} multi-line · Ctrl+C cancel{C.RESET}")
+    # /advisor and /status. The shortcuts hint now rides in the prompt's
+    # toolbar (status_line.HINT_SEGMENTS), so startup ends at the prompt.
     print()
 
     messages = []
     queued_prompt = None
+    # Status line state, carried between turns (see status_line.py).
+    status_state = {"model": "", "mode": "", "cwd": str(Path.cwd()),
+                    "tokens": 0, "ctx_max": 0, "cost_usd": 0.0}
 
     while True:
         try:
@@ -1321,6 +1412,8 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
             model_str = cfg.model if cfg else "none"
             # Mode-aware prompt. The mode chip only appears off the default
             # mode: a permanent icon is noise, a changing one is signal.
+            # The prompt glyph itself carries the mode color, so state is
+            # visible even when the chip is absent.
             mode_info = MODES.get(agent.mode, {})
             mode_icon = mode_info.get("icon", "💻")
             mode_color = mode_info.get("color", C.CYAN)
@@ -1329,8 +1422,48 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
             if queued_prompt is not None:
                 prompt, queued_prompt = queued_prompt, None
             else:
-                prompt = input(f"  {mode_chip}{C.NEON_CYAN}{_short_model(model_str)}{C.RESET} {C.BORDER}❯{C.RESET} ").strip()
+                status_state.update(model=_short_model(model_str), mode=agent.mode)
+                # One component, not two: the status line is the prompt's
+                # toolbar, so the prompt and its state never split apart or
+                # repeat the model name.
+                prompt_text = f"  {mode_chip}{mode_color}❯{C.RESET} "
+                if CHROME_IS_TTY and hasattr(sys.stdin, "isatty") and sys.stdin.isatty():
+                    # Inline /command and @file suggestions while typing.
+                    from jebat_cli_new.command_palette import prompt_with_autocomplete
+                    from jebat_cli_new.tool_cards import browse as _browse_cards
+                    from jebat_cli_new.status_line import fit_hint, render as _render_status
+
+                    def _toolbar() -> str:
+                        # Width-aware: the status stays, the hint gives way.
+                        # The hint shows only for a new conversation, so an
+                        # expert isn't paying for it every prompt.
+                        status = _render_status(status_state).strip()
+                        if agent.messages:
+                            return status
+                        try:
+                            width = os.get_terminal_size().columns
+                        except OSError:
+                            width = 100
+                        return f"{status} · {fit_hint(width, status)}" if status else fit_hint(width)
+
+                    prompt = prompt_with_autocomplete(
+                        COMMANDS, prompt=prompt_text,
+                        history=[m.content for m in agent.messages[-20:] if m.role == "user"],
+                        on_viewer=lambda: _browse_cards(_j._TOOL_LOG),
+                        status_bar=_toolbar,
+                    ).strip()
+                else:
+                    from jebat_cli_new.status_line import print_status
+
+                    print_status(status_state, use_color=CHROME_IS_TTY)
+                    if not agent.messages:
+                        from jebat_cli_new.status_line import render_hint
+
+                        cprint(f"  {render_hint(use_color=CHROME_IS_TTY)}")
+                    prompt = input(prompt_text).strip()
         except (EOFError, KeyboardInterrupt):
+            # Ctrl+C at the prompt exits (Ctrl+D does too); during a run it
+            # only cancels the turn -- that handler lives around step().
             # Save session on exit
             if agent.messages:
                 _save_session_history(agent.messages, taskdb)
@@ -1446,6 +1579,8 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
         # there is no separate per-turn line. Context percentage uses the
         # model's real window from the catalog (0 = unknown, no fake 200k).
         cost = estimate_cost(model_str, step.tokens)
+        status_state.update(tokens=step.tokens, cost_usd=cost,
+                            ctx_max=_context_window(model_str))
         bottom_bar(cfg.kind if cfg else "unknown", model_str, tokens=step.tokens,
                    tool_count=len(step.tool_actions), elapsed_s=elapsed, cost_usd=cost,
                    ctx_max=_context_window(model_str))

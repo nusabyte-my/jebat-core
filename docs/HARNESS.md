@@ -118,6 +118,26 @@ Workspace default: `~/nusabyte/pencak-workspace/` (one mission per workspace).
 }
 ```
 
+Structured gates judge evidence instead of prose. They need findings, either
+inline as a list or fetched once per run from a pentest tool via
+`findings_source`:
+
+```json
+{
+  "findings_source": {"tool": "pentest_git_secrets", "args": {"path": "."}},
+  "gates": [
+    {"name": "no_high",    "type": "findings_max_severity", "severity": "high"},
+    {"name": "no_shell",   "type": "findings_absent", "field": "rule", "pattern": "B6*"},
+    {"name": "scanned",    "type": "findings_min_count", "count": 1}
+  ]
+}
+```
+
+A structured gate with no findings supplied **fails**: absence of evidence is
+never a pass. A failed fetch (missing scope, crash, tool error) is recorded as
+a `findings.load` ledger row and reported in the gate reason, so a green run
+is always backed by evidence that was actually read.
+
 Environment:
 ```
 JEBAT_HARNESS_WORKSPACE   workspace root      (legacy: PENCAK_WORKSPACE)

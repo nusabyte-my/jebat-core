@@ -17,16 +17,20 @@ commands:
   status    workspace, mission, gates, ledger chain, memory
   verify    walk the evidence ledger hash chain
   trace     evidence lineage for one id (--id required)
+  runs      list every run in the ledger with its verdict
+  export    markdown transcript for one run (--id required)
+  fork      copy a run's prefix into a new workspace (--id, --dest)
   stream    run a mission with the live event stream on stdout
   mcp       probe the jebat.online MCP tool plane (tools + safety tiers)
   serve     local HTTP control surface + SSE (127.0.0.1 by default)
 
 flags:
   --task TEXT        mission for run/stream
-  --root PATH        workspace root (default ~/.nusabyte/pencak-workspace)
+  --root PATH        workspace root (default ~.nusabyte/pencak-workspace)
   --iterations N     max execute->gate cycles (default 3)
   --confirmed        auto-confirm CONFIRM/DANGEROUS MCP tools
-  --id ID            evidence id for trace
+  --id ID            evidence id for trace, run id for export/fork
+  --dest PATH        destination workspace for fork
   --host/--port      serve bind address (default 127.0.0.1:8765)
   --token TOKEN      bearer token for the HTTP surface
 

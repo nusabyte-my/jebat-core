@@ -559,8 +559,13 @@ def _preview_write_card(path: str, content: str, width: int = 78) -> str:
 _ALWAYS_APPROVED: set = set()
 
 
-def prompt_tool_approval(tool: str, preview: str) -> str:
-    """Ask once / always / no for a tool call. Returns 'yes'|'always'|'no'."""
+def prompt_tool_approval(tool: str, preview: str, command: str = "") -> str:
+    """Ask once / always-for-tool / always-for-command / no. Returns
+    'yes' | 'always' | 'always_command' | 'no'.
+
+    The command-level choice (kilocode-style) is the useful middle ground:
+    "always run git status" without allowing every terminal command.
+    """
     from jebat_cli_new.safety import CONFIRM_HOOK
 
     if CONFIRM_HOOK is not None:
@@ -569,17 +574,36 @@ def prompt_tool_approval(tool: str, preview: str) -> str:
 
     from jebat_cli_new.theme import cprint, C
 
-    cprint(f"\n╭─ ⚒ {tool} wants to act {C.DIM}(y = once, a = always this session, n = no){C.RESET}", C.YELLOW)
+    choices = "y = once, a = always this tool, c = always this command, n = no"
+    if not command:
+        choices = "y = once, a = always this tool, n = no"
+    cprint(f"\n╭─ ⚒ {tool} wants to act {C.DIM}({choices}){C.RESET}", C.YELLOW)
     print(preview)
     try:
-        ans = input("╰─ allow? [y/a/n]: ").strip().lower()
+        ans = input("╰─ allow? [y/a/c/n]: " if command else "╰─ allow? [y/a/n]: ").strip().lower()
     except (KeyboardInterrupt, EOFError):
         print()
         return "no"
     if ans in ("a", "always"):
         _ALWAYS_APPROVED.add(tool)
         return "always"
+    if ans in ("c", "cmd") and command:
+        _remember_command(command)
+        return "always_command"
     return "yes" if ans in ("y", "yes", "") else "no"
+
+
+def _remember_command(command: str) -> None:
+    """Allow this exact command for the rest of the session."""
+    _ALLOWED_COMMANDS.add(command.strip())
+
+
+def command_allowed(command: str) -> bool:
+    """True when this exact command was approved for the session."""
+    return command.strip() in _ALLOWED_COMMANDS
+
+
+_ALLOWED_COMMANDS: set = set()
 
 
 def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> str:
@@ -637,9 +661,10 @@ def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> st
                 if not confirm_action(f"Dangerous command detected: {reason}", f"Command: {cmd}"):
                     return f"Command blocked by safety: {reason}"
             # Staged approval (claude-code style): read-only commands run free;
-            # write/execute commands confirm once per stage per session.
+            # write/execute commands confirm once per stage per session. A
+            # command approved with "always this command" skips the stage gate.
             stage = classify_command_action(cmd)
-            if stage and not _stage_approved(stage):
+            if stage and not _stage_approved(stage) and not command_allowed(cmd):
                 if not confirm_action(
                     f"[staged:{stage}] first {stage} command this session", f"Command: {cmd}"
                 ):
@@ -659,6 +684,8 @@ def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> st
                 verdict = prompt_tool_approval("write_file", preview)
                 if verdict == "no":
                     return "File write blocked by user (preview declined)"
+                if verdict == "always":
+                    _ALWAYS_APPROVED.add("write_file")
 
         if name == "mcp_call":
             # Servers opt into a per-call gate with `require_approval: true` in

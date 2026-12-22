@@ -2,6 +2,48 @@
 
 Releases of JEBAT core (`jebat` Python package, `jebat` CLI, MCP server) and the `@nusabyte/jebat` npm launcher. Newest first. The site renders this file at https://jebat.online/changelog.html.
 
+## 9.2.0 (2026-12-22)
+
+The CLI and the Pencak harness get a full pass: correctness fixes, native tool calling, checkpoints, pluggable seams, and a faster start. Every change below is covered by the test suite.
+
+### CLI
+- The model now sees the conversation: tool results and earlier turns were flattened away, leaving only the last message.
+- Native function calling for OpenAI, Anthropic, Gemini and GitHub Models; text-parsed tool calls remain the fallback.
+- Streaming in the REPL (one shared SSE reader), with real token counts from the API's `usage` when it sends one.
+- Tool profiles are enforced: a delegated role can only call the tools its profile declares.
+- Extension hooks now wrap every tool call, built-in tools included, exactly once.
+- Provider retries with exponential backoff, capped per request.
+- `--thinking` reaches providers (Anthropic maps it to an extended-thinking budget); role flags override the run's model.
+- `--profile` actually isolates state (sessions, memory, providers, auth, checkpoints).
+- `--json` for the `code` subcommand; the tool-round cap is configurable and says when it stops a turn.
+
+### UI/UX
+- Startup is about 6x faster (SQLAlchemy and an unused rich import left the CLI import path).
+- Compact identity header by default (JEBAT, version, NUSABYTE, `nusabyte.my`); `/banner art` brings back the centered wordmark, whose J now has its full hook and base.
+- Persistent status line above the prompt (model, mode, git branch, context %, cost) with configurable segments.
+- Hierarchical approvals: once / always this tool / always this command / no.
+- Session checkpoints with `/checkpoint`, `/rollback` and `/undo`.
+- Folded tool cards, reopened with `/tool log` or the interactive `Ctrl+O` viewer.
+- Inline `/command` and `@file` autocomplete, honest width-aware key hints, semantic themes with a live preview (`/themes`).
+- The thinking spinner cycles emoji and shows a joke about the task.
+- Terminal commands stream their output live.
+
+### Harness (Pencak)
+- Penyerang reads back the domain's `EXPERIENCE.md`, closing the write-only learning loop.
+- Probe role edits are run-scoped instead of mutating the global `ROLES` table.
+- Pluggable seams: `ContextPolicy`, `ModelAdapter` and `ToolExecutor`, injectable via `Engine(...)`.
+- Session log derived from the ledger: `jebat harness runs`, `export --id`, and `fork --id --dest` (a re-chained, verifiable, resumable fork).
+
+### Fixed
+- `AGENT_PROFILES` was shadowed by a second table, so `/delegate` raised `KeyError`.
+- `/swarm` had an unreachable duplicate branch; `/ghost` was advertised with no handler; `/editor` lost its text; `/details` and checkpoint setup were about to become locals in the REPL split.
+- `swarm.dispatch_single`: the pentest branch called a nonexistent `to_dict()`, and the generic loop read nonexistent `iterations`/`tool_calls`; orchestrated results also dropped raw-scan findings.
+- Dead code removed (`Agent._call`, `_show_command_picker`, `_extract_steps`, `tool_brainstorm`, `_sanitize_path`, `one_shot_requested`, the unused `repl.py`/`slash_commands.py`).
+
+### Tests
+- The CLI went from 25 tests to a real suite: agent context, checkpoints, hooks, context policy, startup, streaming, tool profiles, guardrails, worktree isolation, banner, spinner and UI quick wins.
+- Hermetic pentest/OSINT suites: network lookups are stubbed, so they run in under a second instead of minutes and no longer fail intermittently. Full suite: 1003+ passing.
+
 ## 9.1.0 (2026-12-22)
 
 Repository and release hygiene, plus WebUI and learning updates.

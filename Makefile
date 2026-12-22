@@ -21,7 +21,7 @@ COV_OPTS   ?= --cov=. --cov-report=term-missing --cov-report=xml:coverage.xml
 
 # ─── Test Targets ──────────────────────────────────────────────────
 
-.PHONY: test test-unit test-integration test-auth test-ghost test-catalyst test-chat test-logging test-slow install
+.PHONY: test test-unit test-integration test-auth test-ghost test-catalyst test-chat test-logging test-slow test-live-pentest install
 
 test:  ## Run all tests
 	$(PYTEST) $(PYTEST_OPTS)
@@ -46,6 +46,9 @@ test-chat:  ## Run chat sync and streaming tests
 
 test-logging:  ## Run request logging and middleware tests
 	$(PYTEST) $(PYTEST_OPTS) -m "logging"
+
+test-live-pentest:  ## Run the opt-in live pentest tests (real external scans, ~9 minutes)
+	JEBAT_LIVE_PENTEST=1 $(PYTEST) $(PYTEST_OPTS) tests/test_pentest.py
 
 test-slow:  ## Run slow tests
 	$(PYTEST) $(PYTEST_OPTS) -m "slow"

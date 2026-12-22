@@ -19,12 +19,18 @@ class GeminiProviderImpl:
 
     def complete(self, request: CompletionRequest) -> CompletionResponse:
         url = f"{self.api_base}/chat/completions"
-        body = {
-            "model": request.model or self.config.model,
-            "messages": [{"role": "user", "content": request.prompt}],
-            "temperature": request.temperature,
-            "max_tokens": request.max_tokens,
-        }
+        native = bool(request.messages or request.tool_schemas)
+        if native:
+            from jebat_cli_new.provider_openai import openai_native_body, openai_native_response
+
+            body = openai_native_body(request, model=request.model or self.config.model)
+        else:
+            body = {
+                "model": request.model or self.config.model,
+                "messages": [{"role": "user", "content": request.prompt}],
+                "temperature": request.temperature,
+                "max_tokens": request.max_tokens,
+            }
         headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self.api_key}",
@@ -36,6 +42,11 @@ class GeminiProviderImpl:
         with urllib.request.urlopen(req, timeout=120) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
         latency_ms = int((time.perf_counter() - t0) * 1000)
+
+        if native:
+            out = openai_native_response(raw, self.config.id, request)
+            out.latency_ms = latency_ms
+            return out
 
         text = raw["choices"][0]["message"]["content"]
         usage = raw.get("usage", {})

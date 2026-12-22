@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from typing import Any, Dict
 
 
@@ -167,7 +168,14 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                         try:
                             from jebat_cli_new.safety import confirm_action
 
-                            if not confirm_action(f"Apply changes to {path}", f"+{adds} -{dels}"):
+                            checkpoint = None
+                            checkpointer = _checkpointer()
+                            if checkpointer is not None and checkpointer.current is not None:
+                                checkpoint = checkpointer.current.dir.name
+                            detail = f"+{adds} -{dels}"
+                            if checkpoint:
+                                detail += f" · checkpoint {checkpoint} (/undo restores)"
+                            if not confirm_action(f"Apply changes to {path}", detail):
                                 return f"REJECTED: write to {path} cancelled by user"
                         except Exception:
                             return f"REJECTED: write to {path} cancelled"
@@ -184,11 +192,42 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
             if not yolo and is_dangerous(cmd):
                 return "BLOCKED: dangerous command"
             import subprocess
-            result = subprocess.run(
-                cmd, shell=True, capture_output=True, text=True,
-                timeout=timeout, cwd=workdir, encoding="utf-8", errors="replace",
-            )
-            output = result.stdout + result.stderr
+            import sys
+            # Stream output live on a terminal: a build or test run that
+            # takes minutes shouldn't be a blank screen until it finishes.
+            # The full output is still captured for the tool result.
+            live = (hasattr(sys.stdout, "isatty") and sys.stdout.isatty()
+                    and not os.environ.get("JEBAT_NO_STREAM"))
+            if live:
+                started = time.time()
+                _cprint(f"  {_color('BORDER')}╭─ {cmd[:70]}{_color('RESET')}")
+                proc = subprocess.Popen(
+                    cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    text=True, cwd=workdir, encoding="utf-8", errors="replace",
+                    bufsize=1,
+                )
+                lines = []
+                try:
+                    assert proc.stdout is not None
+                    for line in proc.stdout:
+                        lines.append(line)
+                        if time.time() - started > timeout:
+                            proc.kill()
+                            lines.append(f"[timed out after {timeout}s]\n")
+                            break
+                        _cprint(f"  {_color('BORDER')}│{_color('RESET')} {line.rstrip()[:110]}")
+                    proc.wait()
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+                output = "".join(lines)
+                _cprint(f"  {_color('BORDER')}╰─ exit {proc.returncode}{_color('RESET')}")
+            else:
+                result = subprocess.run(
+                    cmd, shell=True, capture_output=True, text=True,
+                    timeout=timeout, cwd=workdir, encoding="utf-8", errors="replace",
+                )
+                output = result.stdout + result.stderr
             if len(output) > 2000:
                 output = output[:2000] + "... (truncated)"
             return output or "(no output)"

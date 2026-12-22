@@ -177,6 +177,36 @@ def _looks_like_pentest(goal: str) -> bool:
                                    "recon", "nmap", "port scan", "osint"))
 
 
+def _pentest_findings(pentest) -> list[dict]:
+    """Normalize a pentest result into harness-gate findings.
+
+    Accepts either a raw PentestResult or an OrchestratedPentestResult
+    (whose scan lives under raw_result): reading vulnerabilities off the
+    orchestrated object directly used to yield nothing, so only the agent
+    analyses survived.
+    """
+    rows: list[dict] = []
+    raw = getattr(pentest, "raw_result", pentest)
+    for vuln in getattr(raw, "vulnerabilities", []) or []:
+        rows.append({"severity": vuln.get("severity", "info"),
+                     "rule": vuln.get("type", "vulnerability"),
+                     "type": vuln.get("type", "vulnerability"),
+                     "scanner": "pentest_scan",
+                     "description": vuln.get("description", "")})
+    for agent_id, analysis in (getattr(pentest, "agent_analyses", {}) or {}).items():
+        if not isinstance(analysis, dict):
+            continue
+        for finding in analysis.get("findings") or []:
+            if isinstance(finding, dict):
+                rows.append({"severity": finding.get("severity", analysis.get("risk_level", "info")),
+                             "rule": finding.get("type") or finding.get("rule") or "agent-finding",
+                             **finding, "scanner": agent_id})
+            else:
+                rows.append({"severity": analysis.get("risk_level", "info"),
+                             "rule": "agent-finding", "scanner": agent_id, "description": str(finding)})
+    return rows
+
+
 def _target_from_goal(goal: str) -> str:
     """First domain / IP / URL-looking token in the goal, else ''."""
     import re
@@ -236,13 +266,22 @@ async def dispatch_single(
                 target = _target_from_goal(goal)
                 if target:
                     orch = PentestOrchestrator()
+                    # standard, not quick: quick also runs subdomain discovery,
+                    # which can take minutes on a live target.
                     pentest = await orch.orchestrated_scan(
-                        target=target, scan_type="quick",
+                        target=target, scan_type="standard",
                         enable_agents=True, enable_consensus=False,
                     )
                     result["status"] = "completed"
                     result["response"] = orch.generate_orchestrated_report(pentest)
-                    result["pentest"] = pentest.to_dict()
+                    # The result object exposes summary_dict(), not to_dict();
+                    # calling a method that doesn't exist used to raise, get
+                    # swallowed, and silently rerun the scan through the slow
+                    # generic loop.
+                    result["pentest"] = pentest.summary_dict()
+                    # Findings in the shape the harness gates read, so a chat
+                    # run can feed a findings_source mission without a re-scan.
+                    result["findings"] = _pentest_findings(pentest)
                     return result
             except Exception as exc:  # noqa: BLE001 - fall through to the generic loop
                 result["pentest_error"] = f"{type(exc).__name__}: {exc}"
@@ -258,8 +297,10 @@ async def dispatch_single(
             )
             agent_result = await loop.run(prompt)
             result["response"] = agent_result.final_response
-            result["iterations"] = agent_result.iterations
-            result["tool_calls"] = [tc.model_dump() if hasattr(tc, 'model_dump') else str(tc) for tc in agent_result.tool_calls]
+            # AgentResult exposes iterations_used / tool_calls_made; the old
+            # names raised AttributeError and turned every run into "error".
+            result["iterations"] = agent_result.iterations_used
+            result["tool_calls"] = [tc.model_dump() if hasattr(tc, 'model_dump') else str(tc) for tc in agent_result.tool_calls_made]
             result["status"] = "completed"
         except Exception as exc:
             result["status"] = "error"

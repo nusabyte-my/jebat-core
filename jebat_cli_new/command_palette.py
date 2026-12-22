@@ -194,3 +194,64 @@ def choose_command(
         exact = next((item for item in selected if item.name == choice), selected[0])
         return exact.name, ""
     return None
+
+
+def prompt_with_autocomplete(
+    entries: Sequence[tuple[str, str]],
+    prompt: str = "❯ ",
+    history: list[str] | None = None,
+    on_viewer: Callable[[], None] | None = None,
+    status_bar: Callable[[], str] | None = None,
+) -> str:
+    """Read a line with inline suggestions for `/commands` and `@files`.
+
+    opencode-style: suggestions appear as you type rather than after you
+    press Enter. `/` completes command names from `entries`; `@` completes
+    workspace paths with directories suffixed by `/`. Falls back to plain
+    input() when prompt_toolkit is unavailable (e.g. piped input).
+
+    on_viewer, when given, is bound to Ctrl+O (the tool-card viewer), and
+    status_bar, when given, renders as the prompt's bottom toolbar -- the
+    prompt and its state are one component.
+    """
+    try:
+        from prompt_toolkit import PromptSession
+        from prompt_toolkit.completion import WordCompleter, PathCompleter, merge_completers, Completer, Completion
+        from prompt_toolkit.history import InMemoryHistory
+        from prompt_toolkit.key_binding import KeyBindings
+    except Exception:
+        return input(prompt)
+
+    command_words = [name for name, _ in entries]
+
+    class SlashCompleter(Completer):
+        """Complete `/cmd` at the start of the line only."""
+
+        def get_completions(self, document, complete_event):
+            text = document.text_before_cursor
+            if not text.startswith("/") or " " in text:
+                return
+            for name in command_words:
+                if name.startswith(text):
+                    yield Completion(name, start_position=-len(text))
+
+    bindings = KeyBindings()
+    if on_viewer is not None:
+        @bindings.add("c-o")
+        def _viewer(event) -> None:
+            # Redraw the prompt after the viewer closes.
+            on_viewer()
+            event.app.invalidate()
+
+    session = PromptSession(
+        completer=merge_completers([SlashCompleter(), PathCompleter(expanduser=True)]),
+        complete_while_typing=True,
+        history=InMemoryHistory(history or []),
+        enable_history_search=True,
+        key_bindings=bindings,
+        bottom_toolbar=(lambda: status_bar()) if status_bar is not None else None,
+    )
+    try:
+        return session.prompt(prompt)
+    except (EOFError, KeyboardInterrupt):
+        raise

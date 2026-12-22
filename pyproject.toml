@@ -1,6 +1,6 @@
 [project]
 name = "jebat"
-version = "9.1.0"
+version = "9.2.0"
 description = "Self-hosted agent runtime and MCP server. Every tool call is classified before it runs, risky calls wait for a person, and harness runs are recorded in a hash-chained ledger."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -70,6 +70,7 @@ db = [
     "pytest>=7.4.4",
     "pytest-asyncio>=0.23.3",
     "pytest-cov>=4.1.0",
+    "playwright>=1.40",
     "black>=24.1.0",
     "mypy>=1.8.0",
     "isort>=5.13.0",
