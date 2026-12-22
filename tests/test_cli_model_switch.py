@@ -61,7 +61,7 @@ def test_gateway_without_curated_catalog_uses_live_models(monkeypatch):
                         lambda base, key=None: ["mercury-3", "mercury-3-mini"])
     reg = FakeRegistry("bozrouter", ProviderConfig(
         id="bozrouter", name="BozRouter", api_base="https://gw/v1", model="old", kind="openai-compat"))
-    out = _capture(lambda: repl_console._cmd_model(_st(reg)))
+    out = _capture(lambda: repl_console._cmd_model(_st(reg, "list")))
     assert "mercury-3" in out and "mercury-3-mini" in out
     assert "No curated models" not in out
 
@@ -82,7 +82,7 @@ def test_switch_provider_from_the_same_command(monkeypatch):
     a = ProviderConfig(id="a", name="A", api_base="https://a/v1", model="m", kind="openai-compat")
     b = ProviderConfig(id="b", name="B", api_base="https://b/v1", model="n", kind="openai-compat")
     reg = FakeRegistry("a", a, b)
-    out = _capture(lambda: repl_console._cmd_model(_st(reg)))
+    out = _capture(lambda: repl_console._cmd_model(_st(reg, "list")))
     assert "p1" in out and "Other providers" in out
     _capture(lambda: repl_console._cmd_model(_st(reg, "p1")))
     assert reg.active_id == "b"
@@ -95,9 +95,62 @@ def test_curated_catalog_wins_over_live(monkeypatch):
     monkeypatch.setattr(repl_console, "_fetch_live_models",
                         lambda base, key=None: called.append(1) or [])
     cfg = ProviderConfig(id="o", name="O", api_base="https://o/v1", model="m", kind="openai")
-    out = _capture(lambda: repl_console._cmd_model(_st(FakeRegistry("o", cfg))))
+    out = _capture(lambda: repl_console._cmd_model(_st(FakeRegistry("o", cfg), "list")))
     assert "GPT X" in out
     assert called == [], "no network call when the curated catalog has entries"
+
+
+def test_pick_from_list_numbered_fallback():
+    from jebat_cli_new.command_palette import pick_from_list
+
+    items = [("a", "Alpha"), ("b", "Beta")]
+    got = []
+    out = pick_from_list(items, "choose", interactive=False,
+                         input_fn=lambda _p: "2")
+    assert out == "b"
+    assert pick_from_list(items, interactive=False, input_fn=lambda _p: "") is None
+    assert pick_from_list(items, interactive=False, input_fn=lambda _p: "99") is None
+    assert pick_from_list([], interactive=False) is None
+
+
+def test_pick_from_list_shows_every_row(capsys):
+    from jebat_cli_new.command_palette import pick_from_list
+
+    pick_from_list([("a", "Alpha"), ("b", "Beta")], "choose", interactive=False,
+                   input_fn=lambda _p: "")
+    out = capsys.readouterr().out
+    assert "choose" in out and "1. Alpha" in out and "2. Beta" in out
+
+
+def test_model_two_step_picks_provider_then_model(monkeypatch):
+    picks = iter(["b", "n"])
+    monkeypatch.setattr("jebat_cli_new.command_palette.pick_from_list",
+                        lambda rows, title="", **k: picks.__next__())
+    monkeypatch.setattr(repl_console, "_get_models_for_provider", lambda kind: ())
+    monkeypatch.setattr(repl_console, "_fetch_live_models", lambda base, key=None: ["m", "n"])
+    a = ProviderConfig(id="a", name="A", api_base="https://a/v1", model="m", kind="openai-compat")
+    b = ProviderConfig(id="b", name="B", api_base="https://b/v1", model="m", kind="openai-compat")
+    reg = FakeRegistry("a", a, b)
+    _capture(lambda: repl_console._cmd_model(_st(reg)))
+    assert reg.active_id == "b", "the picked provider becomes active"
+    assert b.model == "n", "the picked model is saved on it"
+
+
+def test_model_two_step_cancel_changes_nothing(monkeypatch):
+    monkeypatch.setattr("jebat_cli_new.command_palette.pick_from_list",
+                        lambda rows, title="", **k: None)
+    a = ProviderConfig(id="a", name="A", api_base="https://a/v1", model="m", kind="openai-compat")
+    reg = FakeRegistry("a", a)
+    _capture(lambda: repl_console._cmd_model(_st(reg)))
+    assert reg.active_id == "a" and a.model == "m" and reg.saved == 0
+
+
+def test_model_list_keeps_the_overview(monkeypatch):
+    monkeypatch.setattr(repl_console, "_get_models_for_provider", lambda kind: ())
+    monkeypatch.setattr(repl_console, "_fetch_live_models", lambda base, key=None: ["x"])
+    cfg = ProviderConfig(id="o", name="O", api_base="https://o/v1", model="x", kind="openai-compat")
+    out = _capture(lambda: repl_console._cmd_model(_st(FakeRegistry("o", cfg), "list")))
+    assert "x" in out and "Current:" in out
 
 
 if __name__ == "__main__":

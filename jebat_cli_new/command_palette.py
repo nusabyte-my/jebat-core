@@ -22,6 +22,108 @@ class PaletteCommand:
         return "<" in self.usage or self.usage.startswith("[")
 
 
+def pick_from_list(
+    items: Sequence[tuple[str, str]],
+    title: str = "",
+    *,
+    interactive: bool | None = None,
+    input_fn: Callable[[str], str] = input,
+) -> str | None:
+    """Pick one (value, label) row with arrows + type-to-filter, or a number.
+
+    The same control is used for choosing a provider, a model, a theme or a
+    session: one list component instead of a bespoke prompt per command.
+    Returns the VALUE of the chosen row, or None on cancel.
+
+    interactive: force the key UI (True) or the numbered fallback (False);
+    None decides from whether stdin is a terminal.
+    """
+    import sys
+
+    items = list(items)
+    if not items:
+        return None
+    if interactive is None:
+        interactive = sys.stdin.isatty() and sys.stdout.isatty()
+    if not interactive:
+        if title:
+            print(f"  {title}")
+        for i, (_, label) in enumerate(items, 1):
+            print(f"  {i:>2}. {label}")
+        try:
+            raw = input_fn("  pick # (blank = cancel): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return None
+        if raw.isdigit() and 1 <= int(raw) <= len(items):
+            return items[int(raw) - 1][0]
+        return None
+
+    try:
+        from prompt_toolkit import PromptSession
+        from prompt_toolkit.formatted_text import HTML
+        from prompt_toolkit.key_binding import KeyBindings
+    except Exception:
+        return pick_from_list(items, title, interactive=False, input_fn=input_fn)
+
+    selected = 0
+    bindings = KeyBindings()
+
+    def matches(text: str):
+        query = text.strip().lower()
+        if not query:
+            return items
+        return [row for row in items if query in row[1].lower() or query in row[0].lower()] or items
+
+    @bindings.add("up")
+    @bindings.add("c-p")
+    def _up(event) -> None:
+        nonlocal selected
+        selected = (selected - 1) % len(matches(event.current_buffer.text))
+        event.app.invalidate()
+
+    @bindings.add("down")
+    @bindings.add("c-n")
+    @bindings.add("tab")
+    def _down(event) -> None:
+        nonlocal selected
+        selected = (selected + 1) % len(matches(event.current_buffer.text))
+        event.app.invalidate()
+
+    @bindings.add("enter")
+    def _accept(event) -> None:
+        rows = matches(event.current_buffer.text)
+        event.app.exit(result=rows[min(selected, len(rows) - 1)][0] if rows else None)
+
+    @bindings.add("c-c")
+    @bindings.add("escape")
+    def _cancel(event) -> None:
+        event.app.exit(result=None)
+
+    def toolbar() -> HTML:
+        rows = matches(session.default_buffer.text)
+        lines = [f"<b>{_esc_html(title)}</b>" if title else ""]
+        window = 10
+        start = max(0, min(selected - window // 2, max(0, len(rows) - window)))
+        for index in range(start, min(len(rows), start + window)):
+            value, label = rows[index]
+            marker = "❯" if index == min(selected, len(rows) - 1) else " "
+            style = "reverse" if marker == "❯" else ""
+            lines.append(f"<style {style}>{marker} {_esc_html(label)}</style>")
+        lines.append("<b>↑↓ move · type to filter · Enter pick · Esc cancel</b>")
+        return HTML("\n".join(l for l in lines if l))
+
+    session: PromptSession = PromptSession(key_bindings=bindings, bottom_toolbar=toolbar)
+    try:
+        return session.prompt("pick ❯ ")
+    except (EOFError, KeyboardInterrupt):
+        return None
+
+
+def _esc_html(text: str) -> str:
+    return (str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
 ARGUMENTS = {
     "/advisor": "classify|verify|score <text> [options]",
     "/apikey": "<name>:<key>",

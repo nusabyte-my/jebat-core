@@ -234,6 +234,67 @@ def _model_choices(cfg):
     return [(m, m, 0, 0, 0, 0, ["code"]) for m in live]
 
 
+def _show_model_overview(st: "ReplState") -> None:
+    """The full listing (/model list): active models, then every provider."""
+    cfg_now = st.registry.get_active()
+    models = _model_choices(cfg_now)
+    cprint(f"\n  {C.NEON_CYAN}Current:{C.RESET} {C.BOLD}{cfg_now.model}{C.RESET} on {cfg_now.name}")
+    if models:
+        cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Models for {cfg_now.name}:{C.RESET}")
+        print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
+        for i, m in enumerate(models):
+            print(_format_model_row(i + 1, m, cfg_now.model))
+        print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
+    else:
+        cprint(f"  {C.DIM}No model list from this provider (offline or no /models). "
+               f"Use: /model <model-name>{C.RESET}")
+    others = [p for p in st.registry.list_all() if p.id != cfg_now.id]
+    if others:
+        cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Other providers:{C.RESET} {C.DIM}(/model p<number> to switch){C.RESET}")
+        for i, p in enumerate(others, 1):
+            cprint(f"    {C.CYAN}p{i}{C.RESET}  {p.name:18s} {C.DIM}{p.model}{C.RESET}")
+    cprint(f"\n  {C.DIM}/model = pick from a list · /model <number|p<N>|name>{C.RESET}")
+
+
+def _pick_provider_then_model(st: "ReplState") -> None:
+    """Two small choices instead of remembering numbers: provider, then model.
+
+    Provider first (so you can switch gateway and model in one go), then
+    that provider's models. Each step is cancellable and changes nothing
+    until the model is chosen.
+    """
+    from jebat_cli_new.command_palette import pick_from_list
+
+    active = st.registry.get_active()
+    providers = st.registry.list_all()
+    rows = [(p.id, f"{p.name}  {p.model}" + ("  (active)" if p.id == active.id else ""))
+            for p in providers]
+    provider_id = pick_from_list(rows, title="Select a provider")
+    if not provider_id:
+        return
+    cfg = st.registry.configs.get(provider_id)
+    if cfg is None:
+        cprint(f"  {C.RED}Unknown provider: {provider_id}{C.RESET}")
+        return
+    models = _model_choices(cfg)
+    if not models:
+        # Nothing to list: switching provider is still useful.
+        st.registry.use(provider_id)
+        cprint(f"  {C.GREEN}✓{C.RESET} Provider: {C.BOLD}{cfg.name}{C.RESET} "
+               f"{C.DIM}(no model list; current: {cfg.model}){C.RESET}")
+        cprint(f"  {C.DIM}Set a model with: /model <name>{C.RESET}")
+        return
+    model_rows = [(m[0], f"{m[0]}" + ("  (current)" if m[0] == cfg.model else ""))
+                  for m in models]
+    model_id = pick_from_list(model_rows, title=f"Select a model for {cfg.name}")
+    if not model_id:
+        return
+    st.registry.use(provider_id)
+    cfg.model = model_id
+    st.registry.save()
+    cprint(f"  {C.GREEN}✓{C.RESET} {C.BOLD}{cfg.name}{C.RESET} → {C.CYAN}{model_id}{C.RESET}")
+
+
 def _cmd_model(st: "ReplState") -> str | None:
     """/model"""
     cfg_now = st.registry.get_active()
@@ -242,27 +303,13 @@ def _cmd_model(st: "ReplState") -> str | None:
         return None
 
     if not st.arg:
-        models = _model_choices(cfg_now)
-        cprint(f"\n  {C.NEON_CYAN}Current:{C.RESET} {C.BOLD}{cfg_now.model}{C.RESET} on {cfg_now.name}")
-        if models:
-            cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Models for {cfg_now.name}:{C.RESET}")
-            print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
-            for i, m in enumerate(models):
-                print(_format_model_row(i + 1, m, cfg_now.model))
-            print(f"  {C.BORDER}{'─' * 100}{C.RESET}")
-        else:
-            cprint(f"  {C.DIM}No model list from this provider (offline or no /models). "
-                   f"Use: /model <model-name>{C.RESET}")
-        # One list for everything: switching provider is as easy as a model.
-        others = [p for p in st.registry.list_all() if p.id != cfg_now.id]
-        if others:
-            cprint(f"\n  {C.NEON_PURPLE}{C.BOLD}Other providers:{C.RESET} {C.DIM}(/model p<number> to switch){C.RESET}")
-            for i, p in enumerate(others, 1):
-                cprint(f"    {C.CYAN}p{i}{C.RESET}  {p.name:18s} {C.DIM}{p.model}{C.RESET}")
-        cprint(f"\n  {C.DIM}Use: /model <number> · /model p<number> · /model <name>{C.RESET}")
+        _pick_provider_then_model(st)
         return None
 
     arg = st.arg.strip()
+    if arg in ("list", "ls"):
+        _show_model_overview(st)
+        return None
     # p<N>: switch the active provider.
     if arg.lower().startswith("p") and arg[1:].isdigit():
         others = [p for p in st.registry.list_all() if p.id != cfg_now.id]
