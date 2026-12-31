@@ -159,6 +159,71 @@ Learned from Ruflo + NemoClaw and enforced in code:
 - Evidence ledger is append-only and hash-chained; `harness_verify` walks it.
 - Circuit breaker opens after N consecutive gate failures (per-run state).
 
+## Pentest safety primitives
+
+The pentest tools (`jebat/features/pentest/pentest_tools.py`) are gated by a
+signed scope before they touch the network, and every active action records
+what it did. The pieces:
+
+| Primitive | Where | What it does |
+|---|---|---|
+| Signed scope | `jebat/features/security/scope.py` | `require_scope(target, method)` is the one gate every active tool calls. Deny by default; a target without a scope is refused, never scanned. |
+| Safety tiers | `jebat/tools/__init__.py` | `auto` / `confirm` / `dangerous` on each tool. |
+| Sandbox per task | `jebat/features/pentest/sandbox.py`, `container.py` | bubblewrap wrapper (read-only system dirs, tmpfs `/tmp`, writable cwd, `$HOME` hidden, network only when allowed) or, with `JEBAT_PENTEST_SANDBOX=container`, a disposable container (`podman`/`docker`): read-only root, all caps dropped, no-new-privileges, pid/memory/cpu limits, workspace mounted writable, network `none` unless the task needs egress (then the proxy env is injected; `JEBAT_PENTEST_IMAGE` picks the image). `_run_tool` applies it by tool class (`_SANDBOXED_TOOLS` for local file analyzers, never for network scanners); probe subprocesses from `cybersec` go through `sandbox.probe_command` (`JEBAT_PENTEST_SANDBOX` unset/`off` = unchanged, `on` = bwrap when available, `required` = fail closed when bwrap is missing, `container` = container). |
+| Traffic recording | `jebat/features/pentest/traffic_record.py`, `mitm.py` | `RecordingProxy` (plain HTTP forward proxy → JSONL), `record_requests` (direct), and `MitmProxy`: CONNECT + on-the-fly TLS interception with a local CA (`~/.jebat/pentest/ca/ca.pem`, key 0600, per-host certs cached), optional CONNECT allowlist, same JSONL shape. `pentest_traffic_proxy` starts/stops it for browser capture (trust the CA, set the browser or `http(s)_proxy`). `Authorization`/`Cookie`/API-key headers are redacted before they hit disk. `pentest_scan` / `pentest_web_probe` take `record_traffic=True` to store one replayable exchange per run. |
+| Replay retest | `pentest_retest(..., traffic_log=...)` | Replays recorded requests instead of re-scanning: identical response → `still_open`, different response → `fixed` with evidence, no recording → `unverified` (never "fixed"). Full re-scan mode is unchanged when `traffic_log` is omitted. |
+| Coverage graph | `jebat/features/pentest/coverage.py`, `pentest_coverage` | SQLite graph per target: assets, layers tested per asset (`dns/port/web/tls`), findings per asset, untested layers per asset, `resolved_at` lifecycle. `pentest_retest(..., db=...)` resolves fixed findings and re-sees still-open ones (re-seeing reopens a resolved finding). |
+| Evidence ledger | `jebat/features/pentest/evidence.py`, `pentest_runs(action="verify")` | Pentest findings, retest verdicts and autonomous intent outcomes are bound into the harness's append-only SHA-256 hash-chained ledger (`<root>/state/ledger.ndjson`, root = `JEBAT_EVIDENCE_DIR` or `<data>/pentest/evidence`). Each entry carries the finding fingerprint and hashed input/output; verify walks the chain and reports where it broke. |
+| Coverage gates | `jebat/harness/evaluate.py` | `coverage_min_assets`, `coverage_untested_layers` gate kinds. They read the target's graph and fail when nothing is recorded (absence of evidence never passes). |
+| Approval queue | `jebat/features/pentest/approvals.py`, `pentest_approvals`, HTTP `/api/pentest/approvals` | JSONL queue of held actions: request, list pending, approve/deny by id. The MCP bridge enqueues confirm-tier `pentest_*` calls (deduped, `approval_id` in the response). Visible in the web UI ("Approvals" panel). |
+
+Default locations: coverage DB `~/.jebat/coverage/<target>.sqlite`, traffic log
+`~/.jebat/traffic/<target>.jsonl`, approval queue `~/.jebat/pentest-approvals.jsonl`
+(or `<workspace>/state/pentest-approvals.jsonl` in the harness). Overridable via
+`JEBAT_DATA_DIR`, `JEBAT_PENTEST_APPROVALS`.
+
+## Autonomous pentest loop
+
+`pentest_autonomous` (tool) / `jebat.features.pentest.autonomy.run_autonomous` runs the
+closed loop `plan → policy → execute → write back → repeat`:
+
+| Piece | File | What it does |
+|---|---|---|
+| Run state | `jebat/features/pentest/run_state.py` | One JSON per run under `~/.jebat/pentest/runs/<id>.json` (or `JEBAT_PENTEST_RUNS`): budgets, counters, held approvals, intent history. `pentest_runs` lists/shows runs. |
+| Planner | `autonomy.PentestPlanner` | Reads the coverage graph: untested target layers (`dns`, `port`, `web`, `tls`) first, then untested layers per discovered asset (assets with findings first, capped at 10 assets), then open findings worst-severity first. Drops a key after `repeat_limit` attempts. |
+| Worker | `autonomy.IntentWorker` | Layer probes through `jebat.features.cybersec` (`dns_recon`, `nmap_scan`, `http_header_audit`, `ssl_check`), normalized into findings and written to the coverage graph; web probes also record traffic when a traffic log is set. Retest intents replay the recorded request and resolve (changed response) or re-see (same response) the finding. |
+| Policy | `jebat/features/pentest/policy.py` | Deterministic rules: deny → allow → confirm, first match wins; optional LLM judge (`judge=True`) only when no rule matches; `turbo=True` turns confirm into allow inside the signed scope while deny rules still win. Every decision names `decided_by` (`rule`, `model`, `system`, `turbo`, `human`). |
+| Approvals | `approvals.py` | A confirm decision is queued (deduped) and the loop stops as `waiting_approval`. Once a person approves in the queue (tool, HTTP API, or web UI), calling `pentest_autonomous(run_id=...)` continues, executing the approved intent with `decided_by: human`. |
+| Budgets / anti-loop | `run_state.PentestRun` | `max_rounds`, `max_intents`, `token_budget`, `deadline_seconds`, `repeat_limit`; a run stops as `done` (nothing left), `budget`, `stalled` (no new evidence for `repeat_limit` rounds), or `waiting_approval`. Executed intents are also bound into the evidence ledger when `evidence_dir` is set. |
+| Resume | `run_autonomous(run_id=...)` | Each call grants one more `max_rounds` / `max_intents` / `token_budget` on the stored run; `dry_run=True` shows the next planned intents without touching the target. |
+| Periodic runs | `jebat/features/pentest/scheduler.py`, `pentest_schedule`, `pentest_schedule_run` | A schedule is one JSON file under `~/.jebat/pentest/schedules` (`JEBAT_PENTEST_SCHEDULES`): target, interval (min 30s), per-tick budgets, turbo/judge, and the run it continues. `pentest_schedule` creates/lists/shows/pauses/resumes/deletes and stops background tasks; `pentest_schedule_run(action="tick")` runs one cycle now (cron-friendly, scope-gated), `action="start"` runs due schedules in-process (dies with the process). A tick that ends `done` clears the run id: the next tick starts fresh while the coverage graph keeps everything learned. |
+| Web API + UI | `jebat/harness/server.py`, `jebat/harness/web/` | `GET /api/pentest/approvals`, `POST /api/pentest/approvals/decide`, `GET /api/pentest/runs[?id=]`, `GET /api/pentest/schedules`, `POST /api/pentest/schedules` (`pause` / `resume` / `delete`). The web UI "Approvals" panel answers held actions; the "Pentest" panel lists schedules (pause/resume/delete) and recent runs, refreshed every 30s while the tab is visible. |
+
+Example:
+
+```bash
+# plan only
+jebat tool call pentest_autonomous --args '{"target": "example.com", "dry_run": true}'
+# run, holding confirm-tier intents for approval
+jebat tool call pentest_autonomous --args '{"target": "example.com", "max_rounds": 3}'
+# continue after approvals / with turbo inside the signed scope
+jebat tool call pentest_autonomous --args '{"target": "example.com", "run_id": "<id>", "turbo": true}'
+# inspect
+jebat tool call pentest_runs --args '{"action": "list"}'
+```
+
+Periodic operation (durable form is cron calling one tick):
+
+```bash
+jebat tool call pentest_schedule --args '{"action": "create", "target": "example.com", "interval_seconds": 3600, "turbo": true}'
+# then, every 15 minutes (or whenever), run whatever is due:
+jebat tool call pentest_schedule_run --args '{"action": "tick", "id": "<schedule-id>"}'
+# or keep it running inside a long-lived process:
+jebat tool call pentest_schedule_run --args '{"action": "start", "id": "<schedule-id>", "poll_seconds": 30}'
+jebat tool call pentest_schedule --args '{"action": "tasks"}'
+jebat tool call pentest_schedule --args '{"action": "stop", "task_id": "<task-id>"}'
+```
+
 ## Known constraints
 
 - Cloudflare protects `mcp.jebat.online` and rejects the default Python UA;

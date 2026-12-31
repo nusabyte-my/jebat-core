@@ -9,6 +9,8 @@ import hmac
 import json
 import logging
 import os
+import re
+import shutil
 import tempfile
 import time
 import uuid
@@ -49,6 +51,249 @@ class ChatMessage(BaseModel):
     preset: Optional[str] = "default"
     conversation_id: Optional[str] = None
     agent_profile_id: Optional[str] = None
+    agent_to_agent: Optional[bool] = None
+    harness: Optional[str] = None
+    peer_agent_profile_id: Optional[str] = None
+    max_rounds: Optional[int] = Field(default=None, ge=1, le=3)
+
+
+class AgentToAgentSettingsRequest(BaseModel):
+    enabled: bool = False
+    harness: str = "jebat"
+    peer_agent_profile_id: Optional[str] = None
+    max_rounds: int = Field(default=1, ge=1, le=3)
+
+
+A2A_HARNESSES = [
+    {"id": "jebat", "label": "Full JEBAT harness", "description": "Complete JEBAT operator harness (agents, skills, memory).", "bin": None},
+    {"id": "hermes", "label": "Hermes", "description": "Hermes Agent harness.", "bin": "hermes", "fallbacks": ["/usr/local/bin/hermes", "/opt/hermes/.venv/bin/hermes", "/home/humm1ngb1rd/.local/bin/hermes"]},
+    {"id": "openclaw", "label": "OpenClaw", "description": "OpenClaw workspace harness.", "bin": "openclaw", "fallbacks": ["/usr/bin/openclaw"]},
+    {"id": "deepseek", "label": "DeepSeek harness", "description": "DeepSeek agent harness.", "bin": "deepseek"},
+    {"id": "muse", "label": "Muse", "description": "Muse agent function.", "bin": "muse"},
+]
+AGENT_TO_AGENT_SETTINGS: Dict[str, Any] = {
+    "enabled": False,
+    "harness": "jebat",
+    "peer_agent_profile_id": None,
+    "max_rounds": 1,
+}
+_HANDOFF_RE = re.compile(r"^\s*HANDOFF\s+@([^:\n]+?)\s*:\s*(.+?)\s*$", re.MULTILINE)
+
+
+def _harness_available(spec: Dict[str, Any]) -> bool:
+    harness_id = spec.get("id")
+    if harness_id == "jebat":
+        return True
+    if os.environ.get(f"JEBAT_HARNESS_CMD_{harness_id.upper()}"):
+        return True
+    names = [spec.get("bin")] + list(spec.get("fallbacks") or [])
+    for name in names:
+        if not name:
+            continue
+        if name.startswith("/"):
+            if Path(name).exists():
+                return True
+        elif shutil.which(name):
+            return True
+    if harness_id == "hermes" and shutil.which("docker") and Path("/var/run/docker.sock").exists():
+        try:
+            import subprocess
+            out = subprocess.run(
+                ["docker", "ps", "--filter", "name=^/nusabyte-orchestrator$", "--format", "{{.Names}}"],
+                capture_output=True, text=True, timeout=3,
+            )
+            if "nusabyte-orchestrator" in (out.stdout or ""):
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def _harness_command(harness_id: str, prompt: str) -> Optional[list[str]]:
+    override = os.environ.get(f"JEBAT_HARNESS_CMD_{harness_id.upper()}")
+    if override:
+        return [part.replace("{prompt}", prompt) if part == "{prompt}" else part for part in override.split()] if "{prompt}" in override else override.split() + [prompt]
+    if harness_id == "hermes":
+        if shutil.which("hermes"):
+            return ["hermes", "-z", prompt]
+        if shutil.which("docker"):
+            return [
+                "docker", "exec", "-u", "10000", "-e", "HOME=/opt/data",
+                "nusabyte-orchestrator", "/opt/hermes/.venv/bin/hermes", "-z", prompt,
+            ]
+    elif harness_id == "openclaw":
+        if shutil.which("openclaw"):
+            return ["openclaw", "agent", "--local", "--agent", "main", "--message", prompt]
+    elif harness_id == "deepseek":
+        if shutil.which("deepseek"):
+            return ["deepseek", prompt]
+    elif harness_id == "muse":
+        if shutil.which("muse"):
+            return ["muse", prompt]
+    return None
+
+
+async def _run_harness_prompt(harness_id: str, prompt: str, timeout: float = 180.0) -> str:
+    """Run a one-shot prompt through an external harness CLI and return its reply."""
+    cmd = _harness_command(harness_id, prompt)
+    if not cmd:
+        raise RuntimeError(f"{harness_id} harness is not installed")
+    proc = await asyncio.create_subprocess_exec(
+        *cmd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+        env={**os.environ, "NO_COLOR": "1", "TERM": "dumb"},
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout)
+    except asyncio.TimeoutError:
+        proc.kill()
+        await proc.wait()
+        raise RuntimeError(f"{harness_id} harness timed out after {int(timeout)}s")
+    text = (stdout or b"").decode("utf-8", "replace")
+    if proc.returncode != 0:
+        detail = (stderr or b"").decode("utf-8", "replace").strip() or text.strip()
+        raise RuntimeError(f"{harness_id} harness failed (exit {proc.returncode}): {detail[:400]}")
+    clean = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text).strip()
+    if not clean:
+        raise RuntimeError(f"{harness_id} harness returned an empty reply")
+    return clean
+
+
+def _agent_to_agent_payload() -> Dict[str, Any]:
+    harnesses = [
+        {
+            "id": spec["id"],
+            "label": spec["label"],
+            "description": spec["description"],
+            "available": _harness_available(spec),
+        }
+        for spec in A2A_HARNESSES
+    ]
+    return {**AGENT_TO_AGENT_SETTINGS, "harnesses": harnesses}
+
+
+def _persist_agent_to_agent() -> None:
+    _write_json(_data_path("agent_to_agent.json"), AGENT_TO_AGENT_SETTINGS)
+
+
+def _a2a_prompt_addon(user_id: str, primary_profile_id: Optional[str], config: Dict[str, Any]) -> str:
+    if not config.get("enabled"):
+        return ""
+    harness_id = config.get("harness") or "jebat"
+    harness = next((item for item in A2A_HARNESSES if item["id"] == harness_id), A2A_HARNESSES[0])
+    peers = [
+        profile for profile in AGENT_PROFILES.values()
+        if profile.get("user_id") == user_id and profile.get("id") != primary_profile_id
+    ]
+    peer_names = ", ".join(profile.get("name", "agent") for profile in peers[:12]) or "none configured"
+    return (
+        f"\n\n[Agent-to-agent mode ON — harness: {harness['label']}] "
+        f"Available peer agents: {peer_names}. "
+        "You may hand work to another agent by replying with a line exactly like "
+        "`HANDOFF @<Agent Name>: <task for that agent>` followed by nothing else on that line. "
+        "Use HANDOFF only when delegation genuinely helps; otherwise answer directly."
+    )
+
+
+def _resolve_peer_profile(
+    user_id: str,
+    peer_name: str,
+    preferred_id: Optional[str],
+    task: str = "",
+) -> Optional[Dict[str, Any]]:
+    peers = [p for p in AGENT_PROFILES.values() if p.get("user_id") == user_id]
+    needle = (peer_name or "").strip().casefold()
+    preferred = AGENT_PROFILES.get(preferred_id or "")
+    if not preferred or preferred.get("user_id") != user_id:
+        preferred = None
+    if needle and needle not in {"auto", "any", "peer"}:
+        for profile in peers:
+            if str(profile.get("name", "")).strip().casefold() == needle:
+                return profile
+        return preferred
+    # Auto routing: score peers by capability/name/description overlap with the task.
+    words = {w for w in re.findall(r"[a-z0-9]+", (task or "").casefold()) if len(w) > 2}
+    best = None
+    best_score = -1
+    candidates = ([preferred] if preferred else []) + [p for p in peers if p is not preferred]
+    for profile in candidates:
+        hay = " ".join([
+            str(profile.get("name", "")),
+            str(profile.get("description", "")),
+            " ".join(str(c) for c in (profile.get("capabilities") or [])),
+            str(profile.get("agent_type", "")),
+        ]).casefold()
+        score = sum(1 for w in words if w in hay)
+        if preferred is profile:
+            score += 1
+        if score > best_score:
+            best, best_score = profile, score
+    return best or preferred or (peers[0] if peers else None)
+
+
+async def _run_a2a_handoffs(
+    *,
+    response_text: str,
+    message: "ChatMessage",
+    user_id: str,
+    primary_profile_id: Optional[str],
+    config: Dict[str, Any],
+) -> str:
+    """Resolve HANDOFF markers by asking the named peer agent and appending its reply."""
+    if not config.get("enabled"):
+        return response_text
+    from jebat.llm import generate_chat_reply
+
+    extra = ""
+    current = response_text
+    rounds = max(1, min(int(config.get("max_rounds") or 1), 3))
+    for _ in range(rounds):
+        match = _HANDOFF_RE.search(current or "")
+        if not match:
+            break
+        peer_name, task = match.group(1).strip(), match.group(2).strip()
+        peer = _resolve_peer_profile(
+            user_id, peer_name,
+            message.peer_agent_profile_id or config.get("peer_agent_profile_id"),
+            task=task,
+        )
+        if not peer:
+            extra += f"\n\n— agent-to-agent: no peer agent named @{peer_name} was found —"
+            break
+        guidance = peer.get("system_prompt") or peer.get("description") or ""
+        peer_prompt = f"You are {peer.get('name', 'peer')}, a {peer.get('agent_type', 'conversational')} agent.\n{guidance}"
+        harness_id = config.get("harness") or "jebat"
+        harness = next((item for item in A2A_HARNESSES if item["id"] == harness_id), A2A_HARNESSES[0])
+        peer_reply = None
+        harness_note = ""
+        if harness_id != "jebat" and _harness_available(harness):
+            try:
+                peer_reply = await _run_harness_prompt(
+                    harness_id,
+                    f"{peer_prompt}\n\nTask from another agent:\n{task}",
+                )
+            except Exception as exc:  # noqa: BLE001
+                harness_note = f" (fallback to JEBAT runtime: {str(exc)[:120]})"
+        if peer_reply is None:
+            try:
+                peer_reply, _provider, _cfg = await generate_chat_reply(
+                    prompt=task,
+                    mode=message.thinking_mode,
+                    preset=message.preset,
+                    provider_override=RUNTIME_OVERRIDES["provider"],
+                    model_override=peer.get("model") or RUNTIME_OVERRIDES["model"],
+                    system_prompt_override=peer_prompt,
+                )
+            except Exception as exc:  # noqa: BLE001
+                extra += f"\n\n— @{peer.get('name', 'peer')} could not reply: {exc} —"
+                break
+        block = f"\n\n— @{peer.get('name', 'peer')} ({harness['label']}{harness_note}) replied —\n{peer_reply}"
+        extra += block
+        current = peer_reply
+        if not _HANDOFF_RE.search(current):
+            break
+    return response_text + extra
 
 
 class ConversationCreateRequest(BaseModel):
@@ -450,6 +695,11 @@ async def _ensure_connection_state() -> None:
         CHAT_CONVERSATIONS.update(_read_json(_data_path("conversations.json"), {}))
         AGENT_PROFILES.update(_read_json(_data_path("agent_profiles.json"), {}))
         AGENT_RUNS.update(_read_json(_data_path("agent_runs.json"), {}))
+        saved_a2a = _read_json(_data_path("agent_to_agent.json"), {})
+        if isinstance(saved_a2a, dict):
+            for key in AGENT_TO_AGENT_SETTINGS:
+                if key in saved_a2a:
+                    AGENT_TO_AGENT_SETTINGS[key] = saved_a2a[key]
         STATE_LOADED = True
         await _reactivate_saved_channels()
 
@@ -1044,6 +1294,33 @@ async def update_runtime(payload: RuntimeControlRequest):
     return _runtime_state()
 
 
+@webui_router.get("/webui/api/settings/agent-to-agent")
+async def get_agent_to_agent_settings():
+    """Return the agent-to-agent collaboration setting plus harness availability."""
+    await _ensure_connection_state()
+    return _agent_to_agent_payload()
+
+
+@webui_router.post("/webui/api/settings/agent-to-agent")
+async def update_agent_to_agent_settings(payload: AgentToAgentSettingsRequest):
+    """Persist the agent-to-agent collaboration setting."""
+    await _ensure_connection_state()
+    harness_ids = {item["id"] for item in A2A_HARNESSES}
+    harness = (payload.harness or "jebat").strip().lower()
+    if harness not in harness_ids:
+        raise HTTPException(status_code=400, detail=f"unknown harness: {harness}")
+    peer_id = (payload.peer_agent_profile_id or "").strip() or None
+    if peer_id and peer_id not in AGENT_PROFILES:
+        raise HTTPException(status_code=404, detail="peer agent profile not found")
+    async with STATE_LOCK:
+        AGENT_TO_AGENT_SETTINGS["enabled"] = bool(payload.enabled)
+        AGENT_TO_AGENT_SETTINGS["harness"] = harness
+        AGENT_TO_AGENT_SETTINGS["peer_agent_profile_id"] = peer_id
+        AGENT_TO_AGENT_SETTINGS["max_rounds"] = int(payload.max_rounds)
+        _persist_agent_to_agent()
+    return _agent_to_agent_payload()
+
+
 @webui_router.post("/webui/api/provider-auth")
 async def update_provider_auth(payload: ProviderAuthRequest):
     """Store provider auth or host data for the WebUI runtime."""
@@ -1403,6 +1680,19 @@ async def chat(message: ChatMessage):
                 guidance = profile.get("system_prompt") or profile.get("description")
                 system_prompt = f"You are {profile['name']}, a {profile['agent_type']} agent.\n{guidance}"
 
+            a2a_config = dict(AGENT_TO_AGENT_SETTINGS)
+            if message.agent_to_agent is not None:
+                a2a_config["enabled"] = bool(message.agent_to_agent)
+            if message.harness:
+                a2a_config["harness"] = message.harness.strip().lower()
+            if message.peer_agent_profile_id:
+                a2a_config["peer_agent_profile_id"] = message.peer_agent_profile_id
+            if message.max_rounds:
+                a2a_config["max_rounds"] = int(message.max_rounds)
+            addon = _a2a_prompt_addon(message.user_id, profile["id"] if profile else None, a2a_config)
+            if addon:
+                system_prompt = (system_prompt or "") + addon
+
         response, used_provider, config = await generate_chat_reply(
             prompt=message.message,
             mode=message.thinking_mode,
@@ -1412,6 +1702,14 @@ async def chat(message: ChatMessage):
             conversation_messages=conversation["messages"][:-1],
             system_prompt_override=system_prompt,
         )
+        if a2a_config.get("enabled"):
+            response = await _run_a2a_handoffs(
+                response_text=response,
+                message=message,
+                user_id=message.user_id,
+                primary_profile_id=profile["id"] if profile else None,
+                config=a2a_config,
+            )
         async with STATE_LOCK:
             conversation["messages"].append({"role": "assistant", "content": response, "created_at": _now_iso()})
             conversation["updated_at"] = _now_iso()
@@ -1471,7 +1769,21 @@ async def chat_stream(message: ChatMessage):
             guidance = profile.get("system_prompt") or profile.get("description")
             system_prompt = f"You are {profile['name']}, a {profile['agent_type']} agent.\n{guidance}"
 
+        a2a_config = dict(AGENT_TO_AGENT_SETTINGS)
+        if message.agent_to_agent is not None:
+            a2a_config["enabled"] = bool(message.agent_to_agent)
+        if message.harness:
+            a2a_config["harness"] = message.harness.strip().lower()
+        if message.peer_agent_profile_id:
+            a2a_config["peer_agent_profile_id"] = message.peer_agent_profile_id
+        if message.max_rounds:
+            a2a_config["max_rounds"] = int(message.max_rounds)
+        addon = _a2a_prompt_addon(message.user_id, profile["id"] if profile else None, a2a_config)
+        if addon:
+            system_prompt = (system_prompt or "") + addon
+
         conversation_id = conversation["id"]
+        primary_profile_id = profile["id"] if profile else None
         history = list(conversation["messages"][:-1])
 
     async def event_stream():
@@ -1505,6 +1817,18 @@ async def chat_stream(message: ChatMessage):
                     used_provider = chunk.get("provider") or used_provider
 
             full = "".join(collected).strip()
+            if a2a_config.get("enabled"):
+                augmented = await _run_a2a_handoffs(
+                    response_text=full,
+                    message=message,
+                    user_id=message.user_id,
+                    primary_profile_id=primary_profile_id,
+                    config=a2a_config,
+                )
+                if augmented.startswith(full) and len(augmented) > len(full):
+                    extra = augmented[len(full):]
+                    full = augmented
+                    yield _sse({"type": "token", "text": extra})
             async with STATE_LOCK:
                 conversation["messages"].append({"role": "assistant", "content": full, "created_at": _now_iso()})
                 conversation["updated_at"] = _now_iso()

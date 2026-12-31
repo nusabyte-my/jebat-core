@@ -481,11 +481,8 @@ class StreamableHTTPTransport:
         await server.serve()
 
     async def _handle_resource_subscribe(self, params: Dict) -> Dict:
-        """Handle resources/subscribe — IDE subscribes to resource updates."""
-        uri = params.get("uri", "")
-        # Future: track subscriptions and send notifications/resources/updated
-        # when JEBAT knowledge base changes
-        return {"subscribed": True, "uri": uri}
+        """Delegate to the server's subscription registry (kept for compatibility)."""
+        return await self.mcp_server._handle_resources_subscribe(params)
 
 
 # ── CLI Entrypoint Helper ────────────────────────────────────────────────────
