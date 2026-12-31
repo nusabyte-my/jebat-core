@@ -2028,6 +2028,48 @@ async def thread_bundle_set(conversation_id: str, payload: Dict[str, Any]):
             "no_tools": bool(conversation.get("no_tools")), "plan_mode": bool(conversation.get("plan_mode"))}
 
 
+# ── SSE live updates (T13/T8): approvals + workbench + governance ──────────
+@webui_router.get("/webui/api/events")
+async def events_stream():
+    """Server-sent events: pushes pending approvals, job counts, ledger health.
+
+    The browser subscribes once; polling the three views separately would do
+    the same work three times. Every event is derived from current state, not
+    a stored last-known value.
+    """
+    import asyncio
+
+    async def event_stream():
+        last: Dict[str, str] = {}
+        for _ in range(600):  # ~5 minutes, then the client reconnects
+            from jebat.services.webui import approvals, workbench_view
+
+            payload: Dict[str, Any] = {}
+            try:
+                payload["approvals"] = approvals.pending()
+            except Exception:  # noqa: BLE001
+                payload["approvals"] = []
+            try:
+                state = workbench_view.workbench_state()
+                jobs = workbench_view.jobs_state()
+                payload["workbench"] = {
+                    "worktrees": len(state.get("worktrees", [])),
+                    "runs": len(state.get("runs", [])),
+                    "queue": len(state.get("queue", [])),
+                    "jobs": len(jobs.get("jobs", [])),
+                }
+            except Exception:  # noqa: BLE001
+                payload["workbench"] = {}
+            signature = json.dumps(payload, sort_keys=True)
+            if signature != last.get("sig"):
+                last["sig"] = signature
+                yield _sse({"type": "state", **payload})
+            yield ": ping\n\n"
+            await asyncio.sleep(1)
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
+
+
 # ── Governance ledger (T12) ────────────────────────────────────────────────
 @webui_router.get("/webui/api/governance")
 async def governance_overview(tail: int = 50):

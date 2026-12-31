@@ -533,6 +533,25 @@ class WarkahHandler(BaseHTTPRequestHandler):
                         self.state._seen_updates = seen
                 except OSError:
                     pass
+            # Approval decisions from Telegram (T13): "/approve <id>" or
+            # "/deny <id>" answer a pending WebUI approval over the relay.
+            stripped = text.strip()
+            if stripped.lower().startswith(("/approve", "/deny")):
+                parts = stripped.split()
+                if len(parts) == 2:
+                    try:
+                        from ..services.webui import approvals as _approvals
+
+                        rec = _approvals.decide(parts[1], stripped.lower().startswith("/approve"), "telegram")
+                        self.state.tg.send(chat_id, f"approval {parts[1]}: {rec['decision']}")
+                    except LookupError:
+                        self.state.tg.send(chat_id, f"approval {parts[1]} not found")
+                    except ValueError:
+                        self.state.tg.send(chat_id, f"approval {parts[1]} already decided")
+                else:
+                    self.state.tg.send(chat_id, "usage: /approve <id> or /deny <id>")
+                self._json(HTTPStatus.OK, {"action": "approval"})
+                return
             gate = self.state.tg.gate_inbound(chat_id, text)
             self.state.engine.ledger.record(
                 "Warkah", "tg.inbound",
@@ -879,6 +898,22 @@ class WarkahHandler(BaseHTTPRequestHandler):
                 "route": "mission", "kind": kind, "ms": 0, "tokens": 0,
                 "chat": str(chat_id)[-4:]})
             self._json(HTTPStatus.ACCEPTED, {"action": "run", "run_id": run["run_id"]})
+            return
+        if path == "/api/approval/decision":
+            body = self._body()
+            try:
+                from ..services.webui import approvals as _approvals
+
+                approved = str(body.get("decision") or "").lower() in ("approve", "approved", "yes")
+                rec = _approvals.decide(str(body.get("id") or ""), approved,
+                                        str(body.get("reason") or "telegram"))
+            except LookupError:
+                self._json(HTTPStatus.NOT_FOUND, {"error": "unknown_approval"})
+                return
+            except ValueError:
+                self._json(HTTPStatus.CONFLICT, {"error": "already_decided"})
+                return
+            self._json(HTTPStatus.OK, {"ok": True, "decision": rec["decision"], "id": rec["id"]})
             return
         if path == "/api/tg/pair":
             # Mints a pairing code for the `jebat warkah tg-pair` CLI verb.
