@@ -18,6 +18,18 @@ SPA_PAGE = ("<!doctype html><html><head><title>App</title></head>"
             "<body><div id=app></div><script src=/assets/x.js></script></body></html>")
 
 
+@pytest.fixture(autouse=True)
+def _need_discovery_tool():
+    """pentest_dir_enum shells out to feroxbuster or ffuf; these tests must not
+    fail just because neither is on PATH. Where they are installed the scan
+    runs for real; where they are not, skip instead of asserting on an empty
+    result the tool never produced."""
+    import shutil
+
+    if not (shutil.which("feroxbuster") or shutil.which("ffuf")):
+        pytest.skip("feroxbuster/ffuf not installed")
+
+
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     """Isolate the scope store so no real signed scope is consulted."""
