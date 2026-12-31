@@ -33,6 +33,10 @@ class ToolDef:
     timeout: int = 30
     max_output: int = 100_000
     description: str = ""
+    # JSON Schema for the result object. When set, the MCP server returns the
+    # result in `structuredContent` (protocol 2025-06-18) so clients read typed
+    # fields instead of parsing JSON back out of a text block.
+    output_schema: dict[str, Any] | None = None
 
 
 # ── Global Registry ──────────────────────────────────────────────────────

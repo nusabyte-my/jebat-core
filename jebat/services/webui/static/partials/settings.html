@@ -78,6 +78,39 @@
   </div>
 </div>
 
+<!-- Agent-to-Agent -->
+<div class="settings-section">
+  <h3>Agent-to-Agent</h3>
+  <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Let agents hand work to each other. A primary agent can reply with <code>HANDOFF @&lt;Agent Name&gt;: &lt;task&gt;</code> and the peer answers in the same chat.</p>
+  <div class="setting-row">
+    <span class="setting-label">Enable</span>
+    <div class="setting-value">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+        <input type="checkbox" id="a2a-enabled" style="accent-color:var(--cyan)"> Agent ⇄ Agent
+      </label>
+    </div>
+  </div>
+  <div class="setting-row">
+    <span class="setting-label">Harness</span>
+    <div class="setting-value"><select id="a2a-harness" class="input"></select></div>
+  </div>
+  <div class="setting-row">
+    <span class="setting-label">Preferred peer</span>
+    <div class="setting-value"><select id="a2a-peer" class="input"><option value="">Auto (match @Name in HANDOFF)</option></select></div>
+  </div>
+  <div class="setting-row">
+    <span class="setting-label">Max handoffs</span>
+    <div class="setting-value"><select id="a2a-rounds" class="input"><option value="1">1 handoff</option><option value="2">2 handoffs</option><option value="3">3 handoffs</option></select></div>
+  </div>
+  <div class="setting-row">
+    <span class="setting-label"></span>
+    <div class="setting-value" style="display:flex;align-items:center;gap:10px">
+      <button class="btn btn-primary btn-sm" id="a2a-save" type="button">Save</button>
+      <span id="a2a-status" style="font-size:12px;color:var(--text-muted)"></span>
+    </div>
+  </div>
+</div>
+
 <!-- API Endpoints -->
 <div class="settings-section">
   <h3>API Endpoints</h3>
@@ -128,4 +161,58 @@ document.getElementById('pref-theme-btn').innerHTML = document.documentElement.g
 document.getElementById('pref-lang-btn').textContent = (localStorage.getItem('jebat_lang') || 'en').toUpperCase();
 
 loadConfig();
+
+// Agent-to-agent setting
+async function loadA2ASettings() {
+  try {
+    const cfg = await API.get('/settings/agent-to-agent');
+    const enabled = document.getElementById('a2a-enabled');
+    const harnessSel = document.getElementById('a2a-harness');
+    const peerSel = document.getElementById('a2a-peer');
+    harnessSel.replaceChildren();
+    (cfg.harnesses || []).forEach(h => {
+      const opt = document.createElement('option');
+      opt.value = h.id;
+      opt.textContent = h.label + (h.available ? '' : ' (not installed)');
+      opt.disabled = !h.available;
+      harnessSel.appendChild(opt);
+    });
+    enabled.checked = !!cfg.enabled;
+    harnessSel.value = cfg.harness || 'jebat';
+    try {
+      const profiles = await API.get('/agents/profiles?user_id=webui');
+      (profiles.profiles || []).forEach(profile => {
+        const opt = document.createElement('option');
+        opt.value = profile.id;
+        opt.textContent = profile.name;
+        peerSel.appendChild(opt);
+      });
+    } catch {}
+    peerSel.value = cfg.peer_agent_profile_id || '';
+    document.getElementById('a2a-rounds').value = String(cfg.max_rounds || 1);
+    document.getElementById('a2a-status').textContent = '';
+  } catch (e) {
+    document.getElementById('a2a-status').textContent = 'Failed to load setting';
+  }
+}
+
+document.getElementById('a2a-save').addEventListener('click', async () => {
+  const status = document.getElementById('a2a-status');
+  status.textContent = 'Saving…';
+  try {
+    const cfg = await API.post('/settings/agent-to-agent', {
+      enabled: document.getElementById('a2a-enabled').checked,
+      harness: document.getElementById('a2a-harness').value,
+      peer_agent_profile_id: document.getElementById('a2a-peer').value || null,
+      max_rounds: Number(document.getElementById('a2a-rounds').value || 1),
+    });
+    status.textContent = cfg.enabled ? `Saved · ${cfg.harness} · ${cfg.peer_agent_profile_id ? 'peer fixed' : 'auto peer'}` : 'Saved · disabled';
+    toast('Agent-to-agent setting saved', 'success');
+  } catch (e) {
+    status.textContent = 'Save failed';
+    toast('Failed to save agent-to-agent setting', 'error');
+  }
+});
+
+loadA2ASettings();
 </script>

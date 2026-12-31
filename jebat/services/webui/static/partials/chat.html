@@ -1,15 +1,20 @@
 <!-- Chat — Universal Chat Interface -->
 <style>
-  .chat-layout-fs { display: flex; height: calc(100vh - var(--topbar-height) - var(--space-lg) * 2); }
-  .chat-sidebar { width: 230px; flex: 0 0 230px; padding: var(--space-md); border-right: 1px solid var(--border); background: var(--bg-surface); overflow-y: auto; }
-  .chat-main { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+  .chat-layout-fs { display: flex; height: calc(100vh - var(--topbar-height) - var(--space-lg) - 40px); height: calc(100dvh - var(--topbar-height) - var(--space-lg) - 40px); min-height: 0; overflow: hidden; }
+  .chat-sidebar { width: 230px; flex: 0 0 230px; padding: var(--space-md); border-right: 1px solid var(--border); background: var(--bg-surface); overflow-y: auto; min-height: 0; }
+  .chat-main { min-width: 0; min-height: 0; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
   .conversation-list { display: flex; flex-direction: column; gap: 4px; margin-top: var(--space-md); }
   .conversation-item { appearance: none; width: 100%; border: 1px solid transparent; border-radius: var(--radius-sm); padding: 8px; text-align: left; background: transparent; color: var(--text-secondary); cursor: pointer; }
   .conversation-item:hover, .conversation-item.active { background: var(--bg-card); border-color: var(--border); color: var(--text-primary); }
   .conversation-item span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .conversation-item small { color: var(--text-muted); font-size: var(--font-size-xs); }
-  .chat-messages-fs { flex: 1; overflow-y: auto; padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md); }
-  .chat-input-fs { padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--border); background: var(--bg-surface); }
+  .chat-messages-fs { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md); }
+  .chat-input-fs { flex: 0 0 auto; padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--border); background: var(--bg-surface); position: relative; z-index: 2; }
+  .a2a-toggle { display: flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); color: var(--text-secondary); padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); cursor: pointer; white-space: nowrap; }
+  .a2a-toggle input { accent-color: var(--cyan); margin: 0; }
+  .a2a-toggle.on { border-color: var(--cyan); color: var(--cyan); }
+  .chat-jump { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); z-index: 3; padding: 4px 12px; font-size: var(--font-size-xs); border: 1px solid var(--cyan-dim); border-radius: var(--radius-pill); background: var(--bg-card); color: var(--cyan); cursor: pointer; box-shadow: var(--shadow-sm); }
+  .chat-jump:hover { border-color: var(--cyan); }
   .chat-config-row { display: flex; gap: var(--space-sm); margin-bottom: var(--space-sm); flex-wrap: wrap; }
   .chat-config-row select { font-size: var(--font-size-sm); padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); color: var(--text-secondary); min-width: 130px; }
   .chat-config-row select:focus { outline: none; border-color: var(--cyan); }
@@ -39,6 +44,7 @@
   <div class="chat-main">
     <div class="chat-messages-fs" id="chat-log"></div>
     <div class="chat-input-fs">
+    <button type="button" class="chat-jump" id="chat-jump" hidden>↓ Jump to latest</button>
     <div class="chat-config-row">
       <select id="chat-provider" title="LLM Provider"></select>
       <select id="chat-model" title="Model"></select>
@@ -46,6 +52,12 @@
       <select id="chat-preset" title="Chat Preset">
         <option value="default">Default</option>
       </select>
+      <select id="chat-harness" title="Agent harness"><option value="jebat">Full JEBAT harness</option></select>
+      <select id="chat-peer" title="Agent-to-agent peer"><option value="">Auto peer</option></select>
+      <select id="chat-rounds" title="Max agent handoffs"><option value="1">1 handoff</option><option value="2">2 handoffs</option><option value="3">3 handoffs</option></select>
+      <label class="a2a-toggle" id="a2a-toggle-label" title="Let agents hand work to each other">
+        <input type="checkbox" id="chat-a2a"> Agent ⇄ Agent
+      </label>
     </div>
     <div class="modes-row" id="mode-selector">
       <span class="mode-chip selected" data-mode="deliberate">Deliberate</span>
@@ -68,25 +80,52 @@
   const chatLog = document.getElementById('chat-log');
   const chatInput = document.getElementById('chat-input');
   const chatSend = document.getElementById('chat-send');
+  const chatJump = document.getElementById('chat-jump');
   let mode = 'deliberate';
   let activeProvider = null;
   let activeModel = null;
   let activePreset = 'default';
   let activeConversationId = null;
   let activeAgentProfileId = null;
+  let a2aEnabled = false;
+  let a2aHarness = 'jebat';
+  let a2aPeer = '';
+  let a2aRounds = 1;
   const userId = 'webui';
+
+  function updateJumpButton() {
+    if (!chatJump) return;
+    const gap = chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight;
+    chatJump.hidden = gap < 120;
+  }
+
+  function scrollChatBottom(smooth = false) {
+    requestAnimationFrame(() => {
+      chatLog.scrollTo({ top: chatLog.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+      updateJumpButton();
+    });
+  }
+
+  function focusChatInput() {
+    if (!chatInput) return;
+    const active = document.activeElement;
+    if (active && active !== chatInput && active !== chatLog && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
+    chatInput.focus({ preventScroll: true });
+  }
 
   function addChatMsg(text, role) {
     const div = document.createElement('div');
     div.className = `chat-msg ${role}`;
     div.textContent = text;
     chatLog.appendChild(div);
-    chatLog.scrollTop = chatLog.scrollHeight;
+    scrollChatBottom();
+    return div;
   }
 
   function resetChatLog(messages = []) {
     chatLog.replaceChildren();
     messages.forEach(message => addChatMsg(message.content, message.role));
+    scrollChatBottom();
   }
 
   async function loadConversations() {
@@ -111,6 +150,7 @@
     activeConversationId = conversation.id;
     resetChatLog(conversation.messages);
     await loadConversations();
+    focusChatInput();
   }
 
   async function newConversation() {
@@ -118,7 +158,7 @@
     activeConversationId = conversation.id;
     resetChatLog();
     await loadConversations();
-    chatInput.focus();
+    focusChatInput();
   }
 
   // ── Streaming send: SSE via /webui/api/chat/stream ──
@@ -150,6 +190,7 @@
         body: JSON.stringify({
           user_id: userId, message: text, thinking_mode: mode, preset: activePreset,
           conversation_id: activeConversationId, agent_profile_id: activeAgentProfileId,
+          agent_to_agent: a2aEnabled, harness: a2aHarness, peer_agent_profile_id: a2aPeer || null, max_rounds: a2aRounds,
         }),
       });
       if (!res.ok || !res.body) throw new Error('stream unavailable (' + res.status + ')');
@@ -180,7 +221,7 @@
               chatLog.appendChild(bubble);
             }
             bubble.textContent += payload.text;
-            chatLog.scrollTop = chatLog.scrollHeight;
+            scrollChatBottom();
           } else if (payload.type === 'done') {
             waiting = false; clearStatus();
             if (!bubble) { bubble = document.createElement('div'); bubble.className = 'chat-msg assistant'; chatLog.appendChild(bubble); }
@@ -191,7 +232,7 @@
             const total = fmtElapsed(performance.now() - started);
             meta.textContent = `${payload.provider || streamMeta?.provider || 'llm'} · ${streamMeta?.model || ''} · ${total}`.replace(/ · $/, '');
             chatLog.appendChild(meta);
-            chatLog.scrollTop = chatLog.scrollHeight;
+            scrollChatBottom();
             await loadConversations();
           } else if (payload.type === 'error') {
             waiting = false; clearStatus();
@@ -207,6 +248,7 @@
         const data = await API.chat({
           user_id: userId, message: text, thinking_mode: mode, preset: activePreset,
           conversation_id: activeConversationId, agent_profile_id: activeAgentProfileId,
+          agent_to_agent: a2aEnabled, harness: a2aHarness, peer_agent_profile_id: a2aPeer || null, max_rounds: a2aRounds,
         });
         activeConversationId = data.conversation_id || activeConversationId;
         addChatMsg(data.response || data.error || 'No response', 'assistant');
@@ -219,7 +261,8 @@
       clearInterval(timer);  // timer registered via pageInterval; also cleared on navigation
       clearStatus();
       chatSend.disabled = false;
-      chatInput.focus();
+      scrollChatBottom();
+      focusChatInput();
     }
   }
 
@@ -304,26 +347,90 @@
         } catch {}
 
         const profiles = await API.get(`/agents/profiles?user_id=${encodeURIComponent(userId)}`);
+        const peerSel = document.getElementById('chat-peer');
         profiles.profiles.forEach(profile => {
           const opt = document.createElement('option');
           opt.value = profile.id;
           opt.textContent = profile.name;
           agentSel.appendChild(opt);
+          const peerOpt = document.createElement('option');
+          peerOpt.value = profile.id;
+          peerOpt.textContent = profile.name;
+          peerSel.appendChild(peerOpt);
         });
-        agentSel.addEventListener('change', () => { activeAgentProfileId = agentSel.value || null; });
+        agentSel.addEventListener('change', () => { activeAgentProfileId = agentSel.value || null; focusChatInput(); });
+
+        // Agent-to-agent setting (server-persisted) + harness availability
+        const a2aCfg = await API.get('/settings/agent-to-agent');
+        const harnessSel = document.getElementById('chat-harness');
+        const a2aToggle = document.getElementById('chat-a2a');
+        const a2aLabel = document.getElementById('a2a-toggle-label');
+        const roundsSel = document.getElementById('chat-rounds');
+        harnessSel.replaceChildren();
+        (a2aCfg.harnesses || []).forEach(h => {
+          const opt = document.createElement('option');
+          opt.value = h.id;
+          opt.textContent = h.label + (h.available ? '' : ' (not installed)');
+          opt.disabled = !h.available;
+          harnessSel.appendChild(opt);
+        });
+        a2aEnabled = !!a2aCfg.enabled;
+        a2aHarness = a2aCfg.harness || 'jebat';
+        a2aPeer = a2aCfg.peer_agent_profile_id || '';
+        a2aRounds = Number(a2aCfg.max_rounds || 1);
+        harnessSel.value = a2aHarness;
+        peerSel.value = a2aPeer;
+        roundsSel.value = String(a2aRounds);
+        a2aToggle.checked = a2aEnabled;
+        a2aLabel.classList.toggle('on', a2aEnabled);
+        const saveA2A = async () => {
+          a2aLabel.classList.toggle('on', a2aEnabled);
+          try {
+            await API.post('/settings/agent-to-agent', {
+              enabled: a2aEnabled, harness: a2aHarness,
+              peer_agent_profile_id: a2aPeer || null, max_rounds: a2aRounds,
+            });
+          } catch (err) { console.error('a2a save failed', err); }
+        };
+        a2aToggle.addEventListener('change', () => { a2aEnabled = a2aToggle.checked; saveA2A(); focusChatInput(); });
+        harnessSel.addEventListener('change', () => { a2aHarness = harnessSel.value; saveA2A(); focusChatInput(); });
+        peerSel.addEventListener('change', () => { a2aPeer = peerSel.value || ''; saveA2A(); focusChatInput(); });
+        roundsSel.addEventListener('change', () => { a2aRounds = Number(roundsSel.value || 1); saveA2A(); focusChatInput(); });
 
         provSel.addEventListener('change', async () => {
           activeProvider = provSel.value;
           activeModel = null;
           setModels(activeProvider);
           await API.setRuntime({ provider: activeProvider, model: activeModel });
+          focusChatInput();
         });
         modelSel.addEventListener('change', async () => {
           activeModel = modelSel.value || null;
           await API.setRuntime({ provider: activeProvider, model: activeModel });
+          focusChatInput();
         });
-        presetSel.addEventListener('change', () => { activePreset = presetSel.value; });
+        presetSel.addEventListener('change', () => { activePreset = presetSel.value; focusChatInput(); });
       }
     } catch {}
+    focusChatInput();
   })();
+
+  // Keep the chat bar focused: on load, return-to-tab, click in log, and start typing
+  if (chatJump) {
+    chatJump.addEventListener('click', () => { scrollChatBottom(true); focusChatInput(); });
+  }
+  chatLog.addEventListener('scroll', updateJumpButton, { passive: true });
+  window.addEventListener('resize', updateJumpButton);
+  window.addEventListener('focus', focusChatInput);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) focusChatInput(); });
+  document.addEventListener('click', e => {
+    if (e.target.closest && (e.target.closest('#chat-log') || e.target.closest('.chat-msg'))) focusChatInput();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t === chatInput || (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (e.key && e.key.length === 1) focusChatInput();
+  });
+  setTimeout(focusChatInput, 0);
 </script>

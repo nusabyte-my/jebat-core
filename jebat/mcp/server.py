@@ -132,10 +132,14 @@ MCP_MAX_RESULT_CHARS = int(os.getenv("JEBAT_MCP_MAX_RESULT_CHARS", "12000"))
 _ARTIFACTS: Dict[str, str] = {}
 
 
-def _cap_result(text: str, tool_name: str) -> tuple[str, bool]:
-    """Cap large tool results using head + tail folding and store the full result in _ARTIFACTS."""
+def _cap_result(text: str, tool_name: str) -> tuple[str, bool, str | None]:
+    """Cap large results head+tail and keep the full text in _ARTIFACTS.
+
+    Returns (text, truncated, artifact_id); the id lets the caller emit a
+    resource link so the client can fetch the untruncated result.
+    """
     if len(text) <= MCP_MAX_RESULT_CHARS:
-        return (text, False)
+        return (text, False, None)
 
     head_chars = int(MCP_MAX_RESULT_CHARS * 0.6)
     tail_chars = int(MCP_MAX_RESULT_CHARS * 0.3)
@@ -154,7 +158,7 @@ def _cap_result(text: str, tool_name: str) -> tuple[str, bool]:
         f"…[TRUNCATED: {omitted} of {len(text)} chars. Full result: jebat://artifact/{artifact_id}]\n\n"
         f"{tail}"
     )
-    return (folded, True)
+    return (folded, True, artifact_id)
 
 
 MCP_TOOLS_PAGE_SIZE = int(os.getenv("JEBAT_MCP_TOOLS_PAGE", "0"))
@@ -430,7 +434,37 @@ class MCPError:
     PROMPT_NOT_FOUND = -32004
 
 
+class InvalidParams(ValueError):
+    """Raised by a handler to return JSON-RPC -32602 with a message."""
+
+
 # ── Tool Schema Builder ──────────────────────────────────────────────────────
+
+def infer_output_schema(tool_def: ToolDef) -> Dict[str, Any] | None:
+    """A conservative outputSchema from the handler's return annotation.
+
+    Only a plain ``dict`` return gets a schema: a dict with no fixed properties
+    is still honest ("an object"), while guessing at a union, a dataclass or an
+    untyped handler would declare a shape the tool does not actually guarantee.
+    Tools that want a precise schema set ``output_schema`` explicitly.
+    """
+    import typing
+
+    handler = getattr(tool_def, "handler", None)
+    if handler is None:
+        return None
+    try:
+        hints = typing.get_type_hints(handler)
+    except Exception:  # noqa: BLE001 - an unresolvable hint means "unknown"
+        return None
+    returns = hints.get("return")
+    if returns is None:
+        return None
+    origin = typing.get_origin(returns) or returns
+    if origin is dict:
+        return {"type": "object", "additionalProperties": True}
+    return None
+
 
 def build_tool_schema(tool_def: ToolDef, terse: bool = False) -> Dict[str, Any]:
     """Convert a JEBAT ToolDef into an MCP tool definition with JSON Schema."""
@@ -480,6 +514,11 @@ def build_tool_schema(tool_def: ToolDef, terse: bool = False) -> Dict[str, Any]:
         "inputSchema": input_schema,
         "annotations": annotations,
     }
+    # outputSchema (protocol 2025-06-18) declares the shape of the result, so a
+    # client can rely on structuredContent instead of parsing a text block.
+    output_schema = getattr(tool_def, "output_schema", None) or infer_output_schema(tool_def)
+    if output_schema:
+        res["outputSchema"] = output_schema
     if tool_def.safety_tier and tool_def.safety_tier != "auto":
         res["_meta"] = {"jebat/safetyTier": tool_def.safety_tier}
     return res
@@ -557,6 +596,10 @@ class MCPServer:
         self._last_terse_mode: Optional[bool] = None
         self._log_level: str = "info"
         self._pending_notifications: List[Dict[str, Any]] = []
+        # Resources this client subscribed to via resources/subscribe. Kept
+        # in-process (the HTTP transport is stateless, so a subscription
+        # cannot outlive the connection anyway).
+        self._resource_subscriptions: set[str] = set()
         self._request_handlers: Dict[str, Any] = {
             "initialize": self._handle_initialize,
             "tools/list": self._handle_tools_list,
@@ -564,6 +607,8 @@ class MCPServer:
             "tools/call": self._handle_tools_call,
             "resources/list": self._handle_resources_list,
             "resources/read": self._handle_resources_read,
+            "resources/subscribe": self._handle_resources_subscribe,
+            "resources/unsubscribe": self._handle_resources_unsubscribe,
             "prompts/list": self._handle_prompts_list,
             "prompts/get": self._handle_prompts_get,
             "roots/list": self._handle_roots_list,
@@ -576,6 +621,7 @@ class MCPServer:
             "jobs/cancel": self._handle_jobs_cancel,
         }
         self._jobs: Dict[str, Job] = {}
+        self._in_flight: Dict[Any, asyncio.Task] = {}
 
     def _send_notification(self, payload: Dict[str, Any]) -> None:
         """Send a JSON-RPC notification via stdout (stdio) or queue (http)."""
@@ -628,6 +674,12 @@ class MCPServer:
 
         # Notifications have no id — we handle but don't respond
         if request_id is None and method:
+            if method == "notifications/cancelled":
+                # A client may abandon a request (2025-03-26+). Cancel the
+                # in-flight task for that id and, when it has no task of its
+                # own (HTTP stateless mode), cancel a matching job.
+                self._cancel_request(params.get("requestId"))
+                return None
             handler = self._request_handlers.get(method)
             if handler:
                 try:
@@ -665,14 +717,38 @@ class MCPServer:
                               f"Method not found: {method}")
 
         try:
-            result = await handler(params)
+            # Track the running task so notifications/cancelled can find it by
+            # request id. Requests without an id (notifications) have none.
+            if request_id is not None:
+                task = asyncio.current_task()
+                if task is not None:
+                    self._in_flight[request_id] = task
+            try:
+                result = await handler(params)
+            finally:
+                if request_id is not None:
+                    self._in_flight.pop(request_id, None)
             return make_response(request_id, result)
+        except asyncio.CancelledError:
+            # The client cancelled this request; no JSON-RPC reply is owed.
+            logger.info(f"Request cancelled by client: {method} (id={request_id})")
+            raise
         except PromptInputError as e:
+            return make_error(request_id, MCPError.INVALID_PARAMS, str(e))
+        except InvalidParams as e:
             return make_error(request_id, MCPError.INVALID_PARAMS, str(e))
         except Exception as e:
             logger.error(f"Handler error for {method}: {e}\n{traceback.format_exc()}")
             return make_error(request_id, MCPError.INTERNAL_ERROR,
                               str(e), data={"traceback": traceback.format_exc()})
+
+    def _cancel_request(self, request_id: Any) -> bool:
+        """Cancel an in-flight request by JSON-RPC id (notifications/cancelled)."""
+        task = self._in_flight.pop(request_id, None)
+        if task is not None and not task.done():
+            task.cancel()
+            return True
+        return False
 
     # ── Handler Methods ──────────────────────────────────────────────────
 
@@ -982,9 +1058,15 @@ class MCPServer:
                     f"tool '{tool_name}' exceeded its {call_timeout:.0f}s execution deadline"
                 )
 
-            # Convert result to MCP content format
+            # Convert result to MCP content format. A dict result also goes out
+            # as structuredContent (2025-06-18) so a client reads typed fields
+            # instead of re-parsing the text block, which is capped.
+            structured: Dict[str, Any] | None = None
+            if isinstance(result, dict) and "content" not in result:
+                structured = result
+            artifact_id: str | None = None
             if isinstance(result, str):
-                text_out, _ = _cap_result(result, tool_name)
+                text_out, _, artifact_id = _cap_result(result, tool_name)
                 content = [{"type": "text", "text": text_out}]
             elif isinstance(result, dict):
                 # Try to serialize; if it has 'content' key in MCP format, use it
@@ -992,21 +1074,32 @@ class MCPServer:
                     content = []
                     for item in result["content"]:
                         if isinstance(item, dict) and item.get("type") == "text" and "text" in item:
-                            capped_text, _ = _cap_result(str(item["text"]), tool_name)
+                            capped_text, _, artifact_id = _cap_result(
+                                str(item["text"]), tool_name)
                             content.append({**item, "text": capped_text})
                         else:
                             content.append(item)
                 else:
-                    text_out, _ = _cap_result(mcp_json(result), tool_name)
+                    text_out, _, artifact_id = _cap_result(mcp_json(result), tool_name)
                     content = [{"type": "text", "text": text_out}]
             elif isinstance(result, list):
-                text_out, _ = _cap_result(mcp_json(result), tool_name)
+                text_out, _, artifact_id = _cap_result(mcp_json(result), tool_name)
                 content = [{"type": "text", "text": text_out}]
             else:
-                text_out, _ = _cap_result(str(result), tool_name)
+                text_out, _, artifact_id = _cap_result(str(result), tool_name)
                 content = [{"type": "text", "text": text_out}]
 
-            return {"content": content}
+            payload: Dict[str, Any] = {"content": content}
+            if structured is not None:
+                payload["structuredContent"] = structured
+            if artifact_id:
+                # Resource link (2025-06-18): the capped text points at the
+                # full result, so truncation is recoverable rather than lossy.
+                content.append({"type": "resource_link",
+                                "uri": f"jebat://artifact/{artifact_id}",
+                                "name": f"{tool_name} full result",
+                                "mimeType": "application/json"})
+            return payload
 
         except TimeoutError as e:
             logger.error(f"Tool execution deadline exceeded for {tool_name}: {e}")
@@ -1247,20 +1340,44 @@ class MCPServer:
             "resourceTemplates": raw_templates,
         }
 
+    async def _handle_resources_subscribe(self, params: Dict) -> Dict:
+        """Register interest in a resource so updates can be pushed (2025-03-26)."""
+        uri = str(params.get("uri", ""))
+        if not uri:
+            raise InvalidParams("resources/subscribe requires a uri")
+        self._resource_subscriptions.add(uri)
+        return {"subscribed": True, "uri": uri}
+
+    async def _handle_resources_unsubscribe(self, params: Dict) -> Dict:
+        """Drop a resource subscription."""
+        uri = str(params.get("uri", ""))
+        self._resource_subscriptions.discard(uri)
+        return {"subscribed": False, "uri": uri}
+
+    def _notify_resource_updated(self, uri: str) -> None:
+        """Push notifications/resources/updated for a subscribed resource."""
+        if uri not in self._resource_subscriptions:
+            return
+        self._send_notification({
+            "jsonrpc": JSONRPC_VERSION,
+            "method": "notifications/resources/updated",
+            "params": {"uri": uri},
+        })
+
     async def _handle_resources_read(self, params: Dict) -> Dict:
         """Read a JEBAT workflow, memory, design, or database resource for context-aware IDE clients."""
         uri = params.get("uri", "")
         if uri.startswith("jebat://artifact/"):
             artifact_id = uri[len("jebat://artifact/"):]
             if artifact_id in _ARTIFACTS:
-                text_out, _ = _cap_result(_ARTIFACTS[artifact_id], "artifact")
+                text_out, _, _ = _cap_result(_ARTIFACTS[artifact_id], "artifact")
                 return {"contents": [{"uri": uri, "mimeType": "text/plain", "text": text_out}]}
             return {"contents": [{"uri": uri, "mimeType": "text/plain", "text": f"Error: Artifact not found or expired: {artifact_id}"}]}
 
         if uri == "jebat://workflow":
             from jebat.workflows import workflow_resource
 
-            text, _ = _cap_result(workflow_resource(), "workflow")
+            text, _, _ = _cap_result(workflow_resource(), "workflow")
             return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": text}]}
 
         if uri == "jebat://tools":
@@ -1582,7 +1699,7 @@ class MCPServer:
         for message in (answer or {}).get("messages", []) or []:
             content = message.get("content") if isinstance(message, dict) else None
             if isinstance(content, dict) and isinstance(content.get("text"), str):
-                content["text"], _ = _cap_result(content["text"], "prompt")
+                content["text"], _, _ = _cap_result(content["text"], "prompt")
         return answer
 
     async def _handle_ping(self, params: Dict) -> Dict:
@@ -1619,8 +1736,57 @@ class MCPServer:
     _handle_set_log_level = _handle_logging_set_level
 
     async def _handle_completion(self, params: Dict) -> Dict:
-        """Handle completion requests (future: tool name completion)."""
-        return {"completion": {"values": [], "hasMore": False, "total": 0}}
+        """Argument completion for prompts and resources (2025-06-18).
+
+        Completion comes from what the server actually knows: prompt argument
+        names, prompt names, and registered tool names. Free-text arguments
+        (a file path, a traceback) have no finite vocabulary, so those return
+        an empty set rather than a fabricated guess.
+        """
+        ref = params.get("ref") or {}
+        argument = params.get("argument") or {}
+        arg_name = str(argument.get("name", ""))
+        prefix = str(argument.get("value", "")).lower()
+
+        values: list[str] = []
+        kind = ref.get("type")
+        if kind == "ref/prompt":
+            from jebat.mcp.prompts import prompts_list
+
+            prompt_name = str(ref.get("name", ""))
+            listing = prompts_list(terse=True) or {}
+            for prompt in listing.get("prompts", []) or []:
+                if not prompt_name:
+                    values.append(str(prompt.get("name", "")))
+                    continue
+                if prompt.get("name") != prompt_name:
+                    continue
+                for declared in prompt.get("arguments", []) or []:
+                    if declared.get("name") == arg_name:
+                        # Argument names are the only finite vocabulary.
+                        values.append(arg_name)
+        elif kind == "ref/resource":
+            self._ensure_tools_loaded()
+            uri = str(ref.get("uri", ""))
+            values.extend(self._resource_uris_matching(uri))
+        elif kind == "ref/tool" or not kind:
+            # Tool-name completion: a client typing a tool call can autocomplete
+            # against the live registry.
+            self._ensure_tools_loaded()
+            values.extend(sorted(TOOL_REGISTRY))
+        if prefix:
+            values = [v for v in values if v.lower().startswith(prefix)]
+        values = sorted(set(values))[:100]
+        return {"completion": {"values": values, "hasMore": False, "total": len(values)}}
+
+    def _resource_uris_matching(self, prefix_uri: str) -> list[str]:
+        """Static resource URIs whose prefix matches, for ref/resource completion."""
+        out: list[str] = []
+        for uri in ("jebat://workflow", "jebat://tools", "jebat://metrics/tools",
+                    "jebat://memory/project", "jebat://kb/summary", "jebat://git/status"):
+            if uri.startswith(prefix_uri):
+                out.append(uri)
+        return out
 
     # ── Stdio Transport ──────────────────────────────────────────────────
 
