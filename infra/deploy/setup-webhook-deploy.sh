@@ -33,13 +33,17 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "$SECRET" ]; then
-    echo "ERROR: --secret is required (set a random string, then use it in GitHub webhook settings)"
+    # Generate one rather than refusing: the secret only has to match the one
+    # pasted into the GitHub webhook settings, and printing it here saves the
+    # operator from inventing and typing a random string.
+    SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+    echo "Generated webhook secret (set this in GitHub → Settings → Webhooks):"
+    echo "  $SECRET"
+fi
+
 mkdir -p /etc/jebat
 printf 'GITHUB_WEBHOOK_SECRET=%s\n' "$SECRET" > /etc/jebat/deploy-webhook.env
 chmod 600 /etc/jebat/deploy-webhook.env
-
-    exit 1
-fi
 
 if [ ! -d "$REPO_DIR" ]; then
     echo "ERROR: $REPO_DIR not found. Clone the repo first:"
@@ -52,7 +56,7 @@ echo " JEBAT Auto-Deploy Webhook — Setup"
 echo "============================================"
 echo "  Repo:       $REPO_DIR"
 echo "  Port:       $PORT"
-echo "  Secret:     ${SECRET:0:4}... (set)"
+echo "  Secret:     ${SECRET:0:4}... (set in /etc/jebat/deploy-webhook.env)"
 echo ""
 
 # ── 1. Inject webhook location into main jebat.online nginx config ──
@@ -108,9 +112,10 @@ After=network.target
 [Service]
 # Invoke via python3 explicitly — the .py is mode 644 in git, so a direct
 # ExecStart=<file> hits systemd 203/EXEC after every git reset --hard.
-# Persist the secret for restarts (deploy-webhook.py reads GITHUB_WEBHOOK_SECRET)
+# Secret comes from the environment file, never from the unit line: the unit
+# is world-readable and shows up in `systemctl cat` and process listings.
 EnvironmentFile=/etc/jebat/deploy-webhook.env
-ExecStart=$PYTHON_BIN $REPO_DIR/infra/deploy/deploy-webhook.py --port $PORT --secret $SECRET
+ExecStart=$PYTHON_BIN $REPO_DIR/infra/deploy/deploy-webhook.py --port $PORT
 WorkingDirectory=$REPO_DIR
 Restart=always
 RestartSec=5
