@@ -19,6 +19,7 @@ The WebUI's ``GET /webui/api/approvals`` lists pending items and
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 import uuid
@@ -66,6 +67,10 @@ def request(kind: str, summary: str, detail: str = "", timeout: int = DEFAULT_TI
         _APPROVALS[approval_id] = record
         _RESULT[approval_id] = threading.Event()
     _audit({"event": "requested", **{k: record[k] for k in ("id", "kind", "summary", "created_at")}})
+    try:
+        relay(record)
+    except Exception:  # noqa: BLE001 -- relay failure must not block the request
+        pass
     return record
 
 
@@ -119,6 +124,81 @@ def pending() -> List[Dict[str, Any]]:
 
 def list_all() -> List[Dict[str, Any]]:
     return list(_APPROVALS.values())
+
+
+# ── Multi-channel relay (T13) ──────────────────────────────────────────────
+# An approval can be answered from a phone as well as the browser. Each
+# channel is a small (name, send_fn) pair; a send_fn receives the record and
+# returns True when the message was delivered. Nothing here sends anything
+# unless a channel is registered, and every failure leaves the approval
+# pending (the browser inbox still works).
+
+_CHANNELS: List[Dict[str, Any]] = []
+_RELAYED: set[str] = set()
+
+
+def register_channel(name: str, send: Any) -> None:
+    """Register a relay channel. ``send(record) -> bool``."""
+    _CHANNELS.append({"name": name, "send": send})
+
+
+def clear_channels() -> None:
+    _CHANNELS.clear()
+    _RELAYED.clear()
+
+
+def relay(record: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Offer a pending approval to every registered channel."""
+    results: List[Dict[str, Any]] = []
+    if record["id"] in _RELAYED:
+        return results
+    if record["status"] != "pending":
+        return results
+    for channel in list(_CHANNELS):
+        try:
+            sent = bool(channel["send"](record))
+            results.append({"channel": channel["name"], "sent": sent})
+        except Exception as exc:  # noqa: BLE001 -- a dead channel must not block
+            results.append({"channel": channel["name"], "sent": False, "error": str(exc)})
+    if any(r.get("sent") for r in results):
+        _RELAYED.add(record["id"])
+        _audit({"event": "relayed", "id": record["id"], "results": results})
+    return results
+
+
+def telegram_channel(chat_id: str | None = None) -> Any:
+    """A send_fn for the Telegram bot (WARKAH_TG_TOKEN) from the warkah harness."""
+    def send(record: Dict[str, Any]) -> bool:
+        from jebat.harness.tg_channel import TelegramChannel
+
+        channel = TelegramChannel()
+        target = chat_id or os.environ.get("WARKAH_TG_CHAT", "0")
+        text = (
+            f"[JEBAT approval] {record['kind']}: {record['summary']}\n"
+            f"id={record['id']}\n"
+            f"reply /approve {record['id']} or /deny {record['id']}"
+        )
+        result = channel.send(target, text)
+        return bool(result.get("ok"))
+
+    return send
+
+
+def whatsapp_channel(phone: str | None = None) -> Any:
+    """A send_fn over the warkah WhatsApp gateway (local HTTP)."""
+    def send(record: Dict[str, Any]) -> bool:
+        url = os.environ.get("WARKAH_WA_URL", "")
+        target = phone or os.environ.get("WARKAH_WA_PHONE", "")
+        if not url or not target:
+            return False
+        import urllib.request
+
+        payload = json.dumps({"to": target, "message": f"[JEBAT approval] {record['summary']} ({record['id']})"}).encode()
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return 200 <= resp.status < 300
+
+    return send
 
 
 def clear() -> None:

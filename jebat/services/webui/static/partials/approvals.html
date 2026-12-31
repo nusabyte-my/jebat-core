@@ -1,0 +1,116 @@
+<!-- Approval inbox + thread diff pane (T7/T8 frontend) -->
+<style>
+  .apr-card { padding: var(--space-md); margin-bottom: var(--space-sm); border-left: 3px solid var(--amber); }
+  .apr-card .apr-kind { font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+  .apr-card .apr-summary { font-weight: 600; margin: 4px 0; }
+  .apr-card .apr-detail { color: var(--text-secondary); font-size: var(--font-size-sm); white-space: pre-wrap; }
+  .apr-card .apr-id { font-family: var(--font-mono); font-size: var(--font-size-xs); color: var(--text-muted); }
+  .diff-pane { font-family: var(--font-mono); font-size: var(--font-size-xs); white-space: pre-wrap; max-height: 320px; overflow: auto; background: var(--bg-elevated); border-radius: var(--radius-sm); padding: var(--space-sm); }
+  .diff-line-add { color: var(--green); }
+  .diff-line-del { color: var(--red); }
+</style>
+
+<section aria-labelledby="apr-title">
+  <article class="card" style="padding: var(--space-md); margin-bottom: var(--space-md);">
+    <h3 id="apr-title" style="font-size: var(--font-size-lg);">Approvals</h3>
+    <p class="text-muted" id="apr-summary" style="font-size: var(--font-size-sm);">No pending approvals.</p>
+    <div id="apr-list"></div>
+  </article>
+
+  <article class="card" style="padding: var(--space-md);">
+    <h3 style="font-size: var(--font-size-lg);">Workspace diff</h3>
+    <p class="text-muted" style="font-size: var(--font-size-sm);" id="diff-summary">Open a thread with a workspace to see its diff.</p>
+    <div class="diff-pane" id="diff-content" hidden></div>
+  </article>
+</section>
+
+<script>
+  (() => {
+    const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+
+    function renderApprovals(pending) {
+      const list = document.getElementById('apr-list');
+      const summary = document.getElementById('apr-summary');
+      if (!pending.length) {
+        summary.textContent = 'No pending approvals.';
+        list.innerHTML = '';
+        return;
+      }
+      summary.textContent = pending.length + ' pending approval(s)';
+      list.innerHTML = pending.map(apr => {
+        const minutes = Math.max(0, Math.round((apr.expires_at - Date.now() / 1000) / 60));
+        return '<div class="apr-card">'
+          + '<div class="apr-kind">' + esc(apr.kind) + ' · expires in ' + minutes + ' min</div>'
+          + '<div class="apr-summary">' + esc(apr.summary) + '</div>'
+          + (apr.detail ? '<div class="apr-detail">' + esc(apr.detail) + '</div>' : '')
+          + '<div class="apr-id">' + esc(apr.id) + '</div>'
+          + '<div style="margin-top:8px;display:flex;gap:6px">'
+          + '<button type="button" class="btn btn-sm" data-approve="' + esc(apr.id) + '">Approve</button>'
+          + '<button type="button" class="btn btn-sm btn-danger" data-deny="' + esc(apr.id) + '">Deny</button>'
+          + '</div></div>';
+      }).join('');
+      list.querySelectorAll('[data-approve]').forEach(btn => btn.addEventListener('click', () => decide(btn.dataset.approve, 'approve')));
+      list.querySelectorAll('[data-deny]').forEach(btn => btn.addEventListener('click', () => decide(btn.dataset.deny, 'deny')));
+    }
+
+    async function decide(id, decision) {
+      await API.request('/webui/api/approvals/' + encodeURIComponent(id), {
+        method: 'POST', body: JSON.stringify({ decision }),
+      });
+      await loadApprovals();
+    }
+
+    async function loadApprovals() {
+      try {
+        const response = await API.request('/webui/api/approvals');
+        const data = await response.json();
+        renderApprovals(data.pending || []);
+      } catch (error) {
+        document.getElementById('apr-summary').textContent = 'Approvals unavailable: ' + error.message;
+      }
+    }
+
+    window.jebatShowDiff = async function (threadId) {
+      const content = document.getElementById('diff-content');
+      const summary = document.getElementById('diff-summary');
+      try {
+        const response = await API.request('/webui/api/threads/' + encodeURIComponent(threadId) + '/diff');
+        const data = await response.json();
+        if (!data.is_repo) {
+          summary.textContent = 'Not a git repository: ' + (data.cwd || '');
+          content.hidden = true;
+          return;
+        }
+        summary.textContent = (data.status || []).length + ' changed file(s) in ' + (data.cwd || '');
+        content.hidden = false;
+        content.innerHTML = (data.diff || '').split('\n').map(line => {
+          const cls = line.startsWith('+') && !line.startsWith('+++') ? 'diff-line-add'
+            : line.startsWith('-') && !line.startsWith('---') ? 'diff-line-del' : '';
+          return '<span class="' + cls + '">' + esc(line) + '</span>';
+        }).join('\n');
+      } catch (error) {
+        summary.textContent = 'Diff unavailable: ' + error.message;
+      }
+    };
+
+    // SSE live updates (T8/T13): one subscription pushes approvals + counts.
+    window.jebatStartEvents = function () {
+      if (!window.EventSource) return null;
+      const source = new EventSource('/webui/api/events');
+      source.onmessage = event => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type === 'state') {
+            renderApprovals(data.approvals || []);
+            if (window.jebatUpdateCounts) window.jebatUpdateCounts(data.workbench || {});
+          }
+        } catch (_) { /* ignore malformed frames */ }
+      };
+      return source;
+    };
+
+    window.reloadApprovals = loadApprovals;
+    loadApprovals();
+    window.jebatStartEvents();
+  })();
+</script>
