@@ -3800,6 +3800,24 @@ _SUBCOMMAND_HELP: dict[str, str] = {
     ),
     "status": "jebat status\n\n  Show providers, Agentix solutions and saved sessions.",
     "webui": "jebat webui [port]\n\n  Serve the WebUI on 127.0.0.1 (default port 8787).",
+    "pair": (
+        "jebat pair [options]\n\n"
+        "  Print a one-time pairing URL for the WebUI (Tailscale Serve by default).\n"
+        "    --port N                  WebUI port (default 8787)\n"
+        "    --no-tailscale            Local URL only\n"
+        "    --tailscale-serve-port N  HTTPS port for tailscale serve (default 443)\n"
+        "    --ttl N                   Code lifetime in seconds (default 300)\n"
+        "    --no-start                Do not start the WebUI\n"
+        "    --show-key                Also print the API key (off by default)\n"
+        "    --json                    Machine-readable output"
+    ),
+    "service": (
+        "jebat service <install|start|stop|restart|status|logs|uninstall>\n\n"
+        "  Manage the WebUI as a systemd --user service.\n"
+        "    install [--port N] [--start]   Write the unit and enable it\n"
+        "    logs [--lines N]               Follow recent journal output\n"
+        "    uninstall                      Stop, disable and remove the unit"
+    ),
     "init": (
         "jebat init [--dir PATH] [--force]\n\n"
         "  Scan the workspace and write AGENTS.md.\n"
@@ -3939,6 +3957,8 @@ def main():
         print("    learning          Analyze, dream (--dry-run shows what would change), advise, search KB, record feedback")
         print("    wiki              Lint the wiki (orphans, broken links, stale pages), search, list")
         print("    status / doctor   Inspect local state / Agentix registry")
+        print("    pair              One-time pairing URL for the WebUI (Tailscale Serve)")
+        print("    service           Manage the WebUI systemd --user service")
         print("    agentix           Solution catalog, runs, teams, and validation")
         print(f"    provider list       List providers")
         print(f"    provider add        Connect new provider (wizard)")
@@ -4273,6 +4293,16 @@ def main():
         for index, row in enumerate(rows):
             print(_format_model_row(index + 1, row, cfg.model))
         return 0
+
+    elif args[0] == "pair":
+        from jebat_cli_new.remote_command import pair_command
+
+        return pair_command(args[1:])
+
+    elif args[0] == "service":
+        from jebat_cli_new.remote_command import service_command
+
+        return service_command(args[1:])
 
     elif args[0] == "webui":
         # Serve the installed WebUI app; fall back to the repo-root API app
