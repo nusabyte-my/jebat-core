@@ -55,6 +55,11 @@ class ChatMessage(BaseModel):
     harness: Optional[str] = None
     peer_agent_profile_id: Optional[str] = None
     max_rounds: Optional[int] = Field(default=None, ge=1, le=3)
+    cwd: Optional[str] = Field(default=None, max_length=4096)
+    worktree_id: Optional[str] = Field(default=None, max_length=255)
+    provider: Optional[str] = Field(default=None, max_length=255)
+    model: Optional[str] = Field(default=None, max_length=255)
+    role: Optional[str] = Field(default=None, max_length=64)
 
 
 class AgentToAgentSettingsRequest(BaseModel):
@@ -78,6 +83,20 @@ AGENT_TO_AGENT_SETTINGS: Dict[str, Any] = {
     "max_rounds": 1,
 }
 _HANDOFF_RE = re.compile(r"^\s*HANDOFF\s+@([^:\n]+?)\s*:\s*(.+?)\s*$", re.MULTILINE)
+
+# Visible handoff audit (T14): one record per completed handoff batch.
+CHAT_A2A_AUDIT: List[Dict[str, Any]] = []
+
+
+def _save_a2a_audit() -> None:
+    _write_json(_data_path("a2a_audit.json"), CHAT_A2A_AUDIT[-200:])
+
+
+def _load_a2a_audit() -> None:
+    saved = _read_json(_data_path("a2a_audit.json"), [])
+    if isinstance(saved, list):
+        CHAT_A2A_AUDIT[:] = saved
+
 
 
 def _harness_available(spec: Dict[str, Any]) -> bool:
@@ -248,6 +267,8 @@ async def _run_a2a_handoffs(
     extra = ""
     current = response_text
     rounds = max(1, min(int(config.get("max_rounds") or 1), 3))
+    handoffs: list[Dict[str, Any]] = []
+    fallback_note = ""
     for _ in range(rounds):
         match = _HANDOFF_RE.search(current or "")
         if not match:
@@ -290,15 +311,71 @@ async def _run_a2a_handoffs(
                 break
         block = f"\n\n— @{peer.get('name', 'peer')} ({harness['label']}{harness_note}) replied —\n{peer_reply}"
         extra += block
+        handoffs.append({
+            "peer": peer.get("name", "peer"),
+            "harness": harness["label"],
+            "task": task[:200],
+            "replied": True,
+            "fallback": bool(harness_note),
+            "note": harness_note,
+        })
+        if harness_note:
+            fallback_note = harness_note
         current = peer_reply
         if not _HANDOFF_RE.search(current):
             break
+    try:
+        if handoffs:
+            CHAT_A2A_AUDIT.append({
+                "conversation_id": getattr(message, "conversation_id", None),
+                "user_id": user_id,
+                "handoffs": handoffs,
+                "fallback": fallback_note,
+                "rounds_requested": rounds,
+                "at": _now_iso(),
+            })
+            _save_a2a_audit()
+    except Exception:  # noqa: BLE001 -- audit must not break a reply
+        pass
     return response_text + extra
 
 
 class ConversationCreateRequest(BaseModel):
     user_id: str = Field(min_length=1, max_length=255)
     title: Optional[str] = Field(default=None, max_length=255)
+    cwd: Optional[str] = Field(default=None, max_length=4096)
+    worktree_id: Optional[str] = Field(default=None, max_length=255)
+    provider: Optional[str] = Field(default=None, max_length=255)
+    model: Optional[str] = Field(default=None, max_length=255)
+    role: Optional[str] = Field(default=None, max_length=64)
+    harness: Optional[str] = Field(default=None, max_length=64)
+
+
+class ThreadUpdateRequest(BaseModel):
+    """PATCH payload for a thread: title/cwd/model/etc plus pin/archive."""
+
+    title: Optional[str] = Field(default=None, max_length=255)
+    cwd: Optional[str] = Field(default=None, max_length=4096)
+    worktree_id: Optional[str] = Field(default=None, max_length=255)
+    provider: Optional[str] = Field(default=None, max_length=255)
+    model: Optional[str] = Field(default=None, max_length=255)
+    role: Optional[str] = Field(default=None, max_length=64)
+    harness: Optional[str] = Field(default=None, max_length=64)
+    pinned: Optional[bool] = None
+    archived: Optional[bool] = None
+
+
+class WorkspaceCommitRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
+class WorkspacePrRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
+    body: str = Field(default="", max_length=20000)
+
+
+class WorkspaceRollbackRequest(BaseModel):
+    checkpoint_id: str = Field(default="", max_length=255)
 
 
 class AgentProfileCreateRequest(BaseModel):
@@ -695,6 +772,7 @@ async def _ensure_connection_state() -> None:
         CHAT_CONVERSATIONS.update(_read_json(_data_path("conversations.json"), {}))
         AGENT_PROFILES.update(_read_json(_data_path("agent_profiles.json"), {}))
         AGENT_RUNS.update(_read_json(_data_path("agent_runs.json"), {}))
+        _load_a2a_audit()
         saved_a2a = _read_json(_data_path("agent_to_agent.json"), {})
         if isinstance(saved_a2a, dict):
             for key in AGENT_TO_AGENT_SETTINGS:
@@ -1064,6 +1142,19 @@ async def warkah_fire_run(request: Request):
         raise HTTPException(status_code=exc.code, detail=exc.read().decode(errors="replace")[:200])
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=502, detail=f"warkah unreachable: {exc}")
+@webui_router.get("/webui/api/workbench/summary")
+async def workbench_summary():
+    from jebat.services.webui import workbench_view
+
+    state = workbench_view.workbench_state()
+    return {
+        "worktrees": len(state.get("worktrees", [])),
+        "runs": len(state.get("runs", [])),
+        "queue": len(state.get("queue", [])),
+        "jobs": len(workbench_view.jobs_state().get("jobs", [])),
+    }
+
+
 @webui_router.get("/webui/api/status")
 async def get_status():
     """Get system status"""
@@ -1319,6 +1410,22 @@ async def update_agent_to_agent_settings(payload: AgentToAgentSettingsRequest):
         AGENT_TO_AGENT_SETTINGS["max_rounds"] = int(payload.max_rounds)
         _persist_agent_to_agent()
     return _agent_to_agent_payload()
+
+@webui_router.get("/webui/api/a2a/audit")
+async def a2a_audit(conversation_id: Optional[str] = None, limit: int = 50):
+    await _ensure_connection_state()
+    rows = CHAT_A2A_AUDIT
+    if conversation_id:
+        rows = [r for r in rows if r.get("conversation_id") == conversation_id]
+    return {"handoffs": rows[-max(1, min(int(limit), 200)):]}
+
+
+@webui_router.get("/webui/api/a2a/harnesses")
+async def a2a_harnesses():
+    return {"harnesses": [
+        {"id": h["id"], "label": h["label"], "available": _harness_available(h)}
+        for h in A2A_HARNESSES
+    ]}
 
 
 @webui_router.post("/webui/api/provider-auth")
@@ -1619,12 +1726,15 @@ async def check_workstation(payload: WorkstationActionRequest):
 
 
 @webui_router.get("/webui/api/conversations")
-async def list_conversations(user_id: str = "webui"):
+async def list_conversations(user_id: str = "webui", include_archived: bool = False):
     await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import thread_summary
+
     conversations = [
-        _conversation_summary(conversation)
+        thread_summary(conversation)
         for conversation in CHAT_CONVERSATIONS.values()
         if conversation.get("user_id") == user_id
+        and (include_archived or not conversation.get("archived"))
     ]
     conversations.sort(key=lambda conversation: conversation["updated_at"], reverse=True)
     return {"conversations": conversations}
@@ -1633,10 +1743,112 @@ async def list_conversations(user_id: str = "webui"):
 @webui_router.post("/webui/api/conversations")
 async def create_conversation(payload: ConversationCreateRequest):
     await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import ensure_thread_fields, thread_summary
+
     async with STATE_LOCK:
         conversation = _new_conversation(payload.user_id, payload.title)
+        ensure_thread_fields(conversation)
+        for field in ("cwd", "worktree_id", "provider", "model", "role", "harness"):
+            value = getattr(payload, field, None)
+            if value is not None:
+                conversation[field] = value
         _persist_conversations()
-    return _conversation_summary(conversation)
+    return thread_summary(conversation)
+
+
+@webui_router.patch("/webui/api/threads/{conversation_id}")
+async def update_thread(conversation_id: str, payload: ThreadUpdateRequest):
+    """Rename/pin/archive a thread or rebind its workspace/model."""
+    await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import ensure_thread_fields, thread_summary
+
+    conversation = CHAT_CONVERSATIONS.get(conversation_id)
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="thread not found")
+    async with STATE_LOCK:
+        ensure_thread_fields(conversation)
+        for field in ("title", "cwd", "worktree_id", "provider", "model", "role", "harness"):
+            value = getattr(payload, field, None)
+            if value is not None:
+                conversation[field] = value
+        if payload.pinned is not None:
+            conversation["pinned"] = bool(payload.pinned)
+        if payload.archived is not None:
+            conversation["archived"] = bool(payload.archived)
+        conversation["updated_at"] = _now_iso()
+        _persist_conversations()
+    return thread_summary(conversation)
+
+
+@webui_router.delete("/webui/api/threads/{conversation_id}")
+async def delete_thread(conversation_id: str):
+    await _ensure_connection_state()
+    async with STATE_LOCK:
+        if CHAT_CONVERSATIONS.pop(conversation_id, None) is None:
+            raise HTTPException(status_code=404, detail="thread not found")
+        _persist_conversations()
+    return {"ok": True, "id": conversation_id}
+
+
+@webui_router.get("/webui/api/threads/{conversation_id}/diff")
+async def thread_diff(conversation_id: str):
+    """Working-tree status + diff for the thread's bound workspace."""
+    await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import ensure_thread_fields, workspace_diff
+
+    conversation = CHAT_CONVERSATIONS.get(conversation_id)
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="thread not found")
+    ensure_thread_fields(conversation)
+    return workspace_diff(conversation.get("cwd"))
+
+
+@webui_router.post("/webui/api/threads/{conversation_id}/commit")
+async def thread_commit(conversation_id: str, payload: WorkspaceCommitRequest):
+    """Explicit user commit. Never pushes."""
+    await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import ensure_thread_fields, workspace_commit
+
+    conversation = CHAT_CONVERSATIONS.get(conversation_id)
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="thread not found")
+    ensure_thread_fields(conversation)
+    result = workspace_commit(conversation.get("cwd"), payload.message)
+    if not result.get("ok"):
+        raise HTTPException(status_code=400, detail=result.get("error", "commit_failed"))
+    return result
+
+
+@webui_router.post("/webui/api/threads/{conversation_id}/pr")
+async def thread_pr(conversation_id: str, payload: WorkspacePrRequest):
+    """Explicit user PR creation. Never pushes on its own."""
+    await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import ensure_thread_fields, workspace_pr
+
+    conversation = CHAT_CONVERSATIONS.get(conversation_id)
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="thread not found")
+    ensure_thread_fields(conversation)
+    result = workspace_pr(conversation.get("cwd"), payload.title, payload.body)
+    if not result.get("ok"):
+        raise HTTPException(status_code=400, detail=result.get("error", "pr_failed"))
+    return result
+
+
+@webui_router.post("/webui/api/threads/{conversation_id}/rollback")
+async def thread_rollback(conversation_id: str, payload: WorkspaceRollbackRequest):
+    """Explicit rollback to the newest CLI checkpoint for the workspace."""
+    await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import ensure_thread_fields, workspace_rollback
+
+    conversation = CHAT_CONVERSATIONS.get(conversation_id)
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="thread not found")
+    ensure_thread_fields(conversation)
+    result = workspace_rollback(conversation.get("cwd"), payload.checkpoint_id)
+    if not result.get("ok"):
+        raise HTTPException(status_code=400, detail=result.get("error", "rollback_failed"))
+    return result
 
 
 @webui_router.get("/webui/api/conversations/{conversation_id}")
@@ -1671,6 +1883,13 @@ async def chat(message: ChatMessage):
             elif conversation.get("agent_profile_id"):
                 profile = AGENT_PROFILES.get(conversation["agent_profile_id"])
 
+            from jebat.services.webui.thread_ops import ensure_thread_fields
+
+            ensure_thread_fields(conversation)
+            for _field in ("cwd", "worktree_id", "provider", "model", "role", "harness"):
+                _value = getattr(message, _field, None)
+                if _value and not conversation.get(_field):
+                    conversation[_field] = _value
             conversation["messages"].append({"role": "user", "content": message.message, "created_at": _now_iso()})
             conversation["updated_at"] = _now_iso()
             _persist_conversations()
@@ -1738,6 +1957,223 @@ def _sse(payload: dict[str, Any]) -> str:
     return f"data: {json.dumps(payload)}\n\n"
 
 
+# ── Project bundle: AGENTS.md / skills / tool policy (T15) ────────────────
+@webui_router.get("/webui/api/threads/{conversation_id}/bundle")
+async def thread_bundle(conversation_id: str):
+    """The workspace context a thread inherits: AGENTS.md, skills, MCP tools."""
+    await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import ensure_thread_fields
+
+    conversation = CHAT_CONVERSATIONS.get(conversation_id)
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="thread not found")
+    ensure_thread_fields(conversation)
+    cwd = conversation.get("cwd") or ""
+    agents_md = ""
+    for candidate in ("AGENTS.md",):
+        path = Path(cwd) / candidate if cwd else Path(candidate)
+        try:
+            if path.is_file():
+                agents_md = path.read_text(encoding="utf-8", errors="replace")[:4000]
+                break
+        except OSError:
+            continue
+    skills: List[Dict[str, Any]] = []
+    try:
+        from jebat.features.skills.registry import list_skills  # type: ignore
+
+        for item in list_skills() or []:
+            skills.append({"name": getattr(item, "name", None) or str(item), "description": getattr(item, "description", "")})
+    except Exception:  # noqa: BLE001 -- registry shape differs across installs
+        skills = []
+    tools: List[str] = []
+    try:
+        from jebat.mcp.server import TOOL_REGISTRY
+
+        tools = sorted(TOOL_REGISTRY)[:200]
+    except Exception:  # noqa: BLE001
+        tools = []
+    allowlist = conversation.get("tools") or []
+    return {
+        "cwd": cwd,
+        "agents_md": agents_md,
+        "agents_md_present": bool(agents_md),
+        "skills": skills,
+        "tools": tools,
+        "tool_allowlist": allowlist,
+    }
+
+
+@webui_router.post("/webui/api/threads/{conversation_id}/bundle")
+async def thread_bundle_set(conversation_id: str, payload: Dict[str, Any]):
+    """Per-thread tool policy: an allowlist (empty = restricted to none when
+    ``no_tools`` is true, otherwise unrestricted)."""
+    await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import ensure_thread_fields
+
+    conversation = CHAT_CONVERSATIONS.get(conversation_id)
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="thread not found")
+    async with STATE_LOCK:
+        ensure_thread_fields(conversation)
+        if "no_tools" in payload:
+            conversation["no_tools"] = bool(payload["no_tools"])
+        if "tools" in payload and isinstance(payload["tools"], list):
+            conversation["tools"] = [str(t) for t in payload["tools"]][:200]
+        if "plan_mode" in payload:
+            conversation["plan_mode"] = bool(payload["plan_mode"])
+        conversation["updated_at"] = _now_iso()
+        _persist_conversations()
+    return {"ok": True, "tools": conversation.get("tools", []),
+            "no_tools": bool(conversation.get("no_tools")), "plan_mode": bool(conversation.get("plan_mode"))}
+
+
+# ── Governance ledger (T12) ────────────────────────────────────────────────
+@webui_router.get("/webui/api/governance")
+async def governance_overview(tail: int = 50):
+    """Harness runs + hash-chain verification for the audit page."""
+    from jebat.harness.ledger import Ledger
+
+    home = Path(os.environ.get("JEBAT_HARNESS_HOME") or Path.home() / ".jebat" / "harness")
+    runs_dir = home / "runs"
+    runs: List[Dict[str, Any]] = []
+    if runs_dir.is_dir():
+        import json as _json
+
+        for path in sorted(runs_dir.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:20]:
+            try:
+                runs.append(_json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, ValueError):
+                continue
+    ledger = Ledger(home)
+    ok, broken = ledger.verify()
+    entries = ledger.tail(max(1, min(int(tail), 200)))
+    return {
+        "runs": runs,
+        "verify": {"ok": ok, "broken_index": broken, "checked": len(entries)},
+        "entries": entries,
+    }
+
+
+# ── Host registry (T11) ────────────────────────────────────────────────────
+@webui_router.get("/webui/api/hosts")
+async def list_hosts():
+    from jebat.services.webui.thread_ops import list_hosts
+
+    return {"hosts": list_hosts()}
+
+
+@webui_router.post("/webui/api/hosts")
+async def register_host(payload: Dict[str, Any]):
+    from jebat.services.webui.thread_ops import register_host as _register
+
+    try:
+        entry = _register(str(payload.get("id") or ""), str(payload.get("kind") or "local"),
+                          str(payload.get("host") or ""), str(payload.get("path") or ""),
+                          str(payload.get("label") or ""))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return entry
+
+
+@webui_router.post("/webui/api/hosts/{host_id}/probe")
+async def probe_host(host_id: str):
+    from jebat.services.webui.thread_ops import host_probe, list_hosts
+
+    entry = next((h for h in list_hosts() if h.get("id") == host_id), None)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="host not found")
+    return {**entry, "probe": host_probe(entry)}
+
+
+@webui_router.delete("/webui/api/hosts/{host_id}")
+async def delete_host(host_id: str):
+    from jebat.services.webui.thread_ops import list_hosts
+
+    hosts = list_hosts()
+    kept = [h for h in hosts if h.get("id") != host_id]
+    if len(kept) == len(hosts):
+        raise HTTPException(status_code=404, detail="host not found")
+    import json
+
+    path = Path.home() / ".jebat" / "webui-hosts.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"hosts": kept}), encoding="utf-8")
+    return {"ok": True, "id": host_id}
+
+
+# ── Workbench + background jobs (T9/T10) ──────────────────────────────────
+@webui_router.get("/webui/api/workbench")
+async def workbench_overview():
+    from jebat.services.webui import workbench_view
+
+    return workbench_view.workbench_state()
+
+
+@webui_router.get("/webui/api/jobs")
+async def jobs_overview():
+    from jebat.services.webui import workbench_view
+
+    return workbench_view.jobs_state()
+
+
+@webui_router.get("/webui/api/jobs/{job_id}/output")
+async def job_output(job_id: str, tail: int = 4000):
+    from jebat_cli_new import jobs
+
+    out = jobs.output(job_id, tail=max(100, min(int(tail), 20000)))
+    if out.startswith("No such job"):
+        raise HTTPException(status_code=404, detail="job not found")
+    return {"id": job_id, "output": out}
+
+
+@webui_router.post("/webui/api/jobs")
+async def job_start(payload: Dict[str, Any]):
+    """Start a background job through the CLI's own job runner."""
+    from jebat_cli_new import jobs
+
+    command = str(payload.get("command") or "").strip()
+    if not command:
+        raise HTTPException(status_code=400, detail="command is required")
+    workdir = payload.get("cwd") or None
+    job_id = jobs.start(command, workdir=workdir, label=str(payload.get("label") or ""))
+    return {"id": job_id}
+
+
+@webui_router.post("/webui/api/jobs/{job_id}/stop")
+async def job_stop(job_id: str):
+    from jebat_cli_new import jobs
+
+    out = jobs.stop(job_id)
+    if out.startswith("No running job"):
+        raise HTTPException(status_code=404, detail="job not found")
+    return {"id": job_id, "result": out}
+
+
+# ── Approval inbox (T8) ────────────────────────────────────────────────────
+@webui_router.get("/webui/api/approvals")
+async def list_approvals():
+    from jebat.services.webui import approvals
+
+    return {"approvals": approvals.list_all(), "pending": approvals.pending()}
+
+
+@webui_router.post("/webui/api/approvals/{approval_id}")
+async def decide_approval(approval_id: str, payload: Dict[str, Any]):
+    from jebat.services.webui import approvals
+
+    approved = payload.get("decision") == "approve" or payload.get("approved") is True
+    reason = str(payload.get("reason") or "")
+    try:
+        record = approvals.decide(approval_id, approved, reason)
+    except LookupError:
+        raise HTTPException(status_code=404, detail="approval not found")
+    except ValueError:
+        raise HTTPException(status_code=409, detail="approval already decided")
+    return record
+
+
+
 @webui_router.post("/webui/api/chat/stream")
 async def chat_stream(message: ChatMessage):
     """Streaming twin of /webui/api/chat — SSE frames of token/meta/done/error."""
@@ -1760,6 +2196,13 @@ async def chat_stream(message: ChatMessage):
         elif conversation.get("agent_profile_id"):
             profile = AGENT_PROFILES.get(conversation["agent_profile_id"])
 
+        from jebat.services.webui.thread_ops import ensure_thread_fields
+
+        ensure_thread_fields(conversation)
+        for _field in ("cwd", "worktree_id", "provider", "model", "role", "harness"):
+            _value = getattr(message, _field, None)
+            if _value and not conversation.get(_field):
+                conversation[_field] = _value
         conversation["messages"].append({"role": "user", "content": message.message, "created_at": _now_iso()})
         conversation["updated_at"] = _now_iso()
         _persist_conversations()
@@ -1790,6 +2233,16 @@ async def chat_stream(message: ChatMessage):
         collected: list[str] = []
         used_provider: str | None = None
         try:
+            # Approval notification (T13): if this thread has a pending
+            # approval waiting, surface it on the stream so the client can
+            # render the inbox without polling.
+            try:
+                from jebat.services.webui import approvals as _approvals
+
+                for _pending in _approvals.pending():
+                    yield _sse({"type": "approval", "approval": _pending})
+            except Exception:  # noqa: BLE001 -- notifications are best-effort
+                pass
             yield _sse({"type": "meta", "conversation_id": conversation_id})
             async for chunk in generate_chat_reply_stream(
                 prompt=message.message,

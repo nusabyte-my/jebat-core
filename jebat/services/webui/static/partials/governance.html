@@ -1,0 +1,54 @@
+<!-- Governance ledger: harness evidence runs, hash-chain verification, gates -->
+<style>
+  .gov-layout { display: grid; grid-template-columns: 1fr; gap: var(--space-md); }
+  .gov-card { padding: var(--space-md); }
+  .gov-card h3 { font-size: var(--font-size-lg); margin-bottom: var(--space-sm); }
+  .gov-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-xs) 0; border-bottom: 1px solid var(--border); font-size: var(--font-size-sm); }
+  .gov-row:last-child { border-bottom: 0; }
+  .gov-row code { color: var(--text-secondary); }
+  .gov-ok { color: var(--green); font-weight: 600; }
+  .gov-bad { color: var(--red); font-weight: 600; }
+  .gov-muted { color: var(--text-muted); font-size: var(--font-size-sm); }
+  .gov-chain { font-family: var(--font-mono); font-size: var(--font-size-xs); color: var(--text-secondary); white-space: pre-wrap; }
+</style>
+
+<section class="gov-layout" aria-labelledby="gov-title">
+  <article class="card gov-card">
+    <h3 id="gov-title">Governance ledger</h3>
+    <p class="gov-muted" id="gov-summary">Loading harness runs…</p>
+    <div id="gov-verify"></div>
+    <div id="gov-runs" style="margin-top:12px"></div>
+  </article>
+</section>
+
+<script>
+  (() => {
+    const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+
+    async function loadGovernance() {
+      const summary = document.getElementById('gov-summary');
+      const verify = document.getElementById('gov-verify');
+      const runs = document.getElementById('gov-runs');
+      try {
+        const response = await API.request('/webui/api/governance');
+        const data = await response.json();
+        const list = data.runs || [];
+        summary.textContent = list.length ? list.length + ' harness run(s)' : 'No harness runs recorded yet.';
+        verify.innerHTML = data.verify
+          ? '<div class="gov-chain">chain: <span class="' + (data.verify.ok ? 'gov-ok' : 'gov-bad') + '">'
+            + (data.verify.ok ? 'verified' : 'TAMPERED') + '</span> (' + escapeHtml(data.verify.checked || 0) + ' entries)'
+            + (data.verify.error ? ' — ' + escapeHtml(data.verify.error) : '') + '</div>'
+          : '';
+        runs.innerHTML = list.length
+          ? list.map(run => '<div class="gov-row"><span><code>' + escapeHtml(run.run_id || run.id || '?') + '</code> ' + escapeHtml(run.task || run.objective || '') + '</span><span class="badge badge-muted">' + escapeHtml(run.status || '') + '</span></div>').join('')
+          : '';
+      } catch (error) {
+        summary.textContent = 'Governance unavailable: ' + error.message;
+      }
+    }
+
+    window.reloadGovernance = loadGovernance;
+    loadGovernance();
+    setInterval(loadGovernance, 8000);
+  })();
+</script>

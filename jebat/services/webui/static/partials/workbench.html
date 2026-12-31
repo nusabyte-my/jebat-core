@@ -1,0 +1,73 @@
+<!-- Workbench + background jobs: read-only views over the CLI's own records -->
+<style>
+  .wb-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+  .wb-card { padding: var(--space-md); }
+  .wb-card h3 { font-size: var(--font-size-lg); margin-bottom: var(--space-sm); }
+  .wb-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-xs) 0; border-bottom: 1px solid var(--border); font-size: var(--font-size-sm); }
+  .wb-row:last-child { border-bottom: 0; }
+  .wb-row code { color: var(--text-secondary); overflow-wrap: anywhere; }
+  .wb-muted { color: var(--text-muted); font-size: var(--font-size-sm); }
+  .wb-log { white-space: pre-wrap; font-family: var(--font-mono); font-size: var(--font-size-xs); color: var(--text-secondary); max-height: 160px; overflow: auto; background: var(--bg-elevated); border-radius: var(--radius-sm); padding: var(--space-sm); }
+  .wb-actions { display: flex; gap: var(--space-xs); }
+  @media (max-width: 900px) { .wb-section { grid-template-columns: 1fr; } }
+</style>
+
+<section class="wb-section" aria-labelledby="wb-title">
+  <article class="card wb-card">
+    <h3 id="wb-title">Workbench</h3>
+    <p class="wb-muted" id="wb-summary">Loading worktrees and runs…</p>
+    <div id="wb-worktrees"></div>
+    <div id="wb-runs" class="wb-muted" style="margin-top:8px"></div>
+  </article>
+  <article class="card wb-card">
+    <h3>Background jobs</h3>
+    <p class="wb-muted" id="wb-jobs-summary">Loading jobs…</p>
+    <div id="wb-jobs"></div>
+  </article>
+</section>
+
+<script>
+  (() => {
+    const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+    const row = (label, value) => '<div class="wb-row"><span>' + escapeHtml(label) + '</span><code>' + escapeHtml(value) + '</code></div>';
+
+    async function loadWorkbench() {
+      try {
+        const response = await API.request('/webui/api/workbench');
+        const data = await response.json();
+        const trees = data.worktrees || [];
+        const runs = data.runs || [];
+        document.getElementById('wb-summary').textContent = trees.length + ' worktree(s), ' + runs.length + ' run(s), ' + (data.queue || []).length + ' queued';
+        document.getElementById('wb-worktrees').innerHTML = trees.length
+          ? trees.map(w => row(w.id || w.name, w.status || w.branch || w.path || '')).join('')
+          : '<p class="wb-muted">No worktrees yet. Create one with <code>jebat workbench worktree create --repo . --task "..."</code>.</p>';
+        document.getElementById('wb-runs').textContent = runs.length ? 'latest run: ' + (runs[0].run_id || runs[0].id || '?') + ' — ' + (runs[0].status || '') : '';
+      } catch (error) {
+        document.getElementById('wb-summary').textContent = 'Workbench unavailable: ' + error.message;
+      }
+    }
+
+    async function loadJobs() {
+      try {
+        const response = await API.request('/webui/api/jobs');
+        const data = await response.json();
+        const items = data.jobs || [];
+        document.getElementById('wb-jobs-summary').textContent = items.length + ' job(s)';
+        document.getElementById('wb-jobs').innerHTML = items.length
+          ? items.map(job => {
+              const log = String(job.output || '').slice(-800);
+              return '<div class="wb-row"><span>' + escapeHtml(job.id) + ' <code>' + escapeHtml(job.command) + '</code></span><span class="badge badge-muted">' + escapeHtml(job.status) + '</span></div>'
+                + '<div class="wb-log">' + escapeHtml(log) + '</div>';
+            }).join('')
+          : '<p class="wb-muted">No background jobs. Start one with <code>jebat</code> job tools or POST /webui/api/jobs.</p>';
+      } catch (error) {
+        document.getElementById('wb-jobs-summary').textContent = 'Jobs unavailable: ' + error.message;
+      }
+    }
+
+    window.reloadWorkbench = () => { loadWorkbench(); loadJobs(); };
+    loadWorkbench();
+    loadJobs();
+    setInterval(reloadWorkbench, 5000);
+  })();
+</script>

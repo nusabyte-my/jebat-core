@@ -348,6 +348,15 @@ jebat pair --no-tailscale         # http://127.0.0.1:8787/webui/?pair=<code>
 jebat service status | logs | restart | stop | uninstall
 ```
 
+WebUI control plane endpoints (all behind the API key): threads
+(`PATCH /webui/api/threads/<id>` for title/cwd/model/pin/archive,
+`GET /webui/api/threads/<id>/diff`, `POST .../commit|pr|rollback`,
+`GET|POST .../bundle` for AGENTS.md + tool policy), approvals
+(`GET /webui/api/approvals`, `POST .../approvals/<id>`), workbench
+(`GET /webui/api/workbench`, `GET|POST /webui/api/jobs`), hosts
+(`/webui/api/hosts` + probe), governance ledger (`GET /webui/api/governance`),
+A2A audit (`GET /webui/api/a2a/audit`, `/a2a/harnesses`).
+
 `pair` mints a single-use code (default 300 s) that the browser exchanges at
 `POST /webui/api/pair/exchange` for the server API key. The key stays in
 `sessionStorage`; the `pair=` query is stripped from the address bar. The
