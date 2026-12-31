@@ -339,6 +339,24 @@ jebat workbench bot                  # SOUL/MEMORY bots
 
 ---
 
+## 10.5 Remote control: pair + service
+
+```bash
+jebat service install --start     # systemd --user unit, binds 127.0.0.1 only
+jebat pair --tailscale            # prints https://<magicdns>/webui/?pair=<code>
+jebat pair --no-tailscale         # http://127.0.0.1:8787/webui/?pair=<code>
+jebat service status | logs | restart | stop | uninstall
+```
+
+`pair` mints a single-use code (default 300 s) that the browser exchanges at
+`POST /webui/api/pair/exchange` for the server API key. The key stays in
+`sessionStorage`; the `pair=` query is stripped from the address bar. The
+key and code are never printed by default (`--show-key` / `--json` are
+explicit). See `docs/REMOTE-WORK.md` for the Tailscale and `/srv/rog` mount
+runbook.
+
+---
+
 ## 11. Governed missions
 
 ```bash
@@ -418,6 +436,7 @@ subcommand, and `/help` inside the console.
 - [MCP integration](../MCP.md)
 - [Workflows](JEBAT_WORKFLOWS.md)
 - [Workbench](WORKBENCH.md)
+- [Remote work runbook](REMOTE-WORK.md)
 - [Harness](HARNESS.md)
 - [CLI package guide](../jebat_cli_new/README.md)
 

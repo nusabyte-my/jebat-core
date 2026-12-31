@@ -173,6 +173,22 @@ bash install-jebat.sh</code></pre>
       </div>
     </section>
 
+    <section class="buf" id="remote" data-file="remote.md" aria-labelledby="remote-title">
+      <div class="md">
+        <h2 id="remote-title"><span class="mk" aria-hidden="true">##</span>Remote work, paired in one command.</h2>
+        <p>Run <code>jebat service install --start</code> to keep the WebUI alive as a systemd user unit bound to <code>127.0.0.1</code> only. Then <code>jebat pair --tailscale</code> prints a single-use URL for any device on your tailnet. The pairing code expires in five minutes, is consumed once, and is exchanged for the server key in the browser; the key stays in that tab's <code>sessionStorage</code> and never appears in a URL or a log.</p>
+        <div class="fence">
+          <div class="fence-head"><span aria-hidden="true">```bash</span><button type="button" class="btn copy" data-copy="remote-cmd">Copy</button></div>
+<pre id="remote-cmd"><code>jebat service install --start
+jebat pair --tailscale
+jebat service status</code></pre>
+          <div class="fence-tail" aria-hidden="true"><span>```</span></div>
+        </div>
+        <p class="copy-status" role="status"></p>
+        <p>Remote access is Tailscale Serve or an SSH tunnel — never a public Funnel. No cloud account, no mTLS broker, no third-party control plane. See the <a href="docs/REMOTE-WORK.md">remote work runbook</a> for the Tailscale and <code>/srv/rog</code> mount path.</p>
+      </div>
+    </section>
+
     <section class="buf" id="faq" data-file="faq.md" aria-labelledby="faq-title">
       <div class="md">
         <h2 id="faq-title"><span class="mk" aria-hidden="true">##</span>Questions.</h2>

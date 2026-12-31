@@ -30,6 +30,10 @@ _PUBLIC_PATHS: Set[str] = {
     "/docs",
     "/redoc",
     "/openapi.json",
+    # Exchanging a short-lived pairing code for the key cannot itself require
+    # the key it is issuing. The endpoint is single-use and rate-limited; every
+    # other /webui/api/* route stays protected.
+    "/webui/api/pair/exchange",
 }
 
 # Route prefixes that are always public

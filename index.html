@@ -62,7 +62,7 @@
   <nav class="tree" id="tree" aria-label="Files">
     <p class="tree-title" aria-hidden="true">~/jebat/</p>
     <ul>
-      <li><a href="#top" aria-current="page"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>jebat/</a><ul><li><a href="#why"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>why<span class="ext">.md</span></a></li><li><a href="#gate"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>gate<span class="ext">.md</span></a></li><li><a href="#sessions"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>sessions<span class="ext">.md</span></a></li><li><a href="#install"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>install<span class="ext">.md</span></a></li><li><a href="#faq"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>faq<span class="ext">.md</span></a></li></ul></li>
+      <li><a href="#top" aria-current="page"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>jebat/</a><ul><li><a href="#why"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>why<span class="ext">.md</span></a></li><li><a href="#gate"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>gate<span class="ext">.md</span></a></li><li><a href="#sessions"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>sessions<span class="ext">.md</span></a></li><li><a href="#install"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>install<span class="ext">.md</span></a></li><li><a href="#remote"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>remote<span class="ext">.md</span></a></li><li><a href="#faq"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>faq<span class="ext">.md</span></a></li></ul></li>
       <li><a href="docs"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>docs/</a></li>
       <li><a href="install.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>install/</a></li>
       <li><a href="harness.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>harness/</a></li>
@@ -237,6 +237,22 @@ bash install-jebat.sh</code></pre>
         <p class="copy-status" role="status"></p>
         <p>Then check it: <code>jebat status</code>. Linux, macOS or WSL with Bash and curl. Or from npm: <code>npm install -g @nusabyte/jebat</code>.</p>
         <p class="meta">The npm launcher was downloaded 526 times between 13 November and 12 December 2026 (<a href="https://api.npmjs.org/downloads/point/last-month/@nusabyte/jebat">npm download count</a>).</p>
+      </div>
+    </section>
+
+    <section class="buf" id="remote" data-file="remote.md" aria-labelledby="remote-title">
+      <div class="md">
+        <h2 id="remote-title"><span class="mk" aria-hidden="true">##</span>Remote work, paired in one command.</h2>
+        <p>Run <code>jebat service install --start</code> to keep the WebUI alive as a systemd user unit bound to <code>127.0.0.1</code> only. Then <code>jebat pair --tailscale</code> prints a single-use URL for any device on your tailnet. The pairing code expires in five minutes, is consumed once, and is exchanged for the server key in the browser; the key stays in that tab's <code>sessionStorage</code> and never appears in a URL or a log.</p>
+        <div class="fence">
+          <div class="fence-head"><span aria-hidden="true">```bash</span><button type="button" class="btn copy" data-copy="remote-cmd">Copy</button></div>
+<pre id="remote-cmd"><code>jebat service install --start
+jebat pair --tailscale
+jebat service status</code></pre>
+          <div class="fence-tail" aria-hidden="true"><span>```</span></div>
+        </div>
+        <p class="copy-status" role="status"></p>
+        <p>Remote access is Tailscale Serve or an SSH tunnel — never a public Funnel. No cloud account, no mTLS broker, no third-party control plane. See the <a href="docs/REMOTE-WORK.md">remote work runbook</a> for the Tailscale and <code>/srv/rog</code> mount path.</p>
       </div>
     </section>
 

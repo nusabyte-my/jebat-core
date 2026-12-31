@@ -436,6 +436,37 @@
   <script src="/webui/static/js/access.js"></script>
   <script src="/webui/static/js/api.js"></script>
   <script>
+    // Remote pairing: a `?pair=<code>` URL from `jebat pair --tailscale`
+    // exchanges once for the tab-scoped API key before the app boots. The
+    // code is stripped from the address bar whether it succeeded or not.
+    window.__jebatPairing = API.consumePairing().then((result) => {
+      if (!result.paired && result.error) {
+        try {
+          sessionStorage.setItem('jebat_pair_error', result.error);
+        } catch (_) { /* derived state only. */ }
+        window.dispatchEvent(new CustomEvent('jebat-pair-failed', { detail: result }));
+      }
+      return result;
+    });
+    window.addEventListener('jebat-pair-failed', () => {
+      const text = 'Pairing code expired or invalid. Run `jebat pair --tailscale` again.';
+      const dialog = document.getElementById('access-dialog');
+      if (dialog && !dialog.open) {
+        dialog.showModal?.();
+        const error = document.getElementById('access-error');
+        if (error) { error.hidden = false; error.textContent = text; }
+        return;
+      }
+      const toast = document.getElementById('toast-container');
+      if (toast) {
+        const node = document.createElement('div');
+        node.className = 'toast error';
+        node.textContent = text;
+        toast.appendChild(node);
+      }
+    });
+  </script>
+  <script>
     // ═══════════════════════════════════════════════════
     // 1. TOAST SYSTEM
     // ═══════════════════════════════════════════════════

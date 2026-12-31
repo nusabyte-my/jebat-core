@@ -14,6 +14,47 @@ const API = {
   timeout: 15000,
   key: '',
 
+  /* Remote pairing: `jebat pair --tailscale` prints /webui/?pair=<code>.
+   * Exchange the single-use code for the server API key, keep the key in this
+   * tab only (sessionStorage), then strip the query so the code is not left
+   * in history. Never store the code or the key in localStorage. */
+  async consumePairing() {
+    let code = '';
+    try { code = new URLSearchParams(window.location.search).get('pair') || ''; }
+    catch (_) { return { paired: false, error: '' }; }
+    if (!code) return { paired: false, error: '' };
+    try {
+      const response = await fetch('/webui/api/pair/exchange', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+        cache: 'no-store',
+        redirect: 'error',
+        credentials: 'same-origin',
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (response.ok && payload.api_key) {
+        this.setKey(payload.api_key);
+        this._stripPairParam();
+        return { paired: true, error: '' };
+      }
+      this._stripPairParam();
+      return { paired: false, error: payload.error || 'pairing_code_invalid' };
+    } catch (_) {
+      return { paired: false, error: 'pairing_unreachable' };
+    }
+  },
+
+  _stripPairParam() {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('pair')) {
+        url.searchParams.delete('pair');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+      }
+    } catch (_) { /* history may be unavailable on a custom scheme. */ }
+  },
+
   getKey() {
     try { return this.key || sessionStorage.getItem('jebat_api_key') || ''; }
     catch (_) { return this.key; }

@@ -33,6 +33,7 @@ _ensure_secrets_loaded()
 from jebat.api.auth import APIKeyMiddleware
 from jebat.api.safety import require_action_confirmation
 from jebat.services.webui.webui_server import webui_router, _mount_static, STATIC_DIR
+from jebat.services.webui.pairing import pairing_router
 from jebat.services.webui.builder import router as builder_router
 from jebat.monitoring.dashboard_api import DashboardAPI
 
@@ -208,6 +209,7 @@ app.add_middleware(APIKeyMiddleware)
 _mount_static(app)
 app.include_router(webui_router)
 app.include_router(builder_router)
+app.include_router(pairing_router)
 
 
 @app.on_event("startup")
