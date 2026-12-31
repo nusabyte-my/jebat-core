@@ -267,6 +267,10 @@ async def _run_a2a_handoffs(
     extra = ""
     current = response_text
     rounds = max(1, min(int(config.get("max_rounds") or 1), 3))
+    if getattr(message, "conversation_id", None):
+        _conv = CHAT_CONVERSATIONS.get(message.conversation_id)
+        if _conv and _conv.get("a2a_paused"):
+            rounds = 0
     handoffs: list[Dict[str, Any]] = []
     fallback_note = ""
     for _ in range(rounds):
@@ -1420,6 +1424,24 @@ async def a2a_audit(conversation_id: Optional[str] = None, limit: int = 50):
     return {"handoffs": rows[-max(1, min(int(limit), 200)):]}
 
 
+@webui_router.post("/webui/api/threads/{conversation_id}/a2a/pause")
+async def a2a_pause(conversation_id: str, payload: Dict[str, Any] = None):
+    """Pause or resume the handoff loop for one thread (T14)."""
+    await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import ensure_thread_fields
+
+    conversation = CHAT_CONVERSATIONS.get(conversation_id)
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="thread not found")
+    body = payload or {}
+    async with STATE_LOCK:
+        ensure_thread_fields(conversation)
+        conversation["a2a_paused"] = bool(body.get("paused", True))
+        conversation["updated_at"] = _now_iso()
+        _persist_conversations()
+    return {"ok": True, "a2a_paused": conversation["a2a_paused"]}
+
+
 @webui_router.get("/webui/api/a2a/harnesses")
 async def a2a_harnesses():
     return {"harnesses": [
@@ -1726,16 +1748,14 @@ async def check_workstation(payload: WorkstationActionRequest):
 
 
 @webui_router.get("/webui/api/conversations")
-async def list_conversations(user_id: str = "webui", include_archived: bool = False):
+async def list_conversations(user_id: str = "webui", include_archived: bool = False,
+                             q: str = "", cwd: str = "", model: str = "", pinned: bool = False):
     await _ensure_connection_state()
-    from jebat.services.webui.thread_ops import thread_summary
+    from jebat.services.webui.thread_ops import search_threads
 
-    conversations = [
-        thread_summary(conversation)
-        for conversation in CHAT_CONVERSATIONS.values()
-        if conversation.get("user_id") == user_id
-        and (include_archived or not conversation.get("archived"))
-    ]
+    mine = {cid: c for cid, c in CHAT_CONVERSATIONS.items() if c.get("user_id") == user_id}
+    conversations = search_threads(mine, query=q, cwd=cwd, model=model,
+                                   pinned=pinned, include_archived=include_archived)
     conversations.sort(key=lambda conversation: conversation["updated_at"], reverse=True)
     return {"conversations": conversations}
 
@@ -1969,15 +1989,10 @@ async def thread_bundle(conversation_id: str):
         raise HTTPException(status_code=404, detail="thread not found")
     ensure_thread_fields(conversation)
     cwd = conversation.get("cwd") or ""
-    agents_md = ""
-    for candidate in ("AGENTS.md",):
-        path = Path(cwd) / candidate if cwd else Path(candidate)
-        try:
-            if path.is_file():
-                agents_md = path.read_text(encoding="utf-8", errors="replace")[:4000]
-                break
-        except OSError:
-            continue
+    from jebat.services.webui.thread_ops import load_workspace_bundle
+
+    workspace = load_workspace_bundle(cwd)
+    agents_md = workspace.get("agents_md", "")
     skills: List[Dict[str, Any]] = []
     try:
         from jebat.features.skills.registry import list_skills  # type: ignore
@@ -2002,6 +2017,19 @@ async def thread_bundle(conversation_id: str):
         "tools": tools,
         "tool_allowlist": allowlist,
     }
+
+
+@webui_router.post("/webui/api/threads/{conversation_id}/tool-check")
+async def thread_tool_check(conversation_id: str, payload: Dict[str, Any]):
+    """Backend enforcement point: may this thread invoke ``tool``?"""
+    await _ensure_connection_state()
+    from jebat.services.webui.thread_ops import check_tool_call
+
+    conversation = CHAT_CONVERSATIONS.get(conversation_id)
+    if conversation is None:
+        raise HTTPException(status_code=404, detail="thread not found")
+    allowed, reason = check_tool_call(conversation, str(payload.get("tool") or ""))
+    return {"allowed": allowed, "reason": reason}
 
 
 @webui_router.post("/webui/api/threads/{conversation_id}/bundle")
@@ -2150,6 +2178,30 @@ async def workbench_overview():
     from jebat.services.webui import workbench_view
 
     return workbench_view.workbench_state()
+
+
+@webui_router.post("/webui/api/workbench/merge/{worktree_id}")
+async def workbench_merge(worktree_id: str, payload: Dict[str, Any] = None):
+    """Merge one worktree at a time, at the caller's explicit request.
+
+    Only entries already enqueued (``jebat workbench merge enqueue``) can be
+    merged; an unknown worktree is 404, never a silent no-op.
+    """
+    from jebat.workbench import merge_queue
+
+    body = payload or {}
+    repo = body.get("repo") or "."
+    try:
+        queued = [e for e in merge_queue.list_queue(repo) if e.get("worktree") == worktree_id]
+    except Exception as exc:  # noqa: BLE001 -- not a git repo, etc.
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not queued:
+        raise HTTPException(status_code=404, detail="worktree is not in the merge queue")
+    try:
+        result = merge_queue.process(repo, limit=1)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"ok": True, "worktree_id": worktree_id, "result": result}
 
 
 @webui_router.get("/webui/api/jobs")

@@ -154,6 +154,8 @@ def relay(record: Dict[str, Any]) -> List[Dict[str, Any]]:
         return results
     if record["status"] != "pending":
         return results
+    if not _CHANNELS:
+        register_default_channels()
     for channel in list(_CHANNELS):
         try:
             sent = bool(channel["send"](record))
@@ -182,6 +184,63 @@ def telegram_channel(chat_id: str | None = None) -> Any:
         return bool(result.get("ok"))
 
     return send
+
+
+def ntfy_channel(topic: str | None = None, url: str | None = None) -> Any:
+    """A send_fn for ntfy.sh or a self-hosted ntfy server (WARKAH_NTFY_URL)."""
+    def send(record: Dict[str, Any]) -> bool:
+        base = (url or os.environ.get("WARKAH_NTFY_URL") or "").rstrip("/")
+        target = topic or os.environ.get("WARKAH_NTFY_TOPIC") or ""
+        if not base or not target:
+            return False
+        import urllib.request
+
+        body = json.dumps({
+            "title": f"JEBAT approval: {record['kind']}",
+            "message": f"{record['summary']} (id={record['id']})",
+            "priority": 4,
+        }).encode()
+        req = urllib.request.Request(f"{base}/{target}", data=body,
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return 200 <= resp.status < 300
+
+    return send
+
+
+def webhook_channel(url: str | None = None) -> Any:
+    """A generic JSON webhook send_fn (WARKAH_APPROVAL_WEBHOOK)."""
+    def send(record: Dict[str, Any]) -> bool:
+        target = url or os.environ.get("WARKAH_APPROVAL_WEBHOOK") or ""
+        if not target:
+            return False
+        import urllib.request
+
+        payload = json.dumps({"event": "approval.required", "approval": record}).encode()
+        req = urllib.request.Request(target, data=payload,
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return 200 <= resp.status < 300
+
+    return send
+
+
+def register_default_channels() -> None:
+    """Register whatever channels are configured in the environment.
+
+    Called lazily from the request path so a fresh process needs no setup
+    step; an unset channel simply is not registered.
+    """
+    if _CHANNELS:
+        return
+    if os.environ.get("WARKAH_TG_TOKEN") and os.environ.get("WARKAH_TG_CHAT"):
+        register_channel("telegram", telegram_channel())
+    if os.environ.get("WARKAH_WA_URL") and os.environ.get("WARKAH_WA_PHONE"):
+        register_channel("whatsapp", whatsapp_channel())
+    if os.environ.get("WARKAH_NTFY_URL") and os.environ.get("WARKAH_NTFY_TOPIC"):
+        register_channel("ntfy", ntfy_channel())
+    if os.environ.get("WARKAH_APPROVAL_WEBHOOK"):
+        register_channel("webhook", webhook_channel())
 
 
 def whatsapp_channel(phone: str | None = None) -> Any:

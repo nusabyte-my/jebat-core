@@ -16,7 +16,7 @@ import os
 import shlex
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 # Fields a thread carries beyond the conversation's id/title/messages. Old
 # conversations gain these lazily on first write, so the JSON stays readable.
@@ -29,13 +29,16 @@ THREAD_FIELDS = {
     "harness": "",
     "pinned": False,
     "archived": False,
+    "no_tools": False,
+    "plan_mode": False,
+    "tools": [],
 }
 
 
 def ensure_thread_fields(conversation: Dict[str, Any]) -> Dict[str, Any]:
     for key, default in THREAD_FIELDS.items():
         if key not in conversation:
-            conversation[key] = type(default)(default) if isinstance(default, bool) else default
+            conversation[key] = list(default) if isinstance(default, list) else default
     return conversation
 
 
@@ -242,3 +245,86 @@ def host_probe(entry: Dict[str, Any], timeout: float = 2.0) -> Dict[str, Any]:
         except OSError as exc:
             return {"ok": False, "detail": str(exc)}
     return {"ok": False, "detail": "unknown kind"}
+
+
+# ── Thread search + backend tool-policy enforcement (T6/T15) ───────────────
+
+def search_threads(conversations: dict, query: str = "", cwd: str = "",
+                   model: str = "", pinned: bool = False,
+                   include_archived: bool = False) -> List[Dict[str, Any]]:
+    """Filter threads by title, message text, workspace, model or pin state."""
+    needle = (query or "").strip().lower()
+    out: List[Dict[str, Any]] = []
+    for conversation in conversations.values():
+        ensure_thread_fields(conversation)
+        if not include_archived and conversation.get("archived"):
+            continue
+        if pinned and not conversation.get("pinned"):
+            continue
+        if cwd and conversation.get("cwd") != cwd:
+            continue
+        if model and conversation.get("model") != model:
+            continue
+        if needle:
+            haystack = " ".join([
+                str(conversation.get("title") or ""),
+                " ".join(str(m.get("content") or "") for m in conversation.get("messages", []) if isinstance(m, dict)),
+            ]).lower()
+            if needle not in haystack:
+                continue
+        out.append(thread_summary(conversation))
+    return out
+
+
+def thread_tool_policy(conversation: Dict[str, Any]) -> Tuple[bool, Optional[List[str]]]:
+    """The backend's answer to "may this thread call this tool".
+
+    Returns (plan_mode, allowlist) where the allowlist is None for
+    unrestricted, [] for no tools, or an explicit list. ``plan_mode`` is
+    read-only: callers that write must be refused by the caller.
+    """
+    ensure_thread_fields(conversation)
+    if conversation.get("no_tools"):
+        return bool(conversation.get("plan_mode")), []
+    tools = conversation.get("tools")
+    if isinstance(tools, list) and tools:
+        return bool(conversation.get("plan_mode")), [str(t) for t in tools]
+    return bool(conversation.get("plan_mode")), None
+
+
+def check_tool_call(conversation: Dict[str, Any], tool_name: str) -> Tuple[bool, str]:
+    """(allowed, denial_reason) for one tool invocation in a thread."""
+    plan_mode, allowlist = thread_tool_policy(conversation)
+    if allowlist is None:
+        return True, ""
+    if tool_name not in allowlist:
+        return False, (
+            f"TOOL_DENIED[{tool_name}]: not in this thread's tool policy. "
+            f"Allowed: {', '.join(allowlist) or 'none'}."
+        )
+    if plan_mode and tool_name.split("_")[0] in ("write", "edit", "commit", "delete", "run"):
+        return False, f"TOOL_DENIED[{tool_name}]: plan mode is read-only."
+    return True, ""
+
+
+def load_workspace_bundle(cwd: str) -> Dict[str, Any]:
+    """AGENTS.md + skill hints a workspace brings to a thread (backend)."""
+    root = Path(cwd) if cwd else Path.cwd()
+    agents_md = ""
+    for name in ("AGENTS.md", "CLAUDE.md"):
+        candidate = root / name
+        try:
+            if candidate.is_file():
+                agents_md = candidate.read_text(encoding="utf-8", errors="replace")[:8000]
+                break
+        except OSError:
+            continue
+    skills: List[str] = []
+    skills_dir = root / "skills"
+    if skills_dir.is_dir():
+        try:
+            skills = sorted(p.name for p in skills_dir.iterdir() if p.is_dir())[:100]
+        except OSError:
+            skills = []
+    return {"cwd": str(root), "agents_md": agents_md, "agents_md_present": bool(agents_md),
+            "skills_dir": skills}
