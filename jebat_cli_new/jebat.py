@@ -3757,6 +3757,73 @@ def _run_one_shot(ns, registry, taskdb, skills, prompt, cfg):
     return 0
 
 
+# Usage text for subcommands that have no argparse parser of their own. These
+# used to swallow --help: `jebat init --help` regenerated AGENTS.md, `jebat
+# code --help` sent "help" to the model, and `jebat repl --help` opened a REPL.
+_SUBCOMMAND_HELP: dict[str, str] = {
+    "repl": "jebat repl [options]\n\n  Start the interactive console (the default with no subcommand).",
+    "code": (
+        "jebat code [options] [prompt...]\n\n"
+        "  Coding agent with tools.\n"
+        "    --provider NAME   Override provider for this run\n"
+        "    --model NAME      Override model for this run\n"
+        "    --plan            Plan before executing\n"
+        "    --yolo            Auto-approve tool calls\n"
+        "    --auto-commit     Git commit after file changes\n"
+        "    --json            One JSON object on stdout, no chrome"
+    ),
+    "agent": "jebat agent [options] [prompt...]\n\n  Alias of `jebat code`.",
+    "chat": (
+        "jebat chat [options] [message...]\n\n"
+        "  Tool-less chat with the active provider.\n"
+        "    --provider NAME   Override provider for this run\n"
+        "    --model NAME      Override model for this run"
+    ),
+    "think": "jebat think [message...]\n\n  Alias of `jebat chat`.",
+    "provider": (
+        "jebat provider [list|use <id>|add [kind]|remove|test]\n\n"
+        "  Configure and switch model providers.\n"
+        "    list     Show every configured provider (default)\n"
+        "    use ID   Make that provider active\n"
+        "    add      Connect a new provider (wizard)\n"
+        "    remove   Remove a provider\n"
+        "    test     Probe every provider's endpoint"
+    ),
+    "model": (
+        "jebat model [list|<model-name>]\n\n"
+        "  Show the active provider's models, or set one as the active model."
+    ),
+    "doctor": (
+        "jebat doctor [--fix]\n\n"
+        "  Health-check the Agentix registry, builds and budgets.\n"
+        "    --fix   Prune dangling registry entries whose path is gone"
+    ),
+    "status": "jebat status\n\n  Show providers, Agentix solutions and saved sessions.",
+    "webui": "jebat webui [port]\n\n  Serve the WebUI on 127.0.0.1 (default port 8787).",
+    "init": (
+        "jebat init [--dir PATH] [--force]\n\n"
+        "  Scan the workspace and write AGENTS.md.\n"
+        "    --dir PATH   Workspace root (default: current directory)\n"
+        "    --force      Regenerate even if AGENTS.md exists (backs up first)"
+    ),
+    "tool": (
+        "jebat tool [list|call <name> --args '{...}' [--json] [--yolo]]\n\n"
+        "  List or invoke shared JEBAT tools."
+    ),
+    "tools": "jebat tools [list|call <name> --args '{...}' [--json] [--yolo]]\n\n  Alias of `jebat tool`.",
+    "acp": "jebat acp\n\n  Serve the Agent Client Protocol on stdio (an editor hosts us).",
+}
+
+
+def _print_subcommand_help(command: str) -> bool:
+    """Print usage for a parser-less subcommand. False when none is known."""
+    text = _SUBCOMMAND_HELP.get(command)
+    if not text:
+        return False
+    print(text)
+    return True
+
+
 def main():
     """CLI entry point — default to REPL."""
     from jebat_cli_new import cli as cli_mod
@@ -3768,6 +3835,12 @@ def main():
         return
     ns, args = cli_mod.parse(sys.argv[1:])
     if ns.handled:
+        return 0
+
+    # `jebat <cmd> --help` for subcommands without their own parser. Checked
+    # before any provider/registry state exists: help must not need config,
+    # touch the network, or write a file.
+    if getattr(ns, "help_requested", False) and ns.command and _print_subcommand_help(ns.command):
         return 0
 
     # Before any Agent exists: every entry path (one-shot, repl, chat, code)
@@ -3951,7 +4024,15 @@ def main():
 
     if args[0] == "sync":
         # omp -> opencode + jebat mirror. Standalone: no REPL state needed.
-        from jebat_cli_new.sync_mirror import run_sync_command
+        try:
+            from jebat_cli_new.sync_mirror import run_sync_command
+        except ImportError:
+            print(
+                "  sync is not available in this build "
+                "(jebat_cli_new.sync_mirror is not shipped).",
+                file=sys.stderr,
+            )
+            return 2
 
         return run_sync_command(args[1:])
 
@@ -4138,9 +4219,11 @@ def main():
 
     elif args[0] == "doctor":
         # Health check: agentix registry/builds/budgets + doctrine drift.
+        # --fix prunes dangling registry entries (the warning text tells the
+        # user to rerun with it, so it has to be honoured).
         from jebat_cli_new.agentix_ops import doctor as agentix_doctor
 
-        lines, failures = agentix_doctor(fix=False)
+        lines, failures = agentix_doctor(fix="--fix" in args[1:])
         print("\n".join(lines))
         return 1 if failures else 0
 
@@ -4163,6 +4246,32 @@ def main():
         print(f"  providers    {provider_count} configured · active: {active}")
         print(f"  agentix      {deployed} deployed solutions · {run_count} recorded runs")
         print(f"  sessions     {sessions} saved")
+        return 0
+
+    elif args[0] == "model":
+        # Show the active provider's models, or set one. Same catalog the REPL
+        # uses, so the CLI and /model never disagree.
+        cfg = registry.get_active()
+        if not cfg:
+            print(f"  {C.DIM}No provider configured. Add: jebat provider add{C.RESET}")
+            return 1
+        wanted = " ".join(args[1:]).strip()
+        if wanted and wanted not in ("list", "ls"):
+            cfg.model = wanted
+            registry.save()
+            print(f"  {C.GREEN}✓{C.RESET} {cfg.name} → {wanted}")
+            return 0
+        rows = _get_models_for_provider(cfg.kind)
+        if not rows:
+            live = _fetch_live_models(cfg.api_base, cfg.api_key) if cfg.api_base else []
+            rows = [(m, m, 0, 0, 0, 0, ["code"]) for m in live]
+        if not rows:
+            print(f"  {C.DIM}No model list from {cfg.name} (offline or no /models). "
+                  f"Set one with: jebat model <name>{C.RESET}")
+            return 0
+        print(f"  {C.NEON_CYAN}Current:{C.RESET} {cfg.model} on {cfg.name}")
+        for index, row in enumerate(rows):
+            print(_format_model_row(index + 1, row, cfg.model))
         return 0
 
     elif args[0] == "webui":
