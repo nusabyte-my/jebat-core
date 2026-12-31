@@ -297,6 +297,14 @@ def _reorder(tokens: Sequence[str]) -> List[str]:
     return out
 
 
+def _global_option_strings(parser: argparse.ArgumentParser) -> set[str]:
+    """Every flag the global parser accepts, e.g. {'--yolo', '-a', '--plan'}."""
+    names: set[str] = set()
+    for action in parser._actions:
+        names.update(action.option_strings)
+    return names
+
+
 def parse(tokens: Sequence[str]) -> Tuple[Optional[argparse.Namespace], List[str]]:
     """Parse argv. Returns (namespace, residual tokens for `main`).
 
@@ -308,12 +316,18 @@ def parse(tokens: Sequence[str]) -> Tuple[Optional[argparse.Namespace], List[str
     if subcommand is not None:
         # A subcommand invocation owns everything after the word, including its
         # own flags (`mcp serve --transport stdio`, `agentix auto --name X`).
-        # Leading flags the reorder scan stepped over stay global.
+        # Only flags the GLOBAL parser knows are lifted; the rest belongs to
+        # the subcommand. Without this, `jebat doctor --fix` and
+        # `jebat code --json x` died with "unrecognized arguments".
         body = reordered[1:]
+        known = _global_option_strings(parser)
         global_flags = 0
         while global_flags < len(body) and body[global_flags].startswith("-"):
-            if body[global_flags] in ("-h", "--help"):
+            token = body[global_flags]
+            if token in ("-h", "--help"):
                 break  # help belongs to the subcommand, not the global parser
+            if token.split("=", 1)[0] not in known:
+                break  # a subcommand-owned flag: leave it for the subcommand
             global_flags += 1
         ns = parser.parse_args([subcommand] + body[:global_flags])
         ns.extra_tokens = list(body[global_flags:])
@@ -322,11 +336,24 @@ def parse(tokens: Sequence[str]) -> Tuple[Optional[argparse.Namespace], List[str
         ns.extra_tokens = []
     ns.handled = False
 
+    # `jebat <cmd> --help` where <cmd> has no parser of its own. Recorded here
+    # (rather than sniffed in main) so a prompt word that merely *contains*
+    # --help (`jebat code "explain --help"`) is not mistaken for a help request.
+    ns.help_requested = bool(ns.extra_tokens and ns.extra_tokens[0] in ("-h", "--help"))
+
     # `command` is nargs="?" so a bare prompt lands there. Anything that is not
     # a real subcommand belongs to the prompt.
     if ns.command is not None and ns.command not in SUBCOMMANDS:
         ns.prompt = [ns.command] + list(ns.prompt or [])
         ns.command = None
+
+    # `jebat help` is a help request, not a prompt for the model. The global
+    # parser only answers `-h/--help`; a bare `help` word used to be sent to
+    # the provider like any other prompt.
+    if ns.command is None and list(ns.prompt or []) == ["help"]:
+        parser.print_help()
+        ns.handled = True
+        return ns, []
 
     if ns.version:
         from jebat_cli_new import __version__

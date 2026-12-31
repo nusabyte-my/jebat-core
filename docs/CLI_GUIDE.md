@@ -1,0 +1,429 @@
+# JEBAT CLI Guide
+
+JEBAT is a provider-independent coding agent: one console, one tool bus, any
+model. This guide covers install, configuration, the interactive console,
+one-shot automation, MCP, and upgrades.
+
+Version shown here is **9.2.0** (`jebat --version`). If a command disagrees with
+this page, run `jebat <command> --help` — the binary is the authority.
+
+---
+
+## 1. Requirements
+
+- Python **3.11+** with `pip`
+- Node.js **18+** (only if you use the npm launcher)
+- A model provider for inference (local Ollama is optional, not required)
+
+Do not `pip install jebat`: that PyPI name is an unrelated project.
+
+---
+
+## 2. Install
+
+### npm launcher (recommended)
+
+```bash
+# Run without installing
+npx @nusabyte/jebat --version
+npx @nusabyte/jebat repl
+
+# Or install globally
+npm install -g @nusabyte/jebat
+jebat repl
+```
+
+The launcher provisions its own Python runtime under `$JEBAT_HOME` (default
+`~/.local/jebat`) on first use.
+
+### Assisted setup
+
+```bash
+npx @nusabyte/jebat setup
+npx @nusabyte/jebat setup --dry-run      # preview, changes nothing
+npx @nusabyte/jebat setup --yes          # no prompts (CI)
+npx @nusabyte/jebat setup --ide=cursor,vscode
+```
+
+Detects Python and installed IDEs, shows a plan, and asks before each step.
+
+### Install script
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/install.sh | bash
+```
+
+Profiles: `--cli` (default), `--desktop`, `--mcp`, `--all`, `--ide=kiro`.
+
+### From source
+
+```bash
+git clone https://github.com/nusabyte-my/jebat-core.git
+cd jebat-core
+python -m pip install -e .
+python -m pytest tests -q
+```
+
+### Upgrade
+
+```bash
+npm install -g @nusabyte/jebat@latest
+```
+
+---
+
+## 3. First run
+
+```bash
+jebat provider add     # configure a provider (wizard)
+jebat repl             # start the interactive console
+```
+
+State lives in `~/.jebat/`:
+
+| Path | Contents |
+|------|----------|
+| `~/.jebat/jebat-cli-providers.json` | providers + active selection |
+| `~/.jebat/sessions/` | saved sessions |
+| `~/.jebat/memory.json` | stored memory |
+| `~/.jebat/config.yaml` | model roles (`roles:` key) |
+
+Use `--profile NAME` to isolate all of it under
+`~/.jebat/profiles/<name>/` (sets `HOME` for the process).
+
+---
+
+## 4. The interactive console
+
+Start with `jebat repl` (or bare `jebat`).
+
+### Command palette
+
+Type `/` and press **Enter** to open the palette. Type to filter, move with
+**Up/Down** or **Tab**, select with **Enter**, cancel with **Escape**.
+Argument-taking commands stay open for completion. Palette selections and
+typed commands use the same handlers.
+
+### Input forms
+
+| Form | Effect |
+|------|--------|
+| `@FILE` | attach file content to the prompt (fuzzy, gitignore-aware) |
+| `!COMMAND` | run a shell command inline; output joins the context |
+| `"""` | enter multi-line input mode |
+| `/editor` | open `$EDITOR` for a multi-line prompt |
+| Ctrl+O | browse tool cards |
+| Ctrl+P | open the command palette at the prompt |
+| Ctrl+C | cancel the current turn (session survives) |
+| Ctrl+D | save and exit |
+
+### Slash commands
+
+Run `/help` for the live list. The common ones:
+
+| Command | Purpose |
+|---------|---------|
+| `/help` | show all commands |
+| `/plan` | toggle plan-before-execution |
+| `/mode` | switch operating mode |
+| `/provider` | pick a provider; `add`/`remove`/`test`/`<id>` |
+| `/model` | pick a provider, then a model |
+| `/skills` | pick a skill and load it |
+| `/agents` | list specialist delegation profiles |
+| `/delegate PROFILE:TASK` | delegate a focused task |
+| `/swarm TASK` | auto-orchestrate a task |
+| `/tool list` | discover shared tools |
+| `/yolo [on\|off]` | control automatic tool approvals |
+| `/diff` | inspect repository changes |
+| `/commit MESSAGE` | create a Git commit |
+| `/resume` | pick and restore a saved session |
+| `/fork` | fork the current session |
+| `/compact` | compact conversation context |
+| `/clear` | wipe the conversation (asks first) |
+| `/ctx` | show context per turn (`sent → spent` + growth) |
+| `/status` | show agent, desktop and provider state |
+| `/themes`, `/skin` | pick a theme with a live role preview |
+| `/exit` | save when enabled and exit |
+
+Plan mode shows the plan before running: approve, edit it in `$EDITOR`, or
+cancel. `--plan` on the command line does the same for one-shot runs.
+
+### Sub-agent context
+
+`/delegate` and `/swarm` children inherit the parent's last 8 turns, so
+"review that fix" has something to refer to. History is copied, not shared.
+
+---
+
+## 5. Providers and models
+
+### Configure
+
+```bash
+jebat provider add                 # wizard
+jebat provider list                # show all, active marked with *
+jebat provider use <id>            # switch active
+jebat provider test                # probe every endpoint
+jebat provider remove              # remove one
+```
+
+Note: `provider` subcommands end by starting the console, so for scripting use
+`jebat provider list </dev/null` or drive the registry from Python.
+
+Built-in provider kinds include Ollama, OpenAI, Anthropic, Gemini, GitHub
+Models, OpenRouter, Groq, Cerebras, Mistral, Together, DeepSeek, xAI,
+Cloudflare AI, SambaNova, Novita, Z.AI, Fireworks, Perplexity, DeepInfra, plus
+custom OpenAI-compatible gateways (`openai-compat`, `omp`, `opencode_go`,
+`opencode_zen`, `zenmux`, `tokerrouter`, `agent_router`, `rootsys_cloud`,
+`osiris`).
+
+Credentials can come from an environment variable or JEBAT's auth store instead
+of being embedded in the config file. Prefer environment variables in CI and on
+shared machines.
+
+### Models
+
+```bash
+jebat model                 # list the active provider's models
+jebat model <model-name>    # set the active model
+```
+
+Inside the console, `/model` walks provider → model, and `/model list` prints
+the full overview.
+
+### Model roles
+
+```bash
+jebat --set-role default=openai/gpt-5
+jebat --set-role smol=groq/llama-3.3-70b-versatile
+```
+
+Roles: `default`, `smol`, `slow`, `plan`, `vision`, `task`, `advisor`.
+Override per run with `--role NAME`, `--smol`, `--slow`, `--plan-model`,
+`--vision`, `--task`, `--advisor`.
+
+---
+
+## 6. One-shot and automation
+
+```bash
+jebat code "Review the CLI dispatch flow"
+jebat chat "What is a monad?"
+jebat agent "audit all API endpoints in src/services"
+
+# Explicit provider/model
+jebat --provider openai --model gpt-4.1 code "Review this repository"
+
+# Plan before executing
+jebat --plan code "Refactor the command dispatcher"
+
+# Resume work
+jebat --continue
+jebat --session SESSION_ID
+```
+
+`code` and `agent` are aliases; `chat` is tool-less.
+
+A one-shot `code` run drops into the REPL afterward **only** when both stdin
+and stdout are a real terminal. Piped or redirected runs (and `chat`, and
+`-p`) print the answer and exit — a redirect means you wanted the answer, not
+a session.
+
+### Machine output
+
+```bash
+jebat -p "Summarize this repo" --mode json
+jebat tool list --json
+jebat tool call file_tree --args '{"path":".","depth":1}' --json
+```
+
+`--mode json` emits one JSON object on stdout; no banner, spinner or ANSI.
+
+### Flags
+
+| Flag | Meaning |
+|------|---------|
+| `-p`, `--print` | non-interactive: run the prompt and exit |
+| `--mode {text,json,rpc,rpc-ui,acp}` | output mode |
+| `--quiet` | suppress banner, spinner and panels |
+| `--provider NAME`, `--model NAME` | override for this run |
+| `--profile NAME` | isolated profile dir |
+| `--cwd PATH` | working directory to start in |
+| `-c`, `--continue [ID]` | continue the previous session |
+| `-s`, `--session [ID]` | resume a session by id |
+| `--thinking {off,minimal,low,medium,high,xhigh,max,auto}` | thinking level |
+| `--no-tools`, `--tools a,b` | disable / allowlist tools |
+| `--no-skills`, `--skills 'git-*'` | skill discovery |
+| `--no-session` | don't persist this session |
+| `--yolo` | auto-approve tool calls |
+| `--plan` | plan before executing |
+| `--verbose`, `--ghost` | verbose / silent execution |
+| `--auto-commit` | Git commit after file changes |
+| `--export PATH` | write a markdown transcript and exit |
+| `-e/--extension PATH`, `--hook PATH` | load extensions/hooks |
+| `--no-extensions` | disable extension discovery |
+| `--version`, `--set-role ROLE=MODEL` | version / persist a role |
+
+Keep staged approvals on for untrusted repositories and production systems.
+Remote providers receive the prompts and context sent to them; local execution
+does not imply that inference is local.
+
+---
+
+## 7. Tools and workflows
+
+```bash
+jebat tool list                       # discover shared tools
+jebat tool call <name> --args '{}'    # invoke one
+jebat workflow list                   # operator playbooks
+jebat workflow show plan-act-verify-remember
+```
+
+Playbooks include `plan-act-verify-remember`, `workflow-audit`,
+`quickwin-triage`, `spec-to-ship`, `release-readiness`, `incident-response`,
+`dependency-upgrade` and `automation-readiness`.
+
+---
+
+## 8. Agentix, learning and the wiki
+
+```bash
+jebat agentix templates              # specialist catalog
+jebat agentix create NAME --from SPEC
+jebat agentix build NAME
+jebat agentix run NAME "task text"
+jebat agentix status
+jebat agentix runs                   # list recorded runs
+jebat agentix team run               # declared specialist pipeline
+jebat agentix doctor                 # registry/build/budget health
+
+jebat learning analyze               # project evidence
+jebat learning dream --dry-run       # consolidate, shows what changes
+jebat learning advise                # cited, deterministic; no model calls
+jebat learning status
+jebat learning search QUERY
+
+jebat wiki lint                      # orphans, broken links, stale pages
+jebat wiki search QUERY
+jebat wiki list
+```
+
+---
+
+## 9. MCP (IDE integration)
+
+```bash
+jebat mcp ide-config                 # print config templates
+jebat mcp pair                       # detect IDEs and merge registration
+jebat mcp pair --ide kiro
+jebat mcp pair --list                # inspect without changing files
+jebat mcp serve --transport stdio    # run the local stdio server
+```
+
+Pairing preserves other settings and MCP servers and backs up existing JSON.
+Restart/reconnect the IDE afterward.
+
+See [`MCP.md`](../MCP.md) for client configuration and transport security.
+
+---
+
+## 10. Worktrees, sessions and bots
+
+```bash
+jebat workbench worktree             # parallel git worktrees
+jebat workbench orchestrate          # coordinator → parallel workers
+jebat workbench merge                # land worktrees one at a time
+jebat workbench session              # shared conversations across surfaces
+jebat workbench bot                  # SOUL/MEMORY bots
+```
+
+---
+
+## 11. Governed missions
+
+```bash
+jebat harness run --task "ship the fix"
+jebat harness status
+jebat harness verify                 # walk the evidence ledger hash chain
+jebat harness trace --id ID
+jebat harness runs
+jebat harness export --id ID
+jebat harness fork --id ID --dest PATH
+jebat harness stream --task "..."
+jebat harness mcp                    # probe the jebat.online tool plane
+jebat harness serve --port 8765
+```
+
+`jebat warkah` exposes the same loop as a daemon (`serve`, `status`, `runs`,
+`run`, `trace`, `pair`, `tg-pair`).
+
+---
+
+## 12. State and diagnostics
+
+```bash
+jebat status                         # providers, solutions, sessions
+jebat doctor                         # registry/build/budget health
+jebat doctor --fix                   # prune dangling registry entries
+jebat --version
+```
+
+`jebat init [--dir PATH] [--force]` scans the workspace and writes `AGENTS.md`
+(backs up an existing one first). It is a workspace command, not a prompt.
+
+---
+
+## 13. Profiles and isolation
+
+```bash
+jebat --profile work repl
+```
+
+Isolates providers, sessions, memory, checkpoints and caches under
+`~/.jebat/profiles/work/`. Useful for separating personal and client work.
+
+---
+
+## 14. Extension and hooks
+
+```bash
+jebat -e ./extensions repl
+jebat --hook ./hooks/audit.py code "..."
+```
+
+Extensions register slash commands; `--no-extensions` disables discovery.
+Hooks run around tool calls.
+
+---
+
+## 15. Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| `No provider configured` | `jebat provider add` |
+| `401` from a provider | check the API key or env var |
+| `unrecognized arguments: --fix` | upgrade: subcommand flags were fixed in 9.2.0 |
+| `sync is not available in this build` | `jebat sync` is not shipped in this build |
+| Provider models list empty | the endpoint has no `/models`; set one with `jebat model <name>` |
+| Session won't resume | `jebat --continue` prints the reason; check `~/.jebat/sessions/` |
+
+Run `jebat --help` for the global parser, `jebat <command> --help` for a
+subcommand, and `/help` inside the console.
+
+---
+
+## 16. Related docs
+
+- [Custom providers](CUSTOM_PROVIDERS.md)
+- [MCP integration](../MCP.md)
+- [Workflows](JEBAT_WORKFLOWS.md)
+- [Workbench](WORKBENCH.md)
+- [Harness](HARNESS.md)
+- [CLI package guide](../jebat_cli_new/README.md)
+
+### Startup loading
+
+`jebat load-jebat` prints the current version, the latest published release and
+whether an update is available. It reads GitHub releases first, then the npm
+registry, and falls back to a cache under `~/.jebat/latest-release.json` when
+offline. It never forces an update.
