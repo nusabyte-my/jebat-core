@@ -68,6 +68,10 @@
       <span class="mode-chip" data-mode="critical">Critical</span>
     </div>
     <div class="chat-status" id="chat-status" aria-live="polite"></div>
+    <div class="chat-workspace-row" style="display:flex;gap:8px;padding:0 0 6px;align-items:center;">
+      <label for="chat-workspace" class="text-xs text-muted" style="white-space:nowrap;">Workspace</label>
+      <input id="chat-workspace" type="text" placeholder="/srv/rog or any path" style="flex:1;padding:4px 8px;font-size:12px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);" />
+    </div>
     <div class="chat-input-row" style="display:flex;gap:var(--space-sm)">
        <textarea class="input" id="chat-input" rows="1" placeholder="Message JEBAT..." autofocus style="flex:1;min-height:42px;max-height:160px;resize:vertical"></textarea>
       <button class="btn btn-primary" id="chat-send">Send</button>
@@ -133,15 +137,39 @@
     const list = document.getElementById('conversation-list');
     list.replaceChildren();
     data.conversations.forEach(conversation => {
+      const row = document.createElement('div');
+      row.className = 'conversation-row';
       const button = document.createElement('button');
       button.className = `conversation-item${conversation.id === activeConversationId ? ' active' : ''}`;
       const title = document.createElement('span');
-      title.textContent = conversation.title;
+      title.textContent = (conversation.pinned ? '📌 ' : '') + conversation.title
+        + (conversation.cwd ? ' · ' + String(conversation.cwd).split('/').slice(-2).join('/') : '');
       const count = document.createElement('small');
       count.textContent = `${conversation.message_count} messages`;
       button.append(title, count);
       button.addEventListener('click', () => openConversation(conversation.id));
-      list.appendChild(button);
+
+      // Thread metadata controls (T6): pin / archive / rename.
+      const actions = document.createElement('span');
+      actions.className = 'conversation-actions';
+      const mk = (label, name, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn-ghost btn-xs'; b.textContent = label;
+        b.title = name; b.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          await fn();
+          await loadConversations();
+        });
+        return b;
+      };
+      actions.append(
+        mk(conversation.pinned ? 'Unpin' : 'Pin', 'Pin thread', () =>
+          window.jebatThreadActions?.pin(conversation.id, !conversation.pinned)),
+        mk('Archive', 'Archive thread', () =>
+          window.jebatThreadActions?.archive(conversation.id, true)),
+      );
+      row.append(button, actions);
+      list.appendChild(row);
     });
   }
 
@@ -433,4 +461,17 @@
     if (e.key && e.key.length === 1) focusChatInput();
   });
   setTimeout(focusChatInput, 0);
+</script>
+
+<script>
+  /* Thread metadata controls (T6): pin/archive/rename act on the thread API. */
+  (() => {
+    const T = {
+      async rename(id, title) { return API.fetch(`/threads/${id}`, { method: 'PATCH', body: JSON.stringify({ title }) }); },
+      async pin(id, pinned) { return API.fetch(`/threads/${id}`, { method: 'PATCH', body: JSON.stringify({ pinned }) }); },
+      async archive(id, archived) { return API.fetch(`/threads/${id}`, { method: 'PATCH', body: JSON.stringify({ archived }) }); },
+      async remove(id) { return API.fetch(`/threads/${id}`, { method: 'DELETE' }); },
+    };
+    window.jebatThreadActions = T;
+  })();
 </script>
