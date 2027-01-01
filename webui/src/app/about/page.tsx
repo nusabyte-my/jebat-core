@@ -26,7 +26,8 @@ const COMMANDS = [
   ["jebat service install --start", "keep this WebUI alive as a systemd --user unit"],
   ["jebat pair --tailscale", "print a single-use pairing URL for your tailnet"],
   ["jebat mcp serve", "serve JEBAT's tools over MCP (stdio or HTTP)"],
-  ["jebat doctor", "registry / build / budget checks"],
+  ["jebat doctor", "registry / build / budget checks (--json for agents)"],
+  ["jebat status --json", "one-line machine-readable status"],
 ] as const
 
 const SLASH = [
