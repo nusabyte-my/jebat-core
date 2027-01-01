@@ -3905,6 +3905,11 @@ _SUBCOMMAND_HELP: dict[str, str] = {
         "    --json            One JSON object on stdout, no chrome"
     ),
     "agent": "jebat agent [options] [prompt...]\n\n  Alias of `jebat code`.",
+    "vault": (
+        "jebat vault new <name> | list | del <name> | url\n\n"
+        "  Create and manage per-user vaults on vault.jebat.online (tenant API).\n"
+        "  Needs JEBAT_VAULT_TOKEN or ~/.jebat/vault-token (the vault's own token)."
+    ),
     "studio": (
         "jebat studio [build|spec|ideas|character|npc|balance|audit|godot|export|playtest|tools] ...\n\n"
         "  Game dev tooling: prompt to GameSpec, engine project, playtest, export.\n"
@@ -4462,6 +4467,18 @@ def main():
         for index, row in enumerate(rows):
             print(_format_model_row(index + 1, row, cfg.model))
         return 0
+
+    elif args[0] == "menu":
+        from jebat_cli_new import repl_console as _rc
+
+        st = types.SimpleNamespace(arg=" ".join(args[1:]), agent=types.SimpleNamespace(yolo=True, verbose=False))
+        _rc._cmd_menu(st)
+        return 0
+
+    elif args[0] == "vault":
+        from jebat_cli_new.vault_command import run_vault_command
+
+        return run_vault_command(args[1:])
 
     elif args[0] in ("studio", "cyber"):
         # The REPL quick menus, usable one-shot: `jebat studio build "a space

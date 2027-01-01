@@ -26,7 +26,7 @@ SUBCOMMANDS = (
     "repl", "code", "agent", "chat", "think", "provider", "model",
     "mcp", "config", "agentix", "learning", "wiki", "workflow", "doctor", "workbench",
     "status", "webui", "pair", "service", "tool", "tools", "init", "harness", "warkah",
-    "sync", "acp", "quickstart", "studio", "cyber",
+    "sync", "acp", "quickstart", "studio", "cyber", "menu", "vault",
 )
 
 # One-letter aliases: `jebat c` is chat, `jebat s` status, `jebat w` workbench.
