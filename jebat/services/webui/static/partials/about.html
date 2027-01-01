@@ -1,0 +1,46 @@
+<header class="page-header">
+  <h1>About JEBAT</h1>
+  <p class="page-sub">Self-hosted agent workstation: one daemon, persistent memory, an MCP server and client, a governed tool bus and a hash-chained ledger.</p>
+</header>
+
+<section class="card">
+  <h2>What this WebUI is</h2>
+  <p>Threads are conversations with the agent. Each thread carries a workspace directory, a model, a tool policy and its own approval history. Workspace actions (diff, commit, PR, rollback) run on the thread's worktree. The approval inbox answers tool calls, MCP safety gates and the pentest queue with one decision path.</p>
+</section>
+
+<section class="card">
+  <h2>Surfaces</h2>
+  <ul class="list">
+    <li><strong>Chat</strong> — conversations, approvals, diff/commit/PR.</li>
+    <li><strong>Workbench &amp; Jobs</strong> — parallel worktrees, runs, merge queue, background jobs (PTY-capable).</li>
+    <li><strong>Approvals &amp; Diff</strong> — one inbox for tool calls, MCP safety gates and the pentest queue; workspace diff pane.</li>
+    <li><strong>Governance Ledger</strong> — the hash-chained harness ledger, verified live.</li>
+    <li><strong>Memory Core</strong> — eternal memory layers and recall stats.</li>
+    <li><strong>Skills / Agents / Channels</strong> — what the agent can do and which bridges are connected.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>CLI</h2>
+  <pre><code>jebat quickstart                  guided first run
+jebat                            interactive REPL (/ for commands)
+jebat chat "..."                 one-shot answer and exit
+jebat pair --tailscale           single-use WebUI URL for your tailnet
+jebat service install --start    keep this WebUI alive (systemd --user)
+jebat mcp serve                  serve JEBAT's tools over MCP
+jebat doctor                     registry / build / budget checks</code></pre>
+  <p class="muted">Aliases: <code>c</code> chat, <code>s</code> status, <code>w</code> workbench, <code>d</code> doctor, <code>q</code> quickstart.</p>
+</section>
+
+<section class="card">
+  <h2>In the REPL</h2>
+  <pre><code>/context              token breakdown of the context window
+/compact [focus]      compact now; AGENTS.md and MEMORY.md reload after
+/remember [type] X    write to MEMORY.md (user/feedback/project/reference)
+/swarm task --budget 50k   parallel background agents + live board
+/swarm status         live swarm board
+/stop                 cancel the running swarm
+/safety auto|confirm|dangerous   approval tier
+/help                 grouped command reference</code></pre>
+  <p class="muted">While a turn runs the prompt stays alive: Enter queues the next message, Esc interrupts. <code>@FILE</code> attaches a file, <code>!CMD</code> runs a shell command into context, <code>Ctrl+O</code> opens tool cards.</p>
+</section>
