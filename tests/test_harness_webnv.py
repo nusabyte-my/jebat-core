@@ -34,7 +34,7 @@ def _get(port, path, token=None):
 
 def test_nv_index_and_assets_ship_with_strict_csp(server):
     status, headers, body = _get(server, "/nv/")
-    assert status == 200 and b'<script src="app.js" defer></script>' in body
+    assert status == 200 and b'<script src="app.js?v=9.3.0" defer></script>' in body
     assert b"<script>" not in body  # no inline script: CSP forbids it
     assert "script-src 'self'" in headers["Content-Security-Policy"]
     assert headers["X-Content-Type-Options"] == "nosniff"
