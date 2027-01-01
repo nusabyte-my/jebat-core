@@ -941,7 +941,7 @@ initSatellite();
 // 2027 feature tour: a menu of surfaces; picking one opens its own explained
 // panel (real output + workflow diagram). Tabs with arrow keys, no autoplay.
 function initTour() {
-  const root = $("#tour-carousel");
+  const root = $("#cli-tour-menu")?.closest(".cli-submenu") || $("#tour-carousel");
   if (!root) return;
   const tabs = $$(".tour-item", root);
   const panels = $$(".tour-panel", root);
