@@ -677,6 +677,9 @@ function initEditor() {
       intelItems = [...laneItems("cve"), ...laneItems("news")];
       slIntel.hidden = false;
       slIntelN.textContent = String(feed.cve?.length ?? 0);
+      // freshness: make the chip's tooltip carry the feed's updated date
+      slIntel.title = `Intel feed updated ${fmtDate(feed.updated)}`;
+      slIntel.setAttribute("aria-label", `Intel: ${feed.cve?.length ?? 0} exploited CVEs, updated ${fmtDate(feed.updated)}`);
       return true;
     } catch (err) {
       intelList.innerHTML = `<li class="intel-empty" role="none">Could not load the feed (${escapeHtml(String(err.message || err))}). <button type="button" class="btn" id="intel-retry">Retry</button> or open <a href="${base}news/">news/</a>.</li>`;

@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jebat-neon-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/jebat-buffer.css?v=2a28c860">
+<link rel="stylesheet" href="assets/jebat-buffer.css?v=276c26ab">
 <meta name="jebat-news-v" content="09e18a9">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -291,8 +291,8 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
           <h3 id="tour-h-menu" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Quick menu <code>/menu</code></h3>
           <p class="cmdrow-hint">one screen — every surface at once</p>
           <figure class="term-shot">
-                <figcaption class="win-bar"><span class="name">term://menu</span><span class="muted">one screen · every surface</span></figcaption>
-                <pre><code><span class="sh-prompt">$</span> jebat menu
+                <figcaption class="win-bar"><span class="name">term://menu</span><span class="muted">one screen · every surface</span><button type="button" class="btn copy" data-copy="tour-cmd-1">Copy</button></figcaption>
+                <pre id="tour-cmd-1"><code><span class="sh-prompt">$</span> jebat menu
   <span class="sh-h">🧭 Quick menu</span>
   <span class="sh-h">Game dev tooling</span>    /studio build · spec · ideas · godot · export · playtest · tools
   <span class="sh-h">Cybersecurity</span>        /cyber scan · subs · cve · secrets · /scan · /audit · /ports
@@ -321,8 +321,8 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
           <h3 id="tour-h-studio" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Game dev tooling <code>/studio</code></h3>
           <p class="cmdrow-hint">GameSpec → project → playtest</p>
           <figure class="term-shot">
-                <figcaption class="win-bar"><span class="name">term://studio build</span><span class="muted">prompt → GameSpec → project → playtest</span></figcaption>
-                <pre><code><span class="sh-prompt">$</span> jebat studio build "a tiny space shooter" /tmp/gtest
+                <figcaption class="win-bar"><span class="name">term://studio build</span><span class="muted">prompt → GameSpec → project → playtest</span><button type="button" class="btn copy" data-copy="tour-cmd-2">Copy</button></figcaption>
+                <pre id="tour-cmd-2"><code><span class="sh-prompt">$</span> jebat studio build "a tiny space shooter" /tmp/gtest
   <span class="sh-ok">✓</span> GameSpec   a-tiny-space-shooter  · phaser  · digest 4e4901a1
   <span class="sh-ok">✓</span> project    game.js  index.html  logic.js  manifest.json
   <span class="sh-ok">✓</span> playtest   ran 1800 ticks · <span class="sh-ok">won</span> · score 50 · replayable
@@ -350,8 +350,8 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
           <h3 id="tour-h-cyber" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Cybersecurity toolkit <code>/cyber</code></h3>
           <p class="cmdrow-hint">pentest tools behind one confirm gate</p>
           <figure class="term-shot">
-                <figcaption class="win-bar"><span class="name">term://cyber</span><span class="muted">confirm-gated pentest tools</span></figcaption>
-                <pre><code><span class="sh-prompt">$</span> jebat cyber
+                <figcaption class="win-bar"><span class="name">term://cyber</span><span class="muted">confirm-gated pentest tools</span><button type="button" class="btn copy" data-copy="tour-cmd-3">Copy</button></figcaption>
+                <pre id="tour-cmd-3"><code><span class="sh-prompt">$</span> jebat cyber
   <span class="sh-h">🛡️ Cybersecurity quick menu</span>
     /cyber scan &lt;target&gt;        pentest_scan — assess a target (confirm-gated)
     /cyber subs &lt;domain&gt;        subdomain enumeration
@@ -380,8 +380,8 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
           <h3 id="tour-h-vault" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Per-user vault <code>jebat vault</code></h3>
           <p class="cmdrow-hint">one host, isolated tenants</p>
           <figure class="term-shot">
-                <figcaption class="win-bar"><span class="name">term://vault new</span><span class="muted">vault.jebat.online tenant</span></figcaption>
-                <pre><code><span class="sh-prompt">$</span> jebat vault new alice
+                <figcaption class="win-bar"><span class="name">term://vault new</span><span class="muted">vault.jebat.online tenant</span><button type="button" class="btn copy" data-copy="tour-cmd-4">Copy</button></figcaption>
+                <pre id="tour-cmd-4"><code><span class="sh-prompt">$</span> jebat vault new alice
   <span class="sh-ok">✓</span> vault created: alice
     url:   https://vault.jebat.online/
     token: <span class="sh-dim">d20bc7cc… shown once</span>
@@ -406,8 +406,8 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
           <h3 id="tour-h-swarm" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Parallel swarm <code>/swarm</code></h3>
           <p class="cmdrow-hint">background agents + budget</p>
           <figure class="term-shot">
-                <figcaption class="win-bar"><span class="name">term://swarm</span><span class="muted">parallel background agents + budget</span></figcaption>
-                <pre><code><span class="sh-prompt">$</span> jebat /swarm "audit api; fix tests; update docs" --budget 50k
+                <figcaption class="win-bar"><span class="name">term://swarm</span><span class="muted">parallel background agents + budget</span><button type="button" class="btn copy" data-copy="tour-cmd-5">Copy</button></figcaption>
+                <pre id="tour-cmd-5"><code><span class="sh-prompt">$</span> jebat /swarm "audit api; fix tests; update docs" --budget 50k
   <span class="sh-h">🧢 swarm board</span>
   task   status    tokens   elapsed   prompt
   1      running   —        2s        audit api
@@ -441,6 +441,7 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
         <details class="fold"><summary>Does it need a cloud model?</summary><p>No. Setup accepts a local endpoint such as llama.cpp or Ollama, or an API key for a cloud provider you choose.</p></details>
         <details class="fold"><summary>Which agent CLIs can it hand work to?</summary><p>The code agent can delegate to <code>claude</code>, <code>codex</code>, <code>gemini</code>, <code>opencode</code>, <code>kilo</code>, <code>qwen</code> and <code>pi</code> when they are installed. A delegated CLI runs with its own permission settings. The gate on this page covers JEBAT's own agent loop.</p></details>
         <details class="fold"><summary>What happens to a risky call when nobody is at the prompt?</summary><p>In JEBAT's default auto mode it is refused. Confirm and dangerous calls only run after a person says yes.</p></details>
+        <details class="fold"><summary>What is the /menu quick menu?</summary><p>One screen listing every surface: <a href="#tour-menu">/menu</a> — <a href="#tour-studio">/studio</a> for game dev tooling (GameSpec, project, playtest), <a href="#tour-cyber">/cyber</a> for the confirm-gated pentest tools, <a href="#tour-vault">jebat vault</a> for per-user vaults, <a href="#tour-swarm">/swarm</a> for parallel background agents. The same entries live in the WebUI sidebar as Studio [GAME] and Cyber [SEC].</p></details>
         <details class="fold"><summary>Does this page run anything?</summary><p>No. The gate check and the SHA-256 hashes run in your browser with the same rules as the source. Nothing is sent anywhere.</p></details>
       </div>
     </section>
@@ -452,7 +453,8 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
         <p>9.4 adds one <code>/menu</code> for game dev, cybersecurity, per-user vaults, parallel agents and memory — try the submenu tour in the CLI section. The CLI keeps the omnipresent prompt, percent compaction and <code>/swarm</code>.</p>
         <p class="welcome-more" hidden>Welcome back — jebat quickstart walks the new CLI in ten lines, or pair a phone over Tailscale.</p>
         <p class="welcome-actions">
-          <a class="btn btn-primary" href="#cli">See the CLI sheet</a>
+          <a class="btn btn-primary" href="#cli-tour-list">Tour the submenus</a>
+          <a class="btn" href="#cli">See the CLI sheet</a>
           <button type="button" class="btn" data-welcome-close>Dismiss</button>
           <a class="btn welcome-more" href="#remote" hidden>Pair over Tailscale</a>
         </p>
@@ -560,6 +562,6 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
   <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
   <dl class="wk-grid" id="wk-grid"></dl>
 </div>
-<script type="module" src="assets/jebat-buffer.js?v=61584597"></script>
+<script type="module" src="assets/jebat-buffer.js?v=3b731db9"></script>
 </body>
 </html>
