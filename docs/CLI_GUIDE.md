@@ -475,3 +475,22 @@ offline. It never forces an update.
 While a turn runs the prompt stays alive: `Enter` queues the next message, `Esc`
 interrupts. The status row shows the active tool with a progress bar. Tools that
 run in a pty (`job_start(pty=True)`) stream output and accept `job_write`.
+
+
+### Game dev tooling and cybersecurity quick menus
+
+| Command | Effect |
+|---|---|
+| `/menu` | one quick menu: game dev, cybersecurity, swarm, context/memory, session/tools |
+| `/studio build <prompt> [out]` | prompt → GameSpec → engine project → headless playtest (or Godot structural check) |
+| `/studio spec <prompt>` | compile a prompt to a validated GameSpec |
+| `/studio ideas <prompt>` | seeded game ideas |
+| `/studio character <prompt>` / `/studio npc <prompt>` | seeded character / NPC specs |
+| `/studio balance <prompt>` | seeded progression simulation |
+| `/studio audit <prompt>` | design audit of a GameSpec |
+| `/studio godot <prompt> <out>` | write a Godot project |
+| `/studio export <dir> [out]` | audit + hash + release archive |
+| `/studio playtest <dir>` | replay a built web project headlessly |
+| `/cyber scan|orchestrate|subs|dns|headers|ssl|cve|secrets|sbom|shodan|breach <target>` | cybersecurity toolkit (confirm-gated) |
+
+One-shot CLI: `jebat studio build "a space shooter" out/`, `jebat cyber cve CVE-2026` (same code as the REPL commands); `jebat studio --help` / `jebat cyber` print the menu.

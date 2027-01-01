@@ -24,12 +24,6 @@ JEBAT is a self-hosted agent workstation: it runs the labs' real agent CLIs (Cla
 
 **Remote & edge** — `jebat pair --tailscale` and `jebat service install --start` are the supported path to reach the WebUI from another device; the WebUI no longer asks for HTTP basic-auth credentials (the app's own key still gates `/webui/api` and `/webui/ws`).
 
-## Screenshots
-
-| Landing (2027 welcome) | Harness WebUI (`/nv/`) |
-|---|---|
-| ![JEBAT landing with the 2027 welcome note](docs/screenshots/landing-2027.png) | ![JEBAT harness WebUI at /nv/](docs/screenshots/nv-webui.png) |
-
 ## Quick Start
 
 ```bash
@@ -78,6 +72,9 @@ Inside the REPL:
 | Context check | `/context` — token breakdown of system prompt, `AGENTS.md`, `MEMORY.md`, skills, history, tools, window % |
 | Compaction | auto at 80% of the model window, keeping the last 15k tokens; `/compact [focus]` compacts now and re-reads `AGENTS.md`/`MEMORY.md` |
 | Memory | `/remember [user\|feedback\|project\|reference] <fact>` writes `MEMORY.md`; `/memory` shows the file and recall stats; `/recall <query>` searches memory |
+| Game dev tooling | `/studio build <prompt> [out]` prompt → GameSpec → project → playtest; `/studio spec`, `ideas`, `character`, `npc`, `balance`, `audit`, `godot`, `export`, `playtest`, `tools` |
+| Cybersecurity | `/cyber scan|subs|dns|headers|ssl|cve|secrets|sbom|shodan|breach <target>` — confirm-gated pentest tools; `/scan`, `/audit`, `/ports` offline checks |
+| Quick menu | `/menu` — one screen for game dev, cybersecurity, swarm, context/memory and session tools (also `jebat studio …` / `jebat cyber …` one-shot) |
 | Parallel work | `/swarm <task> [--budget 50k] [--parallel]` fans subtasks into background agent jobs; `/swarm status` shows the board; `/stop [id]` cancels |
 | Background jobs | `job_start(command, pty=True)` for interactive programs, `job_write(id, text)` to type into them, `job_output`, `job_stop`, `job_list` |
 | Safety | `/safety auto\|confirm\|dangerous`; confirm and dangerous calls wait for an approver; nobody there means refused |

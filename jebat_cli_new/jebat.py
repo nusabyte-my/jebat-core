@@ -3270,6 +3270,9 @@ COMMANDS = [
     ("/detect",     "Detect frameworks/stack"),
     ("/scaffold",   "Scaffold new project"),
     ("/pentest",    "Penetration testing checklist"),
+    ("/studio",     "Game dev tooling quick menu (build|spec|ideas|godot|export|playtest)"),
+    ("/cyber",      "Cybersecurity quick menu (scan|subs|dns|headers|ssl|cve|secrets)"),
+    ("/menu",       "One quick menu for studio, cyber, swarm, memory and session"),
     # Context & Memory
     ("/ctx",        "Show session context tracker"),
     ("/context",    "Token breakdown: system, AGENTS.md, memory, skills, history"),
@@ -3436,7 +3439,7 @@ def _print_categorized_help():
         ("🔌 Providers",    ["/provider", "/model", "/providers", "/health", "/ping"]),
         ("🧠 Memory",       ["/memory", "/remember", "/mem+", "/mem", "/memory+", "/recall", "/dream", "/mimpi"]),
         ("📋 Tasks",        ["/tasks", "/task", "/agentdb", "/search"]),
-        ("🎮 Modes",        ["/mode", "/brainstorm", "/scan", "/audit", "/ports", "/detect", "/scaffold", "/pentest"]),
+        ("🎮 Modes",        ["/mode", "/brainstorm", "/scan", "/audit", "/ports", "/detect", "/scaffold", "/pentest", "/studio", "/cyber", "/menu"]),
         ("🛠️  Skills",       ["/skills", "/skill"]),
         ("📊 Info",         ["/status", "/ctx", "/context", "/history", "/diff", "/cost", "/advisor"]),
         ("💾 Export",        ["/export", "/export-md", "/commit"]),
@@ -3902,6 +3905,20 @@ _SUBCOMMAND_HELP: dict[str, str] = {
         "    --json            One JSON object on stdout, no chrome"
     ),
     "agent": "jebat agent [options] [prompt...]\n\n  Alias of `jebat code`.",
+    "studio": (
+        "jebat studio [build|spec|ideas|character|npc|balance|audit|godot|export|playtest|tools] ...\n\n"
+        "  Game dev tooling: prompt to GameSpec, engine project, playtest, export.\n"
+        "    jebat studio build \"a space shooter\" out/\n"
+        "    jebat studio spec \"a puzzle game\"\n"
+        "    jebat studio tools"
+    ),
+    "cyber": (
+        "jebat cyber [scan|orchestrate|subs|dns|headers|ssl|cve|secrets|sbom|shodan|breach] <target>\n\n"
+        "  Cybersecurity toolkit quick menu (confirm-gated like the /cyber REPL command).\n"
+        "    jebat cyber cve CVE-2026\n"
+        "    jebat cyber headers https://example.com\n"
+        "    jebat cyber secrets ."
+    ),
     "chat": (
         "jebat chat [options] [message...]\n\n"
         "  Tool-less chat with the active provider.\n"
@@ -4444,6 +4461,15 @@ def main():
         print(f"  {C.NEON_CYAN}Current:{C.RESET} {cfg.model} on {cfg.name}")
         for index, row in enumerate(rows):
             print(_format_model_row(index + 1, row, cfg.model))
+        return 0
+
+    elif args[0] in ("studio", "cyber"):
+        # The REPL quick menus, usable one-shot: `jebat studio build "a space
+        # shooter" out/` runs game_build and prints the result.
+        from jebat_cli_new import repl_console as _rc
+
+        st = types.SimpleNamespace(arg=" ".join(args[1:]), agent=types.SimpleNamespace(yolo=True, verbose=False))
+        (_rc._DISPATCH["/studio"] if args[0] == "studio" else _rc._DISPATCH["/cyber"])(st)
         return 0
 
     elif args[0] == "quickstart":

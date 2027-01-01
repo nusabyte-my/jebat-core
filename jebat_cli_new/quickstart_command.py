@@ -54,6 +54,8 @@ def quickstart_command(args: List[str]) -> int:
     print("       jebat 'explain this repo'      one-shot answer and exit")
     print("       jebat                          interactive REPL (/help for commands)")
     print("       jebat workbench worktree ...  parallel work in an isolated worktree")
+    print("       jebat studio build \"...\"      game dev tooling: prompt to playable project")
+    print("       jebat cyber cve <keyword>     cybersecurity quick menu (/cyber in the REPL)")
     print()
     print("  5. Remote     — reach the WebUI from another device:")
     print("       jebat service install --start  persistent systemd --user WebUI")
