@@ -24,6 +24,12 @@ PAGES = ROOT / "scripts" / "site" / "pages"
 UPDATED = "22 December 2026"
 # one version for the whole site, read from the package itself
 VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)
+
+
+def _stamp(html: str) -> str:
+    """Version the two theme assets so a release busts the CDN cache."""
+    return (html.replace('assets/jebat-buffer.css"', f'assets/jebat-buffer.css?v={VERSION}"')
+                .replace('assets/jebat-buffer.js"', f'assets/jebat-buffer.js?v={VERSION}"'))
 MK = '<span class="mk" aria-hidden="true">{}</span>'
 
 IC = {  # Nerd Font code points, all present in assets/fonts/jebat-icons.woff2 (see build_fonts.py)
@@ -241,7 +247,7 @@ def build_home():
                .replace("{VERSION}", VERSION))
     # the homepage's own links to its own sections
     html = html.replace('href="#install">Install</a></div>', 'href="#install">Install</a></div>')
-    (ROOT / "index.html").write_text(html)
+    (ROOT / "index.html").write_text(_stamp(html))
     # old preview URL keeps working
     (ROOT / "landing" / "index.html").write_text(
         '<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"><title>JEBAT</title>\n'
@@ -291,7 +297,7 @@ def build_doc_page(name):
     html = SHELL.format(title=escape(title), desc=escape(desc), url=url, ogtype="article", P=P, jsonld=jsonld,
                         tabline=tabline(name, P), tree=tree_html(P, name, outline), crumb=f"/{prefix}",
                         file=f"{prefix}/README.md", content=content, footer=footer(P), chrome=chrome(f"~/jebat/{prefix}/README.md", P))
-    (ROOT / out_file).write_text(html)
+    (ROOT / out_file).write_text(_stamp(html))
     return len(secs)
 
 
@@ -323,7 +329,7 @@ def build_legal():
         html = SHELL.format(title=escape(title), desc=escape(desc), url=url, ogtype="article", P=P, jsonld="",
                             tabline=tabline("legal", P), tree=tree_html(P, f"legal-{slug}", None), crumb="/legal",
                             file=file, content=content, footer=footer(P), chrome=chrome(f"~/jebat/{file}", P))
-        (ROOT / "legal" / f"{slug}.html").write_text(html)
+        (ROOT / "legal" / f"{slug}.html").write_text(_stamp(html))
     return len(pages)
 
 
@@ -374,7 +380,7 @@ def build_changelog():
     html = SHELL.format(title="Changelog", desc=f"What changed in each JEBAT release. Current: v{VERSION}.", url="https://jebat.online/changelog.html",
                         ogtype="article", P=P, jsonld="", tabline=tabline("", P), tree=tree_html(P, "changelog", outline), crumb="",
                         file="CHANGELOG.md", content="\n".join(content), footer=footer(P), chrome=chrome("~/jebat/CHANGELOG.md", P))
-    (ROOT / "changelog.html").write_text(html)
+    (ROOT / "changelog.html").write_text(_stamp(html))
     return len(rels)
 
 
@@ -390,7 +396,7 @@ def build_license():
     html = SHELL.format(title="MIT licence", desc="The MIT licence for the JEBAT source code.", url="https://jebat.online/legal/license.html",
                         ogtype="article", P=P, jsonld="", tabline=tabline("legal", P), tree=tree_html(P, "legal-license", None), crumb="/legal",
                         file="LICENSE", content=body, footer=footer(P), chrome=chrome("~/jebat/LICENSE", P))
-    (ROOT / "legal" / "license.html").write_text(html)
+    (ROOT / "legal" / "license.html").write_text(_stamp(html))
 
 
 def sync_webnv():
