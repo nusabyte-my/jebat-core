@@ -938,47 +938,8 @@ initFlows();
 initReveal();
 initReplay();
 initSatellite();
-// 2027 feature tour: a menu of surfaces; picking one opens its own explained
-// panel (real output + workflow diagram). Tabs with arrow keys, no autoplay.
-function initTour() {
-  const root = $("#cli-tour-menu")?.closest(".cli-submenu") || $("#tour-carousel");
-  if (!root) return;
-  const tabs = $$(".tour-item", root);
-  const panels = $$(".tour-panel", root);
-  if (!tabs.length || !panels.length) return;
-  function go(i) {
-    i = (i + tabs.length) % tabs.length;
-    tabs.forEach((t, j) => {
-      t.setAttribute("aria-selected", j === i ? "true" : "false");
-      t.tabIndex = j === i ? 0 : -1;
-    });
-    panels.forEach((p, j) => {
-      const on = j === i;
-      p.hidden = !on;
-      p.classList.remove("in");
-      if (on) { void p.offsetWidth; p.classList.add("in"); }
-    });
-  }
-  tabs.forEach((t, i) => {
-    t.addEventListener("click", () => go(i));
-    t.addEventListener("keydown", (e) => {
-      let n = null;
-      if (e.key === "ArrowDown" || e.key === "ArrowRight") n = i + 1;
-      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") n = i - 1;
-      else if (e.key === "Home") n = 0;
-      else if (e.key === "End") n = tabs.length - 1;
-      if (n === null) return;
-      e.preventDefault();
-      go(n);
-      tabs[(n + tabs.length) % tabs.length].focus();
-    });
-  });
-  // deep links like #tour-studio open that panel
-  const wanted = location.hash.replace(/^#tour-/, "");
-  const hit = tabs.findIndex((t) => t.dataset.tour === wanted);
-  go(hit >= 0 ? hit : 0);
-}
-initTour();
+// the CLI feature tour is a static directory list + stacked sections: no script needed.
+
 
 
 // 2027 welcome: one restrained, non-blocking note per visitor. It never traps
