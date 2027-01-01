@@ -33,8 +33,13 @@ def _stamp(html: str) -> str:
         nv = hashlib.sha256((ROOT / "assets" / "news.json").read_bytes()).hexdigest()[:7]
     except OSError:
         nv = VERSION
-    return (html.replace('assets/jebat-buffer.css"', f'assets/jebat-buffer.css?v={VERSION}"')
-                .replace('assets/jebat-buffer.js"', f'assets/jebat-buffer.js?v={VERSION}"')
+    def _h(name):
+        try:
+            return hashlib.sha256((ROOT / "assets" / name).read_bytes()).hexdigest()[:8]
+        except OSError:
+            return VERSION
+    return (html.replace('assets/jebat-buffer.css"', f'assets/jebat-buffer.css?v={_h("jebat-buffer.css")}"')
+                .replace('assets/jebat-buffer.js"', f'assets/jebat-buffer.js?v={_h("jebat-buffer.js")}"')
                 .replace('<meta name="jebat-news-v" content="">', f'<meta name="jebat-news-v" content="{nv}">'))
 MK = '<span class="mk" aria-hidden="true">{}</span>'
 
