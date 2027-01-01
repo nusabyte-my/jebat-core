@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jebat-neon-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/jebat-buffer.css?v=27ba5b7c">
+<link rel="stylesheet" href="assets/jebat-buffer.css?v=7fd3001f">
 <meta name="jebat-news-v" content="61f3177">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -275,24 +275,22 @@ jebat pair --tailscale     single-use WebUI URL for any device on your tailnet
 jebat service install --start         keep the WebUI alive as a systemd user unit</code></pre>
           <div class="fence-tail" aria-hidden="true"><span>```</span></div>
         </div>
-        <p class="copy-status" role="status"></p>
-        <p>While a turn runs the prompt stays alive: <code>Enter</code> queues the next message, <code>Esc</code> interrupts. Context compacts itself at 80% of the model window, keeps the last 15k tokens, and re-reads <code>AGENTS.md</code> and <code>MEMORY.md</code> afterwards. <code>/remember</code> writes the four memory types into <code>MEMORY.md</code>; <code>/memory</code> shows the file and recall stats.</p>
-        <p class="meta">In the REPL: <code>/menu</code> (quick menu) · <code>/studio</code> · <code>/cyber</code> · <code>/help</code> · <code>/context</code> · <code>/compact [focus]</code> · <code>/remember</code> · <code>/swarm</code> · <code>/stop</code> · <code>/safety</code> · <code>Ctrl+O</code> tool cards · status row shows the active tool and its progress.</p>
-      
 
         <div class="cli-submenu">
           <h3 class="cli-submenu-title" id="cli-tour-title"><span class="mk" aria-hidden="true">###</span>Tour — the CLI submenus</h3>
-          <p>Every CLI subcommand opens its own surface. Pick one:</p>
-          <div class="tour-menu" id="cli-tour-menu" role="tablist" aria-label="CLI submenus" aria-orientation="vertical">
-            <button type="button" class="tour-item" role="tab" id="tour-tab-menu" aria-controls="tour-panel-menu" aria-selected="true" data-tour="menu"><span class="tour-cmd">/menu</span><span class="tour-name">Quick menu</span><span class="tour-hint">one screen — every surface at once</span></button>
-            <button type="button" class="tour-item" role="tab" id="tour-tab-studio" aria-controls="tour-panel-studio" aria-selected="false" data-tour="studio"><span class="tour-cmd">/studio</span><span class="tour-name">Game dev tooling</span><span class="tour-hint">GameSpec → project → playtest</span></button>
-            <button type="button" class="tour-item" role="tab" id="tour-tab-cyber" aria-controls="tour-panel-cyber" aria-selected="false" data-tour="cyber"><span class="tour-cmd">/cyber</span><span class="tour-name">Cybersecurity toolkit</span><span class="tour-hint">pentest tools behind one confirm gate</span></button>
-            <button type="button" class="tour-item" role="tab" id="tour-tab-vault" aria-controls="tour-panel-vault" aria-selected="false" data-tour="vault"><span class="tour-cmd">jebat vault</span><span class="tour-name">Per-user vault</span><span class="tour-hint">one host, isolated tenants</span></button>
-            <button type="button" class="tour-item" role="tab" id="tour-tab-swarm" aria-controls="tour-panel-swarm" aria-selected="false" data-tour="swarm"><span class="tour-cmd">/swarm</span><span class="tour-name">Parallel swarm</span><span class="tour-hint">background agents + budget</span></button>
-          </div>
-          <div class="tour-stage" id="cli-tour-stage">
-<div class="tour-panel" role="tabpanel" id="tour-panel-menu" aria-labelledby="tour-tab-menu" data-tour-panel="menu">
-              <figure class="term-shot">
+          <p>Every CLI subcommand opens its own surface. Pick one from the list — each is explained below with real output and the workflow behind it.</p>
+          <ul class="tour-list" id="cli-tour-list" aria-label="CLI submenu files">
+            <li class="dirrow"><a href="#tour-menu"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">menu.md</span><span class="ext"></span></a><span class="dirhint"><code>/menu</code> — one screen — every surface at once</span></li>
+            <li class="dirrow"><a href="#tour-studio"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">studio.md</span><span class="ext"></span></a><span class="dirhint"><code>/studio</code> — GameSpec → project → playtest</span></li>
+            <li class="dirrow"><a href="#tour-cyber"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">cyber.md</span><span class="ext"></span></a><span class="dirhint"><code>/cyber</code> — pentest tools behind one confirm gate</span></li>
+            <li class="dirrow"><a href="#tour-vault"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">vault.md</span><span class="ext"></span></a><span class="dirhint"><code>jebat vault</code> — one host, isolated tenants</span></li>
+            <li class="dirrow"><a href="#tour-swarm"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">swarm.md</span><span class="ext"></span></a><span class="dirhint"><code>/swarm</code> — background agents + budget</span></li>
+          </ul>
+        </div>
+<section class="cmdrow" id="tour-menu" aria-labelledby="tour-h-menu">
+          <h3 id="tour-h-menu" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Quick menu <code>/menu</code></h3>
+          <p class="cmdrow-hint">one screen — every surface at once</p>
+          <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://menu</span><span class="muted">one screen · every surface</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat menu
   <span class="sh-h">🧭 Quick menu</span>
@@ -318,10 +316,11 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
                 </svg>
               </div>
               <p class="meta"><code>/menu</code> is the single entry screen; <code>/studio</code>, <code>/cyber</code>, <code>/swarm</code>, <code>/context</code> and <code>/remember</code> open each section directly. Also a <code>jebat menu</code> one-shot and the same two entries in the WebUI sidebar.</p>
-            </div>
-            
-<div class="tour-panel" role="tabpanel" id="tour-panel-studio" aria-labelledby="tour-tab-studio" data-tour-panel="studio" hidden>
-              <figure class="term-shot">
+        </section>
+<section class="cmdrow" id="tour-studio" aria-labelledby="tour-h-studio">
+          <h3 id="tour-h-studio" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Game dev tooling <code>/studio</code></h3>
+          <p class="cmdrow-hint">GameSpec → project → playtest</p>
+          <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://studio build</span><span class="muted">prompt → GameSpec → project → playtest</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat studio build "a tiny space shooter" /tmp/gtest
   <span class="sh-ok">✓</span> GameSpec   a-tiny-space-shooter  · phaser  · digest 4e4901a1
@@ -346,10 +345,11 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
                 </svg>
               </div>
               <p class="meta">7 game tools: <code>game_build</code>, <code>game_spec</code>, <code>game_character</code>, <code>game_npc</code>, <code>game_balance</code>, <code>game_design_audit</code>, <code>game_playtest</code>. <code>/studio export</code> packs a release archive; <code>/studio repo</code> commits notes + manifest.</p>
-            </div>
-            
-<div class="tour-panel" role="tabpanel" id="tour-panel-cyber" aria-labelledby="tour-tab-cyber" data-tour-panel="cyber" hidden>
-              <figure class="term-shot">
+        </section>
+<section class="cmdrow" id="tour-cyber" aria-labelledby="tour-h-cyber">
+          <h3 id="tour-h-cyber" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Cybersecurity toolkit <code>/cyber</code></h3>
+          <p class="cmdrow-hint">pentest tools behind one confirm gate</p>
+          <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://cyber</span><span class="muted">confirm-gated pentest tools</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat cyber
   <span class="sh-h">🛡️ Cybersecurity quick menu</span>
@@ -375,10 +375,11 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
                 </svg>
               </div>
               <p class="meta">11 pentest tools behind one confirm gate: anything confirm-tier is held in the approval inbox (WebUI page, <code>/webui/api/cyber/pending</code>, <code>jebat cyber pend</code>) — never blocked on stdin in a server worker.</p>
-            </div>
-            
-<div class="tour-panel" role="tabpanel" id="tour-panel-vault" aria-labelledby="tour-tab-vault" data-tour-panel="vault" hidden>
-              <figure class="term-shot">
+        </section>
+<section class="cmdrow" id="tour-vault" aria-labelledby="tour-h-vault">
+          <h3 id="tour-h-vault" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Per-user vault <code>jebat vault</code></h3>
+          <p class="cmdrow-hint">one host, isolated tenants</p>
+          <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://vault new</span><span class="muted">vault.jebat.online tenant</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat vault new alice
   <span class="sh-ok">✓</span> vault created: alice
@@ -400,10 +401,11 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
                 </svg>
               </div>
               <p class="meta">Each tenant has its own token, its own boards file and its own wiki slice (notes tagged <code>vault:&lt;name&gt;</code>). The legacy token stays the default vault and the tenant admin; <code>GET/POST/DELETE /api/tenants</code> is admin-only.</p>
-            </div>
-            
-<div class="tour-panel" role="tabpanel" id="tour-panel-swarm" aria-labelledby="tour-tab-swarm" data-tour-panel="swarm" hidden>
-              <figure class="term-shot">
+        </section>
+<section class="cmdrow" id="tour-swarm" aria-labelledby="tour-h-swarm">
+          <h3 id="tour-h-swarm" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Parallel swarm <code>/swarm</code></h3>
+          <p class="cmdrow-hint">background agents + budget</p>
+          <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://swarm</span><span class="muted">parallel background agents + budget</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat /swarm "audit api; fix tests; update docs" --budget 50k
   <span class="sh-h">🧢 swarm board</span>
@@ -426,10 +428,7 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
                 </svg>
               </div>
               <p class="meta">Subtask per background job (<code>jebat_cli_new.jobs</code>) with a live board, token budget and <code>/stop</code>. PTY jobs stream output and accept <code>write_stdin</code>; the orchestrator can run parallel by default.</p>
-            </div>
-          
-          </div>
-        </div>
+        </section>
       </div>
     </section>
 
@@ -561,6 +560,6 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
   <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
   <dl class="wk-grid" id="wk-grid"></dl>
 </div>
-<script type="module" src="assets/jebat-buffer.js?v=de5971ce"></script>
+<script type="module" src="assets/jebat-buffer.js?v=61584597"></script>
 </body>
 </html>
