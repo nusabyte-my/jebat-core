@@ -31,10 +31,15 @@ git commit -q -m "chore(news): refresh intel feed $(date -u +%F)"
 # feed froze on 2026-12-21. Publish through a short-lived branch and a PR that
 # auto-merges; the merge event reaches the deploy webhook like any other push.
 branch="news-refresh-$(date -u +%Y%m%d-%H%M)"
-git push -q origin HEAD:"$branch"
+# Create the branch locally too: gh pr create needs the head ref to resolve
+# in the local checkout (a bare `git push origin HEAD:refs/heads/<branch>`
+# leaves no local ref, so `--fill`/--head fail and set -e aborts the cron).
+git checkout -q -b "$branch"
+git push -q origin "$branch"
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-  pr_url=$(gh pr create --base main --head "$branch" --fill \
-    --title "chore(news): refresh intel feed $(date -u +%F)" 2>/dev/null | tail -1)
+  title="chore(news): refresh intel feed $(date -u +%F)"
+  body="Refreshed assets/news.json from scripts/fetch_news.py (cron). Intel feed only; index.html news stamp updated."
+  pr_url=$(gh pr create --base main --head "$branch" --title "$title" --body "$body" 2>/dev/null | tail -1 || true)
   echo "opened PR: ${pr_url:-<none>}"
   if [ -n "${pr_url:-}" ] && gh pr merge --merge --delete-branch=false "$pr_url" 2>/dev/null; then
     echo "merged news refresh"
@@ -45,4 +50,7 @@ else
   echo "gh is not authenticated here; open a PR from $branch manually"
   exit 1
 fi
+# Leave the checkout on main (fast-forwarded to the merge) so the next cron
+# run's `git pull --rebase origin main` starts from the right branch.
+git checkout -q main && git pull -q --rebase --autostash origin main || true
 echo "pushed refreshed news.json"
