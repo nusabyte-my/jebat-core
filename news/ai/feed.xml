@@ -3,7 +3,31 @@
   <title>JEBAT news: AI</title>
   <link>https://jebat.online/news/ai/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Fri, 01 Jan 2027 11:21:56 +0000</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 16:07:59 +0000</lastBuildDate>
+  <item>
+    <title>Four people, a few weeks, and under $8 million in hardware: River-1 marks River AI&#x27;s first push for more efficient AI training</title>
+    <link>https://jebat.online/news/ai/four-people-a-few-weeks-and-under-8-million-in-hardware-rive.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/four-people-a-few-weeks-and-under-8-million-in-hardware-rive.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 14:58:00 +0000</pubDate>
+    <description>River AI released River-1, a 2.66-trillion-parameter model, claiming it outperformed open models.</description>
+  </item>
+  <item>
+    <title>SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic</title>
+    <link>https://jebat.online/news/ai/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-open.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-open.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 13:23:00 +0000</pubDate>
+    <description>SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic.</description>
+  </item>
+  <item>
+    <title>Physical AI’s big year came with warning signs of a possible slowdown</title>
+    <link>https://jebat.online/news/ai/physical-ai-s-big-year-came-with-warning-signs-of-a-possible.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/physical-ai-s-big-year-came-with-warning-signs-of-a-possible.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 12:00:00 +0000</pubDate>
+    <description></description>
+  </item>
   <item>
     <title>OpenAI&#x27;s desktop app kept sending local code to its servers despite privacy opt-outs</title>
     <link>https://jebat.online/news/ai/openai-s-desktop-app-kept-sending-local-code-to-its-servers.html</link>
@@ -13,36 +37,12 @@
     <description></description>
   </item>
   <item>
-    <title>Anthropic discloses a second Claude data leak involving fraud detection vendor Sift</title>
-    <link>https://jebat.online/news/ai/anthropic-discloses-a-second-claude-data-leak-involving-frau.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/anthropic-discloses-a-second-claude-data-leak-involving-frau.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 08:01:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Quoting Ben Collins</title>
-    <link>https://jebat.online/news/ai/quoting-ben-collins.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/quoting-ben-collins.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 01:39:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
     <title>unkernel</title>
     <link>https://jebat.online/news/ai/unkernel.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ai/unkernel.html</guid>
     <category>AI</category>
     <pubDate>Thu, 31 Dec 2026 23:47:00 +0000</pubDate>
     <description>unkernel launches as a real Linux kernel compiled to WebAssembly.</description>
-  </item>
-  <item>
-    <title>Grok 5 and River-1-Base</title>
-    <link>https://jebat.online/news/ai/grok-5-and-river-1-base.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/grok-5-and-river-1-base.html</guid>
-    <category>AI</category>
-    <pubDate>Thu, 31 Dec 2026 23:33:00 +0000</pubDate>
-    <description></description>
   </item>
   <item>
     <title>How Senpex built a logistics MCP server on Amazon Bedrock AgentCore</title>
@@ -58,7 +58,7 @@
     <guid isPermaLink="true">https://jebat.online/news/ai/a-guide-to-congress-big-plans-for-big-tech.html</guid>
     <category>AI</category>
     <pubDate>Tue, 29 Dec 2026 14:17:00 +0000</pubDate>
-    <description></description>
+    <description>Democrats plan to regulate Big Tech and AI following midterm victories in upcoming Congress session.</description>
   </item>
   <item>
     <title>Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock</title>
@@ -74,14 +74,14 @@
     <guid isPermaLink="true">https://jebat.online/news/ai/2026-was-the-year-that-ai-changed-security-forever.html</guid>
     <category>AI</category>
     <pubDate>Mon, 28 Dec 2026 13:00:00 +0000</pubDate>
-    <description></description>
+    <description>AI significantly transformed security practices in 2026.</description>
   </item>
   <item>
-    <title>NVIDIA’s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents</title>
-    <link>https://jebat.online/news/ai/nvidia-s-justin-boitano-building-the-technology-foundation-f.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/nvidia-s-justin-boitano-building-the-technology-foundation-f.html</guid>
+    <title>Meet the new tech laws of 2027</title>
+    <link>https://jebat.online/news/ai/meet-the-new-tech-laws-of-2027.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/meet-the-new-tech-laws-of-2027.html</guid>
     <category>AI</category>
-    <pubDate>Tue, 01 Dec 2026 22:23:00 +0000</pubDate>
+    <pubDate>Wed, 23 Dec 2026 22:19:00 +0000</pubDate>
     <description></description>
   </item>
 </channel></rss>
