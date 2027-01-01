@@ -862,7 +862,7 @@ function initReplay() {
     timer = requestAnimationFrame(tick);
   };
   playBtn.addEventListener("click", play);
-  fetch(new URL("../assets/jebat-session.json", $('script[src*="jebat-buffer.js"]').src)).then((r) => {
+  (() => { const u = new URL("../assets/jebat-session.json", $('script[src*="jebat-buffer.js"]').src); u.searchParams.set("v", "2027"); return fetch(u); })().then((r) => {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return r.json();
   }).then((d) => {
