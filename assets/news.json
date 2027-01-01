@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T11:21:56+00:00",
+  "updated": "2027-01-01T16:07:59+00:00",
   "cve": [
     {
       "id": "CVE-2026-160777",
@@ -74,30 +74,39 @@
   ],
   "ai": [
     {
+      "title": "Four people, a few weeks, and under $8 million in hardware: River-1 marks River AI's first push for more efficient AI training",
+      "url": "https://the-decoder.com/four-people-a-few-weeks-and-under-8-million-in-hardware-river-1-marks-river-ais-first-push-for-more-efficient-ai-training/",
+      "source": "The Decoder",
+      "date": "2027-01-01T14:58+00:00",
+      "category": "Research",
+      "quote": "The US startup says its 2.66-trillion-parameter model beat every open model it tested.",
+      "summary": "River AI released River-1, a 2.66-trillion-parameter model, claiming it outperformed open models."
+    },
+    {
+      "title": "SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic",
+      "url": "https://the-decoder.com/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-openai-and-anthropic/",
+      "source": "The Decoder",
+      "date": "2027-01-01T13:23+00:00",
+      "category": "Models",
+      "quote": "Grok 5 is launching as the new flagship AI model for coding, engineering, and knowledge work on SpaceX's platform.",
+      "summary": "SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic."
+    },
+    {
+      "title": "Physical AI\u2019s big year came with warning signs of a possible slowdown",
+      "url": "https://arstechnica.com/ai/2027/01/physical-ais-big-year-came-with-flashing-warning-signs-for-robotmaxxing/",
+      "source": "Ars Technica",
+      "date": "2027-01-01T12:00+00:00",
+      "category": "Research",
+      "quote": "Physical AI trends to watch are remaking work, war, and robotics supply chains.",
+      "summary": ""
+    },
+    {
       "title": "OpenAI's desktop app kept sending local code to its servers despite privacy opt-outs",
       "url": "https://the-decoder.com/openais-desktop-app-kept-sending-local-code-to-its-servers-despite-privacy-opt-outs/",
       "source": "The Decoder",
       "date": "2027-01-01T09:01+00:00",
       "category": "Models",
       "quote": "OpenAI's desktop app for ChatGPT and Codex sent local code changes and project files to an analytics server even when users explicitly turned off analytics.",
-      "summary": ""
-    },
-    {
-      "title": "Anthropic discloses a second Claude data leak involving fraud detection vendor Sift",
-      "url": "https://the-decoder.com/anthropic-discloses-a-second-claude-data-leak-involving-fraud-detection-vendor-sift/",
-      "source": "The Decoder",
-      "date": "2027-01-01T08:01+00:00",
-      "category": "Models",
-      "quote": "The leak, the second Anthropic has disclosed for Claude, dates back to summer 2024 and involved page URLs and the titles of chats, projects, and artifacts.",
-      "summary": ""
-    },
-    {
-      "title": "Quoting Ben Collins",
-      "url": "https://simonwillison.net/2027/Jan/1/ben-collins/",
-      "source": "Simon Willison",
-      "date": "2027-01-01T01:39+00:00",
-      "category": "Research",
-      "quote": "A lot of people assume people making stuff are constantly getting drowned in compliments.",
       "summary": ""
     },
     {
@@ -108,15 +117,6 @@
       "category": "Products & tools",
       "quote": "",
       "summary": "unkernel launches as a real Linux kernel compiled to WebAssembly."
-    },
-    {
-      "title": "Grok 5 and River-1-Base",
-      "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1/",
-      "source": "Simon Willison",
-      "date": "2026-12-31T23:33+00:00",
-      "category": "Research",
-      "quote": "It's the last day of 2026 and two separate labs are rushing out one last model.",
-      "summary": ""
     },
     {
       "title": "How Senpex built a logistics MCP server on Amazon Bedrock AgentCore",
@@ -134,7 +134,7 @@
       "date": "2026-12-29T14:17+00:00",
       "category": "Industry",
       "quote": "Democrats talked a big game in the 2026 midterm elections about Big Tech and AI regulation.",
-      "summary": ""
+      "summary": "Democrats plan to regulate Big Tech and AI following midterm victories in upcoming Congress session."
     },
     {
       "title": "Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock",
@@ -152,15 +152,15 @@
       "date": "2026-12-28T13:00+00:00",
       "category": "Security & safety",
       "quote": "The good, the bad, and the hype of AI's role in today's security regimens.",
-      "summary": ""
+      "summary": "AI significantly transformed security practices in 2026."
     },
     {
-      "title": "NVIDIA\u2019s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents",
-      "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-justin-boitano-agents-security/",
-      "source": "NVIDIA",
-      "date": "2026-12-01T22:23+00:00",
+      "title": "Meet the new tech laws of 2027",
+      "url": "https://www.theverge.com/policy/1062472/state-tech-ai-laws-2027",
+      "source": "The Verge AI",
+      "date": "2026-12-23T22:19+00:00",
       "category": "Security & safety",
-      "quote": "\u201cAgents are the new applications putting tokens to work.",
+      "quote": "As of today, AI and social media users in many states are living under new rules meant to limit online mental health hazards, rising energy costs, undisclosed AI deepfakes, and more.",
       "summary": ""
     }
   ],
@@ -173,6 +173,24 @@
       "category": "",
       "quote": "",
       "summary": "A virtual event on cybersecurity was held to discuss attack surface awareness."
+    },
+    {
+      "title": "AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count",
+      "url": "https://thehackernews.com/2027/01/ai-powered-autonomous-pentesting-in.html",
+      "source": "The Hacker News",
+      "date": "2027-01-01T11:30+00:00",
+      "category": "",
+      "quote": "After all, annual and quarterly penetration tests can no longer keep up with the pace of new application updates and releases, infrastructure changes, and",
+      "summary": ""
+    },
+    {
+      "title": "ProjectDiscovery\u2019s Own AI Agents Push Credential-Stealing Code Into Nuclei Templates",
+      "url": "https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html",
+      "source": "The Hacker News",
+      "date": "2027-01-01T11:20+00:00",
+      "category": "",
+      "quote": "The cybersecurity company blamed the incident on an internal red team exercise and",
+      "summary": ""
     },
     {
       "title": "Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years",
@@ -236,24 +254,6 @@
       "category": "",
       "quote": "A Dutch court banned Meta\u2019s smart glasses in Netherlands on privacy grounds.",
       "summary": ""
-    },
-    {
-      "title": "ZeroTier Discloses Breach Linked to Suspected Zero-Day, Urges Users to Recreate Networks",
-      "url": "https://thehackernews.com/2026/12/zerotier-discloses-breach-linked-to.html",
-      "source": "The Hacker News",
-      "date": "2026-12-31T15:17+00:00",
-      "category": "",
-      "quote": "ZeroTier has disclosed details of a breach that involved unauthorized access to its systems by leveraging a suspected zero-day vulnerability in its Legacy Central platform.",
-      "summary": ""
-    },
-    {
-      "title": "Your Quote-to-Cash System Is the Worst Place to Learn Agentic AI Security",
-      "url": "https://www.darkreading.com/cybersecurity-operations/quote-to-cash-system-worst-place-learn-agentic-ai-security",
-      "source": "Dark Reading",
-      "date": "2026-12-31T14:30+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "The article suggests using agentic AI security learning outside of quote-to-cash systems."
     }
   ],
   "tools": [
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "Another site impersonating a legitimate software company to distribute malware",
+      "url": "https://isc.sans.edu/diary/rss/33666",
+      "source": "SANS ISC",
+      "date": "2027-01-01T13:20+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "A website has been identified as an impersonation scam, distributing malware under a legitimate software company's name."
+    },
+    {
       "title": "Overview of Content Published in December",
       "url": "https://blog.didierstevens.com/2027/01/01/overview-of-content-published-in-december-11/",
       "source": "Didier Stevens",
@@ -520,15 +529,6 @@
       "date": "2026-12-22T06:48+00:00",
       "category": "",
       "quote": "From January 9, 2027, Cloudflare's public resolver (1.1.1.1) will stop giving valid answers to Belgian IP addresses[ 1 ].",
-      "summary": ""
-    },
-    {
-      "title": "Introducing Manticore, a Go library for Building Security Tools",
-      "url": "https://specterops.io/blog/2026/12/17/introducing-manticore-a-go-library-for-building-security-tools/",
-      "source": "SpecterOps",
-      "date": "2026-12-17T17:00+00:00",
-      "category": "",
-      "quote": "TL;DR: I\u2019m releasing Manticore, an open-source, cross-platform Go library to help people build offensive and defensive security tools.",
       "summary": ""
     }
   ]

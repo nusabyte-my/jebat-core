@@ -3,7 +3,15 @@
   <title>JEBAT news: Hands-on</title>
   <link>https://jebat.online/news/hands_on/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Fri, 01 Jan 2027 11:21:56 +0000</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 16:07:59 +0000</lastBuildDate>
+  <item>
+    <title>Another site impersonating a legitimate software company to distribute malware</title>
+    <link>https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Fri, 01 Jan 2027 13:20:00 +0000</pubDate>
+    <description>A website has been identified as an impersonation scam, distributing malware under a legitimate software company&#x27;s name.</description>
+  </item>
   <item>
     <title>Overview of Content Published in December</title>
     <link>https://jebat.online/news/hands_on/overview-of-content-published-in-december.html</link>
@@ -74,14 +82,6 @@
     <guid isPermaLink="true">https://jebat.online/news/hands_on/1-1-1-1-leaves-belgium-what-about-your-iot-devices.html</guid>
     <category>Hands-on</category>
     <pubDate>Tue, 22 Dec 2026 06:48:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Introducing Manticore, a Go library for Building Security Tools</title>
-    <link>https://jebat.online/news/hands_on/introducing-manticore-a-go-library-for-building-security-too.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-manticore-a-go-library-for-building-security-too.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Thu, 17 Dec 2026 17:00:00 +0000</pubDate>
     <description></description>
   </item>
 </channel></rss>

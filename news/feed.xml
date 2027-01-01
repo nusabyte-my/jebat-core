@@ -3,7 +3,7 @@
   <title>JEBAT news</title>
   <link>https://jebat.online/news/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Fri, 01 Jan 2027 11:21:56 +0000</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 16:07:59 +0000</lastBuildDate>
   <item>
     <title>[VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats</title>
     <link>https://jebat.online/news/news/virtual-event-know-your-attack-surface-getting-ahead-of-cybe.html</link>
@@ -11,6 +11,54 @@
     <category>News</category>
     <pubDate>Tue, 09 Feb 2027 16:00:00 +0000</pubDate>
     <description>A virtual event on cybersecurity was held to discuss attack surface awareness.</description>
+  </item>
+  <item>
+    <title>Four people, a few weeks, and under $8 million in hardware: River-1 marks River AI&#x27;s first push for more efficient AI training</title>
+    <link>https://jebat.online/news/ai/four-people-a-few-weeks-and-under-8-million-in-hardware-rive.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/four-people-a-few-weeks-and-under-8-million-in-hardware-rive.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 14:58:00 +0000</pubDate>
+    <description>River AI released River-1, a 2.66-trillion-parameter model, claiming it outperformed open models.</description>
+  </item>
+  <item>
+    <title>SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic</title>
+    <link>https://jebat.online/news/ai/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-open.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-open.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 13:23:00 +0000</pubDate>
+    <description>SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic.</description>
+  </item>
+  <item>
+    <title>Another site impersonating a legitimate software company to distribute malware</title>
+    <link>https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Fri, 01 Jan 2027 13:20:00 +0000</pubDate>
+    <description>A website has been identified as an impersonation scam, distributing malware under a legitimate software company&#x27;s name.</description>
+  </item>
+  <item>
+    <title>Physical AI’s big year came with warning signs of a possible slowdown</title>
+    <link>https://jebat.online/news/ai/physical-ai-s-big-year-came-with-warning-signs-of-a-possible.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/physical-ai-s-big-year-came-with-warning-signs-of-a-possible.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 12:00:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count</title>
+    <link>https://jebat.online/news/news/ai-powered-autonomous-pentesting-in-2027-why-proof-of-exploi.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/ai-powered-autonomous-pentesting-in-2027-why-proof-of-exploi.html</guid>
+    <category>News</category>
+    <pubDate>Fri, 01 Jan 2027 11:30:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>ProjectDiscovery’s Own AI Agents Push Credential-Stealing Code Into Nuclei Templates</title>
+    <link>https://jebat.online/news/news/projectdiscovery-s-own-ai-agents-push-credential-stealing-co.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/projectdiscovery-s-own-ai-agents-push-credential-stealing-co.html</guid>
+    <category>News</category>
+    <pubDate>Fri, 01 Jan 2027 11:20:00 +0000</pubDate>
+    <description></description>
   </item>
   <item>
     <title>Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years</title>
@@ -34,14 +82,6 @@
     <guid isPermaLink="true">https://jebat.online/news/ai/openai-s-desktop-app-kept-sending-local-code-to-its-servers.html</guid>
     <category>AI</category>
     <pubDate>Fri, 01 Jan 2027 09:01:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Anthropic discloses a second Claude data leak involving fraud detection vendor Sift</title>
-    <link>https://jebat.online/news/ai/anthropic-discloses-a-second-claude-data-leak-involving-frau.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/anthropic-discloses-a-second-claude-data-leak-involving-frau.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 08:01:00 +0000</pubDate>
     <description></description>
   </item>
   <item>
@@ -77,28 +117,12 @@
     <description></description>
   </item>
   <item>
-    <title>Quoting Ben Collins</title>
-    <link>https://jebat.online/news/ai/quoting-ben-collins.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/quoting-ben-collins.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 01:39:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
     <title>unkernel</title>
     <link>https://jebat.online/news/ai/unkernel.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ai/unkernel.html</guid>
     <category>AI</category>
     <pubDate>Thu, 31 Dec 2026 23:47:00 +0000</pubDate>
     <description>unkernel launches as a real Linux kernel compiled to WebAssembly.</description>
-  </item>
-  <item>
-    <title>Grok 5 and River-1-Base</title>
-    <link>https://jebat.online/news/ai/grok-5-and-river-1-base.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/grok-5-and-river-1-base.html</guid>
-    <category>AI</category>
-    <pubDate>Thu, 31 Dec 2026 23:33:00 +0000</pubDate>
-    <description></description>
   </item>
   <item>
     <title>NSA names the crypto algos AI has weakened, ruins NYE plans everywhere</title>
@@ -125,28 +149,12 @@
     <description></description>
   </item>
   <item>
-    <title>ZeroTier Discloses Breach Linked to Suspected Zero-Day, Urges Users to Recreate Networks</title>
-    <link>https://jebat.online/news/news/zerotier-discloses-breach-linked-to-suspected-zero-day-urges.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/zerotier-discloses-breach-linked-to-suspected-zero-day-urges.html</guid>
-    <category>News</category>
-    <pubDate>Thu, 31 Dec 2026 15:17:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
     <title>Smart Contracts, Smarter Malware: Unmasking On-Chain Command-and-Control Campaigns</title>
     <link>https://jebat.online/news/tools/smart-contracts-smarter-malware-unmasking-on-chain-command-a.html</link>
     <guid isPermaLink="true">https://jebat.online/news/tools/smart-contracts-smarter-malware-unmasking-on-chain-command-a.html</guid>
     <category>Tools</category>
     <pubDate>Thu, 31 Dec 2026 15:00:00 +0000</pubDate>
     <description></description>
-  </item>
-  <item>
-    <title>Your Quote-to-Cash System Is the Worst Place to Learn Agentic AI Security</title>
-    <link>https://jebat.online/news/news/your-quote-to-cash-system-is-the-worst-place-to-learn-agenti.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/your-quote-to-cash-system-is-the-worst-place-to-learn-agenti.html</guid>
-    <category>News</category>
-    <pubDate>Thu, 31 Dec 2026 14:30:00 +0000</pubDate>
-    <description>The article suggests using agentic AI security learning outside of quote-to-cash systems.</description>
   </item>
   <item>
     <title>SANS Wouldn&#x27;t Fire Me, So I Fired Myself</title>
@@ -250,7 +258,7 @@
     <guid isPermaLink="true">https://jebat.online/news/ai/a-guide-to-congress-big-plans-for-big-tech.html</guid>
     <category>AI</category>
     <pubDate>Tue, 29 Dec 2026 14:17:00 +0000</pubDate>
-    <description></description>
+    <description>Democrats plan to regulate Big Tech and AI following midterm victories in upcoming Congress session.</description>
   </item>
   <item>
     <title>Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary]</title>
@@ -298,7 +306,7 @@
     <guid isPermaLink="true">https://jebat.online/news/ai/2026-was-the-year-that-ai-changed-security-forever.html</guid>
     <category>AI</category>
     <pubDate>Mon, 28 Dec 2026 13:00:00 +0000</pubDate>
-    <description></description>
+    <description>AI significantly transformed security practices in 2026.</description>
   </item>
   <item>
     <title>Meeting the Moment: Building a Future Without Mass Surveillance</title>
@@ -314,14 +322,6 @@
     <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-5-0-1-released.html</guid>
     <category>Hands-on</category>
     <pubDate>Sun, 27 Dec 2026 09:37:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Meeting the Moment: Reclaiming Control of Your Data</title>
-    <link>https://jebat.online/news/ideas/meeting-the-moment-reclaiming-control-of-your-data.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ideas/meeting-the-moment-reclaiming-control-of-your-data.html</guid>
-    <category>Ideas</category>
-    <pubDate>Sat, 26 Dec 2026 13:46:00 +0000</pubDate>
     <description></description>
   </item>
 </channel></rss>

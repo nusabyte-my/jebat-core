@@ -3,7 +3,7 @@
   <title>JEBAT news: News</title>
   <link>https://jebat.online/news/news/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Fri, 01 Jan 2027 11:21:56 +0000</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 16:07:59 +0000</lastBuildDate>
   <item>
     <title>[VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats</title>
     <link>https://jebat.online/news/news/virtual-event-know-your-attack-surface-getting-ahead-of-cybe.html</link>
@@ -11,6 +11,22 @@
     <category>News</category>
     <pubDate>Tue, 09 Feb 2027 16:00:00 +0000</pubDate>
     <description>A virtual event on cybersecurity was held to discuss attack surface awareness.</description>
+  </item>
+  <item>
+    <title>AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count</title>
+    <link>https://jebat.online/news/news/ai-powered-autonomous-pentesting-in-2027-why-proof-of-exploi.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/ai-powered-autonomous-pentesting-in-2027-why-proof-of-exploi.html</guid>
+    <category>News</category>
+    <pubDate>Fri, 01 Jan 2027 11:30:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>ProjectDiscovery’s Own AI Agents Push Credential-Stealing Code Into Nuclei Templates</title>
+    <link>https://jebat.online/news/news/projectdiscovery-s-own-ai-agents-push-credential-stealing-co.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/projectdiscovery-s-own-ai-agents-push-credential-stealing-co.html</guid>
+    <category>News</category>
+    <pubDate>Fri, 01 Jan 2027 11:20:00 +0000</pubDate>
+    <description></description>
   </item>
   <item>
     <title>Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years</title>
@@ -67,21 +83,5 @@
     <category>News</category>
     <pubDate>Thu, 31 Dec 2026 17:03:00 +0000</pubDate>
     <description></description>
-  </item>
-  <item>
-    <title>ZeroTier Discloses Breach Linked to Suspected Zero-Day, Urges Users to Recreate Networks</title>
-    <link>https://jebat.online/news/news/zerotier-discloses-breach-linked-to-suspected-zero-day-urges.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/zerotier-discloses-breach-linked-to-suspected-zero-day-urges.html</guid>
-    <category>News</category>
-    <pubDate>Thu, 31 Dec 2026 15:17:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Your Quote-to-Cash System Is the Worst Place to Learn Agentic AI Security</title>
-    <link>https://jebat.online/news/news/your-quote-to-cash-system-is-the-worst-place-to-learn-agenti.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/your-quote-to-cash-system-is-the-worst-place-to-learn-agenti.html</guid>
-    <category>News</category>
-    <pubDate>Thu, 31 Dec 2026 14:30:00 +0000</pubDate>
-    <description>The article suggests using agentic AI security learning outside of quote-to-cash systems.</description>
   </item>
 </channel></rss>
