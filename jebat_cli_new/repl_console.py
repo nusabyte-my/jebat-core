@@ -2042,6 +2042,12 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                 continue
             prompt = approved
 
+        # Auto-swarm hint (Kiro-style nudge, never automatic): a long prompt
+        # that looks like several independent subtasks suggests /swarm.
+        if len(prompt.split()) >= 40 and (" and " in prompt.lower() or ";" in prompt) \
+                and not prompt.lstrip().startswith("/"):
+            cprint(f"  {C.DIM}This looks like several subtasks — /swarm {prompt[:60]}… can fan it out in parallel.{C.RESET}")
+
         start_time = time.time()
         agent._turn_started = start_time
         busy["busy"] = True

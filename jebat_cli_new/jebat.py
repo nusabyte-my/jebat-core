@@ -3061,8 +3061,13 @@ class AutoOrchestrator:
     def __init__(self, agent_factory):
         self.agent_factory = agent_factory
 
-    def run(self, task):
-        """Auto-orchestrate: analyze, split, classify, execute."""
+    def run(self, task, parallel: bool = False, budget: int = 0):
+        """Auto-orchestrate: analyze, split, classify, execute.
+
+        ``parallel=True`` launches each classified subtask as its own
+        background agent process via ``swarm.SwarmRun`` and prints the board
+        while they run; independent subtasks no longer block each other.
+        """
         # Analyze codebase
         info = _analyze_codebase(".")
         lang_summary = ", ".join(f"{ext}:{count}" for ext, count in sorted(info["languages"].items(), key=lambda x: -x[1])[:5])
@@ -3075,6 +3080,16 @@ class AutoOrchestrator:
         # Split task
         subtasks = _split_task_into_subtasks(task)
         print(f"  {C.CYAN}║{C.RESET} Split into {len(subtasks)} subtask{'s' if len(subtasks) != 1 else ''}")
+
+        if parallel:
+            from jebat_cli_new import swarm as _swarm
+
+            run = _swarm.SwarmRun(budget_tokens=budget, label=(task or "swarm")[:24])
+            run.launch(subtasks)
+            _swarm.set_current(run)
+            print(f"  {C.CYAN}║{C.RESET} Parallel swarm started — /swarm status to watch, /stop to cancel")
+            print(run.board())
+            return run
 
         # Classify and execute each
         results = []

@@ -123,6 +123,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "command": {"type": "string", "description": "Shell command to execute"},
                 "timeout": {"type": "integer", "description": "Max seconds", "default": 120},
                 "workdir": {"type": "string", "description": "Working directory"},
+                "pty": {"type": "boolean", "description": "Run under a pty for interactive programs"},
             },
             "required": ["command"],
         },
@@ -420,8 +421,9 @@ def handle_job_start(args: Dict[str, Any]) -> str:
     command = str(args.get("command", "")).strip()
     if not command:
         return "Error: job_start needs a command."
-    job_id = jobs.start(command, workdir=args.get("workdir") or None)
-    return f"Started {job_id}: {command[:80]}\nUse job_output('{job_id}') to read it, job_stop('{job_id}') to stop it."
+    job_id = jobs.start(command, workdir=args.get("workdir") or None, pty=bool(args.get("pty")))
+    mode = " (pty)" if args.get("pty") else ""
+    return f"Started {job_id}{mode}: {command[:80]}\nUse job_output('{job_id}') to read it, job_stop('{job_id}') to stop it."
 
 
 def handle_job_output(args: Dict[str, Any]) -> str:
@@ -442,11 +444,19 @@ def handle_job_list(args: Dict[str, Any]) -> str:
     return jobs.list_jobs()
 
 
+def handle_job_write(args: Dict[str, Any]) -> str:
+    """Send text to a pty job's stdin (interactive REPLs, prompts)."""
+    from jebat_cli_new import jobs
+
+    return jobs.write_stdin(str(args.get("id", "")), str(args.get("text", "")))
+
+
 HANDLERS.update({
     "job_start": handle_job_start,
     "job_output": handle_job_output,
     "job_stop": handle_job_stop,
     "job_list": handle_job_list,
+    "job_write": handle_job_write,
 })
 
 
@@ -482,6 +492,7 @@ TOOL_DEFINITIONS.extend([
             "properties": {
                 "command": {"type": "string", "description": "Shell command to run"},
                 "workdir": {"type": "string", "description": "Working directory"},
+                "pty": {"type": "boolean", "description": "Run under a pty for interactive programs"},
             },
             "required": ["command"],
         },
@@ -495,6 +506,18 @@ TOOL_DEFINITIONS.extend([
         "name": "job_stop",
         "description": "Stop a running background job and its child processes.",
         "parameters": _JOB_ID_PARAMS,
+    },
+    {
+        "name": "job_write",
+        "description": "Type into a pty background job's stdin (append \\n yourself).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "string", "description": "Job id from job_start"},
+                "text": {"type": "string", "description": "Text to send"},
+            },
+            "required": ["id", "text"],
+        },
     },
     {
         "name": "job_list",
