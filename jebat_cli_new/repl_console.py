@@ -1209,6 +1209,208 @@ def _cmd_search(st: "ReplState") -> str | None:
     return None
 
 
+def _quick_tool(name: str, args: dict, yolo: bool) -> str:
+    """Run one shared tool from a quick menu; never raises."""
+    from jebat_cli_new.tool_bridge import execute_shared_tool
+
+    try:
+        return execute_shared_tool(name, args, yolo=yolo)
+    except Exception as exc:  # the menu must not crash the REPL
+        return f"{type(exc).__name__}: {exc}"
+
+
+def _studio_help() -> None:
+    cprint(f"  {C.NEON_CYAN}{C.BOLD}🎮 Game Studio quick menu{C.RESET}")
+    rows = [
+        ("/studio build <prompt> [out]",   "prompt → GameSpec → project → headless playtest (Phaser) or structural check (Godot)"),
+        ("/studio spec <prompt>",          "compile a prompt to a validated GameSpec only"),
+        ("/studio ideas <prompt>",         "N seeded game ideas to pick from"),
+        ("/studio character <prompt>",     "seeded character spec"),
+        ("/studio npc <prompt>",           "seeded NPC spec (ticks)"),
+        ("/studio balance <prompt>",       "seeded progression simulation"),
+        ("/studio audit <prompt>",         "design audit of a GameSpec (contrast, palette, rules)"),
+        ("/studio godot <prompt> <out>",   "write a Godot project"),
+        ("/studio export <dir> <out>",     "audit + hash + release archive"),
+        ("/studio playtest <dir>",         "replay a built web project's logic.js headlessly"),
+        ("/studio tools",                  "list the game_* shared tools"),
+    ]
+    for cmd, desc in rows:
+        cprint(f"    {C.NEON_CYAN}{cmd:34s}{C.RESET} {C.TEXT_DIM}{desc}{C.RESET}")
+    cprint(f"  {C.DIM}Also: game_build, game_spec, game_character, game_npc, game_balance, game_design_audit, game_playtest tools{C.RESET}")
+    cprint(f"  {C.DIM}Engines: phaser (default) · godot   ·   prompt to project is deterministic — same prompt, same output{C.RESET}")
+
+
+def _cmd_studio(st: "ReplState") -> str | None:
+    """/studio [build|spec|ideas|character|npc|balance|audit|godot|export|playtest|tools] ... — game dev tooling."""
+    arg = (st.arg or "").strip()
+    parts = arg.split(None, 1)
+    verb = parts[0].lower() if parts else ""
+    rest = parts[1].strip() if len(parts) > 1 else ""
+
+    def need(text: str, usage: str) -> bool:
+        if text:
+            return True
+        cprint(f"  {C.YELLOW}Usage: /studio {usage}{C.RESET}")
+        return False
+
+    if verb == "tools":
+        from jebat_cli_new.tool_bridge import shared_tool_definitions
+
+        rows = [d for d in shared_tool_definitions() if d["name"].startswith("game_")]
+        for row in rows:
+            cprint(f"  {C.NEON_CYAN}{row['name']:24s}{C.RESET} {C.DIM}{row['description']}{C.RESET}")
+        if not rows:
+            cprint(f"  {C.DIM}No game_* tools loaded.{C.RESET}")
+        return None
+    if verb == "build":
+        if not need(rest, "build <prompt> [out_dir]"):
+            return None
+        prompt, _, out_dir = rest.rpartition(" ") if " " in rest else (rest, "", "")
+        if not out_dir or " " in out_dir or out_dir.startswith("-"):
+            prompt, out_dir = rest, "game-out"
+        cprint(f"  {C.CYAN}🎮 building GameSpec → project → playtest{C.RESET}")
+        _print_answer(_quick_tool("game_build", {"prompt": prompt, "out_dir": out_dir}, st.agent.yolo))
+        return None
+    if verb == "spec":
+        if not need(rest, "spec <prompt>"):
+            return None
+        _print_answer(_quick_tool("game_spec", {"prompt": rest}, st.agent.yolo))
+        return None
+    if verb == "ideas":
+        if not need(rest, "ideas <prompt>"):
+            return None
+        try:
+            from jebat.features.game_studio.ideation import ideas
+
+            for i, idea in enumerate(ideas(rest, n=5), 1):
+                cprint(f"  {C.NEON_CYAN}{i}.{C.RESET} {getattr(idea, 'title', idea)} — {getattr(idea, 'hook', '')}")
+        except Exception as exc:
+            cprint(f"  {C.RED}{type(exc).__name__}: {exc}{C.RESET}")
+        return None
+    if verb == "character":
+        if not need(rest, "character <prompt>"):
+            return None
+        _print_answer(_quick_tool("game_character", {"prompt": rest}, st.agent.yolo))
+        return None
+    if verb == "npc":
+        if not need(rest, "npc <prompt>"):
+            return None
+        _print_answer(_quick_tool("game_npc", {"prompt": rest}, st.agent.yolo))
+        return None
+    if verb == "balance":
+        if not need(rest, "balance <prompt>"):
+            return None
+        _print_answer(_quick_tool("game_balance", {"prompt": rest}, st.agent.yolo))
+        return None
+    if verb == "audit":
+        if not need(rest, "audit <prompt>"):
+            return None
+        _print_answer(_quick_tool("game_design_audit", {"prompt": rest}, st.agent.yolo))
+        return None
+    if verb in ("godot", "export", "playtest"):
+        if not need(rest, f"{verb} {('<prompt> <out_dir>' if verb == 'godot' else '<dir> [out_dir]')}"):
+            return None
+        if verb == "playtest":
+            _print_answer(_quick_tool("game_playtest", {"out_dir": rest}, st.agent.yolo))
+            return None
+        if verb == "godot":
+            prompt, _, out_dir = rest.rpartition(" ") if " " in rest else (rest, "", "")
+            if not out_dir or " " in out_dir:
+                prompt, out_dir = rest, "godot-out"
+            try:
+                from jebat.features.game_studio.godot import build_godot_project, write_godot_project
+                from jebat.features.game_studio.spec import compile_spec
+
+                spec = compile_spec(prompt, engine="godot")
+                path = write_godot_project(spec, out_dir)
+                cprint(f"  {C.GREEN}✓{C.RESET} Godot project → {path}")
+            except Exception as exc:
+                cprint(f"  {C.RED}{type(exc).__name__}: {exc}{C.RESET}")
+            return None
+        # export <dir> <out_dir>: audit + hash + release archive
+        src, _, out = rest.rpartition(" ") if " " in rest else (rest, "", "")
+        if not out:
+            src, out = rest, "dist"
+        try:
+            from jebat.features.game_studio.export import export_project
+            from jebat.features.game_studio.spec import compile_spec
+
+            spec = compile_spec(src or "export")
+            release = export_project(spec, src, out)
+            cprint(f"  {C.GREEN}✓{C.RESET} release: {getattr(release, 'path', release)}")
+            cprint(f"  {C.DIM}files: {len(getattr(release, 'files', []) or [])}{C.RESET}")
+        except Exception as exc:
+            cprint(f"  {C.RED}{type(exc).__name__}: {exc}{C.RESET}")
+        return None
+    _studio_help()
+    return None
+
+
+def _cmd_cyber(st: "ReplState") -> str | None:
+    """/cyber [scan|orchestrate|subs|dns|headers|ssl|cve|secrets|sbom|shodan|breach] <target> — cybersecurity toolkit."""
+    arg = (st.arg or "").strip()
+    parts = arg.split(None, 1)
+    verb = parts[0].lower() if parts else ""
+    rest = parts[1].strip() if len(parts) > 1 else ""
+    map_args = {
+        "scan": ("pentest_scan", {"target": rest}),
+        "orchestrate": ("pentest_orchestrate", {"target": rest}),
+        "subs": ("pentest_subdomain_enum", {"domain": rest}),
+        "dns": ("pentest_dns_recon", {"domain": rest}),
+        "headers": ("pentest_header_check", {"url": rest}),
+        "ssl": ("pentest_ssl_check", {"domain": rest}),
+        "cve": ("pentest_cve_search", {"keyword": rest}),
+        "secrets": ("pentest_secrets", {"path": rest or "."}),
+        "sbom": ("pentest_sbom_vulns", {"path": rest or "."}),
+        "shodan": ("pentest_shodan", {"ip": rest}),
+        "breach": ("pentest_breach_check", {"email": rest}),
+    }
+    if verb in map_args:
+        tool, args = map_args[verb]
+        if not rest and verb not in ("secrets", "sbom"):
+            cprint(f"  {C.YELLOW}Usage: /cyber {verb} <target>{C.RESET}")
+            return None
+        cprint(f"  {C.RED}🛡️ cyber {verb}{C.RESET} {rest[:60]}")
+        _print_answer(_quick_tool(tool, args, st.agent.yolo))
+        return None
+    cprint(f"  {C.RED}{C.BOLD}🛡️ Cybersecurity quick menu{C.RESET}")
+    rows = [
+        ("/cyber scan <target>",        "pentest_scan — assess a target (confirm-gated)"),
+        ("/cyber orchestrate <target>", "pentest_orchestrate — full assessment pipeline"),
+        ("/cyber subs <domain>",        "subdomain enumeration"),
+        ("/cyber dns <domain>",         "DNS reconnaissance"),
+        ("/cyber headers <url>",        "HTTP header security check"),
+        ("/cyber ssl <domain>",         "TLS/SSL certificate check"),
+        ("/cyber cve <keyword>",        "CVE search"),
+        ("/cyber secrets [path]",       "scan a tree for committed secrets"),
+        ("/cyber sbom [path]",          "dependency/SBOM vulnerability scan"),
+        ("/cyber shodan <ip>",          "Shodan host lookup"),
+        ("/cyber breach <email>",       "breach lookup"),
+    ]
+    for cmd, desc in rows:
+        cprint(f"    {C.NEON_CYAN}{cmd:30s}{C.RESET} {C.TEXT_DIM}{desc}{C.RESET}")
+    cprint(f"  {C.DIM}Offline checks: /scan <path> · /audit [path] · /ports [host] · /pentest checklist{C.RESET}")
+    return None
+
+
+def _cmd_menu(st: "ReplState") -> str | None:
+    """/menu — one quick menu for studio, cyber, swarm, memory and session."""
+    cprint(f"  {C.NEON_CYAN}{C.BOLD}🧭 Quick menu{C.RESET}")
+    sections = [
+        ("Game dev tooling", ["/studio build <prompt>", "/studio spec <prompt>", "/studio ideas <prompt>", "/studio godot <prompt> <out>", "/studio export <dir>", "/studio playtest <dir>", "/studio tools"]),
+        ("Cybersecurity",    ["/cyber", "/cyber scan <target>", "/cyber subs <domain>", "/cyber cve <keyword>", "/cyber secrets", "/scan <path>", "/audit [path]", "/ports [host]"]),
+        ("Agents & Swarm",   ["/swarm <task> --budget 50k", "/swarm board", "/stop [id]", "/delegate <agent>:<task>"]),
+        ("Context & Memory", ["/context", "/compact [focus]", "/remember <fact>", "/memory", "/recall <query>"]),
+        ("Session & Tools",  ["/tool call <name> --args '{...}'", "/tool list", "/checkpoint", "/rollback", "/export-md", "/sessions"]),
+        ("More",             ["/help — full command list", "/status", "/pentest — checklist"]),
+    ]
+    for title, rows in sections:
+        cprint(f"  {C.NEON_PURPLE}{C.BOLD}{title}{C.RESET}")
+        for cmd in rows:
+            cprint(f"    {C.NEON_CYAN}{cmd}{C.RESET}")
+    return None
+
+
 def _cmd_pentest(st: "ReplState") -> str | None:
     """/pentest"""
     cprint(f"  {C.RED}🏴 Penetration Testing Checklist:{C.RESET}")
@@ -1556,6 +1758,9 @@ _DISPATCH = {
     '/mode': _cmd_mode,
     '/model': _cmd_model,
     '/pentest': _cmd_pentest,
+    '/studio': _cmd_studio,
+    '/cyber': _cmd_cyber,
+    '/menu': _cmd_menu,
     '/ping': _cmd_ping,
     '/plan': _cmd_plan,
     '/ports': _cmd_ports,
