@@ -156,6 +156,28 @@ wget.*\|\s*(sh|bash)  curl.*\|\s*(sh|bash)  sudo\s+rm</code></pre>
       </div>
     </section>
 
+    <section class="buf" id="cli" data-file="cli.md" aria-labelledby="cli-title">
+      <div class="md">
+        <h2 id="cli-title"><span class="mk" aria-hidden="true">##</span>The CLI, in nine lines.</h2>
+        <p>One binary, one daemon, one command. <code>jebat</code> alone opens the REPL; <code>/</code> lists every command, <code>@</code> attaches a file, <code>!</code> runs a shell command into the conversation.</p>
+        <div class="fence">
+          <div class="fence-head" aria-hidden="true"><span>```bash</span></div>
+<pre><code>jebat quickstart           guided first run: provider, model, profile, prompt
+jebat                      REPL — / for commands, @FILE, !CMD
+jebat chat "..."           one-shot answer and exit
+jebat c "..."              aliases: c chat, s status, w workbench, d doctor, q quickstart
+jebat /context             what fills the window: rules, memory, skills, history, tools
+jebat /remember project the API lives in /srv/rog
+jebat /swarm "a; b; c" --budget 50k   parallel background agents + live board
+jebat pair --tailscale     single-use WebUI URL for any device on your tailnet
+jebat service install --start         keep the WebUI alive as a systemd user unit</code></pre>
+          <div class="fence-tail" aria-hidden="true"><span>```</span></div>
+        </div>
+        <p>While a turn runs the prompt stays alive: <code>Enter</code> queues the next message, <code>Esc</code> interrupts. Context compacts itself at 80% of the model window, keeps the last 15k tokens, and re-reads <code>AGENTS.md</code> and <code>MEMORY.md</code> afterwards. <code>/remember</code> writes the four memory types into <code>MEMORY.md</code>; <code>/memory</code> shows the file and recall stats.</p>
+        <p class="meta">In the REPL: <code>/help</code> · <code>/context</code> · <code>/compact [focus]</code> · <code>/remember</code> · <code>/swarm</code> · <code>/stop</code> · <code>/safety</code> · <code>Ctrl+O</code> tool cards · status row shows the active tool and its progress.</p>
+      </div>
+    </section>
+
     <section class="buf" id="install" data-file="install.md" aria-labelledby="install-title">
       <div class="md">
         <h2 id="install-title"><span class="mk" aria-hidden="true">##</span>Read the installer before you run it.</h2>
@@ -192,6 +214,7 @@ jebat service status</code></pre>
     <section class="buf" id="faq" data-file="faq.md" aria-labelledby="faq-title">
       <div class="md">
         <h2 id="faq-title"><span class="mk" aria-hidden="true">##</span>Questions.</h2>
+        <details class="fold"><summary>What is new in the CLI?</summary><p>An omnipresent prompt while a turn runs (queue or interrupt), a live status row with tool progress, <code>/context</code> token breakdowns, percent-based auto-compaction that re-reads <code>AGENTS.md</code> and <code>MEMORY.md</code>, <code>/remember</code> into <code>MEMORY.md</code>, and <code>/swarm</code> — parallel background agents with a live board and a token budget. <code>jebat quickstart</code> walks the first run.</p></details>
         <details class="fold"><summary>What licence is JEBAT under?</summary><p>MIT. The source is on <a href="https://github.com/nusabyte-my/jebat-core">GitHub</a>.</p></details>
         <details class="fold"><summary>Does it need a cloud model?</summary><p>No. Setup accepts a local endpoint such as llama.cpp or Ollama, or an API key for a cloud provider you choose.</p></details>
         <details class="fold"><summary>Which agent CLIs can it hand work to?</summary><p>The code agent can delegate to <code>claude</code>, <code>codex</code>, <code>gemini</code>, <code>opencode</code>, <code>kilo</code>, <code>qwen</code> and <code>pi</code> when they are installed. A delegated CLI runs with its own permission settings. The gate on this page covers JEBAT's own agent loop.</p></details>

@@ -16,7 +16,8 @@ JEBAT is a self-hosted agent workstation: it runs the labs' real agent CLIs (Cla
 
 ```bash
 # Zero-install via npm launcher (first run bootstraps the Python core)
-npx @nusabyte/jebat provider add      # configure a provider once
+npx @nusabyte/jebat quickstart       # guided first-run: provider, model, profile, prompt
+npx @nusabyte/jebat provider add     # configure a provider once
 npx @nusabyte/jebat repl             # interactive console
 npx @nusabyte/jebat chat "hello"     # one-shot
 npx @nusabyte/jebat agent "audit all API endpoints in src/services"
@@ -33,28 +34,68 @@ npx @nusabyte/jebat webui            # WebUI at http://127.0.0.1:8787/webui/
 git clone https://github.com/nusabyte-my/jebat-core.git
 cd jebat-core
 bash install.sh
-jebat repl
+jebat quickstart
 ```
 
 The installer provisions Python, a venv and the `jebat` launcher in `~/.local` (no sudo). Profiles: `--cli`, `--desktop`, `--mcp`, `--all`, `--no-inference`, `--yes --quiet` for CI, and `--print-mcp-config=<ide>` to emit an IDE config without installing.
+
+## The CLI in 30 seconds
+
+```bash
+jebat                                  # REPL — same as `jebat repl`
+jebat c "refactor the parser"          # aliases: c chat, s status, w workbench, d doctor, q quickstart
+jebat quickstart                       # where everything is, and the exact command for each gap
+```
+
+Inside the REPL:
+
+| Action | How |
+|---|---|
+| Commands | `/` then Tab — grouped `/help` by category (Core, Session, Tools, Agent, Memory, Security) |
+| Files in context | `@path` inserts the file; `@dir` the listing |
+| Shell into context | `!` prefix |
+| Tool cards | `Ctrl+O` opens the tool call log while typing |
+| Live status | bottom row: model, mode, git, context, tool progress (`terminal [██████░░░░] 6/10`), cost |
+| While a turn runs | keep typing: Enter queues the next message, Esc interrupts (the prompt is alive) |
+| Context check | `/context` — token breakdown of system prompt, `AGENTS.md`, `MEMORY.md`, skills, history, tools, window % |
+| Compaction | auto at 80% of the model window, keeping the last 15k tokens; `/compact [focus]` compacts now and re-reads `AGENTS.md`/`MEMORY.md` |
+| Memory | `/remember [user\|feedback\|project\|reference] <fact>` writes `MEMORY.md`; `/memory` shows the file and recall stats; `/recall <query>` searches memory |
+| Parallel work | `/swarm <task> [--budget 50k] [--parallel]` fans subtasks into background agent jobs; `/swarm status` shows the board; `/stop [id]` cancels |
+| Background jobs | `job_start(command, pty=True)` for interactive programs, `job_write(id, text)` to type into them, `job_output`, `job_stop`, `job_list` |
+| Safety | `/safety auto\|confirm\|dangerous`; confirm and dangerous calls wait for an approver; nobody there means refused |
+| Delegate | `/delegate ...` to claude/codex/gemini/opencode/kilo/qwen/pi when installed |
+
+The auto-orchestrator (`/swarm`, `AutoOrchestrator.run(..., parallel=True)`) splits a task into subtasks and runs each as its own background agent job on the same job runner — same board, same budget, same stop button.
+
+## Remote work
+
+Run the WebUI from any device on your tailnet:
+
+```bash
+jebat service install --start     # systemd --user unit, bound to 127.0.0.1
+jebat pair --tailscale            # prints a single-use https://<magicdns>/webui/?pair=<code>
+jebat service status              # check unit state and the URL
+```
+
+The pairing code expires in five minutes, is consumed once, and is exchanged for the server key in the browser (kept in `sessionStorage`, never in a URL). Remote access is Tailscale Serve or an SSH tunnel — never a public Funnel. Runbook: [docs/REMOTE-WORK.md](docs/REMOTE-WORK.md).
 
 ## What It Does
 
 | Capability | Detail |
 |---|---|
-| **Safety** | Three tiers -- `auto` runs, `confirm` asks, `dangerous` refuses -- enforced at the MCP gate and the CLI |
-| **Ledger** | Every tool call recorded in a hash-chained, tamper-evident ledger you can inspect and verify |
+| **Safety** | Three tiers -- `auto` runs, `confirm` asks, `dangerous` refuses -- enforced at the MCP gate and the CLI; a thread's tool policy is enforced on the chat path (`TOOL_DENIED[...]`) |
+| **Ledger** | Every tool call recorded in a hash-chained, tamper-evident ledger you can inspect and verify (`/webui/governance` walks the chain) |
 | **One REPL** | `jebat repl` -- agent loop + shell; slash commands are a registry, not hardcoded |
 | **Agentix** | Solution lifecycle: `create` -> `build` -> `eval` -> `deploy` -> `run`, with teams and parallel runs |
 | **MCP both ways** | The server exposes every registered tool over stdio or stateless Streamable HTTP (`/mcp`); the client calls other MCP servers as native tools |
-| **Memory** | 6-type eternal memory (working, episodic, semantic, procedural, emotional, prospective), heat-scored, in your own SQLite |
+| **Memory** | 6-type eternal memory (working, episodic, semantic, procedural, emotional, prospective), heat-scored, in your own SQLite; auto-compaction with 80% threshold and rules reload |
 | **autoMimpi / SelfLearn** | Dream-cycle consolidation of session traces; per-project adaptation without cross-contamination |
 | **Providers** | OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama, llama.cpp, 9Router, and custom OpenAI-compatible backends, with explicit key resolution (`key` / `env` / `store`) |
 | **Air-gap** | Local models, self-hosted deploy (local, Docker, VPS), E2EE gateway holding the keys |
 | **Domain suites** | Game Studio (`game_build`, `game_playtest`, `game_balance`, `game_spec`, `game_design_audit`), Design (`design_antislop_check`, `design_visual_critique`, `design_visual_qa`) and Cybersecurity (`pentest_scan`, `pentest_orchestrate`, `sec_scan`, `sec_sbom`) as first-class tools |
 | **Workbench** | Parallel git worktrees per task, a rebase-and-verify merge queue, shared sessions and bots |
 | **Harness** | Governed autonomy loop with least-privilege roles, machine-verifiable gates and the hash-chained ledger; its WebUI at `/nv/` (`jebat harness serve`) |
-| **WebUI** | Next.js dashboard (`webui/`) plus the harness UI |
+| **WebUI** | FastAPI dashboard with threads, workspace diff/commit/PR/rollback, approval inbox (MCP gates + pentest queue + Telegram/WhatsApp/ntfy/webhook relay), live SSE, project bundles, host registry, governance ledger |
 
 ## MCP
 
@@ -67,7 +108,7 @@ jebat mcp serve --transport stdio     # serve for an IDE
 JEBAT_MCP_TOOLS_ALLOW=file_read,grep jebat mcp serve --transport stdio  # narrow the allowlist
 ```
 
-A `tools/call` walks one governed path: allowlist -> gate (`safety_tier`) -> execution -> hash-chained ledger. Confirm and dangerous tools return `approval_required` with the exact arguments instead of running. For a remote deployment, put authentication in front of the HTTP transport (`JEBAT_API_KEY`) and never expose it unauthenticated.
+A `tools/call` walks one governed path: allowlist -> gate (`safety_tier`) -> execution -> hash-chained ledger. Confirm and dangerous tools return `approval_required` with the exact arguments instead of running; the same call is registered in the WebUI approvals inbox (one record per tool+arguments digest), and approving that exact call lets the retry through. Subscriptions (`resources/subscribe`), request cancellation (`notifications/cancelled`) and `completion/complete` are implemented. For a remote deployment, put authentication in front of the HTTP transport (`JEBAT_API_KEY`) and never expose it unauthenticated.
 
 Full setup: [MCP.md](MCP.md) and [WORKSTATION_MCP_GUIDE.md](WORKSTATION_MCP_GUIDE.md).
 
@@ -76,6 +117,7 @@ Full setup: [MCP.md](MCP.md) and [WORKSTATION_MCP_GUIDE.md](WORKSTATION_MCP_GUID
 ```bash
 jebat repl                          # interactive console (/ for the palette)
 jebat chat "..." | code "..." | agent "..."
+jebat quickstart                    # guided first run
 jebat workflow list                 # 9 operator playbooks
 jebat learning analyze|advise|dream|status|search|feedback
 jebat wiki list|search|show
@@ -85,11 +127,11 @@ jebat workbench --help              # parallel worktrees and the merge queue
 jebat harness serve                 # governed autonomy loop, /nv/ WebUI
 jebat provider add|list             # provider configuration
 jebat mcp serve|pair|ide-config
+jebat pair --tailscale              # remote WebUI pairing
+jebat service install --start       # systemd --user WebUI unit
 jebat config import -s omp|opencode|claude
 jebat doctor                        # registry/build/budget checks
 ```
-
-The REPL is the primary surface: `/help`, `/tool list`, `/resume <id>`, `/compact`, `/safety auto|confirm|dangerous`, `@FILE` to attach, `!COMMAND` to run a shell command into context.
 
 ## Configuration
 
@@ -129,34 +171,26 @@ jebat_cli_new/   the CLI entry point (`jebat`), Agentix and its specialist catal
 webui/           Next.js dashboard
 ```
 
-## Security
-
-- Three-tier tool classification (`auto` / `confirm` / `dangerous`), enforced at the MCP gate.
-- Allowlist (`JEBAT_MCP_TOOLS_ALLOW`) plus named packs/profiles (`--pack`, `--profile readonly|assessor|full`).
-- Hash-chained, append-only evidence ledger; every call recorded.
-- Path containment on file resources; SSRF validation that re-resolves DNS per hop.
-- Authenticated HTTP MCP transport (timing-safe compare); IDE sampling content is size-capped and marked untrusted.
-- Per-call deadlines: a hung tool returns a structured `isError`, never wedges the IDE.
-
 ## Development
 
 ```bash
-.venv/bin/python -m pytest tests -q
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pytest tests/test_cli_quickwin.py -q
 ```
 
-Platform support: macOS, Linux, Windows (PowerShell/CMD/Git Bash), WSL2.
+Repository conventions, the plan index and the operating posture live in `AGENTS.md`, `BOOTSTRAP.md`, `MASTER_INDEX.md`, `DESIGN.md` and `docs/`.
 
 ## Documentation
 
-- [MCP.md](MCP.md) -- MCP integration and IDE setup
-- [WORKSTATION_MCP_GUIDE.md](WORKSTATION_MCP_GUIDE.md) -- workstation MCP guide
-- [docs/JEBAT_WORKFLOWS.md](docs/JEBAT_WORKFLOWS.md) -- operating workflows and the learning lifecycle
-- [docs/LLAMACPP_VPS_DEPLOYMENT.md](docs/LLAMACPP_VPS_DEPLOYMENT.md) -- inference deployment runbook
-- [jebat_cli_new/README.md](jebat_cli_new/README.md) -- CLI quick reference
-- [CHANGELOG.md](CHANGELOG.md) -- release notes
+- [docs/CLI_GUIDE.md](docs/CLI_GUIDE.md) — every subcommand and slash command
+- [docs/REMOTE-WORK.md](docs/REMOTE-WORK.md) — Tailscale pairing, mounts, unit files
+- [docs/WORKBENCH.md](docs/WORKBENCH.md) — parallel worktrees and the merge queue
+- [docs/HARNESS.md](docs/HARNESS.md) — governed autonomy loop
+- [docs/ARCHITECTURE-SECURITY.md](docs/ARCHITECTURE-SECURITY.md) — threat model and security boundaries
+- [docs/JEBAT_WORKFLOWS.md](docs/JEBAT_WORKFLOWS.md) — operator playbooks
+- [docs/plans/](docs/plans/) — shipped and open plans
 
 ## License
 
-MIT. Developed and maintained by **NusaByte IT Solutions** ([nusabyte-my](https://github.com/nusabyte-my)).
-
-🗡️ **JEBAT** -- *Because warriors remember everything that matters.*
+MIT — see [LICENSE](LICENSE).
