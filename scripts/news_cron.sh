@@ -23,7 +23,7 @@ fi
 # Bust the browser cache for news.json without a hand-bumped ?v=: stamp
 # index.html with the content hash of news.json and ship both in one commit.
 stamp=$(sha256sum assets/news.json | cut -c1-7)
-sed -i -E "s#(assets/news\.json\?v=)[0-9a-f]{7}#\1${stamp}#" index.html
+sed -i -E "s#(<meta name=\"jebat-news-v\" content=\")[0-9a-f]{7}\">#\1${stamp}\">#" index.html
 git add assets/news.json index.html
 git commit -q -m "chore(news): refresh intel feed $(date -u +%F)"
 
