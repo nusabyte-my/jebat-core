@@ -26,9 +26,18 @@
   };
 
   /* ---------- api ---------- */
+  // When the page is not served from the harness root (e.g. proxied under
+  // /nv/), the API lives under the same prefix so same-origin fetches reach
+  // the harness instead of whatever answers at the site root.
+  const BASE = (() => {
+    const p = location.pathname;
+    return p.endsWith("/nv/") || p === "/nv" ? "/nv" : "";
+  })();
+
   async function api(path, opts = {}) {
     const headers = { ...(opts.body ? { "Content-Type": "application/json" } : {}), ...(S.token ? { Authorization: `Bearer ${S.token}` } : {}) };
-    const res = await fetch(path, { ...opts, headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    const url = path.startsWith("/api/") ? BASE + path : path;
+    const res = await fetch(url, { ...opts, headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
     if (res.status === 401) { askToken(); throw new Error("unauthorized"); }
     let data = null;
     try { data = await res.json(); } catch { data = null; }
@@ -418,7 +427,7 @@
     let wait = 1000;
     for (;;) {
       try {
-        const res = await fetch("/api/events", { headers: S.token ? { Authorization: `Bearer ${S.token}` } : {} });
+        const res = await fetch(BASE + "/api/events", { headers: S.token ? { Authorization: `Bearer ${S.token}` } : {} });
         if (res.status === 401) { conn("down"); booted = false; askToken(); return; }
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
         wait = 1000; const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
