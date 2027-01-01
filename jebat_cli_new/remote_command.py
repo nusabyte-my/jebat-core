@@ -133,6 +133,8 @@ def service_command(args: list[str]) -> int:
 
     verb = args[0]
     rest = args[1:]
+    as_json = "--json" in rest
+    rest = [t for t in rest if t != "--json"]
 
     if verb == "install":
         port = DEFAULT_PORT
@@ -168,22 +170,47 @@ def service_command(args: list[str]) -> int:
         _systemctl("enable", SERVICE_NAME)
         if start:
             _systemctl("start", SERVICE_NAME)
+        linger_ok = _which("loginctl") and _run(
+            ["loginctl", "show-user", os.getenv("USER", "")], timeout=10).stdout.find("Linger=yes") != -1
+        if as_json:
+            from jebat_cli_new import cli_json
+
+            payload = {"ok": True, "unit": str(unit), "port": port, "started": bool(start),
+                       "linger": bool(linger_ok)}
+            if not linger_ok:
+                payload["fix"] = "loginctl enable-linger $USER"
+            return cli_json.emit(payload, as_json=True)
         print(f"  unit: {unit}")
         print(f"  port: 127.0.0.1:{port}")
         if start:
             print(f"  started: systemctl --user status {SERVICE_NAME}")
-        if not _which("loginctl") or _run(["loginctl", "show-user", os.getenv("USER", "")],
-                                          timeout=10).stdout.find("Linger=yes") == -1:
+        if not linger_ok:
             print("  note: run `loginctl enable-linger $USER` so the service survives logout")
         return 0
 
     if verb in ("start", "stop", "restart"):
         result = _systemctl(verb, SERVICE_NAME)
+        if as_json:
+            from jebat_cli_new import cli_json
+
+            if result.returncode == 0:
+                return cli_json.emit({"ok": True, "verb": verb, "unit": SERVICE_NAME}, as_json=True)
+            payload = cli_json.error("systemctl_failed", (result.stderr or result.stdout or f"{verb} failed").strip(),
+                                     fix=f"systemctl --user status {SERVICE_NAME}")
+            return cli_json.emit(payload, as_json=True)
         print((result.stdout or result.stderr or "").strip() or f"  {verb}: ok")
         return result.returncode
 
     if verb == "status":
         result = _systemctl("status", SERVICE_NAME, "--no-pager")
+        if as_json:
+            from jebat_cli_new import cli_json
+
+            if result.returncode == 0:
+                return cli_json.emit({"ok": True, "unit": SERVICE_NAME, "status": "active"}, as_json=True)
+            payload = cli_json.error("service_inactive", (result.stderr or result.stdout or "not running").strip()[:200],
+                                     fix="jebat service install --start")
+            return cli_json.emit(payload, as_json=True)
         print((result.stdout or result.stderr or "").strip())
         return result.returncode
 
@@ -316,6 +343,16 @@ def pair_command(args: list[str]) -> int:
         )
         return 0
 
+    as_json = "--json" in args
+
+    def _fail(code: str, message: str, fix: str | None = None) -> int:
+        if as_json:
+            from jebat_cli_new import cli_json
+
+            return cli_json.emit(cli_json.error(code, message, fix), as_json=True)
+        print(f"  {message}", file=sys.stderr)
+        return 2 if code.endswith("invalid") else 1
+
     port = DEFAULT_PORT
     serve_port = DEFAULT_SERVE_PORT
     ttl = DEFAULT_TTL
@@ -344,26 +381,23 @@ def pair_command(args: list[str]) -> int:
         elif token == "--json":
             as_json = True; i += 1
         else:
-            print(f"  unknown option: {token}", file=sys.stderr)
-            return 2
+            return _fail("unknown_option", f"unknown option: {token}", fix="jebat pair --help")
 
     key = ensure_api_key()
     if start:
         ok, note = _ensure_webui_running(port)
         if not ok:
-            print(f"  {note}", file=sys.stderr)
-            return 1
+            return _fail("webui_unreachable", note, fix=f"jebat webui {port}")
 
     host = ""
     if use_tailscale:
         host, error = _tailscale_self_dns()
         if not host:
-            print(f"  {error}", file=sys.stderr)
-            return 1
+            return _fail("tailscale_unavailable", error, fix="sudo tailscale up --ssh")
         ok, error = _tailscale_serve(port, serve_port)
         if not ok:
-            print(f"  tailscale serve failed: {error}", file=sys.stderr)
-            return 1
+            return _fail("tailscale_serve_failed", f"tailscale serve failed: {error}",
+                         fix=f"tailscale serve --bg --https={serve_port} localhost:{port}")
 
     from jebat.services.webui.pairing import create_pairing_code
 

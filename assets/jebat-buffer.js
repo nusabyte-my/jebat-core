@@ -946,10 +946,20 @@ initSatellite();
   const popup = document.getElementById("welcome-2027");
   if (!popup) return;
   const KEY = "jebat.welcome.2027";
-  if (store.get(KEY) === "1") return;
+  const SEEN = "jebat.seen";
+  const returning = store.get(KEY) === "1" || store.get(SEEN) === "1";
+  try { store.set(SEEN, "1"); } catch (_) {}
+  if (returning) {
+    // Returning readers get the lighter "welcome back" variant once.
+    if (store.get("jebat.welcome.back") === "1") return;
+    popup.querySelectorAll(".welcome-more").forEach((el) => { el.hidden = false; });
+    popup.querySelector(".welcome-kicker").textContent = "2027 · welcome back";
+    store.set("jebat.welcome.back", "1");
+  }
   const close = () => {
     popup.hidden = true;
     store.set(KEY, "1");
+    store.set("jebat.welcome.back", "1");
     document.removeEventListener("keydown", onKey);
   };
   const onKey = (event) => { if (event.key === "Escape") close(); };

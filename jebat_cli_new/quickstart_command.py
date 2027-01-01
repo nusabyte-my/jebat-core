@@ -10,6 +10,32 @@ from typing import List
 
 
 def quickstart_command(args: List[str]) -> int:
+    as_json = "--json" in args
+    if as_json:
+        from jebat_cli_new import cli_json
+
+        try:
+            from jebat_cli_new.provider_registry import ProviderRegistry
+
+            registry = ProviderRegistry()
+            cfg = registry.get_active()
+            provider = getattr(cfg, "kind", "") or ""
+            model = getattr(cfg, "model", "") or ""
+        except Exception:
+            provider = model = ""
+        payload = {
+            "ok": True,
+            "provider": provider or None,
+            "model": model or None,
+            "fix": None if provider else "jebat provider add <name>",
+            "steps": [
+                "jebat provider list",
+                "jebat model list",
+                "jebat quickstart",
+                "jebat pair --tailscale",
+            ],
+        }
+        return cli_json.emit(payload, as_json=True)
     print("JEBAT quickstart\n")
     print("  1. Provider   — pick one:")
     print("       jebat provider list            list configured providers")

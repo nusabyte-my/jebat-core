@@ -465,7 +465,20 @@ JEBAT_VERSION = __version__
 STDOUT_IS_PAYLOAD = False
 # Chrome is only ever shown to a human at a terminal. Keyed on stdout, the
 # standard rule (git, ripgrep): a redirected stdout means scripted use.
-CHROME_IS_TTY = hasattr(sys.stdout, "isatty") and sys.stdout.isatty()
+def _in_agent_environment() -> bool:
+    """True when another agent or CI is driving this CLI (no spinners/banner).
+
+    An agent reading our stdout should get clean text; the env vars below are
+    how the 2026-27 harnesses announce themselves (Claude Code, Codex, CI
+    runners). CHROME_IS_TTY still requires a real tty, so a pipe is already
+    quiet — this covers a harness that opens a pty.
+    """
+    markers = ("CLAUDECODE", "CLAUDE_CODE", "CODEX_CLI", "CODEX_SANDBOX",
+               "JEBAT_AGENT", "GEMINI_CLI", "OPENCODE", "CI")
+    return any(os.getenv(m) for m in markers)
+
+
+CHROME_IS_TTY = hasattr(sys.stdout, "isatty") and sys.stdout.isatty() and not _in_agent_environment()
 SPINNER_IS_TTY = CHROME_IS_TTY and hasattr(sys.stderr, "isatty") and sys.stderr.isatty()
 _BANNER_STYLE = "auto"
 
@@ -485,7 +498,16 @@ def _banner_for(cfg=None, registry=None):
         if cfg is not None:
             host = getattr(cfg, "api_base", "") or ""
             host = host.split("//")[-1].split("/")[0]
-            subtitle = f"{cfg.kind} · {cfg.model}" + (f" · {host}" if host else "") + " · ready"
+            window = ""
+            try:
+                from jebat_cli_new.repl_console import _context_window
+
+                ctx = int(_context_window(getattr(cfg, "model", "") or "") or 0)
+                if ctx:
+                    window = f" · ctx {ctx // 1000}k"
+            except Exception:
+                window = ""
+            subtitle = f"{cfg.kind} · {cfg.model}{window}" + (f" · {host}" if host else "") + " · ready"
         else:
             subtitle = "no provider configured · run `jebat provider add`"
     except Exception:
