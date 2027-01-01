@@ -4350,13 +4350,25 @@ def main():
         # user to rerun with it, so it has to be honoured).
         from jebat_cli_new.agentix_ops import doctor as agentix_doctor
 
+        as_json = "--json" in args[1:]
         lines, failures = agentix_doctor(fix="--fix" in args[1:])
+        if as_json:
+            from jebat_cli_new import cli_json
+
+            payload = {"ok": not failures, "lines": lines, "failures": failures}
+            if failures:
+                payload = cli_json.error("doctor_failed", "; ".join(lines[:3]) or "doctor reported failures",
+                                         fix="jebat doctor --fix")
+                payload["lines"] = lines
+            return cli_json.emit(payload, as_json=True)
         print("\n".join(lines))
         return 1 if failures else 0
 
     elif args[0] == "status":
         from jebat_cli_new.agentix_llm import runs_dir
+        from jebat_cli_new import cli_json
 
+        as_json = "--json" in args[1:]
         provider_count = len(registry.configs)
         active = registry.active_id or "(none)"
         agentix_registry = Path.home() / ".jebat" / "agentix" / "registry.json"
@@ -4369,6 +4381,17 @@ def main():
         runs = runs_dir()
         run_count = len([p for p in runs.iterdir() if p.is_dir()]) if runs.is_dir() else 0
         sessions = len(_session_files())
+        if as_json:
+            payload = {
+                "ok": True,
+                "version": VERSION,
+                "providers": provider_count,
+                "active_provider": active,
+                "agentix_solutions": deployed,
+                "agentix_runs": run_count,
+                "sessions": sessions,
+            }
+            return cli_json.emit(payload, as_json=True)
         print(f"  JEBAT v{VERSION}")
         print(f"  providers    {provider_count} configured · active: {active}")
         print(f"  agentix      {deployed} deployed solutions · {run_count} recorded runs")
