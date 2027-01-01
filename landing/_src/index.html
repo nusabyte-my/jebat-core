@@ -212,6 +212,133 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
       </div>
     </section>
 
+    <section class="buf" id="tour" data-file="tour.md" aria-labelledby="tour-title">
+      <div class="md">
+        <h2 id="tour-title"><span class="mk" aria-hidden="true">##</span>Four surfaces, one CLI.</h2>
+        <p>Game dev tooling, cybersecurity, per-user vaults and parallel agents — each a quick menu in the REPL (<code>/studio</code>, <code>/cyber</code>, <code>jebat vault</code>, <code>/swarm</code>) and a one-shot subcommand. The carousel shows the real output and the workflow behind it.</p>
+
+        <div class="carousel" id="tour-carousel" role="region" aria-roledescription="carousel" aria-label="Feature tour">
+          <div class="carousel-track" id="tour-track">
+
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="1 of 4: Game dev tooling">
+              <figure class="term-shot">
+                <figcaption class="win-bar"><span class="name">term://studio build</span><span class="muted">prompt → GameSpec → project → playtest</span></figcaption>
+                <pre><code><span class="sh-prompt">$</span> jebat studio build "a tiny space shooter" /tmp/gtest
+  <span class="sh-ok">✓</span> GameSpec   a-tiny-space-shooter  · phaser  · digest 4e4901a1
+  <span class="sh-ok">✓</span> project    game.js  index.html  logic.js  manifest.json
+  <span class="sh-ok">✓</span> playtest   ran 1800 ticks · <span class="sh-ok">won</span> · score 50 · replayable
+
+<span class="sh-prompt">$</span> jebat studio sprites "a space shooter" art/
+  <span class="sh-ok">✓</span> art bible: high-contrast arcade sprites, readable bullets
+  palette  #14110e  #e8e2d8   contrast 14.6 (AA pass)
+  <span class="sh-ok">✓</span> 4 sprite PNGs + sprite-sheet.html → art/</code></pre>
+              </figure>
+              <div class="shot-diagram" role="img" aria-label="Prompt to GameSpec to project to playtest workflow">
+                <svg viewBox="0 0 520 92" class="diag" aria-hidden="true">
+                  <defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+                  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr1)">
+                    <rect x="6" y="26" width="96" height="40" rx="6"/><text x="54" y="51" text-anchor="middle" class="diag-t">prompt</text>
+                    <rect x="134" y="26" width="96" height="40" rx="6"/><text x="182" y="51" text-anchor="middle" class="diag-t">GameSpec</text>
+                    <rect x="262" y="26" width="104" height="40" rx="6"/><text x="314" y="51" text-anchor="middle" class="diag-t">project</text>
+                    <rect x="398" y="26" width="96" height="40" rx="6"/><text x="446" y="51" text-anchor="middle" class="diag-t">playtest</text>
+                    <path d="M102 46 H130"/><path d="M230 46 H258"/><path d="M366 46 H394"/>
+                  </g>
+                </svg>
+              </div>
+              <p class="meta">7 game tools: <code>game_build</code>, <code>game_spec</code>, <code>game_character</code>, <code>game_npc</code>, <code>game_balance</code>, <code>game_design_audit</code>, <code>game_playtest</code>. <code>/studio export</code> packs a release archive; <code>/studio repo</code> commits notes + manifest.</p>
+            </article>
+
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4: Cybersecurity toolkit">
+              <figure class="term-shot">
+                <figcaption class="win-bar"><span class="name">term://cyber</span><span class="muted">confirm-gated pentest tools</span></figcaption>
+                <pre><code><span class="sh-prompt">$</span> jebat cyber
+  <span class="sh-h">🛡️ Cybersecurity quick menu</span>
+    /cyber scan &lt;target&gt;        pentest_scan — assess a target (confirm-gated)
+    /cyber subs &lt;domain&gt;        subdomain enumeration
+    /cyber cve &lt;keyword&gt;        CVE search
+    /cyber secrets [path]       scan a tree for committed secrets
+
+<span class="sh-prompt">$</span> jebat cyber pend
+  <span class="sh-warn">1 pending</span> — approve/deny in the WebUI approvals page
+  b79938a20036  Run tool 'pentest_scan'  example.com</code></pre>
+              </figure>
+              <div class="shot-diagram" role="img" aria-label="Cyber tool to approval queue to operator decision">
+                <svg viewBox="0 0 520 92" class="diag" aria-hidden="true">
+                  <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+                  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr2)">
+                    <rect x="6" y="26" width="106" height="40" rx="6"/><text x="59" y="51" text-anchor="middle" class="diag-t">/cyber verb</text>
+                    <rect x="142" y="26" width="116" height="40" rx="6"/><text x="200" y="51" text-anchor="middle" class="diag-t">approval queue</text>
+                    <rect x="288" y="26" width="104" height="40" rx="6"/><text x="340" y="51" text-anchor="middle" class="diag-t">operator</text>
+                    <rect x="422" y="26" width="92" height="40" rx="6"/><text x="468" y="51" text-anchor="middle" class="diag-t">run</text>
+                    <path d="M112 46 H138"/><path d="M258 46 H284"/><path d="M392 46 H418"/>
+                  </g>
+                </svg>
+              </div>
+              <p class="meta">11 pentest tools behind one confirm gate: anything confirm-tier is held in the approval inbox (WebUI page, <code>/webui/api/cyber/pending</code>, <code>jebat cyber pend</code>) — never blocked on stdin in a server worker.</p>
+            </article>
+
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4: Per-user vault">
+              <figure class="term-shot">
+                <figcaption class="win-bar"><span class="name">term://vault new</span><span class="muted">vault.jebat.online tenant</span></figcaption>
+                <pre><code><span class="sh-prompt">$</span> jebat vault new alice
+  <span class="sh-ok">✓</span> vault created: alice
+    url:   https://vault.jebat.online/
+    token: <span class="sh-dim">d20bc7cc… shown once</span>
+
+<span class="sh-prompt">$</span> jebat vault list
+  alice  scopes=notes,boards,dump</code></pre>
+              </figure>
+              <div class="shot-diagram" role="img" aria-label="One vault host with isolated per-user tenants">
+                <svg viewBox="0 0 520 92" class="diag" aria-hidden="true">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="6" y="14" width="150" height="64" rx="8"/><text x="81" y="40" text-anchor="middle" class="diag-t">vault host</text><text x="81" y="58" text-anchor="middle" class="diag-t diag-dim">one origin</text>
+                    <rect x="190" y="6" width="150" height="26" rx="5"/><text x="265" y="23" text-anchor="middle" class="diag-t">alice · token</text>
+                    <rect x="190" y="36" width="150" height="26" rx="5"/><text x="265" y="53" text-anchor="middle" class="diag-t">bob · token</text>
+                    <rect x="190" y="66" width="150" height="20" rx="5"/><text x="265" y="80" text-anchor="middle" class="diag-t diag-dim">default · admin</text>
+                    <rect x="374" y="14" width="140" height="64" rx="8"/><text x="444" y="40" text-anchor="middle" class="diag-t">own slice</text><text x="444" y="58" text-anchor="middle" class="diag-t diag-dim">boards + notes</text>
+                  </g>
+                </svg>
+              </div>
+              <p class="meta">Each tenant has its own token, its own boards file and its own wiki slice (notes tagged <code>vault:&lt;name&gt;</code>). The legacy token stays the default vault and the tenant admin; <code>GET/POST/DELETE /api/tenants</code> is admin-only.</p>
+            </article>
+
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4: Parallel swarm">
+              <figure class="term-shot">
+                <figcaption class="win-bar"><span class="name">term://swarm</span><span class="muted">parallel background agents + budget</span></figcaption>
+                <pre><code><span class="sh-prompt">$</span> jebat /swarm "audit api; fix tests; update docs" --budget 50k
+  <span class="sh-h">🧢 swarm board</span>
+  task   status    tokens   elapsed   prompt
+  1      running   —        2s        audit api
+  2      done      12.4k    9s        fix tests
+  3      queued    —        —         update docs
+  <span class="sh-dim">budget 50k · stop: /stop 3</span></code></pre>
+              </figure>
+              <div class="shot-diagram" role="img" aria-label="One supervisor fanning out to isolated background jobs">
+                <svg viewBox="0 0 520 92" class="diag" aria-hidden="true">
+                  <defs><marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+                  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr4)">
+                    <rect x="6" y="26" width="116" height="40" rx="6"/><text x="64" y="51" text-anchor="middle" class="diag-t">supervisor</text>
+                    <rect x="180" y="6" width="140" height="24" rx="5"/><text x="250" y="22" text-anchor="middle" class="diag-t">job 1 · worktree</text>
+                    <rect x="180" y="34" width="140" height="24" rx="5"/><text x="250" y="50" text-anchor="middle" class="diag-t">job 2 · worktree</text>
+                    <rect x="180" y="62" width="140" height="24" rx="5"/><text x="250" y="78" text-anchor="middle" class="diag-t">job 3 · worktree</text>
+                    <path d="M122 40 C150 40 150 18 176 18"/><path d="M122 46 H176"/><path d="M122 52 C150 52 150 74 176 74"/>
+                  </g>
+                </svg>
+              </div>
+              <p class="meta">Subtask per background job (<code>jebat_cli_new.jobs</code>) with a live board, token budget and <code>/stop</code>. PTY jobs stream output and accept <code>write_stdin</code>; the orchestrator can run parallel by default.</p>
+            </article>
+
+          </div>
+          <div class="carousel-ui">
+            <button type="button" class="btn" data-carousel-prev aria-label="Previous slide">‹</button>
+            <div class="carousel-dots" id="tour-dots" role="tablist" aria-label="Slides"></div>
+            <button type="button" class="btn" data-carousel-next aria-label="Next slide">›</button>
+          </div>
+        </div>
+        <p class="copy-status" role="status"></p>
+      </div>
+    </section>
+
     <section class="buf" id="faq" data-file="faq.md" aria-labelledby="faq-title">
       <div class="md">
         <h2 id="faq-title"><span class="mk" aria-hidden="true">##</span>Questions.</h2>
