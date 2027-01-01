@@ -938,54 +938,47 @@ initFlows();
 initReveal();
 initReplay();
 initSatellite();
-// 2027 feature carousel: one tracked slide per surface, dots + arrows, keyboard
-// arrows when focused, and a swipe for touch. No autoplay: the reader drives it.
-function initCarousel() {
+// 2027 feature tour: a menu of surfaces; picking one opens its own explained
+// panel (real output + workflow diagram). Tabs with arrow keys, no autoplay.
+function initTour() {
   const root = $("#tour-carousel");
   if (!root) return;
-  const track = $(".carousel-track", root);
-  const slides = $$(".slide", track);
-  const dots = $("#tour-dots", root);
-  if (!slides.length) return;
-  let at = 0;
-  slides.forEach((_, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.setAttribute("role", "tab");
-    b.setAttribute("aria-label", `Slide ${i + 1} of ${slides.length}`);
-    b.setAttribute("aria-selected", i === 0 ? "true" : "false");
-    b.addEventListener("click", () => go(i));
-    dots.appendChild(b);
-  });
-  const buttons = $$("button", dots);
+  const tabs = $$(".tour-item", root);
+  const panels = $$(".tour-panel", root);
+  if (!tabs.length || !panels.length) return;
   function go(i) {
-    at = (i + slides.length) % slides.length;
-    track.style.transform = `translateX(-${at * 100}%)`;
-    buttons.forEach((b, j) => b.setAttribute("aria-selected", j === at ? "true" : "false"));
-    slides.forEach((s, j) => {
-      s.setAttribute("aria-hidden", j === at ? "false" : "true");
-      // replay the slide-in motion for the slide that becomes active
-      if (j === at) { s.classList.remove("in"); void s.offsetWidth; s.classList.add("in"); }
-      else s.classList.remove("in");
+    i = (i + tabs.length) % tabs.length;
+    tabs.forEach((t, j) => {
+      t.setAttribute("aria-selected", j === i ? "true" : "false");
+      t.tabIndex = j === i ? 0 : -1;
+    });
+    panels.forEach((p, j) => {
+      const on = j === i;
+      p.hidden = !on;
+      p.classList.remove("in");
+      if (on) { void p.offsetWidth; p.classList.add("in"); }
     });
   }
-  $("[data-carousel-prev]", root)?.addEventListener("click", () => go(at - 1));
-  $("[data-carousel-next]", root)?.addEventListener("click", () => go(at + 1));
-  root.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") { go(at - 1); e.preventDefault(); }
-    if (e.key === "ArrowRight") { go(at + 1); e.preventDefault(); }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => go(i));
+    t.addEventListener("keydown", (e) => {
+      let n = null;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") n = i + 1;
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") n = i - 1;
+      else if (e.key === "Home") n = 0;
+      else if (e.key === "End") n = tabs.length - 1;
+      if (n === null) return;
+      e.preventDefault();
+      go(n);
+      tabs[(n + tabs.length) % tabs.length].focus();
+    });
   });
-  let x0 = null;
-  root.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-  root.addEventListener("touchend", (e) => {
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 40) go(at + (dx < 0 ? 1 : -1));
-    x0 = null;
-  }, { passive: true });
-  go(0);
+  // deep links like #tour-studio open that panel
+  const wanted = location.hash.replace(/^#tour-/, "");
+  const hit = tabs.findIndex((t) => t.dataset.tour === wanted);
+  go(hit >= 0 ? hit : 0);
 }
-initCarousel();
+initTour();
 
 
 // 2027 welcome: one restrained, non-blocking note per visitor. It never traps

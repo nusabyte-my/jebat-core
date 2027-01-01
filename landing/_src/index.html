@@ -216,12 +216,18 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
     <section class="buf" id="tour" data-file="tour.md" aria-labelledby="tour-title">
       <div class="md">
         <h2 id="tour-title"><span class="mk" aria-hidden="true">##</span>Five surfaces, one menu.</h2>
-        <p>One <code>/menu</code> in the REPL (or <code>jebat menu</code>) lists every surface at once — game dev tooling, cybersecurity, per-user vaults, parallel agents, memory and session. Each is also a one-shot subcommand. The carousel shows the real output and the workflow behind it.</p>
+        <p>One <code>/menu</code> in the REPL (or <code>jebat menu</code>) lists every surface at once — game dev tooling, cybersecurity, per-user vaults, parallel agents, memory and session. Each is also a one-shot subcommand. Pick a surface from the tour menu — each one explains itself with real output and the workflow behind it.</p>
 
-        <div class="carousel" id="tour-carousel" role="region" aria-roledescription="carousel" aria-label="Feature tour">
-          <div class="carousel-track" id="tour-track">
-
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="1 of 5: Quick menu">
+        <div class="tour" id="tour-carousel" role="region" aria-label="Feature tour">
+          <div class="tour-menu" id="tour-menu" role="tablist" aria-label="Tour — pick a surface" aria-orientation="vertical">
+            <button type="button" class="tour-item" role="tab" id="tour-tab-menu" aria-controls="tour-panel-menu" aria-selected="true" data-tour="menu"><span class="tour-cmd">/menu</span><span class="tour-name">Quick menu</span><span class="tour-hint">one screen — every surface at once</span></button>
+            <button type="button" class="tour-item" role="tab" id="tour-tab-studio" aria-controls="tour-panel-studio" aria-selected="false" data-tour="studio"><span class="tour-cmd">/studio</span><span class="tour-name">Game dev tooling</span><span class="tour-hint">GameSpec → project → playtest</span></button>
+            <button type="button" class="tour-item" role="tab" id="tour-tab-cyber" aria-controls="tour-panel-cyber" aria-selected="false" data-tour="cyber"><span class="tour-cmd">/cyber</span><span class="tour-name">Cybersecurity toolkit</span><span class="tour-hint">pentest tools behind one confirm gate</span></button>
+            <button type="button" class="tour-item" role="tab" id="tour-tab-vault" aria-controls="tour-panel-vault" aria-selected="false" data-tour="vault"><span class="tour-cmd">jebat vault</span><span class="tour-name">Per-user vault</span><span class="tour-hint">one host, isolated tenants</span></button>
+            <button type="button" class="tour-item" role="tab" id="tour-tab-swarm" aria-controls="tour-panel-swarm" aria-selected="false" data-tour="swarm"><span class="tour-cmd">/swarm</span><span class="tour-name">Parallel swarm</span><span class="tour-hint">background agents + budget</span></button>
+          </div>
+          <div class="tour-stage" id="tour-stage">
+            <div class="tour-panel" role="tabpanel" id="tour-panel-menu" aria-labelledby="tour-tab-menu" data-tour-panel="menu">
               <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://menu</span><span class="muted">one screen · every surface</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat menu
@@ -248,9 +254,8 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
                 </svg>
               </div>
               <p class="meta"><code>/menu</code> is the single entry screen; <code>/studio</code>, <code>/cyber</code>, <code>/swarm</code>, <code>/context</code> and <code>/remember</code> open each section directly. Also a <code>jebat menu</code> one-shot and the same two entries in the WebUI sidebar.</p>
-            </article>
-
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5: Game dev tooling">
+            </div>
+            <div class="tour-panel" role="tabpanel" id="tour-panel-studio" aria-labelledby="tour-tab-studio" data-tour-panel="studio" hidden>
               <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://studio build</span><span class="muted">prompt → GameSpec → project → playtest</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat studio build "a tiny space shooter" /tmp/gtest
@@ -276,9 +281,8 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
                 </svg>
               </div>
               <p class="meta">7 game tools: <code>game_build</code>, <code>game_spec</code>, <code>game_character</code>, <code>game_npc</code>, <code>game_balance</code>, <code>game_design_audit</code>, <code>game_playtest</code>. <code>/studio export</code> packs a release archive; <code>/studio repo</code> commits notes + manifest.</p>
-            </article>
-
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5: Cybersecurity toolkit">
+            </div>
+            <div class="tour-panel" role="tabpanel" id="tour-panel-cyber" aria-labelledby="tour-tab-cyber" data-tour-panel="cyber" hidden>
               <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://cyber</span><span class="muted">confirm-gated pentest tools</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat cyber
@@ -305,9 +309,8 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
                 </svg>
               </div>
               <p class="meta">11 pentest tools behind one confirm gate: anything confirm-tier is held in the approval inbox (WebUI page, <code>/webui/api/cyber/pending</code>, <code>jebat cyber pend</code>) — never blocked on stdin in a server worker.</p>
-            </article>
-
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5: Per-user vault">
+            </div>
+            <div class="tour-panel" role="tabpanel" id="tour-panel-vault" aria-labelledby="tour-tab-vault" data-tour-panel="vault" hidden>
               <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://vault new</span><span class="muted">vault.jebat.online tenant</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat vault new alice
@@ -330,9 +333,8 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
                 </svg>
               </div>
               <p class="meta">Each tenant has its own token, its own boards file and its own wiki slice (notes tagged <code>vault:&lt;name&gt;</code>). The legacy token stays the default vault and the tenant admin; <code>GET/POST/DELETE /api/tenants</code> is admin-only.</p>
-            </article>
-
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5: Parallel swarm">
+            </div>
+            <div class="tour-panel" role="tabpanel" id="tour-panel-swarm" aria-labelledby="tour-tab-swarm" data-tour-panel="swarm" hidden>
               <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://swarm</span><span class="muted">parallel background agents + budget</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat /swarm "audit api; fix tests; update docs" --budget 50k
@@ -356,18 +358,10 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
                 </svg>
               </div>
               <p class="meta">Subtask per background job (<code>jebat_cli_new.jobs</code>) with a live board, token budget and <code>/stop</code>. PTY jobs stream output and accept <code>write_stdin</code>; the orchestrator can run parallel by default.</p>
-            </article>
-
-          </div>
-          <div class="carousel-ui">
-            <button type="button" class="btn" data-carousel-prev aria-label="Previous slide">‹</button>
-            <div class="carousel-dots" id="tour-dots" role="tablist" aria-label="Slides"></div>
-            <button type="button" class="btn" data-carousel-next aria-label="Next slide">›</button>
+            </div>
           </div>
         </div>
-        <p class="copy-status" role="status"></p>
-      </div>
-    </section>
+        </section>
 
     <section class="buf" id="faq" data-file="faq.md" aria-labelledby="faq-title">
       <div class="md">
