@@ -266,7 +266,16 @@ function initTabs() {
 /* ================= copy ================= */
 function initCopy() {
   $$(".copy").forEach((btn) => {
-    const status = $(".copy-status");
+    // The first Copy button in a section owns that section's status line; the
+    // extra section-level buttons (e.g. the CLI sheet) report in the toast so
+    // they do not hijack the install/remote status readers.
+    const section = btn.closest("section") || document;
+    const peers = [...section.querySelectorAll(".copy")];
+    const status = peers[0] === btn ? section.querySelector(".copy-status") : null;
+    const lines = (() => {
+      const src = document.getElementById(btn.dataset.copy);
+      return src ? Math.max(1, src.innerText.trim().split("\n").length) : 0;
+    })();
     let timer;
     btn.addEventListener("click", async () => {
       clearTimeout(timer);
@@ -276,15 +285,21 @@ function initCopy() {
         await navigator.clipboard.writeText(text);
         btn.dataset.state = "done";
         btn.textContent = "Copied";
-        status.className = "copy-status";
-        status.textContent = "Three lines copied. Paste them into a terminal one at a time.";
-        notify("clipboard", "install steps copied", "ok", 2200);
-        timer = setTimeout(() => { btn.dataset.state = ""; btn.textContent = "Copy"; status.textContent = ""; }, 2400);
+        if (status) {
+          status.className = "copy-status";
+          status.textContent = lines === 3
+            ? "Three lines copied. Paste them into a terminal one at a time."
+            : `${lines} line${lines === 1 ? "" : "s"} copied. Paste into a terminal.`;
+        }
+        notify("clipboard", "command copied", "ok", 2200);
+        timer = setTimeout(() => { btn.dataset.state = ""; btn.textContent = "Copy"; if (status) status.textContent = ""; }, 2400);
       } catch {
         btn.dataset.state = "error";
         btn.textContent = "Copy";
-        status.className = "copy-status error";
-        status.textContent = "The browser blocked clipboard access. Select the three lines and copy them by hand.";
+        if (status) {
+          status.className = "copy-status error";
+          status.textContent = "The browser blocked clipboard access. Select the text and copy them by hand.";
+        }
       }
     });
   });

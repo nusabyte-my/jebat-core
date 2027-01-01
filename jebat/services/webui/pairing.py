@@ -158,3 +158,25 @@ async def pair_exchange(request: Request):
 async def pair_status():
     """Auth-protected status for the UI/debug surface."""
     return {"enabled": bool(os.getenv("JEBAT_API_KEY")), "ttl": DEFAULT_TTL}
+
+
+@pairing_router.get("/webui/api/access/auto")
+async def access_auto(request: Request):
+    """Same-origin unlock: the server hands the tab its own session key.
+
+    Only a loopback peer is allowed, and only when the request did not arrive
+    through a proxy carrying an external client (X-Forwarded-For present). The
+    point is that opening http://127.0.0.1:8787/webui/ on the machine that runs
+    the daemon never asks for a key the user has no reason to have copied; a
+    remote browser over the tailnet or the internet still goes through
+    `jebat pair` or the connect dialog.
+    """
+    ip = _client_ip(request)
+    forwarded = request.headers.get("x-forwarded-for", "")
+    trusted = ip in {"127.0.0.1", "::1", "testclient"} and not forwarded
+    if not trusted:
+        return JSONResponse({"error": "manual_key_required"}, status_code=403)
+    api_key = (os.getenv("JEBAT_API_KEY", "") or "").strip()
+    if not api_key:
+        return JSONResponse({"error": "no_key_configured"}, status_code=404)
+    return {"api_key": api_key}
