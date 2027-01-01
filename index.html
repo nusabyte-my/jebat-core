@@ -277,19 +277,48 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
         </div>
         <p class="copy-status" role="status"></p>
         <p>While a turn runs the prompt stays alive: <code>Enter</code> queues the next message, <code>Esc</code> interrupts. Context compacts itself at 80% of the model window, keeps the last 15k tokens, and re-reads <code>AGENTS.md</code> and <code>MEMORY.md</code> afterwards. <code>/remember</code> writes the four memory types into <code>MEMORY.md</code>; <code>/memory</code> shows the file and recall stats.</p>
-        <p class="meta">In the REPL: <code>/help</code> · <code>/context</code> · <code>/compact [focus]</code> · <code>/remember</code> · <code>/swarm</code> · <code>/stop</code> · <code>/safety</code> · <code>Ctrl+O</code> tool cards · status row shows the active tool and its progress.</p>
+        <p class="meta">In the REPL: <code>/menu</code> (quick menu) · <code>/studio</code> · <code>/cyber</code> · <code>/help</code> · <code>/context</code> · <code>/compact [focus]</code> · <code>/remember</code> · <code>/swarm</code> · <code>/stop</code> · <code>/safety</code> · <code>Ctrl+O</code> tool cards · status row shows the active tool and its progress.</p>
       </div>
     </section>
 
     <section class="buf" id="tour" data-file="tour.md" aria-labelledby="tour-title">
       <div class="md">
-        <h2 id="tour-title"><span class="mk" aria-hidden="true">##</span>Four surfaces, one CLI.</h2>
-        <p>Game dev tooling, cybersecurity, per-user vaults and parallel agents — each a quick menu in the REPL (<code>/studio</code>, <code>/cyber</code>, <code>jebat vault</code>, <code>/swarm</code>) and a one-shot subcommand. The carousel shows the real output and the workflow behind it.</p>
+        <h2 id="tour-title"><span class="mk" aria-hidden="true">##</span>Five surfaces, one menu.</h2>
+        <p>One <code>/menu</code> in the REPL (or <code>jebat menu</code>) lists every surface at once — game dev tooling, cybersecurity, per-user vaults, parallel agents, memory and session. Each is also a one-shot subcommand. The carousel shows the real output and the workflow behind it.</p>
 
         <div class="carousel" id="tour-carousel" role="region" aria-roledescription="carousel" aria-label="Feature tour">
           <div class="carousel-track" id="tour-track">
 
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="1 of 4: Game dev tooling">
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="1 of 5: Quick menu">
+              <figure class="term-shot">
+                <figcaption class="win-bar"><span class="name">term://menu</span><span class="muted">one screen · every surface</span></figcaption>
+                <pre><code><span class="sh-prompt">$</span> jebat menu
+  <span class="sh-h">🧭 Quick menu</span>
+  <span class="sh-h">Game dev tooling</span>    /studio build · spec · ideas · godot · export · playtest · tools
+  <span class="sh-h">Cybersecurity</span>        /cyber scan · subs · cve · secrets · /scan · /audit · /ports
+  <span class="sh-h">Agents &amp; Swarm</span>      /swarm &lt;task&gt; --budget 50k · /swarm board · /stop · /delegate
+  <span class="sh-h">Context &amp; Memory</span>    /context · /compact · /remember · /memory · /recall
+  <span class="sh-h">Session &amp; Tools</span>     /tool list · /checkpoint · /rollback · /export-md · /sessions
+
+<span class="sh-dim">also in the WebUI sidebar: Studio [GAME] · Cyber [SEC]</span></code></pre>
+              </figure>
+              <div class="shot-diagram" role="img" aria-label="One menu fanning out to every surface">
+                <svg viewBox="0 0 520 92" class="diag" aria-hidden="true">
+                  <defs><marker id="arr0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+                  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr0)">
+                    <rect x="6" y="26" width="96" height="40" rx="6"/><text x="54" y="51" text-anchor="middle" class="diag-t">/menu</text>
+                    <rect x="150" y="4" width="112" height="20" rx="5"/><text x="206" y="18" text-anchor="middle" class="diag-t">Game dev</text>
+                    <rect x="150" y="28" width="112" height="20" rx="5"/><text x="206" y="42" text-anchor="middle" class="diag-t">Cyber</text>
+                    <rect x="150" y="52" width="112" height="20" rx="5"/><text x="206" y="66" text-anchor="middle" class="diag-t">Swarm</text>
+                    <rect x="150" y="76" width="112" height="14" rx="4"/><text x="206" y="87" text-anchor="middle" class="diag-t diag-dim">Memory · Session</text>
+                    <path d="M102 40 C124 40 124 14 146 14"/><path d="M102 46 H146"/><path d="M102 52 C124 52 124 62 146 62"/>
+                  </g>
+                </svg>
+              </div>
+              <p class="meta"><code>/menu</code> is the single entry screen; <code>/studio</code>, <code>/cyber</code>, <code>/swarm</code>, <code>/context</code> and <code>/remember</code> open each section directly. Also a <code>jebat menu</code> one-shot and the same two entries in the WebUI sidebar.</p>
+            </article>
+
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 5: Game dev tooling">
               <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://studio build</span><span class="muted">prompt → GameSpec → project → playtest</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat studio build "a tiny space shooter" /tmp/gtest
@@ -317,7 +346,7 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
               <p class="meta">7 game tools: <code>game_build</code>, <code>game_spec</code>, <code>game_character</code>, <code>game_npc</code>, <code>game_balance</code>, <code>game_design_audit</code>, <code>game_playtest</code>. <code>/studio export</code> packs a release archive; <code>/studio repo</code> commits notes + manifest.</p>
             </article>
 
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4: Cybersecurity toolkit">
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 5: Cybersecurity toolkit">
               <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://cyber</span><span class="muted">confirm-gated pentest tools</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat cyber
@@ -346,7 +375,7 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
               <p class="meta">11 pentest tools behind one confirm gate: anything confirm-tier is held in the approval inbox (WebUI page, <code>/webui/api/cyber/pending</code>, <code>jebat cyber pend</code>) — never blocked on stdin in a server worker.</p>
             </article>
 
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4: Per-user vault">
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="4 of 5: Per-user vault">
               <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://vault new</span><span class="muted">vault.jebat.online tenant</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat vault new alice
@@ -371,7 +400,7 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
               <p class="meta">Each tenant has its own token, its own boards file and its own wiki slice (notes tagged <code>vault:&lt;name&gt;</code>). The legacy token stays the default vault and the tenant admin; <code>GET/POST/DELETE /api/tenants</code> is admin-only.</p>
             </article>
 
-            <article class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4: Parallel swarm">
+            <article class="slide" role="group" aria-roledescription="slide" aria-label="5 of 5: Parallel swarm">
               <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://swarm</span><span class="muted">parallel background agents + budget</span></figcaption>
                 <pre><code><span class="sh-prompt">$</span> jebat /swarm "audit api; fix tests; update docs" --budget 50k
