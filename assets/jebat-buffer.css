@@ -786,7 +786,7 @@ body { isolation: isolate; }
 /* 2027 welcome: a small, dismissible corner card, not a blocker.
    Self-contained surface using the buffer theme's own tokens — the light
    --jc-* tokens belong to a different stylesheet that landing pages do not load. */
-.welcome{position:fixed;inset:auto 16px 16px auto;z-index:40;max-width:min(400px,calc(100vw - 32px));background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-panel);box-shadow:0 16px 42px -18px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.35);padding:18px 20px 16px;font-family:var(--font-body);font-size:14px;line-height:1.5;text-align:left}
+.welcome{position:fixed;inset:auto 16px calc(var(--statusline) + var(--cmdline) + 16px) auto;z-index:60;max-width:min(400px,calc(100vw - 32px));background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-panel);box-shadow:0 16px 42px -18px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.35);padding:18px 20px 16px;font-family:var(--font-body);font-size:14px;line-height:1.5;text-align:left}
 .welcome h2,.welcome p{color:var(--text)}
 .welcome-inner{padding-right:26px}
 .welcome-kicker{margin:0 0 2px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-bright);font-family:var(--font-mono);font-weight:700}
@@ -796,7 +796,7 @@ body { isolation: isolate; }
 .welcome-actions .btn{min-height:36px;padding:7px 14px;font-size:13px}
 .welcome-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:transparent;color:var(--text);font-size:22px;line-height:1;cursor:pointer;border-radius:8px}
 .welcome-x:hover,.welcome-x:focus-visible{background:var(--nv-cursorline);color:var(--accent-bright)}
-@media(max-width:520px){.welcome{inset:auto 8px 8px 8px;max-width:none}}
+@media(max-width:520px){.welcome{inset:auto 8px calc(var(--statusline) + var(--cmdline) + 8px) 8px;max-width:none}}
 
 /* ---------- feature tour: a directory list of CLI subcommands, each explained below ---------- */
 /* the welcome card arrives like a Neovim float: rise + fade once, never loops */
@@ -817,7 +817,7 @@ body { isolation: isolate; }
 .tour-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-panel); background: var(--surface); overflow: hidden; }
 .tour-list .dirrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1ch; padding: 10px var(--s4); border-bottom: 1px solid var(--border); }
 .tour-list .dirrow:last-child { border-bottom: 0; }
-.tour-list .dirrow a { display: inline-flex; align-items: center; gap: 1ch; min-height: 32px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.tour-list .dirrow a { display: inline-flex; align-items: center; gap: 1ch; min-height: 44px; color: var(--text); text-decoration: none; white-space: nowrap; }
 .tour-list .dirrow a:hover { color: var(--accent-bright); }
 .tour-list .dirrow a:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; border-radius: 4px; }
 .tour-list .dirrow .glyph { color: var(--nv-gutter); width: 1ch; }
