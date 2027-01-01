@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog | JEBAT</title>
-<meta name="description" content="What changed in each JEBAT release. Current: v9.2.0.">
+<meta name="description" content="What changed in each JEBAT release. Current: v9.3.0.">
 <meta name="theme-color" content="#101112">
 <link rel="canonical" href="https://jebat.online/changelog.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="JEBAT">
 <meta property="og:title" content="Changelog | JEBAT">
-<meta property="og:description" content="What changed in each JEBAT release. Current: v9.2.0.">
+<meta property="og:description" content="What changed in each JEBAT release. Current: v9.3.0.">
 <meta property="og:url" content="https://jebat.online/changelog.html">
 <meta property="og:image" content="https://jebat.online/assets/og-jebat.png">
 <meta property="og:image:width" content="1200">
@@ -39,7 +39,7 @@
       <li><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener"><span class="bufnr" aria-hidden="true">10</span><span class="ic" aria-hidden="true">&#xF09B;</span>github</a></li>
     </ul>
   </nav>
-  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.2.0</a><a class="btn btn-primary" href="#install">Install</a></div>
+  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.3.0</a><a class="btn btn-primary" href="#install">Install</a></div>
 </header>
 <div class="nv-layout" id="layout">
   <nav class="tree" id="tree" aria-label="Files">
@@ -62,7 +62,19 @@
       <div class="md">
         <h1 id="page-title"><span class="mk" aria-hidden="true">#</span>Changelog</h1>
 <p>Releases of JEBAT core (<code>jebat</code> Python package, <code>jebat</code> CLI, MCP server) and the <code>@nusabyte/jebat</code> npm launcher. Newest first. The site renders this file at <a href="https://jebat.online/changelog.html">https://jebat.online/changelog.html</a>.</p>
-        <p class="meta">Current release: <strong>v9.2.0</strong>. Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+        <p class="meta">Current release: <strong>v9.3.0</strong>. Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+      </div>
+    </section>
+<section class="buf" id="v9-3-0" data-file="CHANGELOG/v9-3-0.md" aria-labelledby="v9-3-0-title">
+      <div class="md">
+<h2 id="v9-3-0-title"><span class="mk" aria-hidden="true">##</span>9.3.0 (2027-01-01)</h2>
+<p>Interface, memory, swarm and deployment parity with the 2027 agent-harness trends. Every change is covered by tests and deployed to jebat.online.</p>
+<h3><span class="mk" aria-hidden="true">###</span>CLI interface</h3>
+<ul><li><span class="mk" aria-hidden="true">-</span>Live tool status: the status row shows the active tool with a progress bar (<code>terminal [███░░░░░░░] 3/10</code>).</li><li><span class="mk" aria-hidden="true">-</span>Omnipresent prompt: while a turn runs, Enter queues the next message and Esc interrupts, on a real TTY.</li><li><span class="mk" aria-hidden="true">-</span><code>/context</code> — token breakdown (system, AGENTS.md, MEMORY.md, DESIGN.md, skills, history, tools) with window % from the catalog.</li><li><span class="mk" aria-hidden="true">-</span>Grouped <code>/help</code>, <code>/compact [focus]</code> with rules reload after compaction, <code>/remember</code> into <code>MEMORY.md</code>, <code>/memory</code> with recall stats.</li><li><span class="mk" aria-hidden="true">-</span>Percent-based auto-compaction (80% of the model window, keep 15k recent tokens) replaces the fixed 60k threshold.</li><li><span class="mk" aria-hidden="true">-</span><code>/swarm</code> parallel background agents (<code>jebat_cli_new/swarm.py</code> over the jobs API) with board, token budget and <code>/stop</code>; auto-swarm hint for long prompts.</li><li><span class="mk" aria-hidden="true">-</span>PTY-capable background jobs (<code>job_start(pty=True)</code>, <code>job_write</code>), <code>jebat quickstart</code>, one-letter aliases (<code>c s w d q</code>).</li><li><span class="mk" aria-hidden="true">-</span><code>--json</code> on <code>status</code>, <code>doctor</code>, <code>service</code>, <code>quickstart</code>, <code>pair</code> with one-line output, <code>error.code</code> and <code>fix</code>; banner shows the model context window; <code>CHROME_IS_TTY</code> turns off under <code>CLAUDECODE</code>/<code>CODEX_*/CI</code> etc.</li></ul>
+<h3><span class="mk" aria-hidden="true">###</span>WebUI</h3>
+<ul><li><span class="mk" aria-hidden="true">-</span>Remote pairing (<code>jebat pair --tailscale</code>, single-use code, <code>GET /webui/api/pair/status</code>, rate-limited exchange) restored behind the edge proxy; no HTTP basic auth prompt; same-origin <code>/webui/api/access/auto</code> unlock for loopback.</li><li><span class="mk" aria-hidden="true">-</span>Trust boundary: thread metadata (cwd/worktree/model/role, pin/archive), diff/commit/PR/rollback, approval inbox with relay (telegram/whatsapp/ntfy/webhook) and SSE (<code>/webui/api/events</code>), workbench + background jobs, host registry, governance ledger viewer, A2A audit, project bundle with tool policy enforced on the chat path, MCP approval gate bridged into the inbox.</li><li><span class="mk" aria-hidden="true">-</span><code>#about</code> page in the FastAPI WebUI and <code>/about</code> in the Next.js app.</li></ul>
+<h3><span class="mk" aria-hidden="true">###</span>Landing</h3>
+<ul><li><span class="mk" aria-hidden="true">-</span>New CLI command sheet (<code>#cli</code>) with copy button and <code>jebat quickstart</code> as the first post-install step; 2027 welcome note (dismissible, frequency-capped); fixed the stylesheet link the landing CSS was missing.</li></ul>
       </div>
     </section>
 <section class="buf" id="v9-2-0" data-file="CHANGELOG/v9-2-0.md" aria-labelledby="v9-2-0-title">
@@ -157,7 +169,7 @@
           <a class="nb-logo" href="https://nusabyte.my/" aria-label="NusaByte, makers of JEBAT, nusabyte.my">
             <picture><source type="image/webp" srcset="assets/nusabyte-logo-reversed.webp"><img src="assets/nusabyte-logo-reversed.png" alt="" width="104" height="23" loading="lazy" decoding="async"></picture>
           </a>
-          <p class="foot-meta">JEBAT v9.2.0, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
+          <p class="foot-meta">JEBAT v9.3.0, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
           <button type="button" class="keys-toggle" id="keys-toggle" aria-pressed="true" hidden>Keyboard shortcuts</button>
         </div>
       </div>
