@@ -3,7 +3,7 @@
   <title>JEBAT news</title>
   <link>https://jebat.online/news/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Fri, 01 Jan 2027 16:07:59 +0000</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 22:08:55 +0000</lastBuildDate>
   <item>
     <title>[VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats</title>
     <link>https://jebat.online/news/news/virtual-event-know-your-attack-surface-getting-ahead-of-cybe.html</link>
@@ -11,6 +11,38 @@
     <category>News</category>
     <pubDate>Tue, 09 Feb 2027 16:00:00 +0000</pubDate>
     <description>A virtual event on cybersecurity was held to discuss attack surface awareness.</description>
+  </item>
+  <item>
+    <title>Plaud says a hacker may have accessed your private recordings and conversations</title>
+    <link>https://jebat.online/news/ai/plaud-says-a-hacker-may-have-accessed-your-private-recording.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/plaud-says-a-hacker-may-have-accessed-your-private-recording.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 21:55:00 +0000</pubDate>
+    <description>Plaud announces a data breach where hackers may have accessed private recordings and transcriptions from voice recorder users.</description>
+  </item>
+  <item>
+    <title>Hackers had a busy holiday season as AI made cyberattacks cheaper and easier to automate</title>
+    <link>https://jebat.online/news/ai/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-ch.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-ch.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 17:12:00 +0000</pubDate>
+    <description>Dozens of cyberattacks hit businesses and government agencies over the holidays, with AI making attacks cheaper and easier.</description>
+  </item>
+  <item>
+    <title>Anthropic says it ‘unintentionally’ sent chat and location data to a third party</title>
+    <link>https://jebat.online/news/ai/anthropic-says-it-unintentionally-sent-chat-and-location-dat.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/anthropic-says-it-unintentionally-sent-chat-and-location-dat.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 16:56:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic</title>
+    <link>https://jebat.online/news/ai/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-open.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-open.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 16:01:00 +0000</pubDate>
+    <description>SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic.</description>
   </item>
   <item>
     <title>Four people, a few weeks, and under $8 million in hardware: River-1 marks River AI&#x27;s first push for more efficient AI training</title>
@@ -21,28 +53,12 @@
     <description>River AI released River-1, a 2.66-trillion-parameter model, claiming it outperformed open models.</description>
   </item>
   <item>
-    <title>SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic</title>
-    <link>https://jebat.online/news/ai/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-open.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-open.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 13:23:00 +0000</pubDate>
-    <description>SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic.</description>
-  </item>
-  <item>
     <title>Another site impersonating a legitimate software company to distribute malware</title>
     <link>https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</link>
     <guid isPermaLink="true">https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</guid>
     <category>Hands-on</category>
     <pubDate>Fri, 01 Jan 2027 13:20:00 +0000</pubDate>
     <description>A website has been identified as an impersonation scam, distributing malware under a legitimate software company&#x27;s name.</description>
-  </item>
-  <item>
-    <title>Physical AI’s big year came with warning signs of a possible slowdown</title>
-    <link>https://jebat.online/news/ai/physical-ai-s-big-year-came-with-warning-signs-of-a-possible.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/physical-ai-s-big-year-came-with-warning-signs-of-a-possible.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 12:00:00 +0000</pubDate>
-    <description></description>
   </item>
   <item>
     <title>AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count</title>
@@ -75,14 +91,6 @@
     <category>Hands-on</category>
     <pubDate>Fri, 01 Jan 2027 09:51:00 +0000</pubDate>
     <description>Blog posts and diary entries about software updates and releases were published in December.</description>
-  </item>
-  <item>
-    <title>OpenAI&#x27;s desktop app kept sending local code to its servers despite privacy opt-outs</title>
-    <link>https://jebat.online/news/ai/openai-s-desktop-app-kept-sending-local-code-to-its-servers.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/openai-s-desktop-app-kept-sending-local-code-to-its-servers.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 09:01:00 +0000</pubDate>
-    <description></description>
   </item>
   <item>
     <title>Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets</title>
@@ -197,14 +205,6 @@
     <description></description>
   </item>
   <item>
-    <title>How Senpex built a logistics MCP server on Amazon Bedrock AgentCore</title>
-    <link>https://jebat.online/news/ai/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-ag.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-ag.html</guid>
-    <category>AI</category>
-    <pubDate>Wed, 30 Dec 2026 19:26:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
     <title>Meeting the Moment and Building the Future in 2027</title>
     <link>https://jebat.online/news/ideas/meeting-the-moment-and-building-the-future-in-2027.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/meeting-the-moment-and-building-the-future-in-2027.html</guid>
@@ -253,14 +253,6 @@
     <description></description>
   </item>
   <item>
-    <title>A guide to Congress’ big plans for Big Tech</title>
-    <link>https://jebat.online/news/ai/a-guide-to-congress-big-plans-for-big-tech.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/a-guide-to-congress-big-plans-for-big-tech.html</guid>
-    <category>AI</category>
-    <pubDate>Tue, 29 Dec 2026 14:17:00 +0000</pubDate>
-    <description>Democrats plan to regulate Big Tech and AI following midterm victories in upcoming Congress session.</description>
-  </item>
-  <item>
     <title>Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary]</title>
     <link>https://jebat.online/news/hands_on/scan-or-attack-51-toolshell-requests-hit-my-honeypot-guest-d.html</link>
     <guid isPermaLink="true">https://jebat.online/news/hands_on/scan-or-attack-51-toolshell-requests-hit-my-honeypot-guest-d.html</guid>
@@ -282,7 +274,7 @@
     <guid isPermaLink="true">https://jebat.online/news/ai/design-for-fast-changing-models-managing-foundation-model-en.html</guid>
     <category>AI</category>
     <pubDate>Mon, 28 Dec 2026 16:30:00 +0000</pubDate>
-    <description></description>
+    <description>Amazon Bedrock introduces a lifecycle management system for foundation models, including inventory tracking, configuration updates, and fallback options.</description>
   </item>
   <item>
     <title>Abuse With RMMs: The Needle in a Haystack</title>
@@ -322,6 +314,14 @@
     <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-5-0-1-released.html</guid>
     <category>Hands-on</category>
     <pubDate>Sun, 27 Dec 2026 09:37:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Meeting the Moment: Reclaiming Control of Your Data</title>
+    <link>https://jebat.online/news/ideas/meeting-the-moment-reclaiming-control-of-your-data.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/meeting-the-moment-reclaiming-control-of-your-data.html</guid>
+    <category>Ideas</category>
+    <pubDate>Sat, 26 Dec 2026 13:46:00 +0000</pubDate>
     <description></description>
   </item>
 </channel></rss>
