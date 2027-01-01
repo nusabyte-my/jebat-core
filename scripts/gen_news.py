@@ -216,6 +216,7 @@ def _rfc822(stamp: str) -> str:
             dt = dt.replace(tzinfo=timezone.utc)
     except ValueError:
         dt = datetime.now(timezone.utc)
+    return dt.astimezone(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S %z")
 
 
 def news_sitemap(feed: dict) -> str:
