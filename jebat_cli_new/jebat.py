@@ -1018,12 +1018,35 @@ def _editor_input(prefill: str = "") -> str:
 # CQ-10: /compact — REAL CONTEXT SUMMARIZATION
 # ═══════════════════════════════════════════════════════════════════
 
-def _compact_messages(agent, messages: list, keep_recent: int = 0) -> list:
+# Live status shared with the UI while a turn runs: the agent writes here on
+# every tool call, the REPL's status row reads it (status_line._tool_segment).
+TURN_STATUS: Dict[str, Any] = {}
+_TURN_TOOL_TOTAL = 0
+_TURN_TOOL_DONE = 0
+
+
+def _set_turn_tool(name: str, total: int = 0, done: int = 0) -> None:
+    TURN_STATUS["tool"] = name
+    TURN_STATUS["tool_total"] = total
+    TURN_STATUS["tool_done"] = done
+
+
+def _clear_turn_tool() -> None:
+    for key in ("tool", "tool_total", "tool_done"):
+        TURN_STATUS.pop(key, None)
+
+
+def _compact_messages(agent, messages: list, keep_recent: int = 0,
+                      focus: str = "", reload_rules: bool = True) -> list:
     """Summarize conversation history using the LLM, return compacted messages.
 
     keep_recent: messages to carry over verbatim after the summary. A
     summary loses the exact text of the turn in progress, so the recent
     tail (the current task and its last answers) stays intact.
+
+    focus: extra instruction (``/compact focus on the API changes``).
+    reload_rules: after compacting, re-read AGENTS.md / MEMORY.md so project
+    rules survive the summary (Claude Code does the same).
     """
     if len(messages) < 4:
         return messages
@@ -1037,34 +1060,92 @@ def _compact_messages(agent, messages: list, keep_recent: int = 0) -> list:
         role = m.role if hasattr(m, 'role') else m.get('role', '?')
         content = m.content if hasattr(m, 'content') else m.get('content', '')
         conv_text += f"[{role}]: {content[:500]}\n"
+    focus_line = f"\nFocus on: {focus.strip()[:300]}" if (focus or "").strip() else ""
     summary_prompt = (
         "Summarize this conversation as concise context for continuing work. "
         "Preserve: key decisions, file paths mentioned, current task state, "
-        "and any important findings. Be terse.\n\n" + conv_text[:6000]
+        "and any important findings. Be terse." + focus_line + "\n\n" + conv_text[:6000]
     )
     try:
         summary = agent.chat(summary_prompt)
+        content = f"Previous context (compacted):\n{summary}"
+        if reload_rules:
+            rules = _reload_project_rules()
+            if rules:
+                content += "\n\nProject rules (reloaded after compaction):\n" + rules
         # Replace messages with a single context message
-        return [AgentMessage(role="system", content=f"Previous context (compacted):\n{summary}")] + tail
+        return [AgentMessage(role="system", content=content)] + tail
     except Exception:
         return messages
 
 
+def _reload_project_rules() -> str:
+    """AGENTS.md + MEMORY.md, capped, re-read after a compaction."""
+    chunks = []
+    for name in ("AGENTS.md", "MEMORY.md"):
+        try:
+            path = Path.cwd() / name
+            if path.is_file():
+                chunks.append(path.read_text(encoding="utf-8", errors="replace")[:2000])
+        except OSError:
+            continue
+    return "\n".join(chunks)
+
+
 # Context policy: compact automatically before a step once the estimated
-# context passes this many tokens, keeping the most recent turns verbatim.
+# context passes a share of the model's window (OpenCode-style buffer), not a
+# fixed token count. Falls back to a fixed threshold when the window is unknown.
 AUTO_COMPACT_TOKENS = 60_000
 AUTO_COMPACT_KEEP = 4
+AUTO_COMPACT_PCT = 80        # compact at 80% of the window
+AUTO_COMPACT_FORCE_PCT = 95  # force below this even if the window is unknown
+AUTO_COMPACT_KEEP_TOKENS = 15_000  # recent conversation kept beside the summary
+
+
+def _model_window_tokens(agent) -> int:
+    """The active model's context window from the catalog, or 0."""
+    try:
+        from jebat_cli_new.repl_console import _context_window
+        cfg = None
+        try:
+            cfg = agent._active_cfg() if hasattr(agent, "_active_cfg") else None
+        except Exception:
+            cfg = None
+        model = ""
+        if cfg is not None:
+            model = getattr(cfg, "model", "") or ""
+        return int(_context_window(model)) if model else 0
+    except Exception:
+        return 0
 
 
 def _maybe_auto_compact(agent) -> bool:
-    """Compact in place when the transcript is large. Returns True if it ran."""
+    """Compact in place when the transcript is large. Returns True if it ran.
+
+    Threshold is ``AUTO_COMPACT_PCT`` of the model window when known, else
+    the fixed token fallback. Recent messages covering roughly
+    ``AUTO_COMPACT_KEEP_TOKENS`` are kept verbatim instead of a message count.
+    """
     if not agent.messages or len(agent.messages) < 8:
         return False
-    if agent._estimate_context_tokens(
-            [{"content": m.content} for m in agent.messages]) < AUTO_COMPACT_TOKENS:
+    est = agent._estimate_context_tokens(
+        [{"content": m.content} for m in agent.messages])
+    window = _model_window_tokens(agent)
+    limit = max(1, window * AUTO_COMPACT_PCT // 100) if window else AUTO_COMPACT_TOKENS
+    if est < limit:
         return False
+    # keep recent turns up to AUTO_COMPACT_KEEP_TOKENS, at least AUTO_COMPACT_KEEP
+    keep = 0
+    kept = 0
+    for m in reversed(agent.messages):
+        if keep >= AUTO_COMPACT_KEEP and kept >= AUTO_COMPACT_KEEP_TOKENS:
+            break
+        kept += len(str(getattr(m, "content", ""))) // 4
+        keep += 1
+    keep = max(keep, AUTO_COMPACT_KEEP)
+    keep = min(keep, max(1, len(agent.messages) - 4))
     before = len(agent.messages)
-    agent.messages = _compact_messages(agent, agent.messages, keep_recent=AUTO_COMPACT_KEEP)
+    agent.messages = _compact_messages(agent, agent.messages, keep_recent=keep)
     return len(agent.messages) < before
 
 
@@ -2668,9 +2749,13 @@ class Agent:
             else:
                 calls = [{"tool": tc.get("tool", ""), "args": tc.get("args", {})}
                          for tc in _parse_tool_calls(text)]
-            for tc in calls:
+            for _i, tc in enumerate(calls):
                 name = tc.get("tool", "")
                 args = tc.get("args", {})
+                try:
+                    _set_turn_tool(name, total=len(calls), done=_i)
+                except Exception:
+                    pass
                 if self.allowed_tools is not None and name not in self.allowed_tools:
                     # A role may only use the tools its profile declares.
                     cprint(f"  {C.RED}✗{C.RESET} {name} {C.DIM}not allowed for this agent profile{C.RESET}")
@@ -2734,6 +2819,10 @@ class Agent:
                 else:
                     messages.append({"role": "assistant", "content": text})
                     messages.append({"role": "user", "content": f"TOOL_RESULT[{name}]: {result[:2000]}"})
+            try:
+                _clear_turn_tool()
+            except Exception:
+                pass
 
             if not calls:
                 break
@@ -3108,7 +3197,8 @@ COMMANDS = [
     ("/tools",      "List or invoke shared tools"),
     ("/export",     "Export backup"),
     # Agent
-    ("/swarm",      "Auto-orchestrate task"),
+    ("/swarm",      "Auto-orchestrate task (status | stop | board)"),
+    ("/stop",       "Stop the active swarm run"),
     ("/mimpi",      "Trigger auto-dream"),
     ("/dream",      "Trigger auto-dream (Mimpi)"),
     ("/advisor",    "Advisor classify/verify/score"),
@@ -3145,7 +3235,9 @@ COMMANDS = [
     ("/pentest",    "Penetration testing checklist"),
     # Context & Memory
     ("/ctx",        "Show session context tracker"),
+    ("/context",    "Token breakdown: system, AGENTS.md, memory, skills, history"),
     ("/memory+",    "Store memory with tags"),
+    ("/remember",   "Remember a fact in MEMORY.md (user/feedback/project/reference)"),
     ("/recall",     "Search memory by query"),
     # Agent & Swarm
     ("/delegate",   "Delegate to sub-agent"),
@@ -3305,11 +3397,11 @@ def _print_categorized_help():
     sections = [
         ("⚡ Session",      ["/clear", "/exit", "/banner", "/version", "/fork", "/continue"]),
         ("🔌 Providers",    ["/provider", "/model", "/providers", "/health", "/ping"]),
-        ("🧠 Memory",       ["/memory", "/mem+", "/mem", "/memory+", "/recall", "/dream", "/mimpi"]),
+        ("🧠 Memory",       ["/memory", "/remember", "/mem+", "/mem", "/memory+", "/recall", "/dream", "/mimpi"]),
         ("📋 Tasks",        ["/tasks", "/task", "/agentdb", "/search"]),
         ("🎮 Modes",        ["/mode", "/brainstorm", "/scan", "/audit", "/ports", "/detect", "/scaffold", "/pentest"]),
         ("🛠️  Skills",       ["/skills", "/skill"]),
-        ("📊 Info",         ["/status", "/ctx", "/history", "/diff", "/cost", "/advisor"]),
+        ("📊 Info",         ["/status", "/ctx", "/context", "/history", "/diff", "/cost", "/advisor"]),
         ("💾 Export",        ["/export", "/export-md", "/commit"]),
         ("🤖 Agent",        ["/agents", "/swarm", "/delegate", "/auth", "/apikey"]),
         ("🛡️  Security",     ["/validate", "/ratelimit"]),
@@ -4293,6 +4385,11 @@ def main():
         for index, row in enumerate(rows):
             print(_format_model_row(index + 1, row, cfg.model))
         return 0
+
+    elif args[0] == "quickstart":
+        from jebat_cli_new.quickstart_command import quickstart_command
+
+        return quickstart_command(args[1:])
 
     elif args[0] == "pair":
         from jebat_cli_new.remote_command import pair_command

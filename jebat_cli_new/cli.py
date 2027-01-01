@@ -26,8 +26,11 @@ SUBCOMMANDS = (
     "repl", "code", "agent", "chat", "think", "provider", "model",
     "mcp", "config", "agentix", "learning", "wiki", "workflow", "doctor", "workbench",
     "status", "webui", "pair", "service", "tool", "tools", "init", "harness", "warkah",
-    "sync", "acp",
+    "sync", "acp", "quickstart",
 )
+
+# One-letter aliases: `jebat c` is chat, `jebat s` status, `jebat w` workbench.
+ALIASES = {"c": "chat", "s": "status", "w": "workbench", "d": "doctor", "q": "quickstart"}
 
 MODES = ("text", "json", "rpc", "rpc-ui", "acp")
 
@@ -218,7 +221,7 @@ def build_parser() -> argparse.ArgumentParser:
         add_help=True,
     )
     p.add_argument("command", nargs="?", default=None,
-                   help=f"Subcommand ({', '.join(SUBCOMMANDS)}) — omit for REPL")
+                   help=f"Subcommand ({', '.join(SUBCOMMANDS)}) — omit for REPL. Aliases: c, s, w, d, q")
     p.add_argument("prompt", nargs="*", help="Prompt words (bare prompt starts a REPL session)")
 
     p.add_argument("-p", "--print", dest="print_mode", action="store_true",
@@ -313,6 +316,8 @@ def parse(tokens: Sequence[str]) -> Tuple[Optional[argparse.Namespace], List[str
     """
     parser = build_parser()
     reordered = _reorder(tokens)
+    if reordered and reordered[0] in ALIASES:
+        reordered = [ALIASES[reordered[0]]] + reordered[1:]
     subcommand = reordered[0] if reordered and reordered[0] in SUBCOMMANDS else None
     if subcommand is not None:
         # A subcommand invocation owns everything after the word, including its
