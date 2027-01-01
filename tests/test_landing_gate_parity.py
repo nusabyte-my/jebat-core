@@ -47,7 +47,7 @@ def test_js_gate_and_canonical_match_python(tmp_path):
     # jebat-buffer.js calls browser APIs at import time; give node the minimum it needs.
     shim = tmp_path / "shim.mjs"
     shim.write_text(
-        "globalThis.document = { querySelector: () => null, querySelectorAll: () => [], "
+        "globalThis.document = { querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, "
         "addEventListener() {}, body: { classList: { add() {} } }, documentElement: {} };\n"
         "globalThis.window = globalThis; globalThis.localStorage = { getItem: () => null, setItem() {} };\n"
     )
@@ -83,7 +83,7 @@ def test_js_ledger_records_verify_in_python(tmp_path):
     script.write_text(LEDGER_HARNESS % json.dumps(JS.as_uri()))
     shim = tmp_path / "shim.mjs"
     shim.write_text(
-        "globalThis.document = { querySelector: () => null, querySelectorAll: () => [], "
+        "globalThis.document = { querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, "
         "addEventListener() {}, body: { classList: { add() {} } }, documentElement: {} };\n"
         "globalThis.window = globalThis; globalThis.localStorage = { getItem: () => null, setItem() {} };\n"
     )

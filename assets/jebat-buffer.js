@@ -937,3 +937,25 @@ initFlows();
 initReveal();
 initReplay();
 initSatellite();
+
+// 2027 welcome: one restrained, non-blocking note per visitor. It never traps
+// focus or hides the page, and the closed state persists in localStorage so a
+// reader is not shown the same offer on every visit (popup guides: cap
+// frequency per visitor, suppress after dismissal, avoid stacking).
+(() => {
+  const popup = document.getElementById("welcome-2027");
+  if (!popup) return;
+  const KEY = "jebat.welcome.2027";
+  if (store.get(KEY) === "1") return;
+  const close = () => {
+    popup.hidden = true;
+    store.set(KEY, "1");
+    document.removeEventListener("keydown", onKey);
+  };
+  const onKey = (event) => { if (event.key === "Escape") close(); };
+  popup.querySelectorAll("[data-welcome-close]").forEach((b) => b.addEventListener("click", close));
+  popup.querySelector("a[href='#cli']")?.addEventListener("click", close);
+  document.addEventListener("keydown", onKey);
+  // Appears after the first paint so it never competes with the fold.
+  setTimeout(() => { if (store.get(KEY) !== "1") popup.hidden = false; }, 700);
+})();

@@ -121,3 +121,15 @@ button:disabled{opacity:.4;cursor:not-allowed;pointer-events:none;transform:none
 .run-result[data-tone="refused"] .result-mark { border-color: #FF8D78; color: #FF8D78; }
 @media (prefers-reduced-motion: reduce) { .mcp-flow .mf-packet { transition: none; } }
 
+
+/* 2027 welcome: a small, dismissible corner card, not a blocker. */
+.welcome{position:fixed;inset:auto 16px 16px auto;z-index:40;max-width:min(400px,calc(100vw - 32px));background:var(--jc-card);color:var(--jc-ink);border:1px solid var(--jc-control-line);border-radius:var(--jc-button-radius);box-shadow:0 16px 42px -18px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.12);padding:18px 20px 16px;font-size:14px;line-height:1.5}
+.welcome-inner{padding-right:26px}
+.welcome-kicker{margin:0 0 2px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--jc-accent);font-weight:700}
+.welcome h2{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}
+.welcome p{margin:0 0 10px}
+.welcome-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0!important}
+.welcome-actions .btn{min-height:36px;padding:7px 14px;font-size:13px}
+.welcome-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:transparent;color:var(--jc-ink);font-size:22px;line-height:1;cursor:pointer;border-radius:8px}
+.welcome-x:hover,.welcome-x:focus-visible{background:var(--jc-neutral-hover)}
+@media(max-width:520px){.welcome{inset:auto 8px 8px 8px;max-width:none}}
