@@ -1,9 +1,9 @@
-# JEBAT v9.2.0 — Sovereign Agent OS & Agent Workstation
+# JEBAT v9.3.0 — Sovereign Agent OS & Agent Workstation
 
-![Version](https://img.shields.io/badge/version-v9.2.0--stable-10b981?style=flat-square)
+![Version](https://img.shields.io/badge/version-v9.3.0--stable-10b981?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-71717a?style=flat-square)
 ![Python](https://img.shields.io/badge/python-%3E%3D3.11-10b981?style=flat-square)
-![npm](https://img.shields.io/badge/npm-%40nusabyte%2Fjebat%409.2.0-10b981?style=flat-square)
+![npm](https://img.shields.io/badge/npm-%40nusabyte%2Fjebat%409.3.0-10b981?style=flat-square)
 ![MCP](https://img.shields.io/badge/MCP-native-8b5cf6?style=flat-square)
 
 > **Sovereign execution, private memory, and audited intelligence.**
@@ -11,6 +11,18 @@
 JEBAT is a self-hosted agent workstation: it runs the labs' real agent CLIs (Claude Code, Codex, and others) side by side on your own machines, with one daemon, persistent memory, an MCP server *and* client, and a WebUI. Your code, your keys, your rules. Named after the Malay warrior **Hang Jebat**.
 
 **The MVP, in one line:** talk to your fleet, watch it work, approve what matters, and keep every call on the record -- `jebat repl` (or the desktop) for the conversation, the governed tool bus for the work, the hash-chained ledger for the record.
+
+## What's new in 9.3 (2027-01-01)
+
+**Interface** — the prompt stays alive while a turn runs (`Enter` queues, `Esc` interrupts); a live status row shows the active tool and its progress; `/context` breaks down what fills the window; `/compact [focus]` compacts with a focus and re-reads `AGENTS.md`/`MEMORY.md` afterwards; `/help` is grouped; `/remember` writes a project fact into `MEMORY.md`; `--json` on `status`, `doctor`, `service`, `quickstart`, `pair` returns one line with `error.code` + `fix` for agents; the banner shows the model context window.
+
+**Memory** — auto-compaction is a percentage of the model window (80%, keep the last 15k tokens) instead of a fixed 60k threshold; `/memory` shows the file plus recall stats.
+
+**Swarm** — `/swarm <task>` fans independent subtasks into parallel background jobs (`jebat_cli_new/swarm.py` over the jobs API) with a live board, a token budget (`--budget 50k`) and `/stop`; long multi-clause prompts get a one-line hint, never an automatic fan-out; background jobs can run on a pseudo-terminal (`job_start(pty=True)`, `job_write`) so dev servers and REPLs stream.
+
+**WebUI trust boundary** — every thread carries workspace/model/role/pin/archive metadata; diff, commit, PR and rollback; an approval inbox fed by the safety hook, the MCP approval gate and the pentest queue, relayed to Telegram/WhatsApp/ntfy/webhook and pushed live over SSE (`/webui/api/events`); workbench + background jobs + host registry + governance ledger viewer + A2A audit + project bundle with a per-thread tool policy enforced on the chat path.
+
+**Remote & edge** — `jebat pair --tailscale` and `jebat service install --start` are the supported path to reach the WebUI from another device; the WebUI no longer asks for HTTP basic-auth credentials (the app's own key still gates `/webui/api` and `/webui/ws`).
 
 ## Quick Start
 
@@ -117,7 +129,7 @@ Full setup: [MCP.md](MCP.md) and [WORKSTATION_MCP_GUIDE.md](WORKSTATION_MCP_GUID
 ```bash
 jebat repl                          # interactive console (/ for the palette)
 jebat chat "..." | code "..." | agent "..."
-jebat quickstart                    # guided first run
+jebat quickstart                    # guided first run (--json for machines)
 jebat workflow list                 # 9 operator playbooks
 jebat learning analyze|advise|dream|status|search|feedback
 jebat wiki list|search|show
@@ -130,7 +142,7 @@ jebat mcp serve|pair|ide-config
 jebat pair --tailscale              # remote WebUI pairing
 jebat service install --start       # systemd --user WebUI unit
 jebat config import -s omp|opencode|claude
-jebat doctor                        # registry/build/budget checks
+jebat doctor                        # registry/build/budget checks; --json one line with fix
 ```
 
 ## Configuration

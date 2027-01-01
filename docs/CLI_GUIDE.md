@@ -4,7 +4,7 @@ JEBAT is a provider-independent coding agent: one console, one tool bus, any
 model. This guide covers install, configuration, the interactive console,
 one-shot automation, MCP, and upgrades.
 
-Version shown here is **9.2.0** (`jebat --version`). If a command disagrees with
+Version shown here is **9.3.0** (`jebat --version`). If a command disagrees with
 this page, run `jebat <command> --help` — the binary is the authority.
 
 ---
@@ -429,7 +429,7 @@ Hooks run around tool calls.
 |---------|-----|
 | `No provider configured` | `jebat provider add` |
 | `401` from a provider | check the API key or env var |
-| `unrecognized arguments: --fix` | upgrade: subcommand flags were fixed in 9.2.0 |
+| `unrecognized arguments: --fix` | upgrade: subcommand flags were fixed in 9.2.0+ |
 | `sync is not available in this build` | `jebat sync` is not shipped in this build |
 | Provider models list empty | the endpoint has no `/models`; set one with `jebat model <name>` |
 | Session won't resume | `jebat --continue` prints the reason; check `~/.jebat/sessions/` |
@@ -455,3 +455,23 @@ subcommand, and `/help` inside the console.
 whether an update is available. It reads GitHub releases first, then the npm
 registry, and falls back to a cache under `~/.jebat/latest-release.json` when
 offline. It never forces an update.
+
+
+## 9.3 quick wins
+
+| Command | Effect |
+|---|---|
+| `/context` | token breakdown of the context window, window % from the catalog |
+| `/compact [focus]` | compact now with a focus; `AGENTS.md` and `MEMORY.md` are re-read after |
+| `/remember [type] <fact>` | append to the project `MEMORY.md` (user/feedback/project/reference) |
+| `/memory` | show `MEMORY.md` plus recall stats |
+| `/swarm <task> [--budget 50k] [--parallel]` | fan subtasks out to parallel background jobs; `status`/`board`/`stop` |
+| `/stop [id]` | cancel the running swarm (or one task) |
+| `jebat quickstart` | guided first run; `--json` for machines |
+| `jebat status --json` / `jebat doctor --json` | one-line output with `error.code` + `fix` |
+| `jebat service install|start|stop|restart|status --json` | structured systemd unit control |
+| `jebat pair --json` | pairing URL/code as JSON; failures carry `code` + `fix` |
+
+While a turn runs the prompt stays alive: `Enter` queues the next message, `Esc`
+interrupts. The status row shows the active tool with a progress bar. Tools that
+run in a pty (`job_start(pty=True)`) stream output and accept `job_write`.

@@ -2,6 +2,28 @@
 
 Releases of JEBAT core (`jebat` Python package, `jebat` CLI, MCP server) and the `@nusabyte/jebat` npm launcher. Newest first. The site renders this file at https://jebat.online/changelog.html.
 
+## 9.3.0 (2027-01-01)
+
+Interface, memory, swarm and deployment parity with the 2027 agent-harness trends. Every change is covered by tests and deployed to jebat.online.
+
+### CLI interface
+- Live tool status: the status row shows the active tool with a progress bar (`terminal [███░░░░░░░] 3/10`).
+- Omnipresent prompt: while a turn runs, Enter queues the next message and Esc interrupts, on a real TTY.
+- `/context` — token breakdown (system, AGENTS.md, MEMORY.md, DESIGN.md, skills, history, tools) with window % from the catalog.
+- Grouped `/help`, `/compact [focus]` with rules reload after compaction, `/remember` into `MEMORY.md`, `/memory` with recall stats.
+- Percent-based auto-compaction (80% of the model window, keep 15k recent tokens) replaces the fixed 60k threshold.
+- `/swarm` parallel background agents (`jebat_cli_new/swarm.py` over the jobs API) with board, token budget and `/stop`; auto-swarm hint for long prompts.
+- PTY-capable background jobs (`job_start(pty=True)`, `job_write`), `jebat quickstart`, one-letter aliases (`c s w d q`).
+- `--json` on `status`, `doctor`, `service`, `quickstart`, `pair` with one-line output, `error.code` and `fix`; banner shows the model context window; `CHROME_IS_TTY` turns off under `CLAUDECODE`/`CODEX_*/CI` etc.
+
+### WebUI
+- Remote pairing (`jebat pair --tailscale`, single-use code, `GET /webui/api/pair/status`, rate-limited exchange) restored behind the edge proxy; no HTTP basic auth prompt; same-origin `/webui/api/access/auto` unlock for loopback.
+- Trust boundary: thread metadata (cwd/worktree/model/role, pin/archive), diff/commit/PR/rollback, approval inbox with relay (telegram/whatsapp/ntfy/webhook) and SSE (`/webui/api/events`), workbench + background jobs, host registry, governance ledger viewer, A2A audit, project bundle with tool policy enforced on the chat path, MCP approval gate bridged into the inbox.
+- `#about` page in the FastAPI WebUI and `/about` in the Next.js app.
+
+### Landing
+- New CLI command sheet (`#cli`) with copy button and `jebat quickstart` as the first post-install step; 2027 welcome note (dismissible, frequency-capped); fixed the stylesheet link the landing CSS was missing.
+
 ## 9.2.0 (2026-12-22)
 
 The CLI and the Pencak harness get a full pass: correctness fixes, native tool calling, checkpoints, pluggable seams, and a faster start. Every change below is covered by the test suite.
