@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T09:44:56+00:00",
+  "updated": "2027-01-01T10:07:59+00:00",
   "cve": [
     {
       "id": "CVE-2026-160777",
@@ -166,6 +166,15 @@
   ],
   "news": [
     {
+      "title": "[VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats",
+      "url": "https://www.darkreading.com/events/virtual-event-know-your-attack-surface-getting-ahead-of-cyber-threats",
+      "source": "Dark Reading",
+      "date": "2027-02-09T16:00+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "A virtual event on cybersecurity was held to discuss attack surface awareness."
+    },
+    {
       "title": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets",
       "url": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html",
       "source": "The Hacker News",
@@ -229,30 +238,21 @@
       "summary": ""
     },
     {
+      "title": "Your Quote-to-Cash System Is the Worst Place to Learn Agentic AI Security",
+      "url": "https://www.darkreading.com/cybersecurity-operations/quote-to-cash-system-worst-place-learn-agentic-ai-security",
+      "source": "Dark Reading",
+      "date": "2026-12-31T14:30+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "The article argues that quote-to-cash systems are not ideal for learning about Agentic AI security."
+    },
+    {
       "title": "The Good News: Cybersecurity's Bright Spots in 2026",
       "url": "https://www.darkreading.com/cybersecurity-operations/good-news-cybersecurity-bright-spots-2026",
       "source": "Dark Reading",
       "date": "2026-12-31T14:00+00:00",
       "category": "",
       "quote": "Industry leaders highlight AI-driven patching gains, communitywide collaboration, and a heightened public security conversation as silver linings in a rocky year.",
-      "summary": ""
-    },
-    {
-      "title": "GitHub Rushes to Fix Flaw That Could Compromise CI/CD Workflows, Temporarily Disrupting Actions",
-      "url": "https://thehackernews.com/2026/12/github-rushes-to-fix-flaw-that-could.html",
-      "source": "The Hacker News",
-      "date": "2026-12-31T11:54+00:00",
-      "category": "",
-      "quote": "GitHub on Wednesday disclosed that it took immediate action to address a potential security issue that could have allowed a threat actor to compromise some Actions workflows.",
-      "summary": ""
-    },
-    {
-      "title": "In Other News: Anthropic Foils Cyberattacks, $100K Starlink Hack, Linux Backdoor",
-      "url": "https://www.securityweek.com/in-other-news-anthropic-foils-cyberattacks-100k-starlink-hack-linux-backdoor/",
-      "source": "SecurityWeek",
-      "date": "2026-12-31T10:47+00:00",
-      "category": "",
-      "quote": "Other noteworthy stories that might have slipped under the radar: Pentagon unveils new cyber strategy, ZeroTier hacked via suspected zero-day, Google adds cryptanalysis safeguards.",
       "summary": ""
     }
   ],
@@ -442,6 +442,15 @@
   ],
   "hands_on": [
     {
+      "title": "Overview of Content Published in December",
+      "url": "https://blog.didierstevens.com/2027/01/01/overview-of-content-published-in-december-11/",
+      "source": "Didier Stevens",
+      "date": "2027-01-01T09:51+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Blog posts and diary entries about software updates and releases were published in December."
+    },
+    {
       "title": "SANS Wouldn't Fire Me, So I Fired Myself",
       "url": "https://isc.sans.edu/diary/rss/33664",
       "source": "SANS ISC",
@@ -449,6 +458,15 @@
       "category": "",
       "quote": "As I announced a few weeks ago on the podcast, my tenure as Director of the Internet Storm Center and Dean of Research for the SANS.edu college will end at the end of the year.",
       "summary": ""
+    },
+    {
+      "title": "People Remember how you Make them Feel",
+      "url": "https://isc.sans.edu/diary/rss/33662",
+      "source": "SANS ISC",
+      "date": "2026-12-30T15:45+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "The writer decides to write sincerely about Dr. J instead of a harsh rant as initially planned."
     },
     {
       "title": "Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary]",
@@ -478,6 +496,15 @@
       "summary": ""
     },
     {
+      "title": "Wireshark's Process Metadata Capture",
+      "url": "https://isc.sans.edu/diary/rss/33650",
+      "source": "SANS ISC",
+      "date": "2026-12-23T08:24+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "Wireshark adds process metadata capture functionality."
+    },
+    {
       "title": "All I want for Christmas is a secure Bluetooth butt plug",
       "url": "https://www.pentestpartners.com/security-blog/all-i-want-for-christmas-is-a-secure-bluetooth-butt-plug/",
       "source": "Pen Test Partners",
@@ -502,33 +529,6 @@
       "date": "2026-12-17T17:00+00:00",
       "category": "",
       "quote": "TL;DR: I\u2019m releasing Manticore, an open-source, cross-platform Go library to help people build offensive and defensive security tools.",
-      "summary": ""
-    },
-    {
-      "title": "PTP\u2019s next chapter: entering the public markets",
-      "url": "https://www.pentestpartners.com/security-blog/ptps-next-chapter-entering-the-public-markets/",
-      "source": "Pen Test Partners",
-      "date": "2026-12-17T14:02+00:00",
-      "category": "",
-      "quote": "You may have seen an announcement that Northcoders plc is acquiring Pen Test Partners (PTP).",
-      "summary": "Pen Test Partners is becoming part of Northcoders plc in a transaction structured as a reverse takeover."
-    },
-    {
-      "title": "10 Years, 10 Voices: Checkymander on a Decade of BloodHound",
-      "url": "https://specterops.io/blog/2026/12/16/10-years-10-voices-checkymander-on-a-decade-of-bloodhound/",
-      "source": "SpecterOps",
-      "date": "2026-12-16T17:00+00:00",
-      "category": "",
-      "quote": "TL;DR \u2013 From discovering BloodHound at DEF CON 24 to finding unexpected attack paths and watching the tool evolve, Scottie Austin (a.k.a, Checkymander) reflects on 10 years of BloodHound and the community behind it.",
-      "summary": ""
-    },
-    {
-      "title": "Introducing macOS Offensive Security Tradecraft",
-      "url": "https://specterops.io/blog/2026/12/15/macos-offensive-security-tradecraft-course/",
-      "source": "SpecterOps",
-      "date": "2026-12-15T17:15+00:00",
-      "category": "",
-      "quote": "TL;DR: macOS Offensive Security Tradecraft is a new on-demand course covering how to assess and attack macOS environments using adversary tradecraft drawn from SpecterOps client engagements.",
       "summary": ""
     }
   ]
