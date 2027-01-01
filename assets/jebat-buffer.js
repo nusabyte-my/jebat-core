@@ -670,7 +670,8 @@ function initEditor() {
   const loadIntel = async () => {
     if (feed) return true;
     try {
-      const r = await fetch(base + "assets/news.json", { cache: "no-cache" });
+      const nv = document.querySelector('meta[name="jebat-news-v"]')?.content || "";
+      const r = await fetch(base + "assets/news.json" + (nv ? "?v=" + encodeURIComponent(nv) : ""), { cache: "no-cache" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       feed = await r.json();
       intelItems = [...laneItems("cve"), ...laneItems("news")];

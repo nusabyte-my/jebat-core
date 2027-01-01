@@ -14,6 +14,7 @@ Output (deployed):
 Run: python3 scripts/site/build.py
 """
 import json
+import hashlib
 import re
 from html import escape
 from pathlib import Path
@@ -27,9 +28,14 @@ VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text
 
 
 def _stamp(html: str) -> str:
-    """Version the two theme assets so a release busts the CDN cache."""
+    """Version the theme assets and the intel feed so a release busts the CDN cache."""
+    try:
+        nv = hashlib.sha256((ROOT / "assets" / "news.json").read_bytes()).hexdigest()[:7]
+    except OSError:
+        nv = VERSION
     return (html.replace('assets/jebat-buffer.css"', f'assets/jebat-buffer.css?v={VERSION}"')
-                .replace('assets/jebat-buffer.js"', f'assets/jebat-buffer.js?v={VERSION}"'))
+                .replace('assets/jebat-buffer.js"', f'assets/jebat-buffer.js?v={VERSION}"')
+                .replace('<meta name="jebat-news-v" content="">', f'<meta name="jebat-news-v" content="{nv}">'))
 MK = '<span class="mk" aria-hidden="true">{}</span>'
 
 IC = {  # Nerd Font code points, all present in assets/fonts/jebat-icons.woff2 (see build_fonts.py)
@@ -171,6 +177,7 @@ SHELL = """<!DOCTYPE html>
 <link rel="icon" type="image/png" href="{P}assets/favicon.png">
 <link rel="preload" href="{P}assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{P}assets/jebat-buffer.css">
+<meta name="jebat-news-v" content="">
 {jsonld}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
