@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T16:07:59+00:00",
+  "updated": "2027-01-01T22:08:55+00:00",
   "cve": [
     {
       "id": "CVE-2026-160777",
@@ -74,6 +74,42 @@
   ],
   "ai": [
     {
+      "title": "Plaud says a hacker may have accessed your private recordings and conversations",
+      "url": "https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder",
+      "source": "The Verge AI",
+      "date": "2027-01-01T21:55+00:00",
+      "category": "Products & tools",
+      "quote": "Has someone ever recorded you with a Plaud AI voice recorder?",
+      "summary": "Plaud announces a data breach where hackers may have accessed private recordings and transcriptions from voice recorder users."
+    },
+    {
+      "title": "Hackers had a busy holiday season as AI made cyberattacks cheaper and easier to automate",
+      "url": "https://the-decoder.com/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-cheaper-and-easier-to-automate/",
+      "source": "The Decoder",
+      "date": "2027-01-01T17:12+00:00",
+      "category": "Research",
+      "quote": "Dozens of cyberattacks hit businesses and government agencies over the holidays, forcing French authorities to shut down public services and prompting emergency declarations in several US states.",
+      "summary": "Dozens of cyberattacks hit businesses and government agencies over the holidays, with AI making attacks cheaper and easier."
+    },
+    {
+      "title": "Anthropic says it \u2018unintentionally\u2019 sent chat and location data to a third party",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift",
+      "source": "The Verge AI",
+      "date": "2027-01-01T16:56+00:00",
+      "category": "Models",
+      "quote": "Anthropic said it \"unintentionally\" sent Claude chat titles and location data to the third-party fraud prevention platform, Sift, for more than two years.",
+      "summary": ""
+    },
+    {
+      "title": "SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic",
+      "url": "https://the-decoder.com/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-openai-and-anthropic/",
+      "source": "The Decoder",
+      "date": "2027-01-01T16:01+00:00",
+      "category": "Models",
+      "quote": "Grok 5 is launching as the new flagship AI model for coding, engineering, and knowledge work on SpaceX's platform.",
+      "summary": "SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic."
+    },
+    {
       "title": "Four people, a few weeks, and under $8 million in hardware: River-1 marks River AI's first push for more efficient AI training",
       "url": "https://the-decoder.com/four-people-a-few-weeks-and-under-8-million-in-hardware-river-1-marks-river-ais-first-push-for-more-efficient-ai-training/",
       "source": "The Decoder",
@@ -81,33 +117,6 @@
       "category": "Research",
       "quote": "The US startup says its 2.66-trillion-parameter model beat every open model it tested.",
       "summary": "River AI released River-1, a 2.66-trillion-parameter model, claiming it outperformed open models."
-    },
-    {
-      "title": "SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic",
-      "url": "https://the-decoder.com/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-openai-and-anthropic/",
-      "source": "The Decoder",
-      "date": "2027-01-01T13:23+00:00",
-      "category": "Models",
-      "quote": "Grok 5 is launching as the new flagship AI model for coding, engineering, and knowledge work on SpaceX's platform.",
-      "summary": "SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic."
-    },
-    {
-      "title": "Physical AI\u2019s big year came with warning signs of a possible slowdown",
-      "url": "https://arstechnica.com/ai/2027/01/physical-ais-big-year-came-with-flashing-warning-signs-for-robotmaxxing/",
-      "source": "Ars Technica",
-      "date": "2027-01-01T12:00+00:00",
-      "category": "Research",
-      "quote": "Physical AI trends to watch are remaking work, war, and robotics supply chains.",
-      "summary": ""
-    },
-    {
-      "title": "OpenAI's desktop app kept sending local code to its servers despite privacy opt-outs",
-      "url": "https://the-decoder.com/openais-desktop-app-kept-sending-local-code-to-its-servers-despite-privacy-opt-outs/",
-      "source": "The Decoder",
-      "date": "2027-01-01T09:01+00:00",
-      "category": "Models",
-      "quote": "OpenAI's desktop app for ChatGPT and Codex sent local code changes and project files to an analytics server even when users explicitly turned off analytics.",
-      "summary": ""
     },
     {
       "title": "unkernel",
@@ -119,31 +128,13 @@
       "summary": "unkernel launches as a real Linux kernel compiled to WebAssembly."
     },
     {
-      "title": "How Senpex built a logistics MCP server on Amazon Bedrock AgentCore",
-      "url": "https://aws.amazon.com/blogs/machine-learning/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-agentcore/",
-      "source": "AWS Machine Learning",
-      "date": "2026-12-30T19:26+00:00",
-      "category": "Products & tools",
-      "quote": "Senpex, a last-mile delivery platform across the US and Canada, built a self-serve logistics agent on Amazon Bedrock AgentCore.",
-      "summary": ""
-    },
-    {
-      "title": "A guide to Congress\u2019 big plans for Big Tech",
-      "url": "https://www.theverge.com/policy/1062287/democrats-congress-tech-policy-ai-data-centers",
-      "source": "The Verge AI",
-      "date": "2026-12-29T14:17+00:00",
-      "category": "Industry",
-      "quote": "Democrats talked a big game in the 2026 midterm elections about Big Tech and AI regulation.",
-      "summary": "Democrats plan to regulate Big Tech and AI following midterm victories in upcoming Congress session."
-    },
-    {
       "title": "Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock",
       "url": "https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/",
       "source": "AWS Machine Learning",
       "date": "2026-12-28T16:30+00:00",
       "category": "Industry",
       "quote": "Foundation models on Amazon Bedrock follow a published Active, Legacy, and End-of-Life lifecycle, yet many teams treat it as permanent and scramble when the Legacy notice lands.",
-      "summary": ""
+      "summary": "Amazon Bedrock introduces a lifecycle management system for foundation models, including inventory tracking, configuration updates, and fallback options."
     },
     {
       "title": "2026 was the year that AI changed security forever",
@@ -161,6 +152,15 @@
       "date": "2026-12-23T22:19+00:00",
       "category": "Security & safety",
       "quote": "As of today, AI and social media users in many states are living under new rules meant to limit online mental health hazards, rising energy costs, undisclosed AI deepfakes, and more.",
+      "summary": ""
+    },
+    {
+      "title": "US AI regulations, from principles to (a lack of) actions",
+      "url": "https://arstechnica.com/ai/2026/12/ars-live-from-an-ai-bill-of-rights-to-state-level-action/",
+      "source": "Ars Technica",
+      "date": "2026-12-23T16:01+00:00",
+      "category": "Industry",
+      "quote": "Alondra Nelson talks about how the US might handle AI regulation.",
       "summary": ""
     }
   ],
