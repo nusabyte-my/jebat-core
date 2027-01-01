@@ -228,6 +228,7 @@ def tree_html(P, current_page, outline):
                 + (f"<ul>{legal_items}</ul>" if legal_open else "") + "</li>")
     lanes = "".join(f(P + f"news/{lane}/", lane, "", icon=icon, icls=icls) for lane, _, icon, icls in LANES)
     rows.append(f'<li><a href="{P}news/"><span class="glyph" aria-hidden="true">▾</span>{ic("dir-open", "ic-dir")}intel/</a><ul>{lanes}</ul></li>')
+    rows.append(f(P + "about.html", "about", ".html"))
     rows.append(f(P + "changelog.html", "CHANGELOG", ".md", current_page == "changelog"))
     rows.append(f(P + "legal/license.html", "LICENSE", "", current_page == "legal-license", icon="law"))
     return ('  <nav class="tree" id="tree" aria-label="Files">\n    <p class="tree-title" aria-hidden="true">~/jebat/</p>\n    <ul>\n      '
@@ -399,6 +400,75 @@ def build_license():
     (ROOT / "legal" / "license.html").write_text(_stamp(html))
 
 
+def build_about():
+    """The about page: what JEBAT is, the surfaces, the CLI and the REPL."""
+    P = ""
+    rows = [
+        ("Chat", "Conversations with the agent: threads, approvals, diff/commit/PR."),
+        ("Workbench &amp; Jobs", "Parallel worktrees, runs, merge queue, background jobs (PTY-capable)."),
+        ("Approvals &amp; Diff", "One inbox for tool calls, MCP safety gates and the pentest queue; workspace diff."),
+        ("Governance Ledger", "The hash-chained harness ledger, verified live."),
+        ("Studio", "Game dev tooling: prompt to GameSpec, Phaser/Godot project, playtest, sprites, art bible."),
+        ("Cyber", "Cybersecurity quick menu: scan, subs, dns, headers, ssl, cve, secrets, sbom, shodan, breach."),
+        ("Memory Core", "Eternal memory layers and recall stats."),
+    ]
+    cli = [
+        ("jebat quickstart", "guided first run: provider, model, profile, prompt"),
+        ("jebat", "interactive REPL (/ for commands)"),
+        ("jebat chat \"...\"", "one-shot answer and exit"),
+        ("jebat studio build \"...\"", "game dev: prompt -> project -> playtest"),
+        ("jebat cyber cve CVE-2026", "cybersecurity quick menu"),
+        ("jebat vault new <name>", "create a per-user vault on vault.jebat.online"),
+        ("jebat menu", "the quick menu (game dev, cyber, swarm, memory)"),
+        ("jebat pair --tailscale", "single-use WebUI URL for your tailnet"),
+        ("jebat service install --start", "keep this WebUI alive (systemd --user)"),
+        ("jebat mcp serve", "serve JEBAT's tools over MCP"),
+        ("jebat status --json", "one-line machine-readable status"),
+    ]
+    repl = [
+        ("/context", "token breakdown of the context window"),
+        ("/compact [focus]", "compact now; AGENTS.md and MEMORY.md reload after"),
+        ("/remember [type] X", "write to MEMORY.md (user/feedback/project/reference)"),
+        ("/swarm task --budget 50k", "parallel background agents + live board"),
+        ("/menu", "quick menu: game dev, cyber, swarm, context/memory"),
+        ("/studio <verb>", "game dev tooling (build, spec, sprites, godot, export, ...)"),
+        ("/cyber <verb> <tgt>", "cybersecurity tools (scan, cve, secrets, pend, ...)"),
+        ("/help", "grouped command reference"),
+    ]
+    def ul(items):
+        return "\n".join(f"    <li><code>{c}</code> — {w}</li>" for c, w in items)
+    def dl(items):
+        return "\n".join(f"    <li><strong>{a}</strong> — {b}</li>" for a, b in items)
+    body = f"""    <section class="buf" id="about" data-file="about.html" aria-labelledby="page-title">
+      <div class="md">
+        <h1 id="page-title">About JEBAT</h1>
+        <p>Self-hosted agent workstation: one daemon, persistent memory, an MCP server and client, a governed tool bus and a hash-chained ledger.</p>
+        <p>Every tool call is classified before it runs; confirm and dangerous calls wait for a person, and with nobody there they are refused. Harness runs are written to a hash-chained ledger you can verify.</p>
+        <h2 id="surfaces-title">Surfaces</h2>
+        <ul>
+{dl(rows)}
+        </ul>
+        <h2 id="cli-title">CLI</h2>
+        <ul>
+{ul(cli)}
+        </ul>
+        <p class="meta">Version <strong>v{VERSION}</strong> (2027-01-01). Aliases: <code>c</code> chat, <code>s</code> status, <code>w</code> workbench, <code>d</code> doctor, <code>q</code> quickstart.</p>
+        <h2 id="repl-title">In the REPL</h2>
+        <ul>
+{ul(repl)}
+        </ul>
+        <p class="meta">While a turn runs the prompt stays alive: Enter queues the next message, Esc interrupts. <code>@FILE</code> attaches a file, <code>!CMD</code> runs a shell command into context.</p>
+      </div>
+    </section>"""
+    html = SHELL.format(title="About", desc="What JEBAT is: surfaces, the CLI, and the REPL.", url="https://jebat.online/about.html",
+                        ogtype="article", P=P, jsonld="", tabline=tabline("about.html", P),
+                        tree=tree_html(P, "about.html", [("surfaces", "Surfaces"), ("cli", "CLI"), ("repl", "In the REPL")]),
+                        crumb="", file="about.html", content=body, footer=footer(P),
+                        chrome=chrome("~/jebat/about.html", P))
+    (ROOT / "about.html").write_text(_stamp(html))
+    return 1
+
+
 def sync_webnv():
     """Copy the site theme into the harness WebUI so the pip package carries it.
     The WebUI must not load anything from jebat.online at runtime."""
@@ -422,4 +492,5 @@ if __name__ == "__main__":
     build_license()
     w = sync_webnv()
     c = build_changelog()
+    build_about()
     print("built index.html,", ", ".join(f"{DOC_PAGES[k][0]} ({v} sections)" for k, v in counts.items()), f"{n} legal pages, the licence and the changelog ({c} releases) at v{VERSION}; synced {w} theme files into the WebUI")

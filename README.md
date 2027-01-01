@@ -22,6 +22,8 @@ JEBAT is a self-hosted agent workstation: it runs the labs' real agent CLIs (Cla
 
 **WebUI trust boundary** — every thread carries workspace/model/role/pin/archive metadata; diff, commit, PR and rollback; an approval inbox fed by the safety hook, the MCP approval gate and the pentest queue, relayed to Telegram/WhatsApp/ntfy/webhook and pushed live over SSE (`/webui/api/events`); workbench + background jobs + host registry + governance ledger viewer + A2A audit + project bundle with a per-thread tool policy enforced on the chat path.
 
+**Game dev, cybersecurity & vault** — `/studio` (GameSpec → Phaser/Godot project → playtest, sprites/art bible, balance, design audit, export) and `/cyber` (pentest scan/subs/dns/headers/ssl/cve/secrets/sbom/shodan/breach, pending approvals) are quick menus in the REPL and `jebat studio` / `jebat cyber` one-shot commands; `/menu` is the single quick menu. `jebat vault new <name>` creates a per-user vault on vault.jebat.online (own token, own boards, own wiki slice).
+
 **Remote & edge** — `jebat pair --tailscale` and `jebat service install --start` are the supported path to reach the WebUI from another device; the WebUI no longer asks for HTTP basic-auth credentials (the app's own key still gates `/webui/api` and `/webui/ws`).
 
 ## Quick Start
@@ -75,6 +77,7 @@ Inside the REPL:
 | Game dev tooling | `/studio build <prompt> [out]` prompt → GameSpec → project → playtest; `/studio spec`, `ideas`, `character`, `npc`, `balance`, `audit`, `godot`, `export`, `playtest`, `tools` |
 | Cybersecurity | `/cyber scan|subs|dns|headers|ssl|cve|secrets|sbom|shodan|breach <target>` — confirm-gated pentest tools; `/scan`, `/audit`, `/ports` offline checks |
 | Quick menu | `/menu` — one screen for game dev, cybersecurity, swarm, context/memory and session tools (also `jebat studio …` / `jebat cyber …` one-shot) |
+| Vaults | `jebat vault new <name>` creates a per-user vault on vault.jebat.online (own token, own boards, own wiki slice); `jebat vault list\|del <name>\|url`; admin token from `JEBAT_VAULT_TOKEN` |
 | Parallel work | `/swarm <task> [--budget 50k] [--parallel]` fans subtasks into background agent jobs; `/swarm status` shows the board; `/stop [id]` cancels |
 | Background jobs | `job_start(command, pty=True)` for interactive programs, `job_write(id, text)` to type into them, `job_output`, `job_stop`, `job_list` |
 | Safety | `/safety auto\|confirm\|dangerous`; confirm and dangerous calls wait for an approver; nobody there means refused |
