@@ -210,6 +210,9 @@ _mount_static(app)
 app.include_router(webui_router)
 app.include_router(builder_router)
 app.include_router(pairing_router)
+from jebat.services.webui.menu_routes import studio_router
+
+app.include_router(studio_router)
 
 
 @app.on_event("startup")

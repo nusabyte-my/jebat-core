@@ -1,0 +1,67 @@
+<div class="page" data-page="studio">
+  <div class="page-head">
+    <h1>Studio — Game Dev Tooling</h1>
+    <p class="page-sub">Prompt → GameSpec → engine project → headless playtest. Same code as <code>/studio</code> in the CLI.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Build a game</h2>
+    <div class="row">
+      <input id="studio-prompt" type="text" placeholder='e.g. "a small space shooter with seeded waves"' style="flex:1">
+      <button class="btn btn-primary" onclick="Studio.build()">Build</button>
+    </div>
+    <div class="row" style="margin-top:.6rem">
+      <label class="dim">Engine</label>
+      <select id="studio-engine">
+        <option value="phaser">phaser (web)</option>
+        <option value="godot">godot</option>
+      </select>
+      <label class="dim">Output</label>
+      <input id="studio-out" type="text" value="game-out" style="width:180px">
+    </div>
+    <pre id="studio-result" class="mono" style="margin-top:.8rem;white-space:pre-wrap"></pre>
+  </div>
+
+  <div class="panel">
+    <h2>Quick actions</h2>
+    <div class="grid-4">
+      <button class="btn" onclick="Studio.action('game_spec')">GameSpec</button>
+      <button class="btn" onclick="Studio.action('game_character')">Character</button>
+      <button class="btn" onclick="Studio.action('game_npc')">NPC</button>
+      <button class="btn" onclick="Studio.action('game_balance')">Balance sim</button>
+      <button class="btn" onclick="Studio.action('game_design_audit')">Design audit</button>
+      <button class="btn" onclick="Studio.action('game_playtest')">Playtest</button>
+    </div>
+    <p class="dim" style="margin-top:.6rem">Full CLI: <code>jebat studio build "a space shooter" out/</code> · <code>/studio tools</code> lists the game_* tools.</p>
+  </div>
+</div>
+
+<script>
+window.Studio = {
+  async build() {
+    const prompt = document.getElementById('studio-prompt').value.trim();
+    if (!prompt) { document.getElementById('studio-result').textContent = 'Enter a prompt first.'; return; }
+    const out = document.getElementById('studio-out').value.trim() || 'game-out';
+    const engine = document.getElementById('studio-engine').value;
+    document.getElementById('studio-result').textContent = 'building…';
+    try {
+      const r = await API.fetch('/studio/build', { method: 'POST', body: JSON.stringify({ prompt, out_dir: out, engine }) });
+      document.getElementById('studio-result').textContent = JSON.stringify(r, null, 2);
+    } catch (e) {
+      document.getElementById('studio-result').textContent = 'error: ' + (e.message || e);
+    }
+  },
+  async action(tool) {
+    const prompt = document.getElementById('studio-prompt').value.trim();
+    if (!prompt) { document.getElementById('studio-result').textContent = 'Enter a prompt first.'; return; }
+    const args = tool === 'game_playtest' ? { out_dir: document.getElementById('studio-out').value.trim() || 'game-out' } : { prompt };
+    document.getElementById('studio-result').textContent = 'running ' + tool + '…';
+    try {
+      const r = await API.fetch('/studio/tool', { method: 'POST', body: JSON.stringify({ tool, args }) });
+      document.getElementById('studio-result').textContent = JSON.stringify(r, null, 2);
+    } catch (e) {
+      document.getElementById('studio-result').textContent = 'error: ' + (e.message || e);
+    }
+  }
+};
+</script>

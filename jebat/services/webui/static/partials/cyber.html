@@ -1,0 +1,68 @@
+<div class="page" data-page="cyber">
+  <div class="page-head">
+    <h1>Cybersecurity Toolkit</h1>
+    <p class="page-sub">The <code>/cyber</code> quick menu from the CLI — confirm-gated pentest tools, same registry.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Run a check</h2>
+    <div class="row">
+      <select id="cyber-verb">
+        <option value="scan">scan</option>
+        <option value="orchestrate">orchestrate</option>
+        <option value="subs">subs</option>
+        <option value="dns">dns</option>
+        <option value="headers">headers</option>
+        <option value="ssl">ssl</option>
+        <option value="cve">cve</option>
+        <option value="secrets">secrets</option>
+        <option value="sbom">sbom</option>
+        <option value="shodan">shodan</option>
+        <option value="breach">breach</option>
+      </select>
+      <input id="cyber-target" type="text" placeholder="target / domain / url / keyword" style="flex:1">
+      <button class="btn btn-primary" onclick="Cyber.run()">Run</button>
+      <button class="btn" onclick="Cyber.pending()">Pending</button>
+    </div>
+    <pre id="cyber-result" class="mono" style="margin-top:.8rem;white-space:pre-wrap"></pre>
+  </div>
+
+  <div class="panel">
+    <h2>Tools</h2>
+    <p class="dim">Pentest tools auto-gate destructive calls into the approval inbox — confirm via the Approvals page or <code>/cyber pend</code> in the CLI.</p>
+    <div id="cyber-tools" class="dim"></div>
+  </div>
+</div>
+
+<script>
+window.Cyber = {
+  _map: {
+    scan: 'pentest_scan', orchestrate: 'pentest_orchestrate', subs: 'pentest_subdomain_enum',
+    dns: 'pentest_dns_recon', headers: 'pentest_header_check', ssl: 'pentest_ssl_check',
+    cve: 'pentest_cve_search', secrets: 'pentest_secrets', sbom: 'pentest_sbom_vulns',
+    shodan: 'pentest_shodan', breach: 'pentest_breach_check'
+  },
+  async run() {
+    const verb = document.getElementById('cyber-verb').value;
+    const target = document.getElementById('cyber-target').value.trim();
+    const argName = { headers: 'url', cve: 'keyword', shodan: 'ip', breach: 'email', secrets: 'path', sbom: 'path', subs: 'domain', dns: 'domain', ssl: 'domain' }[verb] || 'target';
+    const args = {}; args[argName] = target || (verb === 'secrets' || verb === 'sbom' ? '.' : '');
+    if (!args[argName] && verb !== 'secrets' && verb !== 'sbom') { document.getElementById('cyber-result').textContent = 'Enter a target.'; return; }
+    document.getElementById('cyber-result').textContent = 'running ' + this._map[verb] + '…';
+    try {
+      const r = await API.fetch('/cyber/tool', { method: 'POST', body: JSON.stringify({ tool: this._map[verb], args }) });
+      document.getElementById('cyber-result').textContent = JSON.stringify(r, null, 2);
+    } catch (e) {
+      document.getElementById('cyber-result').textContent = 'error: ' + (e.message || e);
+    }
+  },
+  async pending() {
+    try {
+      const r = await API.fetch('/cyber/pending');
+      document.getElementById('cyber-result').textContent = JSON.stringify(r, null, 2);
+    } catch (e) {
+      document.getElementById('cyber-result').textContent = 'error: ' + (e.message || e);
+    }
+  }
+};
+</script>

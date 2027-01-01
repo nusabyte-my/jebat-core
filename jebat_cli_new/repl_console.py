@@ -1232,6 +1232,7 @@ def _studio_help() -> None:
         ("/studio godot <prompt> <out>",   "write a Godot project"),
         ("/studio export <dir> <out>",     "audit + hash + release archive"),
         ("/studio playtest <dir>",         "replay a built web project's logic.js headlessly"),
+        ("/studio sprites|art <prompt> [out]", "art bible + per-entity sprite PNGs + sprite sheet HTML"),
         ("/studio tools",                  "list the game_* shared tools"),
     ]
     for cmd, desc in rows:
@@ -1307,6 +1308,41 @@ def _cmd_studio(st: "ReplState") -> str | None:
             return None
         _print_answer(_quick_tool("game_design_audit", {"prompt": rest}, st.agent.yolo))
         return None
+    if verb in ("art", "sprites"):
+        if not need(rest, "art|sprites <prompt> [out_dir]"):
+            return None
+        prompt, out_dir = rest, ""
+        head, sep, tail = rest.rpartition(" ")
+        if sep and (" " not in tail and not tail.endswith((".py",)) and any(c in tail for c in ("-","/"))) :
+            prompt, out_dir = head, tail
+        # A bare last token like "shooter" is part of the prompt; an explicit
+        # path-looking token is the output directory.
+        try:
+            from jebat.features.game_studio.art import sprite_sheet, style_bible
+            from jebat.features.game_studio.image_gen import entity_sprites
+            from jebat.features.game_studio.spec import compile_spec
+            import base64
+            from pathlib import Path as _Path
+
+            spec = compile_spec(prompt, engine="phaser")
+            sb = style_bible(spec)
+            dest = _Path(out_dir) if out_dir else _Path("game-art")
+            dest.mkdir(parents=True, exist_ok=True)
+            manifest = entity_sprites(spec, sprite_dir=str(dest))
+            written = 0
+            for e in manifest.entities:
+                (dest / f"{e.entity_id}.{e.kind}.png").write_bytes(e.png)
+                written += 1
+            (dest / "sprite-sheet.html").write_text(
+                sprite_sheet(spec), encoding="utf-8"
+            )
+            cprint(f"  {C.GREEN}✓{C.RESET} art bible: {sb.direction}")
+            cprint(f"  {C.DIM}palette: {', '.join(sb.palette)}{C.RESET}")
+            cprint(f"  {C.DIM}contrast: {sb.contrast}{C.RESET}")
+            cprint(f"  {C.GREEN}✓{C.RESET} {written} sprite PNGs + sprite-sheet.html → {dest}/")
+        except Exception as exc:
+            cprint(f"  {C.RED}{type(exc).__name__}: {exc}{C.RESET}")
+        return None
     if verb in ("godot", "export", "playtest"):
         if not need(rest, f"{verb} {('<prompt> <out_dir>' if verb == 'godot' else '<dir> [out_dir]')}"):
             return None
@@ -1346,6 +1382,27 @@ def _cmd_studio(st: "ReplState") -> str | None:
     return None
 
 
+def _cyber_pending() -> None:
+    """Show the pentest approval queue (confirm-gated calls waiting for a human)."""
+    try:
+        from jebat.features.pentest.approvals import ApprovalQueue, default_path
+
+        q = ApprovalQueue(default_path())
+        rows = q.pending()
+    except Exception as exc:
+        cprint(f"  {C.DIM}pending approvals unavailable: {type(exc).__name__}: {exc}{C.RESET}")
+        return
+    if not rows:
+        cprint(f"  {C.DIM}no pending cybersecurity approvals.{C.RESET}")
+        return
+    for r in rows:
+        cprint(
+            f"  {C.NEON_CYAN}{r.get('id','')}{C.RESET}  {r.get('action','')} "
+            f"{C.DIM}{r.get('target','')}{C.RESET}"
+        )
+    cprint(f"  {C.DIM}{len(rows)} pending — approve/deny in the WebUI approvals page or the pentest approval route.{C.RESET}")
+
+
 def _cmd_cyber(st: "ReplState") -> str | None:
     """/cyber [scan|orchestrate|subs|dns|headers|ssl|cve|secrets|sbom|shodan|breach] <target> — cybersecurity toolkit."""
     arg = (st.arg or "").strip()
@@ -1365,6 +1422,9 @@ def _cmd_cyber(st: "ReplState") -> str | None:
         "shodan": ("pentest_shodan", {"ip": rest}),
         "breach": ("pentest_breach_check", {"email": rest}),
     }
+    if verb in ("pend", "pending", "queue"):
+        _cyber_pending()
+        return None
     if verb in map_args:
         tool, args = map_args[verb]
         if not rest and verb not in ("secrets", "sbom"):
@@ -1386,6 +1446,7 @@ def _cmd_cyber(st: "ReplState") -> str | None:
         ("/cyber sbom [path]",          "dependency/SBOM vulnerability scan"),
         ("/cyber shodan <ip>",          "Shodan host lookup"),
         ("/cyber breach <email>",       "breach lookup"),
+        ("/cyber pend",                 "pending confirm-gated cybersecurity approvals"),
     ]
     for cmd, desc in rows:
         cprint(f"    {C.NEON_CYAN}{cmd:30s}{C.RESET} {C.TEXT_DIM}{desc}{C.RESET}")
