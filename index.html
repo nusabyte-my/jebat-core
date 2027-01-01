@@ -62,7 +62,7 @@
   <nav class="tree" id="tree" aria-label="Files">
     <p class="tree-title" aria-hidden="true">~/jebat/</p>
     <ul>
-      <li><a href="#top" aria-current="page"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>jebat/</a><ul><li><a href="#why"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>why<span class="ext">.md</span></a></li><li><a href="#gate"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>gate<span class="ext">.md</span></a></li><li><a href="#sessions"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>sessions<span class="ext">.md</span></a></li><li><a href="#cli"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>cli<span class="ext">.md</span></a></li><li><a href="#install"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>install<span class="ext">.md</span></a></li><li><a href="#remote"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>remote<span class="ext">.md</span></a></li><li><a href="#faq"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>faq<span class="ext">.md</span></a></li></ul></li>
+      <li><a href="#top" aria-current="page"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>jebat/</a><ul><li><a href="#why"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>why<span class="ext">.md</span></a></li><li><a href="#gate"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>gate<span class="ext">.md</span></a></li><li><a href="#sessions"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>sessions<span class="ext">.md</span></a></li><li><a href="#install"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>install<span class="ext">.md</span></a></li><li><a href="#remote"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>remote<span class="ext">.md</span></a></li><li><a href="#cli"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>cli<span class="ext">.md</span></a></li><li><a href="#faq"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>faq<span class="ext">.md</span></a></li></ul></li>
       <li><a href="docs"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>docs/</a></li>
       <li><a href="install.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>install/</a></li>
       <li><a href="harness.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>harness/</a></li>
@@ -223,28 +223,6 @@ options:
       </div>
     </section>
 
-    <section class="buf" id="cli" data-file="cli.md" aria-labelledby="cli-title">
-      <div class="md">
-        <h2 id="cli-title"><span class="mk" aria-hidden="true">##</span>The CLI, in nine lines.</h2>
-        <p>One binary, one daemon, one command. <code>jebat</code> alone opens the REPL; <code>/</code> lists every command, <code>@</code> attaches a file, <code>!</code> runs a shell command into the conversation.</p>
-        <div class="fence">
-          <div class="fence-head" aria-hidden="true"><span>```bash</span></div>
-<pre><code>jebat quickstart           guided first run: provider, model, profile, prompt
-jebat                      REPL — / for commands, @FILE, !CMD
-jebat chat "..."           one-shot answer and exit
-jebat c "..."              aliases: c chat, s status, w workbench, d doctor, q quickstart
-jebat /context             what fills the window: rules, memory, skills, history, tools
-jebat /remember project the API lives in /srv/rog
-jebat /swarm "a; b; c" --budget 50k   parallel background agents + live board
-jebat pair --tailscale     single-use WebUI URL for any device on your tailnet
-jebat service install --start         keep the WebUI alive as a systemd user unit</code></pre>
-          <div class="fence-tail" aria-hidden="true"><span>```</span></div>
-        </div>
-        <p>While a turn runs the prompt stays alive: <code>Enter</code> queues the next message, <code>Esc</code> interrupts. Context compacts itself at 80% of the model window, keeps the last 15k tokens, and re-reads <code>AGENTS.md</code> and <code>MEMORY.md</code> afterwards. <code>/remember</code> writes the four memory types into <code>MEMORY.md</code>; <code>/memory</code> shows the file and recall stats.</p>
-        <p class="meta">In the REPL: <code>/help</code> · <code>/context</code> · <code>/compact [focus]</code> · <code>/remember</code> · <code>/swarm</code> · <code>/stop</code> · <code>/safety</code> · <code>Ctrl+O</code> tool cards · status row shows the active tool and its progress.</p>
-      </div>
-    </section>
-
     <section class="buf" id="install" data-file="install.md" aria-labelledby="install-title">
       <div class="md">
         <h2 id="install-title"><span class="mk" aria-hidden="true">##</span>Read the installer before you run it.</h2>
@@ -257,7 +235,7 @@ bash install-jebat.sh</code></pre>
           <div class="fence-tail" aria-hidden="true"><span>```</span></div>
         </div>
         <p class="copy-status" role="status"></p>
-        <p>Then check it: <code>jebat status</code>. Linux, macOS or WSL with Bash and curl. Or from npm: <code>npm install -g @nusabyte/jebat</code>.</p>
+        <p>Then run <code>jebat quickstart</code> (guided first run) and <code>jebat status</code>. Linux, macOS or WSL with Bash and curl. Or from npm: <code>npm install -g @nusabyte/jebat</code>.</p>
         <p class="meta">The npm launcher was downloaded 526 times between 13 November and 12 December 2026 (<a href="https://api.npmjs.org/downloads/point/last-month/@nusabyte/jebat">npm download count</a>).</p>
       </div>
     </section>
@@ -275,6 +253,29 @@ jebat service status</code></pre>
         </div>
         <p class="copy-status" role="status"></p>
         <p>Remote access is Tailscale Serve or an SSH tunnel — never a public Funnel. No cloud account, no mTLS broker, no third-party control plane. See the <a href="docs/REMOTE-WORK.md">remote work runbook</a> for the Tailscale and <code>/srv/rog</code> mount path.</p>
+      </div>
+    </section>
+
+    <section class="buf" id="cli" data-file="cli.md" aria-labelledby="cli-title">
+      <div class="md">
+        <h2 id="cli-title"><span class="mk" aria-hidden="true">##</span>The CLI, in nine lines.</h2>
+        <p>One binary, one daemon, one command. <code>jebat</code> alone opens the REPL; <code>/</code> lists every command, <code>@</code> attaches a file, <code>!</code> runs a shell command into the conversation.</p>
+        <div class="fence">
+          <div class="fence-head"><span aria-hidden="true">```bash</span><button type="button" class="btn copy" data-copy="cli-cmd">Copy</button></div>
+<pre id="cli-cmd"><code>jebat quickstart           guided first run: provider, model, profile, prompt
+jebat                      REPL — / for commands, @FILE, !CMD
+jebat chat "..."           one-shot answer and exit
+jebat c "..."              aliases: c chat, s status, w workbench, d doctor, q quickstart
+jebat /context             what fills the window: rules, memory, skills, history, tools
+jebat /remember project the API lives in /srv/rog
+jebat /swarm "a; b; c" --budget 50k   parallel background agents + live board
+jebat pair --tailscale     single-use WebUI URL for any device on your tailnet
+jebat service install --start         keep the WebUI alive as a systemd user unit</code></pre>
+          <div class="fence-tail" aria-hidden="true"><span>```</span></div>
+        </div>
+        <p class="copy-status" role="status"></p>
+        <p>While a turn runs the prompt stays alive: <code>Enter</code> queues the next message, <code>Esc</code> interrupts. Context compacts itself at 80% of the model window, keeps the last 15k tokens, and re-reads <code>AGENTS.md</code> and <code>MEMORY.md</code> afterwards. <code>/remember</code> writes the four memory types into <code>MEMORY.md</code>; <code>/memory</code> shows the file and recall stats.</p>
+        <p class="meta">In the REPL: <code>/help</code> · <code>/context</code> · <code>/compact [focus]</code> · <code>/remember</code> · <code>/swarm</code> · <code>/stop</code> · <code>/safety</code> · <code>Ctrl+O</code> tool cards · status row shows the active tool and its progress.</p>
       </div>
     </section>
 

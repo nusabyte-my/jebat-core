@@ -58,6 +58,24 @@
     prompted = true;
     openAccess();
   });
+
+  // Auto-unlock for the same origin: the page was served by this JEBAT
+  // daemon, so the server hands the tab its session key without a prompt —
+  // the same scoped token the dialog would accept. A remote browser over an
+  // untrusted network still gets the dialog when the endpoint is not exposed.
+  (async () => {
+    try {
+      const response = await fetch('/webui/api/access/auto', { cache: 'no-store', redirect: 'error' });
+      if (!response.ok) return;
+      const payload = await response.json();
+      if (payload && payload.api_key && typeof payload.api_key === 'string') {
+        API.setKey(payload.api_key);
+        prompted = false;
+        window.navigate?.(location.hash.slice(1) || 'dashboard');
+        updateConnectionStatus();
+      }
+    } catch (_) { /* fall through to the dialog */ }
+  })();
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const key = keyInput.value.trim();

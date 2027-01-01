@@ -34,6 +34,9 @@ _PUBLIC_PATHS: Set[str] = {
     # the key it is issuing. The endpoint is single-use and rate-limited; every
     # other /webui/api/* route stays protected.
     "/webui/api/pair/exchange",
+    # Same-origin unlock: the daemon hands its own tab a session key. Only a
+    # loopback peer is answered; a proxied request gets 403 and the dialog.
+    "/webui/api/access/auto",
 }
 
 # Route prefixes that are always public
