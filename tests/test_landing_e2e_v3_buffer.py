@@ -390,7 +390,7 @@ def test_intel_panel_lanes_keys_and_cve_search(browser, site):
 def test_intel_feed_failure_offers_retry(browser, site):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
     page = ctx.new_page()
-    page.route("**/assets/news.json", lambda r: r.fulfill(status=503, body="down"))
+    page.route("**/assets/news.json*", lambda r: r.fulfill(status=503, body="down"))
     page.goto(site, wait_until="networkidle")
     page.locator("#why p").first.click()
     page.keyboard.press(":")
@@ -398,7 +398,7 @@ def test_intel_feed_failure_offers_retry(browser, site):
     page.keyboard.press("Enter")
     page.wait_for_selector("#intel-retry")
     assert "HTTP 503" in page.text_content("#intel-list")
-    page.unroute("**/assets/news.json")
+    page.unroute("**/assets/news.json*")
     page.click("#intel-retry")
     page.wait_for_selector("#intel-list [role=option]")
     ctx.close()

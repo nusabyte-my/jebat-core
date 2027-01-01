@@ -271,6 +271,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, main:focus { outline: none; }
 .win { min-width: 0; }
 .win-bar { height: 32px; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: 0 var(--s4); border-bottom: 1px solid var(--border); background: var(--surface); font: 13px var(--font-mono); color: var(--text-muted); white-space: nowrap; overflow: hidden; }
 .win-bar .name { color: var(--text); }
+.win-bar .copy { min-height: 44px; padding: 6px 12px; font-size: 12px; flex: 0 0 auto; }
+.term-shot .win-bar { min-height: 44px; height: auto; }
 @media (max-width: 1179px) { .split > .term-win { border-top: 1px solid var(--nv-winsep); } }
 
 /* the gate terminal */
@@ -794,7 +796,7 @@ body { isolation: isolate; }
 .welcome p{margin:0 0 10px}
 .welcome-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0!important}
 .welcome-actions .btn{min-height:36px;padding:7px 14px;font-size:13px}
-.welcome-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:transparent;color:var(--text);font-size:22px;line-height:1;cursor:pointer;border-radius:8px}
+.welcome-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;color:var(--text);font-size:22px;line-height:1;cursor:pointer;border-radius:8px}
 .welcome-x:hover,.welcome-x:focus-visible{background:var(--nv-cursorline);color:var(--accent-bright)}
 @media(max-width:520px){.welcome{inset:auto 8px calc(var(--statusline) + var(--cmdline) + 8px) 8px;max-width:none}}
 
@@ -815,7 +817,9 @@ body { isolation: isolate; }
 .cli-submenu-title { font-size: 1.15rem; margin-bottom: var(--s2); }
 .cli-submenu > p { margin-bottom: var(--s4); }
 .tour-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-panel); background: var(--surface); overflow: hidden; }
-.tour-list .dirrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1ch; padding: 10px var(--s4); border-bottom: 1px solid var(--border); }
+.tour-list .dirrow { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 1ch; padding: 10px var(--s4); border-bottom: 1px solid var(--border); }
+.tour-list .dirrow:hover { background: var(--nv-cursorline); }
+.tour-list .dirrow a::after { content: ""; position: absolute; inset: 0; }
 .tour-list .dirrow:last-child { border-bottom: 0; }
 .tour-list .dirrow a { display: inline-flex; align-items: center; gap: 1ch; min-height: 44px; color: var(--text); text-decoration: none; white-space: nowrap; }
 .tour-list .dirrow a:hover { color: var(--accent-bright); }
@@ -823,9 +827,9 @@ body { isolation: isolate; }
 .tour-list .dirrow .glyph { color: var(--nv-gutter); width: 1ch; }
 .tour-list .dirrow .ic { color: var(--accent-bright); }
 .tour-list .dirname { font-family: var(--font-mono); }
-.tour-list .dirhint { color: var(--text-muted); font-size: 13px; }
+.tour-list .dirhint { position: relative; z-index: 1; pointer-events: none; color: var(--text-muted); font-size: 13px; }
 .tour-list .dirhint code { color: var(--accent-bright); }
-.cmdrow { margin-top: var(--s6); padding-top: var(--s5); border-top: 1px dashed var(--border); scroll-margin-top: calc(var(--tabline) + 40px); }
+.cmdrow { margin-top: var(--s6); padding-top: var(--s5); border-top: 1px dashed var(--border); scroll-margin-top: calc(var(--tabline) + 40px); content-visibility: auto; contain-intrinsic-size: auto 420px; }
 .cmdrow-title { font-size: 1.1rem; }
 .cmdrow-title .mk { color: var(--nv-marker); font-weight: 400; margin-right: 0.5ch; }
 .cmdrow-title code { color: var(--accent-bright); }
