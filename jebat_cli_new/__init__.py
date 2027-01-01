@@ -5,4 +5,4 @@ Providers, agents, and slash commands in one place.
 
 __all__ = ["__version__"]
 
-__version__ = "9.3.0"
+__version__ = "9.4.0"

@@ -783,19 +783,34 @@ body { isolation: isolate; }
 .js-ready .flow.lit > li.step:last-child { border-color: var(--border); }
 .card-win .cw-tag { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--text-muted); }
 
-/* 2027 welcome: a small, dismissible corner card, not a blocker. */
-.welcome{position:fixed;inset:auto 16px 16px auto;z-index:40;max-width:min(400px,calc(100vw - 32px));background:var(--jc-card);color:var(--jc-ink);border:1px solid var(--jc-control-line);border-radius:var(--jc-button-radius);box-shadow:0 16px 42px -18px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.12);padding:18px 20px 16px;font-size:14px;line-height:1.5}
+/* 2027 welcome: a small, dismissible corner card, not a blocker.
+   Self-contained surface using the buffer theme's own tokens — the light
+   --jc-* tokens belong to a different stylesheet that landing pages do not load. */
+.welcome{position:fixed;inset:auto 16px 16px auto;z-index:40;max-width:min(400px,calc(100vw - 32px));background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-panel);box-shadow:0 16px 42px -18px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.35);padding:18px 20px 16px;font-family:var(--font-body);font-size:14px;line-height:1.5;text-align:left}
+.welcome h2,.welcome p{color:var(--text)}
 .welcome-inner{padding-right:26px}
-.welcome-kicker{margin:0 0 2px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--jc-accent);font-weight:700}
-.welcome h2{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}
+.welcome-kicker{margin:0 0 2px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-bright);font-family:var(--font-mono);font-weight:700}
+.welcome h2{margin:0 0 6px;font-size:20px;letter-spacing:-.01em;font-weight:600}
 .welcome p{margin:0 0 10px}
 .welcome-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0!important}
 .welcome-actions .btn{min-height:36px;padding:7px 14px;font-size:13px}
-.welcome-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:transparent;color:var(--jc-ink);font-size:22px;line-height:1;cursor:pointer;border-radius:8px}
-.welcome-x:hover,.welcome-x:focus-visible{background:var(--jc-neutral-hover)}
+.welcome-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:transparent;color:var(--text);font-size:22px;line-height:1;cursor:pointer;border-radius:8px}
+.welcome-x:hover,.welcome-x:focus-visible{background:var(--nv-cursorline);color:var(--accent-bright)}
 @media(max-width:520px){.welcome{inset:auto 8px 8px 8px;max-width:none}}
 
 /* ---------- feature carousel (screenshots + workflow diagrams) ---------- */
+/* the welcome card arrives like a Neovim float: rise + fade once, never loops */
+.welcome:not([hidden]) { animation: float-in 220ms ease-out both; }
+.welcome:not([hidden]) .welcome-kicker { animation: line-in 320ms ease-out 120ms both; }
+.welcome:not([hidden]) h2 { animation: line-in 360ms ease-out 160ms both; }
+.welcome:not([hidden]) .welcome-inner > p { animation: line-in 380ms ease-out 200ms both; }
+.welcome:not([hidden]) .welcome-actions { animation: line-in 400ms ease-out 260ms both; }
+.welcome::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; border-radius: var(--r-panel) 0 0 var(--r-panel); background: var(--accent); opacity: .9; }
+@media (prefers-reduced-motion: reduce) {
+  .welcome:not([hidden]), .welcome:not([hidden]) .welcome-kicker, .welcome:not([hidden]) h2,
+  .welcome:not([hidden]) .welcome-inner > p, .welcome:not([hidden]) .welcome-actions { animation: none; }
+}
+
 .carousel { border: 1px solid var(--border); border-radius: var(--r-panel); background: var(--surface); overflow: hidden; }
 .carousel-track { display: flex; transition: transform 320ms ease; }
 .carousel-track > .slide { flex: 0 0 100%; min-width: 0; padding: var(--s4); display: grid; gap: var(--s3); }
@@ -817,4 +832,10 @@ body { isolation: isolate; }
 .carousel-dots button { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
 .carousel-dots button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--nv-float-border); }
 .carousel-dots button[aria-selected="true"]::before { background: var(--accent); border-color: var(--accent); }
+.carousel-track > .slide.in .term-shot { animation: line-in 320ms ease-out both; }
+.carousel-track > .slide.in .shot-diagram { animation: line-in 360ms ease-out 80ms both; }
+.carousel-track > .slide.in .meta { animation: line-in 380ms ease-out 140ms both; }
+.carousel-track > .slide.in .diag path { animation: diag-draw 520ms ease-out both; }
+@keyframes diag-draw { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .carousel-track > .slide.in .term-shot, .carousel-track > .slide.in .shot-diagram, .carousel-track > .slide.in .meta, .carousel-track > .slide.in .diag path { animation: none; } }
 @media (max-width: 760px) { .term-shot pre { font-size: 11.5px; } }

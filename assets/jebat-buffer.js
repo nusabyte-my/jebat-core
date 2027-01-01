@@ -962,7 +962,12 @@ function initCarousel() {
     at = (i + slides.length) % slides.length;
     track.style.transform = `translateX(-${at * 100}%)`;
     buttons.forEach((b, j) => b.setAttribute("aria-selected", j === at ? "true" : "false"));
-    slides.forEach((s, j) => s.setAttribute("aria-hidden", j === at ? "false" : "true"));
+    slides.forEach((s, j) => {
+      s.setAttribute("aria-hidden", j === at ? "false" : "true");
+      // replay the slide-in motion for the slide that becomes active
+      if (j === at) { s.classList.remove("in"); void s.offsetWidth; s.classList.add("in"); }
+      else s.classList.remove("in");
+    });
   }
   $("[data-carousel-prev]", root)?.addEventListener("click", () => go(at - 1));
   $("[data-carousel-next]", root)?.addEventListener("click", () => go(at + 1));
