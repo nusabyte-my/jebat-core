@@ -60,6 +60,7 @@ class ChatMessage(BaseModel):
     provider: Optional[str] = Field(default=None, max_length=255)
     model: Optional[str] = Field(default=None, max_length=255)
     role: Optional[str] = Field(default=None, max_length=64)
+    tool: Optional[Dict[str, Any]] = None
 
 
 class AgentToAgentSettingsRequest(BaseModel):
@@ -1887,6 +1888,17 @@ async def chat(message: ChatMessage):
         from jebat.llm import generate_chat_reply
 
         await _ensure_connection_state()
+        # Tool policy is enforced here, not only at the check endpoint: a
+        # thread with a restrictive policy refuses a requested tool call with
+        # the same TOOL_DENIED reason the CLI uses.
+        if message.tool is not None and message.conversation_id:
+            from jebat.services.webui.thread_ops import check_tool_call
+
+            _existing = CHAT_CONVERSATIONS.get(message.conversation_id)
+            if _existing is not None:
+                _allowed, _reason = check_tool_call(_existing, str(message.tool.get("name") or ""))
+                if not _allowed:
+                    return {"success": False, "error": _reason, "conversation_id": message.conversation_id}
         async with STATE_LOCK:
             conversation = CHAT_CONVERSATIONS.get(message.conversation_id or "")
             if conversation is None:
@@ -2284,6 +2296,14 @@ async def chat_stream(message: ChatMessage):
     from jebat.llm import generate_chat_reply_stream
 
     await _ensure_connection_state()
+    if message.tool is not None and message.conversation_id:
+        from jebat.services.webui.thread_ops import check_tool_call
+
+        _existing = CHAT_CONVERSATIONS.get(message.conversation_id)
+        if _existing is not None:
+            _allowed, _reason = check_tool_call(_existing, str(message.tool.get("name") or ""))
+            if not _allowed:
+                raise HTTPException(status_code=403, detail=_reason)
     async with STATE_LOCK:
         conversation = CHAT_CONVERSATIONS.get(message.conversation_id or "")
         if conversation is None:

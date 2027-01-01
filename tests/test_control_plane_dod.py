@@ -90,3 +90,35 @@ def test_bundle_skills_dir_and_agents_md(tmp_path):
     bundle = load_workspace_bundle(str(root))
     assert bundle["agents_md_present"] is True
     assert bundle["skills_dir"] == ["security-audit"]
+
+
+def test_chat_enforces_tool_policy(client, monkeypatch):
+    """A requested tool call on a restricting thread is refused with TOOL_DENIED."""
+    import asyncio
+
+    from jebat.services.webui import webui_server as webui_mod
+
+    async def _noop():
+        return None
+
+    async def _reply(**kwargs):
+        return "ok", "local", type("C", (), {"model": "m"})()
+
+    monkeypatch.setattr(webui_mod, "_ensure_connection_state", _noop)
+    monkeypatch.setattr(webui_mod, "_persist_conversations", lambda: None)
+    monkeypatch.setattr("jebat.llm.generate_chat_reply", _reply)
+
+    thread = client.post("/webui/api/conversations", json={"user_id": "webui"}).json()
+    client.post(f"/webui/api/threads/{thread['id']}/bundle", json={"tools": ["read_file"], "plan_mode": False})
+    denied = asyncio.run(webui_mod.chat(webui_mod.ChatMessage(
+        user_id="webui", message="use write_file", conversation_id=thread["id"],
+        tool={"name": "write_file", "args": {}},
+    )))
+    assert denied["success"] is False
+    assert "TOOL_DENIED[write_file]" in denied["error"]
+
+    allowed = asyncio.run(webui_mod.chat(webui_mod.ChatMessage(
+        user_id="webui", message="read it", conversation_id=thread["id"],
+        tool={"name": "read_file", "args": {}},
+    )))
+    assert allowed["success"] is True
