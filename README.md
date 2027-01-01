@@ -24,6 +24,12 @@ JEBAT is a self-hosted agent workstation: it runs the labs' real agent CLIs (Cla
 
 **Remote & edge** — `jebat pair --tailscale` and `jebat service install --start` are the supported path to reach the WebUI from another device; the WebUI no longer asks for HTTP basic-auth credentials (the app's own key still gates `/webui/api` and `/webui/ws`).
 
+## Screenshots
+
+| Landing (2027 welcome) | Harness WebUI (`/nv/`) |
+|---|---|
+| ![JEBAT landing with the 2027 welcome note](docs/screenshots/landing-2027.png) | ![JEBAT harness WebUI at /nv/](docs/screenshots/nv-webui.png) |
+
 ## Quick Start
 
 ```bash
