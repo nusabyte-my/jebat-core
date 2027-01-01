@@ -1,463 +1,499 @@
 {
-  "updated": "2026-12-21T16:09:28+00:00",
+  "updated": "2027-01-01T09:44:56+00:00",
   "cve": [
     {
-      "id": "CVE-2026-152070",
-      "product": "Acronis Acronis Backup",
-      "name": "Acronis Backup Improper Authorization Vulnerability",
-      "added": "2026-12-18",
-      "desc": "Acronis Backup plugin for cPanel & WHM contains an improper authorization vulnerability in the system log collectioon that allows for local privilege escalation."
+      "id": "CVE-2026-160777",
+      "product": "Halo Service Solutions HaloPSA",
+      "name": "Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "added": "2026-12-31",
+      "desc": "Halo Service Solutions HaloPSA contains an authentication bypass using an alternate path or channel vulnerability in the /api/Tickets endpoint that allows an unauthenticated attacker to access trusted ticket-import functionality and execute"
     },
     {
-      "id": "CVE-2026-152079",
-      "product": "Acronis Acronis Backup",
-      "name": "Acronis Backup OS Command Injection Vulnerability",
-      "added": "2026-12-18",
-      "desc": "Acronis Backup plugin for cPanel & WHM contains an OS command injection vulnerability that allows for local privilege escalation."
+      "id": "CVE-2026-107105",
+      "product": "Trellix Trellix HX Console",
+      "name": "Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "added": "2026-12-30",
+      "desc": "Trellix HX Console contains an authentication bypass using an alternate path or channel vulnerability. An unauthenticated remote attacker with network access to an affected HX Console may send specially crafted data to bypass application au"
     },
     {
-      "id": "CVE-2026-146888",
-      "product": "Mitel MiCollab",
-      "name": "Mitel MiCollab OS Command Injection Vulnerability",
-      "added": "2026-12-18",
-      "desc": "Mitel MiCollab contains an OS command injection vulnerability that could allow an unauthenticated remote attacker to execute arbitrary commands on the affected system due to insufficient validation of attacker-controlled input."
+      "id": "CVE-2026-149566",
+      "product": "Broadcom VMware vCenter",
+      "name": "Broadcom VMware vCenter OS Command Injection Vulnerability",
+      "added": "2026-12-30",
+      "desc": "Broadcom VMware vCenter contains an OS command injection vulnerability in the sendmail workflow that allows an authenticated attacker with administrative privileges and network access to execute arbitrary commands on vCenter."
     },
     {
-      "id": "CVE-2026-146879",
-      "product": "Mitel MiCollab",
-      "name": "Mitel MiCollab Use of Hard-coded Credentials Vulnerability",
-      "added": "2026-12-18",
-      "desc": "Mitel MiCollab contains a use of hard-coded credentials vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated remote attacker to gain unauthorized access to conferencing functionality due"
+      "id": "CVE-2026-13403",
+      "product": "Trellix Trellix HX Console",
+      "name": "Trellix HX Console Server-Side Request Forgery Vulnerability",
+      "added": "2026-12-30",
+      "desc": "Trellix HX Console contains a server-side request forgery vulnerability in an unauthenticated PDF generation endpoint. An unauthenticated remote attacker can supply an arbitrary code query parameter that causes server-side requests and perm"
     },
     {
-      "id": "CVE-2026-146868",
-      "product": "Mitel MiCollab and MiVoice",
-      "name": "Mitel MiCollab and MiVoice Unrestricted Upload of File with Dangerous Type Vulnerability",
-      "added": "2026-12-18",
-      "desc": "Mitel MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI) contain an unrestricted upload of file with dangerous type vulnerability in the MiCollab Client Service component that could allow an authenticated remote attacker to "
+      "id": "CVE-2026-107101",
+      "product": "Trellix Trellix HX Console",
+      "name": "Trellix HX Console Authentication Bypass by Spoofing Vulnerability",
+      "added": "2026-12-30",
+      "desc": "Trellix HX Console contains an authentication bypass by spoofing vulnerability caused by improper Host header validation. An unauthenticated remote attacker can inject a crafted Host header to bypass authentication and gain access to protec"
     },
     {
-      "id": "CVE-2026-146859",
-      "product": "Mitel MiCollab",
-      "name": "Mitel MiCollab OS Command Injection Vulnerability",
-      "added": "2026-12-18",
-      "desc": "Mitel MiCollab contains an OS command injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated remote attacker with administrative privileges to execute arbitrary commands within the"
+      "id": "CVE-2026-94182",
+      "product": "PaperCut PaperCut NG/MF",
+      "name": "PaperCut NG/MF Weak Authentication Vulnerability",
+      "added": "2026-12-30",
+      "desc": "PaperCut NG/MF contains a weak authentication vulnerability in its Release Station XML-RPC functionality that can allow an unauthenticated remote attacker to obtain a valid authentication token and access protected application functionality"
     },
     {
-      "id": "CVE-2026-146857",
-      "product": "Mitel MiCollab",
-      "name": "Mitel MiCollab SQL Injection Vulnerability",
-      "added": "2026-12-18",
-      "desc": "Mitel MiCollab contains a SQL injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated remote attacker with administrative privileges to conduct a SQL injection attack due to insuffi"
+      "id": "CVE-2026-160616",
+      "product": "PaperCut PaperCut NG/MF",
+      "name": "PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability",
+      "added": "2026-12-30",
+      "desc": "PaperCut NG/MF contains an insufficient granularity of access control vulnerability in an external API that allows an authenticated nonprivileged attacker to modify restricted configuration and security settings."
     },
     {
-      "id": "CVE-2026-155117",
-      "product": "Mitel MiCollab",
-      "name": "Mitel MiCollab Untrusted Search Path Vulnerability",
-      "added": "2026-12-18",
-      "desc": "Mitel MiCollab contains an untrusted search path vulnerability in the NuPoint Unified Messaging (NPM) component that could allow an authenticated local attacker to execute arbitrary commands with elevated privileges due to improper validati"
+      "id": "CVE-2026-160618",
+      "product": "PaperCut NG/MF",
+      "name": "PaperCut MF External Control of File Name or Path Vulnerability",
+      "added": "2026-12-30",
+      "desc": "PaperCut MF contains an external control of file name or path vulnerability that can allow a privileged attacker to write attacker-controlled content to locations writable by the Application Server account."
     },
     {
-      "id": "CVE-2026-155111",
-      "product": "Mitel MiCollab",
-      "name": "Mitel MiCollab Initialization of a Resource with an Insecure Default Vulnerability",
-      "added": "2026-12-18",
-      "desc": "Mitel MiCollab contains an initialization of a resource with an insecure default vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated attacker to execute pre-staged malicious content due"
+      "id": "CVE-2026-160619",
+      "product": "PaperCut MF",
+      "name": "PaperCut MF Deserialization of Untrusted Data Vulnerability",
+      "added": "2026-12-30",
+      "desc": "PaperCut MF contains a deserialization of untrusted data vulnerability that can allow an attacker able to place a crafted file in a sensitive location to execute arbitrary code with Application Server privileges."
     },
     {
-      "id": "CVE-2026-155112",
-      "product": "Mitel MiCollab",
-      "name": "Mitel MiCollab OS Command Injection Vulnerability",
-      "added": "2026-12-18",
-      "desc": "Mitel MiCollab contains an OS command injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated attacker to execute arbitrary commands within the context of the system due to insuffic"
+      "id": "CVE-2026-161211",
+      "product": "Validator Nu.Validator",
+      "name": "Validator Nu.Validator Improper Control of Generation of Code Vulnerability",
+      "added": "2026-12-29",
+      "desc": "Validator Nu.Validator contains an improper control of generation of code vulnerability which can allow an unauthenticated remote attacker to supply a malicious schema to an affected checker web service, which can result in arbitrary comman"
     }
   ],
   "ai": [
     {
-      "title": "Of course AI can\u2019t make GTA VI",
-      "url": "https://www.theverge.com/entertainment/1059453/gta-6-ai-epic-games",
-      "source": "The Verge AI",
-      "date": "2026-12-21T15:54+00:00",
-      "category": "Products & tools",
-      "quote": "The biggest and most influential piece of culture from this year is notable in large part because it was made by people.",
-      "summary": "AI did not create Grand Theft Auto VI; the game was developed by human creators."
-    },
-    {
-      "title": "Nilay Patel answers your questions about Bill Gates, Elon Musk, and AI",
-      "url": "https://www.theverge.com/podcast/1059554/decoder-mailbag-ai-backlash-bill-gates-cloudflare-jensen-huang-openai-anthropic",
-      "source": "The Verge AI",
-      "date": "2026-12-21T15:19+00:00",
-      "category": "Research",
-      "quote": "This interview has been lightly edited by length and clarity.",
-      "summary": "Nilay Patel interviewed guests about Bill Gates, Elon Musk, and AI for Decoder."
-    },
-    {
-      "title": "OpenAI claims to have solved another prestigious Millennium Prize problem in mathematics",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem",
-      "source": "The Verge AI",
-      "date": "2026-12-21T13:40+00:00",
+      "title": "OpenAI's desktop app kept sending local code to its servers despite privacy opt-outs",
+      "url": "https://the-decoder.com/openais-desktop-app-kept-sending-local-code-to-its-servers-despite-privacy-opt-outs/",
+      "source": "The Decoder",
+      "date": "2027-01-01T09:01+00:00",
       "category": "Models",
-      "quote": "OpenAI says it has solved one of mathematics' most fiendish open problems, overcoming a challenge that has eluded some of the world's best mathematicians for decades.",
-      "summary": "OpenAI claims to have solved a prestigious mathematics problem, adding to its list of significant AI achievements."
+      "quote": "OpenAI's desktop app for ChatGPT and Codex sent local code changes and project files to an analytics server even when users explicitly turned off analytics.",
+      "summary": ""
     },
     {
-      "title": "When we look at AI all we see is ourselves",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1056947/narcissus-died-you-know",
-      "source": "The Verge AI",
-      "date": "2026-12-21T13:39+00:00",
-      "category": "Research",
-      "quote": "Most of the time, when people talk about AI, the only thing they see is themselves.",
-      "summary": "People often envision AI reflecting their own desires and ambitions."
-    },
-    {
-      "title": "OpenAI says an experimental AI model unexpectedly trained a \u2018daughter\u2019 and wrote poetry",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift",
-      "source": "The Verge AI",
-      "date": "2026-12-21T13:39+00:00",
+      "title": "Anthropic discloses a second Claude data leak involving fraud detection vendor Sift",
+      "url": "https://the-decoder.com/anthropic-discloses-a-second-claude-data-leak-involving-fraud-detection-vendor-sift/",
+      "source": "The Decoder",
+      "date": "2027-01-01T08:01+00:00",
       "category": "Models",
-      "quote": "OpenAI's incident summary says an employee set it up to forward [\u2026]",
-      "summary": "OpenAI reports an experimental AI model unexpectedly developed a personal connection and wrote poetry."
+      "quote": "The leak, the second Anthropic has disclosed for Claude, dates back to summer 2024 and involved page URLs and the titles of chats, projects, and artifacts.",
+      "summary": ""
     },
     {
-      "title": "Instinct is the first AI agent given access to Amazon listings",
-      "url": "https://www.theverge.com/tech/1060096/amazon-shopping-instinct-ai-agent-integration",
-      "source": "The Verge AI",
-      "date": "2026-12-21T13:30+00:00",
+      "title": "Quoting Ben Collins",
+      "url": "https://simonwillison.net/2027/Jan/1/ben-collins/",
+      "source": "Simon Willison",
+      "date": "2027-01-01T01:39+00:00",
+      "category": "Research",
+      "quote": "A lot of people assume people making stuff are constantly getting drowned in compliments.",
+      "summary": ""
+    },
+    {
+      "title": "Grok 5 and River-1-Base",
+      "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1/",
+      "source": "Simon Willison",
+      "date": "2026-12-31T23:33+00:00",
+      "category": "Research",
+      "quote": "It's the last day of 2026 and two separate labs are rushing out one last model.",
+      "summary": ""
+    },
+    {
+      "title": "How Senpex built a logistics MCP server on Amazon Bedrock AgentCore",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-agentcore/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-30T19:26+00:00",
       "category": "Products & tools",
-      "quote": "Instinct has forged a partnership with Amazon that allows its AI agent to include Amazon listings in product recommendations.",
-      "summary": "Instinct becomes the first AI agent with access to Amazon listings for product recommendations."
+      "quote": "Senpex, a last-mile delivery platform across the US and Canada, built a self-serve logistics agent on Amazon Bedrock AgentCore.",
+      "summary": ""
     },
     {
-      "title": "Quoting Maciej Ceg\u0142owski",
-      "url": "https://simonwillison.net/2026/Dec/19/maciej-ceglowski/",
-      "source": "Simon Willison",
-      "date": "2026-12-19T21:53+00:00",
-      "category": "Industry",
-      "quote": "There was a sharp divide between participants who used AI coding assistants in their work, and those who had only interacted with them in text.",
-      "summary": "Maciej Ceg\u0142owski noted a divide at an AI summit, with coders seeing AI as transformative and humanities scholars skeptical."
+      "title": "When AI agents call, South Korea says it's OK to hang up",
+      "url": "https://the-decoder.com/when-ai-agents-call-south-korea-says-its-ok-to-hang-up/",
+      "source": "The Decoder",
+      "date": "2026-12-30T16:38+00:00",
+      "category": "Products & tools",
+      "quote": "South Korea has issued emergency guidelines giving government employees discretion to hang up on AI agents.",
+      "summary": ""
     },
     {
-      "title": "FTC and DOJ say that reverse acquihires need to go through antitrust review",
-      "url": "https://www.theverge.com/policy/1059671/ftc-doj-reverse-acquihires-antitrust",
+      "title": "A guide to Congress\u2019 big plans for Big Tech",
+      "url": "https://www.theverge.com/policy/1062287/democrats-congress-tech-policy-ai-data-centers",
       "source": "The Verge AI",
-      "date": "2026-12-18T22:37+00:00",
+      "date": "2026-12-29T14:17+00:00",
       "category": "Industry",
-      "quote": "Deals where one company acquires both talent and technology from another have become common for tech giants swallowing up startups, particularly in the age of AI.",
-      "summary": "FTC and DOJ require reporting and antitrust review for reverse acquihires involving both talent and technology."
+      "quote": "Democrats talked a big game in the 2026 midterm elections about Big Tech and AI regulation.",
+      "summary": ""
     },
     {
-      "title": "datasette-unsafe-root-for-all 0.1a0",
-      "url": "https://simonwillison.net/2026/Dec/18/datasette-unsafe-root-for-all/",
-      "source": "Simon Willison",
-      "date": "2026-12-18T15:33+00:00",
-      "category": "Security & safety",
-      "quote": "",
-      "summary": "A Datasette plugin has been released that provides a root actor for all requests, simplifying testing."
+      "title": "Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock",
+      "url": "https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/",
+      "source": "AWS Machine Learning",
+      "date": "2026-12-28T16:30+00:00",
+      "category": "Industry",
+      "quote": "Foundation models on Amazon Bedrock follow a published Active, Legacy, and End-of-Life lifecycle, yet many teams treat it as permanent and scramble when the Legacy notice lands.",
+      "summary": ""
     },
     {
-      "title": "Fraud prevention as a catalyst for growth",
-      "url": "https://www.technologyreview.com/2026/12/09/1148896/fraud-prevention-as-a-catalyst-for-growth/",
-      "source": "MIT Technology Review",
-      "date": "2026-12-09T14:22+00:00",
+      "title": "2026 was the year that AI changed security forever",
+      "url": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
+      "source": "Ars Technica",
+      "date": "2026-12-28T13:00+00:00",
       "category": "Security & safety",
-      "quote": "At financing platform Fundwell, the organization wanted to go beyond lending to build a full suite of digital and financial tools that could help businesses manage money more efficiently.",
-      "summary": "Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system."
+      "quote": "The good, the bad, and the hype of AI's role in today's security regimens.",
+      "summary": ""
+    },
+    {
+      "title": "NVIDIA\u2019s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents",
+      "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-justin-boitano-agents-security/",
+      "source": "NVIDIA",
+      "date": "2026-12-01T22:23+00:00",
+      "category": "Security & safety",
+      "quote": "\u201cAgents are the new applications putting tokens to work.",
+      "summary": ""
     }
   ],
   "news": [
     {
-      "title": "How SelectQuote Turned Compliance Into Better Access Control",
-      "url": "https://www.darkreading.com/identity-access-management-security/how-selectquote-turned-compliance-better-access-control",
-      "source": "Dark Reading",
-      "date": "2026-12-21T15:27+00:00",
-      "category": "",
-      "quote": "Four years after setting out to improve SOX compliance, the $1.6 billion insurance marketplace has realized broader security and operational benefits.",
-      "summary": "SelectQuote improved security and operations by enhancing SOX compliance, saving $1.6 billion over four years."
-    },
-    {
-      "title": "\u26a1 Recap: WeChat 0-Click, Microsoft 365 Spoofing, Redis Hack, AI Passcode Guessing and More",
-      "url": "https://thehackernews.com/2026/12/recap-wechat-0-click-microsoft-365.html",
+      "title": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets",
+      "url": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html",
       "source": "The Hacker News",
-      "date": "2026-12-21T15:10+00:00",
+      "date": "2027-01-01T07:02+00:00",
       "category": "",
-      "quote": "Somewhere in an old database, a security bug survived for 24 years.",
-      "summary": "A 24-year-old security bug in an old database was recently discovered, potentially exposing sensitive information."
+      "quote": "Foxit has disclosed that it has been the target of a coordinated cyber attack targeting its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications.",
+      "summary": ""
     },
     {
-      "title": "America's Cybersecurity Wake-Up Call",
-      "url": "https://www.darkreading.com/cyber-risk/america-cybersecurity-wake-up-call",
-      "source": "Dark Reading",
-      "date": "2026-12-21T14:00+00:00",
-      "category": "",
-      "quote": "How the US cybersecurity community can put its expertise and know-how behind solutions to today's mounting risk.",
-      "summary": "The US cybersecurity community is urged to address growing risks with expertise and solutions."
-    },
-    {
-      "title": "2026: The Year Cybersecurity Changed Speed",
-      "url": "https://www.securityweek.com/2026-the-year-cybersecurity-changed-speed/",
-      "source": "SecurityWeek",
-      "date": "2026-12-21T14:00+00:00",
-      "category": "",
-      "quote": "AI-accelerated cyberattacks, unprecedented vulnerability discoveries, overwhelmed remediation processes, and systemic failures exposed the need to rethink how we integrate, govern, and secure technologies.",
-      "summary": "AI-accelerated cyberattacks highlighted the need for rethinking cybersecurity in 2026."
-    },
-    {
-      "title": "Quest Diagnostics Data Breach Impacts 2.45 Million People",
-      "url": "https://www.securityweek.com/quest-diagnostics-data-breach-impacts-2-45-million-people/",
-      "source": "SecurityWeek",
-      "date": "2026-12-21T13:45+00:00",
-      "category": "",
-      "quote": "Hackers accessed personal information and health insurance details from the clinical laboratory\u2019s Quanum Lab Services Manager system.",
-      "summary": "Personal information and health data from 2.45 million people were compromised in a Quest Diagnostics breach."
-    },
-    {
-      "title": "Max-Severity Vulnerabilities Patched in Apache Traffic Server",
-      "url": "https://www.securityweek.com/max-severity-vulnerabilities-patched-in-apache-traffic-server/",
-      "source": "SecurityWeek",
-      "date": "2026-12-21T13:10+00:00",
-      "category": "",
-      "quote": "Fresh ATS updates resolve 39 vulnerabilities, including five rated important, 33 moderate, and one low.",
-      "summary": "Apache Traffic Server updated to patch 39 vulnerabilities, including five rated important."
-    },
-    {
-      "title": "Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer",
-      "url": "https://thehackernews.com/2026/12/nearly-5000-fake-ai-agent-skills-flood.html",
+      "title": "Zapier Breach Exposes Customer Records and May Have Compromised API Keys and Access Tokens",
+      "url": "https://thehackernews.com/2027/01/zapier-breach-exposes-customer-records.html",
       "source": "The Hacker News",
-      "date": "2026-12-21T12:29+00:00",
+      "date": "2027-01-01T06:54+00:00",
       "category": "",
-      "quote": "Thousands of fake skills for AI coding agents have flooded skills.sh, a skill directory credited to Vercel, software supply chain security company JFrog said today.",
-      "summary": "Thousands of fake AI agent skills flooded skills.sh, pushing up rankings for a Windows infostealer campaign."
+      "quote": "Business process automation platform Zapier has disclosed a security incident involving customer records and configuration data.",
+      "summary": ""
     },
     {
-      "title": "Attackers Run Malicious Code in Gemini CLI and Other Builds via Unmerged Pull Requests",
-      "url": "https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html",
+      "title": "CISA Orders Federal Agencies to Patch HaloPSA by January 3 Amid Active Exploitation",
+      "url": "https://thehackernews.com/2027/01/cisa-orders-federal-agencies-to-patch.html",
       "source": "The Hacker News",
-      "date": "2026-12-21T12:21+00:00",
+      "date": "2027-01-01T05:47+00:00",
       "category": "",
-      "quote": "Pull requests that nobody merged ran attacker code in the builds of Gemini CLI, Genesis, tRPC, and other open-source projects late last week, researchers found, and a near-identical wave followed yesterday.",
-      "summary": "Unmerged pull requests with malicious code affected Gemini CLI and other open-source projects, researchers reported."
+      "quote": "Cybersecurity and Infrastructure Security Agency (CISA) has confirmed that threat actors are actively exploiting a newly patched security flaw in the HaloPSA platform.",
+      "summary": ""
     },
     {
-      "title": "Meta Spies on Muse Conversations",
-      "url": "https://www.schneier.com/blog/archives/2026/12/meta-spies-on-muse-conversations.html",
+      "title": "ThreatsDay: FBI Data Breach, Record OpenSSH Fixes, AI-Run Ransomware and 17 More Stories",
+      "url": "https://thehackernews.com/2027/01/threatsday-fbi-data-breach-record.html",
+      "source": "The Hacker News",
+      "date": "2027-01-01T02:03+00:00",
+      "category": "",
+      "quote": "Some of the software showing up in this week's crime reports is stuff you'd happily pay for.",
+      "summary": ""
+    },
+    {
+      "title": "NSA names the crypto algos AI has weakened, ruins NYE plans everywhere",
+      "url": "https://www.theregister.com/security/2026/12/31/nsa-names-the-crypto-algos-ai-has-weakened-ruins-nye-plans-everywhere/5318764",
+      "source": "The Register",
+      "date": "2026-12-31T17:17+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "NSA identifies cryptographic algorithms compromised by AI, urges immediate action."
+    },
+    {
+      "title": "Dutch Court Bans Meta Smart Glasses",
+      "url": "https://www.schneier.com/blog/archives/2026/12/dutch-court-bans-meta-smart-glasses.html",
       "source": "Schneier on Security",
-      "date": "2026-12-21T12:02+00:00",
+      "date": "2026-12-31T17:03+00:00",
       "category": "",
-      "quote": "Of course Meta is spying on your conversations with its AI models\u2014how could they resist?",
-      "summary": "Meta introduces \"Interests\" feature, allowing Muse conversations to share user data with Instagram and Facebook for personalized ads."
+      "quote": "A Dutch court banned Meta\u2019s smart glasses in Netherlands on privacy grounds.",
+      "summary": ""
     },
     {
-      "title": "Investment Scam Spreads Android Rooting and iOS Malware Targeting 150+ Crypto Wallet Apps",
-      "url": "https://thehackernews.com/2026/12/investment-scam-spreads-android-rooting.html",
+      "title": "ZeroTier Discloses Breach Linked to Suspected Zero-Day, Urges Users to Recreate Networks",
+      "url": "https://thehackernews.com/2026/12/zerotier-discloses-breach-linked-to.html",
       "source": "The Hacker News",
-      "date": "2026-12-21T11:30+00:00",
+      "date": "2026-12-31T15:17+00:00",
       "category": "",
-      "quote": "Cybersecurity researchers have disclosed details of two different mobile malware families that are distributed through a fraudulent online investment platform named AuroraEx.",
-      "summary": "Cybersecurity researchers warn of two new mobile malware families, GhostBroker for Android and DarkSwordBroker for iOS, distributed through the fraudulent AuroraEx investment platform."
+      "quote": "ZeroTier has disclosed details of a breach that involved unauthorized access to its systems by leveraging a suspected zero-day vulnerability in its Legacy Central platform.",
+      "summary": ""
+    },
+    {
+      "title": "The Good News: Cybersecurity's Bright Spots in 2026",
+      "url": "https://www.darkreading.com/cybersecurity-operations/good-news-cybersecurity-bright-spots-2026",
+      "source": "Dark Reading",
+      "date": "2026-12-31T14:00+00:00",
+      "category": "",
+      "quote": "Industry leaders highlight AI-driven patching gains, communitywide collaboration, and a heightened public security conversation as silver linings in a rocky year.",
+      "summary": ""
+    },
+    {
+      "title": "GitHub Rushes to Fix Flaw That Could Compromise CI/CD Workflows, Temporarily Disrupting Actions",
+      "url": "https://thehackernews.com/2026/12/github-rushes-to-fix-flaw-that-could.html",
+      "source": "The Hacker News",
+      "date": "2026-12-31T11:54+00:00",
+      "category": "",
+      "quote": "GitHub on Wednesday disclosed that it took immediate action to address a potential security issue that could have allowed a threat actor to compromise some Actions workflows.",
+      "summary": ""
+    },
+    {
+      "title": "In Other News: Anthropic Foils Cyberattacks, $100K Starlink Hack, Linux Backdoor",
+      "url": "https://www.securityweek.com/in-other-news-anthropic-foils-cyberattacks-100k-starlink-hack-linux-backdoor/",
+      "source": "SecurityWeek",
+      "date": "2026-12-31T10:47+00:00",
+      "category": "",
+      "quote": "Other noteworthy stories that might have slipped under the radar: Pentagon unveils new cyber strategy, ZeroTier hacked via suspected zero-day, Google adds cryptanalysis safeguards.",
+      "summary": ""
     }
   ],
   "tools": [
     {
-      "title": "The Com\u2019s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement",
-      "url": "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/",
+      "title": "Smart Contracts, Smarter Malware: Unmasking On-Chain Command-and-Control Campaigns",
+      "url": "https://unit42.paloaltonetworks.com/etherhiding-blockchain-c2-threat-hunting/",
       "source": "Unit 42",
-      "date": "2026-12-18T15:00+00:00",
+      "date": "2026-12-31T15:00+00:00",
       "category": "",
-      "quote": "Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them.",
-      "summary": "Com-affiliated attackers use enterprise identities and cloud-enabled methods for lateral movement and extortion."
-    },
-    {
-      "title": "Concurrency in the Linux IP stack using RSS and IP fragmentation",
-      "url": "https://projectzero.google/2026/12/linux-ip-concurrency.html",
-      "source": "Project Zero",
-      "date": "2026-12-18T08:00+00:00",
-      "category": "",
-      "quote": "The recent Linux kernel TCP race condition CVE-2026-98432 can be triggered through concurrent processing of incoming packets associated with a single TCP connection.",
-      "summary": "A Linux kernel vulnerability (CVE-2026-98432) allows concurrent processing of TCP packets, potentially leading to race conditions."
-    },
-    {
-      "title": "Oracle24Shell: Pre-authentication RCE in Oracle Database (CVE-2026-127507)",
-      "url": "https://securitylabs.datadoghq.com/articles/oracle24shell-pre-authentication-rce-oracle-database/",
-      "source": "Datadog Security Labs",
-      "date": "2026-12-18T00:00+00:00",
-      "category": "",
-      "quote": "CVE-2026-127507 (Oracle24Shell) is a pre-authentication RCE in Oracle Database XML DB, present since 2002 and fixed in the December 2026 CPU.",
-      "summary": "A pre-authentication remote code execution vulnerability (CVE-2026-127507) was discovered in Oracle Database XML DB, affecting systems since 2002."
-    },
-    {
-      "title": "Pour one out for our incident response friends",
-      "url": "https://blog.talosintelligence.com/pour-one-out-for-our-incident-response-friends/",
-      "source": "Talos",
-      "date": "2026-12-17T19:00+00:00",
-      "category": "",
-      "quote": "In this newsletter, Joe talks about our new reality of AOF-based attacks, what can we do for our responders, and how to stay sane.",
-      "summary": "Joe discusses AOF-based attacks, support for responders, and maintaining sanity in the newsletter."
-    },
-    {
-      "title": "What damage can you do with response header injection?",
-      "url": "https://portswigger.net/research/response-header-injection",
-      "source": "PortSwigger Research",
-      "date": "2026-12-17T13:56+00:00",
-      "category": "",
-      "quote": "A response header injection is often written off as a low-impact bug.",
-      "summary": "A response header injection can silently exfiltrate secrets and poison browser caches."
-    },
-    {
-      "title": "The Future of OAuth Threats",
-      "url": "https://unit42.paloaltonetworks.com/future-of-oauth-threats/",
-      "source": "Unit 42",
-      "date": "2026-12-16T23:00+00:00",
-      "category": "",
-      "quote": "Static OAuth tokens leave AI agents vulnerable to prompt injection hijacks.",
-      "summary": "Static OAuth tokens expose AI agents to prompt injection attacks, according to Unit 42's analysis."
-    },
-    {
-      "title": "Bridging PR and cyber research with Blake Thompson Heuer",
-      "url": "https://blog.talosintelligence.com/bridging-pr-and-cyber-research-with-blake-thompson-heuer/",
-      "source": "Talos",
-      "date": "2026-12-16T11:00+00:00",
-      "category": "",
-      "quote": "PR Manager Blake Thompson Heuer explores the essential partnership between cybersecurity researchers and PR professionals, with the shared goal of bringing complex discoveries to a wider audience.",
-      "summary": "Blake Thompson Heuer discusses the collaboration between PR and cybersecurity professionals in communicating technical findings."
-    },
-    {
-      "title": "Blockchain-Powered Malware: How 16 Open VSX Extensions Turned Ethereum into C2",
-      "url": "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/",
-      "source": "Unit 42",
-      "date": "2026-12-15T15:00+00:00",
-      "category": "",
-      "quote": "Our analysis of 16 malicious Open VSX Solidity extensions using Ethereum smart contracts for C2 and JPEG-embedded Trojans loaded directly into memory.",
+      "quote": "Learn how to track, decompile, and map EtherHiding blockchain C2 smart contracts across networks to trace operator wallets and live payloads at scale.",
       "summary": ""
     },
     {
-      "title": "Booba Project: A New Extortion Group Targeting Healthcare",
-      "url": "https://unit42.paloaltonetworks.com/booba-project-extortion/",
-      "source": "Unit 42",
-      "date": "2026-12-14T23:00+00:00",
+      "title": "Big Bad Wolf\u2019s Hidden Download",
+      "url": "https://research.openanalysis.net/bigbadwolf/laofuminer/rat/worm/2026/12/31/big-bad-wolf-hidden-download.html",
+      "source": "OALABS",
+      "date": "2026-12-31T00:00+00:00",
       "category": "",
-      "quote": "Unit 42 analyzes a rising extortion threat hitting medical groups.",
-      "summary": "Unit 42 reports on a new healthcare targeting extortion group called Booba Project."
+      "quote": "A RAT that installs someone else's malware on its operators' victims",
+      "summary": ""
     },
     {
-      "title": "14th December\u2013 Threat Intelligence Report",
-      "url": "https://research.checkpoint.com/2026/14th-december-threat-intelligence-report/",
-      "source": "Check Point Research",
-      "date": "2026-12-14T15:52+00:00",
+      "title": "Res1389",
+      "url": "https://research.openanalysis.net/res1389/infostealer/worm/2026/12/31/res1389.html",
+      "source": "OALABS",
+      "date": "2026-12-31T00:00+00:00",
       "category": "",
-      "quote": "For the latest discoveries in cyber research for the week of 14th December, please download our Threat Intelligence Bulletin.",
-      "summary": "Attackers targeted Greek state IT infrastructure, causing the government to shut down online services."
+      "quote": "Batch scripts that steal, spread and download, packed as EXE files",
+      "summary": ""
+    },
+    {
+      "title": "TriadStealth",
+      "url": "https://research.openanalysis.net/triadstealth/infostealer/screenconnect/2026/12/31/triadstealth.html",
+      "source": "OALABS",
+      "date": "2026-12-31T00:00+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "TriadStealth is a .NET stealer that runs multiple instances of itself."
+    },
+    {
+      "title": "Clear Rules, Creative Excuses: What Using ARTEX Teaches Us About Guardrails",
+      "url": "https://unit42.paloaltonetworks.com/what-using-artex-teaches-us-about-guardrails/",
+      "source": "Unit 42",
+      "date": "2026-12-30T21:00+00:00",
+      "category": "",
+      "quote": "Our fictional fintech test proves ARTEX ignores prompt-based guardrails.",
+      "summary": ""
+    },
+    {
+      "title": "CryptoClipper (syncx)",
+      "url": "https://research.openanalysis.net/cryptoclipper/clipper/solarisloader/amadey/2026/12/30/cryptoclipper.html",
+      "source": "OALABS",
+      "date": "2026-12-30T00:00+00:00",
+      "category": "",
+      "quote": "A clipboard hijacker delivered by SolarisLoader, Amadey and StealC",
+      "summary": ""
+    },
+    {
+      "title": "Danar",
+      "url": "https://research.openanalysis.net/danar/coach/downloader/loader/clipper/ransomware/2026/12/30/danar.html",
+      "source": "OALABS",
+      "date": "2026-12-30T00:00+00:00",
+      "category": "",
+      "quote": "One developer behind 96 downloaders, the Coach loader, a clipboard hijacker and the ransomware Lab Encryptor",
+      "summary": ""
+    },
+    {
+      "title": "Abuse With RMMs: The Needle in a Haystack",
+      "url": "https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/",
+      "source": "Unit 42",
+      "date": "2026-12-28T15:00+00:00",
+      "category": "",
+      "quote": "Discover how attackers exploit legitimate RMM tools like ScreenConnect and AnyDesk to deploy malware, and how defenders can hunt malicious RMM abuse.",
+      "summary": ""
+    },
+    {
+      "title": "28th December\u2013 Threat Intelligence Report",
+      "url": "https://research.checkpoint.com/2026/28th-december-threat-intelligence-report-2/",
+      "source": "Check Point Research",
+      "date": "2026-12-28T14:50+00:00",
+      "category": "",
+      "quote": "For the latest discoveries in cyber research for the week of 28th December, please download our Threat Intelligence Bulletin.",
+      "summary": ""
+    },
+    {
+      "title": "2026 Wrapped: Unit 42 Insights Edition",
+      "url": "https://unit42.paloaltonetworks.com/2026-insights-wrapped/",
+      "source": "Unit 42",
+      "date": "2026-12-23T23:00+00:00",
+      "category": "",
+      "quote": "Unit 42 recaps its five most popular Insights blogs and offers strategies for security teams planning for 2027.",
+      "summary": ""
     }
   ],
   "ideas": [
     {
-      "title": "The Citizen Lab at 25: Impact Report",
-      "url": "https://citizenlab.ca/cl-25-impact-report/",
-      "source": "The Citizen Lab",
-      "date": "2026-12-18T21:14+00:00",
+      "title": "Weekly Update 536: live with Scott Helme from a cabin in the Norwegian mountains",
+      "url": "https://www.troyhunt.com/weekly-update-536/",
+      "source": "Troy Hunt",
+      "date": "2026-12-31T15:44+00:00",
       "category": "",
-      "quote": "This report highlights key milestones that have defined the Citizen Lab\u2019s journey since 2001.",
-      "summary": "The Citizen Lab released an impact report highlighting key milestones since its inception in 2001."
+      "quote": "We're ending the year in an extraordinary, unprecedented time for cybersecurity.",
+      "summary": ""
     },
     {
-      "title": "The Copyright Office Belongs in a Library, Not in the President\u2019s Hands",
-      "url": "https://www.eff.org/deeplinks/2026/12/copyright-office-belongs-library-not-presidents-hands",
+      "title": "Meeting the Moment and Building the Future in 2027",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-and-building-future-2027",
       "source": "EFF",
-      "date": "2026-12-18T20:11+00:00",
+      "date": "2026-12-30T16:52+00:00",
       "category": "",
-      "quote": "Congress has handed the president control over the U.S.",
-      "summary": "Congress transferred control of the U.S. Copyright Office from the Library of Congress to the president's administration in a recent funding bill."
+      "quote": "It\u2019s been six months since I became EFF's new Executive Director , and we have hit the ground running in this consequential technological moment.",
+      "summary": ""
     },
     {
-      "title": "Hostelworld admits breach after guests are hit by WhatsApp booking scam",
-      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/hostelworld-breach-whatsapp-booking-scam",
+      "title": "Meeting the Moment: A Better Internet, Not a Smaller One",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-better-internet-not-smaller-one",
+      "source": "EFF",
+      "date": "2026-12-29T17:27+00:00",
+      "category": "",
+      "quote": "This year, an unprecedented wave of proposals threatened to make the internet smaller, more surveilled, and less free.",
+      "summary": ""
+    },
+    {
+      "title": "Meeting the Moment: How EFF Defended The Right To Speak Out Online",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-how-eff-defended-right-speak-out-online",
+      "source": "EFF",
+      "date": "2026-12-29T17:26+00:00",
+      "category": "",
+      "quote": "This year, we saw unprecedented attacks on our rights to speak out.",
+      "summary": ""
+    },
+    {
+      "title": "Meeting the Moment: Building a Future Where Artificial Intelligence Serves All of Us",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-building-future-where-artificial-intelligence-serves-all-us",
+      "source": "EFF",
+      "date": "2026-12-28T17:31+00:00",
+      "category": "",
+      "quote": "We\u2019re at an inflection point for AI, and its future is still being decided.",
+      "summary": ""
+    },
+    {
+      "title": "Meeting the Moment: Building a Future Without Mass Surveillance",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-building-future-without-mass-surveillance",
+      "source": "EFF",
+      "date": "2026-12-27T11:48+00:00",
+      "category": "",
+      "quote": "We live in a world where corporations and the government are constantly collecting information about us and developing new ways to extract even more of our data.",
+      "summary": ""
+    },
+    {
+      "title": "Meeting the Moment: Reclaiming Control of Your Data",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-consumer-privacy",
+      "source": "EFF",
+      "date": "2026-12-26T13:46+00:00",
+      "category": "",
+      "quote": "We know that managing your privacy can feel overwhelming in a world where companies are hungry for every scrap of your information.",
+      "summary": ""
+    },
+    {
+      "title": "Meeting the Moment: A Global Fight for a Free Internet",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-global-fight-free-internet",
+      "source": "EFF",
+      "date": "2026-12-25T17:01+00:00",
+      "category": "",
+      "quote": "The internet is global, and so is EFF\u2019s work defending people\u2019s rights in the digital age.",
+      "summary": ""
+    },
+    {
+      "title": "Meeting the Moment: Standing Up to Online Intimidation",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-standing-online-intimidation",
+      "source": "EFF",
+      "date": "2026-12-24T17:16+00:00",
+      "category": "",
+      "quote": "Intellectual property is supposed to incentivize creativity and innovation by allowing artists and inventors to make money off a limited-time exclusive right to their work.",
+      "summary": ""
+    },
+    {
+      "title": "Fake Muse apps kicked out of App Store over Facebook hijacking scheme",
+      "url": "https://www.bitdefender.com/en-us/blog/hotforsecurity/fake-muse-apps-app-store-facebook-hijacking",
       "source": "Graham Cluley",
-      "date": "2026-12-18T18:30+00:00",
+      "date": "2026-12-24T08:58+00:00",
       "category": "",
-      "quote": "Hostelworld has confirmed that hackers accessed guests' names, phone numbers and booking details.",
-      "summary": "Hostelworld confirms a data breach affecting guest names, phone numbers, and booking details, leading to WhatsApp scams."
-    },
-    {
-      "title": "Reclaiming Control: We\u2019ve Launched a Zine!",
-      "url": "https://www.eff.org/deeplinks/2026/12/reclaiming-control-weve-launched-zine",
-      "source": "EFF",
-      "date": "2026-12-18T16:46+00:00",
-      "category": "",
-      "quote": "That might sound like an anachronism at a time when all our essential services are being moved online\u2014but this is exactly why we\u2019re doing it.",
-      "summary": "A zine has been launched to help users protect their privacy online by taking simple steps."
-    },
-    {
-      "title": "Google, Don\u2019t Stop with Schools. Give Everyone a Choice Over AI in Search.",
-      "url": "https://www.eff.org/deeplinks/2026/12/google-dont-stop-schools-give-everyone-choice-over-ai-search",
-      "source": "EFF",
-      "date": "2026-12-17T21:52+00:00",
-      "category": "",
-      "quote": "Google announced that as part of an FTC settlement , it will let schools choose a version of its search tools without AI features.",
-      "summary": "Google agreed to let schools choose search tools without AI as part of an FTC settlement."
-    },
-    {
-      "title": "Brazil Passes Crucial Law Stepping Up Digital Competition",
-      "url": "https://www.eff.org/deeplinks/2026/12/brazil-passes-crucial-law-stepping-digital-competition",
-      "source": "EFF",
-      "date": "2026-12-17T14:36+00:00",
-      "category": "",
-      "quote": "Brazil has just passed a powerful new Digital Markets law to rein in Big Tech ( PL 4675/2025 ).",
-      "summary": "Brazil passes Digital Markets law to regulate Big Tech and promote competitive digital markets."
-    },
-    {
-      "title": "California\u2019s Incarcerated Youth Need Access to Technology as Law Requires",
-      "url": "https://www.eff.org/press/releases/californias-incarcerated-youth-need-access-technology-law-requires",
-      "source": "EFF",
-      "date": "2026-12-17T08:00+00:00",
-      "category": "",
-      "quote": "Signed into law in 2018, AB 2448 requires that youth in custody have access to technology for education and authorizes access to technologies\u2014such as video visits\u2014to maintain family relationships.",
-      "summary": "A new report finds California county juvenile detention facilities are not complying with state laws requiring access to technology for incarcerated youth."
-    },
-    {
-      "title": "Cryptography Research Ban from OpenAI and Anthropic Doesn\u2019t Make Us Safer",
-      "url": "https://www.eff.org/deeplinks/2026/12/cryptography-research-ban-openai-and-anthropic-doesnt-make-us-safer",
-      "source": "EFF",
-      "date": "2026-12-16T20:20+00:00",
-      "category": "",
-      "quote": "Recently news broke about cryptographic weaknesses , discovered independently by OpenAI and Anthropic.",
-      "summary": "OpenAI and Anthropic found cryptographic weaknesses and are increasing safeguards, while others upgrade to stronger algorithms."
-    },
-    {
-      "title": "Introducing Pwned Rewind: Your Data Breach History in Review",
-      "url": "https://www.troyhunt.com/introducing-pwned-rewind-your-data-breach-history-in-review/",
-      "source": "Troy Hunt",
-      "date": "2026-12-15T16:05+00:00",
-      "category": "",
-      "quote": "I found my Spotify \"Wrapped\" review of 2026 kinda interesting.",
-      "summary": "Have I Been Pwned introduces a new service allowing users to review their data breach history."
-    },
-    {
-      "title": "Weekly Update 534: Live from Vienna, all the week\u2019s data breaches",
-      "url": "https://www.troyhunt.com/weekly-update-534/",
-      "source": "Troy Hunt",
-      "date": "2026-12-15T13:15+00:00",
-      "category": "",
-      "quote": "These are genuinely unprecedented times.",
-      "summary": "Data breaches have increased significantly, with Australia experiencing a higher incidence than usual."
+      "quote": "Apple has kicked five fake Meta apps out of the iPhone App Store, after a researcher exposed a scheme to hijack Facebook accounts.",
+      "summary": ""
     }
   ],
   "hands_on": [
     {
-      "title": "How One Script Turned Thousands of Honeypot Events Into Attack Observations [Guest Diary]",
-      "url": "https://isc.sans.edu/diary/rss/33644",
+      "title": "SANS Wouldn't Fire Me, So I Fired Myself",
+      "url": "https://isc.sans.edu/diary/rss/33664",
       "source": "SANS ISC",
-      "date": "2026-12-21T12:07+00:00",
+      "date": "2026-12-31T12:39+00:00",
       "category": "",
-      "quote": "[This is a Guest Diary by Alain Jesulus (The Tech Dr.), an ISC intern as part of the SANS.edu BACS program]",
-      "summary": "Alain Jesulus converts honeypot events into actionable attack observations through scripting."
+      "quote": "As I announced a few weeks ago on the podcast, my tenure as Director of the Internet Storm Center and Dean of Research for the SANS.edu college will end at the end of the year.",
+      "summary": ""
     },
     {
-      "title": "Proactive Leadership Communication as Part of Incident Management",
-      "url": "https://isc.sans.edu/diary/rss/33636",
+      "title": "Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary]",
+      "url": "https://isc.sans.edu/diary/rss/33658",
       "source": "SANS ISC",
-      "date": "2026-12-18T01:04+00:00",
+      "date": "2026-12-29T11:22+00:00",
       "category": "",
-      "quote": "If you have spent any time on the front lines of incident response or security operations, you already know how this routine plays out.",
-      "summary": "Senior leadership begins sending frequent inquiries about potential vulnerabilities following major security incidents."
+      "quote": "[This is a Guest Diary by Trevor Baumann, an ISC intern as part of the SANS.edu BACS program]",
+      "summary": ""
+    },
+    {
+      "title": "Wireshark 5.0.1 Released",
+      "url": "https://isc.sans.edu/diary/rss/33656",
+      "source": "SANS ISC",
+      "date": "2026-12-27T09:37+00:00",
+      "category": "",
+      "quote": "Wireshark release 5.0.1 fixes 17 vulnerabilities and 8 bugs.",
+      "summary": ""
+    },
+    {
+      "title": "Wireshark's Distribution Feature",
+      "url": "https://isc.sans.edu/diary/rss/33654",
+      "source": "SANS ISC",
+      "date": "2026-12-25T10:15+00:00",
+      "category": "",
+      "quote": "Wireshark has a new, nifty feature: distribution statistics.",
+      "summary": ""
+    },
+    {
+      "title": "All I want for Christmas is a secure Bluetooth butt plug",
+      "url": "https://www.pentestpartners.com/security-blog/all-i-want-for-christmas-is-a-secure-bluetooth-butt-plug/",
+      "source": "Pen Test Partners",
+      "date": "2026-12-22T15:15+00:00",
+      "category": "",
+      "quote": "It wouldn\u2019t be Christmas at Pen Test Partners without investigating the security of something slightly weird.",
+      "summary": ""
+    },
+    {
+      "title": "1.1.1.1 Leaves Belgium: What About Your IoT Devices?",
+      "url": "https://isc.sans.edu/diary/rss/33648",
+      "source": "SANS ISC",
+      "date": "2026-12-22T06:48+00:00",
+      "category": "",
+      "quote": "From January 9, 2027, Cloudflare's public resolver (1.1.1.1) will stop giving valid answers to Belgian IP addresses[ 1 ].",
+      "summary": ""
     },
     {
       "title": "Introducing Manticore, a Go library for Building Security Tools",
@@ -478,15 +514,6 @@
       "summary": "Pen Test Partners is becoming part of Northcoders plc in a transaction structured as a reverse takeover."
     },
     {
-      "title": "Probing for AI Tooling: MCP Scans and AI-Named SSH Logins [Guest Diary]",
-      "url": "https://isc.sans.edu/diary/rss/33596",
-      "source": "SANS ISC",
-      "date": "2026-12-17T11:41+00:00",
-      "category": "",
-      "quote": "[This is a Guest Diary by Mishal Thomas, an ISC intern as part of the SANS.edu BACS program]",
-      "summary": "Mishal Thomas writes about probing for AI tooling in a guest diary."
-    },
-    {
       "title": "10 Years, 10 Voices: Checkymander on a Decade of BloodHound",
       "url": "https://specterops.io/blog/2026/12/16/10-years-10-voices-checkymander-on-a-decade-of-bloodhound/",
       "source": "SpecterOps",
@@ -496,24 +523,6 @@
       "summary": ""
     },
     {
-      "title": "Thank You, Johannes: Twenty-Five Years of ISC Diaries",
-      "url": "https://isc.sans.edu/diary/rss/33632",
-      "source": "SANS ISC",
-      "date": "2026-12-16T15:38+00:00",
-      "category": "",
-      "quote": "I'm back on handler duty today for a reason.",
-      "summary": "Dr. Johannes Ullrich, SANS.edu's Dean of Research, is retiring on December 31; colleagues are gathering to express gratitude."
-    },
-    {
-      "title": "Who Can Pull the Plug on December 24?",
-      "url": "https://isc.sans.edu/diary/rss/33628",
-      "source": "SANS ISC",
-      "date": "2026-12-16T00:11+00:00",
-      "category": "",
-      "quote": "In eight days, many of the people who normally make the hard calls will be somewhere else.",
-      "summary": "Many decision-makers will be absent for key dates starting December 24."
-    },
-    {
       "title": "Introducing macOS Offensive Security Tradecraft",
       "url": "https://specterops.io/blog/2026/12/15/macos-offensive-security-tradecraft-course/",
       "source": "SpecterOps",
@@ -521,15 +530,6 @@
       "category": "",
       "quote": "TL;DR: macOS Offensive Security Tradecraft is a new on-demand course covering how to assess and attack macOS environments using adversary tradecraft drawn from SpecterOps client engagements.",
       "summary": ""
-    },
-    {
-      "title": "Apple Patches December 2026",
-      "url": "https://isc.sans.edu/diary/rss/33626",
-      "source": "SANS ISC",
-      "date": "2026-12-15T13:33+00:00",
-      "category": "",
-      "quote": "Apple today released another update across its entire OS ecosystem.",
-      "summary": "Apple released an update fixing 331 vulnerabilities in its operating systems."
     }
   ]
 }
