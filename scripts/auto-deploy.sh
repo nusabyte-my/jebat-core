@@ -103,7 +103,13 @@ echo "[3/6] Updating site pages + assets..."
 # Every page nginx serves from the repo root. proof, changelog and v3 were
 # missing here, so a push updated them in git and left the live site serving
 # the homepage fallback for those URLs.
-SITE_PAGES="index.html docs.html install.html harness.html proof.html changelog.html v3.html PITCH_DECK.html"
+SITE_PAGES="index.html docs.html install.html harness.html proof.html changelog.html about.html v3.html PITCH_DECK.html"
+# Any other root .html in the repo must also be shipped; fail loudly rather
+# than silently freezing a page (the failure mode this list once caused).
+for _h in *.html; do
+    [ -f "$_h" ] || continue
+    case " $SITE_PAGES " in *" $_h "*) ;; *) echo "auto-deploy: root page $_h not in SITE_PAGES; add it" >&2; exit 1 ;; esac
+done
 # Root files crawlers and agents read. Each is copied only if it exists in the
 # repo, so a file that lives only on the server is never deleted.
 SITE_FILES="llms.txt sitemap.xml robots.txt"
