@@ -494,3 +494,22 @@ run in a pty (`job_start(pty=True)`) stream output and accept `job_write`.
 | `/cyber scan|orchestrate|subs|dns|headers|ssl|cve|secrets|sbom|shodan|breach <target>` | cybersecurity toolkit (confirm-gated) |
 
 One-shot CLI: `jebat studio build "a space shooter" out/`, `jebat cyber cve CVE-2026` (same code as the REPL commands); `jebat studio --help` / `jebat cyber` print the menu.
+
+
+### Per-user vaults (vault.jebat.online)
+
+The JEBAT Vault PWA is multi-tenant: every user gets their own token, their own
+boards file and their own slice of the shared wiki (notes tagged `vault:<name>`).
+The default vault token is the admin and keeps the legacy behaviour.
+
+| Command | Effect |
+|---|---|
+| `jebat vault new <name>` | create a user vault; prints the entry URL and the user token (shown once) |
+| `jebat vault list` | list user vaults on the host |
+| `jebat vault del <name>` | remove a user vault (its token stops working) |
+| `jebat vault url` | print the entry URL |
+
+The admin token comes from `JEBAT_VAULT_TOKEN` or `~/.jebat/vault-token`
+(the vault host's own `data/token.txt`). The tenant API is
+`GET|POST /api/tenants` and `DELETE /api/tenants/{name}`, admin-only; each
+tenant signs in with `POST /api/auth {"token"}` and gets a scoped cookie.
