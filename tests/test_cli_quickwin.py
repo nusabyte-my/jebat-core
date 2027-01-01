@@ -124,3 +124,48 @@ def test_percent_compaction_threshold_uses_model_window(monkeypatch):
     agent = type("A", (), {"messages": msgs, "_estimate_context_tokens": lambda self, m: 85000})()
     assert jj._maybe_auto_compact(agent) is True  # 85% > 80% triggers compaction
     assert calls["keep"] >= jj.AUTO_COMPACT_KEEP
+
+
+def test_jobs_pty_write_stdin():
+    """A pty job streams output and accepts stdin (interactive programs)."""
+    import time
+
+    from jebat_cli_new import jobs
+
+    job_id = jobs.start(
+        "python3 -c \"import sys; print('ready', flush=True); line = sys.stdin.readline(); print('got:', line.strip(), flush=True)\"",
+        pty=True,
+    )
+    deadline = time.time() + 8
+    out = ""
+    while time.time() < deadline:
+        out = jobs.output(job_id)
+        if "ready" in out:
+            break
+        time.sleep(0.1)
+    assert "ready" in out
+    assert "wrote" in jobs.write_stdin(job_id, "hello pty\n")
+    deadline = time.time() + 8
+    while time.time() < deadline:
+        out = jobs.output(job_id)
+        if "got: hello pty" in out:
+            break
+        time.sleep(0.1)
+    assert "got: hello pty" in out
+    jobs.stop(job_id)
+
+
+def test_auto_orchestrator_parallel_returns_swarm_run(monkeypatch):
+    import jebat_cli_new.jebat as jj
+    from jebat_cli_new import swarm
+
+    monkeypatch.setattr(jj, "_analyze_codebase", lambda root: {"languages": {"py": 1}, "frameworks": []})
+    monkeypatch.setattr(jj, "_split_task_into_subtasks", lambda t: ["build the parser", "write the tests"])
+    monkeypatch.setattr(swarm.SwarmRun, "launch", lambda self, prompts, **kw: self.tasks.extend(
+        [swarm.SwarmTask("t1", prompts[0], job_id="<none>"), swarm.SwarmTask("t2", prompts[1], job_id="<none>")]))
+    orch = jj.AutoOrchestrator(lambda: None)
+    run = orch.run("build the parser and write the tests", parallel=True, budget=1000)
+    assert isinstance(run, swarm.SwarmRun)
+    assert run.budget_tokens == 1000
+    assert swarm.current() is run
+    swarm.set_current(None)

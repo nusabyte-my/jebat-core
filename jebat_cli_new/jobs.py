@@ -21,7 +21,7 @@ import subprocess
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 
 def _jobs_dir() -> Path:
@@ -33,12 +33,26 @@ def _jobs_dir() -> Path:
 
 
 class _Job:
-    def __init__(self, job_id: str, command: str, proc: subprocess.Popen, out_path: Path):
+    def __init__(self, job_id: str, command: str, proc: subprocess.Popen, out_path: Path,
+                 master_fd: Optional[int] = None, pty: bool = False):
         self.id = job_id
         self.command = command
         self.proc = proc
         self.out_path = out_path
         self.started = time.time()
+        self.pty = pty
+        self.master_fd = master_fd
+        self._reader: Optional[Any] = None
+
+    def write_stdin(self, text: str) -> str:
+        """Send bytes to a PTY job's stdin. Plain jobs have no open stdin."""
+        if not self.pty or self.master_fd is None:
+            return "job has no stdin (start it with pty=True)"
+        try:
+            os.write(self.master_fd, text.encode("utf-8", errors="replace"))
+        except OSError as exc:
+            return f"write failed: {exc}"
+        return f"wrote {len(text)} byte(s) to {self.id}"
 
     def status(self) -> str:
         code = self.proc.poll()
@@ -52,20 +66,73 @@ class _Job:
 _JOBS: Dict[str, _Job] = {}
 
 
-def start(command: str, workdir: str | None = None, label: str = "") -> str:
-    """Start a shell command in the background. Returns the job id."""
+def _start_pty(command: str, workdir: str | None, out_path: Path) -> tuple[subprocess.Popen, int]:
+    """Run the command under a pty so interactive programs behave normally."""
+    import pty as _pty
+    import threading
+
+    master_fd, slave_fd = _pty.openpty()
+    proc = subprocess.Popen(
+        command, shell=True, cwd=workdir, stdin=slave_fd, stdout=slave_fd, stderr=slave_fd,
+        start_new_session=True,
+    )
+    os.close(slave_fd)
+
+    def _pump() -> None:
+        try:
+            with open(out_path, "ab", buffering=0) as out:
+                while True:
+                    try:
+                        chunk = os.read(master_fd, 4096)
+                    except OSError:
+                        break
+                    if not chunk:
+                        break
+                    out.write(chunk)
+        finally:
+            try:
+                os.close(master_fd)
+            except OSError:
+                pass
+
+    threading.Thread(target=_pump, name=f"job-pty-{proc.pid}", daemon=True).start()
+    return proc, master_fd
+
+
+def start(command: str, workdir: str | None = None, label: str = "", pty: bool = False) -> str:
+    """Start a shell command in the background. Returns the job id.
+
+    ``pty=True`` runs it under a pseudo-terminal (dev servers, REPLs, prompts)
+    and streams its output to the same log file; use ``write_stdin`` to type
+    into it.
+    """
     job_id = f"job-{uuid.uuid4().hex[:6]}"
     out_path = _jobs_dir() / f"{job_id}.log"
-    out = open(out_path, "wb")
-    try:
-        proc = subprocess.Popen(
-            command, shell=True, cwd=workdir, stdout=out, stderr=subprocess.STDOUT,
-            stdin=subprocess.DEVNULL, start_new_session=True,
-        )
-    finally:
-        out.close()  # the child owns the handle now
-    _JOBS[job_id] = _Job(job_id, command, proc, out_path)
+    if pty:
+        try:
+            proc, master_fd = _start_pty(command, workdir, out_path)
+        except (OSError, ImportError):
+            pty = False
+    if not pty:
+        out = open(out_path, "wb")
+        try:
+            proc = subprocess.Popen(
+                command, shell=True, cwd=workdir, stdout=out, stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL, start_new_session=True,
+            )
+        finally:
+            out.close()  # the child owns the handle now
+        master_fd = None
+    _JOBS[job_id] = _Job(job_id, command, proc, out_path, master_fd=master_fd, pty=pty)
     return job_id
+
+
+def write_stdin(job_id: str, text: str) -> str:
+    """Write to a PTY job's stdin (``text`` is a string; append \\n yourself)."""
+    job = _JOBS.get(job_id)
+    if job is None:
+        return f"No such job: {job_id}"
+    return job.write_stdin(text)
 
 
 def get(job_id: str) -> _Job | None:
