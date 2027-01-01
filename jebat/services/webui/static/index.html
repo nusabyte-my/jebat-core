@@ -328,6 +328,8 @@
           <span class="sidebar-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span> Workbench
           <span class="sidebar-link-badge">WB</span>
         </a>
+        <a class="sidebar-link" data-page="studio" href="#studio">Studio</a>
+        <a class="sidebar-link" data-page="cyber" href="#cyber">Cyber</a>
         <a class="sidebar-link" data-page="about" href="#about">
           <span class="nav-icon">ⓘ</span>
           <span class="nav-label">About</span>
@@ -579,7 +581,7 @@
 
     // G+{key} navigation
     let gPending = false;
-    const G_MAP = { d: 'dashboard', c: 'chat', r: 'reflex', f: 'flow', s: 'sahabat', k: 'keris', p: 'perisai', a: 'agents', n: 'channels', t: 'setup' };
+    const G_MAP = { d: 'dashboard', c: 'chat', r: 'reflex', f: 'flow', s: 'sahabat', k: 'keris', p: 'perisai', a: 'agents', n: 'channels', t: 'setup', g: 'studio', y: 'cyber' };
 
     document.addEventListener('keydown', e => {
       // Skip if typing in input
@@ -675,7 +677,7 @@
       sahabat: 'Sahabat — Companion', keris: 'Keris — Sentinel Security',
       pandai: 'Pandai — Developer Suite', perisai: 'Perisai — Nexus',
       skills: 'Skills', memory: 'Memory Core', agents: 'Agents', channels: 'Channels', setup: 'Setup',
-      audit: 'AGI Multi-Audit', workbench: 'Workbench & Jobs', governance: 'Governance Ledger', approvals: 'Approvals & Diff', settings: 'Settings', about: 'About',
+      audit: 'AGI Multi-Audit', workbench: 'Workbench & Jobs', governance: 'Governance Ledger', approvals: 'Approvals & Diff', studio: 'Studio — Game Dev Tooling', cyber: 'Cybersecurity Toolkit', settings: 'Settings', about: 'About',
     };
 
     let navigationSequence = 0;
