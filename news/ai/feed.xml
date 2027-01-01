@@ -5,83 +5,83 @@
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
   <lastBuildDate>None</lastBuildDate>
   <item>
-    <title>Easing power grid congestion</title>
-    <link>https://jebat.online/news/ai/easing-power-grid-congestion.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/easing-power-grid-congestion.html</guid>
-    <category>AI</category>
-    <pubDate>None</pubDate>
-    <description>CANOS-PST and CANOS-Switch assist grid operators in relieving congestion quickly.</description>
-  </item>
-  <item>
-    <title>Elizabeth Warren is sharpening her knives for the AI industry</title>
-    <link>https://jebat.online/news/ai/elizabeth-warren-is-sharpening-her-knives-for-the-ai-industr.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/elizabeth-warren-is-sharpening-her-knives-for-the-ai-industr.html</guid>
-    <category>AI</category>
-    <pubDate>None</pubDate>
-    <description>Sen. Elizabeth Warren plans to use her role as chair of the Senate Banking Committee to regulate the AI industry, potentially threatening executives with prison.</description>
-  </item>
-  <item>
-    <title>sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Day 10)</title>
-    <link>https://jebat.online/news/ai/sqlite-utils-migrations-for-repeatably-applying-schema-chang.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/sqlite-utils-migrations-for-repeatably-applying-schema-chang.html</guid>
-    <category>AI</category>
-    <pubDate>None</pubDate>
-    <description>Version 4.3 of sqlite-utils added CLI commands for creating and managing database schema migrations.</description>
-  </item>
-  <item>
-    <title>sqlite-utils 4.3</title>
-    <link>https://jebat.online/news/ai/sqlite-utils-4-3.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/sqlite-utils-4-3.html</guid>
-    <category>AI</category>
-    <pubDate>None</pubDate>
-    <description>sqlite-utils 4.3 allows creating and updating migration files using the CLI.</description>
-  </item>
-  <item>
-    <title>The HomeView’s first big update lets you chat with AI assistants like ChatGPT and Claude</title>
-    <link>https://jebat.online/news/ai/the-homeview-s-first-big-update-lets-you-chat-with-ai-assist.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/the-homeview-s-first-big-update-lets-you-chat-with-ai-assist.html</guid>
+    <title>OpenAI&#x27;s desktop app kept sending local code to its servers despite privacy opt-outs</title>
+    <link>https://jebat.online/news/ai/openai-s-desktop-app-kept-sending-local-code-to-its-servers.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/openai-s-desktop-app-kept-sending-local-code-to-its-servers.html</guid>
     <category>AI</category>
     <pubDate>None</pubDate>
     <description></description>
   </item>
   <item>
-    <title>Anthropic officially launches Claude Duet in more than 150 countries without a waitlist</title>
-    <link>https://jebat.online/news/ai/anthropic-officially-launches-claude-duet-in-more-than-150-c.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/anthropic-officially-launches-claude-duet-in-more-than-150-c.html</guid>
-    <category>AI</category>
-    <pubDate>None</pubDate>
-    <description>Anthropic launches Claude Duet in over 150 countries without a waitlist.</description>
-  </item>
-  <item>
-    <title>Open, Standardized Reporting for the EU AI Office’s Harmful Manipulation Evaluations</title>
-    <link>https://jebat.online/news/ai/open-standardized-reporting-for-the-eu-ai-office-s-harmful-m.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/open-standardized-reporting-for-the-eu-ai-office-s-harmful-m.html</guid>
-    <category>AI</category>
-    <pubDate>None</pubDate>
-    <description>The EU AI Office will use standardized reporting for evaluating harmful manipulations.</description>
-  </item>
-  <item>
-    <title>Enable safe agentic payments through your agent with AgentCore payments</title>
-    <link>https://jebat.online/news/ai/enable-safe-agentic-payments-through-your-agent-with-agentco.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/enable-safe-agentic-payments-through-your-agent-with-agentco.html</guid>
+    <title>Anthropic discloses a second Claude data leak involving fraud detection vendor Sift</title>
+    <link>https://jebat.online/news/ai/anthropic-discloses-a-second-claude-data-leak-involving-frau.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/anthropic-discloses-a-second-claude-data-leak-involving-frau.html</guid>
     <category>AI</category>
     <pubDate>None</pubDate>
     <description></description>
   </item>
   <item>
-    <title>Fraud prevention as a catalyst for growth</title>
-    <link>https://jebat.online/news/ai/fraud-prevention-as-a-catalyst-for-growth.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/fraud-prevention-as-a-catalyst-for-growth.html</guid>
+    <title>Quoting Ben Collins</title>
+    <link>https://jebat.online/news/ai/quoting-ben-collins.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/quoting-ben-collins.html</guid>
     <category>AI</category>
     <pubDate>None</pubDate>
-    <description>Fundwell aimed to expand its services but faced challenges in processing new applications due to a complex document upload system.</description>
+    <description></description>
   </item>
   <item>
-    <title>Join Google and Kaggle’s new AI Evaluation Intensive</title>
-    <link>https://jebat.online/news/ai/join-google-and-kaggle-s-new-ai-evaluation-intensive.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/join-google-and-kaggle-s-new-ai-evaluation-intensive.html</guid>
+    <title>unkernel</title>
+    <link>https://jebat.online/news/ai/unkernel.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/unkernel.html</guid>
     <category>AI</category>
     <pubDate>None</pubDate>
-    <description>Google and Kaggle launch a new AI Evaluation Intensive program.</description>
+    <description>unkernel launches as a real Linux kernel compiled to WebAssembly.</description>
+  </item>
+  <item>
+    <title>Grok 5 and River-1-Base</title>
+    <link>https://jebat.online/news/ai/grok-5-and-river-1-base.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/grok-5-and-river-1-base.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>How Senpex built a logistics MCP server on Amazon Bedrock AgentCore</title>
+    <link>https://jebat.online/news/ai/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-ag.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-ag.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>A guide to Congress’ big plans for Big Tech</title>
+    <link>https://jebat.online/news/ai/a-guide-to-congress-big-plans-for-big-tech.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/a-guide-to-congress-big-plans-for-big-tech.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock</title>
+    <link>https://jebat.online/news/ai/design-for-fast-changing-models-managing-foundation-model-en.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/design-for-fast-changing-models-managing-foundation-model-en.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>2026 was the year that AI changed security forever</title>
+    <link>https://jebat.online/news/ai/2026-was-the-year-that-ai-changed-security-forever.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/2026-was-the-year-that-ai-changed-security-forever.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>NVIDIA’s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents</title>
+    <link>https://jebat.online/news/ai/nvidia-s-justin-boitano-building-the-technology-foundation-f.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/nvidia-s-justin-boitano-building-the-technology-foundation-f.html</guid>
+    <category>AI</category>
+    <pubDate>None</pubDate>
+    <description></description>
   </item>
 </channel></rss>
