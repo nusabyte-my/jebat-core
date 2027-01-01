@@ -15,7 +15,7 @@ from __future__ import annotations
 import subprocess
 from typing import Any, Callable, Dict, List
 
-DEFAULT_SEGMENTS = ["model", "mode", "git", "ctx", "cost"]
+DEFAULT_SEGMENTS = ["model", "mode", "git", "ctx", "tool", "cost"]
 
 
 def _git_segment(cwd: str) -> str:
@@ -48,6 +48,19 @@ def _cost_segment(state: Dict[str, Any]) -> str:
     return f"${cost:.4f}" if cost > 0 else ""
 
 
+def _tool_segment(state: Dict[str, Any]) -> str:
+    """Active tool with a short progress bar (Kiro's live status idea)."""
+    name = str(state.get("tool") or "")
+    if not name:
+        return ""
+    done = int(state.get("tool_done") or 0)
+    total = int(state.get("tool_total") or 0)
+    if total > 0:
+        filled = min(10, max(0, done * 10 // total))
+        return f"{name} [{'█' * filled}{'░' * (10 - filled)}] {done}/{total}"
+    return name
+
+
 _SEGMENTS: Dict[str, Callable[[Any, Dict[str, Any]], str]] = {
     "model": lambda ctx, st: str(st.get("model") or ""),
     "mode": lambda ctx, st: str(st.get("mode") or ""),
@@ -56,6 +69,7 @@ _SEGMENTS: Dict[str, Callable[[Any, Dict[str, Any]], str]] = {
     "cost": lambda ctx, st: _cost_segment(st),
     "tokens": lambda ctx, st: f"{int(st.get('tokens') or 0):,} tok",
     "time": lambda ctx, st: str(st.get("time") or ""),
+    "tool": lambda ctx, st: _tool_segment(st),
 }
 
 
@@ -142,3 +156,28 @@ def render_hint(segments: List[tuple[str, str]] | None = None, use_color: bool =
             parts.append(f"{key} {label}")
     return "  ".join(parts)
 
+
+
+def update(status_state: Dict[str, Any], **changes: Any) -> Dict[str, Any]:
+    """Apply changes to the shared status state, dropping None keys."""
+    for key, value in changes.items():
+        if value is None:
+            status_state.pop(key, None)
+        else:
+            status_state[key] = value
+    return status_state
+
+
+def render_live(status_state: Dict[str, Any], width: int | None = None) -> str:
+    """Render the *running* toolbar: status + one running hint, width-aware.
+
+    Kept here so the REPL and the approval prompt agree on what the toolbar
+    looks like while a tool is executing.
+    """
+    text = render(status_state).strip()
+    if width and width > 0:
+        hint = fit_hint(width, text, segments=RUNNING_HINT).strip()
+        if text and hint:
+            return f"{text} · {hint}"[:max(1, width)]
+        return (text or hint)[:max(1, width)]
+    return text

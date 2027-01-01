@@ -16,7 +16,9 @@ from __future__ import annotations
 import os
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 
 # The names _bind() manages. Anything already overridden in this module's
@@ -112,7 +114,7 @@ _BOUND: dict[str, object] = {}
 
 
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -134,6 +136,7 @@ class ReplState:
     show_thinking: bool = False
     persist_session: bool = True
     checkpointer: Any = None
+    status_state: Dict[str, Any] = field(default_factory=dict)
 
 
 def _cmd_exit(st: "ReplState") -> str | None:
@@ -391,26 +394,100 @@ def _cmd_yolo(st: "ReplState") -> str | None:
 
 
 def _cmd_compact(st: "ReplState") -> str | None:
-    """/compact"""
+    """/compact [focus] — summarize the transcript; optional focus directive."""
+    focus = (st.arg or "").strip()
+    if focus.lower().startswith("focus"):
+        focus = focus[5:].lstrip(" :")
     if not st.agent.messages or len(st.agent.messages) < 4:
         cprint(f"  {C.DIM}Not enough conversation to compact.{C.RESET}")
     else:
-        cprint(f"  {C.CYAN}⏳{C.RESET} {C.DIM}Compacting {len(st.agent.messages)} messages...{C.RESET}")
-        st.agent.messages = _compact_messages(st.agent, st.agent.messages)
-        cprint(f"  {C.GREEN}✓{C.RESET} Compacted to {len(st.agent.messages)} message(s). Context reclaimed.")
+        cprint(f"  {C.CYAN}⏳{C.RESET} {C.DIM}Compacting {len(st.agent.messages)} messages"
+               f"{(' (focus: ' + focus[:40] + ')') if focus else ''}...{C.RESET}")
+        st.agent.messages = _compact_messages(st.agent, st.agent.messages, focus=focus)
+        rules = _reload_project_rules() or ""
+        cprint(f"  {C.GREEN}✓{C.RESET} Compacted to {len(st.agent.messages)} message(s). "
+               f"Context reclaimed.{(' Project rules reloaded.' if rules else '')}")
 
     return None
 
 
-def _cmd_memory(st: "ReplState") -> str | None:
-    """/memory"""
-    mem = memory_list()
-    if mem:
-        lines = [f"  {C.CYAN}{k}{C.RESET}: {v}" for k, v in mem.items()]
-        panel("Memory", "\n".join(lines))
-    else:
-        cprint(f"  {C.DIM}No memory entries.{C.RESET}")
+def _reload_project_rules() -> str:
+    """AGENTS.md + MEMORY.md, capped — re-read after a compaction."""
+    chunks = []
+    for name in ("AGENTS.md", "MEMORY.md"):
+        try:
+            path = Path.cwd() / name
+            if path.is_file():
+                chunks.append(path.read_text(encoding="utf-8", errors="replace")[:2000])
+        except OSError:
+            continue
+    return "\n".join(chunks)
 
+
+def _memory_file() -> Path:
+    """The project's MEMORY.md — auto-memory lives here, in the repo."""
+    return Path.cwd() / "MEMORY.md"
+
+
+def _cmd_remember(st: "ReplState") -> str | None:
+    """/remember <fact> — append an auto-memory note to MEMORY.md."""
+    fact = (st.arg or "").strip()
+    if not fact:
+        cprint(f"  {C.DIM}Usage: /remember <fact>  (also: /remember user|feedback|project|reference <fact>){C.RESET}")
+        return None
+    kind = "project"
+    for candidate in ("user", "feedback", "project", "reference"):
+        if fact.lower().startswith(candidate + " "):
+            kind, fact = candidate, fact[len(candidate) + 1:].strip()
+            break
+    if not fact:
+        cprint(f"  {C.DIM}Nothing to remember.{C.RESET}")
+        return None
+    path = _memory_file()
+    section = f"## {kind.capitalize()}"
+    stamp = datetime.now().strftime("%Y-%m-%d")
+    try:
+        existing = path.read_text(encoding="utf-8") if path.exists() else ""
+        if section not in existing:
+            if existing and not existing.endswith("\n"):
+                existing += "\n"
+            existing += f"\n{section}\n"
+        existing += f"- {stamp}: {fact[:500]}\n"
+        path.write_text(existing, encoding="utf-8")
+        cprint(f"  {C.GREEN}✓{C.RESET} Remembered ({kind}) in MEMORY.md")
+    except OSError as exc:
+        cprint(f"  {C.RED}✗{C.RESET} Could not write MEMORY.md: {exc}")
+    return None
+
+
+def _cmd_memory(st: "ReplState") -> str | None:
+    """/memory — stored facts + MEMORY.md sections + recall stats."""
+    mem = memory_list()
+    lines = []
+    if mem:
+        lines += [f"  {C.CYAN}{k}{C.RESET}: {v}" for k, v in mem.items()]
+    else:
+        lines.append(f"  {C.DIM}No store entries.{C.RESET}")
+    path = _memory_file()
+    try:
+        if path.is_file():
+            text = path.read_text(encoding="utf-8")
+            lines.append(f"  {C.CYAN}MEMORY.md{C.RESET} ({len(text):,} bytes, {text.count(chr(10))} lines)")
+            for line in text.splitlines()[:30]:
+                if line.strip():
+                    lines.append(f"    {line[:120]}")
+    except OSError:
+        pass
+    try:
+        from jebat.core.memory.manager import MemoryManager
+
+        stats = MemoryManager({}).get_stats()
+        if isinstance(stats, dict) and stats:
+            parts = ", ".join(f"{k}={v}" for k, v in list(stats.items())[:6])
+            lines.append(f"  {C.DIM}recall stats: {parts}{C.RESET}")
+    except Exception:
+        pass
+    panel("Memory", "\n".join(lines))
     return None
 
 
@@ -663,15 +740,68 @@ def _cmd_history(st: "ReplState") -> str | None:
 
 
 def _cmd_swarm(st: "ReplState") -> str | None:
-    """/swarm"""
-    if not st.arg:
-        cprint(f"  {C.YELLOW}Usage: /swarm <task>{C.RESET}")
-        cprint(f"  {C.DIM}Auto-orchestrates: analyzes codebase, splits task, picks agents.{C.RESET}")
-    else:
-        orch = AutoOrchestrator(lambda: Agent(st.registry, st.taskdb, st.skills, yolo=st.agent.yolo, verbose=st.agent.verbose, plan_first=False))
-        result = orch.run(st.arg)
-        panel("Auto-Orchestration Result", result)
+    """/swarm [status|stop [id]|board] <task> [--budget 50k]"""
+    from jebat_cli_new import swarm as _swarm
 
+    arg = (st.arg or "").strip()
+    if not arg:
+        cprint(f"  {C.YELLOW}Usage: /swarm <task> [--budget 50k]{C.RESET}")
+        cprint(f"  {C.DIM}        /swarm status | board — live task table{C.RESET}")
+        cprint(f"  {C.DIM}        /swarm stop [id] — cancel the run or one task{C.RESET}")
+        return None
+    lower = arg.lower()
+    run = _swarm.current()
+    if lower in ("status", "board"):
+        if run is None:
+            cprint(f"  {C.DIM}No swarm run in this session.{C.RESET}")
+            return None
+        panel("Swarm Board", run.board())
+        return None
+    if lower.startswith("stop"):
+        if run is None:
+            cprint(f"  {C.DIM}No swarm run to stop.{C.RESET}")
+            return None
+        target = arg[4:].strip()
+        stopped = run.stop(target)
+        cprint(f"  {C.GREEN}✓{C.RESET} Stopped: {', '.join(stopped) or 'nothing'}")
+        return None
+    budget = 0
+    if "--budget" in arg:
+        head, _, budget_text = arg.partition("--budget")
+        budget = _swarm.parse_budget(budget_text.strip().split()[0] if budget_text.strip() else "")
+        arg = head.strip()
+    if not arg:
+        cprint(f"  {C.YELLOW}Usage: /swarm <task> [--budget 50k]{C.RESET}")
+        return None
+
+    # Sequential AutoOrchestrator for short tasks: the plan is cheap and
+    # in-process. A budget or the `status` expectation implies the parallel
+    # supervisor (background jobs + worktree board).
+    orch = AutoOrchestrator(lambda: Agent(st.registry, st.taskdb, st.skills, yolo=st.agent.yolo, verbose=st.agent.verbose, plan_first=False))
+    if budget or "--parallel" in arg:
+        prompts = [part.strip() for part in arg.split(";") if part.strip()]
+        run = _swarm.SwarmRun(budget_tokens=budget, label="repl")
+        _swarm.set_current(run)
+        run.launch(prompts)
+        cprint(f"  {C.GREEN}✓{C.RESET} Swarm started: {len(run.tasks)} task(s) (budget {budget:,} tok)")
+        panel("Swarm Board", run.board())
+        return None
+    result = orch.run(arg)
+    panel("Auto-Orchestration Result", result)
+
+    return None
+
+
+def _cmd_stop(st: "ReplState") -> str | None:
+    """/stop [id] — stop the active swarm (or one of its tasks)."""
+    from jebat_cli_new import swarm as _swarm
+
+    run = _swarm.current()
+    if run is None:
+        cprint(f"  {C.DIM}No swarm run in this session.{C.RESET}")
+        return None
+    stopped = run.stop((st.arg or "").strip())
+    cprint(f"  {C.GREEN}✓{C.RESET} Stopped: {', '.join(stopped) or 'nothing'}")
     return None
 
 
@@ -866,6 +996,76 @@ def _cmd_ctx(st: "ReplState") -> str | None:
     else:
         cprint(f"  {C.DIM}Context tracker not active. Run a task first.{C.RESET}")
 
+    return None
+
+
+def _context_breakdown(st: "ReplState") -> str:
+    """Token breakdown of everything that occupies the context window."""
+    from jebat_cli_new.jebat import _JEBAT_HOME
+
+    agent = st.agent
+
+    def _tokens(text: str) -> int:
+        return max(0, len(text or "") // 4)
+
+    parts: List[tuple[str, int]] = []
+    system = str(getattr(getattr(agent, "system_prompt", ""), "__str__", lambda: "")() or "")
+    parts.append(("system prompt", _tokens(system)))
+    for name in ("AGENTS.md", "MEMORY.md", "DESIGN.md"):
+        for root in (Path.cwd(), _JEBAT_HOME):
+            candidate = root / name
+            try:
+                if candidate.is_file():
+                    parts.append((f"{name} ({root.name})", _tokens(candidate.read_text(encoding="utf-8", errors="replace"))))
+                    break
+            except OSError:
+                continue
+    skills = list(getattr(agent, "active_skill_names", []) or [])
+    if skills:
+        parts.append((f"skills ({len(skills)})", _tokens(" ".join(skills)) * 4))
+    msgs = getattr(agent, "messages", []) or []
+    parts.append((f"history ({len(msgs)} msgs)", _tokens("".join(str(getattr(m, "content", "")) for m in msgs))))
+    tools = []
+    try:
+        tools = [t for t in (getattr(agent, "allowed_tools", None) or [])]
+    except Exception:
+        pass
+    if tools:
+        parts.append((f"tools ({len(tools)})", _tokens(",".join(str(t) for t in tools))))
+
+    total = sum(v for _, v in parts)
+    limit = int(getattr(st.agent, "_context_window", 0) or 0)
+    if not limit:
+        cfg = st.registry.get_active()
+        limit = 0
+        try:
+            from jebat_cli_new import jebat as _j
+
+            model = (getattr(cfg, "model", "") or "").strip().lower()
+            for rows in _j.MODEL_CATALOG.values():
+                for row in rows:
+                    if str(row[0]).lower() == model:
+                        limit = int(row[2] or 0)
+                        break
+        except Exception:
+            limit = 0
+    lines = [f"  {C.CYAN}Context breakdown{C.RESET} ({total:,} est. tokens)"]
+    for name, value in sorted(parts, key=lambda x: -x[1]):
+        pct = (value * 100 // total) if total else 0
+        bar = "█" * (pct // 5)
+        lines.append(f"    {name:26s} {value:>8,} {C.DIM}{bar}{C.RESET} {pct}%")
+    if limit:
+        lines.append(f"  {C.DIM}window {limit:,} tok — {min(100, total * 100 // limit)}% used{C.RESET}")
+        if total * 100 // limit > 80:
+            lines.append(f"  {C.YELLOW}above 80% — run /compact to make room{C.RESET}")
+    else:
+        lines.append(f"  {C.DIM}model window unknown for this model{C.RESET}")
+    return "\n".join(lines)
+
+
+def _cmd_context(st: "ReplState") -> str | None:
+    """/context"""
+    cprint(_context_breakdown(st))
     return None
 
 
@@ -1330,6 +1530,7 @@ _DISPATCH = {
     '/compact': _cmd_compact,
     '/continue': _cmd_continue,
     '/cost': _cmd_cost,
+    '/context': _cmd_context,
     '/ctx': _cmd_ctx,
     '/db': _cmd_db,
     '/delegate': _cmd_delegate,
@@ -1364,6 +1565,7 @@ _DISPATCH = {
     '/quit': _cmd_exit,
     '/ratelimit': _cmd_ratelimit,
     '/recall': _cmd_recall,
+    '/remember': _cmd_remember,
     '/resume': _cmd_resume,
     '/rollback': _cmd_rollback,
     '/undo': _cmd_rollback,
@@ -1377,6 +1579,7 @@ _DISPATCH = {
     '/skin': _cmd_skin,
     '/themes': _cmd_themes,
     '/status': _cmd_status,
+    '/stop': _cmd_stop,
     '/swarm': _cmd_swarm,
     '/task': _cmd_task,
     '/tasks': _cmd_tasks,
@@ -1511,6 +1714,75 @@ def _arg_completers(registry) -> dict:
     }
 
 
+def _start_busy_reader(agent, registry, taskdb, skills, busy: dict, messages: list) -> "threading.Thread | None":
+    """Read the prompt while a turn runs (Kiro's omnipresent input).
+
+    The reader blocks on prompt_toolkit with the shared busy flag: Enter
+    queues the text (nothing is lost), Esc requests interrupt, Ctrl+C raises
+    KeyboardInterrupt in this thread while the turn is being watched by the
+    caller via `busy["interrupt"]`.
+    """
+    import threading
+
+    if not (CHROME_IS_TTY and hasattr(sys.stdin, "isatty") and sys.stdin.isatty()):
+        return None
+    from jebat_cli_new.command_palette import BusyState, prompt_with_autocomplete
+    from jebat_cli_new.tool_cards import browse as _browse_cards
+    from jebat_cli_new.status_line import render_live
+
+    busy.setdefault("queued", [])
+    busy.setdefault("interrupt", False)
+
+    def _read() -> None:
+        while busy.get("busy"):
+            try:
+                cfg = registry.get_active()
+                model_str = cfg.model if cfg else "none"
+                status_state = busy.get("status_state") or {}
+                prompt_text = f"  ⏳❯ "
+                text = prompt_with_autocomplete(
+                    COMMANDS, prompt=prompt_text,
+                    history=[m.content for m in agent.messages[-20:] if m.role == "user"],
+                    on_viewer=lambda: _browse_cards(_j._TOOL_LOG),
+                    status_bar=lambda: render_live(status_state),
+                    busy_flag=busy,
+                    queued_buffer=busy["queued"],
+                )
+            except (EOFError, KeyboardInterrupt):
+                busy["interrupt"] = True
+                return
+            except Exception:
+                return
+            if text is None:
+                return
+            stripped = text.strip()
+            if stripped:
+                busy["queued"].append(stripped)
+
+    thread = threading.Thread(target=_read, name="jebat-busy-reader", daemon=True)
+    thread.start()
+    return thread
+
+
+def _wait_for_interrupt(agent, busy: dict, step_holder: dict) -> None:
+    """While a turn runs, honour Esc (busy['interrupt']) by cancelling it.
+
+    The agent's step() runs in the main thread; this only checks the flag
+    between streamed tokens (on_token) and before printing the answer.
+    """
+    if busy.get("interrupt"):
+        busy["interrupt"] = False
+        raise KeyboardInterrupt
+
+
+def _drain_queued(busy: dict, queued_prompt) -> Optional[str]:
+    """After a turn ends, pull the next typed message back into the loop."""
+    queued = busy.get("queued") or []
+    if queued:
+        return queued.pop(0)
+    return queued_prompt
+
+
 def repl(*args, **kwargs):
     """Public entry: bind live names, then run the console."""
     _bind()
@@ -1610,6 +1882,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
     # Status line state, carried between turns (see status_line.py).
     status_state = {"model": "", "mode": "", "cwd": str(Path.cwd()),
                     "tokens": 0, "ctx_max": 0, "cost_usd": 0.0}
+    busy = {"busy": False, "interrupt": False, "queued": [], "status_state": status_state}
 
     while True:
         try:
@@ -1628,6 +1901,16 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                 prompt, queued_prompt = queued_prompt, None
             else:
                 status_state.update(model=_short_model(model_str), mode=agent.mode)
+                try:
+                    from jebat_cli_new import jebat as _j_mod
+
+                    if getattr(_j_mod, "TURN_STATUS", None):
+                        status_state.update({
+                            k: v for k, v in _j_mod.TURN_STATUS.items()
+                            if k in ("tool", "tool_total", "tool_done")
+                        })
+                except Exception:
+                    pass
                 # One component, not two: the status line is the prompt's
                 # toolbar, so the prompt and its state never split apart or
                 # repeat the model name.
@@ -1729,7 +2012,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                 agent=agent, registry=registry, taskdb=taskdb, skills=skills,
                 arg=arg, cmd=cmd, prompt=prompt, queued_prompt=queued_prompt,
                 show_thinking=show_thinking, persist_session=persist_session,
-                checkpointer=_CHECKPOINTER,
+                checkpointer=_CHECKPOINTER, status_state=status_state,
             )
             outcome = _dispatch_command(st)
             # Handlers may change session state; carry it back to the loop.
@@ -1761,6 +2044,9 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
 
         start_time = time.time()
         agent._turn_started = start_time
+        busy["busy"] = True
+        busy["interrupt"] = False
+        reader = _start_busy_reader(agent, registry, taskdb, skills, busy, agent.messages)
         try:
             if _maybe_auto_compact(agent):
                 cprint(f"  {C.DIM}Context compacted automatically ({len(agent.messages)} messages kept).{C.RESET}")
@@ -1771,11 +2057,17 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                 _stream_state = {"printed": False}
 
                 def on_token(chunk: str) -> None:
+                    if busy.get("interrupt"):
+                        raise KeyboardInterrupt
                     if not _stream_state["printed"]:
                         cprint(f"\n  {C.NEON_CYAN}▍{C.RESET} ", end="")
                         _stream_state["printed"] = True
                     print(chunk, end="", flush=True)
 
+            # The agent writes tool progress into the shared TURN_STATUS; the
+            # status row reads it while the prompt toolbar refreshes.
+            if hasattr(agent, "_turn_status"):
+                pass
             step = agent.step(prompt, on_token=on_token)
             if on_token is not None and locals().get("_stream_state", {}).get("printed"):
                 print()  # close the streamed line before the formatted answer
@@ -1785,6 +2077,15 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
             continue
         finally:
             agent._turn_started = None
+            busy["busy"] = False
+            if reader is not None:
+                try:
+                    reader.join(timeout=0.2)
+                except Exception:
+                    pass
+            _queued_after_turn = _drain_queued(busy, queued_prompt)
+            if _queued_after_turn:
+                queued_prompt = _queued_after_turn
         elapsed = time.time() - start_time
 
         # CQ-11: Show thinking blocks if enabled

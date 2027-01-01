@@ -346,6 +346,8 @@ def prompt_with_autocomplete(
     on_viewer: Callable[[], None] | None = None,
     status_bar: Callable[[], str] | None = None,
     arg_completers: dict[str, Callable[[], Sequence[str]]] | None = None,
+    busy_flag: dict | None = None,
+    queued_buffer: list | None = None,
 ) -> str:
     """Read a line with inline suggestions for `/commands` and `@files`.
 
@@ -419,6 +421,26 @@ def prompt_with_autocomplete(
             on_viewer()
             event.app.invalidate()
 
+    # Omnipresent input (Kiro's pattern): typing arrives while a turn is
+    # running. Esc interrupts the run; Enter queues the next message — the
+    # buffer is shared with the REPL loop so nothing typed is lost.
+    if busy_flag is not None and queued_buffer is not None:
+        @bindings.add("escape")
+        def _interrupt(event) -> None:
+            busy_flag["interrupt"] = True
+            event.app.invalidate()
+
+        @bindings.add("enter")
+        def _queue(event) -> None:
+            if not busy_flag.get("busy"):
+                event.app.exit(result=event.current_buffer.text)
+                return
+            text = event.current_buffer.text.strip()
+            event.current_buffer.reset()
+            if text:
+                queued_buffer.append(text)
+            event.app.invalidate()
+
     @bindings.add("c-p")
     def _palette(event) -> None:
         # Ctrl+P opens the full palette (opencode's binding). `/` still gives
@@ -441,8 +463,23 @@ def prompt_with_autocomplete(
         enable_history_search=True,
         key_bindings=bindings,
         bottom_toolbar=(lambda: status_bar()) if status_bar is not None else None,
+        refresh_interval=0.25 if busy_flag is not None else None,
     )
     try:
         return session.prompt(prompt)
     except (EOFError, KeyboardInterrupt):
         raise
+
+
+# ── Omnipresent input state ────────────────────────────────────────────────
+#
+# The REPL sets `busy_state["busy"]` while a turn runs. A background reader
+# thread (see `start_busy_reader`) keeps the prompt alive while busy: what the
+# user types is queued, Esc sets `interrupt`, and Ctrl+C raises through the
+# normal path so the running turn is cancelled.
+
+class BusyState(dict):
+    """Shared dict: busy flag, interrupt request, queued prompts."""
+    def __init__(self, **kw):
+        super().__init__(busy=False, interrupt=False, queued=[])
+        self.update(kw)
