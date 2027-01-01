@@ -15,8 +15,16 @@ git pull --rebase --autostash origin main
 
 python3 scripts/fetch_news.py
 
-if git diff --quiet -- assets/news.json; then
-  echo "news.json unchanged, nothing to ship"
+# Regenerate the /news/ pages from the feed before deciding whether there is
+# anything to ship: these pages are built from assets/news.json, and the cron
+# used to skip them, so the landing intel panel refreshed while /news/ stayed
+# frozen at the last manual build (2026-12-11).
+if command -v python3 >/dev/null 2>&1 && [ -f scripts/gen_news.py ]; then
+  python3 scripts/gen_news.py > /dev/null 2>&1 || echo "gen_news failed" >&2
+fi
+
+if git diff --quiet -- assets/news.json news/ index.html; then
+  echo "news unchanged, nothing to ship"
   exit 0
 fi
 
@@ -24,7 +32,7 @@ fi
 # index.html with the content hash of news.json and ship both in one commit.
 stamp=$(sha256sum assets/news.json | cut -c1-7)
 sed -i -E "s#(<meta name=\"jebat-news-v\" content=\")[0-9a-f]{7}\">#\1${stamp}\">#" index.html
-git add assets/news.json index.html
+git add assets/news.json news index.html
 git commit -q -m "chore(news): refresh intel feed $(date -u +%F)"
 
 # `main` is protected: a direct push is rejected (GH006), which is why the

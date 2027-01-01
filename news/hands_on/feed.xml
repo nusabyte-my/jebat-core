@@ -5,81 +5,81 @@
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
   <lastBuildDate>None</lastBuildDate>
   <item>
-    <title>The Best Gift You Can Give This Holiday Season: A Secure Network</title>
-    <link>https://jebat.online/news/hands_on/the-best-gift-you-can-give-this-holiday-season-a-secure-netw.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/the-best-gift-you-can-give-this-holiday-season-a-secure-netw.html</guid>
+    <title>Overview of Content Published in December</title>
+    <link>https://jebat.online/news/hands_on/overview-of-content-published-in-december.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/overview-of-content-published-in-december.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description>Blog posts and diary entries about software updates and releases were published in December.</description>
+  </item>
+  <item>
+    <title>SANS Wouldn&#x27;t Fire Me, So I Fired Myself</title>
+    <link>https://jebat.online/news/hands_on/sans-wouldn-t-fire-me-so-i-fired-myself.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/sans-wouldn-t-fire-me-so-i-fired-myself.html</guid>
     <category>Hands-on</category>
     <pubDate>None</pubDate>
     <description></description>
   </item>
   <item>
-    <title>A Hat Tip to Dr. Johannes Ullrich</title>
-    <link>https://jebat.online/news/hands_on/a-hat-tip-to-dr-johannes-ullrich.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/a-hat-tip-to-dr-johannes-ullrich.html</guid>
+    <title>People Remember how you Make them Feel</title>
+    <link>https://jebat.online/news/hands_on/people-remember-how-you-make-them-feel.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/people-remember-how-you-make-them-feel.html</guid>
+    <category>Hands-on</category>
+    <pubDate>None</pubDate>
+    <description>The author decides to write sincerely about Dr. J instead of a harsh rant as initially planned.</description>
+  </item>
+  <item>
+    <title>Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary]</title>
+    <link>https://jebat.online/news/hands_on/scan-or-attack-51-toolshell-requests-hit-my-honeypot-guest-d.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/scan-or-attack-51-toolshell-requests-hit-my-honeypot-guest-d.html</guid>
     <category>Hands-on</category>
     <pubDate>None</pubDate>
     <description></description>
   </item>
   <item>
-    <title>NemesiIIS Malware Upload</title>
-    <link>https://jebat.online/news/hands_on/nemesiiis-malware-upload.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/nemesiiis-malware-upload.html</guid>
+    <title>Wireshark 5.0.1 Released</title>
+    <link>https://jebat.online/news/hands_on/wireshark-5-0-1-released.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-5-0-1-released.html</guid>
     <category>Hands-on</category>
     <pubDate>None</pubDate>
     <description></description>
   </item>
   <item>
-    <title>NemesIIS Update: What are our honeypots seeing so far (CVE-2026-142748)</title>
-    <link>https://jebat.online/news/hands_on/nemesiis-update-what-are-our-honeypots-seeing-so-far-cve-202.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/nemesiis-update-what-are-our-honeypots-seeing-so-far-cve-202.html</guid>
+    <title>Wireshark&#x27;s Distribution Feature</title>
+    <link>https://jebat.online/news/hands_on/wireshark-s-distribution-feature.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-s-distribution-feature.html</guid>
     <category>Hands-on</category>
     <pubDate>None</pubDate>
     <description></description>
   </item>
   <item>
-    <title>2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign</title>
-    <link>https://jebat.online/news/hands_on/2026-12-10-downthedrain-infostealer-infection-from-macfinger.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/2026-12-10-downthedrain-infostealer-infection-from-macfinger.html</guid>
+    <title>Wireshark&#x27;s Process Metadata Capture</title>
+    <link>https://jebat.online/news/hands_on/wireshark-s-process-metadata-capture.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-s-process-metadata-capture.html</guid>
     <category>Hands-on</category>
     <pubDate>None</pubDate>
-    <description>DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign.</description>
+    <description>Wireshark adds process metadata capture functionality.</description>
   </item>
   <item>
-    <title>NemesIIS - patch your Microsoft IIS servers immediately</title>
-    <link>https://jebat.online/news/hands_on/nemesiis-patch-your-microsoft-iis-servers-immediately.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/nemesiis-patch-your-microsoft-iis-servers-immediately.html</guid>
-    <category>Hands-on</category>
-    <pubDate>None</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Threat Hunting With Cloudflare&#x27;s GraphQL Analytics API</title>
-    <link>https://jebat.online/news/hands_on/threat-hunting-with-cloudflare-s-graphql-analytics-api.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/threat-hunting-with-cloudflare-s-graphql-analytics-api.html</guid>
+    <title>All I want for Christmas is a secure Bluetooth butt plug</title>
+    <link>https://jebat.online/news/hands_on/all-i-want-for-christmas-is-a-secure-bluetooth-butt-plug.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/all-i-want-for-christmas-is-a-secure-bluetooth-butt-plug.html</guid>
     <category>Hands-on</category>
     <pubDate>None</pubDate>
     <description></description>
   </item>
   <item>
-    <title>2026-12-09: SmartApeSG ClickFix to intial malware to follow-up malware</title>
-    <link>https://jebat.online/news/hands_on/2026-12-09-smartapesg-clickfix-to-intial-malware-to-follow-u.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/2026-12-09-smartapesg-clickfix-to-intial-malware-to-follow-u.html</guid>
-    <category>Hands-on</category>
-    <pubDate>None</pubDate>
-    <description>SmartApeSG ClickFix detected initial malware, followed by another variant.</description>
-  </item>
-  <item>
-    <title>Microsoft Patch Tuesday: December 2026</title>
-    <link>https://jebat.online/news/hands_on/microsoft-patch-tuesday-december-2026.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/microsoft-patch-tuesday-december-2026.html</guid>
+    <title>1.1.1.1 Leaves Belgium: What About Your IoT Devices?</title>
+    <link>https://jebat.online/news/hands_on/1-1-1-1-leaves-belgium-what-about-your-iot-devices.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/1-1-1-1-leaves-belgium-what-about-your-iot-devices.html</guid>
     <category>Hands-on</category>
     <pubDate>None</pubDate>
     <description></description>
   </item>
   <item>
-    <title>Introducing Attack Path Management for HashiCorp Vault</title>
-    <link>https://jebat.online/news/hands_on/introducing-attack-path-management-for-hashicorp-vault.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-attack-path-management-for-hashicorp-vault.html</guid>
+    <title>Introducing Manticore, a Go library for Building Security Tools</title>
+    <link>https://jebat.online/news/hands_on/introducing-manticore-a-go-library-for-building-security-too.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-manticore-a-go-library-for-building-security-too.html</guid>
     <category>Hands-on</category>
     <pubDate>None</pubDate>
     <description></description>
