@@ -2249,7 +2249,13 @@ async def job_stop(job_id: str):
 async def list_approvals():
     from jebat.services.webui import approvals
 
-    return {"approvals": approvals.list_all(), "pending": approvals.pending()}
+    return {
+        "approvals": approvals.list_all(),
+        "pending": approvals.pending(),
+        # MCP safety gates surface as kind="mcp" in pending; the pentest queue
+        # is a separate JSONL list so one inbox answers both.
+        "pentest": approvals.pending_pentest(),
+    }
 
 
 @webui_router.post("/webui/api/approvals/{approval_id}")
@@ -2261,7 +2267,11 @@ async def decide_approval(approval_id: str, payload: Dict[str, Any]):
     try:
         record = approvals.decide(approval_id, approved, reason)
     except LookupError:
-        raise HTTPException(status_code=404, detail="approval not found")
+        # Not in the webui inbox: try the pentest approval queue by id.
+        try:
+            record = approvals.decide_pentest(approval_id, approved, note=reason)
+        except LookupError:
+            raise HTTPException(status_code=404, detail="approval not found")
     except ValueError:
         raise HTTPException(status_code=409, detail="approval already decided")
     return record

@@ -990,22 +990,39 @@ class MCPServer:
             }
 
         # Safety metadata is returned instead of silently executing a write.
+        # A WebUI approval of this exact call (digest of tool+arguments) lets
+        # the retry through; otherwise register it in the inbox and refuse.
         safety_tier = classify_tool_call(tool_name, arguments)
         if safety_tier in ("confirm", "dangerous"):
-            return {
-                "isError": True,
-                "content": [{
-                    "type": "text",
-                    "text": f"Tool '{tool_name}' requires {safety_tier} approval. See structuredContent.",
-                }],
-                "structuredContent": {
-                    "status": "approval_required",
-                    "tool": tool_name,
-                    "safetyTier": safety_tier,
-                    "arguments": arguments,
-                    "next": "Approve this exact call in JEBAT CLI, then retry it.",
-                },
-            }
+            approval_id = ""
+            try:
+                from jebat.services.webui import approvals as _webui_approvals
+
+                if _webui_approvals.mcp_approved(tool_name, arguments):
+                    # Approved in the inbox: fall through to the normal
+                    # execution path below instead of refusing.
+                    safety_tier = "approved"
+                else:
+                    record = _webui_approvals.request_mcp(tool_name, safety_tier, arguments)
+                    approval_id = record.get("id", "")
+            except Exception:  # noqa: BLE001 -- webui unavailable: old behavior
+                pass
+            if safety_tier in ("confirm", "dangerous"):
+                return {
+                    "isError": True,
+                    "content": [{
+                        "type": "text",
+                        "text": f"Tool '{tool_name}' requires {safety_tier} approval. See structuredContent.",
+                    }],
+                    "structuredContent": {
+                        "status": "approval_required",
+                        "tool": tool_name,
+                        "safetyTier": safety_tier,
+                        "arguments": arguments,
+                        "approvalId": approval_id,
+                        "next": "Approve this exact call in JEBAT CLI or the WebUI approvals inbox, then retry it.",
+                    },
+                }
 
         # Wire ProgressManager for long-running tools (MQ-4). A ContextVar
         # reporter lets inner loops (agent ReAct iterations, SQL batches)

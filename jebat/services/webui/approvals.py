@@ -271,3 +271,63 @@ def safety_hook(action: str, details: str = "", timeout: int = DEFAULT_TIMEOUT) 
     record = request("safety", action, details, timeout=timeout)
     final = wait(record["id"])
     return final["decision"] == "approve"
+
+
+# ── MCP safety gate + pentest approval queue bridge (T8 completion) ────────
+# The MCP server returns ``status: approval_required`` for confirm/dangerous
+# calls; the pentest autonomy holds actions in its ApprovalQueue. Both are
+# surfaced here so one inbox answers every pending gate.
+
+_CONFIRMED_MCP: Dict[str, Dict[str, Any]] = {}
+
+
+def request_mcp(tool_name: str, safety_tier: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    """Record an MCP tool call that needs approval before it may execute."""
+    import hashlib
+
+    digest = hashlib.sha256(
+        json.dumps([tool_name, arguments], sort_keys=True, default=str).encode()
+    ).hexdigest()[:16]
+    existing = _CONFIRMED_MCP.get(digest)
+    if existing is not None:
+        return existing
+    record = request(
+        kind="mcp",
+        summary=f"MCP tool '{tool_name}' requires {safety_tier} approval",
+        detail=json.dumps(arguments, default=str)[:2000],
+        meta={"tool": tool_name, "safety_tier": safety_tier, "digest": digest},
+    )
+    _CONFIRMED_MCP[digest] = record
+    return record
+
+
+def mcp_approved(tool_name: str, arguments: Dict[str, Any]) -> bool:
+    """True when this exact call was approved in the inbox (not expired)."""
+    import hashlib
+
+    digest = hashlib.sha256(
+        json.dumps([tool_name, arguments], sort_keys=True, default=str).encode()
+    ).hexdigest()[:16]
+    record = _CONFIRMED_MCP.get(digest)
+    return bool(record and record.get("decision") == "approve")
+
+
+def pending_pentest() -> List[Dict[str, Any]]:
+    """Pending rows from the pentest ApprovalQueue (JSONL), read-only."""
+    try:
+        from jebat.features.pentest.approvals import ApprovalQueue, default_path
+
+        return ApprovalQueue(default_path()).pending()
+    except Exception:  # noqa: BLE001 -- no queue yet is not an error
+        return []
+
+
+def decide_pentest(rid: str, approved: bool, by: str = "webui", note: str = "") -> Dict[str, Any]:
+    """Decide a pentest queue row (delegates to the existing ApprovalQueue)."""
+    from jebat.features.pentest.approvals import ApprovalQueue, default_path
+
+    queue = ApprovalQueue(default_path())
+    ok = queue.decide(rid, approved, by=by, note=note)
+    if not ok:
+        raise LookupError("unknown_approval")
+    return {"id": rid, "decision": "approve" if approved else "deny", "by": by}
