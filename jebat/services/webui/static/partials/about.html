@@ -17,6 +17,8 @@
     <li><strong>Governance Ledger</strong> — the hash-chained harness ledger, verified live.</li>
     <li><strong>Memory Core</strong> — eternal memory layers and recall stats.</li>
     <li><strong>Skills / Agents / Channels</strong> — what the agent can do and which bridges are connected.</li>
+    <li><strong>Studio</strong> — game dev tooling: prompt → GameSpec → Phaser/Godot project → playtest; sprites and an art bible; balance, design audit, export.</li>
+    <li><strong>Cyber</strong> — cybersecurity quick menu: scan, subs, dns, headers, ssl, cve, secrets, sbom, shodan, breach; confirm-gated calls go to the Approval queue.</li>
   </ul>
 </section>
 
@@ -29,7 +31,11 @@ jebat pair --tailscale           single-use WebUI URL for your tailnet
 jebat service install --start    keep this WebUI alive (systemd --user)
 jebat mcp serve                  serve JEBAT's tools over MCP
 jebat doctor                     registry / build / budget checks (--json for agents)
-jebat status --json              one-line machine-readable status</code></pre>
+jebat status --json              one-line machine-readable status
+jebat studio build "..."         game dev: prompt -> project -> playtest
+jebat cyber cve CVE-2026         cybersecurity quick menu
+jebat vault new <name>           create a per-user vault (vault.jebat.online)
+jebat menu                       the quick menu (game dev, cyber, swarm, memory)</code></pre>
   <p class="muted">Aliases: <code>c</code> chat, <code>s</code> status, <code>w</code> workbench, <code>d</code> doctor, <code>q</code> quickstart. Version 9.3.0 (2027-01-01).</p>
 </section>
 
@@ -42,6 +48,9 @@ jebat status --json              one-line machine-readable status</code></pre>
 /swarm status         live swarm board
 /stop                 cancel the running swarm
 /safety auto|confirm|dangerous   approval tier
-/help                 grouped command reference</code></pre>
+/help                 grouped command reference
+/menu                 quick menu: game dev, cyber, swarm, context/memory
+/studio <verb>        game dev tooling (build, spec, sprites, godot, export, ...)
+/cyber <verb> <tgt>   cybersecurity tools (scan, cve, secrets, pend, ...)</code></pre>
   <p class="muted">While a turn runs the prompt stays alive: Enter queues the next message, Esc interrupts. <code>@FILE</code> attaches a file, <code>!CMD</code> runs a shell command into context, <code>Ctrl+O</code> opens tool cards.</p>
 </section>

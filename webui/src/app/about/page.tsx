@@ -15,6 +15,8 @@ const SURFACES = [
   ["Workbench", "/webui/workbench", "Parallel worktrees, runs, merge queue, background jobs."],
   ["Approvals", "/webui/approvals", "One inbox for tool calls, MCP safety gates and the pentest queue."],
   ["Governance", "/webui/governance", "The hash-chained harness ledger, verified live."],
+  ["Studio", "/webui/studio", "Game dev tooling: prompt -> GameSpec -> Phaser/Godot project -> playtest, sprites, art bible."],
+  ["Cyber", "/webui/cyber", "Cybersecurity quick menu: scan, subs, dns, headers, ssl, cve, secrets, sbom, shodan, breach."],
   ["Settings", "/dashboard/settings", "Providers, models, safety tiers."],
 ] as const
 
@@ -28,6 +30,10 @@ const COMMANDS = [
   ["jebat mcp serve", "serve JEBAT's tools over MCP (stdio or HTTP)"],
   ["jebat doctor", "registry / build / budget checks (--json for agents)"],
   ["jebat status --json", "one-line machine-readable status"],
+  ["jebat studio build \"...\"", "game dev: prompt -> project -> playtest"],
+  ["jebat cyber cve CVE-2026", "cybersecurity quick menu"],
+  ["jebat vault new <name>", "create a per-user vault on vault.jebat.online"],
+  ["jebat menu", "the quick menu (game dev, cyber, swarm, memory)"],
 ] as const
 
 const SLASH = [
@@ -39,6 +45,9 @@ const SLASH = [
   ["/stop", "cancel the running swarm"],
   ["/safety auto|confirm|dangerous", "switch the approval tier"],
   ["/help", "grouped command reference"],
+  ["/menu", "quick menu: game dev, cyber, swarm, context/memory"],
+  ["/studio <verb>", "game dev tooling (build, spec, sprites, godot, export, ...)"],
+  ["/cyber <verb> <target>", "cybersecurity tools (scan, cve, secrets, pend, ...)"],
 ] as const
 
 function Code({ children }: { children: React.ReactNode }) {
