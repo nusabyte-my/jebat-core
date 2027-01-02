@@ -2,7 +2,18 @@
 
 Releases of JEBAT core (`jebat` Python package, `jebat` CLI, MCP server) and the `@nusabyte/jebat` npm launcher. Newest first. The site renders this file at https://jebat.online/changelog.html.
 
-## 9.4.0 (2027-01-01)
+## 9.4.0 (2027-01-02)
+
+**SEO / GTM** — Long-tail content pages with query-first titles for AEO/GEO; JSON-LD author + keywords on all Article pages; changelog CollectionPage with release dates.
+
+### Compare & Learn (new pages)
+- [Claude Code alternative](https://jebat.online/vs/claude-code.html): self-hosted agent with approval gate & hash-chained ledger
+- [Codex CLI alternative](https://jebat.online/vs/codex-cli.html): your provider, content-based gate, swarm
+- [Aider alternative](https://jebat.online/vs/aider.html): tool-call gate, evidence ledger, MCP server mode
+- [MCP approval gate](https://jebat.online/learn/mcp-approval-gate.html): how the gate classifies & stops risky calls
+- [Hash-chained audit log](https://jebat.online/learn/hash-chained-audit-log.html): verify, don't trust — SHA-256 chain for harness runs
+- [Agent approval gate](https://jebat.online/learn/agent-approval-gate.html): **head-term page** — human-in-the-loop by default
+- [Pentest approval queue](https://jebat.online/use/pentest-approval-queue.html): dual-use cyber tools gated by confirm
 
 ### Landing page
 - **2027 welcome card fixed**: it referenced `--jc-*` tokens from a different stylesheet that landing pages don't load, so it had no background and unreadable overlapping text. It now uses the buffer theme's own tokens (`--surface-2`, `--text`, `--border`, `--accent-bright`) with a solid background, readable ink and a hover colour for the close button.
@@ -21,6 +32,14 @@ Releases of JEBAT core (`jebat` Python package, `jebat` CLI, MCP server) and the
 - `jebat menu` / `/menu` quick menu, `/studio` (game dev tooling: build, spec, ideas, godot, export, repo, playtest, art, sprites), `/cyber` (confirm-gated pentest tools, pending queue), and the WebUI `#studio` / `#cyber` pages with endpoints.
 - MCP approval gates and the pentest approval queue route into the WebUI approval inbox (`/webui/api/approvals`).
 - Chat-path tool-policy enforcement (`POST /webui/api/chat` and `/chat/stream` return `TOOL_DENIED[...]` before the LLM is called).
+
+### Technical
+- Article JSON-LD: `author` (Shaidan Shaari) + `keywords` from source on all 7 new pages + doc pages
+- Changelog JSON-LD: `CollectionPage` with `SoftwareVersion` + `datePublished` for each release
+- `llms.txt`: Compare & learn section + changelog RSS link
+- `sitemap.xml`: 7 new URLs (32 total)
+- `auto-deploy.sh`: mirrors `vs/`, `learn/`, `use/` directories
+- npm: `@nusabyte/jebat@9.4.0` published
 
 ## 9.3.0 (2027-01-01)
 
