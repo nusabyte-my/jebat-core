@@ -191,6 +191,13 @@ def _cmd_changelog(st: "ReplState") -> None:
         cprint(f"  Usage: /changelog [all | {' | '.join(topics)}]")
         return
     selected = topics.get(query) if query else cli_section(notes)
+    if live := st.status_state.get("live"):
+        from jebat_cli_new.live_console import release_actions
+        entries = notes[selected] if selected else [note for group in notes.values() for note in group]
+        live.actions = release_actions(entries)
+        if query != "all":
+            from jebat_cli_new.live_console import Action
+            live.actions.append(Action("All changes", "/changelog all"))
     for section, entries in notes.items():
         if selected and section != selected:
             continue
@@ -784,11 +791,22 @@ def _cmd_swarm(st: "ReplState") -> str | None:
     arg = (st.arg or "").strip()
     if not arg:
         cprint(f"  {C.YELLOW}Usage: /swarm <task> [--budget 50k]{C.RESET}")
-        cprint(f"  {C.DIM}        /swarm status | board — live task table{C.RESET}")
+        cprint(f"  {C.DIM}        /swarm board | results — live status or collected output{C.RESET}")
         cprint(f"  {C.DIM}        /swarm stop [id] — cancel the run or one task{C.RESET}")
         return None
     lower = arg.lower()
     run = _swarm.current()
+    if lower == "results":
+        from jebat.repl.redact import redact
+        from jebat_cli_new import jobs
+
+        if run is None:
+            cprint("  No swarm run in this session.")
+            return
+        for task in run.tasks:
+            cprint(f"  {C.CYAN}{task.id}  {task.role or 'agent'} · {task.state()}{C.RESET}")
+            cprint(redact(jobs.output(task.job_id, tail=16000)))
+        return
     if lower in ("status", "board"):
         if run is None:
             cprint(f"  {C.DIM}No swarm run in this session.{C.RESET}")
@@ -817,14 +835,29 @@ def _cmd_swarm(st: "ReplState") -> str | None:
     # supervisor (background jobs + worktree board).
     orch = AutoOrchestrator(lambda: Agent(st.registry, st.taskdb, st.skills, yolo=st.agent.yolo, verbose=st.agent.verbose, plan_first=False))
     if budget or "--parallel" in arg:
-        prompts = [part.strip() for part in arg.split(";") if part.strip()]
+        if run and any(task.state() == "running" for task in run.tasks):
+            cprint("  A swarm is running. Use /swarm board or /stop.")
+            return
+        prompts = [part.strip() for part in arg.replace("--parallel", "").split(";") if part.strip()]
+        if not prompts:
+            cprint("  Supply at least one assignment.")
+            return
         run = _swarm.SwarmRun(budget_tokens=budget, label="repl")
         _swarm.set_current(run)
         run.launch(prompts)
         cprint(f"  {C.GREEN}✓{C.RESET} Swarm started: {len(run.tasks)} task(s) (budget {budget:,} tok)")
         panel("Swarm Board", run.board())
         return None
-    result = orch.run(arg)
+    from jebat_cli_new import jebat as cli
+    from jebat.repl.redact import redact
+    try:
+        result = orch.run(arg, live=st.status_state.get("live"))
+    except KeyboardInterrupt:
+        cprint("  Swarm cancelled.")
+        return
+    except cli.ProviderError as exc:
+        cprint(f"  Swarm failed: {redact(str(exc))[:320]}")
+        return
     panel("Auto-Orchestration Result", result)
 
     return None
@@ -877,11 +910,49 @@ def _cmd_commit(st: "ReplState") -> str | None:
     return None
 
 
+def _cmd_live(st: "ReplState"):
+    live = st.status_state.get("live")
+    if not live:
+        cprint("  Open an interactive JEBAT session to use this command.")
+        return
+    mode = st.arg.strip().lower()
+    if st.cmd == "/onboard":
+        live.onboard(st.registry)
+    elif st.cmd == "/autoswarm":
+        cprint("  " + live.team.configure(mode))
+    elif st.cmd == "/autoskill":
+        if mode in ("ask", "on", "off"):
+            live.skills.mode = mode
+        cprint(f"  Auto Skill: {live.skills.mode} · /autoskill on|ask|off · /skill why")
+    elif st.cmd == "/motion":
+        if mode in ("on", "off"):
+            live.motion = mode == "on"
+        cprint("  Motion: " + ("on" if live.motion else "off") + " · /motion on|off")
+    elif st.cmd == "/todo":
+        cprint(live.todo(st.arg))
+    elif st.cmd == "/unfinished":
+        live.refresh_tasks()
+        cprint("\n".join(live.task_rows) or "  No unfinished tasks.")
+
+
+def _skill_card(skills, name, reason):
+    from jebat_cli_new import jebat as cli
+    from jebat_cli_new.live_console import skill_card
+
+    import shutil
+    size = shutil.get_terminal_size()
+    skill_card(skills, name, reason, cli._TOOL_LOG, max(20, size.columns - min(40, size.columns // 4)))
+
+
 def _cmd_skill(st: "ReplState") -> str | None:
     """/skill"""
     if not st.arg:
         return _cmd_skills(st)
     active = st.agent.active_skill_names
+    live = st.status_state.get("live")
+    if st.arg == "why" and live:
+        cprint(live.skills.why(active))
+        return
     info = st.skills.get_skill_info(st.arg)
     if not info:
         cprint(f"  {C.RED}Skill not found: {st.arg}{C.RESET}")
@@ -892,7 +963,11 @@ def _cmd_skill(st: "ReplState") -> str | None:
         return None
     if st.arg not in active:
         active.append(st.arg)
-    cprint(f"  {C.GREEN}✓{C.RESET} {C.CYAN}{st.arg}{C.RESET} · loaded")
+    if live:
+        live.skills.manual(st.arg)
+        _skill_card(st.skills, st.arg, "Selected manually")
+    else:
+        cprint(f"  {C.GREEN}✓{C.RESET} {C.CYAN}{st.arg}{C.RESET} · loaded")
     return None
 
 
@@ -910,6 +985,8 @@ def _cmd_unskill(st: "ReplState") -> None:
         cprint(f"  Not loaded: {name}")
         return
     active.remove(name)
+    if live := st.status_state.get("live"):
+        live.skills.removed(name)
     cprint(f"  {C.CYAN}{name}{C.RESET} · unloaded")
 
 
@@ -975,6 +1052,9 @@ def _cmd_status(st: "ReplState") -> str | None:
     job = st.status_state.get("dream_job")
     if job:
         cprint(f"    {C.CYAN}Auto-Mimpi{C.RESET} {job.status()} · {job.out_path}")
+    if live := st.status_state.get("live"):
+        cprint(f"    Memory    {live.memories} stored · {live.recalled} recalled last turn")
+        cprint(f"    {live.dream_status()}")
     from jebat_cli_new import desktop_bridge
 
     desktop = (f"{C.GREEN}ON{C.RESET}  {C.DIM}DeskDive computer use{C.RESET}"
@@ -1210,6 +1290,7 @@ def _cmd_recall(st: "ReplState") -> str | None:
 
 def _cmd_delegate(st: "ReplState") -> str | None:
     """/delegate"""
+    from jebat_cli_new import jebat as _j
     isolate = st.arg.startswith("--isolated")
     rest = st.arg
     if isolate:
@@ -1224,8 +1305,20 @@ def _cmd_delegate(st: "ReplState") -> str | None:
             profile = AGENT_PROFILES[agent_name]
             cprint(f"  {profile['icon']} Delegating to {agent_name}..."
                    + (f" {C.DIM}(isolated worktree){C.RESET}" if isolate else ""))
-            result = _delegate_to_agent(agent_name, task.strip(), st.registry, st.taskdb, st.skills,
-                                        isolate=isolate, parent=st.agent)
+            try:
+                result = _delegate_to_agent(agent_name, task.strip(), st.registry, st.taskdb, st.skills,
+                                            isolate=isolate, parent=st.agent)
+            except KeyboardInterrupt:
+                cprint("  Delegation cancelled.")
+                return
+            except _j.ProviderError as exc:
+                from jebat.repl.redact import redact
+                cprint(f"  Delegation failed: {redact(str(exc))[:320]}")
+                return
+            if st.status_state.get("live"):
+                from jebat_cli_new.live_console import clean_reply, speaker
+                cprint(speaker("assistant"))
+                result = clean_reply(result)
             _print_answer(result)
         else:
             cprint(f"  {C.RED}Unknown agent: {agent_name}{C.RESET}")
@@ -1904,6 +1997,12 @@ _DISPATCH = {
     '/': _cmd_palette,
     '/advisor': _cmd_advisor,
     '/agentdb': _cmd_agentdb,
+    '/autoskill': _cmd_live,
+    '/autoswarm': _cmd_live,
+    '/todo': _cmd_live,
+    '/motion': _cmd_live,
+    '/onboard': _cmd_live,
+    '/unfinished': _cmd_live,
     '/agents': _cmd_agents,
     '/apikey': _cmd_apikey,
     '/audit': _cmd_audit,
@@ -2100,6 +2199,11 @@ def _arg_completers(registry) -> dict:
     return {
         "/model": models,
         "/changelog": lambda: ["all", *changelog_topics()],
+        "/autoskill": lambda: ["on", "ask", "off"],
+        "/autoswarm": lambda: ["ask", "on", "off", "--max", "--budget"],
+        "/swarm": lambda: ["board", "results", "stop"],
+        "/todo": lambda: ["add", "start", "done", "reopen"],
+        "/motion": lambda: ["off", "on"],
         "/mcp": lambda: ["check", "list"],
         "/delegate": lambda: sorted(AGENT_PROFILES),
         "/themes": themes,
@@ -2121,7 +2225,11 @@ class _TurnReader:
         import threading
 
         self.busy.update(busy=True, preview="")
-        self.thread = threading.Thread(target=self._read, daemon=True)
+        if self.busy["activity"].running:
+            self.thread = threading.Timer(.12, self._read)
+        else:
+            self.thread = threading.Thread(target=self._read)
+        self.thread.daemon = True
         self.thread.start()
 
     def _read(self):
@@ -2154,7 +2262,11 @@ class _TurnReader:
                 busy["queued"].append(text.strip())
 
     def stop(self):
+        import threading
+
         self.busy["busy"] = False
+        if isinstance(self.thread, threading.Timer):
+            self.thread.cancel()
         self.thread.join()
         if self.busy["interrupt"]:
             raise KeyboardInterrupt
@@ -2192,17 +2304,49 @@ class _Transcript:
     def reset(self, messages=()):
         self.lines.clear()
         self.partial = ""
+        from jebat_cli_new.live_console import clean_reply, speaker
+
         for message in messages[-20:]:
-            self.lines.extend(f"  {message.role}  {message.content}".splitlines())
+            if message.role in ("assistant", "user"):
+                self.lines.append(speaker(message.role))
+                text = clean_reply(message.content) if message.role == "assistant" else message.content
+                self.lines.extend(text.splitlines())
 
-    def tail(self, height, offset):
-        from itertools import islice
+    def rows(self, width):
+        """Yield wrapped terminal rows so scrolling cannot skip a long paragraph."""
+        from prompt_toolkit.formatted_text import ANSI, to_formatted_text
+        from prompt_toolkit.utils import get_cwidth
+        from jebat_cli_new.tool_cards import ToolCard
 
-        lines = list(islice(reversed(self.lines), offset, offset + height))
-        # Only replay SGR styles. In particular, never replay cursor movement
-        # or prompt_toolkit's zero-width escape delimiters from a tool result.
-        return re.sub(r"\x1b(?!\[[0-9;]*m)|[\x00-\x08\x0b-\x1a\x1c-\x1f\x7f-\x9f]",
-                      "", "\n".join(reversed(lines)))
+        width = max(1, width)
+        for item in self.lines:
+            if isinstance(item, ToolCard):
+                style = "class:action" if item.ok else "class:failed"
+                yield [(style, item.header(width))], item
+                if not item.expanded or not item.output:
+                    continue
+                source = ("    │ " + line for line in item.output.splitlines())
+            else:
+                source = (item,)
+            for line in source:
+                # Replay only SGR. Tool output is data, never terminal instructions.
+                line = re.sub(r"\x1b(?!\[[0-9;]*m)|[\x00-\x08\x0b-\x1a\x1c-\x1f\x7f-\x9f]", "", line)
+                line = line.expandtabs(4)
+                fragments = to_formatted_text(ANSI(line)) if "\x1b" in line else [("", line)]
+                row, cells = [], 0
+                for style, text in fragments:
+                    start = 0
+                    for i, char in enumerate(text):
+                        size = 1 if char.isascii() else get_cwidth(char)
+                        if cells and cells + size > width:
+                            if i > start:
+                                row.append((style, text[start:i]))
+                            yield row, None
+                            row, cells, start = [], 0, i
+                        cells += size
+                    if start < len(text):
+                        row.append((style, text[start:]))
+                yield row, None
 
 
 def repl(*args, **kwargs):
@@ -2275,7 +2419,14 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
         status_state["dream_job"] = jobs.get(dream_id)
         cprint(f"  {C.DIM}Auto-Mimpi running in the background · /status{C.RESET}")
     busy = {"busy": False, "interrupt": False, "queued": []}
+    live = None
     if interactive:
+        from jebat_cli_new.live_console import Action, LiveConsole, clean_reply, confirm, speaker
+
+        live = LiveConsole(taskdb, status_state)
+        status_state["live"] = live
+        if not agent.messages and _j._BANNER_STYLE in ("auto", "pixel") and live.first_run(registry):
+            live.onboard(registry)
         busy["transcript"] = transcript
         from functools import cache
         from jebat_cli_new.theme import _fit_label
@@ -2284,7 +2435,8 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
         def skill_names():
             return [name for name, _ in skills.list_skills()]
 
-        turn_reader = _TurnReader(busy)
+        turn_reader = live.reader = _TurnReader(busy)
+        agent.live_console = live
 
     while True:
         try:
@@ -2320,7 +2472,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                 # prompt_toolkit renders raw ANSI escapes literally, so the
                 # interactive prompt gets plain text; the input() fallback
                 # keeps the colours.
-                plain_prompt = f"  {mode_icon + ' ' if mode_chip else ''}❯ "
+                plain_prompt = f"  {mode_icon + ' ' if mode_chip else ''}◉ You  "
                 if interactive:
                     # Inline /command and @file suggestions while typing.
                     from jebat_cli_new.command_palette import prompt_with_autocomplete
@@ -2330,6 +2482,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                     panel = None
                     if _j._BANNER_STYLE in ("auto", "pixel"):
                         panel = _session_panel(agent, skills, model_str)
+                        panel.live = live
                         if busy.get("panel"):
                             panel.hidden = busy["panel"].hidden
                         status_state.update(tokens=panel.context_tokens, ctx_max=panel.context_limit)
@@ -2359,6 +2512,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                     prompt = prompt_with_autocomplete(
                         commands, prompt=plain_prompt, panel=panel,
                         show_home=not agent.messages, transcript=transcript, startup=startup,
+                        actions=live.suggestions(not agent.messages, bool(cfg)),
                         history=[m.content for m in agent.messages[-20:] if m.role == "user"],
                         on_viewer=lambda: _browse_cards(_j._TOOL_LOG),
                         status_bar=_toolbar,
@@ -2386,10 +2540,15 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
 
         if not prompt:
             continue
+        if live:
+            live.actions = []
+            live.finished = 0
+            live.foreground.clear()
         if interactive and busy["panel"]:
             if not agent.messages:
                 transcript.reset()
-            cprint(f"  {C.CYAN}❯{C.RESET} {prompt}")
+            display = "/apikey [hidden]" if prompt.split(maxsplit=1)[0].lower() == "/apikey" else prompt
+            cprint(f"{speaker('user')}  {display}")
 
         # CQ-4: ! shell prefix — run inline, show output, inject into context
         if prompt.startswith("!"):
@@ -2438,6 +2597,12 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
             )
             previous = agent.messages
             outcome = _dispatch_command(st)
+            if live and cmd in ("/mem+", "/remember", "/memory+", "/dream", "/mimpi", "/session", "/clear"):
+                live.refresh()
+            if live and cmd in ("/delegate", "/swarm"):
+                st.queued_prompt = _drain_queued(busy, st.queued_prompt)
+            if live and cmd in ("/swarm", "/stop") and not live.foreground:
+                live.actions = [Action("Results", "/swarm results"), Action("Board", "/swarm board")]
             if transcript and cmd == "/clear" and not agent.messages:
                 transcript.reset()
             elif transcript and cmd in ("/resume", "/continue") and agent.messages is not previous:
@@ -2453,7 +2618,18 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
 
         # A handler asked to fall through (/editor): run the prompt it set.
 
-        # CQ-3: Expand @file references in prompt
+        if live:
+            live.last_prompt = prompt
+            launched = live.team.offer(prompt, agent, confirm)
+            if launched:
+                cprint("  " + launched)
+                live.actions = [Action("Board", "/swarm board"), Action("Results", "/swarm results")]
+                continue
+            matched = live.skills.apply(prompt, agent, skills, confirm)
+            for name, reason in matched:
+                _skill_card(skills, name, reason)
+            if matched and busy["panel"]:
+                busy["panel"].skills = [n for n, _ in skills.context_skills(agent.active_skill_names)]
         prompt = _expand_file_refs(prompt)
 
         # Regular prompt — run agent
@@ -2469,12 +2645,6 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                 continue
             prompt = approved
 
-        # Auto-swarm hint (Kiro-style nudge, never automatic): a long prompt
-        # that looks like several independent subtasks suggests /swarm.
-        if len(prompt.split()) >= 40 and (" and " in prompt.lower() or ";" in prompt) \
-                and not prompt.lstrip().startswith("/"):
-            cprint(f"  {C.DIM}This looks like several subtasks — /swarm {prompt[:60]}… can fan it out in parallel.{C.RESET}")
-
         start_time = time.time()
         agent._turn_started = start_time
         busy["interrupt"] = False
@@ -2489,7 +2659,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
 
                 from jebat_cli_new.tool_cards import TurnActivity
 
-                busy["activity"] = TurnActivity(busy["panel"])
+                busy["activity"] = live.activity = TurnActivity(busy["panel"], live.motion, transcript)
                 spinner = agent.spinner
                 agent.spinner = turn_reader
                 try:
@@ -2499,7 +2669,18 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                     agent.spinner = spinner
             else:
                 step = agent.step(prompt, on_token=None)
+        except _j.ProviderError as exc:
+            if not live:
+                raise
+            from jebat.repl.redact import redact
+            live.activity = None
+            live.failure_actions()
+            cprint(f"  {C.RED}Request failed:{C.RESET} {redact(str(exc))[:320]}")
+            continue
         except KeyboardInterrupt:
+            if live:
+                live.activity = None
+                live.failure_actions()
             # Ctrl+C during a run cancels the turn, not the session.
             cprint(f"\n  {C.YELLOW}Cancelled.{C.RESET} {C.DIM}The turn was interrupted; your session is intact.{C.RESET}")
             continue
@@ -2524,7 +2705,14 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
         cost = estimate_cost(model_str, step.tokens)
         status_state.update(tokens=step.tokens, cost_usd=cost, ctx_max=_context_window(model_str))
         cprint()
-        _print_answer(step.response.text)
+        if live:
+            cprint(speaker("assistant"))
+            _print_answer(clean_reply(step.response.text))
+            warning = live.complete(step, elapsed, agent.truncated)
+            mark = f"{C.YELLOW}!" if warning else f"{C.GREEN}✓"
+            cprint(f"  {mark}{C.RESET} {C.DIM}{live.summary}{C.RESET}")
+        else:
+            _print_answer(step.response.text)
         if not interactive or queued_prompt or not busy["panel"]:
             bottom_bar(cfg.kind if cfg else "unknown", model_str, tokens=step.tokens,
                        tool_count=len(step.tool_actions), elapsed_s=elapsed, cost_usd=cost)

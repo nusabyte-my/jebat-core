@@ -424,6 +424,7 @@ class SessionPanel:
     context_limit: int = 0
     hidden: bool = False
     mcp: Any = None
+    live: Any = None
 
     def width(self, columns: int, rows: int) -> int:
         if self.hidden or columns < 104 or rows < 14:
@@ -447,13 +448,22 @@ class SessionPanel:
             ("Loaded skills", self.skills, "None loaded · /skill"),
         )
 
-    def sidebar(self, width: int, height: int) -> str:
+    def sidebar(self, width: int, height: int, sections=()) -> str:
         reset = C.RESET if USE_COLOR else ""
         rule = f"{theme.border}│{reset}  "
-        slots = height - 6
+        lines = []
+        for heading, items in sections:
+            room = height - len(lines) - 13
+            if room < 1:
+                break
+            lines.append(f"{rule}{theme.accent}{heading}{reset}")
+            for row in items[:min(4, room)]:
+                lines.append(f"{rule}{_fit_label(row, width - 4)}")
+        slots = height - 6 - len(lines) - bool(lines)
         skill_space = min(max(1, len(self.skills)), slots // 2)
         mcp_space = max(1, min(len(self.servers or []), slots - skill_space))
-        lines = []
+        if self.live:
+            mcp_space = min(6, mcp_space)
         for (title, names, empty), limit in zip(self.groups(), (mcp_space, slots - mcp_space)):
             if lines:
                 lines.append(rule)

@@ -99,7 +99,8 @@ def _start_pty(command: str, workdir: str | None, out_path: Path) -> tuple[subpr
     return proc, master_fd
 
 
-def start(command: str | list[str], workdir: str | None = None, label: str = "", pty: bool = False) -> str:
+def start(command: str | list[str], workdir: str | None = None, label: str = "", pty: bool = False,
+          *, stdin=subprocess.DEVNULL) -> str:
     """Start a shell command or direct argument vector. Returns the job id.
 
     ``pty=True`` runs it under a pseudo-terminal (dev servers, REPLs, prompts)
@@ -121,7 +122,7 @@ def start(command: str | list[str], workdir: str | None = None, label: str = "",
         try:
             proc = subprocess.Popen(
                 command, shell=shell, cwd=workdir, stdout=out, stderr=subprocess.STDOUT,
-                stdin=subprocess.DEVNULL, start_new_session=True,
+                stdin=stdin, start_new_session=True,
             )
         finally:
             out.close()  # the child owns the handle now

@@ -366,6 +366,7 @@ def prompt_with_autocomplete(
     show_home: bool = False,
     transcript=None,
     startup=None,
+    actions=(),
 ) -> str:
     """Read a line with inline suggestions for `/commands` and `@files`.
 
@@ -386,6 +387,7 @@ def prompt_with_autocomplete(
         from prompt_toolkit.filters import Condition, has_completions, is_done
         from prompt_toolkit.layout import ConditionalContainer, FormattedTextControl, HSplit, VSplit, Window
         from prompt_toolkit.layout.dimension import Dimension
+        from prompt_toolkit.mouse_events import MouseButton, MouseEventType
         from prompt_toolkit.formatted_text import ANSI, to_formatted_text
         from prompt_toolkit.styles import Style
         from prompt_toolkit.history import InMemoryHistory
@@ -393,20 +395,29 @@ def prompt_with_autocomplete(
     except Exception:
         return input(prompt)
 
+    import asyncio
+    import time
     from functools import lru_cache
     from jebat_cli_new.theme import USE_COLOR, _fit_label
+    from jebat_cli_new.live_console import clean_reply
+
+    live = panel.live if panel else None
+    expanded_agents = False
+    selected = None
+    dismissed = False
 
     def side_width():
         size = get_app().output.get_size()
         return panel.width(size.columns, size.rows) if panel else 0
 
     @lru_cache(maxsize=1)
-    def sidebar(width, height, state):
-        return ANSI(panel.sidebar(width, height))
+    def sidebar(width, height, state, sections):
+        return ANSI(panel.sidebar(width, height, sections))
 
     def side_text():
         size = get_app().output.get_size()
-        return sidebar(side_width(), size.rows, panel.mcp.status if panel.mcp else "")
+        return sidebar(side_width(), size.rows, panel.mcp.status if panel.mcp else "",
+                       live.sidebar() if live else ())
 
     @lru_cache(maxsize=1)
     def welcome(columns, rows, side, hidden, update, mcp):
@@ -417,15 +428,53 @@ def prompt_with_autocomplete(
             title = f"{title}\n\n{report}" if title else report
         if rows >= 27 and width >= 64:
             tip = "Tip: Type /skill to filter skills or @ to pick a file."
+            if live and live.pending:
+                tip = _fit_label("Continue · " + live.task_rows[0], width - 4)
             title += "\n\n" + tip.center(width - 1).rstrip()
         return title
 
     fullscreen = panel is not None and transcript is not None
     offset = 0
 
+    task_rows = live.tree() if live and live.pending and not show_home else ()
+
     @lru_cache(maxsize=1)
-    def history_rows(rows, skip):
-        return to_formatted_text(ANSI(transcript.tail(rows, skip)))
+    def history_rows(width):
+        return list(transcript.rows(width))
+
+    def view_size():
+        size = get_app().output.get_size()
+        return max(1, size.columns - side_width() - 1), max(1, size.rows - 4)
+
+    def scroll(delta):
+        nonlocal offset
+        width, height = view_size()
+        offset = min(max(0, len(history_rows(width)) - height), max(0, offset + delta))
+        get_app().invalidate()
+
+    def toggle(card, index):
+        def click(event):
+            nonlocal offset
+            if event.event_type == MouseEventType.MOUSE_UP and event.button == MouseButton.LEFT:
+                width, height = view_size()
+                old = history_rows(width)
+                y = max(0, index - max(0, len(old) - height - offset))
+                card.expanded = not card.expanded
+                history_rows.cache_clear()
+                size = len(history_rows(width))
+                # Keep the disclosure row and the first lines of output together.
+                y = min(y, height // 3) if card.expanded else y
+                offset = max(0, size - height - max(0, index - y))
+                get_app().invalidate()
+            return None
+        return click
+
+    class TranscriptControl(FormattedTextControl):
+        def mouse_handler(self, event):
+            if event.event_type in (MouseEventType.SCROLL_UP, MouseEventType.SCROLL_DOWN):
+                scroll(3 if event.event_type == MouseEventType.SCROLL_UP else -3)
+                return None
+            return super().mouse_handler(event)
 
     def body():
         app = get_app()
@@ -440,14 +489,46 @@ def prompt_with_autocomplete(
             if title and spare >= 0:
                 fragments.extend(to_formatted_text(ANSI("\n" * (spare // 2) + title + "\n\n")))
         if fullscreen:
-            fragments.extend(history_rows(height, offset))
+            history = history_rows(max(1, width - 1))
+            end = max(min(len(history), height), len(history) - offset)
+            for index in range(max(0, end - height), end):
+                row, card = history[index]
+                if card:
+                    handler = toggle(card, index)
+                    fragments.extend((style, text, handler) for style, text in row)
+                else:
+                    fragments.extend(row)
+                if index + 1 < end:
+                    fragments.append(("", "\n"))
         if busy_flag is not None and not offset:
             activity = busy_flag["activity"]
             fragments.extend(to_formatted_text(ANSI("\n\n" + activity.thinking(width, size.rows))))
-            preview = busy_flag.get("preview", "")
+            preview = clean_reply(busy_flag.get("preview", ""))
             if preview and not activity.expanded:
                 tail = preview.splitlines()[-min(6, max(1, size.rows // 3)):]
-                fragments.append(("", "\n" + "\n".join(tail)))
+                fragments.append(("bold", "\n  ◆ JEBAT"))
+                fragments.append(("", "\n  " + "\n  ".join(tail)))
+        if live and not offset and not app.current_buffer.text.startswith("/"):
+            if task_rows and size.rows >= 22:
+                fragments.append(("class:action bold", "\n\n  " + task_rows[0]))
+                for row in task_rows[1:]:
+                    style = "class:action" if "●" in row else ""
+                    fragments.append((style, "\n  " + _fit_label(row, width - 3)))
+            agents = live.agents()
+            if agents and size.rows >= 14:
+                running = sum(state == "running" for state, _ in agents)
+                info = f"{running} running" if running else f"{len(agents)} finished"
+                fragments.append(("class:action bold", f"\n\n  Subagents · {info}"))
+                fragments.append(("class:placeholder", f"   Alt+A {'collapse' if expanded_agents else 'expand'}"))
+                count = min(len(agents), size.rows // 3 if expanded_agents else 3)
+                for index, (state, label) in enumerate(agents[:count]):
+                    mark = {"running": "◉", "done": "✓", "cancelled": "–"}.get(state, "✗")
+                    branch = "└─" if index == len(agents) - 1 else "├─"
+                    text = f"  {branch} {mark} {state} · {label}"
+                    style = "class:action" if state == "running" else "class:placeholder"
+                    fragments.append((style, "\n" + _fit_label(text, width * (2 if expanded_agents else 1) - 2)))
+                if len(agents) > count:
+                    fragments.append(("italic", f"\n  └─ {len(agents)-count} more · /swarm board"))
         fragments.append(("[SetCursorPosition]", ""))
         return fragments
 
@@ -474,6 +555,8 @@ def prompt_with_autocomplete(
                 if source is None:
                     return
                 query = text[len(command) + 1:].strip().lower()
+                if command == "/skill" and query and "why".startswith(query):
+                    yield Completion("/skill why", start_position=-len(text), display_meta="Explain loaded skills")
                 for name in source():
                     if fuzzy_match(query, name):
                         label = "Loaded" if panel and name in panel.skills else "Load skill"
@@ -524,6 +607,72 @@ def prompt_with_autocomplete(
                 yield Completion("@" + rel, start_position=-len(token))
 
     bindings = KeyBindings()
+
+    @Condition
+    def show_actions():
+        app = get_app()
+        return (fullscreen and bool(actions) and not dismissed and not offset and not app.is_done
+                and not app.current_buffer.text and app.output.get_size().rows >= 13)
+
+    def action_line():
+        size = get_app().output.get_size()
+        width = size.columns - side_width() - 1
+        prefix = "  ← →  " if selected is None else "  Enter  "
+        if live and live.motion and live.finished and selected is None:
+            frame = int((time.monotonic() - live.finished) * 8)
+            if 0 <= frame < 4:
+                prefix = f"  {'◌○◎◉'[frame]}    "
+        rows = [("class:placeholder", prefix)]
+        remaining = width - len(prefix)
+        # Keep the focused action visible even on a phone-sized terminal.
+        start = 0
+        if selected is not None:
+            while start < selected and sum(len(a.label)+4 for a in actions[start:selected+1]) > remaining:
+                start += 1
+        for index, item in enumerate(actions[start:], start):
+            if remaining < 5:
+                break
+            label = f" {item.label} "
+            if len(label) > remaining and index > start:
+                break
+            rows.append(("reverse bold" if index == selected else "class:action", _fit_label(label, remaining)))
+            rows.append(("", "  "))
+            remaining -= len(label) + 2
+        return rows
+
+    if fullscreen and live:
+        @bindings.add("escape", "a", filter=~has_completions)
+        def _agents(event):
+            nonlocal expanded_agents
+            expanded_agents = not expanded_agents
+            event.app.invalidate()
+
+    if fullscreen and actions:
+        @bindings.add("left", filter=show_actions & ~has_completions)
+        @bindings.add("right", filter=show_actions & ~has_completions)
+        def _navigate(event):
+            nonlocal selected
+            right = event.key_sequence[0].key == "right"
+            if selected is None:
+                selected = 0 if right else len(actions) - 1
+            else:
+                selected = (selected + (1 if right else -1)) % len(actions)
+            event.app.invalidate()
+
+        @bindings.add("escape", filter=show_actions & ~has_completions)
+        def _hide(event):
+            nonlocal dismissed, selected
+            dismissed, selected = True, None
+            event.app.invalidate()
+
+        @bindings.add("enter", filter=show_actions & ~has_completions & Condition(lambda: selected is not None))
+        def _choose(event):
+            item = actions[selected]
+            if item.draft:
+                event.current_buffer.insert_text(item.text)
+            else:
+                event.app.exit(result=item.text)
+
     if on_viewer is not None:
         @bindings.add("c-o")
         async def _viewer(event) -> None:
@@ -560,11 +709,12 @@ def prompt_with_autocomplete(
         @bindings.add("pageup", filter=~has_completions)
         @bindings.add("pagedown", filter=~has_completions)
         def _scroll(event):
-            nonlocal offset
             step = max(1, event.app.output.get_size().rows - 6)
-            delta = step if event.key_sequence[0].key == "pageup" else -step
-            offset = min(max(0, len(transcript.lines) - 1), max(0, offset + delta))
-            event.app.invalidate()
+            scroll(step if event.key_sequence[0].key == "pageup" else -step)
+
+        @bindings.add("c-end", filter=~has_completions)
+        def _latest(event):
+            scroll(-offset)
 
     if panel:
         @bindings.add("c-b")
@@ -597,8 +747,8 @@ def prompt_with_autocomplete(
     def shortcuts():
         width = get_app().output.get_size().columns - side_width() - 1
         parts = ["Ctrl+P commands"]
-        if fullscreen and len(transcript.lines) > get_app().output.get_size().rows - 4:
-            parts.insert(0, f"PgDn live · {offset} lines up" if offset else "PgUp history")
+        if fullscreen and (offset or len(history_rows(view_size()[0])) > view_size()[1]):
+            parts.insert(0, f"Ctrl+End live · {offset} lines up" if offset else "Wheel / PgUp history")
         if panel:
             parts.append("Ctrl+B show panel" if panel.hidden else "Ctrl+B panel")
         if on_viewer:
@@ -615,6 +765,8 @@ def prompt_with_autocomplete(
         "completion-menu.meta.completion.current": "reverse",
         "composer": "bg:#303030 fg:#eeeeee" if USE_COLOR else "",
         "placeholder": "fg:#bcbcbc" if USE_COLOR else "italic",
+        "action": "fg:#73d7ed" if USE_COLOR else "underline",
+        "failed": "fg:#ff9494 bold" if USE_COLOR else "bold",
     })
 
     session = PromptSession(
@@ -626,9 +778,34 @@ def prompt_with_autocomplete(
         key_bindings=bindings,
         placeholder=placeholder,
         erase_when_done=fullscreen or busy_flag is not None,
-        refresh_interval=0.1 if busy_flag is not None else None,
+        mouse_support=fullscreen,
+        refresh_interval=0.1 if busy_flag is not None and (not live or live.motion) else
+                         0.25 if busy_flag is not None else None,
     )
     layout = session.app.layout
+    if live and busy_flag is None:
+        def schedule_updates():
+            loop = asyncio.get_running_loop()
+
+            def update():
+                if session.app.is_done:
+                    return
+                session.app.invalidate()
+                job = live.status.get("dream_job")
+                if live.motion and live.finished and time.monotonic() - live.finished < .5:
+                    loop.call_later(.125, update)
+                elif (job and job.status() == "running") or any(state == "running" for state, _ in live.agents()):
+                    loop.call_later(.5, update)
+
+            update()
+
+        session.app.pre_run_callables.append(schedule_updates)
+
+        def _clear_selection(buffer):
+            nonlocal selected
+            selected = None
+
+        session.default_buffer.on_text_changed += _clear_selection
     layout.current_window.style = lambda: "" if get_app().is_done else "class:composer"
     layout.current_window.dont_extend_height = ~has_completions
     if fullscreen:
@@ -647,7 +824,10 @@ def prompt_with_autocomplete(
         keys = Window(FormattedTextControl(shortcuts), height=1, wrap_lines=False)
         children = []
         if fullscreen:
-            children.append(Window(FormattedTextControl(body, show_cursor=False), wrap_lines=True))
+            children.append(Window(TranscriptControl(body, show_cursor=False), wrap_lines=True))
+            if actions:
+                children.append(ConditionalContainer(
+                    Window(FormattedTextControl(action_line), height=1, wrap_lines=False), filter=show_actions))
         children.extend([
             layout.container,
             ConditionalContainer(status, filter=~is_done & Condition(lambda: get_app().output.get_size().rows > 2)),

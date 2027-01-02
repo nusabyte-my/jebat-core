@@ -9,7 +9,10 @@ from __future__ import annotations
 import json
 import os
 import time
+from contextvars import ContextVar
 from typing import Any, Dict
+
+live_activity = ContextVar("live_activity", default=None)
 
 
 def _checkpointer():
@@ -200,11 +203,13 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                     and not os.environ.get("JEBAT_NO_STREAM"))
             if live:
                 started = time.time()
-                _cprint(f"  {_color('BORDER')}╭─ {cmd[:70]}{_color('RESET')}")
+                activity = live_activity.get()
+                if not activity:
+                    _cprint(f"  {_color('BORDER')}╭─ {cmd[:70]}{_color('RESET')}")
                 proc = subprocess.Popen(
                     cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     text=True, cwd=workdir, encoding="utf-8", errors="replace",
-                    bufsize=1,
+                    bufsize=1, stdin=subprocess.DEVNULL if activity else None,
                 )
                 lines = []
                 try:
@@ -215,21 +220,29 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                             proc.kill()
                             lines.append(f"[timed out after {timeout}s]\n")
                             break
-                        _cprint(f"  {_color('BORDER')}│{_color('RESET')} {line.rstrip()[:110]}")
+                        if activity:
+                            from jebat.repl.redact import redact
+                            activity.output = [*activity.output[-11:], redact(line.rstrip()[:160])]
+                        else:
+                            _cprint(f"  {_color('BORDER')}│{_color('RESET')} {line.rstrip()[:110]}")
                     proc.wait()
                 finally:
                     if proc.poll() is None:
                         proc.kill()
                 output = "".join(lines)
-                _cprint(f"  {_color('BORDER')}╰─ exit {proc.returncode}{_color('RESET')}")
+                if not activity:
+                    _cprint(f"  {_color('BORDER')}╰─ exit {proc.returncode}{_color('RESET')}")
             else:
                 result = subprocess.run(
                     cmd, shell=True, capture_output=True, text=True,
                     timeout=timeout, cwd=workdir, encoding="utf-8", errors="replace",
                 )
                 output = result.stdout + result.stderr
-            if len(output) > 2000:
+            if not live_activity.get() and len(output) > 2000:
                 output = output[:2000] + "... (truncated)"
+            code = proc.returncode if live else result.returncode
+            if code:
+                return f"{output.rstrip()}\n[exit {code}]".lstrip("\n")
             return output or "(no output)"
 
         elif name == "search_files":

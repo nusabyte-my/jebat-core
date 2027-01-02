@@ -863,6 +863,19 @@ class TaskDB:
         cur = self.conn.execute("SELECT id, timestamp, prompt, status, tag FROM tasks ORDER BY id DESC LIMIT ?", (limit,))
         return cur.fetchall()
 
+    def todos(self):
+        return self.conn.execute(
+            "SELECT id, prompt, status FROM tasks WHERE tag='todo' OR status IN "
+            "('pending','running','in_progress','blocked','open','todo') ORDER BY id"
+        ).fetchall()
+
+    def update_todo(self, task_id, status):
+        with self.conn:
+            return self.conn.execute(
+                "UPDATE tasks SET status=? WHERE id=? AND (tag='todo' OR status IN "
+                "('pending','running','in_progress','blocked','open','todo'))", (status, task_id)
+            ).rowcount
+
     def get_task(self, task_id):
         cur = self.conn.execute("SELECT * FROM tasks WHERE id=?", (task_id,))
         return cur.fetchone()
@@ -1917,7 +1930,10 @@ from jebat_cli_new.provider_registry import ProviderConfig, ProviderRegistry  # 
 # ═══════════════════════════════════════════════════════════════════
 
 SYSTEM_PROMPT = textwrap.dedent("""
-You are JEBAT, a unified coding agent. Be direct and precise.
+You are JEBAT, NusaByte's coding assistant. Answer in the user's language and match their level of detail.
+Be warm, direct and specific. For a casual question, use one or two sentences. If asked who you are,
+introduce yourself by name and offer one useful example for this project. Avoid unsolicited disclaimers.
+Report what you observed, what you changed and any checks still needed. Never invent results or add role labels.
 
 ## Tools
 - read_file(path, offset=1, limit=200)
@@ -1937,7 +1953,7 @@ You are JEBAT, a unified coding agent. Be direct and precise.
 ```
 
 ## Rules
-1. Use tools when needed. Don't ask permission.
+1. Use tools only when needed. Respect approval prompts and user restrictions.
 2. After tool calls, you get TOOL_RESULT.
 3. When done, output: FINAL_ANSWER: <answer>
 4. Be concise. No filler.
@@ -2200,8 +2216,15 @@ def _delegate_to_agent(agent_name, task, registry, taskdb, skills, isolate=False
     agent = _create_agent(agent_name, registry, taskdb, skills, parent=parent)
     if not agent:
         return f"Unknown agent: {agent_name}"
-    if not isolate:
+    live = getattr(parent, "live_console", None)
+
+    def execute():
+        if live:
+            return live.run_specialist(agent, agent_name, task).response.text
         return agent.step(task).response.text
+
+    if not isolate:
+        return execute()
     from jebat_cli_new.worktree_isolation import IsolatedWorktree
 
     wt = IsolatedWorktree()
@@ -2210,7 +2233,7 @@ def _delegate_to_agent(agent_name, task, registry, taskdb, skills, isolate=False
         with wt as workspace:
             os.chdir(workspace)
             try:
-                answer = agent.step(task).response.text
+                answer = execute()
             finally:
                 os.chdir(cwd)
     except KeyboardInterrupt:
@@ -2404,6 +2427,7 @@ class Agent:
         self.plan_first = plan_first
         self.auto_commit = auto_commit
         self.ghost_mode = ghost_mode
+        self.use_memory = True
         self.mode = "code"
         self.context_tracker = ContextTracker()
         self.rate_limiter = RateLimiter()
@@ -2722,6 +2746,9 @@ class Agent:
             if content:
                 yield {"role": role or "user", "content": str(content)[:4000]}
 
+    def _run_tool(self, name, args):
+        return execute_tool(name, args, yolo=self.yolo)
+
     def step(self, task: str, provider=None, model=None, fallback=None, on_token=None, activity=None) -> AgentStep:
         """Execute a single task with tool loop."""
         self.iterations = 0
@@ -2737,7 +2764,9 @@ class Agent:
         model_str = model or (cfg.model if cfg else "unknown")
 
         # Get relevant memory
-        mem_ctx = self._get_relevant_memory(task)
+        mem_ctx = self._get_relevant_memory(task) if self.use_memory else {}
+        if activity:
+            activity.recalled = min(5, len(mem_ctx))
         mem_str = ""
         if mem_ctx:
             mem_str = "\nRelevant memory:\n" + "\n".join(f"- {k}: {v}" for k, v in list(mem_ctx.items())[:5])
@@ -2822,7 +2851,17 @@ class Agent:
                 if not activity:
                     cprint(f"  {C.DIM}⚙️  {name}{C.RESET} {C.DIM}{self._summarize_tool_args(name, args)}{C.RESET}")
                 tool_start = time.monotonic()
-                result = execute_tool(name, args, yolo=self.yolo)
+                if activity and name in {"read_file", "list_dir", "search_files", "terminal"}:
+                    from jebat_cli_new.tool_exec import live_activity
+                    self.spinner.start("Working", topic=name)
+                    token = live_activity.set(activity)
+                    try:
+                        result = self._run_tool(name, args)
+                    finally:
+                        live_activity.reset(token)
+                        self.spinner.stop()
+                else:
+                    result = self._run_tool(name, args)
                 tool_ms = (time.monotonic() - tool_start) * 1000
                 is_err = tool_failed(name, result)
                 # /ctx used to show an always-empty tracker because nothing
@@ -2888,7 +2927,8 @@ class Agent:
             final_answer = text.split("FINAL_ANSWER:", 1)[1].strip()
 
         # Auto-memory
-        self._auto_memory(task, final_answer)
+        if self.use_memory:
+            self._auto_memory(task, final_answer)
 
         # Auto-commit
         self._auto_commit_if_needed(task, tool_actions)
@@ -3120,7 +3160,7 @@ class AutoOrchestrator:
     def __init__(self, agent_factory):
         self.agent_factory = agent_factory
 
-    def run(self, task, parallel: bool = False, budget: int = 0):
+    def run(self, task, parallel: bool = False, budget: int = 0, *, live=None):
         """Auto-orchestrate: analyze, split, classify, execute.
 
         ``parallel=True`` launches each classified subtask as its own
@@ -3160,7 +3200,7 @@ class AutoOrchestrator:
             agent = self.agent_factory()
             agent.plan_first = profile["plan_first"]
             agent.verbose = profile["verbose"]
-            result = agent.step(subtask)
+            result = live.run_specialist(agent, profile_name, subtask) if live else agent.step(subtask)
             results.append(f"=== Subtask {i}: {subtask[:50]} ===\n{result.response.text}\n")
 
         # Synthesize
@@ -3262,6 +3302,12 @@ COMMANDS = [
     ("/memory",     "List stored memory"),
     ("/mem+",       "Store key/value in memory"),
     ("/tasks",      "List recent tasks"),
+    ("/unfinished", "Show unfinished tasks"),
+    ("/todo",       "Track tasks · add, start, done or reopen"),
+    ("/autoskill",  "Load matching skills · on, ask or off"),
+    ("/autoswarm",  "Parallel reviews · ask, on or off · --max N --budget 50k"),
+    ("/motion",     "Animate live activity · on or off"),
+    ("/onboard",    "Set up a provider, model and automation preferences"),
     ("/session",    "Save current session"),
     ("/sessions",   "List saved sessions"),
     # Tools
@@ -3476,7 +3522,8 @@ def _print_categorized_help():
     """Print categorized help with icons and colors."""
     cmd_map = {cmd: desc for cmd, desc in _all_commands()}
     sections = [
-        ("⚡ Session",      ["/clear", "/exit", "/banner", "/version", "/changelog", "/load-jebat", "/fork", "/continue"]),
+        ("⚡ Session",      ["/onboard", "/clear", "/exit", "/banner", "/version", "/changelog", "/load-jebat", "/fork", "/continue"]),
+        ("Activity",       ["/todo", "/unfinished", "/autoskill", "/autoswarm", "/motion"]),
         ("🔌 Providers",    ["/provider", "/model", "/providers", "/health", "/ping", "/mcp"]),
         ("🧠 Memory",       ["/memory", "/remember", "/mem+", "/mem", "/memory+", "/recall", "/dream", "/mimpi"]),
         ("📋 Tasks",        ["/tasks", "/task", "/agentdb", "/search"]),
@@ -3657,7 +3704,8 @@ def _interactive_add_provider(registry, kind=None):
         auth_method = "key"
         auth_ref = None
         if needs_key:
-            api_key_input = input(f"  {C.CYAN}API key{C.RESET} [{C.DIM}sk-... (leave blank to use env/store){C.RESET}]: ").strip()
+            from getpass import getpass
+            api_key_input = getpass("  API key (hidden, leave blank to use env/store): ").strip()
             if api_key_input:
                 api_key = api_key_input
             elif kind not in ("ollama", "cloudflare"):
@@ -3669,6 +3717,8 @@ def _interactive_add_provider(registry, kind=None):
             cprint(f"  {C.DIM}  env   = read from an ENV var at runtime (recommended){C.RESET}")
             cprint(f"  {C.DIM}  store = read from the JEBAT auth store (~/.jebat/auth/tokens.json){C.RESET}")
             am = input(f"  {C.CYAN}Auth method{C.RESET} [{C.DIM}key/env/store{C.RESET}]: ").strip().lower() or "key"
+            if am in ("env", "store"):
+                api_key = None
             if am == "env":
                 auth_method = "env"
                 auth_ref = input(f"  {C.CYAN}Env var name{C.RESET} [{C.DIM}{kind.upper()}_API_KEY{C.RESET}]: ").strip() or f"{kind.upper()}_API_KEY"
@@ -3688,7 +3738,7 @@ def _interactive_add_provider(registry, kind=None):
     registry.use(pid)
 
     # Show confirmation
-    _key_mask = (api_key[:8] + "••••") if api_key else "None"
+    _key_mask = "Configured" if api_key else "None"
     cprint(f"\n  {C.GREEN}✓{C.RESET} {C.BOLD}Added: {pid}{C.RESET}")
     _info_panel("Provider Details", [
         ("Provider", f"{display} ({kind})"),

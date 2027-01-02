@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import re
 import sys
+import time
+from dataclasses import dataclass
 from typing import Any, Dict, List
 
 from jebat.repl.redact import redact
@@ -23,7 +25,7 @@ def tool_failed(name: str, result: str) -> bool:
         code = re.search(r"\[exit (-?\d+)\]\s*$", result)
         if code:
             return int(code[1]) != 0
-    if result.startswith(("Error", "Unknown tool:", "Tool error", "Timeout after", "BLOCKED:",
+    if result.startswith(("Error", "Unknown tool:", "Unknown shared tool:", "Tool error", "Timeout after", "BLOCKED:", "REJECTED:", "Tool call cancelled",
                           "[TOOL_SCHEMA_ERROR", "[MCP_ERROR]", "There is no `")):
         return True
     if " blocked by " in result[:60]:
@@ -41,11 +43,36 @@ def _label(call):
     return _fit_label(redact(f"{name}  {detail}".rstrip()), 180)
 
 
+@dataclass(eq=False)
+class ToolCard:
+    label: str
+    output: str
+    ms: float
+    ok: bool
+    expanded: bool = False
+
+    def header(self, width):
+        count = self.output.count("\n") + 1 if self.output else 0
+        mark = "✓" if self.ok else "✗"
+        toggle = "▾" if self.expanded else "▸"
+        unit = "line" if count == 1 else "lines"
+        suffix = f" · {self.ms:.0f} ms · {count} {unit}"
+        if width < 44:
+            suffix = f" · {count}L"
+        label = _fit_label(self.label, max(1, width - len(suffix) - 7))
+        return _fit_label(f"  {toggle} {mark} {label}{suffix}", width)
+
+
 class TurnActivity:
     """Progress is based on calls the model actually issued, never predicted steps."""
 
-    def __init__(self, panel=None):
+    def __init__(self, panel=None, motion=True, transcript=None):
         self.panel = panel
+        self.transcript = transcript if panel else None
+        self.motion = motion
+        self.started = time.monotonic()
+        self.running = False
+        self.recalled = 0
         self.tasks = []
         self.finished = []
         self.round = 0
@@ -54,7 +81,7 @@ class TurnActivity:
 
     def begin_batch(self, calls):
         self.tasks.extend(_label(call) for call in calls)
-        if len(calls) > 1:
+        if len(calls) > 1 and not self.panel:
             width = _terminal_width()
             cprint(f"  {theme.accent}TODO{C.RESET}  Tools · {len(self.finished)}/{len(self.tasks)}")
             for label in self.tasks[len(self.finished):][:6]:
@@ -63,6 +90,11 @@ class TurnActivity:
                 cprint(f"  {theme.muted}└─ … {len(calls) - 6} more{C.RESET}")
 
     def start(self):
+        self.running = True
+        self.output = []
+        self.expanded = False
+        if self.transcript is not None:
+            return
         number = len(self.finished) + 1
         label = self.tasks[number - 1]
         width = max(12, _terminal_width() - 4)
@@ -71,6 +103,15 @@ class TurnActivity:
 
     def finish(self, name, result, ms, ok, details=False):
         self.finished.append(ok)
+        self.running = False
+        if self.transcript is not None:
+            text = redact(result[:65536]).rstrip("\n")
+            if len(result) > 65536:
+                text += "\n… output limited to 64 KiB"
+            self.output = text.rsplit("\n", 20)[-20:] if text else []
+            self.expanded = False
+            self.transcript.lines.append(ToolCard(self.tasks[len(self.finished)-1], text, ms, ok, details))
+            return
         width = max(12, _terminal_width() - 6)
         total = result.count("\n") + 1 if result else 0
         preview = details or not ok or name in ("terminal", "search_files", "list_dir")
@@ -88,17 +129,42 @@ class TurnActivity:
         unit = "line" if total == 1 else "lines"
         cprint(f"  {theme.border}╰─ {mark}{C.RESET} {ms:.0f} ms · {total} {unit}")
 
+    def short_status(self):
+        done, total = len(self.finished), len(self.tasks)
+        if self.running and done < total:
+            yield self.tasks[done]
+        else:
+            yield f"Thinking · request {self.round}"
+        if total:
+            yield f"{done}/{total} tools · {self.finished.count(False)} failed"
+        if self.recalled:
+            yield f"{self.recalled} recalled"
+
     def thinking(self, width, height):
         reset = C.RESET if USE_COLOR else ""
-        rows = [f"  {theme.accent}Thinking…{reset}  {theme.muted}request {self.round}{reset}"]
+        elapsed = time.monotonic() - self.started
+        spin = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[int(elapsed * 8) % 10] if self.motion else "●"
+        phase = "Working" if self.running else "Thinking…"
+        rows = [f"  {theme.accent}{spin} {phase}{reset}  {theme.muted}{elapsed:.1f}s · request {self.round}{reset}"]
         if self.tasks:
-            done = len(self.finished)
-            rows.append(f"  {theme.accent}TODO{reset}  Tools · {done}/{len(self.tasks)}")
-            start = max(0, done - min(5, max(1, height // 5)))
-            for i in range(start, done):
-                mark = f"{theme.success}✓" if self.finished[i] else f"{theme.error}✗"
-                branch = "└─" if i == done - 1 else "├─"
+            done, total = len(self.finished), len(self.tasks)
+            fill = done * 10 // total
+            bar = "━" * fill + "─" * (10 - fill)
+            rows.append(f"  {theme.accent}Tools · {done}/{total}{reset}  {bar}")
+            count = min(6, max(1, height // 5))
+            start = max(0, min(done - 1, total - count))
+            stop = min(total, start + count)
+            for i in range(start, stop):
+                if i < done:
+                    mark = f"{theme.success}✓" if self.finished[i] else f"{theme.error}✗"
+                elif self.running and i == done:
+                    mark = f"{theme.accent}{spin}"
+                else:
+                    mark = f"{theme.muted}□"
+                branch = "└─" if i == total - 1 else "├─"
                 rows.append(f"  {branch} {mark}{reset} {_fit_label(self.tasks[i], width - 9)}")
+            if total > stop:
+                rows.append(f"  └─ … {total - stop} more")
             if self.output:
                 rows.append(f"  {theme.muted}Ctrl+O {'collapse' if self.expanded else 'expand'} output{reset}")
                 if self.expanded:
@@ -152,20 +218,33 @@ def browse(entries: List[Dict[str, Any]]) -> None:
         return
 
     selected = len(entries) - 1
-    expanded: set = set()
+    expanded = {selected} if entries[selected]["name"].startswith("skill://") else set()
+    offset = 0
     bindings = KeyBindings()
+
+    @bindings.add("pageup")
+    @bindings.add("pagedown")
+    def _page(event):
+        nonlocal offset
+        step = max(1, event.app.output.get_size().rows - 6)
+        limit = len(entries[selected].get("result", "").splitlines()) - 1
+        offset = max(0, min(limit, offset + (step if event.key_sequence[0].key == "pagedown" else -step)))
+        expanded.add(selected)
+        event.app.invalidate()
 
     @bindings.add("up")
     @bindings.add("k")
     def _up(event) -> None:
-        nonlocal selected
+        nonlocal selected, offset
+        offset = 0
         selected = (selected - 1) % len(entries)
         event.app.invalidate()
 
     @bindings.add("down")
     @bindings.add("j")
     def _down(event) -> None:
-        nonlocal selected
+        nonlocal selected, offset
+        offset = 0
         selected = (selected + 1) % len(entries)
         event.app.invalidate()
 
@@ -196,8 +275,18 @@ def browse(entries: List[Dict[str, Any]]) -> None:
             width = session.app.output.get_size().columns
         except Exception:
             width = 100
-        rows = render_cards(entries, selected, expanded, width=width)
-        rows.append("↑↓ move · Enter expand · a all · c collapse · q quit")
+        height = max(2, session.app.output.get_size().rows - 4)
+        if selected in expanded and (offset or entries[selected]["name"].startswith("skill://")):
+            entry = entries[selected]
+            lines = entry["result"].splitlines()
+            rows = [f"{entry['name']} · {offset + 1}/{len(lines)}"]
+            rows.extend(_fit_label(line, width - 1) for line in lines[offset:offset + height - 1])
+        else:
+            rows = render_cards(entries, selected, expanded, width=width - 1)
+            index = next(i for i, row in enumerate(rows) if row.startswith("❯"))
+            start = max(0, min(index, len(rows) - height))
+            rows = rows[start:start + height]
+        rows.append("↑↓ move · Enter expand · PgUp/PgDn scroll · q quit")
         return HTML("\n".join(_escape(r) for r in rows))
 
     session: PromptSession = PromptSession(key_bindings=bindings, bottom_toolbar=toolbar)

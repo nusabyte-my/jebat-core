@@ -98,8 +98,10 @@ Use `--profile NAME` to isolate all of it under
 Start with `jebat repl` (or bare `jebat`).
 
 The default interactive console fills the terminal. The composer stays at the
-bottom as you resize it. Use **Page Up** and **Page Down** to review the last
-1,000 lines of output. `/banner compact` switches back to inline prompts.
+bottom as you resize it. Scroll with the wheel or **Page Up/Down** and press
+**Ctrl+End** to return to live chat. The console keeps the last 1,000 transcript
+lines and tool cards. Hold **Shift** to select text in terminals that support it.
+`/banner compact` switches back to inline prompts.
 
 The right panel stays beside the prompt and replies. It shows loaded skills
 and MCP servers from `~/.jebat/config.yaml` (or `JEBAT_MCP_CONFIG`). The
@@ -113,7 +115,29 @@ in tokens. The meter shows a percentage only for known model windows.
 During a turn, the activity view shows the current request, tool calls,
 elapsed time, and completed calls out of the batch. **Ctrl+O** expands the
 latest output preview during inference or opens tool cards at the prompt.
-`/details` increases the output preview to 20 lines.
+Tool output starts folded. Click the **▸** row to open it inline and **▾**
+to fold it again. `/details` starts new cards expanded instead.
+
+**First launch.** Choose a local or hosted model, decide when JEBAT should
+load skills and ask for parallel work, then choose a first step. Esc skips
+setup. Replay with `/onboard`, or set `JEBAT_NO_ONBOARDING=1` to bypass it.
+
+With an empty composer, **Left/Right** selects a suggestion, **Enter** opens
+it and **Esc** hides the row. Suggestions that send a task or commit changes
+only fill the draft. `/changelog` links to relevant commands. `/motion off`
+or `JEBAT_REDUCED_MOTION=1` stops the animation without hiding progress.
+
+- `/skill why` explains loaded skills. `/autoskill on|ask|off` controls matching
+  before file expansion. `/unskill NAME` excludes a skill until manually reloaded.
+  **Ctrl+O** opens the skill card; use **PgUp/PgDn** to read more.
+- `/todo add TEXT`, `/todo start ID`, `/todo done ID` and `/todo reopen ID`
+  update the task tree. `/unfinished` lists open tasks across sessions.
+- `/autoswarm ask --max 3 --budget 50k` offers read-only parallel analysis for
+  independent requests such as `Review routes; explain caching`. `on` skips
+  the offer, `off` disables it. Budgets are divided among agents with an
+  estimated input reserve; provider token accounting may vary. **Alt+A**
+  expands the agent rows. `/swarm board`, `/swarm results` and `/stop [id]`
+  inspect or cancel a run. Automation overrides last for this session.
 
 ### Command palette
 

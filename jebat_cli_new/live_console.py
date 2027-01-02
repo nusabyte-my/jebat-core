@@ -1,0 +1,298 @@
+"""Interactive session state shared by the composer, activity panel and slash commands."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from dataclasses import dataclass
+
+from jebat.repl.redact import redact
+from jebat_cli_new import swarm
+from jebat_cli_new.auto_skills import AutoSkills
+from jebat_cli_new.theme import C, _fit_label, cprint, theme
+
+
+@dataclass(frozen=True)
+class Action:
+    label: str
+    text: str
+    draft: bool = False
+
+
+FEATURES = {'/menu': 'Quick menu', '/studio': 'Studio', '/cyber': 'Cyber menu',
+            '/context': 'Context', '/skills': 'Skills', '/help': 'Help', '/agents': 'Agents'}
+
+
+def release_actions(notes):
+    # Only local, non-mutating commands may become buttons, not arbitrary release text.
+    return [Action(label, cmd) for cmd, label in FEATURES.items()
+            if any(re.search(r'(?<!\w)' + re.escape(cmd) + r'(?![\w/-])', note) for note in notes)][:3]
+
+
+def confirm(text):
+    try:
+        return input(f'  {text} [y/N] ').strip().lower() in ('y', 'yes')
+    except (EOFError, KeyboardInterrupt):
+        return False
+
+
+def speaker(role):
+    if role == 'user':
+        return f'  {theme.accent}◉ You{C.RESET}'
+    return f'  {theme.success}◆ JEBAT{C.RESET}'
+
+
+def clean_reply(text):
+    return re.sub(r'^\s*\[(?:B|assistant|JEBAT)\][ \t]*\r?\n', '', text, count=1, flags=re.I)
+
+
+def skill_card(skills, name, reason, log, width):
+    path, source = skills._find_skill(name)
+    body = next((text for _, text in skills.context_skills([name])), '')
+    if not path or not body:
+        return
+    lines = [redact(_fit_label(line, 2048)) for line in body.splitlines()]
+    detail = f'{source} · {path}'
+    title = f'Loaded skill://{name}'
+    log.append({'name': f'skill://{name}', 'args': {}, 'result': '\n'.join([detail, *lines]), 'ms': 0})
+    del log[:-50]
+    cprint(f'  ╭─ {theme.success}✓ {C.RESET}{theme.accent}{_fit_label(title, width - 9)}{C.RESET}')
+    cprint(f'  │  {_fit_label(reason, width - 6)}')
+    for line in lines[:3]:
+        cprint(f'  │  {theme.muted}{_fit_label(line, width - 6)}{C.RESET}')
+    extra = f'{len(lines) - 3} more lines · ' if len(lines) > 3 else ''
+    cprint(f'  ├─ {_fit_label(extra + "Ctrl+O expand", width - 6)}')
+    cprint(f'  ╰─ {_fit_label(detail, width - 6)}')
+
+
+class LiveConsole:
+    def __init__(self, taskdb, status):
+        from jebat_cli_new import jebat as cli
+        self.taskdb = taskdb
+        self.status = status
+        self.skills = AutoSkills()
+        self.team = swarm.AutoSwarm()
+        self.actions = []
+        self.activity = None
+        self.finished = 0
+        self.summary = ''
+        self.foreground = []
+        self.last_prompt = ''
+        self.recalled = 0
+        self.motion = os.environ.get('JEBAT_REDUCED_MOTION') != '1'
+        self.settings = cli._JEBAT_HOME / 'onboarding.json'
+        if self.settings.is_file():
+            try:
+                saved = json.loads(self.settings.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                saved = None
+            if isinstance(saved, dict):
+                if saved.get('skills') in ('on', 'off', 'ask'):
+                    self.skills.mode = saved['skills']
+                if saved.get('swarm') in ('on', 'off', 'ask'):
+                    self.team.mode = saved['swarm']
+        self.refresh()
+
+    def refresh(self):
+        from jebat_cli_new.resume import _age_label, _sessions
+        self.refresh_tasks()
+        self.recent = None
+        for session in _sessions():
+            if session['turns'] and re.fullmatch(r'session_[\w.-]+', session['name']):
+                age = _age_label(session['age_s'])
+                self.recent = Action(f'Resume · {age}', f"/resume {session['name']}")
+                break
+        self.refresh_memory()
+
+    def refresh_tasks(self):
+        self.tasks = self.taskdb.todos() if self.taskdb else []
+        self.pending = [row for row in self.tasks if row[2] != 'done']
+        self.task_rows = tuple(self._task_row(*row) for row in self.pending)
+
+    @staticmethod
+    def _task_row(key, prompt, state):
+        return f"#{key} {state} · {_fit_label(redact(prompt), 120)}"
+
+    def tree(self, limit=5):
+        if not self.tasks:
+            return []
+        completed = len(self.tasks) - len(self.pending)
+        lines = [f'TODO · Tasks {completed}/{len(self.tasks)}']
+        visible = self.tasks
+        if len(visible) > limit:
+            visible = sorted(visible, key=lambda row: (row[2] == 'done', row[2] not in ('running', 'in_progress')))[:limit]
+        for i, (key, prompt, state) in enumerate(visible):
+            mark = {'done': '✓', 'running': '●', 'in_progress': '●', 'blocked': '×'}.get(state, '□')
+            branch = '└─' if i == len(self.tasks) - 1 else '├─'
+            lines.append(f'  {branch} {mark} #{key} {_fit_label(redact(prompt), 110)}')
+        if len(visible) < len(self.tasks):
+            lines.append(f'  └─ … {len(self.tasks)-len(visible)} more · /todo')
+        return lines
+
+    def refresh_memory(self):
+        from jebat_cli_new import jebat as cli
+        self.memories = len(cli.memory_list())
+        self.dream = cli._load_dream_state().get('last_dream')
+        self.dream_result = ''
+
+    def dream_status(self):
+        job = self.status.get('dream_job')
+        if not job:
+            return 'Mimpi · ' + (str(self.dream)[:10] if self.dream else 'idle')
+        state = job.status()
+        if state == 'done' and not self.dream_result:
+            from jebat_cli_new import jobs
+            output = jobs.output(job.id)
+            counts = re.findall(r'(Processed|Patterns|Pruned):\s*(\d+)', output)
+            self.dream_result = ' · '.join(f'{n} {k.lower()}' for k, n in counts) or 'done'
+        return 'Mimpi · ' + (self.dream_result or state)
+
+    def first_run(self, registry):
+        return (not registry.configs and not self.settings.exists() and not self.recent
+                and os.getenv('JEBAT_NO_ONBOARDING') != '1')
+
+    def onboard(self, registry):
+        from jebat_cli_new.command_palette import pick_from_list
+        from jebat_cli_new import jebat as cli
+        cfg = registry.get_active()
+        choices = [('keep', f'Use {cfg.name} · {cfg.model}')] if cfg else []
+        choices += [('ollama', 'Local model · Ollama'), ('add', 'Choose another provider and model'),
+                    ('later', 'Explore without connecting'), ('skip', 'Skip setup')]
+        provider = pick_from_list(choices, title='◆ Welcome to JEBAT    1/3 · Connect a model    Esc skips setup')
+        if provider in ('ollama', 'add'):
+            cli._interactive_add_provider(registry, 'ollama' if provider == 'ollama' else None)
+        if provider not in (None, 'skip'):
+            mode = pick_from_list([
+                ('guided', 'Guided · load matching skills, ask before parallel work'),
+                ('ask', 'Ask before loading skills or starting a swarm'),
+                ('off', 'Manual · choose skills and agents yourself'),
+            ], title='◆ JEBAT    2/3 · How should I help?    Tool approval stays unchanged')
+            if mode:
+                self.skills.mode = 'on' if mode == 'guided' else mode
+                self.team.mode = 'off' if mode == 'off' else 'ask'
+                first = pick_from_list([('menu', 'Explore commands'), ('skills', 'Choose a skill'),
+                                        ('chat', 'Start a conversation')],
+                                       title='◆ JEBAT    3/3 · First step    / commands · @ files · Ctrl+B sidebar')
+                self.actions = [Action('Open menu', '/menu'), Action('Choose a skill', '/skills')]
+                if first == 'skills':
+                    self.actions.reverse()
+                if first == 'chat':
+                    self.actions = [Action('Explain project', 'Explain this project and where to start.', True)]
+        try:
+            self.settings.write_text(json.dumps({'skills': self.skills.mode, 'swarm': self.team.mode}), encoding='utf-8')
+        except OSError:
+            cprint('  Setup preferences apply to this session only. Could not save the profile.')
+        if not registry.get_active():
+            self.actions.insert(0, Action('Connect model', '/provider add'))
+            if len(self.actions) == 1:
+                self.actions.append(Action('Quick menu', '/menu'))
+        cprint('  Setup closed. Use /onboard to revisit your choices.')
+
+    def suggestions(self, home, configured):
+        if self.actions:
+            return self.actions
+        actions = []
+        if home and self.recent:
+            actions.append(self.recent)
+        if self.pending:
+            actions.append(Action('Unfinished tasks', '/unfinished'))
+        if not configured:
+            actions.append(Action('Connect model', '/provider add'))
+        if home:
+            actions += [Action('Quick menu', '/menu'), Action('What’s new', '/changelog')]
+        else:
+            actions += [Action('Review diff', '/diff'), Action('Save session', '/session')]
+        return actions[:4]
+
+    def complete(self, step, elapsed, truncated):
+        self.finished = time.monotonic()
+        activity = self.activity
+        errors = activity.finished.count(False)
+        failed = step.response.text.lower().startswith('error:')
+        status = 'Round limit' if truncated else 'Request failed' if failed else 'Turn complete'
+        parts = [status, f'{elapsed:.1f}s', f'{step.tokens:,} tokens']
+        if activity.finished:
+            parts.append(f'{len(activity.finished)} tools')
+        if errors:
+            parts.append(f'{errors} failed')
+        self.summary = ' · '.join(parts)
+        self.recalled = activity.recalled
+        self.activity = None
+        self.refresh_memory()
+        if failed or errors:
+            self.failure_actions()
+            if 'no provider configured' in step.response.text.lower():
+                self.actions = [Action('Connect model', '/provider add'), Action('Setup', '/onboard')]
+        elif truncated:
+            self.actions = [Action('Continue', 'Continue the previous task.', True), Action('Review diff', '/diff')]
+        elif any(item['tool'] in {'write_file','patch','file_patch','terminal'} for item in step.tool_log):
+            self.actions = [Action('Review diff', '/diff'), Action('Run tests', 'Run the tests for the changes you just made.', True),
+                            Action('Commit…', '/commit ', True)]
+        else:
+            self.actions = [Action('Explain more', 'Explain the last answer in more detail.', True), Action('Save session', '/session')]
+        return failed or errors or truncated
+
+    def failure_actions(self):
+        self.actions = [Action('Inspect tools', '/tool log'), Action('Retry…', self.last_prompt, True),
+                        Action('Explain error', 'Explain the last failure and suggest a fix.', True)]
+
+    def todo(self, arg):
+        operation, _, text = arg.strip().partition(' ')
+        states = {'start': 'running', 'done': 'done', 'reopen': 'pending'}
+        if operation == 'add' and text.strip():
+            self.taskdb.add_task(text.strip(), status='pending', tag='todo')
+        elif operation in states and text.isdecimal() and len(text) < 18:
+            if not self.taskdb.update_todo(int(text), states[operation]):
+                return 'Unknown task. Use /unfinished for the active list.'
+        elif operation:
+            return 'Usage: /todo add <task> | /todo start|done|reopen <id>'
+        self.refresh_tasks()
+        return '\n'.join(self.tree(len(self.tasks))) or 'No tasks yet. Use /todo add <task>.'
+
+    def run_specialist(self, agent, role, task):
+        from jebat_cli_new.tool_cards import TurnActivity
+
+        cfg = agent.registry.get_active()
+        label = _fit_label(redact(f"{role} · {cfg.model if cfg else 'no provider'} · {task}"), 240)
+        self.foreground.append(('running', label))
+        agent.spinner = self.reader
+        self.reader.busy['interrupt'] = False
+        busy = self.reader.busy
+        busy['activity'] = self.activity = TurnActivity(busy['panel'], self.motion, busy['transcript'])
+        state = 'failed'
+        try:
+            result = agent.step(task, activity=self.activity)
+            if not result.response.text.lower().startswith('error:') and not agent.truncated:
+                state = 'done'
+            return result
+        except KeyboardInterrupt:
+            state = 'cancelled'
+            raise
+        finally:
+            self.foreground[-1] = (state, label)
+            self.activity = None
+
+    def agents(self):
+        rows = list(self.foreground)
+        run = swarm.current()
+        if run:
+            for task in run.tasks:
+                label = ' · '.join(x for x in (task.id, task.role, task.model, task.prompt) if x)
+                rows.append((task.state(), _fit_label(redact(label), 240)))
+        return tuple(rows)
+
+    def sidebar(self):
+        sections = []
+        if self.activity:
+            sections.append(('Working', tuple(self.activity.short_status())))
+        if agents := self.agents():
+            active = sum(state == 'running' for state, _ in agents)
+            sections.append((f'Subagents · {active} running', tuple(
+                f'{state} · {name.split(" · ", 2)[0]}' for state, name in agents if state != 'done'
+            ) or ('Finished',)))
+        if self.pending:
+            sections.append((f'TODO · {len(self.pending)} open', self.task_rows[:3]))
+        sections.append(('Session', (f'Memory · {self.memories} stored', f'{self.recalled} recalled last turn', self.dream_status(),
+                                    f'Skills {self.skills.mode} · Swarm {self.team.mode}')))
+        return tuple(sections)
