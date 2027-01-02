@@ -20,7 +20,7 @@ Four disciplines, one funnel:
 | JSON-LD | home: `WebSite`, `Organization`, `SoftwareApplication` (with `featureList`, `keywords`, `offers`), 2× `HowTo` (install, Tailscale pairing), `FAQPage` (7 Q). docs: `TechArticle` + `BreadcrumbList`. about: `AboutPage` + `BreadcrumbList`. changelog: `CollectionPage` + `BreadcrumbList`. license: `WebPage` + `BreadcrumbList` |
 | Open Graph / Twitter | `og:title/description/url/image/width/height/type` + `twitter:card/title/description/image/image:alt` on every page, `max-image-preview:large` |
 | `llms.txt` | version-stamped (9.4.0) answer-engine map: facts + sources, what's new, docs, source, policies |
-| Canonical | absolute, self-referencing on every page; `/landing/` → `noindex` + canonical to `/` |
+| Canonical | absolute, self-referencing on every page; retired landing variants removed (2027-01-02) |
 | Performance | HTML ≈ 50 KB, CSS ≈ 55 KB, JS ≈ 52 KB, zero external requests, no trackers, system fonts fallback + `font-display: swap` on every face, above-the-fold faces preloaded |
 | Accessibility | skip link, landmarks, `aria-current` on the file tree, 44 px targets, reduced-motion respected |
 
