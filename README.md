@@ -1,9 +1,9 @@
-# JEBAT v9.3.0 — Sovereign Agent OS & Agent Workstation
+# JEBAT v9.4.0 — Sovereign Agent OS & Agent Workstation
 
-![Version](https://img.shields.io/badge/version-v9.3.0--stable-10b981?style=flat-square)
+![Version](https://img.shields.io/badge/version-v9.4.0--stable-10b981?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-71717a?style=flat-square)
 ![Python](https://img.shields.io/badge/python-%3E%3D3.11-10b981?style=flat-square)
-![npm](https://img.shields.io/badge/npm-%40nusabyte%2Fjebat%409.3.0-10b981?style=flat-square)
+![npm](https://img.shields.io/badge/npm-%40nusabyte%2Fjebat%409.4.0-10b981?style=flat-square)
 ![MCP](https://img.shields.io/badge/MCP-native-8b5cf6?style=flat-square)
 
 > **Sovereign execution, private memory, and audited intelligence.**
@@ -11,6 +11,14 @@
 JEBAT is a self-hosted agent workstation: it runs the labs' real agent CLIs (Claude Code, Codex, and others) side by side on your own machines, with one daemon, persistent memory, an MCP server *and* client, and a WebUI. Your code, your keys, your rules. Named after the Malay warrior **Hang Jebat**.
 
 **The MVP, in one line:** talk to your fleet, watch it work, approve what matters, and keep every call on the record -- `jebat repl` (or the desktop) for the conversation, the governed tool bus for the work, the hash-chained ledger for the record.
+
+## What's new in 9.4 (2027-01-02)
+
+**SEO/AEO/GEO layer** — `sitemap.xml` is generated at build time with real `lastmod` (25 URLs incl. `about`, legal, news lanes), `robots.txt` declares both sitemaps and allows 17 AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, Applebot, …), JSON-LD on every page: home `WebSite` + `Organization` + `SoftwareApplication` (featureList ×10, keywords, offers) + 2× `HowTo` (install, Tailscale pairing) + `FAQPage`; `TechArticle`/`AboutPage`/`CollectionPage`/`WebPage` + `BreadcrumbList`; `/news/` index + lanes get `CollectionPage` + `ItemList`, entries get `NewsArticle`. Six long-tail pages: `/vs/claude-code`, `/vs/codex-cli`, `/vs/aider`, `/learn/mcp-approval-gate`, `/learn/hash-chained-audit-log`, `/use/pentest-approval-queue`. `llms.txt` is version-stamped by the build.
+
+**Landing** — Twitter card completed, font `swap` + preload, tour rows get copy-per-row + "Open in WebUI" links, outcome lines on each tour panel, static intel fallback (`noscript`), gate REPL key hint, FAQ source/start entries, `aria-current` only on the active tree link. Legacy landing variants retired (`PITCH_DECK.html`, `v3.html`, `/landing/`) with 301s to `/`.
+
+**npm launcher** — `@nusabyte/jebat` 9.4.0 (was 9.0.0 on the registry): installs the matching `v9.4.0` tag (falls back to `main`), `npx @nusabyte/jebat menu|studio|cyber|vault` delegates to the 9.4 CLI, `jebat vault new <name>` per-user vault.
 
 ## What's new in 9.3 (2027-01-01)
 
