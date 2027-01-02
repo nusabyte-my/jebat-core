@@ -26,7 +26,7 @@ TITLES = {'menu': 'Quick menu', 'search': 'Search workspace', 'history': 'Conver
 
 
 def menu_items(sections):
-    direct = {'/context', '/memory', '/help', '/sessions', '/status', '/swarm board', '/tool list', '/studio tools',
+    direct = {'/agent', '/agent new', '/context', '/memory', '/help', '/sessions', '/status', '/swarm board', '/tool list', '/studio tools',
               '/changes', '/timeline', '/pulse', '/mimpi-recall', '/pendekar', '/pencak-live', '/search'}
     for section, rows in sections:
         for label in rows:

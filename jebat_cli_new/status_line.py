@@ -1,8 +1,4 @@
-"""The status line under the prompt.
-
-omp and opencode keep a persistent row of state next to the prompt
-(model, mode, path, git, context, cost) instead of burying it in boxed
-panels. This is JEBAT's version: a small, segment-configurable line.
+"""Session metadata for the console header and plain-text status line.
 
     model │ mode │ branch* │ ctx 42% │ $0.0123
 

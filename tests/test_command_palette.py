@@ -7,12 +7,23 @@ from unittest.mock import patch
 import pytest
 
 from jebat_cli_new.command_palette import (
+    _chat_words,
+    _word_ending,
     choose_command,
     filter_commands,
     fuzzy_match,
     interactive_palette,
     pick_from_list,
 )
+
+
+def test_inline_word_completion_respects_chat_history_and_token_boundaries():
+    words = _chat_words(["compare skylines", "Review skyboxes.", "!echo secretvalue"], [])
+    assert _word_ending("add click tab to finish the word , sin", words) == "ce"
+    assert _word_ending("review sky", words) == "boxes"
+    assert _word_ending("Please EXPL", words) == "AIN"
+    for text in ("since", "sky ", "si", "/agent sky", "!echo sky", "open @sky", "./sky", "secretv"):
+        assert not _word_ending(text, words)
 
 
 @pytest.mark.unit

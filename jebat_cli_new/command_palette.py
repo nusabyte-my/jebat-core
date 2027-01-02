@@ -7,6 +7,7 @@ terminals retain the numbered picker fallback.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -353,6 +354,58 @@ def choose_command(
     return None
 
 
+_CHAT_WORDS = """
+since similar single simplify simple please explain project problem example
+create change check compare complete compile component completion configuration
+implement improve install instructions interactive interface investigate
+debug describe design details different directory documentation dependencies
+review refactor rename repair replace remove response results restart running
+search setup session show should skills source start status summary suggest
+tests testing terminal theme thinking tools update using validate verify
+working would could without where which while when what with before after
+between because about again another better build branch button error errors
+feature files function finish format from help issue keyboard latest list
+local message model more next open output prompt provider quick question
+request right select sidebar support system tasks version word write
+""".split()
+
+
+def _chat_words(history, entries):
+    from jebat.repl.redact import redact
+
+    words = {}
+
+    def collect(text):
+        for match in re.finditer(r'(?<!\S)[^\W\d_]{4,32}(?=[.,?!;:]?(?:\s|$))', text):
+            word = match.group()
+            words.setdefault(word.lower(), word)
+
+    for message in reversed(history or ()):
+        if not message.lstrip().startswith(('/', '!', '@')):
+            collect(redact(message[:2048]))
+    for word in _CHAT_WORDS:
+        words.setdefault(word, word)
+    for name, description in entries:
+        collect(name.lstrip('/') + ' ' + description.lower())
+    return words
+
+
+def _word_ending(text, words):
+    if not text or not text[-1].isalpha() or text.lstrip().startswith(('/', '!', '@')):
+        return ''
+    part = text[-33:].split()[-1]
+    if not 3 <= len(part) < 32 or not part.isalpha():
+        return ''
+    prefix = part.lower()
+    if prefix in words:
+        return ''
+    for key, word in words.items():
+        if key.startswith(prefix):
+            tail = word[len(part):]
+            return tail.upper() if part.isupper() else tail
+    return ''
+
+
 def prompt_with_autocomplete(
     entries: Sequence[tuple[str, str]],
     prompt: str = "❯ ",
@@ -368,6 +421,8 @@ def prompt_with_autocomplete(
     startup=None,
     actions=(),
     initial="",
+    agent_label: str = "",
+    on_switch: Callable[[str], None] | None = None,
 ) -> str:
     """Read a line with inline suggestions for `/commands` and `@files`.
 
@@ -384,6 +439,7 @@ def prompt_with_autocomplete(
     try:
         from prompt_toolkit import PromptSession
         from prompt_toolkit.application import get_app, run_in_terminal
+        from prompt_toolkit.auto_suggest import AutoSuggest, Suggestion
         from prompt_toolkit.completion import merge_completers, Completer, Completion
         from prompt_toolkit.filters import Condition, has_completions, is_done
         from prompt_toolkit.layout import ConditionalContainer, FormattedTextControl, HSplit, VSplit, Window
@@ -421,7 +477,7 @@ def prompt_with_autocomplete(
 
     def side_text():
         size = get_app().output.get_size()
-        rendered = sidebar(side_width(), size.rows, panel.mcp.status if panel.mcp else "",
+        rendered = sidebar(side_width(), size.rows - int(bool(status_bar)), panel.mcp.status if panel.mcp else "",
                            live.sidebar() if live else ())
         if not inspector:
             return rendered
@@ -586,7 +642,7 @@ def prompt_with_autocomplete(
             return "▎  "
         return body() + [("", "\n▎  ")]
 
-    first = ("/skill", "/model", "/resume", "/provider", "/mcp", "/unskill", "/skills", "/help")
+    first = ("/skill", "/model", "/agent", "/resume", "/provider", "/mcp", "/unskill", "/skills", "/help")
     ordered = sorted(entries, key=lambda row: first.index(row[0]) if row[0] in first else len(first))
 
     class SlashCompleter(Completer):
@@ -805,6 +861,37 @@ def prompt_with_autocomplete(
             panel.hidden = not panel.hidden
             event.app.invalidate()
 
+    def switch_agent():
+        if inspecting():
+            close_view()
+        app = get_app()
+        if app.current_buffer.complete_state:
+            app.current_buffer.cancel_completion()
+        on_switch(app.current_buffer.text)
+        app.exit(result="/agent")
+
+    if on_switch:
+        @bindings.add("f4")
+        def _switch_agent(event):
+            switch_agent()
+
+    def agent_click(event):
+        if event.event_type == MouseEventType.MOUSE_UP and event.button == MouseButton.LEFT:
+            switch_agent()
+
+    def header():
+        from prompt_toolkit.utils import get_cwidth
+        width = max(1, get_app().output.get_size().columns - 2)
+        if not agent_label:
+            return [("", _fit_label(status_bar(), width))]
+        prefix = " F4  " if on_switch else " "
+        if width >= 44:
+            prefix += "Agent: "
+        label = _fit_label(prefix + agent_label, max(8, width // 2))
+        remaining = width - get_cwidth(label) - 4
+        title = ("class:action bold underline", label, agent_click) if on_switch else ("bold", label)
+        return [title, ("", "    " + _fit_label(status_bar(), remaining))] if remaining > 0 else [title]
+
     @bindings.add("c-p", filter=~inspecting)
     def _palette(event) -> None:
         event.app.exit(result="/")
@@ -886,6 +973,36 @@ def prompt_with_autocomplete(
         text = get_app().current_buffer.document.text_before_cursor
         return not text.startswith("/") and "@" not in text
 
+    @lru_cache(maxsize=1)
+    def vocabulary():
+        return _chat_words(history, entries)
+
+    class ChatSuggestion(AutoSuggest):
+        def get_suggestion(self, buffer, document):
+            if inspecting() or not document.is_cursor_at_the_end or document.selection:
+                return None
+            if len(document.text) >= 3 and document.text[-1].isalpha():
+                tail = _word_ending(document.text, vocabulary())
+                if tail:
+                    return Suggestion(tail)
+            return None
+
+    suggest = ChatSuggestion()
+
+    def ending():
+        buf = get_app().current_buffer
+        suggestion = suggest.get_suggestion(buf, buf.document)
+        return suggestion.text if suggestion else ''
+
+    @bindings.add("tab", filter=~inspecting & ~has_completions & Condition(lambda: bool(ending())))
+    def accept_word(event):
+        event.current_buffer.insert_text(ending())
+
+    def click_word(event):
+        if event.event_type == MouseEventType.MOUSE_UP and event.button == MouseButton.LEFT:
+            if tail := ending():
+                get_app().current_buffer.insert_text(tail)
+
     def placeholder():
         if get_app().is_done:
             return ""
@@ -908,7 +1025,14 @@ def prompt_with_autocomplete(
         if on_viewer:
             parts.append("Ctrl+O cards")
         parts.append("Ctrl+C cancel" if busy_flag is not None else "Ctrl+C close")
-        parts.append("Tab complete")
+        tab = "Tab complete"
+        if not inspecting() and not has_completions() and ending():
+            available = width - len(tab) - 3
+            while parts and len("   ".join(parts)) > available:
+                parts.pop()
+            return [("", "   ".join(parts).rjust(available) + "   " if parts else ""),
+                    ("class:action bold underline", _fit_label(tab, width), click_word)]
+        parts.append(tab)
         while len(parts) > 1 and len("   ".join(parts)) > width:
             parts.pop()
         return _fit_label("   ".join(parts), width).rjust(width)
@@ -919,7 +1043,9 @@ def prompt_with_autocomplete(
         "completion-menu.completion.current": "reverse bold",
         "completion-menu.meta.completion.current": "reverse",
         "composer": "bg:#303030 fg:#eeeeee" if USE_COLOR else "",
+        "session-header": "bg:#303030 fg:#eeeeee" if USE_COLOR else "",
         "placeholder": "fg:#bcbcbc" if USE_COLOR else "italic",
+        "auto-suggestion": "fg:#ababab italic" if USE_COLOR else "italic",
         "action": "fg:#73d7ed" if USE_COLOR else "underline",
         "failed": "fg:#ff9494 bold" if USE_COLOR else "bold",
         "success": "fg:#7ad99a" if USE_COLOR else "bold",
@@ -927,6 +1053,7 @@ def prompt_with_autocomplete(
     })
 
     session = PromptSession(
+        auto_suggest=suggest,
         completer=merge_completers([SlashCompleter(), AtFileCompleter()]),
         complete_while_typing=~history_search & ~inspecting,
         history=InMemoryHistory(history or []),
@@ -991,8 +1118,7 @@ def prompt_with_autocomplete(
 
         layout.current_window.height = input_height
     if status_bar:
-        status = Window(FormattedTextControl(lambda: "▎  " + status_bar()),
-                        style="class:composer", height=1, wrap_lines=False)
+        status = Window(FormattedTextControl(header), style="class:session-header", height=1, wrap_lines=False)
         keys = Window(FormattedTextControl(shortcuts), height=1, wrap_lines=False)
         children = []
         if fullscreen:
@@ -1002,7 +1128,6 @@ def prompt_with_autocomplete(
                     Window(FormattedTextControl(action_line), height=1, wrap_lines=False), filter=show_actions))
         children.extend([
             layout.container,
-            ConditionalContainer(status, filter=~is_done & Condition(lambda: get_app().output.get_size().rows > 2)),
             ConditionalContainer(keys, filter=~is_done & Condition(lambda: get_app().output.get_size().rows >= 12)),
         ])
         layout.container = HSplit(children)
@@ -1011,6 +1136,11 @@ def prompt_with_autocomplete(
         layout.container = VSplit([
             layout.container,
             ConditionalContainer(side, filter=~is_done & Condition(lambda: side_width() > 0)),
+        ])
+    if status_bar:
+        layout.container = HSplit([
+            ConditionalContainer(status, filter=~is_done & Condition(lambda: get_app().output.get_size().rows > 2)),
+            layout.container,
         ])
     if busy_flag is not None:
         def end_reader(app):

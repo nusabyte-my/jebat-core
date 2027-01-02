@@ -97,6 +97,24 @@ Use `--profile NAME` to isolate all of it under
 
 Start with `jebat repl` (or bare `jebat`).
 
+The session header shows the active agent, model and provider. Click the
+agent name or press **F4** between turns. Type to filter, move with **↑/↓**
+and press **Enter** to switch. The conversation, unsent text, loaded skills
+and model stay in place. **Esc** closes the picker.
+
+Choose **Create agent** or run `/agent new`. Name the agent, describe its
+job, choose tool access and review the settings. **Esc** goes back one step.
+**Save and switch** stores the profile under `~/.jebat/chat-agents/` and
+activates it in this chat. Profiles store instructions as plain text, so
+leave out credentials. A new chat starts with Code. Use `/agent list` to
+find saved names and `/agent <name>` to switch directly.
+
+New agents default to reading, listing and searching files. **Chat only**
+disables tool calls, **Edit files** adds file writes without a shell, and
+**Session tools** uses the session's original permissions. These choices
+limit model tool calls, not commands you enter yourself. Switching does not
+launch a subagent.
+
 The default interactive console fills the terminal. The composer stays at the
 bottom as you resize it. Scroll with the wheel or **Page Up/Down** and press
 **Ctrl+End** to return to live chat. The console keeps the last 1,000 transcript
@@ -167,6 +185,13 @@ or `JEBAT_REDUCED_MOTION=1` stops the animation without hiding progress.
   expands the agent rows. `/swarm board`, `/swarm results` and `/stop [id]`
   inspect or cancel a run. Automation overrides last for this session.
 
+### Finish a word
+
+After three letters, a muted ending may appear at the cursor. Press **Tab**
+or click **Tab complete** to insert just that ending. Keep typing to ignore
+it. This uses recent words from your messages and a local vocabulary, with
+no model calls. **Enter** sends only the text you accepted or typed.
+
 ### Command palette
 
 Type `/` to see commands and descriptions immediately. Keep typing to filter,
@@ -197,6 +222,7 @@ Run `/help` for the live list. The common ones:
 |---------|---------|
 | `/help` | show all commands |
 | `/plan` | toggle plan-before-execution |
+| `/agent` | switch chat agents or create a new one |
 | `/mode` | switch operating mode |
 | `/provider` | pick a provider; `add`/`remove`/`test`/`<id>` |
 | `/model` | pick a provider, then a model |

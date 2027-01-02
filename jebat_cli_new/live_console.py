@@ -103,8 +103,10 @@ class LiveConsole:
         self.refresh()
 
     def attach(self, agent, manager, persist):
+        from jebat_cli_new.chat_agents import ChatAgents
         from jebat_cli_new.workspace import Recovery
         self.agent, self.manager = agent, manager
+        self.chat_agents = ChatAgents(agent, self.workspace.home)
         self.recovery = Recovery(self.workspace.home, persist and not agent.ghost_mode)
         for message in agent.messages:
             self.workspace.record(message.role.title(), message.content)

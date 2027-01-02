@@ -2439,6 +2439,8 @@ class Agent:
         self.ghost_mode = ghost_mode
         self.use_memory = True
         self.mode = "code"
+        self.profile_name = ""
+        self.system_prompt = ""
         self.context_tracker = ContextTracker()
         self.rate_limiter = RateLimiter()
         self.spinner = ThinkingSpinner()
@@ -2525,12 +2527,15 @@ class Agent:
                 f"\nJEBAT MCP server: {server}. Use mcp_describe(server='{server}') for the "
                 "catalog, then mcp_call(server, tool, arguments). Loading JEBAT is not a plugin operation."
             )
-        if not self.allowed_tools:
-            return prompt
-        kept = [line for line in prompt.splitlines()
-                if not line.startswith("- ")
-                or line.split("(")[0].strip()[2:].strip() in self.allowed_tools]
-        return "\n".join(kept)
+        if self.allowed_tools is not None:
+            prompt = "\n".join(line for line in prompt.splitlines()
+                               if not line.startswith("- ")
+                               or line[2:].partition("(")[0].strip() in self.allowed_tools)
+            if not self.allowed_tools:
+                prompt = prompt.partition("## Tools")[0].rstrip() + "\nNo tools are available. Answer directly."
+        if self.system_prompt:
+            prompt += f"\n\nChat agent: {self.profile_name}\n{self.system_prompt}"
+        return prompt
 
     def _skill_context(self) -> str:
         """Render the --skills selection into the system prompt.
@@ -3362,7 +3367,8 @@ COMMANDS = [
     ("/advisor",    "Advisor classify/verify/score"),
     ("/history",    "Show session history"),
     ("/ghost",      "Toggle ghost mode (silent)"),
-    ("/agents",     "Show running sub-agents"),
+    ("/agent",      "Switch chat agent or create one · F4"),
+    ("/agents",     "Browse chat agents · /agent new to create"),
     # System
     ("/banner",     "Re-show the JEBAT banner"),
     ("/version",    "Show JEBAT version"),
@@ -3570,7 +3576,7 @@ def _print_categorized_help():
         ("🛠️  Skills",       ["/skills", "/skill", "/unskill"]),
         ("📊 Info",         ["/status", "/ctx", "/context", "/history", "/diff", "/cost", "/advisor"]),
         ("💾 Export",        ["/export", "/export-md", "/commit"]),
-        ("🤖 Agent",        ["/agents", "/swarm", "/delegate", "/auth", "/apikey"]),
+        ("🤖 Agent",        ["/agent", "/agents", "/swarm", "/delegate", "/auth", "/apikey"]),
         ("🛡️  Security",     ["/validate", "/ratelimit"]),
         ("🎨 UI",           ["/skin", "/themes", "/think", "/verbose", "/compact", "/details", "/thinking", "/editor", "/ghost", "/plan"]),
     ]

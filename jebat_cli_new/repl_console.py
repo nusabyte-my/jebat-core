@@ -1110,7 +1110,10 @@ def _cmd_mode(st: "ReplState") -> str | None:
     """/mode"""
     arg_lower = (st.arg or "").lower()
     if arg_lower and arg_lower in MODES:
-        st.agent.mode = arg_lower
+        if live := st.status_state.get("live"):
+            live.chat_agents.select(arg_lower)
+        else:
+            st.agent.mode = arg_lower
         m = MODES[arg_lower]
         cprint(f"  {m['icon']} Mode: {m['color']}{m['name']}{C.RESET} — {m['desc']}")
         cprint(f"  {C.DIM}Tools: {', '.join(m['tools'])}{C.RESET}")
@@ -1685,7 +1688,7 @@ def _cmd_menu(st: "ReplState") -> str | None:
     sections = [
         ("Game dev tooling", ["/studio build <prompt>", "/studio spec <prompt>", "/studio ideas <prompt>", "/studio godot <prompt> <out>", "/studio export <dir>", "/studio playtest <dir>", "/studio tools"]),
         ("Cybersecurity",    ["/cyber", "/cyber scan <target>", "/cyber subs <domain>", "/cyber cve <keyword>", "/cyber secrets", "/scan <path>", "/audit [path]", "/ports [host]"]),
-        ("Agents & Swarm",   ["/swarm <task> --budget 50k", "/swarm board", "/stop [id]", "/delegate <agent>:<task>"]),
+        ("Agents & Swarm",   ["/agent", "/agent new", "/swarm <task> --budget 50k", "/swarm board", "/stop [id]", "/delegate <agent>:<task>"]),
         ("Context & Memory", ["/context", "/compact [focus]", "/remember <fact>", "/memory", "/recall <query>"]),
         ("Session & Tools",  ["/tool call <name> --args '{...}'", "/tool list", "/checkpoint", "/rollback", "/export-md", "/sessions"]),
         ("Workspace",        ["/changes", "/timeline", "/pulse", "/mimpi-recall", "/pendekar", "/pencak-live", "/search"]),
@@ -1852,16 +1855,29 @@ def _cmd_themes(st: "ReplState") -> str | None:
     return _cmd_skin(st)
 
 
-def _cmd_agents(st: "ReplState") -> str | None:
-    """/agents"""
-    lines = [
-        f"  {C.CYAN}{name}{C.RESET} — {profile.get('description', 'Specialist: ' + ', '.join(profile.get('keywords', [])[:4]))}"
-        for name, profile in AGENT_PROFILES.items()
-    ]
-    lines.append(f"  {C.DIM}Delegate: /delegate <agent>:<task> · Orchestrate: /swarm <task>{C.RESET}")
-    panel("Available Agents", "\n".join(lines))
-
-    return None
+def _cmd_agents(st: "ReplState") -> None:
+    live = st.status_state.get("live")
+    key = "-".join(st.arg.lower().split())
+    if not live:
+        panel("Available agents", "\n".join(f"  {k}  {p['desc']}" for k, p in AGENT_PROFILES.items()))
+        cprint("  Open an interactive session to switch or create chat agents.")
+        return
+    agents = live.chat_agents
+    if key == "list":
+        for slug, spec in agents.profiles.items():
+            marker = " (active)" if slug == agents.current else ""
+            cprint(f"  {slug}{marker}  {spec.description}")
+        return
+    if key in ("", "new", "create"):
+        from jebat_cli_new.agent_picker import choose_agent
+        key = choose_agent(agents, create=bool(key))
+        if not key:
+            return
+    if key not in agents.profiles:
+        cprint("  Unknown agent. Press F4 to choose an agent.")
+        return
+    agents.select(key)
+    live.workspace.record("Agent", agents.label)
 
 
 def _cmd_details(st: "ReplState") -> str | None:
@@ -2060,6 +2076,7 @@ _DISPATCH = {
     '/motion': _cmd_live,
     '/onboard': _cmd_live,
     '/unfinished': _cmd_live,
+    '/agent': _cmd_agents,
     '/agents': _cmd_agents,
     '/apikey': _cmd_apikey,
     '/audit': _cmd_audit,
@@ -2291,7 +2308,6 @@ class _TurnReader:
 
     def _read(self):
         from jebat_cli_new.command_palette import prompt_with_autocomplete
-        from jebat_cli_new.theme import _fit_label
 
         busy = self.busy
         started = time.monotonic()
@@ -2300,9 +2316,7 @@ class _TurnReader:
             queued = len(busy["queued"])
             elapsed = int(time.monotonic() - started)
             hint = f"{queued} queued" if queued else "Enter queue"
-            size = os.get_terminal_size()
-            side = busy["panel"].width(size.columns, size.lines) if busy["panel"] else 0
-            return _fit_label(f" {elapsed}s · {hint} · Ctrl+C cancel · {busy['status']}", size.columns - side - 1)
+            return f"{busy['status']} · {elapsed}s · {hint} · Ctrl+C cancel"
 
         while busy["busy"]:
             try:
@@ -2310,6 +2324,7 @@ class _TurnReader:
                     _all_commands(), prompt="  ❯ ",
                     status_bar=toolbar,
                     busy_flag=busy, queued_buffer=busy["queued"], panel=busy["panel"],
+                    agent_label=busy["agent_label"],
                     arg_completers=busy["completions"], transcript=busy["transcript"],
                 )
             except (EOFError, KeyboardInterrupt):
@@ -2538,7 +2553,6 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
             live.onboard(registry)
         busy["transcript"] = transcript
         from functools import cache
-        from jebat_cli_new.theme import _fit_label
 
         @cache
         def skill_names():
@@ -2574,14 +2588,11 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                         })
                 except Exception:
                     pass
-                # One component, not two: the status line is the prompt's
-                # toolbar, so the prompt and its state never split apart or
-                # repeat the model name.
                 prompt_text = f"  {mode_chip}{mode_color}❯{C.RESET} "
                 # prompt_toolkit renders raw ANSI escapes literally, so the
                 # interactive prompt gets plain text; the input() fallback
                 # keeps the colours.
-                plain_prompt = f"  {mode_icon + ' ' if mode_chip else ''}◉ You  "
+                plain_prompt = "  ◉ You  "
                 if interactive:
                     # Inline /command and @file suggestions while typing.
                     from jebat_cli_new.command_palette import prompt_with_autocomplete
@@ -2597,17 +2608,14 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                             panel.hidden = busy["panel"].hidden
                         status_state.update(tokens=panel.context_tokens, ctx_max=panel.context_limit)
                     status_state["provider"] = cfg.name if cfg else ""
-                    segments = ["mode", "model", "provider", "git", "cost"]
+                    segments = ["model", "provider", "git", "cost"]
                     if not panel or not panel.width(*os.get_terminal_size()):
                         segments.append("ctx")
                     status = _render_status(status_state, segments, sep="·").strip()
                     skill_names.cache_clear()
 
-                    def _toolbar() -> str:
-                        size = os.get_terminal_size()
-                        side = panel.width(size.columns, size.lines) if panel else 0
-                        width = size.columns - side - 1
-                        return _fit_label(status, width - 4)
+                    def save_draft(text):
+                        live.draft = text
 
                     commands = _all_commands()
                     if cfg:
@@ -2618,7 +2626,8 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                     completions = _arg_completers(registry)
                     completions["/skill"] = skill_names
                     completions["/unskill"] = lambda: agent.active_skill_names
-                    busy.update(panel=panel, completions=completions, status=status)
+                    completions["/agent"] = lambda: ["new", *live.chat_agents.profiles]
+                    busy.update(panel=panel, completions=completions, status=status, agent_label=live.chat_agents.label)
                     draft, live.draft = live.draft, ""
                     prompt = prompt_with_autocomplete(
                         commands, prompt=plain_prompt, panel=panel, initial=draft,
@@ -2626,7 +2635,8 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                         actions=live.suggestions(not agent.messages, bool(cfg)),
                         history=[m.content for m in agent.messages[-20:] if m.role == "user"],
                         on_viewer=lambda: _browse_cards(_j._TOOL_LOG),
-                        status_bar=_toolbar,
+                        status_bar=lambda: status, agent_label=live.chat_agents.label,
+                        on_switch=save_draft,
                         arg_completers=completions,
                     ).strip()
                 else:
@@ -2651,11 +2661,12 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
 
         if not prompt:
             continue
-        if live:
+        selecting = prompt.split(maxsplit=1)[0].lower() in ("/agent", "/agents")
+        if live and not selecting:
             live.actions = []
             live.finished = 0
             live.foreground.clear()
-        if interactive and busy["panel"]:
+        if interactive and busy["panel"] and not selecting:
             if not agent.messages and transcript.paused is None:
                 transcript.reset()
             display = "/apikey [hidden]" if prompt.split(maxsplit=1)[0].lower() == "/apikey" else prompt
