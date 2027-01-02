@@ -418,16 +418,6 @@ def test_icon_font_and_toasts(browser, site):
 
 
 @pytest.mark.e2e
-def test_old_preview_url_redirects_home(browser, site):
-    ctx = browser.new_context()
-    page = ctx.new_page()
-    page.goto(site + "landing/")
-    page.wait_for_url(site, timeout=5000)
-    assert page.locator("#hero-title").count() == 1
-    ctx.close()
-
-
-@pytest.mark.e2e
 def test_works_without_javascript(browser, site):
     ctx, page, _ = _open(browser, site, js=False)
     assert page.is_visible("h1")

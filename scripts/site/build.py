@@ -9,7 +9,7 @@ Sources (not deployed):
 
 Output (deployed):
   index.html (homepage, served at /), docs.html (served at /docs), install.html, harness.html,
-  legal/index.html, legal/<slug>.html, landing/index.html (redirect to / for old links)
+  legal/index.html, legal/<slug>.html
 
 Run: python3 scripts/site/build.py
 """
@@ -167,20 +167,20 @@ SHELL = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} | JEBAT</title>
+<title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#101112">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="{ogtype}">
 <meta property="og:site_name" content="JEBAT">
-<meta property="og:title" content="{title} | JEBAT">
+<meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="https://jebat.online/assets/og-jebat.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{title} | JEBAT">
+<meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="https://jebat.online/assets/og-jebat.png">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -206,6 +206,12 @@ SHELL = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+def page_title(title):
+    """Append the brand suffix only when the title does not already name JEBAT."""
+    t = title.strip()
+    return t if "JEBAT" in t.upper() else f"{t} | JEBAT"
 
 
 def ld(obj):
@@ -267,11 +273,6 @@ def build_home():
     # the homepage's own links to its own sections
     html = html.replace('href="#install">Install</a></div>', 'href="#install">Install</a></div>')
     (ROOT / "index.html").write_text(_stamp(html))
-    # old preview URL keeps working
-    (ROOT / "landing" / "index.html").write_text(
-        '<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"><title>JEBAT</title>\n'
-        '<meta name="robots" content="noindex">\n<link rel="canonical" href="https://jebat.online/">\n'
-        '<meta http-equiv="refresh" content="0; url=../">\n</head>\n<body><p><a href="../">JEBAT moved to the home page.</a></p></body></html>\n')
 
 
 def parse_fragment(text):
@@ -313,7 +314,7 @@ def build_doc_page(name):
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
             {"@type": "ListItem", "position": 2, "name": title, "item": url}]}]})
-    html = SHELL.format(title=escape(title), desc=escape(desc), url=url, ogtype="article", P=P, jsonld=jsonld,
+    html = SHELL.format(title=escape(page_title(title)), desc=escape(desc), url=url, ogtype="article", P=P, jsonld=jsonld,
                         tabline=tabline(name, P), tree=tree_html(P, name, outline), crumb=f"/{prefix}",
                         file=f"{prefix}/README.md", content=content, footer=footer(P), chrome=chrome(f"~/jebat/{prefix}/README.md", P))
     (ROOT / out_file).write_text(_stamp(html))
@@ -345,7 +346,7 @@ def build_legal():
                    f'        <h1 id="page-title">{MK.format("#")}{escape(title)}</h1>\n'
                    f'        <p class="meta">Last updated {UPDATED}. Operated by <a href="https://nusabyte.my/">NusaByte IT Solutions</a>.</p>\n'
                    f"{mark_markdown(body)}\n      </div>\n    </article>")
-        html = SHELL.format(title=escape(title), desc=escape(desc), url=url, ogtype="article", P=P, jsonld="",
+        html = SHELL.format(title=escape(page_title(title)), desc=escape(desc), url=url, ogtype="article", P=P, jsonld="",
                             tabline=tabline("legal", P), tree=tree_html(P, f"legal-{slug}", None), crumb="/legal",
                             file=file, content=content, footer=footer(P), chrome=chrome(f"~/jebat/{file}", P))
         (ROOT / "legal" / f"{slug}.html").write_text(_stamp(html))
@@ -402,7 +403,7 @@ def build_changelog():
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
             {"@type": "ListItem", "position": 2, "name": "Changelog", "item": "https://jebat.online/changelog.html"}]}]})
-    html = SHELL.format(title="Changelog", desc=f"What changed in each JEBAT release. Current: v{VERSION}.", url="https://jebat.online/changelog.html",
+    html = SHELL.format(title=escape(page_title("Changelog")), desc=f"What changed in each JEBAT release. Current: v{VERSION}.", url="https://jebat.online/changelog.html",
                         ogtype="article", P=P, jsonld=cl_ld, tabline=tabline("", P), tree=tree_html(P, "changelog", outline), crumb="",
                         file="CHANGELOG.md", content="\n".join(content), footer=footer(P), chrome=chrome("~/jebat/CHANGELOG.md", P))
     (ROOT / "changelog.html").write_text(_stamp(html))
@@ -425,7 +426,7 @@ def build_license():
             {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
             {"@type": "ListItem", "position": 2, "name": "Legal", "item": "https://jebat.online/legal/"},
             {"@type": "ListItem", "position": 3, "name": "MIT licence", "item": "https://jebat.online/legal/license.html"}]}]})
-    html = SHELL.format(title="MIT licence", desc="The MIT licence for the JEBAT source code.", url="https://jebat.online/legal/license.html",
+    html = SHELL.format(title=escape(page_title("MIT licence")), desc="The MIT licence for the JEBAT source code.", url="https://jebat.online/legal/license.html",
                         ogtype="article", P=P, jsonld=li_ld, tabline=tabline("legal", P), tree=tree_html(P, "legal-license", None), crumb="/legal",
                         file="LICENSE", content=body, footer=footer(P), chrome=chrome("~/jebat/LICENSE", P))
     (ROOT / "legal" / "license.html").write_text(_stamp(html))
@@ -499,7 +500,7 @@ def build_about():
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
             {"@type": "ListItem", "position": 2, "name": "About", "item": "https://jebat.online/about.html"}]}]})
-    html = SHELL.format(title="About", desc="What JEBAT is: surfaces, the CLI, and the REPL.", url="https://jebat.online/about.html",
+    html = SHELL.format(title=escape(page_title("About")), desc="What JEBAT is: surfaces, the CLI, and the REPL.", url="https://jebat.online/about.html",
                         ogtype="article", P=P, jsonld=about_ld, tabline=tabline("about.html", P),
                         tree=tree_html(P, "about.html", [("surfaces", "Surfaces"), ("cli", "CLI"), ("repl", "In the REPL")]),
                         crumb="", file="about.html", content=body, footer=footer(P),
@@ -536,6 +537,11 @@ def build_sitemap():
         add(f"https://jebat.online/legal/{slug}.html", f"legal/{slug}.html")
     add("https://jebat.online/legal/", "legal/index.html")
     add("https://jebat.online/legal/license.html", "legal/license.html")
+    for sub in ("vs/claude-code.html", "vs/codex-cli.html", "vs/aider.html",
+                "learn/mcp-approval-gate.html", "learn/hash-chained-audit-log.html",
+                "use/pentest-approval-queue.html"):
+        if (ROOT / sub).exists():
+            add("https://jebat.online/" + sub, sub)
     entries = "\n".join(f"  <url><loc>{escape(loc)}</loc><lastmod>{m}</lastmod></url>" for loc, m in rows)
     out = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "\n</urlset>\n")
@@ -578,6 +584,8 @@ if __name__ == "__main__":
     w = sync_webnv()
     c = build_changelog()
     build_about()
+    import seo_pages
+    seo_n = seo_pages.build()
     sm = build_sitemap()
     build_llms()
-    print("built index.html,", ", ".join(f"{DOC_PAGES[k][0]} ({v} sections)" for k, v in counts.items()), f"{n} legal pages, the licence and the changelog ({c} releases) at v{VERSION}; sitemap {sm} urls; synced {w} theme files into the WebUI")
+    print("built index.html,", ", ".join(f"{DOC_PAGES[k][0]} ({v} sections)" for k, v in counts.items()), f"{n} legal pages, the licence and the changelog ({c} releases) at v{VERSION}; sitemap {sm} urls; {seo_n} seo pages; synced {w} theme files into the WebUI")

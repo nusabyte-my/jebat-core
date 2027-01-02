@@ -61,12 +61,13 @@ def slug(title: str, fallback: str) -> str:
 
 
 def page(title: str, body: str, canonical: str = "", depth: int = 1, file: str = "news/README.md",
-         desc: str = "Security news, exploited CVEs, AI, tools and ideas, refreshed on a schedule and linked to the source.") -> str:
+         desc: str = "Security news, exploited CVEs, AI, tools and ideas, refreshed on a schedule and linked to the source.",
+         jsonld: str = "") -> str:
     """One page in the site shell. [depth] is how many folders below the repo root it lives in:
     1 for news/index.html, 2 for news/<lane>/... ."""
     P = "../" * depth
     return site.SHELL.format(
-        title=esc(title), desc=esc(desc), url=esc(canonical or "https://jebat.online/news/"), ogtype="article", P=P, jsonld="",
+        title=esc(title), desc=esc(desc), url=esc(canonical or "https://jebat.online/news/"), ogtype="article", P=P, jsonld=jsonld,
         tabline=site.tabline("news", P), tree=site.tree_html(P, "news", None), crumb="/" + file.rsplit("/", 1)[0],
         file=esc(file), content=body, footer=site.footer(P), chrome=site.chrome(f"~/jebat/{file}", P),
     ).replace("<title>" + esc(title) + " | JEBAT</title>", "<title>" + esc(title) + "</title>")
@@ -79,6 +80,32 @@ def buf(sid: str, file: str, inner: str, label: str = "") -> str:
 
 def mk(text: str) -> str:
     return f'<span class="mk" aria-hidden="true">{text}</span>'
+
+
+def ld_script(obj: dict) -> str:
+    return '<script type="application/ld+json">\n' + json.dumps(obj, ensure_ascii=False, indent=1) + "\n</script>\n"
+
+
+def collection_ld(feed: dict, lane_filter: str) -> str:
+    """CollectionPage + ItemList for the news index and each lane index (AEO/rich results)."""
+    lanes = [(k, l, feed.get(k) or []) for k, l in LANES if (not lane_filter or k == lane_filter)]
+    url = f"https://jebat.online/news/{lane_filter}/index.html" if lane_filter else "https://jebat.online/news/index.html"
+    name = f"JEBAT news: {dict(LANES).get(lane_filter, lane_filter).lower()}" if lane_filter else "JEBAT news: security, CVEs, AI, tools, ideas"
+    items = []
+    for key, label, its in lanes:
+        for n, it in enumerate(its[:15], 1):
+            if key == "cve":
+                items.append({"@type": "ListItem", "url": f"https://nvd.nist.gov/vuln/detail/{it.get('id','')}",
+                              "name": f"{it.get('id','')} {it.get('product','')} {it.get('name','')}".strip()})
+            else:
+                items.append({"@type": "ListItem", "position": len(items) + 1,
+                              "url": f"https://jebat.online/news/{key}/{item_slug(key, it, n)}.html",
+                              "name": it.get("title", "")})
+    return ld_script({"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "name": name, "url": url, "inLanguage": "en",
+         "isPartOf": {"@type": "WebSite", "name": "JEBAT", "url": "https://jebat.online/"},
+         "dateModified": (feed.get("updated") or "")[:10]},
+        {"@type": "ItemList", "name": name, "url": url, "itemListElement": items[:60]}]})
 
 
 def lens_link(canonical: str) -> str:
@@ -148,7 +175,7 @@ def index_page(feed: dict, lane_filter: str = "") -> str:
         sections.append(buf("empty", f"{folder}/empty.md", "        <p>Nothing in this lane yet.</p>"))
     body = "\n".join(sections)
     canonical = f"https://jebat.online/news/{lane_filter}/index.html" if lane_filter else "https://jebat.online/news/index.html"
-    return page(title, body, canonical, depth=depth, file=f"{folder}/README.md")
+    return page(title, body, canonical, depth=depth, file=f"{folder}/README.md", jsonld=collection_ld(feed, lane_filter))
 
 
 def entry_page(lane: str, label: str, item: dict, n: int) -> str:
@@ -170,9 +197,22 @@ def entry_page(lane: str, label: str, item: dict, n: int) -> str:
                      'The summary is written from the article; read the source before you act on it.</p>')
     parts.append('        <p class="meta"><a href="../index.html">All news</a></p>')
     body = buf("top", f"news/{lane}/{slugged}.md", "\n".join(parts), "top")
+    art_ld = ld_script({"@context": "https://schema.org", "@graph": [
+        {"@type": "NewsArticle", "headline": (item.get("title") or "")[:110],
+         "url": f"https://jebat.online/news/{href}", "inLanguage": "en",
+         "datePublished": item.get("date") or None,
+         "dateModified": (item.get("date") or None),
+         "description": (item.get("summary") or "")[:300],
+         "publisher": {"@type": "Organization", "name": "NusaByte IT Solutions", "url": "https://nusabyte.my/"},
+         "isPartOf": {"@type": "WebSite", "name": "JEBAT", "url": "https://jebat.online/"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
+            {"@type": "ListItem", "position": 2, "name": "News", "item": "https://jebat.online/news/"},
+            {"@type": "ListItem", "position": 3, "name": label, "item": f"https://jebat.online/news/{lane}/"},
+            {"@type": "ListItem", "position": 4, "name": (item.get("title") or "")[:110], "item": f"https://jebat.online/news/{href}"}]}]})
     return page(f'{item.get("title", "JEBAT news")} | JEBAT news', body,
                 f"https://jebat.online/news/{href}", depth=2, file=f"news/{lane}/{slugged}.md",
-                desc=(item.get("summary") or item.get("title") or "")[:155])
+                desc=(item.get("summary") or item.get("title") or "")[:155], jsonld=art_ld)
 
 
 def rss(feed: dict, only: str = "") -> str:

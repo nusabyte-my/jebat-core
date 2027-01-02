@@ -95,15 +95,15 @@ fi
 # The web root is NOT a git checkout — it is a plain static directory that
 # nginx serves. Copy every served page AND mirror assets/ so image changes
 # ship too. Listing only index.html here silently froze docs.html, install.html
-# and PITCH_DECK.html at whatever was uploaded by hand — they drifted for
-# weeks while the rest of the stack moved on.
+# at whatever was uploaded by hand — they drifted for weeks while the rest of
+# the stack moved on.
 # 404.html is deliberately absent: it exists only on the server and is not in
 # the repo, so copying the repo's root HTML must never delete or overwrite it.
 echo "[3/6] Updating site pages + assets..."
-# Every page nginx serves from the repo root. proof, changelog and v3 were
+# Every page nginx serves from the repo root. proof and changelog were
 # missing here, so a push updated them in git and left the live site serving
 # the homepage fallback for those URLs.
-SITE_PAGES="index.html docs.html install.html harness.html proof.html changelog.html about.html v3.html PITCH_DECK.html"
+SITE_PAGES="index.html docs.html install.html harness.html proof.html changelog.html about.html"
 # Any other root .html in the repo must also be shipped; fail loudly rather
 # than silently freezing a page (the failure mode this list once caused).
 for _h in *.html; do
@@ -120,9 +120,8 @@ for page in $SITE_PAGES $SITE_FILES; do
     fi
 done
 # Static page folders that live in the repo. Mirrored with --delete inside each
-# folder only; legal/_src/ (the page sources) is not served. v3/ is the CSS/JS
-# the v3 landing page loads next to its html.
-for dir in legal landing .well-known v3; do
+# folder only; legal/_src/ (the page sources) is not served.
+for dir in legal .well-known vs learn use; do
     if [ -d "$dir" ]; then
         mkdir -p "$WEB_DIR/$dir"
         if command -v rsync &>/dev/null; then
@@ -157,6 +156,15 @@ if [ -d assets ]; then
     fi
     echo "  assets mirrored ($(du -sh "$WEB_DIR/assets" 2>/dev/null | cut -f1))"
 fi
+# 3b. Retire legacy landing variants and orphaned Next.js exports. These pages
+# were never linked from the current site and carried unique canonicals; until
+# removed they served 200 with content the sitemap does not list.
+for _old in PITCH_DECK.html v3.html v3 landing/index.html agent demo dashboard setup enterprise guides; do
+    if [ -e "$WEB_DIR/$_old" ]; then
+        rm -rf "$WEB_DIR/$_old"
+        echo "  retired $_old"
+    fi
+done
 chown -R www-data:www-data "$WEB_DIR" 2>/dev/null || true
 
 # ── 4. Decide propagation target ──────────────────────────────────────────
