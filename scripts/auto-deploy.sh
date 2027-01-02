@@ -100,10 +100,10 @@ fi
 # 404.html is deliberately absent: it exists only on the server and is not in
 # the repo, so copying the repo's root HTML must never delete or overwrite it.
 echo "[3/6] Updating site pages + assets..."
-# Every page nginx serves from the repo root. proof and changelog were
+# Every page nginx serves from the repo root. proof, changelog and v3 were
 # missing here, so a push updated them in git and left the live site serving
 # the homepage fallback for those URLs.
-SITE_PAGES="index.html docs.html install.html harness.html proof.html changelog.html about.html"
+SITE_PAGES="index.html docs.html install.html harness.html proof.html changelog.html about.html v3.html PITCH_DECK.html"
 # Any other root .html in the repo must also be shipped; fail loudly rather
 # than silently freezing a page (the failure mode this list once caused).
 for _h in *.html; do
@@ -125,8 +125,9 @@ if [ -f ".well-known/indexnow-key.txt" ]; then
     cp .well-known/indexnow-key.txt "$WEB_DIR/$_ik.txt" && echo "  indexnow key $_ik.txt"
 fi
 # Static page folders that live in the repo. Mirrored with --delete inside each
-# folder only; legal/_src/ (the page sources) is not served.
-for dir in legal .well-known vs learn use; do
+# folder only; legal/_src/ (the page sources) is not served. v3/ is the CSS/JS
+# the v3 landing page loads next to its html. vs/, learn/, use/ are content pages.
+for dir in legal landing .well-known v3 vs learn use; do
     if [ -d "$dir" ]; then
         mkdir -p "$WEB_DIR/$dir"
         if command -v rsync &>/dev/null; then

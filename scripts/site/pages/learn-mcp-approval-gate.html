@@ -1,0 +1,23 @@
+h1: MCP approval gate: how it works and why it stops
+description: How the JEBAT MCP approval gate classifies every tool call as auto, confirm, or dangerous, and returns approval_required for risky calls instead of guessing.
+keywords: mcp approval gate, human-in-the-loop mcp, agent tool approval, mcp security
+<!-- groups: call-path=steps ; content-based-classification=shell ; try-it=try -->
+<p class="lead">An approval gate sits between an agent and the tools it can call. Before a call runs, it decides whether the call is safe, needs a person, or is dangerous. This page explains the mechanism in JEBAT and why an MCP server should stop rather than guess.</p>
+<section id="steps" data-file="learn/mcp-approval-gate/steps.md">
+<h2>The path of a tool call.</h2>
+<ol class="flow">
+<li class="step"><p class="cw-title">Request</p><p>A client sends JSON-RPC <code>tools/call</code> over stdio or Streamable HTTP.</p></li>
+<li class="step"><p class="cw-title">Allowlist</p><p><code>JEBAT_MCP_TOOLS_ALLOW</code> and <code>JEBAT_MCP_TOOL_PACKS</code> narrow the registry. A tool outside them answers <code>Tool not found</code>.</p></li>
+<li class="step"><p class="cw-title">Tier</p><p>Each tool declares auto, confirm or dangerous. Over MCP, only auto runs.</p></li>
+<li class="step"><p class="cw-title">Approval stop</p><p>A confirm or dangerous call returns <code>approval_required</code> with the exact arguments and does not run. Run it from the JEBAT CLI, which asks you first.</p></li>
+<li class="step"><p class="cw-title">Deadline</p><p>30 s by default (600 s for agent, SQL and pentest tools). A timeout stops the wait; it does not kill a process already started.</p></li>
+</ol>
+</section>
+<section id="shell" data-file="learn/mcp-approval-gate/shell.md">
+<h2>Why classification is by content.</h2>
+<p>A tool called <code>run</code> and a tool called <code>shell</code> can run the same command. JEBAT classifies the command text: patterns like <code>rm -rf /</code>, <code>mkfs.</code> and <code>curl ... | bash</code> are dangerous; the substrings <code>rm</code>, <code>dd</code>, <code>chmod</code>, <code>sudo</code>, <code>mkfs</code> mark confirm. The match is a plain substring, so <code>npm run format</code> asks too.</p>
+</section>
+<section id="try" data-file="learn/mcp-approval-gate/try.md">
+<h2>Try it on the landing page.</h2>
+<p>The gate console on <a href="../../#gate">the home page</a> runs the same rules in your browser; nothing is sent anywhere. The source is <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/tools/__init__.py">jebat/tools/__init__.py</a> and <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/core/agent_loop.py">jebat/core/agent_loop.py</a>.</p>
+</section>

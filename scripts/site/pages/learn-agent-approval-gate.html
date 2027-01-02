@@ -1,0 +1,45 @@
+h1: Self-hosted AI agent with approval gate: human-in-the-loop by default
+description: JEBAT is a self-hosted agent runtime that classifies every tool call before it runs — auto, confirm, or dangerous. Risky calls wait for a person; unattended, they are refused. Built-in hash-chained ledger verifies every run.
+keywords: self-hosted ai agent approval gate, human-in-the-loop agent, agent tool call gate, self-hosted agent runtime, ai agent governance
+<!-- groups: what-is-it=what ; how-gate-works=gate ; ledger=ledger ; mcp-server=mcp ; try-it=try ; get-started=start -->
+<p class="lead">Most AI agents run tools the moment the model suggests them. JEBAT inserts a gate: every tool call is classified by its content before it runs. Safe calls proceed; risky ones wait for a person; with nobody there, they are refused. Harness runs are recorded in a hash-chained ledger you can verify.</p>
+<section id="what" data-file="learn/agent-approval-gate/what.md">
+<h2>What this is.</h2>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span>A self-hosted agent loop: runs on your machine, your models (Ollama, llama.cpp, or any API key).</li>
+<li><span class="mk" aria-hidden="true">-</span>A content-based gate: <code>curl ... | bash</code>, <code>sudo rm</code>, <code>rm -rf /</code> are dangerous; <code>rm</code>, <code>dd</code>, <code>chmod</code>, <code>sudo</code>, <code>mkfs</code> mark confirm.</li>
+<li><span class="mk" aria-hidden="true">-</span>An audit trail: every harness run appends a SHA-256 record chained to the previous one. <code>harness verify</code> detects any edit.</li>
+<li><span class="mk" aria-hidden="true">-</span>An MCP server: your IDE calls JEBAT tools; confirm/dangerous tools return <code>approval_required</code> over MCP.</li>
+</ul>
+</section>
+<section id="gate" data-file="learn/agent-approval-gate/gate.md">
+<h2>How the gate works.</h2>
+<ol class="flow">
+<li class="step"><p class="cw-title">Model proposes a call</p><p>The agent outputs a tool call with arguments.</p></li>
+<li class="step"><p class="cw-title">Classify</p><p>JEBAT matches the call's text against patterns. Tier = auto | confirm | dangerous.</p></li>
+<li class="step"><p class="cw-title">Auto runs</p><p>Read, list, search, edit — anything not matching a confirm/dangerous pattern runs immediately.</p></li>
+<li class="step"><p class="cw-title">Confirm / dangerous waits</p><p>The call is recorded in the approval inbox. A person clicks Allow or Deny in the WebUI, or runs <code>jebat cyber pend</code> / <code>jebat harness pend</code>.</p></li>
+<li class="step"><p class="cw-title">Unattended = refused</p><p>Default deadline 30 s (600 s for agent/SQL/pentest). Timeout returns <code>approval_timeout</code>; the call never ran.</p></li>
+</ol>
+</section>
+<section id="ledger" data-file="learn/agent-approval-gate/ledger.md">
+<h2>Hash-chained ledger.</h2>
+<p>Each harness record carries SHA-256(input) + SHA-256(output) + previous_hash. The chain is append-only; <code>harness verify</code> walks it and reports the first broken index. The code is <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/harness/ledger.py">jebat/harness/ledger.py</a>.</p>
+</section>
+<section id="mcp" data-file="learn/agent-approval-gate/mcp.md">
+<h2>MCP server with approval.</h2>
+<p>Set <code>JEBAT_MCP_TOOLS_ALLOW</code> to narrow the 169 built-in tools. Over MCP, only auto tools run; confirm/dangerous return <code>approval_required</code> with the exact arguments. Your IDE shows the prompt; the user decides. Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/mcp/server.py">jebat/mcp/server.py</a>.</p>
+</section>
+<section id="try" data-file="learn/agent-approval-gate/try.md">
+<h2>Try the gate in your browser.</h2>
+<p>The gate console on <a href="../../#gate">the home page</a> runs the same classification rules locally; no network requests. Type a command and see its tier instantly.</p>
+</section>
+<section id="start" data-file="learn/agent-approval-gate/start.md">
+<h2>Get started.</h2>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span><a href="../../install.html">Install JEBAT</a> — one command, guided setup.</li>
+<li><span class="mk" aria-hidden="true">-</span><a href="../../proof.html">Proof: how JEBAT works</a> — the tool-call pipeline with recorded output only.</li>
+<li><span class="mk" aria-hidden="true">-</span><a href="../../harness.html">The harness</a> — governed autonomy loop, seven roles, machine-verifiable gates.</li>
+<li><span class="mk" aria-hidden="true">-</span><a href="../mcp-approval-gate.html">MCP approval gate deep dive</a> — the JSON-RPC flow.</li>
+</ul>
+</section>

@@ -25,7 +25,7 @@ PAGES = ROOT / "scripts" / "site" / "pages"
 UPDATED = "22 December 2026"
 UPDATED_DATE = "2027-01-01"
 # one version for the whole site, read from the package itself
-VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)
+VERSION = re.search(r'^version = "([^\"]+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)
 
 
 def _stamp(html: str) -> str:
@@ -85,6 +85,49 @@ DOC_PAGES = {
               "The tool-call pipeline, a project audit, the features, memory, routing and deployment options, with recorded output only.", "proof"),
 }
 
+# Content pages (vs, learn, use) — use the tabline with version badge + Install button,
+# and the footer with "Compare & learn" section.
+CONTENT_PAGES = {
+    # VS pages
+    "vs-claude-code": ("vs/claude-code.html", "https://jebat.online/vs/claude-code.html",
+                        "Claude Code alternative: self-hosted agent with approval gate",
+                        "Self-hosted agent alternative to Claude Code with a tool-call approval gate, hash-chained harness ledger, and any model provider.",
+                        "vs", "Claude Code alternative: self-hosted agent with approval gate",
+                        "2026-12-14", "Shaidan Shaari"),
+    "vs-codex-cli": ("vs/codex-cli.html", "https://jebat.online/vs/codex-cli.html",
+                      "Codex CLI alternative: self-hosted agent with approval gate",
+                      "Self-hosted agent alternative to OpenAI Codex CLI with a content-based tool-call gate, hash-chained ledger, and your choice of provider.",
+                      "vs", "Codex CLI alternative: self-hosted agent with approval gate",
+                      "2026-12-14", "Shaidan Shaari"),
+    "vs-aider": ("vs/aider.html", "https://jebat.online/vs/aider.html",
+                  "Aider alternative: self-hosted agent with tool-call gate",
+                  "Self-hosted agent alternative to Aider with a content-based tool-call approval gate, hash-chained audit ledger, and MCP server mode.",
+                  "vs", "Aider alternative: self-hosted agent with tool-call gate",
+                  "2026-12-14", "Shaidan Shaari"),
+    # Learn pages
+    "learn-mcp-approval-gate": ("learn/mcp-approval-gate.html", "https://jebat.online/learn/mcp-approval-gate.html",
+                                 "MCP approval gate: how it works and why it stops",
+                                 "How the JEBAT MCP approval gate classifies every tool call as auto, confirm, or dangerous, and returns approval_required for risky calls instead of guessing.",
+                                 "learn", "MCP approval gate: how it works and why it stops",
+                                 "2026-12-14", "Shaidan Shaari"),
+    "learn-hash-chained-audit-log": ("learn/hash-chained-audit-log.html", "https://jebat.online/learn/hash-chained-audit-log.html",
+                                      "Hash-chained audit log for AI agents: verify, don't trust",
+                                      "How JEBAT's hash-chained ledger records every harness run with SHA-256 hashes, and how verify detects any tampering.",
+                                      "learn", "Hash-chained audit log for AI agents: verify, don't trust",
+                                      "2026-12-14", "Shaidan Shaari"),
+    "learn-agent-approval-gate": ("learn/agent-approval-gate.html", "https://jebat.online/learn/agent-approval-gate.html",
+                                   "Self-hosted AI agent with approval gate: human-in-the-loop by default",
+                                   "JEBAT is a self-hosted agent runtime that classifies every tool call before it runs — auto, confirm, or dangerous. Risky calls wait for a person; unattended, they are refused. Built-in hash-chained ledger verifies every run.",
+                                   "learn", "Self-hosted AI agent with approval gate: human-in-the-loop by default",
+                                   "2027-01-02", "Shaidan Shaari"),
+    # Use pages
+    "use-pentest-approval-queue": ("use/pentest-approval-queue.html", "https://jebat.online/use/pentest-approval-queue.html",
+                                    "Pentest approval queue: dual-use tools gated by confirm",
+                                    "JEBAT's cyber menu puts pentest tools behind one confirm gate and approval inbox, so security actions wait for a person instead of running on a guess.",
+                                    "use", "Pentest approval queue: dual-use tools gated by confirm",
+                                    "2026-12-14", "Shaidan Shaari"),
+}
+
 
 # ---------------------------------------------------------------- partials
 def partial(name, **kw):
@@ -110,6 +153,36 @@ def chrome(file, P):
 
 def footer(P):
     return partial("footer", prefix=P, VERSION=VERSION)
+
+
+# ---------------------------------------------------------------- content page partials (vs, learn, use)
+def tabline_content(P):
+    """Tabline for vs/learn/use pages: includes version badge and Install button."""
+    rows = []
+    for i, (key, label, href, icon) in enumerate(BUFFERS, 1):
+        url = href if href.startswith("http") else P + href if href else (P or "./")
+        rows.append(f'      <li><a href="{url}"><span class="bufnr" aria-hidden="true">{i}</span>{ic(icon)}{label}</a></li>')
+    return partial("tabline", P=P, buffers="\n".join(rows), VERSION=VERSION)
+
+
+def footer_content(P):
+    """Footer for vs/learn/use pages: includes Compare & learn section."""
+    compare_links = [
+        ("../vs/claude-code.html", "vs Claude Code"),
+        ("../vs/codex-cli.html", "vs Codex CLI"),
+        ("../vs/aider.html", "vs Aider"),
+        ("../learn/mcp-approval-gate.html", "MCP approval gate"),
+        ("../learn/hash-chained-audit-log.html", "Hash-chained audit log"),
+        ("../use/pentest-approval-queue.html", "Pentest approval queue"),
+    ]
+    compare_html = "\n".join(f'              <li><a href="{href}">{escape(label)}</a></li>' for href, label in compare_links)
+    foot = (PARTIALS / "footer.html").read_text()
+    # Replace the Legal section with Compare & learn + Legal + NusaByte
+    foot = foot.replace(
+        '          <details class="foot-group" open>\n            <summary class="foot-h">Legal</summary>',
+        f'          <details class="foot-group" open>\n            <summary class="foot-h">Compare &amp; learn</summary>\n            <ul class="foot-links">\n{compare_html}\n            </ul>\n          </details>\n          <details class="foot-group" open>\n            <summary class="foot-h">Legal</summary>'
+    )
+    return foot.replace("{prefix}", P).replace("{VERSION}", VERSION)
 
 
 # ---------------------------------------------------------------- markdown markers
@@ -273,10 +346,22 @@ def build_home():
     # the homepage's own links to its own sections
     html = html.replace('href="#install">Install</a></div>', 'href="#install">Install</a></div>')
     (ROOT / "index.html").write_text(_stamp(html))
+    # old preview URL keeps working
+    (ROOT / "landing" / "index.html").write_text(
+        '<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"><title>JEBAT</title>\n'
+        '<meta name="robots" content="noindex">\n<link rel="canonical" href="https://jebat.online/">\n'
+        '<meta http-equiv="refresh" content="0; url=../">\n</head>\n<body><p><a href="../">JEBAT moved to the home page.</a></p></body></html>\n')
 
 
 def parse_fragment(text):
-    head = dict(re.findall(r"(\w+): ([^|>]+?)\s*(?:\||-->)", text.split("\n", 1)[0]))
+    # Read all head lines (key: value) until a non-matching line
+    head = {}
+    for line in text.split("\n"):
+        m = re.match(r"^(\w+):\s*(.+)$", line)
+        if m:
+            head[m.group(1)] = m.group(2).strip()
+        else:
+            break
     groups = []
     gm = re.search(r"<!-- groups: (.*?) -->", text)
     if gm:
@@ -309,6 +394,7 @@ def build_doc_page(name):
                + body_html)
     jsonld = ld({"@context": "https://schema.org", "@graph": [
         {"@type": "TechArticle", "headline": h1, "url": url, "inLanguage": "en", "dateModified": "2026-12-14",
+         "author": {"@type": "Person", "name": "Shaidan Shaari"},
          "about": {"@type": "SoftwareApplication", "name": "JEBAT", "softwareVersion": VERSION},
          "publisher": {"@type": "Organization", "name": "NusaByte IT Solutions", "url": "https://nusabyte.my/"}},
         {"@type": "BreadcrumbList", "itemListElement": [
@@ -317,6 +403,45 @@ def build_doc_page(name):
     html = SHELL.format(title=escape(page_title(title)), desc=escape(desc), url=url, ogtype="article", P=P, jsonld=jsonld,
                         tabline=tabline(name, P), tree=tree_html(P, name, outline), crumb=f"/{prefix}",
                         file=f"{prefix}/README.md", content=content, footer=footer(P), chrome=chrome(f"~/jebat/{prefix}/README.md", P))
+    (ROOT / out_file).write_text(_stamp(html))
+    return len(secs)
+
+
+def build_content_page(name):
+    out_file, url, title, desc, prefix, h1_override, date_modified, author = CONTENT_PAGES[name]
+    head, groups, body = parse_fragment((PAGES / f"{name}.html").read_text().replace("{VERSION}", VERSION))
+    P = ".."
+    h1 = head.get("h1", h1_override).strip()
+    # split intro (before the first section) from sections
+    first = body.find("<section")
+    intro, rest = body[:first], body[first:]
+    secs = re.findall(r'<section id="([^"]+)" data-file="[^"]+">\n<h2>(.*?)</h2>', rest)
+    label = {sid: re.sub(r"[.]$", "", re.sub(r"<[^>]+>", "", t)) for sid, t in secs}
+    if groups:
+        outline = [(g, [(sid, label.get(sid, sid)) for sid in ids if sid in label]) for g, ids in groups]
+    else:
+        outline = [(None, [(sid, label[sid]) for sid, _ in secs])]
+    body_html = sections_to_buffers(tables(callouts(fence(mark_markdown(rest)))))
+    intro_html = tables(callouts(fence(mark_markdown(intro.strip()))))
+    content = (f'    <section class="buf" id="top" data-file="{prefix}/{name.replace("-", "/")}.md" aria-labelledby="page-title">\n'
+               f'      <div class="md">\n        <h1 id="page-title">{MK.format("#")}{escape(h1)}</h1>\n{intro_html}\n'
+               f'        <p class="meta">JEBAT {VERSION}. Press <kbd>/</kbd> to find a section, or use the file tree.</p>\n      </div>\n    </section>\n'
+               + body_html)
+    jsonld = ld({"@context": "https://schema.org", "@graph": [
+        {"@type": "Article", "headline": h1, "url": url, "inLanguage": "en", "dateModified": date_modified,
+         "author": {"@type": "Person", "name": author},
+         "keywords": head.get("keywords", ""),
+         "about": {"@type": "SoftwareApplication", "name": "JEBAT", "softwareVersion": VERSION},
+         "publisher": {"@type": "Organization", "name": "NusaByte IT Solutions", "url": "https://nusabyte.my/"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
+            {"@type": "ListItem", "position": 2, "name": prefix, "item": f"https://jebat.online/{prefix}/"},
+            {"@type": "ListItem", "position": 3, "name": h1, "item": url}]}]})
+    html = SHELL.format(title=escape(title), desc=escape(desc), url=url, ogtype="article", P=P, jsonld=jsonld,
+                        tabline=tabline_content(P), tree=tree_html(P, name, outline), crumb=f"/{prefix}",
+                        file=f"{prefix}/{name.replace('-', '/')}.md", content=content, footer=footer_content(P),
+                        chrome=chrome(f"~/jebat/{prefix}/{name.replace('-', '/')}.md", P))
+    (ROOT / out_file).parent.mkdir(parents=True, exist_ok=True)
     (ROOT / out_file).write_text(_stamp(html))
     return len(secs)
 
@@ -369,8 +494,12 @@ def changelog_sections(md):
         if line.startswith("## "):
             if cur: out.append(cur)
             title = line[3:].strip()
-            sid = "v" + re.sub(r"[^0-9.]", "", title.split(" ")[0]).replace(".", "-")
-            cur = {"id": sid, "title": title, "body": []}
+            # Extract version and date: "9.4.0 (2027-01-01)"
+            version_match = re.match(r"^([0-9.]+)\s*\(([^)]+)\)", title)
+            version = version_match.group(1) if version_match else title.split(" ")[0]
+            date = version_match.group(2) if version_match else ""
+            sid = "v" + re.sub(r"[^0-9.]", "", version).replace(".", "-")
+            cur = {"id": sid, "title": title, "version": version, "date": date, "body": []}
         elif cur is None:
             if line.startswith("# ") or not line.strip():
                 continue
@@ -397,16 +526,19 @@ def build_changelog():
         inner = f'<h2 id="{r["id"]}-title">{r["title"]}</h2>\n' + "\n".join(r["body"])
         content.append(sections_to_buffers(mark_markdown(f'<section id="{r["id"]}" data-file="CHANGELOG/{r["id"]}.md">\n{inner}\n</section>')))
     outline = [(None, [(r["id"], r["title"]) for r in rels])]
-    cl_ld = ld({"@context": "https://schema.org", "@graph": [
-        {"@type": "CollectionPage", "name": "JEBAT changelog", "url": "https://jebat.online/changelog.html", "inLanguage": "en",
-         "about": {"@type": "SoftwareApplication", "name": "JEBAT", "softwareVersion": VERSION, "applicationCategory": "DeveloperApplication"}},
-        {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
-            {"@type": "ListItem", "position": 2, "name": "Changelog", "item": "https://jebat.online/changelog.html"}]}]})
-    html = SHELL.format(title=escape(page_title("Changelog")), desc=f"What changed in each JEBAT release. Current: v{VERSION}.", url="https://jebat.online/changelog.html",
-                        ogtype="article", P=P, jsonld=cl_ld, tabline=tabline("", P), tree=tree_html(P, "changelog", outline), crumb="",
-                        file="CHANGELOG.md", content="\n".join(content), footer=footer(P), chrome=chrome("~/jebat/CHANGELOG.md", P))
-    (ROOT / "changelog.html").write_text(_stamp(html))
+    # JSON-LD for CollectionPage with release dates
+    has_dates = [r for r in rels if r["date"]]
+    if has_dates:
+        jsonld = ld({"@context": "https://schema.org", "@graph": [
+            {"@type": "CollectionPage", "name": "JEBAT Changelog", "url": "https://jebat.online/changelog.html",
+             "description": f"What changed in each JEBAT release. Current: v{VERSION}.",
+             "hasPart": [{"@type": "SoftwareVersion", "name": f"v{r['version']}", "datePublished": r["date"],
+                          "url": f"https://jebat.online/changelog.html#{r['id']}"} for r in has_dates]},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
+                {"@type": "ListItem", "position": 2, "name": "Changelog", "item": "https://jebat.online/changelog.html"}]}]})
+    else:
+        jsonld = ""
     # changelog RSS: a dated signal for RSS readers and answer engines
     def rfc(date_s):
         m = re.match(r"(\d{4})-(\d{2})-(\d{2})", date_s or "")
@@ -428,6 +560,10 @@ def build_changelog():
            '<description>What changed in each JEBAT release.</description>'
            + "\n".join(items_xml) + "\n</channel></rss>\n")
     (ROOT / "changelog.xml").write_text(rss)
+    html = SHELL.format(title="Changelog", desc=f"What changed in each JEBAT release. Current: v{VERSION}.", url="https://jebat.online/changelog.html",
+                        ogtype="article", P=P, jsonld=jsonld, tabline=tabline("", P), tree=tree_html(P, "changelog", outline), crumb="",
+                        file="CHANGELOG.md", content="\n".join(content), footer=footer(P), chrome=chrome("~/jebat/CHANGELOG.md", P))
+    (ROOT / "changelog.html").write_text(_stamp(html))
     return len(rels)
 
 
@@ -624,6 +760,7 @@ def build_llms():
 if __name__ == "__main__":
     build_home()
     counts = {n: build_doc_page(n) for n in DOC_PAGES}
+    content_counts = {n: build_content_page(n) for n in CONTENT_PAGES}
     n = build_legal()
     build_license()
     w = sync_webnv()
@@ -634,3 +771,4 @@ if __name__ == "__main__":
     sm = build_sitemap()
     build_llms()
     print("built index.html,", ", ".join(f"{DOC_PAGES[k][0]} ({v} sections)" for k, v in counts.items()), f"{n} legal pages, the licence and the changelog ({c} releases) at v{VERSION}; sitemap {sm} urls; {seo_n} seo pages; synced {w} theme files into the WebUI")
+    print("content pages:", ", ".join(f"{CONTENT_PAGES[k][0]} ({v} sections)" for k, v in content_counts.items()))

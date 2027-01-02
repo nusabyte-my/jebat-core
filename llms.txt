@@ -43,10 +43,21 @@ Feed updated 2027-01-02T04:09:15+00:00. Full list: https://jebat.online/news/
 - [Install guide](https://jebat.online/install.html): installer options, IDE and MCP setup
 - [Harness](https://jebat.online/harness.html): the governed autonomy loop, gates and evidence
 - [Proof](https://jebat.online/proof.html): the MCP tool-call path, orchestration, workbench and retrieval, checked against the source
+<<<<<<< HEAD
 - [Changelog](https://jebat.online/changelog.html): what changed in each release ([RSS](https://jebat.online/changelog.xml))
 - [About](https://jebat.online/about.html): surfaces, CLI and REPL
 - [News sitemap](https://jebat.online/news/sitemap.xml): every generated news page, with real lastmod
 - [Setup guides](https://jebat.online/guides/): IDE integration, models, channels, migration
+
+## Compare & learn
+
+- [Claude Code alternative](https://jebat.online/vs/claude-code.html): self-hosted agent with approval gate
+- [Codex CLI alternative](https://jebat.online/vs/codex-cli.html): self-hosted agent with approval gate
+- [Aider alternative](https://jebat.online/vs/aider.html): self-hosted agent with tool-call gate
+- [MCP approval gate](https://jebat.online/learn/mcp-approval-gate.html): how it works and why it stops
+- [Hash-chained audit log](https://jebat.online/learn/hash-chained-audit-log.html): verify, don't trust
+- [Agent approval gate](https://jebat.online/learn/agent-approval-gate.html): self-hosted AI agent with human-in-the-loop
+- [Pentest approval queue](https://jebat.online/use/pentest-approval-queue.html): dual-use tools gated by confirm
 
 ## Source
 
