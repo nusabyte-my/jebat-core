@@ -14,11 +14,25 @@ JEBAT is a self-hosted agent workstation: it runs the labs' real agent CLIs (Cla
 
 ## What's new in 9.4 (2027-01-02)
 
+**SEO / GTM** — Seven new Compare & Learn pages targeting long-tail queries where JEBAT wins: alternatives to Claude Code, Codex CLI, and Aider; deep-dives on the MCP approval gate, hash-chained audit log, agent approval gate (head term), and pentest approval queue. JSON-LD now includes `author` + `keywords` on all Article pages; changelog is a `CollectionPage` with `SoftwareVersion` + `datePublished`. `llms.txt` and `sitemap.xml` updated. npm `@nusabyte/jebat@9.4.0` published.
+
 **SEO/AEO/GEO layer** — `sitemap.xml` is generated at build time with real `lastmod` (25 URLs incl. `about`, legal, news lanes), `robots.txt` declares both sitemaps and allows 17 AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, Applebot, …), JSON-LD on every page: home `WebSite` + `Organization` + `SoftwareApplication` (featureList ×10, keywords, offers) + 2× `HowTo` (install, Tailscale pairing) + `FAQPage`; `TechArticle`/`AboutPage`/`CollectionPage`/`WebPage` + `BreadcrumbList`; `/news/` index + lanes get `CollectionPage` + `ItemList`, entries get `NewsArticle`. Six long-tail pages: `/vs/claude-code`, `/vs/codex-cli`, `/vs/aider`, `/learn/mcp-approval-gate`, `/learn/hash-chained-audit-log`, `/use/pentest-approval-queue`. `llms.txt` is version-stamped by the build.
 
 **Landing** — Twitter card completed, font `swap` + preload, tour rows get copy-per-row + "Open in WebUI" links, outcome lines on each tour panel, static intel fallback (`noscript`), gate REPL key hint, FAQ source/start entries, `aria-current` only on the active tree link. Legacy landing variants retired (`PITCH_DECK.html`, `v3.html`, `/landing/`) with 301s to `/`.
 
 **npm launcher** — `@nusabyte/jebat` 9.4.0 (was 9.0.0 on the registry): installs the matching `v9.4.0` tag (falls back to `main`), `npx @nusabyte/jebat menu|studio|cyber|vault` delegates to the 9.4 CLI, `jebat vault new <name>` per-user vault.
+
+## Compare & Learn
+
+| Page | Target Query | Why it matters |
+|---|---|---|
+| [Claude Code alternative](https://jebat.online/vs/claude-code.html) | `claude code alternative self-hosted` | Self-hosted agent with approval gate & hash-chained ledger |
+| [Codex CLI alternative](https://jebat.online/vs/codex-cli.html) | `codex cli alternative self-hosted` | Your provider, content-based gate, swarm |
+| [Aider alternative](https://jebat.online/vs/aider.html) | `aider alternative approval gate` | Tool-call gate, evidence ledger, MCP server mode |
+| [MCP approval gate](https://jebat.online/learn/mcp-approval-gate.html) | `mcp approval gate human in the loop` | How the gate classifies & stops risky calls |
+| [Hash-chained audit log](https://jebat.online/learn/hash-chained-audit-log.html) | `hash chained audit log ai agent` | Verify, don't trust — SHA-256 chain for harness runs |
+| [Agent approval gate](https://jebat.online/learn/agent-approval-gate.html) | `self hosted ai agent approval gate` | **Head-term page** — human-in-the-loop by default |
+| [Pentest approval queue](https://jebat.online/use/pentest-approval-queue.html) | `pentest tools approval queue` | Dual-use cyber tools gated by confirm |
 
 ## What's new in 9.3 (2027-01-01)
 

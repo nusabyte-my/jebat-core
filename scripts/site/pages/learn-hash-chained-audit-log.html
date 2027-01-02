@@ -1,0 +1,17 @@
+h1: Hash-chained audit log for AI agents: verify, don't trust
+description: How JEBAT's hash-chained ledger records every harness run with SHA-256 hashes, and how verify detects any tampering.
+keywords: hash-chained audit log, ai agent audit trail, harness verify, sha256 ledger
+<!-- groups: what-a-record-holds=record ; verify-dont-trust=verify -->
+<p class="lead">A hash-chained ledger is an append-only list of records where each record carries the hash of the one before it. Edit any line and the chain no longer verifies. JEBAT uses one for harness runs.</p>
+<section id="record" data-file="learn/hash-chained-audit-log/record.md">
+<h2>What a record holds.</h2>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span>SHA-256 of the input and of the output.</li>
+<li><span class="mk" aria-hidden="true">-</span>The hash of the record before it.</li>
+<li><span class="mk" aria-hidden="true">-</span>The role and the step that acted.</li>
+</ul>
+</section>
+<section id="verify" data-file="learn/hash-chained-audit-log/verify.md">
+<h2>Verify, don't trust.</h2>
+<p><code>harness verify</code> walks the chain and reports the index where it breaks; <code>trace</code> shows the lineage of a run. The code is <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/harness/ledger.py">jebat/harness/ledger.py</a>. The landing page's ledger demo runs the same check in your browser.</p>
+</section>

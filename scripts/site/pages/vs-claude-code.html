@@ -1,0 +1,27 @@
+h1: Claude Code alternative: self-hosted agent with approval gate
+description: Self-hosted agent alternative to Claude Code with a tool-call approval gate, hash-chained harness ledger, and any model provider.
+keywords: claude code alternative, self-hosted claude code, agent approval gate
+<!-- groups: what-both-do=overlap ; where-jebat-differs=difference ; which-to-choose=choose -->
+<p class="lead">Claude Code is Anthropic's agent CLI for your terminal. JEBAT is a self-hosted agent runtime: it classifies every tool call before it runs, asks a person for risky ones, and records harness runs in a hash-chained ledger. The two are not the same product; this page is about where they overlap and where they differ.</p>
+<section id="overlap" data-file="vs/claude-code/overlap.md">
+<h2>What both do.</h2>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span>A terminal agent that reads, edits and runs code with your permissions.</li>
+<li><span class="mk" aria-hidden="true">-</span>MCP tool use: both speak the Model Context Protocol.</li>
+<li><span class="mk" aria-hidden="true">-</span>An approval step for risky actions (Claude Code's permission prompts, JEBAT's gate).</li>
+</ul>
+</section>
+<section id="difference" data-file="vs/claude-code/difference.md">
+<h2>Where JEBAT differs.</h2>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span><strong>Self-hosted loop.</strong> The agent loop runs on your machine against any provider you configure — a local llama.cpp or Ollama endpoint, or your own API key.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Gate before the call.</strong> Every shell command is classified by content, not by the tool name: <code>curl ... | bash</code>, <code>sudo rm</code>, <code>rm -rf /</code> are dangerous; <code>rm</code>, <code>dd</code>, <code>chmod</code>, <code>sudo</code>, <code>mkfs</code> mark confirm. With nobody at the prompt, the call is refused.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Hash-chained ledger.</strong> Harness runs record SHA-256 hashes of input and output plus the previous record's hash, so <code>verify</code> reports where a chain was edited.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>MCP server allowlist.</strong> JEBAT can be the MCP server your IDE calls: <code>JEBAT_MCP_TOOLS_ALLOW</code> narrows 169 tools, and confirm/dangerous tools answer <code>approval_required</code> over MCP.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Parallel swarm.</strong> <code>/swarm "a; b; c" --budget 50k</code> runs independent subtasks as background jobs with a live board and a token budget.</li>
+</ul>
+</section>
+<section id="choose" data-file="vs/claude-code/choose.md">
+<h2>Which to choose.</h2>
+<p>If you want a polished terminal agent backed by Anthropic's models, use Claude Code. If you want the loop on your own hardware with a visible gate and a verifiable ledger — or you want to put a governed MCP server in front of the agent you already use — start with JEBAT: <a href="../../install.html">install</a>, or read <a href="../../proof.html">proof</a> for the tool-call path.</p>
+</section>

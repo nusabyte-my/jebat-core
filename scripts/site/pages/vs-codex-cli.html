@@ -1,0 +1,27 @@
+h1: Codex CLI alternative: self-hosted agent with approval gate
+description: Self-hosted agent alternative to OpenAI Codex CLI with a content-based tool-call gate, hash-chained ledger, and your choice of provider.
+keywords: codex cli alternative, self-hosted codex cli, agent approval gate
+<!-- groups: what-both-do=overlap ; where-jebat-differs=difference ; which-to-choose=choose -->
+<p class="lead">Codex CLI is OpenAI's terminal coding agent. JEBAT is a self-hosted agent runtime with the same terminal loop, plus a gate that classifies every tool call before it runs and a ledger that records what happened. This page lists the differences that matter for governance.</p>
+<section id="overlap" data-file="vs/codex-cli/overlap.md">
+<h2>What both do.</h2>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span>Run in the terminal next to your repository.</li>
+<li><span class="mk" aria-hidden="true">-</span>Read and write files, run commands, call tools.</li>
+<li><span class="mk" aria-hidden="true">-</span>Speak MCP in both directions.</li>
+</ul>
+</section>
+<section id="difference" data-file="vs/codex-cli/difference.md">
+<h2>Where JEBAT differs.</h2>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span><strong>The provider is yours.</strong> Setup accepts a local endpoint (llama.cpp, Ollama) or an API key for a provider you choose — no account required.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Classification is content-based.</strong> A shell command is judged by its text, not by the tool's name; a pattern like <code>curl.*|\s*(sh|bash)</code> is dangerous regardless of the tool.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Refusal when unattended.</strong> In the default auto mode confirm and dangerous calls do not run when nobody is there to answer.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Ledger.</strong> Harness runs append SHA-256 records; change one line and <code>verify</code> reports the break.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Swarm.</strong> Independent subtasks run as background jobs with a board and a budget, instead of one turn at a time.</li>
+</ul>
+</section>
+<section id="choose" data-file="vs/codex-cli/choose.md">
+<h2>Which to choose.</h2>
+<p>For OpenAI-only workflows Codex CLI is the shortest path. For a self-hosted loop with an explicit gate and an audit trail, start with <a href="../../install.html">install</a> and read <a href="../../harness.html">the harness</a>.</p>
+</section>

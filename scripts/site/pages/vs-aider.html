@@ -1,0 +1,27 @@
+h1: Aider alternative: self-hosted agent with tool-call gate
+description: Self-hosted agent alternative to Aider with a content-based tool-call approval gate, hash-chained audit ledger, and MCP server mode.
+keywords: aider alternative, self-hosted aider, agent approval gate, hash-chained ledger
+<!-- groups: what-both-do=overlap ; where-jebat-differs=difference ; which-to-choose=choose -->
+<p class="lead">Aider is an open-source AI pair programmer that edits code in your repository. JEBAT is an agent runtime: the terminal loop plus a gate on every tool call, a hash-chained ledger and a WebUI where approvals live. Both are open source; both stay on your machine.</p>
+<section id="overlap" data-file="vs/aider/overlap.md">
+<h2>What both do.</h2>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span>Open-source terminal coding tools with no required cloud account.</li>
+<li><span class="mk" aria-hidden="true">-</span>Work against local endpoints such as Ollama or llama.cpp.</li>
+<li><span class="mk" aria-hidden="true">-</span>Talk to MCP servers.</li>
+</ul>
+</section>
+<section id="difference" data-file="vs/aider/difference.md">
+<h2>Where JEBAT differs.</h2>
+<ul>
+<li><span class="mk" aria-hidden="true">-</span><strong>Tool-call gate.</strong> Every call is classified auto, confirm or dangerous before it runs; risky calls wait for a person, and with nobody there they are refused.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Evidence.</strong> Harness runs land in a SHA-256 hash-chained ledger you can verify; <code>trace</code> shows the lineage.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>MCP server.</strong> JEBAT is also an MCP server your IDE can call, with an allowlist and <code>approval_required</code> for confirm/dangerous tools.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>WebUI and remote pairing.</strong> Threads, approvals, diff/commit/PR, and a single-use Tailscale pairing URL.</li>
+<li><span class="mk" aria-hidden="true">-</span><strong>Swarm.</strong> Parallel background jobs with a live board and a budget.</li>
+</ul>
+</section>
+<section id="choose" data-file="vs/aider/choose.md">
+<h2>Which to choose.</h2>
+<p>If you want a focused pair programmer that edits files in Git, Aider does that well. If you want the agent's actions gated and recorded, read <a href="../../proof.html">proof</a> and <a href="../../install.html">install JEBAT</a>.</p>
+</section>
