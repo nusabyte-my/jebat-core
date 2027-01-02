@@ -467,6 +467,12 @@ def prompt_with_autocomplete(
     selected = None
     dismissed = False
 
+    mcp = panel.mcp if panel else None
+    health = getattr(mcp, "health", None)
+
+    def inventory_state():
+        return (mcp.status, health.revision if health else 0) if mcp else None
+
     def side_width():
         size = get_app().output.get_size()
         return panel.width(size.columns, size.rows) if panel else 0
@@ -477,7 +483,7 @@ def prompt_with_autocomplete(
 
     def side_text():
         size = get_app().output.get_size()
-        rendered = sidebar(side_width(), size.rows - int(bool(status_bar)), panel.mcp.status if panel.mcp else "",
+        rendered = sidebar(side_width(), size.rows - int(bool(status_bar)), inventory_state(),
                            live.sidebar() if live else ())
         if not inspector:
             return rendered
@@ -519,11 +525,12 @@ def prompt_with_autocomplete(
     if fullscreen and transcript.paused is not None:
         offset = 1
 
-    task_rows = live.tree() if live and live.pending and not show_home else ()
+    focus = bool(live and live.focus)
+    task_rows = live.tree() if live and (live.pending or live.agent_tasks) and not show_home else ()
 
     @lru_cache(maxsize=1)
     def history_rows(width):
-        return list(transcript.rows(width))
+        return list(transcript.rows(width, focus=True) if focus else transcript.rows(width))
 
     def view_size():
         size = get_app().output.get_size()
@@ -580,7 +587,7 @@ def prompt_with_autocomplete(
         fragments = []
         if fullscreen and show_home and not offset and not app.current_buffer.text.startswith("/"):
             title = welcome(size.columns, size.rows, side_width(), panel and panel.hidden,
-                            startup and startup.update, startup and startup.mcp.summary())
+                            startup and startup.update, inventory_state())
             spare = height - title.count("\n") - 1 - len(transcript.lines)
             if title and spare >= 0:
                 fragments.extend(to_formatted_text(ANSI("\n" * (spare // 2) + title + "\n\n")))
@@ -605,19 +612,25 @@ def prompt_with_autocomplete(
                     fragments.append(("", "\n"))
         if busy_flag is not None and not offset:
             activity = busy_flag["activity"]
-            fragments.extend(to_formatted_text(ANSI("\n\n" + activity.thinking(width, size.rows))))
+            fragments.extend(to_formatted_text(ANSI("\n\n" + activity.thinking(width, size.rows, focus=focus))))
+            fragments.extend(activity.running_panel(width, size.rows))
             preview = clean_reply(busy_flag.get("preview", ""))
             if preview and not activity.expanded:
                 tail = preview.splitlines()[-min(6, max(1, size.rows // 3)):]
                 fragments.append(("bold", "\n  ◆ JEBAT"))
                 fragments.append(("", "\n  " + "\n  ".join(tail)))
         if live and not offset and not app.current_buffer.text.startswith("/"):
-            if task_rows and size.rows >= 22:
-                fragments.append(("class:action bold", "\n\n  " + task_rows[0]))
+            if task_rows and size.rows >= 14:
+                fragments.append(("class:action bold", "\n\n  TODO"))
+                fragments.append(("bold", "\n  ├─ " + task_rows[0].removeprefix("TODO · ")))
                 for row in task_rows[1:]:
-                    style = "class:action" if "●" in row else ""
-                    fragments.append((style, "\n  " + _fit_label(row, width - 3)))
+                    mark = row.split()[1]
+                    style = {"●": "class:action bold", "✓": "class:success strike",
+                             "×": "class:failed"}.get(mark, "class:placeholder")
+                    fragments.append((style, "\n  │" + _fit_label(row, width - 4)))
             agents = live.agents()
+            if focus:
+                agents = [agent for agent in agents if agent[0] == "running"]
             if agents and size.rows >= 14:
                 running = sum(state == "running" for state, _ in agents)
                 info = f"{running} running" if running else f"{len(agents)} finished"
@@ -835,10 +848,8 @@ def prompt_with_autocomplete(
 
         @bindings.add("enter")
         def _queue(event) -> None:
-            if not busy_flag.get("busy"):
-                event.app.exit(result=event.current_buffer.text)
-                return
             text = event.current_buffer.text.strip()
+            busy_flag["draft"] = ""
             event.current_buffer.reset()
             if text:
                 queued_buffer.append(text)
@@ -870,6 +881,12 @@ def prompt_with_autocomplete(
         on_switch(app.current_buffer.text)
         app.exit(result="/agent")
 
+    if fullscreen and on_switch and busy_flag is None:
+        @bindings.add("c-z", filter=~inspecting)
+        def _undo_edit(event):
+            on_switch(event.current_buffer.text)
+            event.app.exit(result="/undo-edit")
+
     if on_switch:
         @bindings.add("f4")
         def _switch_agent(event):
@@ -885,12 +902,19 @@ def prompt_with_autocomplete(
         if not agent_label:
             return [("", _fit_label(status_bar(), width))]
         prefix = " F4  " if on_switch else " "
+        if focus:
+            prefix += "Focus · "
         if width >= 44:
             prefix += "Agent: "
+        warning = []
+        if health and (health.issues or health.failures):
+            hint = " Tools need attention · /update  " if width >= 76 else " /update  "
+            warning.append(("class:failed bold", hint))
+            width -= len(hint)
         label = _fit_label(prefix + agent_label, max(8, width // 2))
         remaining = width - get_cwidth(label) - 4
         title = ("class:action bold underline", label, agent_click) if on_switch else ("bold", label)
-        return [title, ("", "    " + _fit_label(status_bar(), remaining))] if remaining > 0 else [title]
+        return warning + ([title, ("", "    " + _fit_label(status_bar(), remaining))] if remaining > 0 else [title])
 
     @bindings.add("c-p", filter=~inspecting)
     def _palette(event) -> None:
@@ -1024,6 +1048,8 @@ def prompt_with_autocomplete(
             parts.append("Ctrl+B show panel" if panel.hidden else "Ctrl+B panel")
         if on_viewer:
             parts.append("Ctrl+O cards")
+        if fullscreen and on_switch and busy_flag is None and live and live.workspace.edits:
+            parts.insert(0, "Ctrl+Z undo edit")
         parts.append("Ctrl+C cancel" if busy_flag is not None else "Ctrl+C close")
         tab = "Tab complete"
         if not inspecting() and not has_completions() and ending():
@@ -1049,11 +1075,13 @@ def prompt_with_autocomplete(
         "action": "fg:#73d7ed" if USE_COLOR else "underline",
         "failed": "fg:#ff9494 bold" if USE_COLOR else "bold",
         "success": "fg:#7ad99a" if USE_COLOR else "bold",
+        "literal": "fg:#e9c475" if USE_COLOR else "italic",
         "selection": "bg:#164454 fg:#c6f6ff bold" if USE_COLOR else "reverse bold",
     })
 
     session = PromptSession(
         auto_suggest=suggest,
+        output=transcript.screen if fullscreen else None,
         completer=merge_completers([SlashCompleter(), AtFileCompleter()]),
         complete_while_typing=~history_search & ~inspecting,
         history=InMemoryHistory(history or []),
@@ -1145,6 +1173,7 @@ def prompt_with_autocomplete(
     if busy_flag is not None:
         def end_reader(app):
             if not busy_flag["busy"] and not app.is_done:
+                busy_flag["draft"] = inspector.saved.text if inspecting() else app.current_buffer.text
                 app.exit(result="")
 
         session.app.before_render += end_reader

@@ -474,10 +474,17 @@ class SessionPanel:
                 lines.append(f"{rule}{theme.muted}{empty}{reset}")
                 continue
             visible = limit if len(names) <= limit else limit - 1
+            health = getattr(self.mcp, "health", None) if title == "MCP servers" else None
+            states = health.states if health else {}
+            if health and health.failures:
+                failed = set(health.failures)
+                names = sorted(names, key=lambda name: (name not in failed, name != self.mcp.name))
             for name in names[:visible]:
-                if title == "MCP servers" and self.mcp and name == self.mcp.name:
-                    state = self.mcp.status
-                    color = theme.success if state == "connected" else theme.warning
+                if title == "MCP servers" and self.mcp and (name == self.mcp.name or name in states):
+                    state = self.mcp.status if name == self.mcp.name else states[name]
+                    if state == "connected":
+                        state = f"{self.mcp.count} tools"
+                    color = theme.success if state.endswith(" tools") else theme.warning
                     detail = _fit_label(f"{name} · {state}", width - 6)
                     lines.append(f"{rule}{color}●{reset} {detail}")
                 else:

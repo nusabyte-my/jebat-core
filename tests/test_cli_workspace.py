@@ -61,6 +61,35 @@ def test_review_restores_only_this_sessions_changes_and_keeps_backup(tmp_path, m
     assert path.read_text() == 'accepted'
 
 
+def test_undo_tracks_individual_writes_and_rechecks_after_confirmation(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    ws = Workspace(tmp_path / 'profile')
+    path = tmp_path / 'draft'
+    args = {'path': str(path)}
+    for text in ('one', 'two'):
+        snapshot = ws.snapshot('write_file', args)
+        path.write_text(text)
+        ws.observe('write_file', args, '', True, snapshot)
+    ws.undo_edit(lambda _: False)
+    assert path.read_text() == 'two'
+    ws.undo_edit(lambda _: True)
+    assert path.read_text() == 'one' and ws.changes[path].after == b'one'
+    with pytest.raises(ValueError, match='outside'):
+        ws.undo_edit(lambda _: path.write_text('manual'))
+    assert path.read_text() == 'manual'
+    path.write_text('one')
+    ws.undo_edit(lambda _: True)
+    assert not path.exists() and not ws.changes
+
+
+def test_focus_retains_failures_and_restores_successful_calls():
+    transcript = _Transcript(io.StringIO())
+    for label, ok in [('first', True), ('second', False), ('third', True)]:
+        transcript.add_card(ToolCard(label, 'result', 3, ok, name='terminal'))
+    assert [card.label for _, card in transcript.rows(80, focus=True)] == ['second']
+    assert '3 commands' in next(transcript.rows(80))[0][0][1]
+
+
 def test_recovery_never_replays_commands_or_stores_secrets(tmp_path):
     agent = NS(messages=[cli.AgentMessage('user', 'API_KEY=private-value')])
     journal = Recovery(tmp_path, False)

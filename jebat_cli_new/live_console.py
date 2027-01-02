@@ -11,6 +11,7 @@ from jebat.repl.redact import redact
 from jebat_cli_new import swarm
 from jebat_cli_new.auto_skills import AutoSkills
 from jebat_cli_new.theme import C, _fit_label, cprint, theme
+from jebat_cli_new.workspace import atomic_file, safe_text
 
 
 @dataclass(frozen=True)
@@ -31,15 +32,29 @@ def release_actions(notes):
 
 
 def confirm(text):
+    from jebat_cli_new.session_screen import current_screen
+    screen = current_screen.get()
+    if screen and screen.active:
+        return screen.question(text) == 'yes'
     try:
         return input(f'  {text} [y/N] ').strip().lower() in ('y', 'yes')
     except (EOFError, KeyboardInterrupt):
         return False
 
 
-def speaker(role):
+TODO_TOOL = {
+    'name': 'todo',
+    'description': 'Track multi-step work. Add a task with task text; start, complete (done), or reopen your own task by id.',
+    'parameters': {'type': 'object', 'required': ['action'], 'properties': {
+        'action': {'type': 'string', 'enum': ['list', 'add', 'start', 'done', 'reopen']},
+        'task': {'type': 'string'}, 'id': {'type': 'integer'},
+    }},
+}
+
+
+def speaker(role, user_name=''):
     if role == 'user':
-        return f'  {theme.accent}◉ You{C.RESET}'
+        return f'  {theme.accent}◉ {user_name or "You"}{C.RESET}'
     return f'  {theme.success}◆ JEBAT{C.RESET}'
 
 
@@ -86,7 +101,21 @@ class LiveConsole:
         self.finished = 0
         self.summary = ''
         self.foreground = []
+        self.agent_tasks = set()
         self.last_prompt = ''
+        self.focus = False
+        self.rounds = 40
+        self.handoff = ''
+        self.paused_task = ''
+        self.retry = self.failure = ''
+        self.pin_file = self.workspace.home / 'instructions.txt'
+        self.pins = []
+        if not self.pin_file.is_symlink() and self.pin_file.is_file():
+            try:
+                if self.pin_file.stat().st_size <= 16384:
+                    self.pins = self.pin_file.read_text(encoding='utf-8').splitlines()
+            except (OSError, UnicodeError) as exc:
+                cprint(f'  Could not load pinned instructions: {exc}')
         self.recalled = 0
         self.motion = os.environ.get('JEBAT_REDUCED_MOTION') != '1'
         self.settings = cli._JEBAT_HOME / 'onboarding.json'
@@ -118,6 +147,69 @@ class LiveConsole:
             self.recovery.save(self.agent, self.workspace.events, pending)
         except OSError as exc:
             cprint(f'  Recovery unavailable: {exc}')
+
+    def pin(self, arg):
+        text = arg.strip()
+        if not text:
+            return '\n'.join(f'  {i}. {safe_text(s)}' for i, s in enumerate(self.pins, 1)) or 'No pins. Use /pin <instruction>.'
+        pins = self.pins.copy()
+        if text == '--clear':
+            pins.clear()
+        elif text.startswith('--remove '):
+            index = text[9:].strip()
+            if not index.isdecimal() or len(index) > 3 or not 1 <= int(index) <= len(pins):
+                return 'Use /pin to check the instruction number.'
+            pins.pop(int(index) - 1)
+        elif text.startswith('--') or not text.isprintable() or len(text) > 400 or safe_text(text) != text:
+            return 'Use /pin <instruction> (400 characters, no secrets), /pin --remove N or /pin --clear.'
+        elif text in pins:
+            return 'Already pinned.'
+        elif len(pins) >= 10:
+            return 'Ten pins saved. Remove one with /pin --remove N.'
+        else:
+            pins.append(text)
+        if pins:
+            atomic_file(self.pin_file, '\n'.join(pins).encode())
+        else:
+            self.pin_file.unlink(missing_ok=True)
+        self.pins = pins
+        return f'Pinned instructions: {len(pins)} · /pin to review'
+
+    def handoff_summary(self):
+        rows = []
+        goal = self.last_prompt or next((m.content for m in reversed(self.agent.messages) if m.role == 'user'), '')
+        if goal:
+            rows.append('Request: ' + _fit_label(safe_text(goal), 300))
+        rows.extend('Decision: ' + _fit_label(s, 180) for s in self.workspace.decisions()[-3:])
+        rows.extend('Open: ' + row for row in self.task_rows[:5])
+        if self.workspace.changes:
+            paths = list(self.workspace.changes)[-6:]
+            rows.append('Edited: ' + ', '.join(safe_text(p.relative_to(self.workspace.root)) for p in paths))
+        if self.workspace.tests:
+            rows.append('Latest test: ' + self.workspace.tests[-1])
+        if self.failure:
+            rows.append('Recovery: ' + self.retry)
+        if self.paused_task:
+            rows.append('Paused tool run · /more to resume')
+        return '\n'.join(rows)
+
+    def reset_turn(self):
+        self.last_prompt = self.handoff = self.paused_task = self.retry = self.failure = ''
+
+    def is_continuation(self, task):
+        return bool(self.paused_task) and (
+            task.strip().casefold().rstrip('.') in ('continue', 'continue the previous task')
+            or (self.failure and task == self.retry))
+
+    def pause(self, task, log):
+        from jebat_cli_new.tool_cards import _label
+        rows = [self.paused_task or ('Original request: ' + safe_text(task)[:4000])]
+        for item in log[-20:]:
+            result = safe_text(item['out'])
+            state = 'ok' if item['ok'] else 'failed'
+            rows.append(f"{_label(item)} [{state}]: {result}")
+        text = '\n'.join(rows)
+        self.paused_task = text if len(text) <= 18000 else text[:4000] + '\n… earlier results omitted …\n' + text[-13500:]
 
     def set_model(self, model):
         if model != self.model:
@@ -266,10 +358,11 @@ class LiveConsole:
         activity = self.activity
         errors = activity.finished.count(False)
         failed = step.response.text.lower().startswith('error:')
-        status = 'Round limit' if truncated else 'Request failed' if failed else 'Turn complete'
+        status = 'Paused' if truncated else 'Request failed' if failed else 'Turn complete'
         parts = [status, f'{elapsed:.1f}s', f'{step.tokens:,} tokens']
         if activity.finished:
-            parts.append(f'{len(activity.finished)} tools')
+            count = len(activity.finished)
+            parts.append(f"{count} tool" if count == 1 else f"{count} tools")
         if errors:
             parts.append(f'{errors} failed')
         self.summary = ' · '.join(parts)
@@ -279,28 +372,74 @@ class LiveConsole:
             low, high = sorted(self.catalog[4:6])
             scale = step.tokens / 1_000_000
             self.workspace.usage = f'Last turn · ${low*scale:.5f}–${high*scale:.5f} at list rates'
-        self.workspace.phase = 'Failed' if failed else 'Round limit' if truncated else 'Deliver · tool errors' if errors else 'Deliver'
+        self.workspace.phase = 'Failed' if failed else 'Paused' if truncated else 'Deliver · tool errors' if errors else 'Deliver'
         self.workspace.record(self.workspace.phase, self.summary + '\n' + clean_reply(step.response.text))
         self.save(self.last_prompt if failed else '')
         self.recalled = activity.recalled
         self.activity = None
         self.refresh_memory()
+        self.retry = self.failure = ''
         if failed or errors:
-            self.failure_actions()
+            failure = next((item for item in reversed(getattr(step, 'tool_log', ())) if not item['ok']), None)
+            self.failure_actions(failure)
             if 'no provider configured' in step.response.text.lower():
                 self.actions = [Action('Connect model', '/provider add'), Action('Setup', '/onboard')]
         elif truncated:
-            self.actions = [Action('Continue', 'Continue the previous task.', True), Action('Review diff', '/diff')]
+            self.actions = [Action('Review diff', '/changes')]
         elif any(item['tool'] in {'write_file','patch','file_patch','terminal'} for item in step.tool_log):
             self.actions = [Action('Review diff', '/changes'), Action('Run tests', 'Run the tests for the changes you just made.', True),
                             Action('Commit…', '/commit ', True)]
         else:
             self.actions = [Action('Explain more', 'Explain the last answer in more detail.', True), Action('Save session', '/session')]
+        if truncated:
+            self.actions.insert(0, Action('Continue', '/more'))
         return failed or errors or truncated
 
-    def failure_actions(self):
-        self.actions = [Action('Inspect tools', '/tool log'), Action('Retry…', self.last_prompt, True),
-                        Action('Explain error', 'Explain the last failure and suggest a fix.', True)]
+    def failure_actions(self, failure=None):
+        if not failure:
+            self.failure = ''
+            self.retry = self.last_prompt
+            self.actions = [Action('Inspect tools', '/tool log'), Action('Retry…', self.retry, True),
+                            Action('Explain error', 'Explain the last failure and suggest a fix.', True)]
+            return
+        name = failure['tool']
+        out = failure['out'].lower()
+        if any(word in out for word in ('denied', 'rejected', 'cancelled', 'blocked', 'permission')):
+            hint = 'Explain the restriction and propose a permitted alternative. Do not retry the blocked operation.'
+        elif 'timeout' in out or 'timed out' in out:
+            hint = 'Check for partial results and narrow the request before retrying.'
+        elif 'no such file' in out or 'not found' in out:
+            hint = 'Check the working directory and locate the missing path or dependency before retrying.'
+        elif name.startswith('mcp_'):
+            hint = 'Check the server connection before retrying.'
+        elif 'schema' in out or 'argument' in out:
+            hint = 'Check the tool schema and correct the arguments before retrying.'
+        else:
+            hint = 'Diagnose the error and retry only the failed step if safe. Do not repeat successful changes.'
+        from jebat_cli_new.tool_cards import _label
+        self.retry = f'Recover from the failed step: {_label(failure)}. {hint}'
+        self.actions = [Action('Inspect failure', '/failure'), Action('Recover…', self.retry, True)]
+        self.failure = f"{name} · {failure['ms']} ms\n{safe_text(failure['out'])}\n{hint}"
+        if name.startswith('mcp_'):
+            self.actions.append(Action('MCP status', '/mcp'))
+        elif name in ('terminal', 'shell_exec', 'execute_code'):
+            self.actions.append(Action('Diagnostics', '/pulse'))
+
+    def update_tasks(self, args):
+        operation = args.get('action')
+        if operation == 'list':
+            return self.todo('')
+        if operation == 'add':
+            text = args.get('task')
+            if not isinstance(text, str) or not text.strip() or len(text) > 240 or not text.isprintable():
+                return 'Error: provide one task of up to 240 printable characters.'
+            key = self.taskdb.add_task(redact(text.strip()), status='pending', tag='todo')
+            self.agent_tasks.add(key)
+            return self.todo('')
+        key = args.get('id')
+        if operation not in ('start', 'done', 'reopen') or type(key) is not int or key not in self.agent_tasks:
+            return 'Error: only tasks added by this session can be updated by the agent.'
+        return self.todo(f'{operation} {key}')
 
     def todo(self, arg):
         operation, _, text = arg.strip().partition(' ')

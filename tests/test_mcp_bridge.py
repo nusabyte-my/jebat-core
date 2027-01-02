@@ -143,6 +143,54 @@ def test_console_failed_launch_is_safe_to_report(mock_config):
         assert "private-server" not in console.summary()
 
 
+def test_startup_probes_enabled_catalogs_and_prompts_for_repair(mock_config, monkeypatch):
+    from jebat_cli_new.load_jebat import Startup
+    monkeypatch.setenv("JEBAT_NO_UPDATE_CHECK", "1")
+    mock_config.write_text(mock_config.read_text().replace("  mock:", "  jebat:") +
+                           "  broken:\n    command: /missing/secret-path\n")
+    with mcp_bridge.ConsoleMCP() as console:
+        startup = Startup(console)
+        assert console.ready.wait(4)
+        startup.health.thread.join(5)
+        assert startup.health.states["gated"].endswith(" tools")
+        assert "offline" not in startup.health.states
+        assert startup.health.failures == ["broken"]
+        report = startup.report(100)
+        assert "/update" in report and "secret-path" not in report
+        mock_config.write_text(mock_config.read_text().replace("  broken:", "  broken:\n    enabled: false"))
+        startup.health.start()
+        startup.health.thread.join(4)
+        assert not startup.health.failures
+        assert not startup.health.issues
+
+
+@pytest.mark.asyncio
+async def test_inventory_validates_all_pages_and_never_calls_tools():
+    class Server:
+        server_info = {"protocolVersion": "test"}
+        second = [{"name": "two", "inputSchema": {}}]
+
+        async def request(self, method, params):
+            assert method == "tools/list"
+            if not params:
+                return {"tools": [{"name": "one", "inputSchema": {}}], "nextCursor": "more"}
+            assert params == {"cursor": "more"}
+            return {"tools": self.second}
+
+    server = Server()
+    assert await mcp_bridge._catalog(server) == 2
+    for invalid in ([{"name": "one", "inputSchema": {}}], [{"name": "two"}], None):
+        server.second = invalid
+        with pytest.raises(mcp_bridge.MCPBridgeError, match="invalid catalog"):
+            await mcp_bridge._catalog(server)
+
+
+def test_inventory_flags_missing_local_handler(monkeypatch):
+    from jebat_cli_new import load_jebat, tools
+    monkeypatch.setitem(tools.HANDLERS, "mcp_describe", None)
+    assert "mcp_describe" in load_jebat.local_inventory()[1]
+
+
 def test_console_mcp_checks_only_enabled_servers(mock_config, capsys):
     from jebat_cli_new import jebat, repl_console
 

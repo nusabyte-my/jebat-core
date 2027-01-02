@@ -137,53 +137,28 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                     _checkpointer().capture(path)
                 except Exception:
                     pass  # a checkpoint failure must never block the write
-            # CQ-6: Show diff preview before writing
             if not yolo and os.path.isfile(path):
                 import difflib
-                try:
-                    with open(path, "r", encoding="utf-8", errors="replace") as f:
-                        old = f.read()
-                    diff_lines = list(difflib.unified_diff(
-                        old.splitlines(keepends=True),
-                        content.splitlines(keepends=True),
-                        fromfile=f"a/{path}", tofile=f"b/{path}", lineterm=""
-                    ))
-                    if diff_lines:
-                        adds = sum(1 for l in diff_lines if l.startswith('+') and not l.startswith('+++'))
-                        dels = sum(1 for l in diff_lines if l.startswith('-') and not l.startswith('---'))
-                        _cprint(f"\n  {C.NEON_AMBER}{C.BOLD}Diff: {path}{C.RESET} {C.GREEN}+{adds}{C.RESET} {C.RED}-{dels}{C.RESET}")
-                        _cprint(f"  {C.BORDER}{'─' * 70}{C.RESET}")
-                        for dl in diff_lines[:40]:
-                            dl = dl.rstrip('\n')
-                            if dl.startswith('+++') or dl.startswith('---'):
-                                _cprint(f"  {C.BOLD}{dl}{C.RESET}")
-                            elif dl.startswith('@@'):
-                                _cprint(f"  {C.CYAN}{dl}{C.RESET}")
-                            elif dl.startswith('+'):
-                                _cprint(f"  {C.GREEN}{dl}{C.RESET}")
-                            elif dl.startswith('-'):
-                                _cprint(f"  {C.RED}{dl}{C.RESET}")
-                            else:
-                                _cprint(f"  {C.DIM}{dl}{C.RESET}")
-                        if len(diff_lines) > 40:
-                            _cprint(f"  {C.DIM}... {len(diff_lines) - 40} more lines{C.RESET}")
-                        _cprint(f"  {C.BORDER}{'─' * 70}{C.RESET}")
-                        try:
-                            from jebat_cli_new.safety import confirm_action
+                from jebat_cli_new.safety import confirm_action
+                from jebat_cli_new.workspace import safe_text
 
-                            checkpoint = None
-                            checkpointer = _checkpointer()
-                            if checkpointer is not None and checkpointer.current is not None:
-                                checkpoint = checkpointer.current.dir.name
-                            detail = f"+{adds} -{dels}"
-                            if checkpoint:
-                                detail += f" · checkpoint {checkpoint} (/undo restores)"
-                            if not confirm_action(f"Apply changes to {path}", detail):
-                                return f"REJECTED: write to {path} cancelled by user"
-                        except Exception:
-                            return f"REJECTED: write to {path} cancelled"
-                except Exception:
-                    pass  # Fall through to write if diff fails
+                with open(path, "r", encoding="utf-8", newline="") as f:
+                    original = f.read()
+                if original != content:
+                    diff = list(difflib.unified_diff(
+                        original.splitlines(keepends=True), content.splitlines(keepends=True),
+                        fromfile="before", tofile="after", lineterm=""))
+                    added = sum(line.startswith("+") for line in diff[2:])
+                    removed = sum(line.startswith("-") for line in diff[2:])
+                    summary = f"+{added} -{removed}"
+                    checkpoint = _checkpointer()
+                    if checkpoint and checkpoint.current:
+                        summary += f" · checkpoint {checkpoint.current.dir.name} (/undo restores)"
+                    preview = "\n".join(line.rstrip("\r\n") for line in diff[:100])
+                    if len(diff) > 100:
+                        preview += f"\n… {len(diff) - 100} more lines"
+                    if not confirm_action(f"Apply changes to {safe_text(path)}", summary + "\n" + safe_text(preview)):
+                        return f"REJECTED: write to {path} cancelled by user"
             with open(path, "w", encoding="utf-8") as f:
                 f.write(content)
             return f"Written {len(content)} bytes to {path}"

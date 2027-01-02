@@ -28,6 +28,87 @@ def profile(tmp_path, monkeypatch):
         db.conn.close()
 
 
+def test_profile_name_requires_confirmation_and_never_edits_project(profile, monkeypatch, tmp_path):
+    from jebat_cli_new.preferred_name import preference, read_name
+    from jebat_cli_new import safety
+    monkeypatch.setattr(safety, 'CONFIRM_HOOK', lambda *_: False)
+    args = {'action': 'set', 'name': 'Nur Éva'}
+    cli.execute_tool('preferred_name', args, yolo=True)
+    assert read_name() == ''
+    monkeypatch.setattr(safety, 'CONFIRM_HOOK', lambda *_: True)
+    cli.execute_tool('preferred_name', args)
+    assert read_name() == 'Nur Éva'
+    assert not (tmp_path / 'AGENTS.md').exists()
+    for value in ['bad\nname', '\x1b[H', 'a' * 49]:
+        assert preference('set', value, explicit=True).startswith('Error:')
+        assert read_name() == 'Nur Éva'
+    monkeypatch.setattr(cli, '_JEBAT_HOME', tmp_path / 'other')
+    assert not read_name()
+    monkeypatch.setattr(cli, '_JEBAT_HOME', tmp_path)
+    cli.execute_tool('preferred_name', {'action': 'clear'})
+    assert not read_name()
+
+
+def test_deny_edit_or_unreadable_preview_never_writes(profile, tmp_path, monkeypatch):
+    from jebat_cli_new import safety
+    previews = []
+    monkeypatch.setattr(safety, 'CONFIRM_HOOK', lambda action, detail: previews.append(detail) or False)
+    path = tmp_path / 'source.py'
+    args = {'path': str(path), 'content': 'new\n'}
+    path.write_text('old\n')
+    assert cli.execute_tool('write_file', args).startswith('REJECTED')
+    assert '-old\n+new' in previews[0]
+    assert path.read_text() == 'old\n'
+    path.write_bytes(b'\xff')
+    assert cli.execute_tool('write_file', args).startswith('Error:')
+    assert path.read_bytes() == b'\xff'
+
+
+def test_agent_todos_update_only_own_tasks(profile):
+    live = LiveConsole(profile, {})
+    live.todo('add User task')
+    live.update_tasks({'action': 'add', 'task': 'Verify changes'})
+    assert 'Error' in live.update_tasks({'action': 'done', 'id': 1})
+    assert '● #2' in live.update_tasks({'action': 'start', 'id': 2})
+    assert '1/2' in live.update_tasks({'action': 'done', 'id': 2})
+    assert 'User task' in live.task_rows[0]
+
+
+def test_ranked_search_and_line_numbered_edit_cards(profile, tmp_path):
+    from jebat_cli_new.repl_console import _Transcript
+    from jebat_cli_new.tool_cards import ToolCard
+    from jebat_cli_new.workspace import Change
+    target = tmp_path / 'guide.py'
+    target.write_text('def setup():\n    return "local profile"')
+    (tmp_path / 'other.py').write_text('profile = 0')
+    (tmp_path / 'linked.py').symlink_to(target)
+    output = cli.execute_tool('find_code', {'query': 'local profile'})
+    assert '1.00 guide.py:2' in output and output.index('guide.py') < output.index('other.py')
+    assert 'linked.py' not in output
+    log = _Transcript(None)
+    change = Change(target, b'line\nremove', b'line\nadd')
+    log.add_card(ToolCard('Edit: guide.py', change.diff(), 7, True, True, 'write_file'))
+    rendered = [(style, text) for row, _ in log.rows(80) for style, text in row]
+    assert any(style == 'class:failed' and '-   2' in line and 'remove' in line for style, line in rendered)
+    assert any(style == 'class:success' and '+   2' in line and 'add' in line for style, line in rendered)
+
+
+def test_vault_is_encrypted_and_wrong_passphrase_cannot_overwrite(tmp_path):
+    from jebat_cli_new.local_secrets import manage
+    password = 'test passphrase not a credential'
+    answers = iter([password, password, 'sample-value', 'incorrect', password, password, password])
+    revealed = []
+    dialog = SimpleNamespace(masked_input=lambda *_: next(answers), question=lambda *a, **kw: 'yes', reveal=revealed.append)
+    assert 'saved' in manage(tmp_path, 'set demo', dialog)
+    data = (tmp_path / 'local-secrets.enc').read_bytes()
+    assert all(value not in data for value in (b'sample-value', b'demo', password.encode()))
+    assert 'unlock' in manage(tmp_path, 'set demo', dialog)
+    assert 'sample-value' not in manage(tmp_path, 'show demo', dialog)
+    assert revealed == ['sample-value']
+    assert 'deleted' in manage(tmp_path, 'delete demo', dialog)
+    assert 'demo' not in manage(tmp_path, 'list', dialog)
+
+
 def test_skip_is_per_profile_and_existing_setup_is_preserved(profile, monkeypatch):
     reg = SimpleNamespace(configs={}, get_active=lambda: None)
     console = LiveConsole(profile, {})
@@ -118,6 +199,50 @@ def test_worker_limits_without_invoking_a_model(profile, tmp_path):
     assert 'BLOCKED' in worker._run_tool('terminal', {'command': 'pwd'})
     with pytest.raises(cli.ProviderError, match='budget'):
         worker._complete_with(None, 'a task', None)
+
+
+def test_interactive_long_turn_and_resume_with_results(profile, monkeypatch):
+    cfg = SimpleNamespace(kind='local', model='local')
+    agent = cli.Agent(SimpleNamespace(get_active=lambda: cfg))
+    agent.use_memory = False
+    live = agent.live_console = LiveConsole(profile, {})
+    prompts = []
+    def respond(messages, **kwargs):
+        prompts.append('\n'.join(m['content'] for m in messages))
+        calls = [] if len(prompts) in (13, 16) else [
+            SimpleNamespace(name='read_file', args={'path': str(len(prompts))}, id=str(len(prompts)))]
+        return SimpleNamespace(model='local', text='' if calls else 'finished', tool_calls=calls,
+                               tokens_used=1, latency_ms=1)
+    monkeypatch.setattr(agent, '_call_llm', respond)
+    monkeypatch.setattr(agent, '_run_tool', lambda name, args: 'result-' + args['path'])
+    assert agent.step('long request').response.text == 'finished'
+    assert 'result-12' in prompts[-1] and not agent.truncated
+    live.rounds = 2
+    assert '/more' in agent.step('second request').response.text
+    assert agent.truncated
+    assert agent.step('continue').response.text == 'finished'
+    assert 'result-15' in prompts[-1] and 'second request' in prompts[-1]
+    assert not live.paused_task
+    live.rounds = 40
+    monkeypatch.setattr(agent, '_run_tool', lambda *_: 'Error: refused')
+    monkeypatch.setattr(agent, '_call_llm', lambda *_args, **_kw: SimpleNamespace(
+        model='local', text='', tool_calls=[SimpleNamespace(name='read_file', args={'path': 'missing'}, id='1')],
+        tokens_used=1, latency_ms=1))
+    assert 'three times' in agent.step('try reading').response.text
+    assert agent.iterations == 3
+
+
+def test_personal_pins_and_safe_recovery_draft(profile):
+    live = LiveConsole(profile, {})
+    live.pin('Use concise commit subjects')
+    live.pin('API_KEY=do-not-store')
+    reopened = LiveConsole(profile, {})
+    assert reopened.pins == ['Use concise commit subjects']
+    reopened.pin('--remove 1')
+    assert LiveConsole(profile, {}).pins == []
+    live.failure_actions({'tool': 'terminal', 'args': {'command': 'bad'}, 'out': 'Permission denied', 'ms': 7})
+    assert live.actions[1].draft and 'Do not retry' in live.retry
+    assert 'Permission denied' in live.failure
 
 
 def test_completion_and_memory_counts_on_failed_tool(profile):

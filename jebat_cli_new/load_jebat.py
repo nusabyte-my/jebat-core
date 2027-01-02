@@ -1,6 +1,7 @@
 """JEBAT startup loading, release checks, and update guidance."""
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -139,10 +140,114 @@ def changelog_topics():
     return {re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-"): title for title in release_notes()}
 
 
+def local_inventory():
+    from jebat.tools import TOOL_REGISTRY
+    from jebat_cli_new.tools import TOOL_DEFINITIONS, HANDLERS
+    from jebat_cli_new import code_search, preferred_name
+
+    handlers = {name for name, handler in HANDLERS.items() if callable(handler)}
+    handlers.update(name for name, tool in TOOL_REGISTRY.items() if callable(tool.handler))
+    handlers.update((code_search.DEFINITION["name"], preferred_name.DEFINITION["name"]))
+    required = {"read_file", "write_file", "terminal", "shell_exec", "execute_code", "find_code",
+                "search_files", "list_dir", "mcp_call", "mcp_describe", "preferred_name"}
+    valid = set()
+    issues = set()
+    for definition in TOOL_DEFINITIONS:
+        name = definition.get("name")
+        if not name or name not in handlers or not isinstance(definition.get("parameters"), dict):
+            issues.add(name or "unnamed")
+        else:
+            valid.add(name)
+    return len(valid), sorted(issues | (required - valid))
+
+
+class ToolHealth:
+    def __init__(self, mcp):
+        self.mcp = mcp
+        self.states = {}
+        self.local = "checking"
+        self.issues = []
+        self.thread = None
+        self.task = None
+        self.revision = 0
+        mcp.health = self
+        self.start()
+
+    def start(self):
+        if self.thread and self.thread.is_alive():
+            return
+        self.states = {}
+        self.thread = threading.Thread(target=self._run, name="tool-inventory", daemon=True)
+        self.thread.start()
+
+    def _run(self):
+        from jebat_cli_new import mcp_bridge
+        try:
+            count, self.issues = local_inventory()
+            self.local = f"{count} CLI tools"
+        except (ImportError, AttributeError, TypeError, ValueError, RuntimeError):
+            self.local, self.issues = "CLI unavailable", ["tool registry"]
+        try:
+            servers = mcp_bridge._configured_servers()
+            names = [name for name, cfg in servers.items()
+                     if name != self.mcp.name and cfg.get("enabled", True)]
+            self.states = dict.fromkeys(names, "checking")
+            self._notify()
+            if names:
+                asyncio.run(self._check(names, servers))
+        except asyncio.CancelledError:
+            return
+        except (mcp_bridge.MCPBridgeError, ValueError, AttributeError, TypeError, OSError, RuntimeError):
+            self.progress("configuration", "failed")
+
+    async def _check(self, names, servers):
+        from jebat_cli_new.mcp_bridge import probe_catalogs
+        self.task = asyncio.current_task()
+        if not self.mcp.closing.is_set():
+            await probe_catalogs(names, servers, self.progress)
+
+    def close(self):
+        task = self.task
+        if task and not task.done():
+            try:
+                task.get_loop().call_soon_threadsafe(task.cancel)
+            except RuntimeError:
+                pass
+        self.thread.join(timeout=1)
+
+    def _notify(self):
+        self.revision += 1
+        invalidate = self.mcp.invalidate
+        if invalidate:
+            invalidate()
+
+    def progress(self, name, state):
+        if name != self.mcp.name:
+            self.states = {**self.states, name: state}
+            self._notify()
+
+    @property
+    def failures(self):
+        failed = [name for name, state in self.states.items() if state != "checking" and not state.endswith(" tools")]
+        if self.mcp.status not in ("starting", "connected", "disabled"):
+            failed.insert(0, self.mcp.name)
+        return failed
+
+    def summary(self):
+        failed = len(self.failures)
+        if failed or self.issues:
+            return f"/update · {failed} MCP failed · {len(self.issues)} CLI tool issues"
+        states = self.states
+        ready = sum(state.endswith(" tools") for state in states.values())
+        return f"{self.local} · {ready}/{len(states)} other servers checked" if states else self.local
+
+
 class Startup:
     def __init__(self, mcp):
         self.mcp = mcp
         self.invalidate = None
+        from jebat_cli_new.mcp_bridge import ConsoleMCP
+        self.health = ToolHealth(mcp) if isinstance(mcp, ConsoleMCP) else None
         self.update = "Checking for updates…"
         if os.environ.get("JEBAT_NO_UPDATE_CHECK") == "1":
             self.update = "Update check disabled"
@@ -194,6 +299,9 @@ class Startup:
             else:
                 rows.append(f"  {summary}  {theme.accent}{label}{reset}")
         rows.append(f"  {theme.accent}MCP{reset}  {_fit_label(self.mcp.summary(), width - 8)}")
+        if self.health:
+            color = theme.warning if self.health.failures or self.health.issues else theme.muted
+            rows.append(f"  {color}{_fit_label(self.health.summary(), width - 3)}{reset}")
         return "\n".join(rows)
 
 
@@ -202,11 +310,15 @@ def load_jebat(*, check_latest: bool = False, interactive: bool = False) -> Dict
     from jebat_cli_new.mcp_bridge import ConsoleMCP
 
     with ConsoleMCP() as mcp:
+        health = ToolHealth(mcp)
         summary = update_summary(__version__, latest_release(refresh=True) if check_latest else None)
         mcp.ready.wait(timeout=8)
         summary["mcp"] = mcp.summary()
+        health.thread.join(timeout=8)
+        summary["tools"] = health.summary()
     print(f"JEBAT {summary['current']} loaded")
     print(f"MCP: {summary['mcp']}")
+    print(f"Tools: {summary['tools']}")
     if summary["latest"]:
         release = summary["release"]
         print(f"Latest: {release.get('name')} ({summary['latest']})")

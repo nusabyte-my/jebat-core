@@ -263,6 +263,36 @@ class _Session:
 # ---------------------------------------------------------------------------
 
 
+async def _catalog(session):
+    """Walk every page so a partial or malformed catalog can't look ready."""
+    if not isinstance(session.server_info, dict) or not session.server_info.get("protocolVersion"):
+        raise MCPBridgeError("invalid handshake")
+    names = set()
+    cursors = set()
+    params = {}
+    while True:
+        result = await session.request("tools/list", params)
+        tools = result.get("tools") if isinstance(result, dict) else None
+        if not isinstance(tools, list):
+            raise MCPBridgeError("invalid catalog")
+        for tool in tools:
+            name = tool.get("name") if isinstance(tool, dict) else None
+            if (not isinstance(name, str) or not name.strip() or name in names
+                    or not isinstance(tool.get("inputSchema"), dict)):
+                raise MCPBridgeError("invalid catalog")
+            names.add(name)
+        cursor = result.get("nextCursor")
+        if not cursor:
+            break
+        if not isinstance(cursor, str) or cursor in cursors or len(cursors) >= 100:
+            raise MCPBridgeError("invalid catalog")
+        cursors.add(cursor)
+        params = {"cursor": cursor}
+    if not names:
+        raise MCPBridgeError("empty catalog")
+    return len(names)
+
+
 class ConsoleMCP:
     """One stdio/HTTP session scoped to the interactive console, never written to config."""
 
@@ -278,6 +308,7 @@ class ConsoleMCP:
         self.ready = threading.Event()
         self.closing = threading.Event()
         self.invalidate = None
+        self.health = None
 
     def __enter__(self):
         self.token = _console.set(self)
@@ -347,11 +378,7 @@ class ConsoleMCP:
             async with AsyncExitStack() as stack:
                 async with asyncio.timeout(min(8, self.cfg.timeout)):
                     session = await self._open(stack)
-                    result = await session.request("tools/list", {})
-                    tools = result.get("tools")
-                    if not isinstance(tools, list):
-                        raise MCPBridgeError("Invalid MCP catalog")
-                self.count = len(tools)
+                    self.count = await _catalog(session)
                 self.session = session
                 self.status = "connected"
                 self._notify()
@@ -384,6 +411,8 @@ class ConsoleMCP:
     def __exit__(self, *exc):
         _console.reset(self.token)
         self.closing.set()
+        if self.health:
+            self.health.close()
         if self.thread:
             task = getattr(self, "task", None)
             if task and not task.done():
@@ -502,33 +531,43 @@ def _run_sync(coro: Any) -> Any:
         return pool.submit(copy_context().run, asyncio.run, coro).result()
 
 
-def check_servers(names: List[str]) -> Dict[str, str]:
-    """Probe only the MCP handshake. Never invoke tools or disclose transport errors."""
+async def probe_catalogs(names, servers, progress=None):
+    """Bound process fan-out and never expose transport errors or invoke tools."""
     from jebat.mcp.client import MCPError
+    slots = asyncio.Semaphore(4)
 
+    async def probe(name):
+        async with slots:
+            try:
+                cfg = _server_config(name, servers)
+                async with asyncio.timeout(min(8, cfg.timeout)):
+                    async with _connection(cfg) as session:
+                        count = await _catalog(session)
+                state = f"{count} tools"
+            except TimeoutError:
+                state = "timeout"
+            except MCPError as exc:
+                state = "timeout" if "timeout" in str(exc).lower() else "failed"
+            except MCPBridgeError as exc:
+                state = str(exc) if str(exc) in ("invalid handshake", "invalid catalog", "empty catalog") else "failed"
+            except (OSError, ValueError, TypeError, AttributeError, RuntimeError):
+                state = "failed"
+            if progress:
+                progress(name, state)
+            return state
+
+    results = await asyncio.gather(*(probe(name) for name in names))
+    return dict(zip(names, results))
+
+
+def check_servers(names: List[str]) -> Dict[str, str]:
+    """Check initialization and discovery without calling any tool."""
     async def run():
-        slots = asyncio.Semaphore(4)
         servers = await _ready_servers(names)
-
-        async def probe(name):
-            async with slots:
-                try:
-                    cfg = _server_config(name, servers)
-                    async with asyncio.timeout(min(8, cfg.timeout)):
-                        async with _Session(cfg) as session:
-                            info = session.server_info
-                            if not isinstance(info, dict) or not info.get("protocolVersion"):
-                                return "invalid handshake"
-                            return "reachable"
-                except TimeoutError:
-                    return "timeout"
-                except MCPError as exc:
-                    return "timeout" if "timeout" in str(exc).lower() else "failed"
-                except (MCPBridgeError, OSError, ValueError, TypeError, AttributeError):
-                    return "failed"
-
-        results = await asyncio.gather(*(probe(name) for name in names))
-        return dict(zip(names, results))
+        console = _console.get()
+        health = console.health if console else None
+        results = await probe_catalogs(names, servers, health.progress if health else None)
+        return {name: "reachable" if state.endswith(" tools") else state for name, state in results.items()}
 
     return _run_sync(run())
 

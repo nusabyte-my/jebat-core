@@ -119,6 +119,7 @@ class Workspace:
         self.home = home
         self.root = Path.cwd().resolve()
         self.changes = {}
+        self.edits = []
         self.events = []
         self.diagnostics = []
         self.tests = []
@@ -161,15 +162,21 @@ class Workspace:
             now = self.snapshot(name, args)
             if now and now[0] == path and now[1] is not None and now[1] != before:
                 previous = self.changes.get(path)
-                if previous and not previous.accepted and previous.after == before:
-                    before = previous.before
-                change = self.changes[path] = Change(path, before, now[1])
+                if previous and previous.after != before:
+                    self._forget_edits(path)
+                    previous = None
+                edit = Change(path, before, now[1])
+                self.edits.append((edit, previous))
+                del self.edits[:-20]
+                change = self.changes[path] = (
+                    Change(path, previous.before, edit.after) if previous and not previous.accepted else edit)
                 diff = change.diff()
                 lines = diff.splitlines()[2:]
                 added = sum(line.startswith('+') for line in lines)
                 removed = sum(line.startswith('-') for line in lines)
                 count = f'+{added} −{removed}' if lines else 'line endings only'
                 self.record('Edit', f'{path.relative_to(self.root)} · {count}\n{diff}')
+                return diff if change is edit else edit.diff()
         if name != 'terminal' or not isinstance(args, dict):
             return
         command = str(args.get('command', ''))
@@ -185,6 +192,37 @@ class Workspace:
             self.diagnostics.extend(found[-10:])
             del self.diagnostics[:-20]
 
+    def _forget_edits(self, path):
+        self.edits = [pair for pair in self.edits if pair[0].path != path]
+
+    def undo_edit(self, confirm):
+        if not self.edits:
+            return 'No session edit to undo.'
+        edit, previous = self.edits[-1]
+        edit.verify()
+        label = safe_text(edit.path.relative_to(self.root))
+        if not confirm(f'Undo last edit to {label}?'):
+            return 'Kept this edit.'
+        backup = self._restore(edit)
+        self.edits.pop()
+        if previous is None:
+            del self.changes[edit.path]
+        else:
+            self.changes[edit.path] = previous
+        self.record('Undo', f'{label}\nBackup: {backup}')
+        return f'Undid last edit to {label}. Backup: {backup}'
+
+    def _restore(self, change):
+        path = change.path
+        backup = self.home / 'rejected' / f'{time.time_ns()}-{path.name}'
+        atomic_file(backup, change.after)
+        change.verify()
+        if change.before is None:
+            path.unlink()
+        else:
+            atomic_file(path, change.before, path.stat().st_mode & 0o777)
+        return backup
+
     def review(self, path, reject=False):
         change = self.changes[path]
         change.verify()
@@ -194,13 +232,8 @@ class Workspace:
             change.accepted = True
             self.record('Accepted', str(path))
             return 'Kept this edit. Git index unchanged.'
-        backup = self.home / 'rejected' / f'{time.time_ns()}-{path.name}'
-        atomic_file(backup, change.after)
-        change.verify()
-        if change.before is None:
-            path.unlink()
-        else:
-            atomic_file(path, change.before, path.stat().st_mode & 0o777)
+        backup = self._restore(change)
+        self._forget_edits(path)
         del self.changes[path]
         self.record('Rejected', f'{path}\nBackup: {backup}')
         return f'Restored pre-edit state. Backup: {backup}'

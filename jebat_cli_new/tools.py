@@ -628,6 +628,17 @@ def prompt_tool_approval(tool: str, preview: str, command: str = "") -> str:
 
     from jebat_cli_new.theme import cprint, C
 
+    from jebat_cli_new.session_screen import current_screen
+    screen = current_screen.get()
+    if screen and screen.active:
+        options = [('no', 'Deny'), ('yes', 'Allow once'), ('always', 'Always this tool')]
+        if command:
+            options.append(('always_command', 'Always this command'))
+        verdict = screen.question(f"Run tool '{tool}'", preview, choices=options)
+        if verdict == 'always_command':
+            _remember_command(command)
+        return verdict
+
     choices = "y = once, a = always this tool, c = always this command, n = no"
     if not command:
         choices = "y = once, a = always this tool, n = no"

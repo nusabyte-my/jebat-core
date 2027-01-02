@@ -10,6 +10,7 @@ a terminal; only browse() needs one, and it falls back to printing.
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 import time
@@ -21,11 +22,17 @@ from jebat_cli_new.theme import C, USE_COLOR, _fit_label, _terminal_width, cprin
 
 
 def tool_failed(name: str, result: str) -> bool:
-    if name == "terminal":
+    if name == "execute_code" and result.startswith("{"):
+        try:
+            payload = json.loads(result)
+        except ValueError:
+            return True
+        return payload.get("status") != "ok" or bool(payload.get("exit_code"))
+    if name in ("terminal", "shell_exec"):
         code = re.search(r"\[exit (-?\d+)\]\s*$", result)
         if code:
             return int(code[1]) != 0
-    if result.startswith(("Error", "Unknown tool:", "Unknown shared tool:", "Tool error", "Timeout after", "BLOCKED:", "REJECTED:", "Tool call cancelled",
+    if result.startswith(("Error", "Unknown tool:", "Unknown shared tool:", "Tool error", "Timeout after", "BLOCKED:", "REJECTED:", "Tool call cancelled", "Cancelled.",
                           "[TOOL_SCHEMA_ERROR", "[MCP_ERROR]", "There is no `")):
         return True
     if " blocked by " in result[:60]:
@@ -37,10 +44,12 @@ def _label(call):
     name = call["tool"]
     args = call["args"]
     field = {"read_file": "path", "write_file": "path", "list_dir": "path",
-             "terminal": "command", "search_files": "pattern", "mcp_call": "tool",
+             "terminal": "command", "shell_exec": "command", "search_files": "pattern", "mcp_call": "tool",
+             "patch": "path", "file_patch": "path", "find_code": "query", "todo": "action",
              "mcp_describe": "server"}.get(name)
     detail = args.get(field, "") if field and isinstance(args, dict) else ""
-    return _fit_label(redact(f"{name}  {detail}".rstrip()), 180)
+    title = {"find_code": "Find:", "write_file": "Edit:", "patch": "Edit:", "file_patch": "Edit:"}.get(name, name)
+    return _fit_label(redact(f"{title}  {detail}".rstrip()), 180)
 
 
 @dataclass(eq=False)
@@ -67,6 +76,7 @@ class ToolCard:
     ok: bool
     expanded: bool = False
     name: str = ""
+    source: str = ""
 
     def header(self, width):
         count = self.output.count("\n") + 1 if self.output else 0
@@ -74,7 +84,11 @@ class ToolCard:
         toggle = "▾" if self.expanded else "▸"
         unit = "line" if count == 1 else "lines"
         suffix = f" · {self.ms:.0f} ms · {count} {unit}"
-        if self.name == "terminal":
+        if self.name == "find_code" and self.ok:
+            suffix = " · " + self.output.partition("\n")[0]
+        elif self.name in ("write_file", "patch", "file_patch") and self.output.startswith("--- before\n"):
+            suffix = f" · +{self.output.count(chr(10) + '+') - 1} −{self.output.count(chr(10) + '-')} · {self.ms:.0f} ms"
+        elif self.name in ("terminal", "shell_exec"):
             results = re.findall(r"\b\d+ (?:passed|failed|skipped|errors?)\b", self.output[-1024:])
             if results:
                 suffix += " · " + ", ".join(results[-4:])
@@ -82,6 +96,68 @@ class ToolCard:
             suffix = f" · {count}L"
         label = _fit_label(self.label, max(1, width - len(suffix) - 7))
         return _fit_label(f"  {toggle} {mark} {label}{suffix}", width)
+
+
+def _source_tokens(text):
+    for token in re.split(r'''("[^"]*"|'[^']*'|\b(?:class|def|function|return|const|let|from|import|if|else|for|in|async|await|try|except|raise|while|true|false|None)\b)''', text):
+        if not token:
+            continue
+        if token[0] in "'\"":
+            style = "class:literal"
+        elif token.isidentifier():
+            style = "class:action"
+        else:
+            style = ""
+        yield style, token
+
+
+def detail_rows(card, width):
+    """A card is rendered from saved output, never from another tool invocation."""
+    from jebat_cli_new.workspace import safe_text
+
+    text = safe_text(card.output).expandtabs(4)
+    border = "class:placeholder"
+    prefix = "  │ "
+    if card.name == "find_code" and card.ok:
+        for line in text.splitlines()[1:]:
+            score = re.match(r"^([0-9]\.\d\d) (.+)$", line)
+            if score:
+                value = float(score[1])
+                style = "class:success" if value >= .75 else "class:literal"
+                bar = "━" * max(1, round(6 * value))
+                yield [(border, "  ├─ "), (style, f"{bar:<6} {score[1]} "),
+                       ("class:action underline", _fit_label(score[2], max(1, width - 18)))]
+            else:
+                yield [(border, "  │  └─ "), *_source_tokens(_fit_label(line.strip(), max(1, width - 9)))]
+        return
+    if card.source and card.name in ("execute_code", "terminal", "shell_exec"):
+        for line in card.source.splitlines():
+            yield [(border, prefix), *_source_tokens(line)]
+    yield [(border, "  ├─ Output " + "─" * max(0, width - 13))]
+    diff = text.startswith("--- before\n+++ after\n")
+    old = new = 0
+    for line in text.splitlines()[2 if diff else 0:]:
+        if diff:
+            hunk = re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)", line)
+            if hunk:
+                old, new = int(hunk[1]), int(hunk[2])
+                yield [(border, prefix + line)]
+                continue
+            sign = line[:1]
+            number = old if sign == "-" else new
+            old += sign != "+"
+            new += sign != "-"
+            gutter = f"{prefix}{sign}{number:4} │ "
+            if sign in ("+", "-"):
+                yield [("class:success" if sign == "+" else "class:failed", gutter + line[1:])]
+            else:
+                yield [(border, gutter), *_source_tokens(line[1:])]
+        elif card.name in ("read_file", "file_read") and len(line) < 1000:
+            yield [(border, prefix), *_source_tokens(line)]
+        else:
+            style = "class:failed" if line.startswith(("Error:", "FAILED", "✗")) else ""
+            yield [(border, prefix), (style, line)]
+    yield [(border, f"  ╰─ {card.ms:.0f} ms · click header to fold")]
 
 
 class TurnActivity:
@@ -97,8 +173,10 @@ class TurnActivity:
         self.tasks = []
         self.finished = []
         self.round = 0
+        self.round_budget = 0
         self.output = []
         self.expanded = False
+        self.source = ""
 
     def begin_batch(self, calls):
         self.tasks.extend(_label(call) for call in calls)
@@ -120,10 +198,16 @@ class TurnActivity:
             return "Testing"
         return {"read_file": "Reading", "list_dir": "Listing", "search_files": "Searching",
                 "write_file": "Editing", "patch": "Editing", "file_patch": "Editing",
-                "terminal": "Running command"}.get(name, "Working")
+                "terminal": "Running command", "Find:": "Searching", "Edit:": "Editing"}.get(name, "Working")
 
-    def start(self):
+    def start(self, args=None):
         self.running = True
+        self.source = ""
+        if self.transcript is not None and isinstance(args, dict):
+            from jebat_cli_new.workspace import safe_text
+            source = args.get("code") or args.get("command")
+            if isinstance(source, str):
+                self.source = safe_text(source).expandtabs(4)[:8192]
         self.output = []
         self.expanded = False
         if self.transcript is not None:
@@ -134,16 +218,46 @@ class TurnActivity:
         title = _fit_label(f"{number}/{len(self.tasks)}  {label}", width - 4)
         cprint(f"  {theme.border}╭─ {theme.accent}{title}{C.RESET}", flush=True)
 
+    def running_panel(self, width, height):
+        if not self.running or not self.source or width < 24 or height < 10:
+            return []
+        from prompt_toolkit.utils import get_cwidth
+        tool = self.tasks[len(self.finished)].partition(" ")[0]
+        language = "Python" if tool == "execute_code" else "Shell"
+        title = f"  ╭─ {language} · running "
+        accent = "class:action"
+        rows = [(accent, "\n" + title + "─" * max(0, width - len(title) - 2) + "╮")]
+        lines = self.source.splitlines()
+        limit = max(1, min(9, height // 4))
+        for line in lines[:limit]:
+            line = _fit_label(line, width - 7)
+            rows.append((accent, "\n  │ "))
+            rows.extend(_source_tokens(line))
+            rows.append((accent, " " * max(0, width - 6 - get_cwidth(line)) + "│"))
+        extra = f" {len(lines) - limit} more lines " if len(lines) > limit else ""
+        rows.append((accent, "\n  ╰─" + extra + "─" * max(0, width - 6 - len(extra)) + "╯"))
+        return rows
+
     def finish(self, name, result, ms, ok, details=False):
         self.finished.append(ok)
         self.running = False
         if self.transcript is not None:
+            if name == "execute_code" and result.startswith("{"):
+                try:
+                    payload = json.loads(result)
+                except ValueError:
+                    pass
+                else:
+                    result = "\n".join(str(payload[k]) for k in ("output", "error") if payload.get(k))
+                    if "exit_code" in payload:
+                        result += f"\n[exit {payload['exit_code']}]"
             text = redact(result[:65536]).rstrip("\n")
             if len(result) > 65536:
                 text += "\n… output limited to 64 KiB"
             self.output = text.rsplit("\n", 20)[-20:] if text else []
             self.expanded = False
-            self.transcript.add_card(ToolCard(self.tasks[len(self.finished)-1], text, ms, ok, details, name))
+            self.transcript.add_card(ToolCard(self.tasks[len(self.finished)-1], text, ms, ok,
+                                              details or name == "find_code", name, self.source))
             return
         width = max(12, _terminal_width() - 6)
         total = result.count("\n") + 1 if result else 0
@@ -173,19 +287,24 @@ class TurnActivity:
         if self.recalled:
             yield f"{self.recalled} recalled"
 
-    def thinking(self, width, height):
+    def thinking(self, width, height, *, focus=False):
         reset = C.RESET if USE_COLOR else ""
         elapsed = time.monotonic() - self.started
         spin = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[int(elapsed * 8) % 10] if self.motion else "●"
         phase = self.operation
         if self.running and phase != "Working":
             phase = "Working · " + phase
-        rows = [f"  {theme.accent}{spin} {phase}{reset}  {theme.muted}{elapsed:.1f}s · request {self.round}{reset}"]
+        budget = f"/{self.round_budget}" if self.round_budget else ""
+        rows = [f"  {theme.accent}{spin} {phase}{reset}  {theme.muted}{elapsed:.1f}s · request {self.round}{budget}{reset}"]
         if self.tasks:
             done, total = len(self.finished), len(self.tasks)
             fill = done * 10 // total
             bar = "━" * fill + "─" * (10 - fill)
             rows.append(f"  {theme.accent}Tools · {done}/{total}{reset}  {bar}")
+            if focus:
+                if self.running and done < total:
+                    rows.append("  └─ " + _fit_label(self.tasks[done], width - 6))
+                return "\n".join(rows)
             count = min(6, max(1, height // 5))
             start = max(0, min(done - 1, total - count))
             stop = min(total, start + count)

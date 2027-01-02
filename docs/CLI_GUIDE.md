@@ -151,8 +151,8 @@ sessions without persistence skip recovery.
 
 The right panel stays beside the prompt and replies. It shows loaded skills
 and MCP servers from `~/.jebat/config.yaml` (or `JEBAT_MCP_CONFIG`). The
-JEBAT server shows live startup status. Other servers are listed without
-starting them; disabled servers are marked. On small
+sidebar shows discovered tool counts and puts failing servers first.
+Disabled servers are marked and never started. On small
 terminals, the lists appear below the welcome line instead. Use `/banner compact`
 to use the compact layout or `/banner auto` to restore it. **Ctrl+B** toggles
 the panel without changing your draft. Context is an estimate of prompt text
@@ -163,6 +163,50 @@ elapsed time, and completed calls out of the batch. **Ctrl+O** expands the
 latest output preview during inference or opens tool cards at the prompt.
 Tool output starts folded. Click the **▸** row to open it inline and **▾**
 to fold it again. `/details` starts new cards expanded instead.
+Longer Python and shell calls show the executing code in a live panel.
+
+Tool approvals stay on the JEBAT screen. Review the command and arguments,
+use **←/→** or **Y/N**, then press **Enter**. **Esc** denies. Edit cards
+show the affected line numbers with `+` for additions and `-` for deletions.
+A follow-up draft stays in the composer across tool calls until you send it.
+
+- **Ctrl+Z** in the idle composer, or `/undo-edit`, asks before restoring
+  one tracked edit. JEBAT keeps the most recent 20 edits and refuses to
+  overwrite a file changed outside the edit. `/undo` still rolls back a checkpoint.
+- `/focus` hides successful calls, not errors. `/focus off` restores the cards.
+- `/failure` explains the last failed tool. `/retry` prepares an editable
+  recovery request. Review it and press Enter to send; nothing runs automatically.
+- `/handoff` previews the request, outstanding tasks, decisions, edits and
+  latest test. Switching model or provider attaches this summary to the next request.
+- `/pin Prefer pytest for Python tests` saves a personal instruction across
+  sessions in the current profile. `/pin` lists instructions, `/pin --remove 1`
+  removes one, and `/pin --clear` removes all. Pins are plain text sent to the
+  model when memory is enabled outside ghost mode. Use `/secret` for secrets.
+- `/rounds` shows the interactive allowance (40 requests by default).
+  `/rounds 60` changes it for this session (1–200). More requests may cost
+  more. Three consecutive failures of the same tool batch pause work early.
+  Use `/more` or type `continue` to resume the paused request with recent
+  tool results in this session. `/continue` still loads a saved session.
+
+### Personal settings and local secrets
+
+- `/name Sam` changes your chat label and tells the model how to address
+  you. `/name` checks the profile and `/name --clear` forgets the preference.
+  The `preferred_name` tool asks before saving or clearing a name.
+- `/secret set LABEL` opens a masked prompt. Enter the value there, never
+  in the command. The first save asks for a new passphrase. Keep it safe:
+  there is no recovery. `/secret list` lists labels, `/secret show LABEL`
+  reveals a value on your terminal until Enter, and `/secret delete LABEL`
+  asks before deleting. Anyone recording your terminal can see a reveal.
+  The local vault (`~/.jebat/local-secrets.enc`) is separate from provider
+  keys and hosted vaults. JEBAT does not send vault contents to the model.
+- `/find KEYWORDS` ranks project source by matching words in lines and
+  paths. Scores are keyword coverage, not probabilities. A partial scan
+  means the search reached a file or size limit. Select a `path:line` to
+  inspect it. The model can search with `find_code` and use `todo` in
+  unrestricted chat to track steps. It can update only tasks it created
+  in the current session.
+
 
 **First launch.** Choose a local or hosted model, decide when JEBAT should
 load skills and ask for parallel work, then choose a first step. Esc skips
@@ -231,7 +275,8 @@ Run `/help` for the live list. The common ones:
 | `load jebat` or `/load-jebat` | show startup status, reconnect if needed and load the installed `jebat-harness` or `jebat` skill if present |
 | `/changelog` | read the current release notes |
 | `/mcp` | list all configured MCP servers, including disabled ones |
-| `/mcp check [server]` | check one or all enabled servers by initializing MCP connections; this starts configured local commands but calls no tools |
+| `/mcp check [server]` | initialize one or all enabled servers and validate their tool catalogs |
+| `/update` | review unavailable tools, failed servers and upgrade instructions; `/update check` rechecks discovery |
 | `/agents` | list specialist delegation profiles |
 | `/delegate PROFILE:TASK` | delegate a focused task |
 | `/swarm TASK` | auto-orchestrate a task |
@@ -572,8 +617,15 @@ console uses the bundled stdio server under the same name for that session.
 Tool calls require approval. The next launch tries HTTP again. This applies
 only to plain `http://127.0.0.1:PORT/mcp` endpoints (also `localhost` and
 `[::1]`), without credentials or custom transport options. Set
-`allow_stdio_fallback: false` on the entry to require HTTP. Other configured
-servers stay on demand.
+`allow_stdio_fallback: false` on the entry to require HTTP.
+
+At startup JEBAT also checks local tool definitions and handlers, and probes
+the catalogs of other enabled MCP servers in the background, four at a time.
+This starts configured local commands and connects to configured remote
+servers. Only enable trusted servers. These probes close after discovery;
+a tool count means discovery succeeded, not that every operation was run.
+If discovery fails, use `/update` to see what needs attention. JEBAT never
+installs updates or changes server settings during these checks.
 
 Auto-Mimpi runs in the background when five sessions have accumulated and
 the last successful cycle was at least 24 hours ago. You can type immediately

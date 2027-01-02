@@ -107,12 +107,17 @@ class Inspector:
                 if server.startswith('(disabled) '):
                     yield Item('Disabled', server, 'show', 'Disabled in the MCP configuration.')
                 else:
-                    state = self.panel.mcp.summary() if self.panel.mcp and server == self.panel.mcp.name else 'check connection'
+                    mcp = self.panel.mcp
+                    health = getattr(mcp, 'health', None)
+                    state = mcp.summary() if mcp and server == mcp.name else (
+                        health.states.get(server, 'check connection') if health else 'check connection')
                     yield Item('MCP servers', f'{server} · {state}', 'draft', f'/mcp check {server}')
         if kind == 'history':
+            from jebat_cli_new.preferred_name import read_name
+            user_name = read_name() or 'You'
             for msg in reversed(live.agent.messages):
                 if msg.role in ('user', 'assistant'):
-                    yield Item('You' if msg.role == 'user' else 'JEBAT', safe_text(msg.content), 'draft' if msg.role == 'user' else 'show', msg.content)
+                    yield Item(user_name if msg.role == 'user' else 'JEBAT', safe_text(msg.content), 'draft' if msg.role == 'user' else 'show', msg.content)
         if kind == 'timeline':
             for event, text in reversed(ws.events):
                 yield Item(event, text.split('\n')[0], 'show', text)

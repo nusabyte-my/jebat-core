@@ -38,7 +38,8 @@ def _prompt_description(text: str, name: str) -> str:
 
 def shared_tool_definitions() -> list[dict[str, Any]]:
     """Return shared registry tools in the CLI agent's definition format."""
-    definitions: list[dict[str, Any]] = []
+    from jebat_cli_new import code_search, preferred_name
+    definitions = [code_search.DEFINITION, preferred_name.DEFINITION]
     for name, tool in sorted(_load_registry().items()):
         if tool.handler is None:
             continue
@@ -48,7 +49,8 @@ def shared_tool_definitions() -> list[dict[str, Any]]:
                 "description": tool.description.strip().splitlines()[0]
                 if tool.description.strip()
                 else f"Execute the {name} tool.",
-                "parameters": tool.schema,
+                "parameters": ({"type": "object", "properties": tool.schema, "required": ["command"]}
+                               if name == "shell_exec" and "command" in tool.schema else tool.schema),
             }
         )
     return definitions
@@ -67,6 +69,15 @@ def shared_tool_prompt() -> str:
 
 def execute_shared_tool(name: str, arguments: dict[str, Any], *, yolo: bool) -> str:
     """Execute one shared tool from the synchronous CLI agent boundary."""
+    if name == "shell_exec" and (not isinstance(arguments.get("command"), str) or not arguments["command"].strip()):
+        return "Error: shell_exec requires a nonempty command. No command ran."
+    if name == "find_code":
+        from jebat_cli_new.code_search import search
+        return search(arguments.get("query"))
+    if name == "preferred_name":
+        from jebat_cli_new.preferred_name import preference
+        return preference(arguments.get("action", "get"), arguments.get("name"))
+
     from jebat.tools import call_tool, classify_tool_call
 
     registry = _load_registry()
@@ -77,16 +88,30 @@ def execute_shared_tool(name: str, arguments: dict[str, Any], *, yolo: bool) -> 
     if not yolo and classify_tool_call(name, arguments) != "auto":
         from jebat_cli_new.safety import confirm_action
 
-        if not confirm_action(f"Run tool '{name}'", json.dumps(arguments, ensure_ascii=False)):
+        detail = json.dumps(arguments, ensure_ascii=False)
+        if name in ("shell_exec", "execute_code"):
+            field = "command" if name == "shell_exec" else "code"
+            other = {key: value for key, value in arguments.items() if key != field}
+            detail = str(arguments.get(field, "")) + ("\n" + json.dumps(other, ensure_ascii=False) if other else "")
+        if not confirm_action(f"Run tool '{name}'", detail):
             return "Tool call cancelled by user."
 
     async def invoke() -> Any:
         return await call_tool(name, **arguments)
 
     try:
-        result = anyio.run(invoke)
+        from jebat_cli_new.session_screen import current_screen
+        screen = current_screen.get()
+        if name in ("shell_exec", "execute_code") and screen and screen.active and screen.reader:
+            result = screen.reader.run_command(name, arguments, partial(anyio.run, invoke))
+        else:
+            result = anyio.run(invoke)
     except (KeyError, RuntimeError, TypeError, ValueError, OSError) as exc:
         return f"Tool error ({name}): {exc}"
+    if name == "shell_exec":
+        from jebat.features.shell.shell_tools import TerminalResult
+        if isinstance(result, TerminalResult):
+            return f"{result.stdout}{result.stderr}\n[exit {result.exit_code}]"
     if isinstance(result, str):
         return result
     return json.dumps(result, ensure_ascii=False, default=str)
