@@ -120,19 +120,45 @@ class DeployHandler(BaseHTTPRequestHandler):
         # `git reset --hard`, which replaces the very file bash is reading.
         # Bash reads scripts incrementally, so a longer incoming version
         # would resume at a stale byte offset and execute garbage.
+        # Stage the script from the commit being deployed, not from whatever
+        # the checkout held when the webhook fired: auto-deploy.sh resets the
+        # repo to origin/main, so a script change in this very push would
+        # otherwise run the previous script (and skip new mirrored dirs).
         tmp_script = None
         try:
-            with open(DEPLOY_SCRIPT, "rb") as src:
-                payload_bytes = src.read()
-            tmp_script = tempfile.NamedTemporaryFile(
-                mode="wb", suffix=".sh", delete=False, prefix="jebat-deploy-"
+            repo_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(DEPLOY_SCRIPT))))
+            rel = os.path.relpath(DEPLOY_SCRIPT, repo_dir)
+            fetched = subprocess.run(
+                ["git", "-C", repo_dir, "show", f"origin/main:{rel.replace(os.sep, '/')}"],
+                capture_output=True, timeout=30,
             )
-            tmp_script.write(payload_bytes)
-            tmp_script.close()
-            os.chmod(tmp_script.name, 0o755)
-            script_to_run = tmp_script.name
-        except OSError as exc:
-            log.warning("could not stage temp script (%s); running in place", exc)
+            if fetched.returncode == 0 and fetched.stdout:
+                payload_bytes = fetched.stdout
+            else:
+                payload_bytes = None
+        except Exception as exc:  # noqa: BLE001 - fall back to the on-disk script
+            log.warning("could not read script from origin/main (%s)", exc)
+            payload_bytes = None
+        if payload_bytes is None:
+            try:
+                with open(DEPLOY_SCRIPT, "rb") as src:
+                    payload_bytes = src.read()
+            except OSError as exc:
+                log.warning("could not stage temp script (%s); running in place", exc)
+                payload_bytes = None
+        if payload_bytes is not None:
+            try:
+                tmp_script = tempfile.NamedTemporaryFile(
+                    mode="wb", suffix=".sh", delete=False, prefix="jebat-deploy-"
+                )
+                tmp_script.write(payload_bytes)
+                tmp_script.close()
+                os.chmod(tmp_script.name, 0o755)
+                script_to_run = tmp_script.name
+            except OSError as exc:
+                log.warning("could not stage temp script (%s); running in place", exc)
+                script_to_run = DEPLOY_SCRIPT
+        else:
             script_to_run = DEPLOY_SCRIPT
         result = subprocess.run(
             ["bash", script_to_run],

@@ -57,7 +57,11 @@ Positioning (one line, use everywhere verbatim):
 - Every claim on the landing links to the source (`jebat/tools/__init__.py`, `agent_loop.py`, `ledger.py`).
 - Version in the messaging: 9.4.0, MIT, NusaByte IT Solutions, Malaysia.
 
-## 6. Fixes and new implementation suggested
+## 6. Fixes and new implementation — status (2027-01-02)
+
+Done in this pass: deploy-webhook stages the script from `origin/main` (not the pre-reset file); CI (`.github/workflows/ci.yml`) + tag-triggered npm publish (`publish-npm.yml`); `scripts/publish-npm-launcher.sh` (polls the registry after npm's 202 staged publish); `tests/test_site_seo.py` (sitemap, robots, llms.txt version, JSON-LD parse, retired pages); `changelog.xml` RSS; IndexNow ping on deploy (`scripts/indexnow-ping.sh` + `.well-known/indexnow-key.txt` -> `<key>.txt`); `llms.txt` auto-generated "Latest news" block. Open: demo GIF, `/news/` author/speakable.
+
+## 6b. Fixes and new implementation suggested (original list)
 
 | # | Fix | Why | Effort |
 |---|---|---|---|

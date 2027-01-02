@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --quiet -e ".[security,channels]" pytest
+          pip install --quiet playwright && python -m playwright install --with-deps chromium || true
+      - name: Unit tests (fast)
+        run: pytest tests/test_cli_quickwin.py tests/test_mcp_protocol_surface.py tests/test_webui_partials.py -q
+      - name: Site build + landing e2e
+        run: |
+          python scripts/site/build.py
+          pytest tests/test_landing_e2e_v3_buffer.py tests/test_landing_gate_parity.py -q
+      - name: llms.txt has no unstamped placeholder
+        run: |
+          python - <<'PY'
+          import sys
+          t = open("llms.txt").read()
+          sys.exit(1 if "{VERSION}" in t else 0)
+          PY
