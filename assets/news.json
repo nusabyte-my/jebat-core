@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T22:08:55+00:00",
+  "updated": "2027-01-02T04:09:15+00:00",
   "cve": [
     {
       "id": "CVE-2026-160777",
@@ -74,6 +74,15 @@
   ],
   "ai": [
     {
+      "title": "2026 in LLMs: The year of tools in a loop",
+      "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/",
+      "source": "Simon Willison",
+      "date": "2027-01-01T23:58+00:00",
+      "category": "Research",
+      "quote": "2026 was an extraordinary year for LLMs.",
+      "summary": ""
+    },
+    {
       "title": "Plaud says a hacker may have accessed your private recordings and conversations",
       "url": "https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder",
       "source": "The Verge AI",
@@ -98,7 +107,7 @@
       "date": "2027-01-01T16:56+00:00",
       "category": "Models",
       "quote": "Anthropic said it \"unintentionally\" sent Claude chat titles and location data to the third-party fraud prevention platform, Sift, for more than two years.",
-      "summary": ""
+      "summary": "Anthropic admitted to unintentionally sending chat and location data to third-party fraud prevention platform Sift for over two years."
     },
     {
       "title": "SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic",
@@ -108,15 +117,6 @@
       "category": "Models",
       "quote": "Grok 5 is launching as the new flagship AI model for coding, engineering, and knowledge work on SpaceX's platform.",
       "summary": "SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic."
-    },
-    {
-      "title": "Four people, a few weeks, and under $8 million in hardware: River-1 marks River AI's first push for more efficient AI training",
-      "url": "https://the-decoder.com/four-people-a-few-weeks-and-under-8-million-in-hardware-river-1-marks-river-ais-first-push-for-more-efficient-ai-training/",
-      "source": "The Decoder",
-      "date": "2027-01-01T14:58+00:00",
-      "category": "Research",
-      "quote": "The US startup says its 2.66-trillion-parameter model beat every open model it tested.",
-      "summary": "River AI released River-1, a 2.66-trillion-parameter model, claiming it outperformed open models."
     },
     {
       "title": "unkernel",
@@ -173,6 +173,24 @@
       "category": "",
       "quote": "",
       "summary": "A virtual event on cybersecurity was held to discuss attack surface awareness."
+    },
+    {
+      "title": "New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction",
+      "url": "https://thehackernews.com/2027/01/new-d0wnp0ur-exploit-kit-targets-ios-27.html",
+      "source": "The Hacker News",
+      "date": "2027-01-02T01:52+00:00",
+      "category": "",
+      "quote": "The first known exploit chain targeting iOS 27 has emerged and threat actors are actively using it to infect targets via Apple's Safari web browser, according to new findings from iVerify and Report URI.",
+      "summary": ""
+    },
+    {
+      "title": "Friday Squid Blogging: New Information on Prehistoric Squid Ancestors",
+      "url": "https://www.schneier.com/blog/archives/2027/01/friday-squid-blogging-new-information-on-prehistoric-squid-ancestors.html",
+      "source": "Schneier on Security",
+      "date": "2027-01-01T22:02+00:00",
+      "category": "",
+      "quote": "As usual, you can also use this squid post to talk about the security stories in the news that I haven\u2019t covered.",
+      "summary": ""
     },
     {
       "title": "AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count",
@@ -235,24 +253,6 @@
       "date": "2027-01-01T02:03+00:00",
       "category": "",
       "quote": "Some of the software showing up in this week's crime reports is stuff you'd happily pay for.",
-      "summary": ""
-    },
-    {
-      "title": "NSA names the crypto algos AI has weakened, ruins NYE plans everywhere",
-      "url": "https://www.theregister.com/security/2026/12/31/nsa-names-the-crypto-algos-ai-has-weakened-ruins-nye-plans-everywhere/5318764",
-      "source": "The Register",
-      "date": "2026-12-31T17:17+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "NSA identifies cryptographic algorithms compromised by AI, urges immediate action."
-    },
-    {
-      "title": "Dutch Court Bans Meta Smart Glasses",
-      "url": "https://www.schneier.com/blog/archives/2026/12/dutch-court-bans-meta-smart-glasses.html",
-      "source": "Schneier on Security",
-      "date": "2026-12-31T17:03+00:00",
-      "category": "",
-      "quote": "A Dutch court banned Meta\u2019s smart glasses in Netherlands on privacy grounds.",
       "summary": ""
     }
   ],
