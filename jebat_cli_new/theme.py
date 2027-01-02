@@ -439,6 +439,8 @@ class SessionPanel:
         length = min(16, width - 8)
         fill = min(length, used * length // limit)
         bar = "━" * fill + "─" * (length - fill)
+        if percent >= 70:
+            return [f"Context {percent}% · /compact", f"~{max(0, limit-used):,} tokens left"]
         return [f"Context  ~{used:,}/{limit:,}", f"{bar} {percent}%"]
 
     def groups(self):
@@ -485,7 +487,7 @@ class SessionPanel:
                 lines.append(f"{rule}{theme.muted}+{len(names) - visible} more{hint}{reset}")
         lines.extend([rule] * max(1, height - len(lines) - 2))
         title, meter = self.context_rows(width - 4)
-        color = theme.warning if self.context_limit and self.context_tokens * 5 >= self.context_limit * 4 else theme.accent
+        color = theme.warning if self.context_limit and self.context_tokens * 10 >= self.context_limit * 7 else theme.accent
         lines.append(f"{rule}{theme.accent}{_fit_label(title, width - 4)}{reset}")
         lines.append(f"{rule}{color}{_fit_label(meter, width - 4)}{reset}")
         return "\n".join(lines)

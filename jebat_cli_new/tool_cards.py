@@ -44,12 +44,29 @@ def _label(call):
 
 
 @dataclass(eq=False)
+class ToolGroup:
+    name: str
+    cards: list
+    expanded: bool = False
+
+    def header(self, width):
+        total = len(self.cards)
+        failed = sum(not card.ok for card in self.cards)
+        label = {"read_file": f"Read {total} files", "search_files": f"{total} searches",
+                 "terminal": f"{total} commands"}.get(self.name, f"{self.name} × {total}")
+        status = f"{failed} failed" if failed else "✓"
+        mark = "▾" if self.expanded else "▸"
+        return _fit_label(f"  {mark} {label} · {status} · {sum(card.ms for card in self.cards):.0f} ms", width)
+
+
+@dataclass(eq=False)
 class ToolCard:
     label: str
     output: str
     ms: float
     ok: bool
     expanded: bool = False
+    name: str = ""
 
     def header(self, width):
         count = self.output.count("\n") + 1 if self.output else 0
@@ -57,6 +74,10 @@ class ToolCard:
         toggle = "▾" if self.expanded else "▸"
         unit = "line" if count == 1 else "lines"
         suffix = f" · {self.ms:.0f} ms · {count} {unit}"
+        if self.name == "terminal":
+            results = re.findall(r"\b\d+ (?:passed|failed|skipped|errors?)\b", self.output[-1024:])
+            if results:
+                suffix += " · " + ", ".join(results[-4:])
         if width < 44:
             suffix = f" · {count}L"
         label = _fit_label(self.label, max(1, width - len(suffix) - 7))
@@ -89,6 +110,18 @@ class TurnActivity:
             if len(calls) > 6:
                 cprint(f"  {theme.muted}└─ … {len(calls) - 6} more{C.RESET}")
 
+    @property
+    def operation(self):
+        if not self.running or len(self.finished) >= len(self.tasks):
+            return "Thinking…"
+        label = self.tasks[len(self.finished)]
+        name = label.partition(" ")[0]
+        if name == "terminal" and re.search(r"\b(test|pytest|jest|vitest|unittest|check|spec)\b", label):
+            return "Testing"
+        return {"read_file": "Reading", "list_dir": "Listing", "search_files": "Searching",
+                "write_file": "Editing", "patch": "Editing", "file_patch": "Editing",
+                "terminal": "Running command"}.get(name, "Working")
+
     def start(self):
         self.running = True
         self.output = []
@@ -110,7 +143,7 @@ class TurnActivity:
                 text += "\n… output limited to 64 KiB"
             self.output = text.rsplit("\n", 20)[-20:] if text else []
             self.expanded = False
-            self.transcript.lines.append(ToolCard(self.tasks[len(self.finished)-1], text, ms, ok, details))
+            self.transcript.add_card(ToolCard(self.tasks[len(self.finished)-1], text, ms, ok, details, name))
             return
         width = max(12, _terminal_width() - 6)
         total = result.count("\n") + 1 if result else 0
@@ -144,7 +177,9 @@ class TurnActivity:
         reset = C.RESET if USE_COLOR else ""
         elapsed = time.monotonic() - self.started
         spin = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[int(elapsed * 8) % 10] if self.motion else "●"
-        phase = "Working" if self.running else "Thinking…"
+        phase = self.operation
+        if self.running and phase != "Working":
+            phase = "Working · " + phase
         rows = [f"  {theme.accent}{spin} {phase}{reset}  {theme.muted}{elapsed:.1f}s · request {self.round}{reset}"]
         if self.tasks:
             done, total = len(self.finished), len(self.tasks)

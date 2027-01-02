@@ -69,6 +69,14 @@ def skill_card(skills, name, reason, log, width):
 class LiveConsole:
     def __init__(self, taskdb, status):
         from jebat_cli_new import jebat as cli
+        from jebat_cli_new.workspace import Workspace
+        self.workspace = Workspace(cli._JEBAT_HOME)
+        self.reader = None
+        self.recovery = None
+        self.open_view = self.draft = ''
+        self.agent = self.manager = None
+        self.catalog = ()
+        self.model = ''
         self.taskdb = taskdb
         self.status = status
         self.skills = AutoSkills()
@@ -93,6 +101,49 @@ class LiveConsole:
                 if saved.get('swarm') in ('on', 'off', 'ask'):
                     self.team.mode = saved['swarm']
         self.refresh()
+
+    def attach(self, agent, manager, persist):
+        from jebat_cli_new.workspace import Recovery
+        self.agent, self.manager = agent, manager
+        self.recovery = Recovery(self.workspace.home, persist and not agent.ghost_mode)
+        for message in agent.messages:
+            self.workspace.record(message.role.title(), message.content)
+
+    def save(self, pending=''):
+        if not self.recovery:
+            return
+        try:
+            self.recovery.save(self.agent, self.workspace.events, pending)
+        except OSError as exc:
+            cprint(f'  Recovery unavailable: {exc}')
+
+    def set_model(self, model):
+        if model != self.model:
+            from jebat_cli_new import jebat as cli
+            self.model = model
+            self.catalog = next((row for rows in cli.MODEL_CATALOG.values() for row in rows
+                                 if row[0].casefold() == model.casefold()), ())
+            self.workspace.speed = ''
+
+    def model_info(self, panel):
+        used, limit = panel.context_tokens, panel.context_limit
+        rows = [self.model or 'Not configured']
+        if limit:
+            rows.append(f'~{max(0, limit-used):,} tokens left')
+            if used >= limit * .7:
+                rows.append('Low context · /compact')
+        else:
+            rows.append('Context limit unknown')
+        if len(self.catalog) >= 7:
+            _, _, _, maximum, price_in, price_out, caps = self.catalog
+            rows += [', '.join(caps), f'${price_in:g} in / ${price_out:g} out per 1M', f'{maximum:,} max output']
+        else:
+            rows.append('Capabilities & rates unknown')
+        if self.workspace.speed:
+            rows.insert(1, self.workspace.speed)
+            if self.workspace.usage:
+                rows.append(self.workspace.usage)
+        return rows
 
     def refresh(self):
         from jebat_cli_new.resume import _age_label, _sessions
@@ -150,6 +201,7 @@ class LiveConsole:
 
     def first_run(self, registry):
         return (not registry.configs and not self.settings.exists() and not self.recent
+                and not (self.recovery and self.recovery.previous)
                 and os.getenv('JEBAT_NO_ONBOARDING') != '1')
 
     def onboard(self, registry):
@@ -190,6 +242,8 @@ class LiveConsole:
         cprint('  Setup closed. Use /onboard to revisit your choices.')
 
     def suggestions(self, home, configured):
+        if self.recovery and (self.recovery.pending or (home and self.recovery.previous)):
+            return [Action('Smart Continue', '/recover'), *self.actions[:2]]
         if self.actions:
             return self.actions
         actions = []
@@ -217,6 +271,15 @@ class LiveConsole:
         if errors:
             parts.append(f'{errors} failed')
         self.summary = ' · '.join(parts)
+        self.workspace.speed = f'{step.tokens / elapsed:.1f} tokens/s · turn avg' if elapsed > 0 and step.tokens else ''
+        self.workspace.usage = ''
+        if step.tokens and len(self.catalog) >= 7:
+            low, high = sorted(self.catalog[4:6])
+            scale = step.tokens / 1_000_000
+            self.workspace.usage = f'Last turn · ${low*scale:.5f}–${high*scale:.5f} at list rates'
+        self.workspace.phase = 'Failed' if failed else 'Round limit' if truncated else 'Deliver · tool errors' if errors else 'Deliver'
+        self.workspace.record(self.workspace.phase, self.summary + '\n' + clean_reply(step.response.text))
+        self.save(self.last_prompt if failed else '')
         self.recalled = activity.recalled
         self.activity = None
         self.refresh_memory()
@@ -227,7 +290,7 @@ class LiveConsole:
         elif truncated:
             self.actions = [Action('Continue', 'Continue the previous task.', True), Action('Review diff', '/diff')]
         elif any(item['tool'] in {'write_file','patch','file_patch','terminal'} for item in step.tool_log):
-            self.actions = [Action('Review diff', '/diff'), Action('Run tests', 'Run the tests for the changes you just made.', True),
+            self.actions = [Action('Review diff', '/changes'), Action('Run tests', 'Run the tests for the changes you just made.', True),
                             Action('Commit…', '/commit ', True)]
         else:
             self.actions = [Action('Explain more', 'Explain the last answer in more detail.', True), Action('Save session', '/session')]
@@ -285,7 +348,9 @@ class LiveConsole:
     def sidebar(self):
         sections = []
         if self.activity:
-            sections.append(('Working', tuple(self.activity.short_status())))
+            sections.append(('Pencak Live', (self.workspace.phase or 'Working', *self.activity.short_status())))
+        elif self.workspace.phase:
+            sections.append(('Pencak Live', (self.workspace.phase,)))
         if agents := self.agents():
             active = sum(state == 'running' for state, _ in agents)
             sections.append((f'Subagents · {active} running', tuple(
@@ -293,6 +358,10 @@ class LiveConsole:
             ) or ('Finished',)))
         if self.pending:
             sections.append((f'TODO · {len(self.pending)} open', self.task_rows[:3]))
-        sections.append(('Session', (f'Memory · {self.memories} stored', f'{self.recalled} recalled last turn', self.dream_status(),
+        if self.reader and self.reader.busy.get('panel'):
+            sections.append(('Model', tuple(self.model_info(self.reader.busy['panel']))))
+        recalled = ', '.join(self.workspace.recalled) or f'{self.recalled} recalled last turn'
+        sections.append(('Session', (f'Memory · {self.memories} stored', recalled, self.dream_status(),
                                     f'Skills {self.skills.mode} · Swarm {self.team.mode}')))
+        sections.append(('Workspace Pulse', self.workspace.pulse() + (', '.join(self.skills.stack),)))
         return tuple(sections)

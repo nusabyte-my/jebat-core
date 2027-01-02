@@ -205,7 +205,8 @@ class AutoSwarm:
         cfg = agent.registry.get_active()
         if not cfg or (current() and any(t.state() == "running" for t in current().tasks)):
             return ""
-        plan = "\n".join(f"  {role}: {task}" for role, task in tasks)
+        share = self.budget // len(tasks)
+        plan = "\n".join(f"  {role} · up to {share:,} tokens: {task}" for role, task in tasks)
         if self.mode == "ask" and not confirm(
             f"Split into {len(tasks)} read-only agents on {cfg.model} ({self.budget:,} token budget)?\n{plan}\n  No keeps this in chat."
         ):

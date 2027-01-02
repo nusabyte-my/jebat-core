@@ -103,6 +103,34 @@ bottom as you resize it. Scroll with the wheel or **Page Up/Down** and press
 lines and tool cards. Hold **Shift** to select text in terminals that support it.
 `/banner compact` switches back to inline prompts.
 
+`/menu` opens a keyboard picker. Use **↑/↓** to select, **←/→** to jump
+between sections, or type to filter. **Enter** opens a read-only view or
+puts a command in the composer for editing. **Esc** backs out. Click a panel
+heading for details or use these shortcuts:
+
+| Shortcut | View |
+|---|---|
+| Ctrl+K | Search commands, workspace files, skills and recent sessions |
+| Ctrl+R / Ctrl+T | Conversation history / tasks |
+| Ctrl+G | Session edits and Git changes |
+| Alt+S / Alt+M | Skills / MCP servers |
+| Alt+A | Pendekar: inspect agent output, **X** then **Enter** to stop a worker |
+| Alt+I / Alt+W | Model rates, capabilities and context / Workspace Pulse |
+| Alt+R | Mimpi Recall: view memory and press **E** on an entry to correct it |
+| Alt+P / Alt+L | Pencak Live phases / session timeline |
+
+In **Ctrl+G**, open a session edit with **Enter**. **A** keeps it without
+staging; **R** then **Enter** restores the pre-edit contents and saves a
+backup under `~/.jebat/rejected/`. JEBAT refuses to overwrite subsequent
+edits. Other Git changes are read-only. Pulse reports observed commands
+and active jobs, not a background test run.
+
+Use `/decision <text>` to pin a decision across compaction. At 70% of a
+known context window the sidebar suggests `/compact`. If a session is
+interrupted, `/recover` restores its saved chat and puts unfinished input in
+the composer for review. It does not replay tools. Ghost sessions and
+sessions without persistence skip recovery.
+
 The right panel stays beside the prompt and replies. It shows loaded skills
 and MCP servers from `~/.jebat/config.yaml` (or `JEBAT_MCP_CONFIG`). The
 JEBAT server shows live startup status. Other servers are listed without
@@ -158,7 +186,7 @@ For the full searchable palette, press **Ctrl+P** or submit `/` by itself.
 | `/editor` | open `$EDITOR` for a multi-line prompt |
 | Ctrl+O | browse tool cards |
 | Ctrl+P | open the command palette at the prompt |
-| Ctrl+C | cancel the current turn (session survives) |
+| Ctrl+C | cancel a running turn; at the prompt, save and close |
 | Ctrl+D | save and exit |
 
 ### Slash commands
@@ -551,7 +579,7 @@ run in a pty (`job_start(pty=True)`) stream output and accept `job_write`.
 
 | Command | Effect |
 |---|---|
-| `/menu` | one quick menu: game dev, cybersecurity, swarm, context/memory, session/tools |
+| `/menu` | browse shortcuts with arrow keys, type to filter, Enter to select |
 | `/studio build <prompt> [out]` | prompt → GameSpec → engine project → headless playtest (or Godot structural check) |
 | `/studio spec <prompt>` | compile a prompt to a validated GameSpec |
 | `/studio ideas <prompt>` | seeded game ideas |

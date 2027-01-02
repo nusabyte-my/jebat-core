@@ -973,7 +973,7 @@ def _expand_file_refs(prompt: str) -> str:
 # CQ-4: ! SHELL PREFIX EXECUTION
 # ═══════════════════════════════════════════════════════════════════
 
-def _run_shell_inline(cmd: str) -> str:
+def _run_shell_inline(cmd: str, *, workspace=None) -> str:
     """Run a shell command and return output for display + context injection."""
     import subprocess
     try:
@@ -982,6 +982,8 @@ def _run_shell_inline(cmd: str) -> str:
             timeout=30, encoding="utf-8", errors="replace",
         )
         output = (result.stdout + result.stderr).strip()
+        if workspace:
+            workspace.observe("terminal", {"command": cmd}, output[-16000:], result.returncode == 0, None)
         if len(output) > 4000:
             output = output[:4000] + "\n... (truncated)"
         return output or "(no output)"
@@ -1090,7 +1092,13 @@ def _compact_messages(agent, messages: list, keep_recent: int = 0,
     )
     try:
         summary = agent.chat(summary_prompt)
+        if not summary.strip() or summary.startswith("Error:"):
+            return messages
         content = f"Previous context (compacted):\n{summary}"
+        if live := getattr(agent, "live_console", None):
+            pinned = live.workspace.decisions() + list(live.task_rows)
+            if pinned:
+                content += "\n\nPinned decisions and unfinished tasks:\n" + "\n".join(pinned)
         if reload_rules:
             rules = _reload_project_rules()
             if rules:
@@ -1130,7 +1138,7 @@ def _model_window_tokens(agent) -> int:
         from jebat_cli_new.repl_console import _context_window
         cfg = None
         try:
-            cfg = agent._active_cfg() if hasattr(agent, "_active_cfg") else None
+            cfg = agent._active_cfg() if hasattr(agent, "_active_cfg") else agent.registry.get_active()
         except Exception:
             cfg = None
         model = ""
@@ -1934,6 +1942,8 @@ You are JEBAT, NusaByte's coding assistant. Answer in the user's language and ma
 Be warm, direct and specific. For a casual question, use one or two sentences. If asked who you are,
 introduce yourself by name and offer one useful example for this project. Avoid unsolicited disclaimers.
 Report what you observed, what you changed and any checks still needed. Never invent results or add role labels.
+For multi-step work, begin with one short sentence describing the next concrete action.
+For completion, lead with the outcome, mention checks and any unresolved issue. Suggest one useful next step if relevant.
 
 ## Tools
 - read_file(path, offset=1, limit=200)
@@ -2738,7 +2748,14 @@ class Agent:
             print(f"  {C.GREEN}✓{C.RESET} Auto-committed: {msg}")
 
     def _prompt_history(self):
+        compacted = self.messages[0] if self.messages else None
+        if getattr(compacted, "role", "") == "system" and compacted.content.startswith("Previous context (compacted):"):
+            yield {"role": "user", "content": compacted.content}
+        else:
+            compacted = None
         for message in self.messages[-8:]:
+            if message is compacted:
+                continue
             if isinstance(message, dict):
                 role, content = message.get("role"), message.get("content")
             else:
@@ -2765,8 +2782,12 @@ class Agent:
 
         # Get relevant memory
         mem_ctx = self._get_relevant_memory(task) if self.use_memory else {}
+        live = getattr(self, "live_console", None)
+        workspace = live.workspace if live and activity else None
         if activity:
             activity.recalled = min(5, len(mem_ctx))
+        if workspace:
+            workspace.recalled = dict(list(mem_ctx.items())[:5])
         mem_str = ""
         if mem_ctx:
             mem_str = "\nRelevant memory:\n" + "\n".join(f"- {k}: {v}" for k, v in list(mem_ctx.items())[:5])
@@ -2850,6 +2871,10 @@ class Agent:
 
                 if not activity:
                     cprint(f"  {C.DIM}⚙️  {name}{C.RESET} {C.DIM}{self._summarize_tool_args(name, args)}{C.RESET}")
+                snapshot = workspace.snapshot(name, args) if workspace else None
+                if workspace:
+                    workspace.phase = "Verify" if activity.operation == "Testing" else "Execute"
+                    workspace.record(workspace.phase, activity.tasks[len(activity.finished)])
                 tool_start = time.monotonic()
                 if activity and name in {"read_file", "list_dir", "search_files", "terminal"}:
                     from jebat_cli_new.tool_exec import live_activity
@@ -2864,6 +2889,10 @@ class Agent:
                     result = self._run_tool(name, args)
                 tool_ms = (time.monotonic() - tool_start) * 1000
                 is_err = tool_failed(name, result)
+                if workspace:
+                    workspace.observe(name, args, result, not is_err, snapshot)
+                    if snapshot and not is_err:
+                        live.save(live.last_prompt)
                 # /ctx used to show an always-empty tracker because nothing
                 # ever fed it. Record the tool and any touched file here.
                 tracker = getattr(self, "context_tracker", None)
@@ -3308,6 +3337,15 @@ COMMANDS = [
     ("/autoswarm",  "Parallel reviews · ask, on or off · --max N --budget 50k"),
     ("/motion",     "Animate live activity · on or off"),
     ("/onboard",    "Set up a provider, model and automation preferences"),
+    ("/search",     "Search commands, files, skills and saved sessions · Ctrl+K"),
+    ("/timeline",   "Browse prompts, decisions, edits and checkpoints · Alt+L"),
+    ("/decision",   "Pin a decision across context compaction"),
+    ("/recover",    "Restore interrupted work without resending"),
+    ("/changes",    "Review session edits or Git diffs · Ctrl+G"),
+    ("/pulse",      "Inspect Git, tests, diagnostics and jobs · Alt+W"),
+    ("/mimpi-recall", "Inspect relevant memory and correct entries · Alt+R"),
+    ("/pendekar",   "Inspect agent output and cancel individual jobs · Alt+A"),
+    ("/pencak-live", "Inspect recorded execution and verification phases · Alt+P"),
     ("/session",    "Save current session"),
     ("/sessions",   "List saved sessions"),
     # Tools
@@ -3524,6 +3562,7 @@ def _print_categorized_help():
     sections = [
         ("⚡ Session",      ["/onboard", "/clear", "/exit", "/banner", "/version", "/changelog", "/load-jebat", "/fork", "/continue"]),
         ("Activity",       ["/todo", "/unfinished", "/autoskill", "/autoswarm", "/motion"]),
+        ("Workspace",      ["/search", "/timeline", "/decision", "/recover", "/changes", "/pulse", "/mimpi-recall", "/pendekar", "/pencak-live"]),
         ("🔌 Providers",    ["/provider", "/model", "/providers", "/health", "/ping", "/mcp"]),
         ("🧠 Memory",       ["/memory", "/remember", "/mem+", "/mem", "/memory+", "/recall", "/dream", "/mimpi"]),
         ("📋 Tasks",        ["/tasks", "/task", "/agentdb", "/search"]),
