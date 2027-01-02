@@ -23,6 +23,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import sys
 import threading
 from contextlib import asynccontextmanager
@@ -79,16 +80,46 @@ def _configured_servers() -> Dict[str, Dict[str, Any]]:
 _console = ContextVar("jebat_console_mcp", default=None)
 
 
+def _builtin_server() -> Dict[str, Any]:
+    script = Path(__file__).resolve().parents[1] / "jebat-mcp"
+    return {
+        "command": sys.executable,
+        "args": ["-I", str(script)] if script.is_file() else ["-I", "-m", "jebat.mcp.server"],
+        "require_approval": True,
+    }
+
+
+def _plain_local_endpoint(raw):
+    # Never substitute a local process for an authenticated or customized service.
+    return (
+        raw.get("allow_stdio_fallback", True) is True
+        and not raw.keys() - {"name", "transport", "url", "enabled", "timeout",
+                              "require_approval", "allow_stdio_fallback"}
+        and str(raw.get("transport")).lower() == "http"
+        and re.fullmatch(r"http://(?:127\.0\.0\.1|localhost|\[::1\]):[0-9]+/mcp/?",
+                         str(raw.get("url"))) is not None
+    )
+
+
+def _connection_refused(error, url):
+    import httpx
+
+    # httpx wraps the socket error through httpcore and the async backend.
+    cause = error.__cause__ or error.__context__
+    if not isinstance(cause, httpx.ConnectError) or str(cause.request.url) != url:
+        return False
+    while cause:
+        if isinstance(cause, ConnectionRefusedError):
+            return True
+        cause = cause.__cause__ or cause.__context__
+    return False
+
+
 def _load_mcp_section() -> Dict[str, Dict[str, Any]]:
     servers = _configured_servers()
     console = _console.get()
-    if console and console.builtin and not {"jebat", "jebat-mcp"}.intersection(servers):
-        script = Path(__file__).resolve().parents[1] / "jebat-mcp"
-        servers[console.name] = {
-            "command": sys.executable,
-            "args": ["-I", str(script)] if script.is_file() else ["-I", "-m", "jebat.mcp.server"],
-            "require_approval": True,
-        }
+    if console and console.builtin and servers.get(console.name) == console.original:
+        servers[console.name] = _builtin_server()
     return servers
 
 
@@ -118,6 +149,11 @@ def list_servers(include_disabled: bool = True) -> List[Dict[str, Any]]:
 
 def server_requires_approval(name: str) -> bool:
     """True when the server's config entry opts into per-call approval."""
+    console = _console.get()
+    if console and console.name == name and (console.builtin or (
+        console.status == "starting" and _plain_local_endpoint(console.original or {})
+    )):
+        return True
     try:
         raw = _load_mcp_section().get(str(name)) or {}
     except MCPBridgeError:
@@ -233,6 +269,7 @@ class ConsoleMCP:
     def __init__(self):
         self.name = "jebat-mcp"
         self.builtin = False
+        self.original = None
         self.status = "starting"
         self.count = 0
         self.session = None
@@ -254,12 +291,15 @@ class ConsoleMCP:
         try:
             servers = _configured_servers()
             self.name = "jebat" if "jebat" in servers and "jebat-mcp" not in servers else "jebat-mcp"
-            self.builtin = self.name not in servers
-            if not servers.get(self.name, {}).get("enabled", True):
+            self.original = servers.get(self.name)
+            self.builtin = self.original is None
+            if self.builtin:
+                servers[self.name] = _builtin_server()
+            if not servers[self.name].get("enabled", True):
                 self.status = "disabled"
                 self.ready.set()
                 return
-            self.cfg = _server_config(self.name)
+            self.cfg = _server_config(self.name, servers)
         except (MCPBridgeError, ValueError, TypeError, AttributeError):
             self.status = "invalid config"
             self.ready.set()
@@ -282,6 +322,20 @@ class ConsoleMCP:
         if invalidate:
             invalidate()
 
+    async def _open(self, stack):
+        from jebat.mcp.client import MCPError
+
+        try:
+            return await stack.enter_async_context(_Session(self.cfg))
+        except MCPError as exc:
+            if not _plain_local_endpoint(self.original or {}) or not _connection_refused(exc, self.cfg.url):
+                raise
+        local = _server_config(self.name, {self.name: _builtin_server()})
+        session = await stack.enter_async_context(_Session(local))
+        self.cfg = local
+        self.builtin = True
+        return session
+
     async def _serve(self):
         from contextlib import AsyncExitStack
 
@@ -292,7 +346,7 @@ class ConsoleMCP:
         try:
             async with AsyncExitStack() as stack:
                 async with asyncio.timeout(min(8, self.cfg.timeout)):
-                    session = await stack.enter_async_context(_Session(self.cfg))
+                    session = await self._open(stack)
                     result = await session.request("tools/list", {})
                     tools = result.get("tools")
                     if not isinstance(tools, list):
@@ -323,7 +377,8 @@ class ConsoleMCP:
 
     def summary(self):
         if self.status == "connected":
-            return f"{self.name} connected · {self.count} tools"
+            route = " · local stdio (HTTP refused)" if self.builtin and self.original else ""
+            return f"{self.name} connected · {self.count} tools{route}"
         return f"{self.name} {self.status}"
 
     def __exit__(self, *exc):
@@ -339,11 +394,16 @@ class ConsoleMCP:
             self.thread.join(timeout=1)
 
 
+async def _ready_servers(names):
+    console = _console.get()
+    if console and console.name in names and console.status == "starting":
+        await asyncio.to_thread(console.ready.wait, 8)
+    return _load_mcp_section()
+
+
 @asynccontextmanager
 async def _connection(cfg):
     console = _console.get()
-    if console and console.name == cfg.name and console.status == "starting":
-        await asyncio.to_thread(console.ready.wait, 8)
     if console and console.session and console.cfg == cfg:
         yield console
     else:
@@ -363,7 +423,7 @@ def _extract_text(result: Dict[str, Any]) -> str:
 
 
 async def _describe_async(server: str) -> Dict[str, Any]:
-    cfg = _server_config(server)
+    cfg = _server_config(server, await _ready_servers([server]))
     async with _connection(cfg) as session:
         result = await session.request("tools/list", {})
         from jebat_cli_new.mcp_security import check_catalog_integrity
@@ -400,10 +460,11 @@ async def _describe_async(server: str) -> Dict[str, Any]:
 
 
 async def _call_async(server: str, tool: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
-    cfg = _server_config(server)
+    servers = await _ready_servers([server])
+    cfg = _server_config(server, servers)
     async with _connection(cfg) as session:
         from jebat_cli_new.mcp_security import check_catalog_integrity, validate_bearer_binding, validate_structured_content
-        raw = _load_mcp_section()[server]
+        raw = servers[server]
         validate_bearer_binding(cfg.headers, issuer=raw.get("oauth_issuer"), audience=raw.get("oauth_audience"))
         catalog = await session.request("tools/list", {})
         check_catalog_integrity(server, catalog.get("tools") or [], config_path())
@@ -447,7 +508,7 @@ def check_servers(names: List[str]) -> Dict[str, str]:
 
     async def run():
         slots = asyncio.Semaphore(4)
-        servers = _load_mcp_section()
+        servers = await _ready_servers(names)
 
         async def probe(name):
             async with slots:

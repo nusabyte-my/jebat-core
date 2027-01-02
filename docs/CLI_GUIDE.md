@@ -487,7 +487,13 @@ The console starts `jebat-mcp`, initializes MCP and discovers its tools without
 calling any. A configured `jebat-mcp` or `jebat` entry takes precedence, including
 `enabled: false` to opt out. Otherwise JEBAT uses its own local stdio server,
 with approval required for tool calls. The connection closes when you exit.
-Other configured servers stay on demand.
+If a local `jebat` or `jebat-mcp` HTTP server refuses the connection, the
+console uses the bundled stdio server under the same name for that session.
+Tool calls require approval. The next launch tries HTTP again. This applies
+only to plain `http://127.0.0.1:PORT/mcp` endpoints (also `localhost` and
+`[::1]`), without credentials or custom transport options. Set
+`allow_stdio_fallback: false` on the entry to require HTTP. Other configured
+servers stay on demand.
 
 Auto-Mimpi runs in the background when five sessions have accumulated and
 the last successful cycle was at least 24 hours ago. You can type immediately

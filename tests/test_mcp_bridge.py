@@ -5,6 +5,7 @@ Everything runs against tests/mock_mcp_server.py through a temp config file
 """
 
 import json
+import socket
 import sys
 import textwrap
 from pathlib import Path
@@ -65,6 +66,66 @@ def test_console_reuses_jebat_connection_and_closes_it(mock_config, monkeypatch)
         assert mcp_bridge.describe_server(console.name)["server_info"]["name"] == "mock-mcp"
         assert mcp_bridge.call_tool(console.name, "echo", {"text": "one"})["text"] == "one"
     assert process.returncode is not None
+
+
+def test_refused_loopback_uses_approved_stdio_for_this_console_only(mock_config, monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    monkeypatch.setattr(mcp_bridge, "_builtin_server", lambda: {
+        "command": sys.executable, "args": [str(MOCK_SERVER)], "require_approval": True,
+    })
+    with socket.socket() as reserved:
+        reserved.bind(("127.0.0.1", 0))
+        url = f"http://127.0.0.1:{reserved.getsockname()[1]}/mcp"
+        mock_config.write_text(f"mcp:\n  jebat:\n    transport: http\n    url: {url}\n")
+        with mcp_bridge.ConsoleMCP() as console:
+            # Issue the first request before the startup thread finishes choosing a transport.
+            assert mcp_bridge.server_requires_approval("jebat")
+            assert mcp_bridge.describe_server("jebat")["server_info"]["name"] == "mock-mcp"
+            assert "local stdio" in console.summary()
+            assert mcp_bridge.list_servers()[0]["transport"] == "stdio"
+            assert mcp_bridge.check_servers(["jebat"]) == {"jebat": "reachable"}
+            process = console.session.transport.process
+            assert mcp_bridge.call_tool("jebat", "echo", {"text": "ready"})["text"] == "ready"
+            mock_config.write_text("mcp:\n  jebat:\n    enabled: false\n")
+            assert not mcp_bridge.list_servers(include_disabled=False)
+        assert process.returncode is not None
+
+
+@pytest.mark.parametrize("url, options", [
+    ("http://example.invalid:8101/mcp", {}),
+    ("http://localhost:8101/mcp", {"headers": {"Authorization": "test"}}),
+    ("http://127.0.0.1:8101/mcp", {"allow_stdio_fallback": False}),
+    ("http://127.0.0.1:8101/mcp?tenant=local", {}),
+])
+def test_http_refusal_does_not_replace_custom_service(mock_config, monkeypatch, url, options):
+    import httpx
+    from jebat.mcp.client import HTTPTransport, MCPError
+
+    async def refuse(self, request):
+        try:
+            raise httpx.ConnectError("refused", request=httpx.Request("POST", url)) from ConnectionRefusedError()
+        except httpx.ConnectError as exc:
+            raise MCPError(-1, "connection failed") from exc
+
+    monkeypatch.setattr(HTTPTransport, "send_request", refuse)
+    entry = {"transport": "http", "url": url, **options}
+    mock_config.write_text(json.dumps({"mcp": {"jebat": entry}}))
+    with mcp_bridge.ConsoleMCP() as console:
+        assert console.ready.wait(3) and console.status == "failed"
+        assert mcp_bridge.list_servers()[0]["url"] == url
+
+
+def test_http_rejection_keeps_configured_transport(mock_config, monkeypatch):
+    from jebat.mcp.client import HTTPTransport, MCPError
+
+    async def reject(self, request):
+        raise MCPError(-1, "HTTP 401")
+
+    monkeypatch.setattr(HTTPTransport, "send_request", reject)
+    mock_config.write_text("mcp:\n  jebat:\n    transport: http\n    url: http://localhost:8101/mcp\n")
+    with mcp_bridge.ConsoleMCP() as console:
+        assert console.ready.wait(3) and console.status == "failed"
+        assert mcp_bridge.list_servers()[0]["transport"] == "http"
 
 
 def test_console_respects_disabled_alias(mock_config):
