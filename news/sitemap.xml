@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://jebat.online/news/index.html</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://jebat.online/news/news/index.html</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://jebat.online/news/index.html</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://jebat.online/news/news/index.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/news/news/virtual-event-know-your-attack-surface-getting-ahead-of-cybe.html</loc><lastmod>2027-02-09</lastmod></url>
+  <url><loc>https://jebat.online/news/news/new-d0wnp0ur-exploit-kit-targets-ios-27-users-through-hacked.html</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://jebat.online/news/news/friday-squid-blogging-new-information-on-prehistoric-squid-a.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/news/ai-powered-autonomous-pentesting-in-2027-why-proof-of-exploi.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/news/projectdiscovery-s-own-ai-agents-push-credential-stealing-co.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/news/anthropic-admits-sharing-claude-chat-titles-with-fraud-detec.html</loc><lastmod>2027-01-01</lastmod></url>
@@ -10,20 +12,18 @@
   <url><loc>https://jebat.online/news/news/zapier-breach-exposes-customer-records-and-may-have-compromi.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/news/cisa-orders-federal-agencies-to-patch-halopsa-by-january-3-a.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/news/threatsday-fbi-data-breach-record-openssh-fixes-ai-run-ranso.html</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://jebat.online/news/news/nsa-names-the-crypto-algos-ai-has-weakened-ruins-nye-plans-e.html</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://jebat.online/news/news/dutch-court-bans-meta-smart-glasses.html</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://jebat.online/news/ai/index.html</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://jebat.online/news/ai/index.html</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://jebat.online/news/ai/2026-in-llms-the-year-of-tools-in-a-loop.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/ai/plaud-says-a-hacker-may-have-accessed-your-private-recording.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/ai/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-ch.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/ai/anthropic-says-it-unintentionally-sent-chat-and-location-dat.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/ai/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-open.html</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://jebat.online/news/ai/four-people-a-few-weeks-and-under-8-million-in-hardware-rive.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/ai/unkernel.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://jebat.online/news/ai/design-for-fast-changing-models-managing-foundation-model-en.html</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://jebat.online/news/ai/2026-was-the-year-that-ai-changed-security-forever.html</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://jebat.online/news/ai/meet-the-new-tech-laws-of-2027.html</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://jebat.online/news/ai/us-ai-regulations-from-principles-to-a-lack-of-actions.html</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://jebat.online/news/tools/index.html</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://jebat.online/news/tools/index.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/news/tools/smart-contracts-smarter-malware-unmasking-on-chain-command-a.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://jebat.online/news/tools/big-bad-wolf-s-hidden-download.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://jebat.online/news/tools/res1389.html</loc><lastmod>2026-12-31</lastmod></url>
@@ -34,7 +34,7 @@
   <url><loc>https://jebat.online/news/tools/abuse-with-rmms-the-needle-in-a-haystack.html</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://jebat.online/news/tools/28th-december-threat-intelligence-report.html</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://jebat.online/news/tools/2026-wrapped-unit-42-insights-edition.html</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://jebat.online/news/ideas/index.html</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://jebat.online/news/ideas/index.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/news/ideas/weekly-update-536-live-with-scott-helme-from-a-cabin-in-the.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://jebat.online/news/ideas/meeting-the-moment-and-building-the-future-in-2027.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://jebat.online/news/ideas/meeting-the-moment-a-better-internet-not-a-smaller-one.html</loc><lastmod>2026-12-29</lastmod></url>
@@ -45,7 +45,7 @@
   <url><loc>https://jebat.online/news/ideas/meeting-the-moment-a-global-fight-for-a-free-internet.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://jebat.online/news/ideas/meeting-the-moment-standing-up-to-online-intimidation.html</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://jebat.online/news/ideas/fake-muse-apps-kicked-out-of-app-store-over-facebook-hijacki.html</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://jebat.online/news/hands_on/index.html</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://jebat.online/news/hands_on/index.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/hands_on/overview-of-content-published-in-december.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://jebat.online/news/hands_on/sans-wouldn-t-fire-me-so-i-fired-myself.html</loc><lastmod>2026-12-31</lastmod></url>
@@ -56,5 +56,5 @@
   <url><loc>https://jebat.online/news/hands_on/wireshark-s-process-metadata-capture.html</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://jebat.online/news/hands_on/all-i-want-for-christmas-is-a-secure-bluetooth-butt-plug.html</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://jebat.online/news/hands_on/1-1-1-1-leaves-belgium-what-about-your-iot-devices.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://jebat.online/news/cve/index.html</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://jebat.online/news/cve/index.html</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>

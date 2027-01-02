@@ -3,7 +3,7 @@
   <title>JEBAT news: News</title>
   <link>https://jebat.online/news/news/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Fri, 01 Jan 2027 22:08:55 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 04:09:15 +0000</lastBuildDate>
   <item>
     <title>[VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats</title>
     <link>https://jebat.online/news/news/virtual-event-know-your-attack-surface-getting-ahead-of-cybe.html</link>
@@ -11,6 +11,22 @@
     <category>News</category>
     <pubDate>Tue, 09 Feb 2027 16:00:00 +0000</pubDate>
     <description>A virtual event on cybersecurity was held to discuss attack surface awareness.</description>
+  </item>
+  <item>
+    <title>New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction</title>
+    <link>https://jebat.online/news/news/new-d0wnp0ur-exploit-kit-targets-ios-27-users-through-hacked.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/new-d0wnp0ur-exploit-kit-targets-ios-27-users-through-hacked.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 02 Jan 2027 01:52:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Friday Squid Blogging: New Information on Prehistoric Squid Ancestors</title>
+    <link>https://jebat.online/news/news/friday-squid-blogging-new-information-on-prehistoric-squid-a.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/friday-squid-blogging-new-information-on-prehistoric-squid-a.html</guid>
+    <category>News</category>
+    <pubDate>Fri, 01 Jan 2027 22:02:00 +0000</pubDate>
+    <description></description>
   </item>
   <item>
     <title>AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count</title>
@@ -66,22 +82,6 @@
     <guid isPermaLink="true">https://jebat.online/news/news/threatsday-fbi-data-breach-record-openssh-fixes-ai-run-ranso.html</guid>
     <category>News</category>
     <pubDate>Fri, 01 Jan 2027 02:03:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>NSA names the crypto algos AI has weakened, ruins NYE plans everywhere</title>
-    <link>https://jebat.online/news/news/nsa-names-the-crypto-algos-ai-has-weakened-ruins-nye-plans-e.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/nsa-names-the-crypto-algos-ai-has-weakened-ruins-nye-plans-e.html</guid>
-    <category>News</category>
-    <pubDate>Thu, 31 Dec 2026 17:17:00 +0000</pubDate>
-    <description>NSA identifies cryptographic algorithms compromised by AI, urges immediate action.</description>
-  </item>
-  <item>
-    <title>Dutch Court Bans Meta Smart Glasses</title>
-    <link>https://jebat.online/news/news/dutch-court-bans-meta-smart-glasses.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/dutch-court-bans-meta-smart-glasses.html</guid>
-    <category>News</category>
-    <pubDate>Thu, 31 Dec 2026 17:03:00 +0000</pubDate>
     <description></description>
   </item>
 </channel></rss>

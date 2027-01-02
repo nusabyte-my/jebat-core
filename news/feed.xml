@@ -3,7 +3,7 @@
   <title>JEBAT news</title>
   <link>https://jebat.online/news/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Fri, 01 Jan 2027 22:08:55 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 04:09:15 +0000</lastBuildDate>
   <item>
     <title>[VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats</title>
     <link>https://jebat.online/news/news/virtual-event-know-your-attack-surface-getting-ahead-of-cybe.html</link>
@@ -11,6 +11,30 @@
     <category>News</category>
     <pubDate>Tue, 09 Feb 2027 16:00:00 +0000</pubDate>
     <description>A virtual event on cybersecurity was held to discuss attack surface awareness.</description>
+  </item>
+  <item>
+    <title>New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction</title>
+    <link>https://jebat.online/news/news/new-d0wnp0ur-exploit-kit-targets-ios-27-users-through-hacked.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/new-d0wnp0ur-exploit-kit-targets-ios-27-users-through-hacked.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 02 Jan 2027 01:52:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>2026 in LLMs: The year of tools in a loop</title>
+    <link>https://jebat.online/news/ai/2026-in-llms-the-year-of-tools-in-a-loop.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/2026-in-llms-the-year-of-tools-in-a-loop.html</guid>
+    <category>AI</category>
+    <pubDate>Fri, 01 Jan 2027 23:58:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Friday Squid Blogging: New Information on Prehistoric Squid Ancestors</title>
+    <link>https://jebat.online/news/news/friday-squid-blogging-new-information-on-prehistoric-squid-a.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/friday-squid-blogging-new-information-on-prehistoric-squid-a.html</guid>
+    <category>News</category>
+    <pubDate>Fri, 01 Jan 2027 22:02:00 +0000</pubDate>
+    <description></description>
   </item>
   <item>
     <title>Plaud says a hacker may have accessed your private recordings and conversations</title>
@@ -34,7 +58,7 @@
     <guid isPermaLink="true">https://jebat.online/news/ai/anthropic-says-it-unintentionally-sent-chat-and-location-dat.html</guid>
     <category>AI</category>
     <pubDate>Fri, 01 Jan 2027 16:56:00 +0000</pubDate>
-    <description></description>
+    <description>Anthropic admitted to unintentionally sending chat and location data to third-party fraud prevention platform Sift for over two years.</description>
   </item>
   <item>
     <title>SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic</title>
@@ -43,14 +67,6 @@
     <category>AI</category>
     <pubDate>Fri, 01 Jan 2027 16:01:00 +0000</pubDate>
     <description>SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic.</description>
-  </item>
-  <item>
-    <title>Four people, a few weeks, and under $8 million in hardware: River-1 marks River AI&#x27;s first push for more efficient AI training</title>
-    <link>https://jebat.online/news/ai/four-people-a-few-weeks-and-under-8-million-in-hardware-rive.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/four-people-a-few-weeks-and-under-8-million-in-hardware-rive.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 14:58:00 +0000</pubDate>
-    <description>River AI released River-1, a 2.66-trillion-parameter model, claiming it outperformed open models.</description>
   </item>
   <item>
     <title>Another site impersonating a legitimate software company to distribute malware</title>
@@ -131,22 +147,6 @@
     <category>AI</category>
     <pubDate>Thu, 31 Dec 2026 23:47:00 +0000</pubDate>
     <description>unkernel launches as a real Linux kernel compiled to WebAssembly.</description>
-  </item>
-  <item>
-    <title>NSA names the crypto algos AI has weakened, ruins NYE plans everywhere</title>
-    <link>https://jebat.online/news/news/nsa-names-the-crypto-algos-ai-has-weakened-ruins-nye-plans-e.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/nsa-names-the-crypto-algos-ai-has-weakened-ruins-nye-plans-e.html</guid>
-    <category>News</category>
-    <pubDate>Thu, 31 Dec 2026 17:17:00 +0000</pubDate>
-    <description>NSA identifies cryptographic algorithms compromised by AI, urges immediate action.</description>
-  </item>
-  <item>
-    <title>Dutch Court Bans Meta Smart Glasses</title>
-    <link>https://jebat.online/news/news/dutch-court-bans-meta-smart-glasses.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/dutch-court-bans-meta-smart-glasses.html</guid>
-    <category>News</category>
-    <pubDate>Thu, 31 Dec 2026 17:03:00 +0000</pubDate>
-    <description></description>
   </item>
   <item>
     <title>Weekly Update 536: live with Scott Helme from a cabin in the Norwegian mountains</title>
