@@ -4169,6 +4169,21 @@ def main():
 
         return run_mcp_command(args[1:])
 
+    if args[0] == "gate":
+        # Gate classifier: classify a shell command's safety tier.
+        from jebat.tools import classify_command
+
+        if len(args) < 2:
+            print("Usage: jebat gate classify <command>", file=sys.stderr)
+            return 2
+        if args[1] != "classify":
+            print(f"Unknown gate subcommand: {args[1]}. Use: gate classify <command>", file=sys.stderr)
+            return 2
+        cmd = " ".join(args[2:])
+        tier = classify_command(cmd)
+        print(f"{tier}")
+        return 0
+
     if args[0] == "agentix":
         # Agentix solution create/build/deploy — standalone, no REPL state.
         from jebat_cli_new.agentix import run_agentix_command
