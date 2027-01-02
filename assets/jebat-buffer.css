@@ -862,3 +862,15 @@ body { isolation: isolate; }
 /* tour outcome line + gate hint */
 .cmdrow .outcome { margin: var(--s3) 0 0; padding: 8px 12px; border-left: 3px solid var(--accent-bright); background: var(--nv-cursorline); color: var(--text); font-size: 13.5px; }
 .gate-hint { margin-top: 6px; }
+
+/* tour grid of function tables */
+.tour-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s4); margin: var(--s4) 0; }
+.tour-col h4 { margin-bottom: var(--s2); color: var(--accent-bright); font-size: 1rem; }
+.cli-func-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cli-func-table th { text-align: left; color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.cli-func-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }
+.cli-func-table tr:last-child td { border-bottom: 0; }
+.cli-func-table code { color: var(--accent-bright); font-size: 12px; }
+
+/* badge styling for submenu items */
+.cli-submenu .badge { font-weight: 600; text-transform: uppercase; }

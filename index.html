@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/jebat-buffer.css?v=cb842ac9">
+<link rel="stylesheet" href="assets/jebat-buffer.css?v=eec15ec5">
 <div class="term-panel" role="tabpanel" id="p-status" aria-labelledby="t-status"><pre><span class="cmd">$ jebat status</span>
   JEBAT v9.3.0
   providers    0 configured · active: (none)
@@ -158,14 +158,15 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
         </div>
 
         <div class="cli-submenu">
-          <h3 class="cli-submenu-title" id="cli-tour-title"><span class="mk" aria-hidden="true">###</span>Tour — the CLI submenus</h3>
-          <p>Every CLI subcommand opens its own surface. Pick one from the list — each is explained below with real output and the workflow behind it.</p>
-          <ul class="tour-list" id="cli-tour-list" aria-label="CLI submenu files">
+          <h3 class="cli-submenu-title" id="cli-tour-title"><span class="mk" aria-hidden="true">###</span>Surfaces — the CLI submenus</h3>
+          <p>One daemon, six surfaces. Each opens its own view with real commands, output, and the workflow behind it.</p>
+          <ul class="tour-list" id="cli-tour-list" aria-label="CLI submenu surfaces">
             <li class="dirrow"><a href="#tour-menu"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">menu.md</span><span class="ext"></span></a><span class="dirhint"><code>/menu</code> — one screen — every surface at once</span><button type="button" class="btn rowcopy" data-copyline="jebat menu" aria-label="Copy jebat menu">Copy</button></li>
-            <li class="dirrow"><a href="#tour-studio"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">studio.md</span><span class="ext"></span></a><span class="dirhint"><code>/studio</code> — GameSpec → project → playtest</span><button type="button" class="btn rowcopy" data-copyline="jebat studio" aria-label="Copy jebat studio">Copy</button><a class="btn tour-webui" href="/webui/#studio" rel="noopener">Open in WebUI →</a></li>
-            <li class="dirrow"><a href="#tour-cyber"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">cyber.md</span><span class="ext"></span></a><span class="dirhint"><code>/cyber</code> — pentest tools behind one confirm gate</span><button type="button" class="btn rowcopy" data-copyline="jebat cyber" aria-label="Copy jebat cyber">Copy</button><a class="btn tour-webui" href="/webui/#cyber" rel="noopener">Open in WebUI →</a></li>
+            <li class="dirrow"><a href="#tour-studio"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">studio.md</span><span class="ext"></span></a><span class="dirhint"><code>/studio</code> — GameSpec → project → playtest <span class="badge" style="display:inline-block;background:#14110e;color:#fbc001;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">GAME</span></span><button type="button" class="btn rowcopy" data-copyline="jebat studio" aria-label="Copy jebat studio">Copy</button><a class="btn tour-webui" href="/webui/#studio" rel="noopener">Open in WebUI →</a></li>
+            <li class="dirrow"><a href="#tour-cyber"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">cyber.md</span><span class="ext"></span></a><span class="dirhint"><code>/cyber</code> — pentest tools behind one confirm gate <span class="badge" style="display:inline-block;background:#14110e;color:#ff6a00;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">SEC</span></span><button type="button" class="btn rowcopy" data-copyline="jebat cyber" aria-label="Copy jebat cyber">Copy</button><a class="btn tour-webui" href="/webui/#cyber" rel="noopener">Open in WebUI →</a></li>
             <li class="dirrow"><a href="#tour-vault"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">vault.md</span><span class="ext"></span></a><span class="dirhint"><code>jebat vault</code> — one host, isolated tenants</span><button type="button" class="btn rowcopy" data-copyline="jebat vault" aria-label="Copy jebat vault">Copy</button><a class="btn tour-webui" href="https://vault.jebat.online/" rel="noopener">Open the vault →</a></li>
             <li class="dirrow"><a href="#tour-swarm"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">swarm.md</span><span class="ext"></span></a><span class="dirhint"><code>/swarm</code> — background agents + budget</span><button type="button" class="btn rowcopy" data-copyline="jebat /swarm" aria-label="Copy jebat /swarm">Copy</button></li>
+            <li class="dirrow"><a href="#tour-cli"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">cli.md</span><span class="ext"></span></a><span class="dirhint"><code>jebat</code> — REPL: / for commands, @FILE, !CMD</span><button type="button" class="btn rowcopy" data-copyline="jebat" aria-label="Copy jebat">Copy</button></li>
           </ul>
         </div>
 <section class="cmdrow" id="tour-menu" aria-labelledby="tour-h-menu">
@@ -318,6 +319,102 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
       </div>
     </section>
 
+    <section class="cmdrow" id="tour-cli" aria-labelledby="tour-h-cli">
+          <h3 id="tour-h-cli" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>REPL &amp; CLI functions <code>jebat</code></h3>
+          <p class="cmdrow-hint">jebat alone opens the REPL; <code>/</code> lists every command, <code>@</code> attaches a file, <code>!</code> runs a shell command into the conversation</p>
+
+          <div class="tour-grid">
+            <div class="tour-col">
+              <h4><span class="mk" aria-hidden="true">####</span>Core CLI</h4>
+              <table class="cli-func-table">
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><code>jebat</code></td><td>REPL — omnipresent prompt, percent compaction, <code>/</code> for commands</td></tr>
+                  <tr><td><code>jebat quickstart</code></td><td>Guided first run: provider, model, profile, prompt</td></tr>
+                  <tr><td><code>jebat c &quot;...&quot;</code></td><td>Alias: one-shot chat answer and exit</td></tr>
+                  <tr><td><code>jebat chat &quot;...&quot;</code></td><td>One-shot answer and exit</td></tr>
+                  <tr><td><code>jebat s</code> / <code>jebat status</code></td><td>One-line machine-readable status</td></tr>
+                  <tr><td><code>jebat s --json</code></td><td>JSON status output</td></tr>
+                  <tr><td><code>jebat d</code> / <code>jebat doctor</code></td><td>Environment check and diagnostics</td></tr>
+                  <tr><td><code>jebat w</code> / <code>jebat workbench</code></td><td>Workbench: parallel worktrees, runs, merge queue</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="tour-col">
+              <h4><span class="mk" aria-hidden="true">####</span>REPL commands</h4>
+              <table class="cli-func-table">
+                <thead><tr><th>Slash command</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><code>/</code></td><td>List every command</td></tr>
+                  <tr><td><code>/context</code></td><td>Token breakdown of the context window</td></tr>
+                  <tr><td><code>/compact [focus]</code></td><td>Compact now; AGENTS.md and MEMORY.md reload after</td></tr>
+                  <tr><td><code>/remember [type] X</code></td><td>Write to MEMORY.md (user/feedback/project/reference)</td></tr>
+                  <tr><td><code>/swarm task --budget 50k</code></td><td>Parallel background agents + live board</td></tr>
+                  <tr><td><code>/menu</code></td><td>Quick menu: game dev, cyber, swarm, context/memory</td></tr>
+                  <tr><td><code>/studio &lt;verb&gt;</code></td><td>Game dev tooling: build, spec, ideas, godot, export, repo, playtest, art, sprites</td></tr>
+                  <tr><td><code>/cyber &lt;verb&gt; &lt;tgt&gt;</code></td><td>Cybersecurity tools: scan, cve, secrets, pend, ...</td></tr>
+                  <tr><td><code>/help</code></td><td>Grouped command reference</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tour-grid">
+            <div class="tour-col">
+              <h4><span class="mk" aria-hidden="true">####</span>Gate &amp; ledger</h4>
+              <table class="cli-func-table">
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><code>jebat cyber pend</code></td><td>Show pending approval queue</td></tr>
+                  <tr><td><code>jebat cyber scan &lt;tgt&gt;</code></td><td>Pentest scan (confirm-gated)</td></tr>
+                  <tr><td><code>jebat cyber subs &lt;domain&gt;</code></td><td>Subdomain enumeration</td></tr>
+                  <tr><td><code>jebat cyber cve &lt;keyword&gt;</code></td><td>CVE search</td></tr>
+                  <tr><td><code>jebat cyber secrets [path]</code></td><td>Scan a tree for committed secrets</td></tr>
+                  <tr><td><code>jebat vault new &lt;name&gt;</code></td><td>Create per-user vault tenant</td></tr>
+                  <tr><td><code>jebat vault list</code></td><td>List vault tenants</td></tr>
+                  <tr><td><code>jebat vault url</code></td><td>Get vault URL</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="tour-col">
+              <h4><span class="mk" aria-hidden="true">####</span>Service &amp; provider</h4>
+              <table class="cli-func-table">
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><code>jebat service install --start</code></td><td>Keep WebUI alive (systemd --user)</td></tr>
+                  <tr><td><code>jebat service stop</code></td><td>Stop the WebUI service</td></tr>
+                  <tr><td><code>jebat pair --tailscale</code></td><td>Single-use WebUI URL for your tailnet</td></tr>
+                  <tr><td><code>jebat provider add</code></td><td>Configure LLM provider (Ollama, llama.cpp, cloud keys)</td></tr>
+                  <tr><td><code>jebat provider list</code></td><td>List configured providers</td></tr>
+                  <tr><td><code>jebat mcp serve</code></td><td>Serve JEBAT tools over MCP</td></tr>
+                  <tr><td><code>jebat status --json</code></td><td>Machine-readable status</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="shot-diagram" role="img" aria-label="CLI function flow: REPL → submenus → tool bus → gate → ledger">
+            <svg viewBox="0 0 560 150" class="diag" aria-hidden="true">
+              <defs>
+                <marker id="cli-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+                </marker>
+              </defs>
+              <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#cli-arr)">
+                <rect x="6" y="12" width="150" height="40" rx="6"/><text x="81" y="37" text-anchor="middle" class="diag-t">jebat (REPL)</text>
+                <rect x="186" y="12" width="150" height="40" rx="6"/><text x="261" y="37" text-anchor="middle" class="diag-t">CLI functions</text>
+                <rect x="366" y="12" width="150" height="40" rx="6"/><text x="441" y="37" text-anchor="middle" class="diag-t">Tool bus</text>
+                <rect x="186" y="72" width="150" height="40" rx="6"/><text x="261" y="97" text-anchor="middle" class="diag-t">Gate (auto/confirm/dangerous)</text>
+                <rect x="366" y="72" width="150" height="40" rx="6"/><text x="441" y="97" text-anchor="middle" class="diag-t">Hash-chained ledger</text>
+                <path d="M156 32 C170 32 170 62 182 62"/><path d="M156 44 H182"/><path d="M336 32 C350 32 350 62 362 62"/><path d="M336 44 H362"/><path d="M336 92 C350 92 350 92 362 92"/><path d="M336 94 H362"/><path d="M516 56 H526"/>
+              </g>
+            </svg>
+          </div>
+          <p class="outcome">Every CLI function flows through the same pipeline: <strong>input → classification → gate → execution → ledger</strong>. Nothing runs unattended unless classified as auto.</p>
+          <p class="meta">Aliases: <code>c</code> chat · <code>s</code> status · <code>w</code> workbench · <code>d</code> doctor · <code>q</code> quickstart. While a turn runs, Enter queues the next message, Esc interrupts. <code>@FILE</code> attaches a file, <code>!CMD</code> runs a shell command into context.</p>
+        </section>
     <section class="buf" id="faq" data-file="faq.md" aria-labelledby="faq-title">
       <div class="md">
         <h2 id="faq-title"><span class="mk" aria-hidden="true">##</span>Questions.</h2>
