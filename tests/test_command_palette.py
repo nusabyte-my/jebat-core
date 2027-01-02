@@ -6,7 +6,37 @@ from unittest.mock import patch
 
 import pytest
 
-from jebat_cli_new.command_palette import choose_command, filter_commands, fuzzy_match
+from jebat_cli_new.command_palette import (
+    choose_command,
+    filter_commands,
+    fuzzy_match,
+    interactive_palette,
+    pick_from_list,
+)
+
+
+@pytest.mark.unit
+def test_interactive_toolbars_render_literal_labels_and_usage(monkeypatch) -> None:
+    from prompt_toolkit.application import create_app_session
+    from prompt_toolkit.input import create_pipe_input
+    from prompt_toolkit.output import DummyOutput
+
+    monkeypatch.setenv("TERM", "xterm-256color")
+    output = []
+
+    class CaptureOutput(DummyOutput):
+        def write(self, data):
+            output.append(data)
+
+    with create_pipe_input() as keys, create_app_session(input=keys, output=CaptureOutput()):
+        keys.send_text("\x1b[B\r")
+        items = [("a", "A & B <local>"), ("b", "Other")]
+        assert pick_from_list(items, "Select a provider", interactive=True) == "b"
+        assert "❯ A & B <local>" in "".join(output)
+
+        keys.send_text("mode auto\r")
+        assert interactive_palette([("/mode", "Read & write")]) == "/mode auto"
+        assert "❯ /mode <mode> — Read & write" in "".join(output)
 
 
 @pytest.mark.unit

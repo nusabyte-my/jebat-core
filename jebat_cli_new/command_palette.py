@@ -62,7 +62,7 @@ def pick_from_list(
 
     try:
         from prompt_toolkit import PromptSession
-        from prompt_toolkit.formatted_text import HTML
+        from prompt_toolkit.formatted_text import FormattedText
         from prompt_toolkit.key_binding import KeyBindings
     except Exception:
         return pick_from_list(items, title, interactive=False, input_fn=input_fn)
@@ -101,18 +101,20 @@ def pick_from_list(
     def _cancel(event) -> None:
         event.app.exit(result=None)
 
-    def toolbar() -> HTML:
+    def toolbar() -> FormattedText:
         rows = matches(session.default_buffer.text)
-        lines = [f"<b>{_esc_html(title)}</b>" if title else ""]
+        lines = FormattedText()
+        if title:
+            lines.append(("bold", f"{title}\n"))
         window = 10
-        start = max(0, min(selected - window // 2, max(0, len(rows) - window)))
+        selected_row = min(selected, len(rows) - 1)
+        start = max(0, min(selected_row - window // 2, max(0, len(rows) - window)))
         for index in range(start, min(len(rows), start + window)):
-            value, label = rows[index]
-            marker = "❯" if index == min(selected, len(rows) - 1) else " "
-            style = "reverse" if marker == "❯" else ""
-            lines.append(f"<style {style}>{marker} {_esc_html(label)}</style>")
-        lines.append("<b>↑↓ move · type to filter · Enter pick · Esc cancel</b>")
-        return HTML("\n".join(l for l in lines if l))
+            label = rows[index][1]
+            lines.append(_picker_row(label, index == selected_row))
+            lines.append(("", "\n"))
+        lines.append(("bold", "↑↓ move · type to filter · Enter pick · Esc cancel"))
+        return lines
 
     session: PromptSession = PromptSession(key_bindings=bindings, bottom_toolbar=toolbar)
     try:
@@ -121,8 +123,8 @@ def pick_from_list(
         return None
 
 
-def _esc_html(text: str) -> str:
-    return (str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+def _picker_row(label: str, selected: bool) -> tuple[str, str]:
+    return ("reverse", f"❯ {label}") if selected else ("noreverse", f"  {label}")
 
 
 def _fuzzy(text: str, query: str) -> bool:
@@ -231,7 +233,7 @@ def interactive_palette(
     prematurely. Returns the exact command line for the normal REPL dispatcher.
     """
     from prompt_toolkit import PromptSession
-    from prompt_toolkit.formatted_text import HTML
+    from prompt_toolkit.formatted_text import FormattedText
     from prompt_toolkit.key_binding import KeyBindings
     from prompt_toolkit.styles import Style
 
@@ -278,23 +280,22 @@ def interactive_palette(
         if not chosen.needs_argument:
             event.current_buffer.validate_and_handle()
 
-    def toolbar() -> HTML:
-        matches = rows(session.default_buffer.text)
-        if not session.default_buffer.text.startswith("/"):
-            return HTML("")
-        lines = ["<b>↑↓ select · Enter choose · type filter · Esc cancel</b>"]
+    def toolbar() -> FormattedText:
+        text = session.default_buffer.text
+        if not text.startswith("/"):
+            return FormattedText()
+        matches = rows(text)
+        lines = FormattedText([("bold", "↑↓ select · Enter choose · type filter · Esc cancel")])
         if not matches:
-            lines.append("<ansired>No matching command</ansired>")
+            lines.append(("fg:ansired", "\nNo matching command"))
         else:
             selected_row = min(selected, len(matches) - 1)
             for index, item in enumerate(matches[:12]):
-                marker = "❯" if index == selected_row else " "
-                style = "reverse" if index == selected_row else ""
                 usage = f" {item.usage}" if item.usage else ""
-                lines.append(
-                    f"<style {style}>{marker} {item.name}{usage} — {item.description}</style>"
-                )
-        return HTML("\n".join(lines))
+                label = f"{item.name}{usage} — {item.description}"
+                lines.append(("", "\n"))
+                lines.append(_picker_row(label, index == selected_row))
+        return lines
 
     style = Style.from_dict({"bottom-toolbar": "noreverse"})
     session: PromptSession = PromptSession(
