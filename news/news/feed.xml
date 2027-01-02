@@ -3,7 +3,7 @@
   <title>JEBAT news: News</title>
   <link>https://jebat.online/news/news/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Sat, 02 Jan 2027 10:08:23 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 16:09:25 +0000</lastBuildDate>
   <item>
     <title>[VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats</title>
     <link>https://jebat.online/news/news/virtual-event-know-your-attack-surface-getting-ahead-of-cybe.html</link>
@@ -11,6 +11,30 @@
     <category>News</category>
     <pubDate>Tue, 09 Feb 2027 16:00:00 +0000</pubDate>
     <description>A virtual event on cybersecurity was held to discuss attack surface awareness.</description>
+  </item>
+  <item>
+    <title>Alby Confirms Bitcoin Theft From Cloud Wallets, Tells Linked Self-Hosted Hubs to Shut Down</title>
+    <link>https://jebat.online/news/news/alby-confirms-bitcoin-theft-from-cloud-wallets-tells-linked.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/alby-confirms-bitcoin-theft-from-cloud-wallets-tells-linked.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 02 Jan 2027 12:30:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Hackers Harvest 23,900+ WhatsApp Business Tokens to Text Customers as Real Businesses</title>
+    <link>https://jebat.online/news/news/hackers-harvest-23-900-whatsapp-business-tokens-to-text-cust.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/hackers-harvest-23-900-whatsapp-business-tokens-to-text-cust.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 02 Jan 2027 12:25:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Hackers Breach AlmaLinux Bug Tracker via Suspected Zero-Day in MantisBT Software</title>
+    <link>https://jebat.online/news/news/hackers-breach-almalinux-bug-tracker-via-suspected-zero-day.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/news/hackers-breach-almalinux-bug-tracker-via-suspected-zero-day.html</guid>
+    <category>News</category>
+    <pubDate>Sat, 02 Jan 2027 12:00:00 +0000</pubDate>
+    <description></description>
   </item>
   <item>
     <title>New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction</title>
@@ -58,30 +82,6 @@
     <guid isPermaLink="true">https://jebat.online/news/news/foxit-confirms-admin-console-breach-urges-microsoft-entra-us.html</guid>
     <category>News</category>
     <pubDate>Fri, 01 Jan 2027 07:02:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Zapier Breach Exposes Customer Records and May Have Compromised API Keys and Access Tokens</title>
-    <link>https://jebat.online/news/news/zapier-breach-exposes-customer-records-and-may-have-compromi.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/zapier-breach-exposes-customer-records-and-may-have-compromi.html</guid>
-    <category>News</category>
-    <pubDate>Fri, 01 Jan 2027 06:54:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>CISA Orders Federal Agencies to Patch HaloPSA by January 3 Amid Active Exploitation</title>
-    <link>https://jebat.online/news/news/cisa-orders-federal-agencies-to-patch-halopsa-by-january-3-a.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/cisa-orders-federal-agencies-to-patch-halopsa-by-january-3-a.html</guid>
-    <category>News</category>
-    <pubDate>Fri, 01 Jan 2027 05:47:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>ThreatsDay: FBI Data Breach, Record OpenSSH Fixes, AI-Run Ransomware and 17 More Stories</title>
-    <link>https://jebat.online/news/news/threatsday-fbi-data-breach-record-openssh-fixes-ai-run-ranso.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/news/threatsday-fbi-data-breach-record-openssh-fixes-ai-run-ranso.html</guid>
-    <category>News</category>
-    <pubDate>Fri, 01 Jan 2027 02:03:00 +0000</pubDate>
     <description></description>
   </item>
 </channel></rss>
