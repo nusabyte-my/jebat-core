@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import json
-import socket
+import os
+import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -64,7 +66,7 @@ def fetch_latest_release(timeout: float = 3.0) -> Optional[Dict[str, Any]]:
     }
 
 
-def latest_release(*, allow_network: bool = True) -> Optional[Dict[str, Any]]:
+def latest_release(*, allow_network: bool = True, refresh: bool = False) -> Optional[Dict[str, Any]]:
     path = cache_path()
     cached = None
     if path.is_file():
@@ -72,18 +74,25 @@ def latest_release(*, allow_network: bool = True) -> Optional[Dict[str, Any]]:
             cached = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
             cached = None
-    if cached and time.time() - cached.get("checked_at", 0) < CACHE_TTL:
-        return cached
+    if not isinstance(cached, dict) or not isinstance(cached.get("version"), str):
+        cached = None
     if not allow_network:
         return cached
+    checked = (cached or {}).get("checked_at")
+    if not refresh and isinstance(checked, (int, float)) and time.time() - checked < CACHE_TTL:
+        return cached
     try:
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            release = pool.submit(fetch_latest_release).result(timeout=3.0)
+        release = fetch_latest_release()
+        if not release or not re.fullmatch(r"\d+\.\d+\.\d+", release["version"]):
+            raise ValueError("invalid version")
+    except (OSError, ValueError, AttributeError, KeyError, TypeError):
+        return dict(cached, cached=True) if cached else None
+    try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(release, indent=2), encoding="utf-8")
-        return release
-    except Exception:
-        return cached
+    except OSError:
+        pass
+    return release
 
 
 def update_summary(current: str = __version__, release: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -98,16 +107,88 @@ def update_summary(current: str = __version__, release: Optional[Dict[str, Any]]
     }
 
 
+@lru_cache(maxsize=1)
+def release_notes() -> tuple[str, ...]:
+    path = Path(__file__).resolve().parents[1] / "CHANGELOG.md"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return ()
+    notes = []
+    current = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            if current:
+                break
+            current = line[3:].partition(" ")[0].strip("[]v") == __version__
+        elif current and line and not line.startswith("#"):
+            clean = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", line)
+            notes.append(clean.removeprefix("- ").replace("**", "").replace("`", ""))
+    return tuple(notes)
+
+
+class Startup:
+    def __init__(self, mcp):
+        self.mcp = mcp
+        self.invalidate = None
+        self.update = "Checking for updates…"
+        if os.environ.get("JEBAT_NO_UPDATE_CHECK") == "1":
+            self.update = "Update check disabled"
+        else:
+            threading.Thread(target=self._check, name="update-check", daemon=True).start()
+
+    def _check(self):
+        try:
+            release = latest_release(refresh=True)
+            summary = update_summary(release=release)
+            if not release:
+                self.update = "Update check unavailable"
+            elif release.get("cached"):
+                self.update = f"Offline · last known release v{summary['latest']}"
+            elif summary["update_available"]:
+                self.update = f"Update available: v{summary['latest']} · jebat load-jebat"
+            elif summary["latest"] == __version__:
+                self.update = "Up to date"
+            else:
+                self.update = f"Latest published v{summary['latest']}"
+        except Exception:
+            self.update = "Update check unavailable"
+        invalidate = self.invalidate
+        if invalidate:
+            invalidate()
+
+    def report(self, width: int, *, brief=False) -> str:
+        from jebat_cli_new.theme import C, USE_COLOR, _fit_label, theme
+
+        reset = C.RESET if USE_COLOR else ""
+        title = f"What's new · v{__version__}"
+        rows = [f"  {theme.accent}{title}{reset}  {_fit_label(self.update, width - len(title) - 5)}"]
+        notes = release_notes()
+        if not brief:
+            note = notes[0] if notes else "Release notes"
+            rows.append(f"  {theme.muted}{_fit_label(note, width - 17)} · /changelog{reset}")
+        rows.append(f"  {theme.accent}MCP{reset}  {_fit_label(self.mcp.summary(), width - 8)}")
+        return "\n".join(rows)
+
+
 def load_jebat(*, check_latest: bool = False, interactive: bool = False) -> Dict[str, Any]:
     """Load startup context and report the latest release without forcing updates."""
-    summary = update_summary(__version__, latest_release(allow_network=check_latest) if check_latest else None)
+    from jebat_cli_new.mcp_bridge import ConsoleMCP
+
+    with ConsoleMCP() as mcp:
+        summary = update_summary(__version__, latest_release(refresh=True) if check_latest else None)
+        mcp.ready.wait(timeout=8)
+        summary["mcp"] = mcp.summary()
     print(f"JEBAT {summary['current']} loaded")
+    print(f"MCP: {summary['mcp']}")
     if summary["latest"]:
         release = summary["release"]
         print(f"Latest: {release.get('name')} ({summary['latest']})")
         if release.get("url"):
             print(f"Release: {release['url']}")
-        if summary["update_available"]:
+        if release.get("cached"):
+            print("Offline: showing the last known release.")
+        elif summary["update_available"]:
             print(f"Update available: {summary['current']} → {summary['latest']}")
             print("Update: python -m pip install -e .")
             if interactive and sys.stdin.isatty() and sys.stdout.isatty():

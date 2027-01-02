@@ -98,8 +98,9 @@ Use `--profile NAME` to isolate all of it under
 Start with `jebat repl` (or bare `jebat`).
 
 The right panel stays beside the prompt and replies. It shows loaded skills
-and MCP servers from `~/.jebat/config.yaml` (or `JEBAT_MCP_CONFIG`). Disabled
-servers are marked. This is configuration, not a connection check. On small
+and MCP servers from `~/.jebat/config.yaml` (or `JEBAT_MCP_CONFIG`). The
+JEBAT server shows live startup status. Other servers are listed without
+starting them; disabled servers are marked. On small
 terminals, the lists appear below the welcome line instead. Use `/banner compact`
 to use the compact layout or `/banner auto` to restore it. **Ctrl+B** toggles
 the panel without changing your draft. Context is an estimate of prompt text
@@ -145,6 +146,8 @@ Run `/help` for the live list. The common ones:
 | `/model` | pick a provider, then a model |
 | `/skills` | pick a skill and load it |
 | `/unskill [name]` | unload a skill from this session without deleting its files |
+| `load jebat` or `/load-jebat` | show startup status, reconnect if needed and load the installed `jebat-harness` or `jebat` skill if present |
+| `/changelog` | read the current release notes |
 | `/mcp` | list all configured MCP servers, including disabled ones |
 | `/mcp check [server]` | check one or all enabled servers by initializing MCP connections; this starts configured local commands but calls no tools |
 | `/agents` | list specialist delegation profiles |
@@ -469,10 +472,18 @@ subcommand, and `/help` inside the console.
 
 ### Startup loading
 
-`jebat load-jebat` prints the current version, the latest published release and
-whether an update is available. It reads GitHub releases first, then the npm
-registry, and falls back to a cache under `~/.jebat/latest-release.json` when
-offline. It never forces an update.
+Each interactive start checks for updates in the background. **What's new**
+shows the installed release and update status above the chat composer. The
+composer shows the mode, model, provider and keyboard shortcuts. Set
+`JEBAT_NO_UPDATE_CHECK=1` to skip automatic checks. `jebat load-jebat` runs
+an explicit check. Checks use GitHub releases, then npm, and label offline
+results from `~/.jebat/latest-release.json`. No update is installed automatically.
+
+The console starts `jebat-mcp`, initializes MCP and discovers its tools without
+calling any. A configured `jebat-mcp` or `jebat` entry takes precedence, including
+`enabled: false` to opt out. Otherwise JEBAT uses its own local stdio server,
+with approval required for tool calls. The connection closes when you exit.
+Other configured servers stay on demand.
 
 
 ## 9.3 quick wins

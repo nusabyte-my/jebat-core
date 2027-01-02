@@ -37,7 +37,6 @@ _SHIM_NAMES: list[str] = [
     "VERSION",
     "_JEBAT_HOME",
     "_add_api_key",
-    "_announce_update",
     "_auto_mimpi_check",
     "_banner_for",
     "_compact_messages",
@@ -137,6 +136,7 @@ class ReplState:
     persist_session: bool = True
     checkpointer: Any = None
     status_state: Dict[str, Any] = field(default_factory=dict)
+    startup: Any = None
 
 
 def _cmd_exit(st: "ReplState") -> str | None:
@@ -161,10 +161,28 @@ def _cmd_palette(st: "ReplState") -> str | None:
 
 def _cmd_load_jebat(st: "ReplState") -> str | None:
     """/load-jebat"""
-    from jebat_cli_new.load_jebat import load_jebat
-    load_jebat()
+    if not st.startup:
+        from jebat_cli_new.load_jebat import load_jebat
+        load_jebat(check_latest=True)
+        return
+    st.startup.mcp.start()
+    for name in ("jebat-harness", "jebat"):
+        if st.skills.get_skill_info(name):
+            st.arg = name
+            _cmd_skill(st)
+            break
+    cprint(st.startup.report(os.get_terminal_size().columns))
 
-    return None
+
+def _cmd_changelog(st: "ReplState") -> None:
+    from jebat_cli_new.load_jebat import release_notes
+
+    notes = release_notes()
+    cprint(f"  {C.BOLD}What's new · v{VERSION}{C.RESET}")
+    for note in notes:
+        cprint(f"  · {note}")
+    if not notes:
+        cprint("  https://jebat.online/changelog.html")
 
 
 def _cmd_help(st: "ReplState") -> str | None:
@@ -1585,7 +1603,11 @@ def _session_panel(agent, skills, model=""):
     if loaded:
         chars += len("## Active skills\n")
     chars += sum(len(item["content"]) for item in agent._prompt_history())
-    return SessionPanel(VERSION, servers, loaded, chars // 4, _context_window(model))
+    mcp = agent.console_mcp
+    if mcp and servers and mcp.name in servers:
+        servers.remove(mcp.name)
+        servers.insert(0, mcp.name)
+    return SessionPanel(VERSION, servers, loaded, chars // 4, _context_window(model), mcp=mcp)
 
 
 def _cmd_banner(st: "ReplState") -> str | None:
@@ -1889,6 +1911,7 @@ _DISPATCH = {
     '/help': _cmd_help,
     '/history': _cmd_history,
     '/load-jebat': _cmd_load_jebat,
+    '/changelog': _cmd_changelog,
     '/mem': _cmd_mem,
     '/mem+': _cmd_mem_plus,
     '/memory': _cmd_memory,
@@ -2120,60 +2143,15 @@ def _drain_queued(busy: dict, queued_prompt) -> Optional[str]:
 
 
 def repl(*args, **kwargs):
-    """Public entry: bind live names, then run the console."""
+    """Keep the local MCP connection alive for this console only."""
     _bind()
-    _announce_whats_new()
-    return _repl(*args, **kwargs)
+    if not (CHROME_IS_TTY and sys.stdin.isatty()):
+        return _repl(*args, **kwargs)
+    from jebat_cli_new.load_jebat import Startup
+    from jebat_cli_new.mcp_bridge import ConsoleMCP
 
-
-def _announce_whats_new() -> None:
-    """Show the top changelog entry once per version.
-
-    After an upgrade you should know what changed without reading the
-    changelog yourself; the marker keeps it to one line, once. Skipped when
-    an update notice will fire instead (the REPL's _announce_update), so
-    startup never says two things about versions.
-    """
-    from jebat_cli_new import jebat as _j
-
-    marker = _j._JEBAT_HOME / f".whats-new-{_j.VERSION}"
-    if marker.exists():
-        return
-    try:
-        from jebat_cli_new.load_jebat import latest_release, update_summary
-
-        if update_summary(release=latest_release(allow_network=False))["update_available"]:
-            return  # the update notice owns this startup
-    except Exception:
-        pass
-    changelog = Path(__file__).resolve().parents[1] / "CHANGELOG.md"
-    try:
-        text = changelog.read_text(encoding="utf-8")
-    except OSError:
-        return
-    try:
-        marker.parent.mkdir(parents=True, exist_ok=True)
-        marker.touch()
-    except OSError:
-        pass
-    # First version heading after the title, then its first bullet.
-    lines = text.splitlines()
-    heading = next((l for l in lines if l.startswith("## ")), "")
-    title = heading.lstrip("# ").strip()
-    if not title:
-        return
-    idx = lines.index(heading)
-    bullet = next((l.strip() for l in lines[idx + 1:] if l.strip().startswith("- ")), "")
-    if bullet:
-        # A whole bullet overflows the line: keep the first clause, cut at a
-        # word boundary, and mark the cut so it never reads as complete.
-        bullet = bullet[2:]
-        if len(bullet) > 64:
-            cut = bullet[:64].rsplit(" ", 1)[0].rstrip(" ,;:—")
-            bullet = cut + "…"
-    _j.cprint(f"  {_j.C.DIM}what's new in v{_j.VERSION}{_j.C.RESET} {_j.C.TEXT_DIM}{title}{_j.C.RESET}"
-              + (f" {_j.C.DIM}· {bullet}{_j.C.RESET}" if bullet else ""))
-
+    with ConsoleMCP() as mcp:
+        return _repl(*args, **kwargs, startup=Startup(mcp))
 
 
 def _answer_for_prompt(text, panel):
@@ -2203,7 +2181,7 @@ def _answer_for_prompt(text, panel):
     return tail if USE_COLOR else _clean(tail)
 
 
-def _repl(registry, taskdb, skills, agent=None, persist_session=True):
+def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=None):
     """Interactive REPL, preserving an existing agent's conversation when supplied."""
     from jebat_cli_new import jebat as _j
 
@@ -2211,9 +2189,10 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
     interactive = CHROME_IS_TTY and sys.stdin.isatty()
     if agent is None and not (interactive and _j._BANNER_STYLE in ("auto", "pixel")):
         _banner_for(cfg)
-    _announce_update()
     if agent is None:
         agent = Agent(registry, taskdb, skills, verbose=False, plan_first=False)
+    if startup:
+        agent.console_mcp = startup.mcp
     # Checkpoints for this session: every file the agent writes is
     # snapshotted first, and /rollback restores it.
     try:
@@ -2299,7 +2278,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                     # Inline /command and @file suggestions while typing.
                     from jebat_cli_new.command_palette import prompt_with_autocomplete
                     from jebat_cli_new.tool_cards import browse as _browse_cards
-                    from jebat_cli_new.status_line import fit_hint, render as _render_status
+                    from jebat_cli_new.status_line import render as _render_status
 
                     panel = None
                     if _j._BANNER_STYLE in ("auto", "pixel"):
@@ -2307,17 +2286,18 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                         if busy.get("panel"):
                             panel.hidden = busy["panel"].hidden
                         status_state.update(tokens=panel.context_tokens, ctx_max=panel.context_limit)
-                    status = _render_status(status_state).strip()
+                    status_state["provider"] = cfg.name if cfg else ""
+                    segments = ["mode", "model", "provider", "git", "cost"]
+                    if not panel or not panel.width(*os.get_terminal_size()):
+                        segments.append("ctx")
+                    status = _render_status(status_state, segments, sep="·").strip()
                     skill_names.cache_clear()
 
                     def _toolbar() -> str:
                         size = os.get_terminal_size()
                         side = panel.width(size.columns, size.lines) if panel else 0
                         width = size.columns - side - 1
-                        hint = "" if agent.messages else fit_hint(width, status)
-                        if panel and panel.hidden:
-                            hint = "Ctrl+B show panel"
-                        return _fit_label(" · ".join(filter(None, (status, hint))), width)
+                        return _fit_label(status, width - 4)
 
                     commands = _all_commands()
                     if cfg:
@@ -2331,7 +2311,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                     busy.update(panel=panel, completions=completions, status=status)
                     prompt = prompt_with_autocomplete(
                         commands, prompt=plain_prompt, panel=panel,
-                        show_home=not agent.messages, answer=answer,
+                        show_home=not agent.messages, answer=answer, startup=startup,
                         history=[m.content for m in agent.messages[-20:] if m.role == "user"],
                         on_viewer=lambda: _browse_cards(_j._TOOL_LOG),
                         status_bar=_toolbar,
@@ -2378,6 +2358,9 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
             if not prompt:
                 continue
 
+        if prompt.casefold() in ("load jebat", "/load jebat", "/skill jebat", "/skill:jebat"):
+            prompt = "/load-jebat"
+
         # Slash commands
         if prompt.startswith("/"):
             if prompt.startswith(("/skill:", "/unskill:")):
@@ -2401,7 +2384,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                 agent=agent, registry=registry, taskdb=taskdb, skills=skills,
                 arg=arg, cmd=cmd, prompt=prompt, queued_prompt=queued_prompt,
                 show_thinking=show_thinking, persist_session=persist_session,
-                checkpointer=_CHECKPOINTER, status_state=status_state,
+                checkpointer=_CHECKPOINTER, status_state=status_state, startup=startup,
             )
             outcome = _dispatch_command(st)
             # Handlers may change session state; carry it back to the loop.

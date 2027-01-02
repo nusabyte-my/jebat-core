@@ -365,6 +365,7 @@ def prompt_with_autocomplete(
     panel: SessionPanel | None = None,
     show_home: bool = False,
     answer: str = "",
+    startup=None,
 ) -> str:
     """Read a line with inline suggestions for `/commands` and `@files`.
 
@@ -383,7 +384,8 @@ def prompt_with_autocomplete(
         from prompt_toolkit.application import get_app, run_in_terminal
         from prompt_toolkit.completion import merge_completers, Completer, Completion
         from prompt_toolkit.filters import Condition, has_completions, is_done
-        from prompt_toolkit.layout import ConditionalContainer, FormattedTextControl, VSplit, Window
+        from prompt_toolkit.layout import ConditionalContainer, FormattedTextControl, HSplit, VSplit, Window
+        from prompt_toolkit.layout.containers import VerticalAlign
         from prompt_toolkit.formatted_text import ANSI
         from prompt_toolkit.styles import Style
         from prompt_toolkit.history import InMemoryHistory
@@ -392,25 +394,34 @@ def prompt_with_autocomplete(
         return input(prompt)
 
     from functools import lru_cache
+    from jebat_cli_new.theme import USE_COLOR, _fit_label
 
     def side_width():
         size = get_app().output.get_size()
         return panel.width(size.columns, size.rows) if panel else 0
 
     @lru_cache(maxsize=1)
-    def sidebar(width, height):
+    def sidebar(width, height, state):
         return ANSI(panel.sidebar(width, height))
 
     def side_text():
         size = get_app().output.get_size()
-        return sidebar(side_width(), min(13, size.rows - 4))
+        return sidebar(side_width(), min(16, size.rows - 4), panel.mcp.status if panel.mcp else "")
 
     @lru_cache(maxsize=1)
-    def welcome(columns, rows, side, hidden):
-        title = panel.welcome(columns - side, rows, compact=not side)
-        return ANSI(f"{title}\n\n{prompt}")
+    def welcome(columns, rows, side, hidden, update, mcp):
+        width = columns - side
+        title = panel.welcome(width, rows, compact=not side) if panel else ""
+        if startup and rows >= 12:
+            report = startup.report(width, brief=rows < 18)
+            title = f"{title}\n\n{report}" if title else report
+        if rows >= 27 and width >= 64:
+            tip = "Tip: Type /skill to filter skills or @ to pick a file."
+            title += "\n\n" + tip.center(width - 1).rstrip()
+        return ANSI(f"{title}\n\n▎  " if title else "▎  ")
 
     reply = ANSI(f"{answer}\n\n{prompt}") if answer else prompt
+    composer = ANSI(f"{answer}\n\n▎  ") if answer else "▎  "
 
     def message():
         app = get_app()
@@ -427,11 +438,12 @@ def prompt_with_autocomplete(
             if preview and not activity.expanded:
                 tail = preview.splitlines()[-min(6, max(1, size.rows // 3)):]
                 fragments.append(("", "\n" + "\n".join(tail)))
-            fragments.append(("", f"\n\n{prompt}"))
+            fragments.append(("", "\n\n▎  "))
             return fragments
-        if show_home and panel and not app.current_buffer.text.startswith("/"):
-            return welcome(size.columns, size.rows, side_width(), panel.hidden)
-        return reply
+        if show_home and not app.current_buffer.text.startswith("/"):
+            return welcome(size.columns, size.rows, side_width(), panel and panel.hidden,
+                           startup and startup.update, startup and startup.mcp.summary())
+        return composer
 
     first = ("/skill", "/model", "/resume", "/provider", "/mcp", "/unskill", "/skills", "/help")
     ordered = sorted(entries, key=lambda row: first.index(row[0]) if row[0] in first else len(first))
@@ -550,27 +562,61 @@ def prompt_with_autocomplete(
         text = get_app().current_buffer.document.text_before_cursor
         return not text.startswith("/") and "@" not in text
 
+    def placeholder():
+        if get_app().is_done:
+            return ""
+        size = get_app().output.get_size()
+        text = "Queue a follow-up…" if busy_flag is not None else "Ask anything…"
+        if show_home and size.columns - side_width() > 62:
+            text += '  "Explain this project"'
+        return [("class:placeholder", _fit_label(text, size.columns - side_width() - 5))]
+
+    def shortcuts():
+        width = get_app().output.get_size().columns - side_width() - 1
+        parts = ["Ctrl+P commands"]
+        if panel:
+            parts.append("Ctrl+B show panel" if panel.hidden else "Ctrl+B panel")
+        if on_viewer:
+            parts.append("Ctrl+O cards")
+        parts.append("Tab complete")
+        while len(parts) > 1 and len("   ".join(parts)) > width:
+            parts.pop()
+        return _fit_label("   ".join(parts), width).rjust(width)
+
     menu_style = Style.from_dict({
         "completion-menu.completion": "bg:default fg:default",
         "completion-menu.meta.completion": "bg:default fg:default",
         "completion-menu.completion.current": "reverse bold",
         "completion-menu.meta.completion.current": "reverse",
+        "composer": "bg:#303030 fg:#eeeeee" if USE_COLOR else "",
+        "placeholder": "fg:#bcbcbc" if USE_COLOR else "italic",
     })
 
     session = PromptSession(
         completer=merge_completers([SlashCompleter(), AtFileCompleter()]),
-        complete_while_typing=True,
+        complete_while_typing=~history_search,
         history=InMemoryHistory(history or []),
         enable_history_search=history_search,
         style=menu_style,
         key_bindings=bindings,
-        bottom_toolbar=status_bar,
+        placeholder=placeholder,
         erase_when_done=busy_flag is not None,
         refresh_interval=0.1 if busy_flag is not None else None,
     )
+    layout = session.app.layout
+    layout.current_window.style = lambda: "" if get_app().is_done else "class:composer"
+    layout.current_window.dont_extend_height = ~has_completions
+    if status_bar:
+        status = Window(FormattedTextControl(lambda: "▎  " + status_bar()),
+                        style="class:composer", height=1, wrap_lines=False)
+        keys = Window(FormattedTextControl(shortcuts), height=1, wrap_lines=False)
+        layout.container = HSplit([
+            layout.container,
+            ConditionalContainer(status, filter=~is_done),
+            ConditionalContainer(keys, filter=~is_done & Condition(lambda: get_app().output.get_size().rows >= 12)),
+        ], align=VerticalAlign.TOP)
     if panel:
         side = Window(FormattedTextControl(side_text), width=side_width, wrap_lines=False)
-        layout = session.app.layout
         layout.container = VSplit([
             layout.container,
             ConditionalContainer(side, filter=~is_done & Condition(lambda: side_width() > 0)),
@@ -581,6 +627,12 @@ def prompt_with_autocomplete(
                 app.exit(result="")
 
         session.app.before_render += end_reader
-    return session.prompt(message)
+    if startup:
+        startup.invalidate = startup.mcp.invalidate = session.app.invalidate
+    try:
+        return session.prompt(message)
+    finally:
+        if startup:
+            startup.invalidate = startup.mcp.invalidate = None
 
 

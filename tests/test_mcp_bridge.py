@@ -51,6 +51,37 @@ def mock_config(tmp_path, monkeypatch):
     return cfg
 
 
+def test_console_reuses_jebat_connection_and_closes_it(mock_config, monkeypatch):
+    mock_config.write_text(mock_config.read_text().replace("  mock:", "  jebat-mcp:"))
+    with mcp_bridge.ConsoleMCP() as console:
+        assert console.ready.wait(3) and console.status == "connected"
+        assert console.count >= 2
+        process = console.session.transport.process
+        # No second process is necessary to inspect or use the connected server.
+        def reject_new_session(*args):
+            pytest.fail("launched a second session")
+        monkeypatch.setattr(mcp_bridge, "_Session", reject_new_session)
+        console.start()
+        assert mcp_bridge.describe_server(console.name)["server_info"]["name"] == "mock-mcp"
+        assert mcp_bridge.call_tool(console.name, "echo", {"text": "one"})["text"] == "one"
+    assert process.returncode is not None
+
+
+def test_console_respects_disabled_alias(mock_config):
+    mock_config.write_text("mcp:\n  jebat:\n    enabled: false\n")
+    with mcp_bridge.ConsoleMCP() as console:
+        assert console.status == "disabled"
+        assert not mcp_bridge.list_servers(include_disabled=False)
+
+
+def test_console_failed_launch_is_safe_to_report(mock_config):
+    mock_config.write_text("mcp:\n  jebat-mcp:\n    command: /missing/private-server\n")
+    with mcp_bridge.ConsoleMCP() as console:
+        assert console.ready.wait(3)
+        assert "failed" in console.summary()
+        assert "private-server" not in console.summary()
+
+
 def test_console_mcp_checks_only_enabled_servers(mock_config, capsys):
     from jebat_cli_new import jebat, repl_console
 

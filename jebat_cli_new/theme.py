@@ -423,6 +423,7 @@ class SessionPanel:
     context_tokens: int = 0
     context_limit: int = 0
     hidden: bool = False
+    mcp: Any = None
 
     def width(self, columns: int, rows: int) -> int:
         if self.hidden or columns < 104 or rows < 14:
@@ -462,7 +463,13 @@ class SessionPanel:
                 continue
             visible = limit if len(names) <= limit else limit - 1
             for name in names[:visible]:
-                lines.append(f"{rule}{theme.muted}·{reset} {_fit_label(name, width - 6)}")
+                if title == "MCP servers" and self.mcp and name == self.mcp.name:
+                    state = self.mcp.status
+                    color = theme.success if state == "connected" else theme.warning
+                    detail = _fit_label(f"{name} · {state}", width - 6)
+                    lines.append(f"{rule}{color}●{reset} {detail}")
+                else:
+                    lines.append(f"{rule}{theme.muted}·{reset} {_fit_label(name, width - 6)}")
             if len(names) > limit:
                 hint = " · /mcp" if title == "MCP servers" else " · /unskill"
                 lines.append(f"{rule}{theme.muted}+{len(names) - visible} more{hint}{reset}")

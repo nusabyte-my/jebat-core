@@ -64,6 +64,7 @@ def _tool_segment(state: Dict[str, Any]) -> str:
 _SEGMENTS: Dict[str, Callable[[Any, Dict[str, Any]], str]] = {
     "model": lambda ctx, st: str(st.get("model") or ""),
     "mode": lambda ctx, st: str(st.get("mode") or ""),
+    "provider": lambda ctx, st: str(st.get("provider") or ""),
     "git": lambda ctx, st: _git_segment(str(st.get("cwd") or ".")),
     "ctx": lambda ctx, st: _ctx_segment(st),
     "cost": lambda ctx, st: _cost_segment(st),

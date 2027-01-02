@@ -2399,6 +2399,7 @@ class Agent:
         # Names selected by --skills; the bodies are injected per step in
         # _skill_context so they never leak into later compaction windows.
         self.active_skill_names: List[str] = list(ACTIVE_SKILLS)
+        self.console_mcp = None
 
     def _estimate_context_tokens(self, messages):
         total_chars = sum(
@@ -2466,9 +2467,18 @@ class Agent:
         AGENT_PROFILES declares each role's tools; before this they were
         ignored, so a delegated reviewer could run terminal commands.
         """
+        prompt = SYSTEM_PROMPT
+        if self.console_mcp and self.console_mcp.status in ("starting", "connected") and (
+            self.allowed_tools is None or {"mcp_describe", "mcp_call"} <= self.allowed_tools
+        ):
+            server = self.console_mcp.name
+            prompt += (
+                f"\nJEBAT MCP server: {server}. Use mcp_describe(server='{server}') for the "
+                "catalog, then mcp_call(server, tool, arguments). Loading JEBAT is not a plugin operation."
+            )
         if not self.allowed_tools:
-            return SYSTEM_PROMPT
-        kept = [line for line in SYSTEM_PROMPT.splitlines()
+            return prompt
+        kept = [line for line in prompt.splitlines()
                 if not line.startswith("- ")
                 or line.split("(")[0].strip()[2:].strip() in self.allowed_tools]
         return "\n".join(kept)
@@ -3257,6 +3267,8 @@ COMMANDS = [
     # System
     ("/banner",     "Re-show the JEBAT banner"),
     ("/version",    "Show JEBAT version"),
+    ("/changelog",  "Read this version's release notes"),
+    ("/load-jebat", "Connect JEBAT MCP and show startup status"),
     ("/skills",     "List bundled + installed skills"),
     ("/skill",      "Load a skill into this session"),
     ("/unskill",    "Unload a session skill"),
@@ -3449,7 +3461,7 @@ def _print_categorized_help():
     """Print categorized help with icons and colors."""
     cmd_map = {cmd: desc for cmd, desc in _all_commands()}
     sections = [
-        ("⚡ Session",      ["/clear", "/exit", "/banner", "/version", "/fork", "/continue"]),
+        ("⚡ Session",      ["/clear", "/exit", "/banner", "/version", "/changelog", "/load-jebat", "/fork", "/continue"]),
         ("🔌 Providers",    ["/provider", "/model", "/providers", "/health", "/ping", "/mcp"]),
         ("🧠 Memory",       ["/memory", "/remember", "/mem+", "/mem", "/memory+", "/recall", "/dream", "/mimpi"]),
         ("📋 Tasks",        ["/tasks", "/task", "/agentdb", "/search"]),
@@ -3480,33 +3492,6 @@ def _print_categorized_help():
     print()
     cprint(f"  {C.DIM}Tip: Type {C.NEON_GREEN}/{C.RESET}{C.DIM} to see all commands{C.RESET}")
     print()
-
-def _announce_update() -> None:
-    """Print an update notice when a newer release exists -- never blocks.
-
-    The check runs on a daemon thread, so an offline machine or a slow
-    API costs the REPL nothing; the notice appears above the next prompt
-    if (and only if) the answer says there is something newer.
-    """
-    import threading
-
-    def check() -> None:
-        try:
-            from jebat_cli_new.load_jebat import latest_release, update_summary
-
-            summary = update_summary(release=latest_release(allow_network=True))
-            if summary["update_available"]:
-                release = summary["release"] or {}
-                print(
-                    f"  Update available: {summary['current']} -> {summary['latest']}"
-                    + (f" ({release['url']})" if release.get("url") else "")
-                    + ". Run: jebat load-jebat"
-                )
-        except Exception:
-            pass  # a notice is a convenience; its failure is not the session's
-
-    threading.Thread(target=check, name="update-check", daemon=True).start()
-
 
 # The interactive console lives in repl_console.py (see its docstring
 # for how the ~60 module names are shimmed). Re-exported for callers.
@@ -4011,7 +3996,7 @@ def main():
     """CLI entry point — default to REPL."""
     from jebat_cli_new import cli as cli_mod
 
-    if len(sys.argv) > 1 and sys.argv[1] == "load-jebat":
+    if sys.argv[1:2] == ["load-jebat"] or sys.argv[1:3] == ["load", "jebat"]:
         from jebat_cli_new.load_jebat import load_jebat
 
         load_jebat(check_latest=True)

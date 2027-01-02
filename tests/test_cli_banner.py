@@ -24,6 +24,28 @@ def _capture(fn):
     return buf.getvalue()
 
 
+def test_startup_checks_even_with_fresh_cache_and_labels_offline(tmp_path, monkeypatch):
+    import json
+    import time
+    from jebat_cli_new import load_jebat as loader
+
+    cache = tmp_path / "release.json"
+    cache.write_text(json.dumps({"version": J.VERSION, "checked_at": time.time()}))
+    monkeypatch.setattr(loader, "cache_path", lambda: cache)
+    monkeypatch.setattr(loader, "fetch_latest_release", lambda: {"version": "999.0.0"})
+    assert loader.latest_release()["version"] == J.VERSION
+    assert loader.latest_release(refresh=True)["version"] == "999.0.0"
+
+    def offline():
+        raise OSError("offline")
+
+    monkeypatch.setattr(loader, "fetch_latest_release", offline)
+    release = loader.latest_release(refresh=True)
+    assert release["cached"] and release["version"] == "999.0.0"
+    cache.unlink()
+    assert loader.latest_release(refresh=True) is None
+
+
 def test_compact_header_has_both_marks():
     out = _capture(lambda: theme.banner(version="9.0.1", style="compact"))
     assert "JEBAT" in out and "NUSABYTE" in out

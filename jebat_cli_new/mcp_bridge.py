@@ -23,6 +23,10 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import sys
+import threading
+from contextlib import asynccontextmanager
+from contextvars import ContextVar, copy_context
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -43,7 +47,7 @@ def config_path() -> Path:
     return Path(override) if override else DEFAULT_CONFIG_PATH
 
 
-def _load_mcp_section() -> Dict[str, Dict[str, Any]]:
+def _configured_servers() -> Dict[str, Dict[str, Any]]:
     import yaml
 
     path = config_path()
@@ -69,6 +73,22 @@ def _load_mcp_section() -> Dict[str, Dict[str, Any]]:
         for name, raw in mcp.items():
             if isinstance(raw, dict):
                 servers[str(name)] = dict(raw, name=str(name))
+    return servers
+
+
+_console = ContextVar("jebat_console_mcp", default=None)
+
+
+def _load_mcp_section() -> Dict[str, Dict[str, Any]]:
+    servers = _configured_servers()
+    console = _console.get()
+    if console and console.builtin and not {"jebat", "jebat-mcp"}.intersection(servers):
+        script = Path(__file__).resolve().parents[1] / "jebat-mcp"
+        servers[console.name] = {
+            "command": sys.executable,
+            "args": ["-I", str(script)] if script.is_file() else ["-I", "-m", "jebat.mcp.server"],
+            "require_approval": True,
+        }
     return servers
 
 
@@ -207,6 +227,130 @@ class _Session:
 # ---------------------------------------------------------------------------
 
 
+class ConsoleMCP:
+    """One stdio/HTTP session scoped to the interactive console, never written to config."""
+
+    def __init__(self):
+        self.name = "jebat-mcp"
+        self.builtin = False
+        self.status = "starting"
+        self.count = 0
+        self.session = None
+        self.thread = None
+        self.loop = None
+        self.ready = threading.Event()
+        self.closing = threading.Event()
+        self.invalidate = None
+
+    def __enter__(self):
+        self.token = _console.set(self)
+        self.start()
+        return self
+
+    def start(self):
+        if self.thread and self.thread.is_alive():
+            return
+        self.ready.clear()
+        try:
+            servers = _configured_servers()
+            self.name = "jebat" if "jebat" in servers and "jebat-mcp" not in servers else "jebat-mcp"
+            self.builtin = self.name not in servers
+            if not servers.get(self.name, {}).get("enabled", True):
+                self.status = "disabled"
+                self.ready.set()
+                return
+            self.cfg = _server_config(self.name)
+        except (MCPBridgeError, ValueError, TypeError, AttributeError):
+            self.status = "invalid config"
+            self.ready.set()
+            return
+        self.status = "starting"
+        self.thread = threading.Thread(target=self._run, name="jebat-mcp", daemon=True)
+        self.thread.start()
+
+    def _run(self):
+        try:
+            asyncio.run(self._serve())
+        except Exception as exc:
+            # Transport errors can contain headers, commands or response bodies.
+            self.status = "timeout" if isinstance(exc, TimeoutError) else "failed"
+            self._notify()
+
+    def _notify(self):
+        self.ready.set()
+        invalidate = self.invalidate
+        if invalidate:
+            invalidate()
+
+    async def _serve(self):
+        from contextlib import AsyncExitStack
+
+        self.loop = asyncio.get_running_loop()
+        self.task = asyncio.current_task()
+        if self.closing.is_set():
+            return
+        try:
+            async with AsyncExitStack() as stack:
+                async with asyncio.timeout(min(8, self.cfg.timeout)):
+                    session = await stack.enter_async_context(_Session(self.cfg))
+                    result = await session.request("tools/list", {})
+                    tools = result.get("tools")
+                    if not isinstance(tools, list):
+                        raise MCPBridgeError("Invalid MCP catalog")
+                self.count = len(tools)
+                self.session = session
+                self.status = "connected"
+                self._notify()
+                process = getattr(session.transport, "process", None)
+                if process:
+                    await process.wait()
+                    self.status = "disconnected"
+                    self._notify()
+                else:
+                    await asyncio.Future()
+        except asyncio.CancelledError:
+            self.status = "closed"
+        finally:
+            self.session = None
+
+    @property
+    def server_info(self):
+        return self.session.server_info
+
+    async def request(self, method, params=None):
+        future = asyncio.run_coroutine_threadsafe(self.session.request(method, params), self.loop)
+        return await asyncio.wrap_future(future)
+
+    def summary(self):
+        if self.status == "connected":
+            return f"{self.name} connected · {self.count} tools"
+        return f"{self.name} {self.status}"
+
+    def __exit__(self, *exc):
+        _console.reset(self.token)
+        self.closing.set()
+        if self.thread:
+            task = getattr(self, "task", None)
+            if task and not task.done():
+                try:
+                    self.loop.call_soon_threadsafe(task.cancel)
+                except RuntimeError:
+                    pass  # the worker finished between done() and cancellation
+            self.thread.join(timeout=1)
+
+
+@asynccontextmanager
+async def _connection(cfg):
+    console = _console.get()
+    if console and console.name == cfg.name and console.status == "starting":
+        await asyncio.to_thread(console.ready.wait, 8)
+    if console and console.session and console.cfg == cfg:
+        yield console
+    else:
+        async with _Session(cfg) as session:
+            yield session
+
+
 def _extract_text(result: Dict[str, Any]) -> str:
     parts: List[str] = []
     for item in result.get("content") or []:
@@ -220,7 +364,7 @@ def _extract_text(result: Dict[str, Any]) -> str:
 
 async def _describe_async(server: str) -> Dict[str, Any]:
     cfg = _server_config(server)
-    async with _Session(cfg) as session:
+    async with _connection(cfg) as session:
         result = await session.request("tools/list", {})
         from jebat_cli_new.mcp_security import check_catalog_integrity
         integrity = check_catalog_integrity(server, result.get("tools") or [], config_path())
@@ -257,7 +401,7 @@ async def _describe_async(server: str) -> Dict[str, Any]:
 
 async def _call_async(server: str, tool: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
     cfg = _server_config(server)
-    async with _Session(cfg) as session:
+    async with _connection(cfg) as session:
         from jebat_cli_new.mcp_security import check_catalog_integrity, validate_bearer_binding, validate_structured_content
         raw = _load_mcp_section()[server]
         validate_bearer_binding(cfg.headers, issuer=raw.get("oauth_issuer"), audience=raw.get("oauth_audience"))
@@ -294,7 +438,7 @@ def _run_sync(coro: Any) -> Any:
     import concurrent.futures
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-        return pool.submit(asyncio.run, coro).result()
+        return pool.submit(copy_context().run, asyncio.run, coro).result()
 
 
 def check_servers(names: List[str]) -> Dict[str, str]:
