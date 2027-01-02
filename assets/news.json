@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-02T04:09:15+00:00",
+  "updated": "2027-01-02T10:08:23+00:00",
   "cve": [
     {
       "id": "CVE-2026-160777",
@@ -74,12 +74,21 @@
   ],
   "ai": [
     {
-      "title": "2026 in LLMs: The year of tools in a loop",
-      "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/",
-      "source": "Simon Willison",
-      "date": "2027-01-01T23:58+00:00",
+      "title": "Why AI isn't out to take over the world, according to a Google Deepmind researcher",
+      "url": "https://the-decoder.com/why-ai-isnt-out-to-take-over-the-world-according-to-a-google-deepmind-researcher/",
+      "source": "The Decoder",
+      "date": "2027-01-02T09:46+00:00",
       "category": "Research",
-      "quote": "2026 was an extraordinary year for LLMs.",
+      "quote": "Google Deepmind's S\u00e9bastien Krier argues that we should treat AI as a resource we can control rather than a rival species.",
+      "summary": ""
+    },
+    {
+      "title": "No more trivial problems",
+      "url": "https://simonwillison.net/2027/Jan/2/trivial/",
+      "source": "Simon Willison",
+      "date": "2027-01-02T09:01+00:00",
+      "category": "Research",
+      "quote": "I used to joke that if a programmer said something was \"trivial\" it meant they knew how to build it, and \"non-trivial\" meant they did not know how to build it.",
       "summary": ""
     },
     {
@@ -90,15 +99,6 @@
       "category": "Products & tools",
       "quote": "Has someone ever recorded you with a Plaud AI voice recorder?",
       "summary": "Plaud announces a data breach where hackers may have accessed private recordings and transcriptions from voice recorder users."
-    },
-    {
-      "title": "Hackers had a busy holiday season as AI made cyberattacks cheaper and easier to automate",
-      "url": "https://the-decoder.com/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-cheaper-and-easier-to-automate/",
-      "source": "The Decoder",
-      "date": "2027-01-01T17:12+00:00",
-      "category": "Research",
-      "quote": "Dozens of cyberattacks hit businesses and government agencies over the holidays, forcing French authorities to shut down public services and prompting emergency declarations in several US states.",
-      "summary": "Dozens of cyberattacks hit businesses and government agencies over the holidays, with AI making attacks cheaper and easier."
     },
     {
       "title": "Anthropic says it \u2018unintentionally\u2019 sent chat and location data to a third party",
@@ -442,15 +442,6 @@
   ],
   "hands_on": [
     {
-      "title": "Another site impersonating a legitimate software company to distribute malware",
-      "url": "https://isc.sans.edu/diary/rss/33666",
-      "source": "SANS ISC",
-      "date": "2027-01-01T13:20+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "A website has been identified as an impersonation scam, distributing malware under a legitimate software company's name."
-    },
-    {
       "title": "Overview of Content Published in December",
       "url": "https://blog.didierstevens.com/2027/01/01/overview-of-content-published-in-december-11/",
       "source": "Didier Stevens",
@@ -458,60 +449,6 @@
       "category": "",
       "quote": "",
       "summary": "Blog posts and diary entries about software updates and releases were published in December."
-    },
-    {
-      "title": "SANS Wouldn't Fire Me, So I Fired Myself",
-      "url": "https://isc.sans.edu/diary/rss/33664",
-      "source": "SANS ISC",
-      "date": "2026-12-31T12:39+00:00",
-      "category": "",
-      "quote": "As I announced a few weeks ago on the podcast, my tenure as Director of the Internet Storm Center and Dean of Research for the SANS.edu college will end at the end of the year.",
-      "summary": ""
-    },
-    {
-      "title": "People Remember how you Make them Feel",
-      "url": "https://isc.sans.edu/diary/rss/33662",
-      "source": "SANS ISC",
-      "date": "2026-12-30T15:45+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "The author decides to write sincerely about Dr. J instead of a harsh rant as initially planned."
-    },
-    {
-      "title": "Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary]",
-      "url": "https://isc.sans.edu/diary/rss/33658",
-      "source": "SANS ISC",
-      "date": "2026-12-29T11:22+00:00",
-      "category": "",
-      "quote": "[This is a Guest Diary by Trevor Baumann, an ISC intern as part of the SANS.edu BACS program]",
-      "summary": ""
-    },
-    {
-      "title": "Wireshark 5.0.1 Released",
-      "url": "https://isc.sans.edu/diary/rss/33656",
-      "source": "SANS ISC",
-      "date": "2026-12-27T09:37+00:00",
-      "category": "",
-      "quote": "Wireshark release 5.0.1 fixes 17 vulnerabilities and 8 bugs.",
-      "summary": ""
-    },
-    {
-      "title": "Wireshark's Distribution Feature",
-      "url": "https://isc.sans.edu/diary/rss/33654",
-      "source": "SANS ISC",
-      "date": "2026-12-25T10:15+00:00",
-      "category": "",
-      "quote": "Wireshark has a new, nifty feature: distribution statistics.",
-      "summary": ""
-    },
-    {
-      "title": "Wireshark's Process Metadata Capture",
-      "url": "https://isc.sans.edu/diary/rss/33650",
-      "source": "SANS ISC",
-      "date": "2026-12-23T08:24+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "Wireshark adds process metadata capture functionality."
     },
     {
       "title": "All I want for Christmas is a secure Bluetooth butt plug",
@@ -523,12 +460,75 @@
       "summary": ""
     },
     {
-      "title": "1.1.1.1 Leaves Belgium: What About Your IoT Devices?",
-      "url": "https://isc.sans.edu/diary/rss/33648",
-      "source": "SANS ISC",
-      "date": "2026-12-22T06:48+00:00",
+      "title": "Introducing Manticore, a Go library for Building Security Tools",
+      "url": "https://specterops.io/blog/2026/12/17/introducing-manticore-a-go-library-for-building-security-tools/",
+      "source": "SpecterOps",
+      "date": "2026-12-17T17:00+00:00",
       "category": "",
-      "quote": "From January 9, 2027, Cloudflare's public resolver (1.1.1.1) will stop giving valid answers to Belgian IP addresses[ 1 ].",
+      "quote": "TL;DR: I\u2019m releasing Manticore, an open-source, cross-platform Go library to help people build offensive and defensive security tools.",
+      "summary": ""
+    },
+    {
+      "title": "PTP\u2019s next chapter: entering the public markets",
+      "url": "https://www.pentestpartners.com/security-blog/ptps-next-chapter-entering-the-public-markets/",
+      "source": "Pen Test Partners",
+      "date": "2026-12-17T14:02+00:00",
+      "category": "",
+      "quote": "You may have seen an announcement that Northcoders plc is acquiring Pen Test Partners (PTP).",
+      "summary": ""
+    },
+    {
+      "title": "10 Years, 10 Voices: Checkymander on a Decade of BloodHound",
+      "url": "https://specterops.io/blog/2026/12/16/10-years-10-voices-checkymander-on-a-decade-of-bloodhound/",
+      "source": "SpecterOps",
+      "date": "2026-12-16T17:00+00:00",
+      "category": "",
+      "quote": "TL;DR \u2013 From discovering BloodHound at DEF CON 24 to finding unexpected attack paths and watching the tool evolve, Scottie Austin (a.k.a, Checkymander) reflects on 10 years of BloodHound and the community behind it.",
+      "summary": ""
+    },
+    {
+      "title": "Introducing macOS Offensive Security Tradecraft",
+      "url": "https://specterops.io/blog/2026/12/15/macos-offensive-security-tradecraft-course/",
+      "source": "SpecterOps",
+      "date": "2026-12-15T17:15+00:00",
+      "category": "",
+      "quote": "TL;DR: macOS Offensive Security Tradecraft is a new on-demand course covering how to assess and attack macOS environments using adversary tradecraft drawn from SpecterOps client engagements.",
+      "summary": ""
+    },
+    {
+      "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
+      "url": "https://www.malware-traffic-analysis.net/2026/12/10/index.html",
+      "source": "Malware-Traffic-Analysis",
+      "date": "2026-12-10T17:12+00:00",
+      "category": "",
+      "quote": "",
+      "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
+    },
+    {
+      "title": "Introducing the OpenGraph PingOne Extension",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
+      "summary": ""
+    },
+    {
+      "title": "Introducing Attack Path Management for HashiCorp Vault",
+      "url": "https://specterops.io/blog/2026/12/08/introducing-attack-path-management-for-hashicorp-vault/",
+      "source": "SpecterOps",
+      "date": "2026-12-08T13:00+00:00",
+      "category": "",
+      "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
+      "summary": ""
+    },
+    {
+      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
+      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
+      "source": "SpecterOps",
+      "date": "2026-12-07T13:00+00:00",
+      "category": "",
+      "quote": "The AWS extension is now generally available on the BloodHound platform.",
       "summary": ""
     }
   ]

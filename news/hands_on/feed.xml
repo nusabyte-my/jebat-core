@@ -3,15 +3,7 @@
   <title>JEBAT news: Hands-on</title>
   <link>https://jebat.online/news/hands_on/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Sat, 02 Jan 2027 04:09:15 +0000</lastBuildDate>
-  <item>
-    <title>Another site impersonating a legitimate software company to distribute malware</title>
-    <link>https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Fri, 01 Jan 2027 13:20:00 +0000</pubDate>
-    <description>A website has been identified as an impersonation scam, distributing malware under a legitimate software company&#x27;s name.</description>
-  </item>
+  <lastBuildDate>Sat, 02 Jan 2027 10:08:23 +0000</lastBuildDate>
   <item>
     <title>Overview of Content Published in December</title>
     <link>https://jebat.online/news/hands_on/overview-of-content-published-in-december.html</link>
@@ -19,54 +11,6 @@
     <category>Hands-on</category>
     <pubDate>Fri, 01 Jan 2027 09:51:00 +0000</pubDate>
     <description>Blog posts and diary entries about software updates and releases were published in December.</description>
-  </item>
-  <item>
-    <title>SANS Wouldn&#x27;t Fire Me, So I Fired Myself</title>
-    <link>https://jebat.online/news/hands_on/sans-wouldn-t-fire-me-so-i-fired-myself.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/sans-wouldn-t-fire-me-so-i-fired-myself.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Thu, 31 Dec 2026 12:39:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>People Remember how you Make them Feel</title>
-    <link>https://jebat.online/news/hands_on/people-remember-how-you-make-them-feel.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/people-remember-how-you-make-them-feel.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Wed, 30 Dec 2026 15:45:00 +0000</pubDate>
-    <description>The author decides to write sincerely about Dr. J instead of a harsh rant as initially planned.</description>
-  </item>
-  <item>
-    <title>Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary]</title>
-    <link>https://jebat.online/news/hands_on/scan-or-attack-51-toolshell-requests-hit-my-honeypot-guest-d.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/scan-or-attack-51-toolshell-requests-hit-my-honeypot-guest-d.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Tue, 29 Dec 2026 11:22:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Wireshark 5.0.1 Released</title>
-    <link>https://jebat.online/news/hands_on/wireshark-5-0-1-released.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-5-0-1-released.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Sun, 27 Dec 2026 09:37:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Wireshark&#x27;s Distribution Feature</title>
-    <link>https://jebat.online/news/hands_on/wireshark-s-distribution-feature.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-s-distribution-feature.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Fri, 25 Dec 2026 10:15:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Wireshark&#x27;s Process Metadata Capture</title>
-    <link>https://jebat.online/news/hands_on/wireshark-s-process-metadata-capture.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-s-process-metadata-capture.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Wed, 23 Dec 2026 08:24:00 +0000</pubDate>
-    <description>Wireshark adds process metadata capture functionality.</description>
   </item>
   <item>
     <title>All I want for Christmas is a secure Bluetooth butt plug</title>
@@ -77,11 +21,67 @@
     <description></description>
   </item>
   <item>
-    <title>1.1.1.1 Leaves Belgium: What About Your IoT Devices?</title>
-    <link>https://jebat.online/news/hands_on/1-1-1-1-leaves-belgium-what-about-your-iot-devices.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/1-1-1-1-leaves-belgium-what-about-your-iot-devices.html</guid>
+    <title>Introducing Manticore, a Go library for Building Security Tools</title>
+    <link>https://jebat.online/news/hands_on/introducing-manticore-a-go-library-for-building-security-too.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-manticore-a-go-library-for-building-security-too.html</guid>
     <category>Hands-on</category>
-    <pubDate>Tue, 22 Dec 2026 06:48:00 +0000</pubDate>
+    <pubDate>Thu, 17 Dec 2026 17:00:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>PTP’s next chapter: entering the public markets</title>
+    <link>https://jebat.online/news/hands_on/ptp-s-next-chapter-entering-the-public-markets.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/ptp-s-next-chapter-entering-the-public-markets.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Thu, 17 Dec 2026 14:02:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>10 Years, 10 Voices: Checkymander on a Decade of BloodHound</title>
+    <link>https://jebat.online/news/hands_on/10-years-10-voices-checkymander-on-a-decade-of-bloodhound.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/10-years-10-voices-checkymander-on-a-decade-of-bloodhound.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Wed, 16 Dec 2026 17:00:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Introducing macOS Offensive Security Tradecraft</title>
+    <link>https://jebat.online/news/hands_on/introducing-macos-offensive-security-tradecraft.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-macos-offensive-security-tradecraft.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Tue, 15 Dec 2026 17:15:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign</title>
+    <link>https://jebat.online/news/hands_on/2026-12-10-downthedrain-infostealer-infection-from-macfinger.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/2026-12-10-downthedrain-infostealer-infection-from-macfinger.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Thu, 10 Dec 2026 17:12:00 +0000</pubDate>
+    <description>DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign.</description>
+  </item>
+  <item>
+    <title>Introducing the OpenGraph PingOne Extension</title>
+    <link>https://jebat.online/news/hands_on/introducing-the-opengraph-pingone-extension.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-the-opengraph-pingone-extension.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Tue, 08 Dec 2026 13:00:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Introducing Attack Path Management for HashiCorp Vault</title>
+    <link>https://jebat.online/news/hands_on/introducing-attack-path-management-for-hashicorp-vault.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-attack-path-management-for-hashicorp-vault.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Tue, 08 Dec 2026 13:00:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight</title>
+    <link>https://jebat.online/news/hands_on/what-aws-beta-customers-found-complicated-permissions-and-at.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/what-aws-beta-customers-found-complicated-permissions-and-at.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Mon, 07 Dec 2026 13:00:00 +0000</pubDate>
     <description></description>
   </item>
 </channel></rss>

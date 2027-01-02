@@ -3,13 +3,21 @@
   <title>JEBAT news: AI</title>
   <link>https://jebat.online/news/ai/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Sat, 02 Jan 2027 04:09:15 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 10:08:23 +0000</lastBuildDate>
   <item>
-    <title>2026 in LLMs: The year of tools in a loop</title>
-    <link>https://jebat.online/news/ai/2026-in-llms-the-year-of-tools-in-a-loop.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/2026-in-llms-the-year-of-tools-in-a-loop.html</guid>
+    <title>Why AI isn&#x27;t out to take over the world, according to a Google Deepmind researcher</title>
+    <link>https://jebat.online/news/ai/why-ai-isn-t-out-to-take-over-the-world-according-to-a-googl.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/why-ai-isn-t-out-to-take-over-the-world-according-to-a-googl.html</guid>
     <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 23:58:00 +0000</pubDate>
+    <pubDate>Sat, 02 Jan 2027 09:46:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>No more trivial problems</title>
+    <link>https://jebat.online/news/ai/no-more-trivial-problems.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/no-more-trivial-problems.html</guid>
+    <category>AI</category>
+    <pubDate>Sat, 02 Jan 2027 09:01:00 +0000</pubDate>
     <description></description>
   </item>
   <item>
@@ -19,14 +27,6 @@
     <category>AI</category>
     <pubDate>Fri, 01 Jan 2027 21:55:00 +0000</pubDate>
     <description>Plaud announces a data breach where hackers may have accessed private recordings and transcriptions from voice recorder users.</description>
-  </item>
-  <item>
-    <title>Hackers had a busy holiday season as AI made cyberattacks cheaper and easier to automate</title>
-    <link>https://jebat.online/news/ai/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-ch.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-ch.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 17:12:00 +0000</pubDate>
-    <description>Dozens of cyberattacks hit businesses and government agencies over the holidays, with AI making attacks cheaper and easier.</description>
   </item>
   <item>
     <title>Anthropic says it ‘unintentionally’ sent chat and location data to a third party</title>
