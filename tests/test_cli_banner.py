@@ -46,6 +46,42 @@ def test_default_banner_is_the_pixel_identity():
         assert len(theme._clean(line)) <= 80, line
 
 
+def test_home_shows_config_and_budgeted_skills_only(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    config = tmp_path / "config.yaml"
+    config.write_text("mcp:\n  docs:\n    url: https://private.test\n  local:\n    enabled: false\n")
+    monkeypatch.setenv("JEBAT_MCP_CONFIG", str(config))
+    manager = J.SkillManager()
+    manager.skills_dir = tmp_path
+    manager.BUDGET_CHARS = 5
+    (tmp_path / "notes.md").write_text("hello")
+    (tmp_path / "large.md").write_text("longer")
+    agent = SimpleNamespace(active_skill_names=["large"])
+    st = repl_console.ReplState(agent, None, None, manager, arg="notes")
+    repl_console._cmd_skill(st)
+    panel = theme._clean(repl_console._home_snapshot(agent, manager)(140, 36))
+    assert any("█" in line and "MCP servers" in line for line in panel.splitlines())
+    assert "docs" in panel and "local (disabled)" in panel and "private.test" not in panel
+    assert "Loaded skills" in panel and "notes" in panel and "large" not in panel
+    assert manager.render_context(agent.active_skill_names) == '<skill name="notes">\nhello\n</skill>'
+
+
+def test_home_fits_small_terminals_and_long_lists():
+    from prompt_toolkit.utils import get_cwidth
+
+    servers = [("docs", True), ("資料" * 40, False)] + [(str(i), True) for i in range(20)]
+    skills = ["notes", "long" * 40] + [f"skill-{i}" for i in range(20)]
+    for width, height in [(35, 18), (80, 30), (120, 30), (180, 42)]:
+        screen = theme._clean(theme.home_screen(width, height, "9.4.0", servers, skills))
+        assert all(get_cwidth(line) <= width for line in screen.splitlines())
+        assert "docs" in screen and "notes" in screen
+        if width >= 120:
+            assert screen.count("more") == 2
+    assert "None configured" in theme.home_screen(140, 32, "9.4.0", [], [])
+    assert "Config unreadable" in theme.home_screen(140, 32, "9.4.0", None, [])
+
+
 def test_welcome_card_style():
     out = _capture(lambda: theme.banner(version="9.0.1", style="card",
                                         subtitle="openai-compat · m · host · ready"))

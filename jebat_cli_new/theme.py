@@ -305,7 +305,11 @@ def banner(subtitle=None, version=None, style: str = "auto", animate: bool = Fal
         print()
         return
     if style in ("auto", "pixel"):
-        _pixel_banner(width, version)
+        rows = _pixel_rows(width, version)
+        if rows:
+            print("\n".join(rows))
+        else:
+            _identity_header(width, version)
         print()
         return
     if style == "card":
@@ -349,12 +353,11 @@ _NUSABYTE_MARK = (
 )
 
 
-def _pixel_banner(width: int, version) -> None:
+def _pixel_rows(width: int, version) -> list[str]:
     """Block JEBAT beside the Nusabyte mark, inside corner brackets.
 
     Two columns of block art, vertically aligned, with the welcome line
-    above and the version below -- the identity at a glance. Falls back to
-    the one-line header when the terminal is too narrow for the art.
+    above and the version below. Return no rows if the art won't fit.
     """
     left, right = list(_PIXEL_WORDMARK), list(_NUSABYTE_MARK)
     left_w = max(len(r) for r in left)
@@ -364,8 +367,7 @@ def _pixel_banner(width: int, version) -> None:
     block_w = left_w + gap + right_w
     # The bracket row is indent + block_w + 4 wide, with at least 2 of indent.
     if width < block_w + 6:
-        _identity_header(width, version)
-        return
+        return []
 
     def align(rows, w):
         top = (height - len(rows)) // 2
@@ -378,8 +380,10 @@ def _pixel_banner(width: int, version) -> None:
     dim, reset = (C.DIM, C.RESET) if USE_COLOR else ("", "")
     border = C.BORDER if USE_COLOR else ""
 
-    print(f"{indent}{border}⌜{' ' * (block_w + 2)}⌝{reset}")
-    print(f"{indent}  {dim}Welcome to Nusabyte{reset}")
+    rows = [
+        f"{indent}{border}⌜{' ' * (block_w + 2)}⌝{reset}",
+        f"{indent}  {dim}Welcome to Nusabyte{reset}",
+    ]
     last = max(1, height - 1)
     for i in range(height):
         if USE_COLOR:
@@ -389,9 +393,67 @@ def _pixel_banner(width: int, version) -> None:
             rrow = f"\033[38;5;{rcol}m\033[1m{right[i]}\033[0m"
         else:
             lrow, rrow = left[i], right[i]
-        print(f"{indent}  {lrow}{' ' * gap}{rrow}")
-    print(f"{indent}  {dim}CLI Version {version}{reset}" if version else "")
-    print(f"{indent}{border}⌞{' ' * (block_w + 2)}⌟{reset}")
+        rows.append(f"{indent}  {lrow}{' ' * gap}{rrow}")
+    rows.append(f"{indent}  {dim}CLI Version {version}{reset}" if version else "")
+    rows.append(f"{indent}{border}⌞{' ' * (block_w + 2)}⌟{reset}")
+    return rows
+
+
+def home_screen(width: int, height: int, version: str, servers, skills: list[str]) -> str:
+    """Render an interactive home snapshot; server state is configuration, not a probe."""
+    from prompt_toolkit.utils import get_cwidth
+
+    def fit(text, cells):
+        text = "".join(c for c in text if c.isprintable())
+        if get_cwidth(text) <= cells:
+            return text
+        end = 0
+        used = 0
+        for c in text:
+            used += get_cwidth(c)
+            if used >= cells:
+                break
+            end += 1
+        return text[:end] + "…"
+
+    reset = C.RESET if USE_COLOR else ""
+    mcp = [name if enabled else f"{name} (disabled)" for name, enabled in servers or ()]
+    mcp_empty = "Config unreadable" if servers is None else "None configured"
+    skill_empty = "None loaded · /skills"
+    side_width = min(40, max(28, width // 4))
+    left_width = width - side_width - 5
+    art = _pixel_rows(left_width, version) if height >= 25 else []
+    if not art:
+        rows = _pixel_rows(width, version) if height >= 28 else []
+        if not rows:
+            rows = [f"{theme.accent}{fit(f'  JEBAT  v{version}', width - 1)}{reset}"]
+        for title, names, empty in (("MCP", mcp, mcp_empty), ("Skills", skills, skill_empty)):
+            summary = ", ".join(names) or empty
+            rows.append(f"{theme.accent}{fit(f'  {title}  ', width - 1)}{reset}"
+                        + (fit(summary, width - len(title) - 5) if width > len(title) + 5 else ""))
+        return "\n".join(rows)
+
+    def group(title, names, empty, limit):
+        lines = [f"{theme.accent}{title}{reset}  {theme.muted}{len(names)}{reset}"]
+        if not names:
+            return lines + [f"{theme.muted}{empty}{reset}"]
+        visible = limit if len(names) <= limit else limit - 1
+        for name in names[:visible]:
+            lines.append(f"{theme.muted}·{reset} {fit(name, side_width - 2)}")
+        if len(names) > limit:
+            lines.append(f"{theme.muted}+{len(names) - visible} more{reset}")
+        return lines
+
+    slots = len(art) - 3
+    mcp_slots = max(1, min(len(mcp), slots - min(max(1, len(skills)), slots // 2)))
+    panel = group("MCP servers", mcp, mcp_empty, mcp_slots)
+    panel.append("")
+    panel += group("Loaded skills", skills, skill_empty, slots - mcp_slots)
+    panel = [""] * ((len(art) - len(panel)) // 2) + panel
+    return "\n".join(
+        f"{_pad(row, left_width)}{theme.border}│{reset}  {panel[i]}" if i < len(panel) and panel[i] else row
+        for i, row in enumerate(art)
+    )
 
 
 def _welcome_card(width: int, version, subtitle) -> None:

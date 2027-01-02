@@ -97,12 +97,18 @@ Use `--profile NAME` to isolate all of it under
 
 Start with `jebat repl` (or bare `jebat`).
 
+The home screen shows MCP servers from `~/.jebat/config.yaml` (or
+`JEBAT_MCP_CONFIG`) and skills loaded into the current session. Disabled
+servers are marked. The list reflects configuration, not a connection check.
+On smaller terminals the lists move below the logo. Use `/skills` to load a
+skill or `/banner auto` to see the panel again during a conversation.
+
 ### Command palette
 
-Type `/` and press **Enter** to open the palette. Type to filter, move with
-**Up/Down** or **Tab**, select with **Enter**, cancel with **Escape**.
-Argument-taking commands stay open for completion. Palette selections and
-typed commands use the same handlers.
+Type `/` to see commands and descriptions immediately. Keep typing to filter,
+move with **Up/Down** or **Tab**, then press **Enter** to run the command.
+**Escape** dismisses suggestions. Type `/skill ` to complete a skill name.
+For the full searchable palette, press **Ctrl+P** or submit `/` by itself.
 
 ### Input forms
 

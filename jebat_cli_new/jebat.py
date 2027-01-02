@@ -2975,9 +2975,19 @@ class SkillManager:
         """
         if not names:
             return ""
-        chunks, used = [], 0
+        return "\n\n".join(
+            f'<skill name="{name}">\n{text}\n</skill>'
+            for name, text in self.context_skills(names)
+        )
+
+    def context_skills(self, names):
+        """The same budgeted selection feeds the prompt and the home screen."""
+        used = 0
         for name in names:
-            text = self.get_skill(name)
+            try:
+                text = self.get_skill(name)
+            except (OSError, UnicodeError):
+                continue
             if not text:
                 continue
             if text.startswith("---"):
@@ -2986,9 +2996,8 @@ class SkillManager:
             text = text.strip()
             if not text or used + len(text) > self.BUDGET_CHARS:
                 continue
-            chunks.append(f"<skill name=\"{name}\">\n{text}\n</skill>")
+            yield name, text
             used += len(text)
-        return "\n\n".join(chunks)
 
     def recommend_for_file(self, filename):
         """Recommend skills based on file type."""
@@ -3246,7 +3255,7 @@ COMMANDS = [
     ("/banner",     "Re-show the JEBAT banner"),
     ("/version",    "Show JEBAT version"),
     ("/skills",     "List bundled + installed skills"),
-    ("/skill",      "View a skill's content"),
+    ("/skill",      "Load a skill into this session"),
     ("/status",     "Show agent status"),
     ("/ping",       "Test provider connectivity"),
     ("/export-md",  "Export chat as markdown"),
@@ -4070,10 +4079,6 @@ def main():
         taskdb = TaskDB()
         skills = SkillManager()
 
-        # Show banner
-        cfg = registry.get_active()
-        _banner_for(cfg)
-
         # CQ-9: Auto-load session if requested
         agent = None
         if continue_last or resume_session:
@@ -4326,8 +4331,6 @@ def main():
              persist_session=not ns.no_session)
             return
         # No one-shot prompt: start the coding REPL.
-        cfg = registry.get_active()
-        _banner_for(cfg)
         repl(registry, taskdb, skills, persist_session=not ns.no_session)
 
     elif args[0] == "chat":

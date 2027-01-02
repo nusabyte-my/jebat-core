@@ -352,6 +352,7 @@ def prompt_with_autocomplete(
     arg_completers: dict[str, Callable[[], Sequence[str]]] | None = None,
     busy_flag: dict | None = None,
     queued_buffer: list | None = None,
+    home: Callable[[int, int], str] | None = None,
 ) -> str:
     """Read a line with inline suggestions for `/commands` and `@files`.
 
@@ -367,13 +368,31 @@ def prompt_with_autocomplete(
     """
     try:
         from prompt_toolkit import PromptSession
-        from prompt_toolkit.completion import WordCompleter, PathCompleter, merge_completers, Completer, Completion
+        from prompt_toolkit.application import get_app
+        from prompt_toolkit.completion import merge_completers, Completer, Completion
+        from prompt_toolkit.filters import Condition, has_completions
+        from prompt_toolkit.formatted_text import ANSI
+        from prompt_toolkit.styles import Style
         from prompt_toolkit.history import InMemoryHistory
         from prompt_toolkit.key_binding import KeyBindings
     except Exception:
         return input(prompt)
 
-    command_words = [name for name, _ in entries]
+    from functools import lru_cache
+
+    @lru_cache(maxsize=1)
+    def welcome(columns, rows):
+        return ANSI(f"{home(columns, rows)}\n\n{prompt}")
+
+    def message():
+        app = get_app()
+        if home is None or app.is_done:
+            return prompt
+        size = app.output.get_size()
+        return welcome(size.columns, size.rows)
+
+    first = ("/skills", "/model", "/resume", "/provider", "/skill", "/help")
+    ordered = sorted(entries, key=lambda row: first.index(row[0]) if row[0] in first else len(first))
 
     class SlashCompleter(Completer):
         """Complete `/cmd`, then its argument from a per-command source."""
@@ -383,9 +402,10 @@ def prompt_with_autocomplete(
             if not text.startswith("/"):
                 return
             if " " not in text:
-                for name in command_words:
-                    if name.startswith(text):
-                        yield Completion(name, start_position=-len(text))
+                prefix = text.lower()
+                for name, description in ordered:
+                    if name.startswith(prefix):
+                        yield Completion(name, start_position=-len(text), display_meta=description)
                 return
             cmd, _, partial = text.partition(" ")
             if " " in partial:
@@ -447,32 +467,35 @@ def prompt_with_autocomplete(
 
     @bindings.add("c-p")
     def _palette(event) -> None:
-        # Ctrl+P opens the full palette (opencode's binding). `/` still gives
-        # inline completion while typing; this is the discover-it-all view.
-        # The selection is queued exactly like `/` so the normal dispatcher
-        # runs it -- no second execution path.
-        from jebat_cli_new.command_palette import choose_command
+        event.app.exit(result="/")
 
-        picked = choose_command(entries)
-        if picked:
-            name, arg = picked
-            event.app.exit(result=name + (f" {arg}" if arg else ""))
-        else:
-            event.app.invalidate()
+    @bindings.add("escape", filter=has_completions, eager=True)
+    def _dismiss(event) -> None:
+        event.current_buffer.cancel_completion()
+
+    @Condition
+    def history_search():
+        text = get_app().current_buffer.document.text_before_cursor
+        return not text.startswith("/") and "@" not in text
+
+    menu_style = Style.from_dict({
+        "completion-menu.completion": "bg:default fg:default",
+        "completion-menu.meta.completion": "bg:default fg:default",
+        "completion-menu.completion.current": "reverse bold",
+        "completion-menu.meta.completion.current": "reverse",
+    })
 
     session = PromptSession(
         completer=merge_completers([SlashCompleter(), AtFileCompleter()]),
         complete_while_typing=True,
         history=InMemoryHistory(history or []),
-        enable_history_search=True,
+        enable_history_search=history_search,
+        style=menu_style,
         key_bindings=bindings,
-        bottom_toolbar=(lambda: status_bar()) if status_bar is not None else None,
+        bottom_toolbar=status_bar,
         refresh_interval=0.25 if busy_flag is not None else None,
     )
-    try:
-        return session.prompt(prompt)
-    except (EOFError, KeyboardInterrupt):
-        raise
+    return session.prompt(message)
 
 
 # ── Omnipresent input state ────────────────────────────────────────────────

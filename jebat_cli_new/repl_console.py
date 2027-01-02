@@ -68,7 +68,7 @@ _SHIM_NAMES: list[str] = [
     "_validate_input",
     "bottom_bar",
     "cprint",
-    "COMMANDS",
+    "_all_commands",
     "estimate_cost",
     "format_cost",
     "memory_list",
@@ -846,9 +846,13 @@ def _cmd_skill(st: "ReplState") -> str | None:
     else:
         info = st.skills.get_skill_info(st.arg)
         if info:
-            if info.get("name", st.arg) not in st.agent.active_skill_names:
-                st.agent.active_skill_names.append(info.get("name", st.arg))
-            cprint(f"  {C.GREEN}✓{C.RESET} {C.CYAN}{info.get('name', st.arg)}{C.RESET} ({info.get('source', '?')}) {C.DIM}loaded{C.RESET}")
+            active = st.agent.active_skill_names
+            if st.arg not in active:
+                if not any(name == st.arg for name, _ in st.skills.context_skills([*active, st.arg])):
+                    cprint(f"  {C.YELLOW}Not loaded: {st.arg} is empty or exceeds the skill budget.{C.RESET}")
+                    return None
+                active.append(st.arg)
+            cprint(f"  {C.GREEN}✓{C.RESET} {C.CYAN}{st.arg}{C.RESET} ({info.get('source', '?')}) {C.DIM}loaded{C.RESET}")
             desc = info.get("description", "")
             if desc:
                 cprint(f"  {C.DIM}{desc}{C.RESET}")
@@ -1507,17 +1511,36 @@ def _cmd_export_md(st: "ReplState") -> str | None:
     return None
 
 
+def _home_snapshot(agent, skills):
+    from functools import partial
+
+    from jebat_cli_new import mcp_bridge
+    from jebat_cli_new.theme import home_screen
+
+    try:
+        servers = [(s["name"], s["enabled"]) for s in mcp_bridge.list_servers()]
+    except (mcp_bridge.MCPBridgeError, AttributeError, TypeError, ValueError):
+        servers = None
+    loaded = [name for name, _ in skills.context_skills(agent.active_skill_names)]
+    return partial(home_screen, version=VERSION, servers=servers, skills=loaded)
+
+
 def _cmd_banner(st: "ReplState") -> str | None:
     """/banner"""
     from jebat_cli_new import jebat as _j
 
     style = st.arg.strip().lower()
-    if style in ("auto", "compact", "art", "plain", "none"):
+    if style in ("auto", "pixel", "compact", "art", "card", "plain", "none"):
         _j._BANNER_STYLE = style
     elif style:
-        cprint(f"  {C.DIM}Usage: /banner [compact|art|plain|none]{C.RESET}")
+        cprint(f"  {C.DIM}Usage: /banner [auto|pixel|compact|art|card|plain|none]{C.RESET}")
         return None
-    _banner_for(registry=st.registry)
+    if CHROME_IS_TTY and sys.stdin.isatty() and _j._BANNER_STYLE in ("auto", "pixel"):
+        if st.agent.messages:
+            size = os.get_terminal_size()
+            print(_home_snapshot(st.agent, st.skills)(size.columns, size.lines))
+    else:
+        _banner_for(registry=st.registry)
 
     return None
 
@@ -1974,7 +1997,7 @@ def _arg_completers(registry) -> dict:
         "/delegate": lambda: sorted(AGENT_PROFILES),
         "/themes": themes,
         "/skin": themes,
-        "/banner": lambda: ["compact", "art", "card", "plain", "none"],
+        "/banner": lambda: ["auto", "pixel", "compact", "art", "card", "plain", "none"],
         "/tool": lambda: ["list", "log", "open"],
         "/tools": lambda: ["list", "log", "open"],
     }
@@ -2007,7 +2030,7 @@ def _start_busy_reader(agent, registry, taskdb, skills, busy: dict, messages: li
                 status_state = busy.get("status_state") or {}
                 prompt_text = f"  ⏳❯ "
                 text = prompt_with_autocomplete(
-                    COMMANDS, prompt=prompt_text,
+                    _all_commands(), prompt=prompt_text,
                     history=[m.content for m in agent.messages[-20:] if m.role == "user"],
                     on_viewer=lambda: _browse_cards(_j._TOOL_LOG),
                     status_bar=lambda: render_live(status_state),
@@ -2110,8 +2133,11 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
     """Interactive REPL, preserving an existing agent's conversation when supplied."""
     from jebat_cli_new import jebat as _j
 
-    _announce_update()
     cfg = registry.get_active()
+    interactive = CHROME_IS_TTY and sys.stdin.isatty()
+    if agent is None and not (interactive and _j._BANNER_STYLE in ("auto", "pixel")):
+        _banner_for(cfg)
+    _announce_update()
     if agent is None:
         agent = Agent(registry, taskdb, skills, verbose=False, plan_first=False)
     # Checkpoints for this session: every file the agent writes is
@@ -2185,7 +2211,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                 # interactive prompt gets plain text; the input() fallback
                 # keeps the colours.
                 plain_prompt = f"  {mode_icon + ' ' if mode_chip else ''}❯ "
-                if CHROME_IS_TTY and hasattr(sys.stdin, "isatty") and sys.stdin.isatty():
+                if interactive:
                     # Inline /command and @file suggestions while typing.
                     from jebat_cli_new.command_palette import prompt_with_autocomplete
                     from jebat_cli_new.tool_cards import browse as _browse_cards
@@ -2210,12 +2236,29 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True):
                             width = 100
                         return f"{status} · {fit_hint(width, status)}" if status else fit_hint(width)
 
+                    home = None
+                    if not agent.messages and _j._BANNER_STYLE in ("auto", "pixel"):
+                        home = _home_snapshot(agent, skills)
+                    from functools import cache
+
+                    @cache
+                    def skill_names():
+                        return [name for name, _ in skills.list_skills()]
+
+                    commands = _all_commands()
+                    if cfg:
+                        for i, (name, _) in enumerate(commands):
+                            if name == "/model":
+                                commands[i] = (name, f"Switch model · {model_str}")
+                                break
+                    completions = _arg_completers(registry)
+                    completions["/skill"] = skill_names
                     prompt = prompt_with_autocomplete(
-                        COMMANDS, prompt=plain_prompt,
+                        commands, prompt=plain_prompt, home=home,
                         history=[m.content for m in agent.messages[-20:] if m.role == "user"],
                         on_viewer=lambda: _browse_cards(_j._TOOL_LOG),
                         status_bar=_toolbar,
-                        arg_completers=_arg_completers(registry),
+                        arg_completers=completions,
                     ).strip()
                 else:
                     from jebat_cli_new.status_line import print_status
