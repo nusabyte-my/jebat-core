@@ -119,6 +119,57 @@ def test_workspace_mirror_reports_canonical_values_not_its_own(state_file, tmp_p
     assert payload["sessionsSinceDream"] == 3
 
 
+def test_auto_mimpi_counts_sessions_but_respects_cooldown(state_file):
+    from datetime import datetime, timezone
+    from jebat_cli_new import jebat as cli
+
+    save_dream_state(dict(EMPTY, sessions_since_dream=3))
+    assert cli._auto_mimpi_check(None) is None
+    assert load_dream_state()["sessions_since_dream"] == 4
+    last = datetime.now(timezone.utc).isoformat()
+    save_dream_state(dict(EMPTY, sessions_since_dream=4, last_dream=last))
+    assert cli._auto_mimpi_check(None) is None
+    assert load_dream_state()["sessions_since_dream"] == 5
+
+
+def test_auto_mimpi_launch_failure_keeps_cycle_due(state_file, monkeypatch, capsys):
+    from jebat_cli_new import jebat as cli, jobs
+
+    def unavailable(*args, **kwargs):
+        raise OSError("no worker")
+
+    monkeypatch.setattr(jobs, "start", unavailable)
+    save_dream_state(dict(EMPTY, sessions_since_dream=4))
+    assert cli._auto_mimpi_check(None) is None
+    assert load_dream_state()["sessions_since_dream"] == 5
+    assert "/dream" in capsys.readouterr().out
+
+
+def test_concurrent_launches_consolidate_once(tmp_path, monkeypatch):
+    from jebat.features.memory import EnhancedMemorySystem
+    from jebat_cli_new import jebat as cli, jobs
+
+    home = tmp_path / "home with spaces"
+    root = home / ".jebat"
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setattr(cli, "_JEBAT_HOME", root)
+    monkeypatch.setattr(automimpi, "DREAM_STATE_FILE", root / "dream_state.json")
+    monkeypatch.setattr(jobs, "_JOBS", {})
+    monkeypatch.chdir(tmp_path)
+    save_dream_state(dict(EMPTY, sessions_since_dream=4))
+    with EnhancedMemorySystem._process_file_lock(root / "dream_state.cycle"):
+        first = jobs.get(cli._auto_mimpi_check(None))
+        second = jobs.get(cli._auto_mimpi_check(None))
+        assert first.status() == second.status() == "running"
+        assert load_dream_state()["sessions_since_dream"] == 6
+    for job in (first, second):
+        assert job.proc.wait(timeout=10) == 0, jobs.output(job.id)
+    state = load_dream_state()
+    assert state["dream_count"] == 1 and state["sessions_since_dream"] == 0
+    assert json.loads((tmp_path / "memory/.dream-state.json").read_text())["totalDreams"] == 1
+
+
 def test_cli_gate_reads_the_canonical_state(state_file):
     """The session gate and /status must not keep a private counter."""
     save_dream_state(

@@ -485,6 +485,11 @@ calling any. A configured `jebat-mcp` or `jebat` entry takes precedence, includi
 with approval required for tool calls. The connection closes when you exit.
 Other configured servers stay on demand.
 
+Auto-Mimpi runs in the background when five sessions have accumulated and
+the last successful cycle was at least 24 hours ago. You can type immediately
+or exit while it finishes. `/status` shows the job state and log path. `/dream`
+runs consolidation manually unless this session already has a cycle running.
+
 
 ## 9.3 quick wins
 

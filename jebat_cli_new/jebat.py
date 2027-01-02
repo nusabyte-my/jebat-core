@@ -1838,44 +1838,57 @@ def _load_dream_state():
     return load_dream_state()
 
 
-def _save_dream_state(state):
-    """Write the canonical dream state (atomic, engine-owned schema)."""
-    from jebat.features.memory.automimpi import save_dream_state
-
-    save_dream_state(state)
-
-
-def _auto_mimpi_check(taskdb):
-    state = _load_dream_state()
-    state["sessions_since_dream"] = state.get("sessions_since_dream", 0) + 1
-    # Only the engine records successful dreams; a failed cycle stays due.
-    _save_dream_state(state)
+def _dream_due(state):
     if state["sessions_since_dream"] < 5:
-        return
+        return False
     last = state.get("last_dream")
     if last:
         try:
             last_at = datetime.fromisoformat(last.replace("Z", "+00:00"))
         except ValueError:
             cprint("Dream timestamp invalid; use /dream after reviewing the canonical state.")
-            return
+            return False
         if last_at.tzinfo is None:
             last_at = last_at.replace(tzinfo=timezone.utc)
-        if datetime.now(timezone.utc) - last_at < timedelta(hours=24):
-            return
-    _run_dream(taskdb)
+        return datetime.now(timezone.utc) - last_at >= timedelta(hours=24)
+    return True
 
 
-def _run_dream(taskdb):
+def _auto_mimpi_check(taskdb):
+    """Count the session now; never wait for a full consolidation at the prompt."""
+    from jebat.features.memory import EnhancedMemorySystem
+    from jebat.features.memory.automimpi import DREAM_STATE_FILE, save_dream_state
+    from jebat_cli_new import jobs
+
+    try:
+        with EnhancedMemorySystem._process_file_lock(DREAM_STATE_FILE):
+            state = _load_dream_state()
+            state["sessions_since_dream"] += 1
+            save_dream_state(state)
+        if _dream_due(state):
+            worker = Path(__file__).with_name("_dream_worker.py").resolve()
+            return jobs.start([sys.executable, "-I", str(worker)], label="Auto-Mimpi")
+    except OSError as exc:
+        cprint(f"  Auto-Mimpi could not start: {exc}. Use /dream to retry.")
+    return None
+
+
+def _run_dream(taskdb, *, automatic=False):
     """Use the same scoped consolidation and KB persistence as MCP."""
     import asyncio
+    from jebat.features.memory import EnhancedMemorySystem
+    from jebat.features.memory.automimpi import DREAM_STATE_FILE
     from jebat.tools.automimpi_tools import mimpi_dream
 
     try:
-        result = asyncio.run(mimpi_dream(force=True))
+        # Separate from the counter lock: the engine locks the counter at commit.
+        with EnhancedMemorySystem._process_file_lock(DREAM_STATE_FILE.with_suffix(".cycle")):
+            if automatic and not _dream_due(_load_dream_state()):
+                return True
+            result = asyncio.run(mimpi_dream(force=True))
         if result["status"] not in {"ok", "skipped"}:
             _double_box("Mimpi", json.dumps(result, ensure_ascii=False))
-            return
+            return False
         processed = int(result.get("memories_processed") or 0)
         patterns = int(result.get("patterns_extracted") or 0)
         pruned = int(result.get("memories_pruned") or 0)
@@ -1883,12 +1896,14 @@ def _run_dream(taskdb):
         # with a KB record that looks like something happened.
         if not (processed or patterns or pruned):
             cprint(f"  {C.DIM}Mimpi: nothing new to consolidate.{C.RESET}")
-            return
+            return True
         _double_box("Mimpi", f"Status: {result['status']}\nProcessed: {processed}\n"
                     f"Patterns: {patterns}\nPruned: {pruned}\n"
                     f"KB record: {result.get('kb_record_id', 'none (skipped)')}")
+        return True
     except Exception as exc:
         _double_box("Mimpi", f"Dream cycle failed: {exc}")
+        return False
 
 # ═══════════════════════════════════════════════════════════════════
 # PROVIDER REGISTRY

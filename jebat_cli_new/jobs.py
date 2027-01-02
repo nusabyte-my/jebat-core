@@ -99,13 +99,16 @@ def _start_pty(command: str, workdir: str | None, out_path: Path) -> tuple[subpr
     return proc, master_fd
 
 
-def start(command: str, workdir: str | None = None, label: str = "", pty: bool = False) -> str:
-    """Start a shell command in the background. Returns the job id.
+def start(command: str | list[str], workdir: str | None = None, label: str = "", pty: bool = False) -> str:
+    """Start a shell command or direct argument vector. Returns the job id.
 
     ``pty=True`` runs it under a pseudo-terminal (dev servers, REPLs, prompts)
     and streams its output to the same log file; use ``write_stdin`` to type
     into it.
     """
+    shell = isinstance(command, str)
+    if pty and not shell:
+        raise ValueError("PTY jobs require a shell command")
     job_id = f"job-{uuid.uuid4().hex[:6]}"
     out_path = _jobs_dir() / f"{job_id}.log"
     if pty:
@@ -117,13 +120,14 @@ def start(command: str, workdir: str | None = None, label: str = "", pty: bool =
         out = open(out_path, "wb")
         try:
             proc = subprocess.Popen(
-                command, shell=True, cwd=workdir, stdout=out, stderr=subprocess.STDOUT,
+                command, shell=shell, cwd=workdir, stdout=out, stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL, start_new_session=True,
             )
         finally:
             out.close()  # the child owns the handle now
         master_fd = None
-    _JOBS[job_id] = _Job(job_id, command, proc, out_path, master_fd=master_fd, pty=pty)
+    display = command if shell else label or subprocess.list2cmdline(command)
+    _JOBS[job_id] = _Job(job_id, display, proc, out_path, master_fd=master_fd, pty=pty)
     return job_id
 
 

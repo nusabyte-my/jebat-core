@@ -739,6 +739,10 @@ def _cmd_export(st: "ReplState") -> str | None:
 
 def _cmd_dream(st: "ReplState") -> str | None:
     """/dream /mimpi"""
+    job = st.status_state.get("dream_job")
+    if job and job.status() == "running":
+        cprint(f"  Auto-Mimpi is already running ({job.id}). Use /status for progress.")
+        return
     cprint(f"  {C.DIM}Running dream cycle...{C.RESET}")
     _run_dream(st.taskdb)
 
@@ -952,6 +956,9 @@ def _cmd_status(st: "ReplState") -> str | None:
     cprint(f"    {C.CYAN}Ghost{C.RESET}     { 'ON' if st.agent.ghost_mode else 'OFF'}")
     cprint(f"    {C.CYAN}Plan{C.RESET}      { 'ON' if st.agent.plan_first else 'OFF'}")
     cprint(f"    {C.CYAN}Verbose{C.RESET}   { 'ON' if st.agent.verbose else 'OFF'}")
+    job = st.status_state.get("dream_job")
+    if job:
+        cprint(f"    {C.CYAN}Auto-Mimpi{C.RESET} {job.status()} · {job.out_path}")
     from jebat_cli_new import desktop_bridge
 
     desktop = (f"{C.GREEN}ON{C.RESET}  {C.DIM}DeskDive computer use{C.RESET}"
@@ -2205,8 +2212,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
     _CHECKPOINTER = _j._CHECKPOINTER
     show_thinking = False  # CQ-11: thinking block visibility
 
-    # Auto-mimpi check
-    _auto_mimpi_check(taskdb)
+    dream_id = _auto_mimpi_check(taskdb)
 
     # Extensions may want to run once the agent exists.
     try:
@@ -2227,6 +2233,11 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
     # Status line state, carried between turns (see status_line.py).
     status_state = {"model": "", "mode": "", "cwd": str(Path.cwd()),
                     "tokens": 0, "ctx_max": 0, "cost_usd": 0.0}
+    if dream_id:
+        from jebat_cli_new import jobs
+
+        status_state["dream_job"] = jobs.get(dream_id)
+        cprint(f"  {C.DIM}Auto-Mimpi running in the background · /status{C.RESET}")
     busy = {"busy": False, "interrupt": False, "queued": []}
     answer = ""
     if interactive:
