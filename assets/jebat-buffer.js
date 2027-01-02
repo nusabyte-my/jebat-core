@@ -265,6 +265,21 @@ function initTabs() {
 
 /* ================= copy ================= */
 function initCopy() {
+  $$("[data-copyline]").forEach((btn) => {
+    let t;
+    btn.addEventListener("click", async () => {
+      clearTimeout(t);
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copyline);
+        btn.dataset.state = "done";
+        btn.textContent = "Copied";
+        notify("clipboard", "command copied", "ok", 1800);
+        t = setTimeout(() => { btn.dataset.state = ""; btn.textContent = "Copy"; }, 2000);
+      } catch {
+        notify("clipboard", "could not copy", "err");
+      }
+    });
+  });
   $$(".copy").forEach((btn) => {
     // The first Copy button in a section owns that section's status line; the
     // extra section-level buttons (e.g. the CLI sheet) report in the toast so
@@ -368,7 +383,10 @@ function initEditor() {
     if (name) {
       file.textContent = "~/jebat/" + name;
       if (winbarCur) winbarCur.textContent = name;
-      $$('.tree a[href^="#"]').forEach((a) => a.setAttribute("aria-current", String(sec.id && a.getAttribute("href") === "#" + sec.id)));
+      $$('.tree a[href^="#"]').forEach((a) => {
+        const on = Boolean(sec.id && a.getAttribute("href") === "#" + sec.id);
+        if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      });
     }
   };
   const setCursor = (i, scroll) => {
