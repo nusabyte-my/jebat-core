@@ -112,7 +112,7 @@ for _h in *.html; do
 done
 # Root files crawlers and agents read. Each is copied only if it exists in the
 # repo, so a file that lives only on the server is never deleted.
-SITE_FILES="llms.txt sitemap.xml robots.txt changelog.xml"
+SITE_FILES="llms.txt sitemap.xml robots.txt changelog.xml BingSiteAuth.xml"
 for page in $SITE_PAGES $SITE_FILES; do
     if [ -f "$page" ]; then
         cp "$page" "$WEB_DIR/$page"
