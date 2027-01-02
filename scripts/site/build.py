@@ -173,6 +173,7 @@ def footer_content(P):
         ("../vs/aider.html", "vs Aider"),
         ("../learn/mcp-approval-gate.html", "MCP approval gate"),
         ("../learn/hash-chained-audit-log.html", "Hash-chained audit log"),
+        ("../learn/agent-approval-gate.html", "Agent approval gate"),
         ("../use/pentest-approval-queue.html", "Pentest approval queue"),
     ]
     compare_html = "\n".join(f'              <li><a href="{href}">{escape(label)}</a></li>' for href, label in compare_links)
@@ -686,10 +687,10 @@ def build_sitemap():
     add("https://jebat.online/proof.html", "proof.html")
     add("https://jebat.online/about.html", "about.html")
     add("https://jebat.online/changelog.html", "changelog.html")
-    add("https://jebat.online/news/", "news/index.html")
+    add("https://jebat.online/news/index.html", "news/index.html")
     for lane, _l, _i, _c in LANES:
         if lane != "cve":
-            add(f"https://jebat.online/news/{lane}/", f"news/{lane}/index.html")
+            add(f"https://jebat.online/news/{lane}/index.html", f"news/{lane}/index.html")
     for slug, _t, _d in LEGAL:
         add(f"https://jebat.online/legal/{slug}.html", f"legal/{slug}.html")
     add("https://jebat.online/legal/", "legal/index.html")

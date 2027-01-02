@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JEBAT</title>
+<title>JEBAT | Self-hosted AI agent with tool approval gates</title>
 <meta name="description" content="JEBAT is a self-hosted agent runtime and MCP server. Every tool call is classified before it runs; risky calls wait for a person, and harness runs are recorded in a hash-chained ledger.">
 <meta name="theme-color" content="#101112">
 <link rel="canonical" href="https://jebat.online/">
@@ -99,7 +99,7 @@ options:
 <!--CAPTURES_SECTION-->
     <section class="buf" id="top" data-file="jebat.md" aria-labelledby="top-title">
       <div class="md">
-        <h1 id="top-title"><span class="mk" aria-hidden="true">#</span>JEBAT</h1>
+        <h1 id="top-title"><span class="mk" aria-hidden="true">#</span>JEBAT | Self-hosted AI agent with tool approval gates</h1>
         <p class="lead">Self-hosted agent runtime and MCP server. Every tool call is classified before it runs — auto runs, confirm asks, dangerous refuses. Harness runs are recorded in a SHA-256 hash-chained ledger you can verify.</p>
         <p class="meta">Version <strong>v9.4.0</strong>. <a href="changelog.html">What's new</a> · <a href="install.html">Install</a> · <a href="https://github.com/nusabyte-my/jebat-core">GitHub</a> · <a href="https://www.npmjs.com/package/@nusabyte/jebat">npm</a></p>
       </div>
@@ -115,7 +115,7 @@ options:
           <div id="gate-result" class="gate-result" aria-live="polite"></div>
           <p class="gate-hint">Patterns: <code>rm -rf /</code>, <code>curl ... | bash</code>, <code>sudo rm</code> → <strong>dangerous</strong>; <code>rm</code>, <code>dd</code>, <code>chmod</code>, <code>sudo</code>, <code>mkfs</code> → <strong>confirm</strong>; else <strong>auto</strong>.</p>
         </div>
-        <p class="meta">Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/tools/__init__.py">jebat/tools/__init__.py</a> — <a href="learn/mcp-approval-gate.html">How the gate works</a></p>
+        <p class="meta">Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/tools/__init__.py">jebat/tools/__init__.py</a> · <a href="learn/mcp-approval-gate.html">MCP approval gate</a> · <a href="learn/agent-approval-gate.html">Agent approval gate</a></p>
       </div>
     </section>
 
@@ -628,6 +628,7 @@ bash install.sh</code></pre>
               <li><a href="vs/aider.html">vs Aider</a></li>
               <li><a href="learn/mcp-approval-gate.html">MCP approval gate</a></li>
               <li><a href="learn/hash-chained-audit-log.html">Hash-chained audit log</a></li>
+              <li><a href="learn/agent-approval-gate.html">Agent approval gate</a></li>
               <li><a href="use/pentest-approval-queue.html">Pentest approval queue</a></li>
             </ul>
           </details>

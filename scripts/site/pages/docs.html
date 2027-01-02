@@ -468,7 +468,7 @@ can change the available tool set.</p>
 <div class="callout callout-note" data-kind="NOTE"><p><strong>Kiro IDE automatic pairing.</strong> Run <code>npx --yes @nusabyte/jebat mcp pair --ide kiro</code>
   after the one-time bootstrap. Existing settings and other MCP servers are preserved;
   existing JSON is backed up before modification.
-  <a href="docs/JEBAT_MCP_KIRO_GUIDE.pdf">Download the illustrated Kiro guide (PDF)</a>.</p></div>
+  <a href="/docs/JEBAT_MCP_KIRO_GUIDE.pdf">Download the illustrated Kiro guide (PDF)</a>.</p></div>
 <h3>Supported clients</h3>
 <h3>Local stdio server</h3>
 <pre><code># The standalone entry point — no install needed beyond the repo
@@ -579,7 +579,9 @@ into three tiers before a call runs.</p>
 <p>Counts are the MCP <code>annotations</code> the server emits
 (<code>readOnlyHint</code> / <code>destructiveHint</code>). The internal
 <code>safety_tier</code> registry uses a coarser auto / confirm / dangerous split
-(90 / 24 / 4) for the same tools.</p>
+(90 / 24 / 4) for the same tools
+(<a href="learn/agent-approval-gate.html">agent approval gate</a>,
+<a href="learn/mcp-approval-gate.html">MCP approval gate</a>).</p>
 <h3>API authentication</h3>
 <pre><code># Set the key; every /api/* route then requires it
 JEBAT_API_KEY=your-secret-key
