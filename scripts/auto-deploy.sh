@@ -112,13 +112,18 @@ for _h in *.html; do
 done
 # Root files crawlers and agents read. Each is copied only if it exists in the
 # repo, so a file that lives only on the server is never deleted.
-SITE_FILES="llms.txt sitemap.xml robots.txt"
+SITE_FILES="llms.txt sitemap.xml robots.txt changelog.xml"
 for page in $SITE_PAGES $SITE_FILES; do
     if [ -f "$page" ]; then
         cp "$page" "$WEB_DIR/$page"
         echo "  $page updated"
     fi
 done
+# IndexNow key: the protocol reads the key at https://<host>/<key>.txt
+if [ -f ".well-known/indexnow-key.txt" ]; then
+    _ik=$(tr -d '[:space:]' < .well-known/indexnow-key.txt)
+    cp .well-known/indexnow-key.txt "$WEB_DIR/$_ik.txt" && echo "  indexnow key $_ik.txt"
+fi
 # Static page folders that live in the repo. Mirrored with --delete inside each
 # folder only; legal/_src/ (the page sources) is not served.
 for dir in legal .well-known vs learn use; do
@@ -329,3 +334,5 @@ else
         > /tmp/jebat-deploy-last.json
     exit 1
 fi
+bash "$REPO_DIR/scripts/indexnow-ping.sh" >/dev/null 2>&1 || true
+

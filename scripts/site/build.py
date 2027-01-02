@@ -407,6 +407,27 @@ def build_changelog():
                         ogtype="article", P=P, jsonld=cl_ld, tabline=tabline("", P), tree=tree_html(P, "changelog", outline), crumb="",
                         file="CHANGELOG.md", content="\n".join(content), footer=footer(P), chrome=chrome("~/jebat/CHANGELOG.md", P))
     (ROOT / "changelog.html").write_text(_stamp(html))
+    # changelog RSS: a dated signal for RSS readers and answer engines
+    def rfc(date_s):
+        m = re.match(r"(\d{4})-(\d{2})-(\d{2})", date_s or "")
+        if not m: return None
+        from datetime import datetime, timezone
+        return datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), tzinfo=timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+    items_xml = []
+    for r in rels:
+        dm = re.search(r"\((\d{4}-\d{2}-\d{2})\)", r["title"])
+        d = rfc(dm.group(1) if dm else "") or rfc(UPDATED_DATE)
+        body = " ".join(re.sub(r"<[^>]+>", " ", b) for b in r["body"])
+        body = escape(re.sub(r"\s+", " ", body).strip())[:1200]
+        items_xml.append(
+            f"  <item><title>{escape(r['title'])}</title><link>https://jebat.online/changelog.html#{r['id']}</link>"
+            f"<guid>https://jebat.online/changelog.html#{r['id']}</guid><pubDate>{d}</pubDate>"
+            f"<description>{body}</description></item>")
+    rss = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
+           '<title>JEBAT releases</title><link>https://jebat.online/changelog.html</link>'
+           '<description>What changed in each JEBAT release.</description>'
+           + "\n".join(items_xml) + "\n</channel></rss>\n")
+    (ROOT / "changelog.xml").write_text(rss)
     return len(rels)
 
 
@@ -566,13 +587,37 @@ def sync_webnv():
 
 
 def build_llms():
-    """llms.txt is the answer-engine map: stamp the version so it never drifts."""
+    """llms.txt is the answer-engine map: stamp the version so it never drifts
+    and refresh a dated 'Latest news' block from assets/news.json."""
     p = ROOT / "llms.txt"
     if not p.exists():
         return 0
     text = p.read_text()
     if "{VERSION}" in text:
-        p.write_text(text.replace("{VERSION}", VERSION))
+        text = text.replace("{VERSION}", VERSION)
+    # keep a generated "Latest news" block in sync with the feed (dated context for AEO)
+    try:
+        feed = json.loads((ROOT / "assets" / "news.json").read_text())
+        rows = []
+        for lane in ("cve", "news", "ai", "tools", "ideas", "hands_on"):
+            for it in (feed.get(lane) or [])[:3]:
+                if lane == "cve":
+                    rows.append((it.get("added") or "", f"- {it.get('id')} {it.get('product','')} — exploited ({it.get('name','')})"))
+                else:
+                    d = (it.get("date") or "")[:10]
+                    rows.append((d, f"- {d} [{it.get('source') or lane}] {it.get('title','')} — {it.get('url','')}"))
+        rows.sort(key=lambda r: r[0], reverse=True)
+        block = "## Latest news (auto-generated)\n\n"
+        block += f"Feed updated {feed.get('updated','')}. Full list: https://jebat.online/news/\n\n"
+        block += "\n".join(r[1] for r in rows[:10]) + "\n\n"
+        text = re.sub(r"## Latest news \(auto-generated\)\n.*?(?=^## |\Z)", block, text, flags=re.S | re.M)
+        if "## Latest news (auto-generated)" not in text:
+            i = text.find("## Docs")
+            if i > 0:
+                text = text[:i] + block + text[i:]
+    except Exception:
+        pass
+    p.write_text(text)
     return 1
 
 
