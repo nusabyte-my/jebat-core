@@ -410,7 +410,7 @@ def build_doc_page(name):
 def build_content_page(name):
     out_file, url, title, desc, prefix, h1_override, date_modified, author = CONTENT_PAGES[name]
     head, groups, body = parse_fragment((PAGES / f"{name}.html").read_text().replace("{VERSION}", VERSION))
-    P = ".."
+    P = "../"
     h1 = head.get("h1", h1_override).strip()
     # split intro (before the first section) from sections
     first = body.find("<section")
@@ -696,6 +696,7 @@ def build_sitemap():
     add("https://jebat.online/legal/license.html", "legal/license.html")
     for sub in ("vs/claude-code.html", "vs/codex-cli.html", "vs/aider.html",
                 "learn/mcp-approval-gate.html", "learn/hash-chained-audit-log.html",
+                "learn/agent-approval-gate.html",
                 "use/pentest-approval-queue.html"):
         if (ROOT / sub).exists():
             add("https://jebat.online/" + sub, sub)
