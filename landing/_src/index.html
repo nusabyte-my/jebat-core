@@ -471,9 +471,9 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
           </div>
         </div>
 
-        <!-- Install modal popup -->
-        <dialog class="install-modal" id="install-modal">
-          <div class="install-modal-inner">
+        <!-- Install modal popup (overlay div, works in all browsers) -->
+        <div class="install-modal-overlay" id="install-modal-overlay" style="display:none;">
+          <div class="install-modal">
             <button type="button" class="install-modal-close" onclick="closeInstallModal()" aria-label="Close">×</button>
             <h3><span class="mk" aria-hidden="true">###</span>Install JEBAT</h3>
             <p class="install-modal-step"><strong>Step 1 — Copy the command:</strong></p>
@@ -499,7 +499,7 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
             </div>
             <p id="install-modal-result" class="install-modal-result"></p>
           </div>
-        </dialog>
+        </div>
 
         <h4><span class="mk" aria-hidden="true">####</span>Alternative: npm launcher</h4>
         <pre><code>npx @nusabyte/jebat quickstart</code></pre>

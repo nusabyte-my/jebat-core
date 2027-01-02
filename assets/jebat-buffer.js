@@ -322,15 +322,15 @@ function initCopy() {
 
 /* ================= install ================= */
 function openInstallModal() {
-  const d = document.getElementById('install-modal');
-  if (d && typeof d.showModal === 'function') d.showModal();
+  const overlay = document.getElementById('install-modal-overlay');
   const result = document.getElementById('install-modal-result');
+  if (overlay) { overlay.style.display = 'flex'; }
   if (result) { result.textContent = ''; result.className = 'install-modal-result'; }
 }
 
 function closeInstallModal() {
-  const d = document.getElementById('install-modal');
-  if (d && typeof d.close === 'function') d.close();
+  const overlay = document.getElementById('install-modal-overlay');
+  if (overlay) { overlay.style.display = 'none'; }
 }
 
 function checkInstallStatus() {
@@ -338,7 +338,6 @@ function checkInstallStatus() {
   if (!result) return;
   result.className = 'install-modal-result';
   result.textContent = 'Run this in your terminal to verify: jebat --version';
-  // Best-effort: check if jebat CLI is reachable via a local probe (won't work cross-origin, but try)
   fetch('/.well-known/jebat-version', { cache: 'no-store', mode: 'no-cors' })
     .then(() => {
       result.textContent = 'JEBAT detected — run `jebat --version` in your terminal to confirm.';
