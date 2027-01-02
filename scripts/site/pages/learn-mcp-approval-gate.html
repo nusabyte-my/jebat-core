@@ -17,6 +17,19 @@ keywords: mcp approval gate, human-in-the-loop mcp, agent tool approval, mcp sec
 <h2>Why classification is by content.</h2>
 <p>A tool called <code>run</code> and a tool called <code>shell</code> can run the same command. JEBAT classifies the command text: patterns like <code>rm -rf /</code>, <code>mkfs.</code> and <code>curl ... | bash</code> are dangerous; the substrings <code>rm</code>, <code>dd</code>, <code>chmod</code>, <code>sudo</code>, <code>mkfs</code> mark confirm. The match is a plain substring, so <code>npm run format</code> asks too.</p>
 </section>
+<section id="example" data-file="learn/mcp-approval-gate/example.md">
+<h2>Reproducible call: denied over MCP, then approved in CLI.</h2>
+<p>1. Over MCP, a <code>confirm</code> command does not execute and returns <code>approval_required</code> in <code>structuredContent</code>:</p>
+<pre><code>{
+  "status": "approval_required",
+  "tool": "run_command",
+  "safetyTier": "confirm",
+  "arguments": { "command": "chmod +x deploy.sh" },
+  "approvalId": "&lt;id&gt;",
+  "next": "Approve this exact call in JEBAT CLI or the WebUI approvals inbox, then retry it."
+}</code></pre>
+<p>2. Approve that exact <code>approvalId</code> in the WebUI approvals inbox or CLI, then retry the call—or run it directly in <code>jebat</code>, which prompts you once before executing.</p>
+</section>
 <section id="try" data-file="learn/mcp-approval-gate/try.md">
 <h2>Try it on the landing page.</h2>
 <p>The gate console on <a href="../../#gate">the home page</a> runs the same rules in your browser; nothing is sent anywhere. The source is <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/tools/__init__.py">jebat/tools/__init__.py</a> and <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/core/agent_loop.py">jebat/core/agent_loop.py</a>.</p>

@@ -7,12 +7,12 @@
   <url><loc>https://jebat.online/proof.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/about.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/changelog.html</loc><lastmod>2027-01-02</lastmod></url>
-  <url><loc>https://jebat.online/news/</loc><lastmod>2027-01-02</lastmod></url>
-  <url><loc>https://jebat.online/news/news/</loc><lastmod>2027-01-02</lastmod></url>
-  <url><loc>https://jebat.online/news/ai/</loc><lastmod>2027-01-02</lastmod></url>
-  <url><loc>https://jebat.online/news/tools/</loc><lastmod>2027-01-02</lastmod></url>
-  <url><loc>https://jebat.online/news/ideas/</loc><lastmod>2027-01-02</lastmod></url>
-  <url><loc>https://jebat.online/news/hands_on/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://jebat.online/news/index.html</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://jebat.online/news/news/index.html</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://jebat.online/news/ai/index.html</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://jebat.online/news/tools/index.html</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://jebat.online/news/ideas/index.html</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://jebat.online/news/hands_on/index.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/legal/privacy.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/legal/terms.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/legal/acceptable-use.html</loc><lastmod>2027-01-02</lastmod></url>
@@ -24,5 +24,6 @@
   <url><loc>https://jebat.online/vs/aider.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/learn/mcp-approval-gate.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/learn/hash-chained-audit-log.html</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://jebat.online/learn/agent-approval-gate.html</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://jebat.online/use/pentest-approval-queue.html</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>

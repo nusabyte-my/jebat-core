@@ -234,3 +234,110 @@ Repository conventions, the plan index and the operating posture live in `AGENTS
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+## How JEBAT Works (Workflow)
+
+JEBAT runs one daemon on your machine. Every tool call flows through the same pipeline:
+
+```
+┌─────────┐     ┌─────────────┐     ┌──────────┐     ┌─────────┐
+│   YOU   │────▶│   GATE      │────▶│ EXECUTE  │────▶│ LEDGER  │
+│ (input) │     │ classify    │     │ (run)    │     │ (record)│
+└─────────┘     │ auto/       │     │          │     │ hash-   │
+                │ confirm/    │     └──────────┘     │ chained │
+                │ dangerous   │                      └─────────┘
+                └─────────────┘
+```
+
+**Step 1 — You type:** `jebat /cyber scan example.com`  
+**Step 2 — Gate classifies:** `pentest_scan` → `confirm` tier (risky, needs approval)  
+**Step 3 — Gate holds:** call sits in approval inbox (`jebat cyber pend`) until you say yes  
+**Step 4 — Execute:** only after your approval does the tool run  
+**Step 5 — Ledger records:** every call, argument, result, and decision is hash-chained (SHA-256)
+
+---
+
+## MCP Quick Start
+
+```
+┌──────────┐   stdio/HTTP   ┌──────────────────┐
+│   IDE    │◀───────────────│   JEBAT MCP      │
+│ (Cursor/ │   JSON-RPC     │   Server v9.4.0  │
+│  VS Code)│◀───────────────│   • tools/list   │
+└──────────┘                │   • tools/call   │
+                            │   • resources    │
+                            │   • prompts      │
+                            └──────────────────┘
+```
+
+```bash
+# 1. Install (one command, no sudo)
+curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/scripts/autoinstall.sh | bash
+
+# 2. Pair your IDE
+jebat mcp ide-config   # prints Cursor / VS Code / Windsurf JSON
+
+# 3. Use from your IDE — every call is classified & logged
+```
+
+---
+
+## CLI Surfaces
+
+| Surface | Command | What it does |
+|---------|---------|--------------|
+| REPL | `jebat` | Omnipresent prompt, `/` for commands, `@FILE`, `!CMD` |
+| Menu | `jebat menu` / `/menu` | One screen — every surface at once |
+| Game dev | `jebat studio` / `/studio` | GameSpec → project → playtest (GAME badge) |
+| Cybersecurity | `jebat cyber` / `/cyber` | Pentest tools behind confirm gate (SEC badge) |
+| Vault | `jebat vault` | Per-user vault tenants, isolated boards |
+| Swarm | `jebat /swarm` | Parallel background agents + token budget |
+| MCP | `jebat mcp serve` | Serve tools over MCP stdio/HTTP |
+
+---
+
+## Proof & Concept
+
+**Hash-chained ledger** — every harness run appends a SHA-256-linked entry. You can verify integrity at any time:
+
+```bash
+jebat ledger verify     # recomputes the chain, reports any break
+jebat ledger export     # dump all entries for audit
+```
+
+**Approval gate proof** — confirm-tier tools never run unattended:
+
+```bash
+jebat cyber scan example.com   # → held in approval inbox
+jebat cyber pend               # → review + approve/deny
+```
+
+**Version consistency** — all components report `v9.4.0`:
+
+```
+Component              Version
+─────────────────────────────────
+pyproject.toml         9.4.0
+jebat/__init__.py      9.4.0   ← MCP initialize advertises this
+jebat-npm/server.json  9.4.0   ← @nusabyte/jebat@9.4.0
+MCP protocol           2026-07-28
+Total MCP tools        139
+```
+
+---
+
+## Install Popup (live on jebat.online)
+
+Click **Install** on the homepage → a modal opens with:
+
+1. **Copy** the one-line installer
+2. **Open your terminal** (Linux/macOS/WSL hints)
+3. **Paste + Enter** — the installer detects OS, IDEs, CLI tools, existing JEBAT, then prompts before installing
+
+Then click **Check JEBAT** in the modal to verify `jebat --version`.
+
+---
+
+Repository conventions, the plan index and the operating posture live in `AGENTS.md`, `BOOTSTRAP.md`, `MASTER_INDEX.md`, `DESIGN.md` and `docs/`.

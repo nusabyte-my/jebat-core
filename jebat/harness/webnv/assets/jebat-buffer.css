@@ -826,6 +826,10 @@ body { isolation: isolate; }
 .tour-list .dirrow a:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; border-radius: 4px; }
 .tour-list .dirrow .glyph { color: var(--nv-gutter); width: 1ch; }
 .tour-list .dirrow .ic { color: var(--accent-bright); }
+/* nested dirrows (jebat > cli > surfaces) */
+.tour-list .dirrow.nested { padding-left: var(--s5); border-left: 1px solid var(--border-muted); margin-left: var(--s2); }
+.tour-list .dirrow.parent .glyph::after { content: "▾"; }
+.tour-list .dirrow .glyph { color: var(--nv-gutter); width: 1ch; }
 .tour-list .dirname { font-family: var(--font-mono); }
 .tour-list .dirhint { position: relative; z-index: 1; pointer-events: none; color: var(--text-muted); font-size: 13px; }
 .tour-list .dirhint code { color: var(--accent-bright); }
@@ -862,3 +866,52 @@ body { isolation: isolate; }
 /* tour outcome line + gate hint */
 .cmdrow .outcome { margin: var(--s3) 0 0; padding: 8px 12px; border-left: 3px solid var(--accent-bright); background: var(--nv-cursorline); color: var(--text); font-size: 13.5px; }
 .gate-hint { margin-top: 6px; }
+
+/* tour grid of function tables */
+.tour-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s4); margin: var(--s4) 0; }
+.tour-col h4 { margin-bottom: var(--s2); color: var(--accent-bright); font-size: 1rem; }
+.cli-func-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cli-func-table th { text-align: left; color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.cli-func-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }
+.cli-func-table tr:last-child td { border-bottom: 0; }
+.cli-func-table code { color: var(--accent-bright); font-size: 12px; }
+
+/* badge styling for submenu items */
+.cli-submenu .badge { font-weight: 600; text-transform: uppercase; }
+
+/* tour detail blocks (delivers / workflow / what happens) */
+.tour-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--s3); margin: var(--s3) 0; }
+.tour-col-detail h4 { margin: 0 0 var(--s2) 0; color: var(--accent-bright); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.tour-col-detail ul, .tour-col-detail ol { margin: 0 0 0 var(--s3); padding: 0; font-size: 13px; color: var(--text); line-height: 1.6; }
+.tour-col-detail li { margin-bottom: 6px; }
+.tour-col-detail code { color: var(--accent-bright); background: var(--canvas); padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+
+/* install card */
+.install-card { border: 1px solid var(--border); border-radius: var(--r-panel); background: var(--surface); padding: var(--s4); margin: var(--s4) 0; }
+.install-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+.install-head h3 { margin: 0; font-size: 1rem; }
+.install-status { font-size: 12px; color: var(--text-muted); }
+.install-body { display: flex; flex-direction: column; gap: var(--s2); }
+.install-hint { font-size: 13px; color: var(--text-muted); margin: 0; }
+.install-note { font-size: 12px; color: var(--text-muted); margin: 0; }
+.install-card .fence { margin: 0; }
+.install-card .fence-head { display: flex; gap: var(--s2); }
+.install-card .fence-head .btn { min-height: 40px; padding: 6px 12px; font-size: 13px; }
+
+/* install modal dialog */
+.install-modal { padding: 0; border: none; border-radius: var(--r-panel); box-shadow: 0 20px 60px rgba(0,0,0,0.5); max-width: 640px; width: min(92vw, 640px); background: var(--surface); }
+.install-modal::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+.install-modal-inner { padding: var(--s5); display: flex; flex-direction: column; gap: var(--s4); }
+.install-modal-inner h3 { margin: 0; font-size: 1.1rem; }
+.install-modal-inner .install-modal-close { position: absolute; right: var(--s3); top: var(--s3); background: none; border: none; font-size: 1.5rem; line-height: 1; color: var(--text-muted); padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.install-modal-inner .install-modal-close:hover { color: var(--accent-bright); }
+.install-modal-step { margin: 0 0 var(--s2) 0; font-size: 13px; color: var(--text); }
+.install-modal-fence { background: var(--canvas); border: 1px solid var(--border); border-radius: var(--r-panel); padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); }
+.install-modal-fence pre { margin: 0; font-size: 13px; }
+.install-modal-steps { margin: 0 0 var(--s3) 0; padding-left: var(--s3); color: var(--text); font-size: 13px; line-height: 1.6; }
+.install-modal-steps li { margin-bottom: 6px; }
+.install-modal-steps strong { color: var(--accent-bright); }
+.install-modal-actions { display: flex; gap: var(--s2); justify-content: flex-end; margin-top: var(--s2); }
+.install-modal-result { margin: var(--s2) 0 0 0; font-size: 12px; font-family: var(--font-mono); }
+.install-modal-result.ok { color: var(--accent); }
+.install-modal-result.err { color: var(--danger); }

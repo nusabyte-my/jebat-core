@@ -41,6 +41,67 @@ from .prompts import PromptInputError
 
 logger = logging.getLogger(__name__)
 
+# ── MCP quick-win tools (SEO monitor + gate classifier) ──────────────────
+
+
+async def _seo_monitor_tool() -> Dict[str, Any]:
+    """Run the weekly SEO/AEO health check (scripts/seo-monitor.sh)."""
+    import subprocess
+    try:
+        res = await asyncio.to_thread(
+            subprocess.run,
+            ["bash", "scripts/seo-monitor.sh"],
+            capture_output=True, text=True, cwd=str(Path.cwd()), timeout=30,
+        )
+        return {
+            "exit_code": res.returncode,
+            "stdout": res.stdout,
+            "stderr": res.stderr,
+            "all_ok": res.returncode == 0,
+        }
+    except Exception as e:
+        return {"exit_code": -1, "stdout": "", "stderr": str(e), "all_ok": False}
+
+
+async def _gate_classify_tool(command: str) -> Dict[str, Any]:
+    """Classify a shell command's safety tier: auto / confirm / dangerous."""
+    from jebat.tools import classify_command
+    tier = classify_command(command)
+    return {"command": command, "tier": tier, "explain": {
+        "auto": "Runs without prompting.",
+        "confirm": "Waits for human approval before running.",
+        "dangerous": "Refused unless explicitly overridden.",
+    }.get(tier, "")}
+
+
+# Register as MCP tools (available on tools/list)
+register_tool(
+    "jebat_seo_monitor",
+    handler=_seo_monitor_tool,
+    schema={
+        "type": "object",
+        "properties": {},
+        "required": [],
+    },
+    safety_tier="auto",
+    timeout=30,
+    description="Run the weekly SEO/AEO health check (home, sitemap, robots, llms.txt, JSON-LD, news freshness, 301s, npm latest/downloads). Returns pass/fail per check.",
+)
+register_tool(
+    "jebat_gate_classify",
+    handler=_gate_classify_tool,
+    schema={
+        "type": "object",
+        "properties": {
+            "command": {"type": "string", "description": "Shell command to classify"},
+        },
+        "required": ["command"],
+    },
+    safety_tier="auto",
+    timeout=5,
+    description="Classify a shell command's safety tier (auto/confirm/dangerous) without executing it.",
+)
+
 # ── Constants (single source: jebat.features.mcp.protocol) ─────────────────
 
 from .protocol import (
@@ -799,6 +860,9 @@ class MCPServer:
             "serverInfo": {
                 "name": SERVER_NAME,
                 "version": SERVER_VERSION,
+                "description": "Self-hosted MCP server that classifies every tool call and holds risky ones for approval. Documentation: https://jebat.online/docs",
+                "homepage": "https://jebat.online/",
+                "keywords": ["self-hosted", "agent", "approval-gate", "mcp", "audit-log", "hash-chained"],
             },
         }
 
@@ -1323,7 +1387,75 @@ class MCPServer:
                 "description": "Git unstaged diff.",
                 "mimeType": "text/x-diff",
             },
-        ]
+            # ── SEO / answer-engine resources ──────────────────────────────
+            {
+                "uri": "jebat://seo/sitemap",
+                "name": "jebat.online sitemap",
+                "description": "Live sitemap.xml — all indexable pages with lastmod dates.",
+                "mimeType": "application/xml",
+            },
+            {
+                "uri": "jebat://seo/changelog",
+                "name": "jebat.online changelog RSS",
+                "description": "changelog.xml — release feed for answer engines.",
+                "mimeType": "application/rss+xml",
+            },
+            {
+                "uri": "jebat://seo/llms",
+                "name": "jebat.online llms.txt",
+                "description": "llms.txt — answer-engine map of pages, versions, and recent news.",
+                "mimeType": "text/plain",
+            },
+            {
+                "uri": "jebat://seo/news",
+                "name": "jebat.online news sitemap",
+                "description": "news/sitemap.xml — news articles for AI crawlers.",
+                "mimeType": "application/xml",
+            },
+            # ── jebat.online content pages (AEO target pages) ──────────────
+            {
+                "uri": "jebat-online://vs/claude-code",
+                "name": "Claude Code alternative page",
+                "description": "vs/claude-code.html — self-hosted agent with approval gate & hash-chained ledger.",
+                "mimeType": "text/html",
+            },
+            {
+                "uri": "jebat-online://vs/codex-cli",
+                "name": "Codex CLI alternative page",
+                "description": "vs/codex-cli.html — your provider, content-based gate, swarm.",
+                "mimeType": "text/html",
+            },
+            {
+                "uri": "jebat-online://vs/aider",
+                "name": "Aider alternative page",
+                "description": "vs/aider.html — tool-call gate, evidence ledger, MCP server mode.",
+                "mimeType": "text/html",
+            },
+            {
+                "uri": "jebat-online://learn/mcp-approval-gate",
+                "name": "MCP approval gate deep-dive",
+                "description": "learn/mcp-approval-gate.html — how the gate classifies & stops risky calls.",
+                "mimeType": "text/html",
+            },
+            {
+                "uri": "jebat-online://learn/hash-chained-audit-log",
+                "name": "Hash-chained audit log deep-dive",
+                "description": "learn/hash-chained-audit-log.html — verify, don't trust — SHA-256 chain for harness runs.",
+                "mimeType": "text/html",
+            },
+            {
+                "uri": "jebat-online://learn/agent-approval-gate",
+                "name": "Agent approval gate (head term)",
+                "description": "learn/agent-approval-gate.html — self-hosted AI agent approval gate: human-in-the-loop by default.",
+                "mimeType": "text/html",
+            },
+            {
+                "uri": "jebat-online://use/pentest-approval-queue",
+                "name": "Pentest approval queue",
+                "description": "use/pentest-approval-queue.html — dual-use cyber tools gated by confirm.",
+                "mimeType": "text/html",
+            },
+        ],
         for uri, entry in sorted(_skill_index().items()):
             raw_resources.append({
                 "uri": uri,
@@ -1700,7 +1832,41 @@ class MCPServer:
             except OSError as e:
                 text = f"Error reading wiki page: {e}"
             return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": text}]}
+        if uri.startswith("jebat://seo/") or uri.startswith("jebat-online://"):
+            return await self._read_seo_resource(uri)
+
         return {"contents": []}
+
+    # ── SEO / answer-engine resource readers ─────────────────────────────
+    async def _read_seo_resource(self, uri: str) -> Dict[str, Any]:
+        """Fetch an SEO/answer-engine resource from jebat.online."""
+        import urllib.request
+
+        url_map = {
+            "jebat://seo/sitemap": "https://jebat.online/sitemap.xml",
+            "jebat://seo/changelog": "https://jebat.online/changelog.xml",
+            "jebat://seo/llms": "https://jebat.online/llms.txt",
+            "jebat://seo/news": "https://jebat.online/news/sitemap.xml",
+            # jebat.online content pages
+            "jebat-online://vs/claude-code": "https://jebat.online/vs/claude-code.html",
+            "jebat-online://vs/codex-cli": "https://jebat.online/vs/codex-cli.html",
+            "jebat-online://vs/aider": "https://jebat.online/vs/aider.html",
+            "jebat-online://learn/mcp-approval-gate": "https://jebat.online/learn/mcp-approval-gate.html",
+            "jebat-online://learn/hash-chained-audit-log": "https://jebat.online/learn/hash-chained-audit-log.html",
+            "jebat-online://learn/agent-approval-gate": "https://jebat.online/learn/agent-approval-gate.html",
+            "jebat-online://use/pentest-approval-queue": "https://jebat.online/use/pentest-approval-queue.html",
+        }
+        url = url_map.get(uri)
+        if not url:
+            return {"contents": [{"uri": uri, "mimeType": "text/plain", "text": f"Error: Unknown SEO resource: {uri}"}]}
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "JEBAT-MCP/1.0"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                body = resp.read().decode("utf-8", errors="replace")
+            mime = resp.headers.get("Content-Type", "text/plain")
+            return {"contents": [{"uri": uri, "mimeType": mime, "text": body}]}
+        except Exception as e:
+            return {"contents": [{"uri": uri, "mimeType": "text/plain", "text": f"Error fetching {uri}: {e}"}]}
 
     async def _handle_prompts_list(self, params: Dict) -> Dict:
         """Return reusable prompts for governed agent workflows."""

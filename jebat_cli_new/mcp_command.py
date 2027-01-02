@@ -42,6 +42,9 @@ def run_mcp_command(tokens: Sequence[str]) -> int:
 
     sub.add_parser("ide-config", help="Print IDE MCP configuration templates")
 
+    status = sub.add_parser("status", help="MCP server status: version, protocol, tool count, allowlist")
+    status.add_argument("--json", action="store_true", help="Machine-readable JSON output")
+
     pair = sub.add_parser("pair", help="Detect installed IDEs and merge JEBAT MCP configuration")
     pair.add_argument("--ide", choices=["auto", "kiro", "cursor", "vscode", "windsurf"], default="auto")
     pair.add_argument("--list", action="store_true", help="List detected IDEs without changing files")
@@ -96,6 +99,39 @@ def run_mcp_command(tokens: Sequence[str]) -> int:
 
         _configure_streams()
         print_ide_configs()
+        return 0
+
+    if args.command == "status":
+        import json as _json
+        from jebat.mcp.protocol import SERVER_VERSION, MCP_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS, SERVER_NAME
+        from jebat.tools import TOOL_REGISTRY
+        from jebat.mcp.server import _allowed_tools, _in_allowlist
+
+        self._ensure_tools_loaded() if False else None  # tools loaded lazily on server start
+        allowed = _allowed_tools()
+        total = len(TOOL_REGISTRY)
+        visible = sum(1 for n in TOOL_REGISTRY if _in_allowlist(n, allowed))
+
+        data = {
+            "server": SERVER_NAME,
+            "version": SERVER_VERSION,
+            "protocol_version": MCP_PROTOCOL_VERSION,
+            "supported_protocol_versions": list(SUPPORTED_PROTOCOL_VERSIONS),
+            "tools_total": total,
+            "tools_visible": visible,
+            "allowlist": sorted(allowed) if allowed else None,
+            "read_only": bool(__import__("os").environ.get("JEBAT_MCP_READ_ONLY")),
+        }
+        if args.json:
+            print(_json.dumps(data, indent=2))
+        else:
+            print(f"MCP server: {data['server']} v{data['version']}")
+            print(f"Protocol: {data['protocol_version']}")
+            print(f"Tools: {data['tools_visible']} visible / {data['tools_total']} total")
+            if data["allowlist"]:
+                print(f"Allowlist: {', '.join(data['allowlist'][:10])}{'...' if len(data['allowlist']) > 10 else ''}")
+            if data["read_only"]:
+                print("Read-only: ON")
         return 0
 
     parser.print_help(sys.stderr)

@@ -320,6 +320,39 @@ function initCopy() {
   });
 }
 
+/* ================= install ================= */
+function openInstallModal() {
+  const d = document.getElementById('install-modal');
+  if (d && typeof d.showModal === 'function') d.showModal();
+  const result = document.getElementById('install-modal-result');
+  if (result) { result.textContent = ''; result.className = 'install-modal-result'; }
+}
+
+function closeInstallModal() {
+  const d = document.getElementById('install-modal');
+  if (d && typeof d.close === 'function') d.close();
+}
+
+function checkInstallStatus() {
+  const result = document.getElementById('install-modal-result');
+  if (!result) return;
+  result.className = 'install-modal-result';
+  result.textContent = 'Run this in your terminal to verify: jebat --version';
+  // Best-effort: check if jebat CLI is reachable via a local probe (won't work cross-origin, but try)
+  fetch('/.well-known/jebat-version', { cache: 'no-store', mode: 'no-cors' })
+    .then(() => {
+      result.textContent = 'JEBAT detected — run `jebat --version` in your terminal to confirm.';
+      result.className = 'install-modal-result ok';
+    })
+    .catch(() => {
+      result.textContent = 'Not detected yet. Run the installer, then `jebat --version` to verify.';
+      result.className = 'install-modal-result';
+    });
+}
+
+/* wire up on DOM ready */
+initCopy();
+
 /* ================= the editor ================= */
 const PAGES = [
   ["jebat.md", "landing/", "Agents that ask before they act. The gate demo, rules, sessions, install."],

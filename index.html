@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JEBAT</title>
+<title>JEBAT | Self-hosted AI agent with tool approval gates</title>
 <meta name="description" content="JEBAT is a self-hosted agent runtime and MCP server. Every tool call is classified before it runs; risky calls wait for a person, and harness runs are recorded in a hash-chained ledger.">
 <meta name="theme-color" content="#101112">
 <link rel="canonical" href="https://jebat.online/">
@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/jebat-buffer.css?v=eec15ec5">
+<link rel="stylesheet" href="assets/jebat-buffer.css?v=3c0f1401">
 <div class="term-panel" role="tabpanel" id="p-status" aria-labelledby="t-status"><pre><span class="cmd">$ jebat status</span>
   JEBAT v9.3.0
   providers    0 configured · active: (none)
@@ -99,7 +99,7 @@ options:
 <!--CAPTURES_SECTION-->
     <section class="buf" id="top" data-file="jebat.md" aria-labelledby="top-title">
       <div class="md">
-        <h1 id="top-title"><span class="mk" aria-hidden="true">#</span>JEBAT</h1>
+        <h1 id="top-title"><span class="mk" aria-hidden="true">#</span>JEBAT | Self-hosted AI agent with tool approval gates</h1>
         <p class="lead">Self-hosted agent runtime and MCP server. Every tool call is classified before it runs — auto runs, confirm asks, dangerous refuses. Harness runs are recorded in a SHA-256 hash-chained ledger you can verify.</p>
         <p class="meta">Version <strong>v9.4.0</strong>. <a href="changelog.html">What's new</a> · <a href="install.html">Install</a> · <a href="https://github.com/nusabyte-my/jebat-core">GitHub</a> · <a href="https://www.npmjs.com/package/@nusabyte/jebat">npm</a></p>
       </div>
@@ -115,7 +115,7 @@ options:
           <div id="gate-result" class="gate-result" aria-live="polite"></div>
           <p class="gate-hint">Patterns: <code>rm -rf /</code>, <code>curl ... | bash</code>, <code>sudo rm</code> → <strong>dangerous</strong>; <code>rm</code>, <code>dd</code>, <code>chmod</code>, <code>sudo</code>, <code>mkfs</code> → <strong>confirm</strong>; else <strong>auto</strong>.</p>
         </div>
-        <p class="meta">Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/tools/__init__.py">jebat/tools/__init__.py</a> — <a href="learn/mcp-approval-gate.html">How the gate works</a></p>
+        <p class="meta">Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/tools/__init__.py">jebat/tools/__init__.py</a> · <a href="learn/mcp-approval-gate.html">MCP approval gate</a> · <a href="learn/agent-approval-gate.html">Agent approval gate</a></p>
       </div>
     </section>
 
@@ -158,20 +158,35 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
         </div>
 
         <div class="cli-submenu">
-          <h3 class="cli-submenu-title" id="cli-tour-title"><span class="mk" aria-hidden="true">###</span>Surfaces — the CLI submenus</h3>
+          <h3 class="cli-submenu-title" id="cli-tour-title"><span class="mk" aria-hidden="true">###</span>CLI Surfaces</h3>
           <p>One daemon, six surfaces. Each opens its own view with real commands, output, and the workflow behind it.</p>
           <ul class="tour-list" id="cli-tour-list" aria-label="CLI submenu surfaces">
-            <li class="dirrow"><a href="#tour-menu"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">menu.md</span><span class="ext"></span></a><span class="dirhint"><code>/menu</code> — one screen — every surface at once</span><button type="button" class="btn rowcopy" data-copyline="jebat menu" aria-label="Copy jebat menu">Copy</button></li>
-            <li class="dirrow"><a href="#tour-studio"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">studio.md</span><span class="ext"></span></a><span class="dirhint"><code>/studio</code> — GameSpec → project → playtest <span class="badge" style="display:inline-block;background:#14110e;color:#fbc001;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">GAME</span></span><button type="button" class="btn rowcopy" data-copyline="jebat studio" aria-label="Copy jebat studio">Copy</button><a class="btn tour-webui" href="/webui/#studio" rel="noopener">Open in WebUI →</a></li>
-            <li class="dirrow"><a href="#tour-cyber"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">cyber.md</span><span class="ext"></span></a><span class="dirhint"><code>/cyber</code> — pentest tools behind one confirm gate <span class="badge" style="display:inline-block;background:#14110e;color:#ff6a00;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">SEC</span></span><button type="button" class="btn rowcopy" data-copyline="jebat cyber" aria-label="Copy jebat cyber">Copy</button><a class="btn tour-webui" href="/webui/#cyber" rel="noopener">Open in WebUI →</a></li>
-            <li class="dirrow"><a href="#tour-vault"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">vault.md</span><span class="ext"></span></a><span class="dirhint"><code>jebat vault</code> — one host, isolated tenants</span><button type="button" class="btn rowcopy" data-copyline="jebat vault" aria-label="Copy jebat vault">Copy</button><a class="btn tour-webui" href="https://vault.jebat.online/" rel="noopener">Open the vault →</a></li>
-            <li class="dirrow"><a href="#tour-swarm"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">swarm.md</span><span class="ext"></span></a><span class="dirhint"><code>/swarm</code> — background agents + budget</span><button type="button" class="btn rowcopy" data-copyline="jebat /swarm" aria-label="Copy jebat /swarm">Copy</button></li>
-            <li class="dirrow"><a href="#tour-cli"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">cli.md</span><span class="ext"></span></a><span class="dirhint"><code>jebat</code> — REPL: / for commands, @FILE, !CMD</span><button type="button" class="btn rowcopy" data-copyline="jebat" aria-label="Copy jebat">Copy</button></li>
+            <li class="dirrow parent"><a href="#tour-cli"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">jebat</span><span class="ext"></span></a><span class="dirhint">the daemon entry point</span><button type="button" class="btn rowcopy" data-copyline="jebat" aria-label="Copy jebat">Copy</button></li>
+            <li class="dirrow nested"><a href="#tour-cli"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">cli</span><span class="ext"></span></a><span class="dirhint">REPL · / for commands · @FILE · !CMD</span><button type="button" class="btn rowcopy" data-copyline="jebat" aria-label="Copy jebat cli">Copy</button></li>
+            <li class="dirrow nested"><a href="#tour-menu"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">/menu</span><span class="ext"></span></a><span class="dirhint">one screen — every surface at once</span><button type="button" class="btn rowcopy" data-copyline="jebat menu" aria-label="Copy jebat menu">Copy</button></li>
+            <li class="dirrow nested"><a href="#tour-studio"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">/studio</span><span class="ext"></span></a><span class="dirhint">GameSpec → project → playtest <span class="badge" style="display:inline-block;background:#14110e;color:#fbc001;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">GAME</span></span><button type="button" class="btn rowcopy" data-copyline="jebat studio" aria-label="Copy jebat studio">Copy</button><a class="btn tour-webui" href="/webui/#studio" rel="noopener">Open in WebUI →</a></li>
+            <li class="dirrow nested"><a href="#tour-cyber"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">/cyber</span><span class="ext"></span></a><span class="dirhint">pentest tools behind one confirm gate <span class="badge" style="display:inline-block;background:#14110e;color:#ff6a00;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">SEC</span></span><button type="button" class="btn rowcopy" data-copyline="jebat cyber" aria-label="Copy jebat cyber">Copy</button><a class="btn tour-webui" href="/webui/#cyber" rel="noopener">Open in WebUI →</a></li>
+            <li class="dirrow nested"><a href="#tour-vault"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">vault</span><span class="ext"></span></a><span class="dirhint">one host, isolated tenants</span><button type="button" class="btn rowcopy" data-copyline="jebat vault" aria-label="Copy jebat vault">Copy</button><a class="btn tour-webui" href="https://vault.jebat.online/" rel="noopener">Open the vault →</a></li>
+            <li class="dirrow nested"><a href="#tour-swarm"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">/swarm</span><span class="ext"></span></a><span class="dirhint">background agents + budget</span><button type="button" class="btn rowcopy" data-copyline="jebat /swarm" aria-label="Copy jebat /swarm">Copy</button></li>
           </ul>
         </div>
 <section class="cmdrow" id="tour-menu" aria-labelledby="tour-h-menu">
           <h3 id="tour-h-menu" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Quick menu <code>/menu</code></h3>
           <p class="cmdrow-hint">one screen — every surface at once</p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>Single entry screen showing all six surfaces</li><li>One-key jump to any section</li><li>WebUI sidebar mirror: Studio [GAME] · Cyber [SEC]</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li>Type <code>/menu</code> in the REPL</li><li>See every surface with badge and verbs</li><li>Pick one: <code>/studio build</code>, <code>/cyber scan</code>, <code>/swarm</code></li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>Surface map prints to terminal</li><li>Each entry is copyable</li><li>WebUI sidebar mirrors same entries</li></ul>
+            </div>
+          </div>
           <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://menu</span><span class="muted">one screen · every surface</span><button type="button" class="btn copy" data-copy="tour-cmd-1">Copy</button></figcaption>
                 <pre id="tour-cmd-1"><code><span class="sh-prompt">$</span> jebat menu
@@ -202,7 +217,21 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
         </section>
 <section class="cmdrow" id="tour-studio" aria-labelledby="tour-h-studio">
           <h3 id="tour-h-studio" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Game dev tooling <code>/studio</code></h3>
-          <p class="cmdrow-hint">GameSpec → project → playtest</p>
+          <p class="cmdrow-hint">GameSpec → project → playtest <span class="badge" style="display:inline-block;background:#14110e;color:#fbc001;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">GAME</span></p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>GameSpec digest from a prompt</li><li>Playable project: game.js · index.html · logic.js · manifest.json</li><li>Sprite art bible + PNGs + sprite-sheet.html</li><li>Playtest report: ticks, score, win state, replayable</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li><code>jebat studio build "idea"</code> → GameSpec + project files</li><li><code>jebat studio sprites "idea" art/</code> → art bible + PNGs</li><li><code>/studio playtest</code> → runs ticks, reports score</li><li><code>/studio export</code> → packs release archive</li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>LLM generates GameSpec from your prompt</li><li>Project scaffold written to disk</li><li>Playtest engine runs N ticks autonomously</li><li>Report shows win/loss, score, replayability</li></ul>
+            </div>
+          </div>
           <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://studio build</span><span class="muted">prompt → GameSpec → project → playtest</span><button type="button" class="btn copy" data-copy="tour-cmd-2">Copy</button></figcaption>
                 <pre id="tour-cmd-2"><code><span class="sh-prompt">$</span> jebat studio build "a tiny space shooter" /tmp/gtest
@@ -232,7 +261,21 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
         </section>
 <section class="cmdrow" id="tour-cyber" aria-labelledby="tour-h-cyber">
           <h3 id="tour-h-cyber" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Cybersecurity toolkit <code>/cyber</code></h3>
-          <p class="cmdrow-hint">pentest tools behind one confirm gate</p>
+          <p class="cmdrow-hint">pentest tools behind one confirm gate <span class="badge" style="display:inline-block;background:#14110e;color:#ff6a00;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">SEC</span></p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>Pentest scan (confirm-gated)</li><li>Subdomain enumeration</li><li>CVE search by keyword</li><li>Secret scanning in a tree</li><li>Approval queue: pend / approve / deny</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li><code>/cyber scan &lt;target&gt;</code> → confirm-gated assessment</li><li><code>/cyber subs &lt;domain&gt;</code> → subdomain enum</li><li><code>/cyber cve &lt;keyword&gt;</code> → CVE search</li><li><code>/cyber secrets [path]</code> → scan for committed secrets</li><li><code>jebat cyber pend</code> → approve/deny in WebUI</li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>Confirm-tier tools held in approval inbox</li><li>Operator reviews + approves/denies</li><li>Approved call executes; denied call refused</li><li>Never blocked on stdin in a server worker</li></ul>
+            </div>
+          </div>
           <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://cyber</span><span class="muted">confirm-gated pentest tools</span><button type="button" class="btn copy" data-copy="tour-cmd-3">Copy</button></figcaption>
                 <pre id="tour-cmd-3"><code><span class="sh-prompt">$</span> jebat cyber
@@ -264,6 +307,20 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
 <section class="cmdrow" id="tour-vault" aria-labelledby="tour-h-vault">
           <h3 id="tour-h-vault" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Per-user vault <code>jebat vault</code></h3>
           <p class="cmdrow-hint">one host, isolated tenants</p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>Per-user vault token</li><li>Isolated boards per tenant</li><li>Wiki slice per tenant (notes tagged <code>vault:&lt;name&gt;</code>)</li><li>Tenant admin + legacy default vault</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li><code>jebat vault new &lt;name&gt;</code> → creates tenant + token</li><li><code>jebat vault list</code> → list tenants + scopes</li><li>Each user gets own URL + token on one host</li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>Vault host provisions a tenant slice</li><li>Token shown once, stored by user</li><li>Boards + notes isolated per tenant</li><li>Admin API: <code>GET/POST/DELETE /api/tenants</code></li></ul>
+            </div>
+          </div>
           <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://vault new</span><span class="muted">vault.jebat.online tenant</span><button type="button" class="btn copy" data-copy="tour-cmd-4">Copy</button></figcaption>
                 <pre id="tour-cmd-4"><code><span class="sh-prompt">$</span> jebat vault new alice
@@ -291,6 +348,20 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
 <section class="cmdrow" id="tour-swarm" aria-labelledby="tour-h-swarm">
           <h3 id="tour-h-swarm" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Parallel swarm <code>/swarm</code></h3>
           <p class="cmdrow-hint">background agents + budget</p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>Parallel background agents</li><li>Live board with task status</li><li>Token budget per swarm</li><li>PTY job streaming + stdin</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li><code>/swarm "task1; task2; task3" --budget 50k</code></li><li>Supervisor fans out to isolated worktrees</li><li>Live board shows status / tokens / elapsed</li><li><code>/stop &lt;job&gt;</code> to cancel any job</li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>Each subtask runs in a background job</li><li>Worktree isolation per job</li><li>Token budget enforced across all jobs</li><li>Orchestrator runs parallel by default</li></ul>
+            </div>
+          </div>
           <figure class="term-shot">
                 <figcaption class="win-bar"><span class="name">term://swarm</span><span class="muted">parallel background agents + budget</span><button type="button" class="btn copy" data-copy="tour-cmd-5">Copy</button></figcaption>
                 <pre id="tour-cmd-5"><code><span class="sh-prompt">$</span> jebat /swarm "audit api; fix tests; update docs" --budget 50k
@@ -322,6 +393,20 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
     <section class="cmdrow" id="tour-cli" aria-labelledby="tour-h-cli">
           <h3 id="tour-h-cli" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>REPL &amp; CLI functions <code>jebat</code></h3>
           <p class="cmdrow-hint">jebat alone opens the REPL; <code>/</code> lists every command, <code>@</code> attaches a file, <code>!</code> runs a shell command into the conversation</p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>Omnipresent prompt with percent compaction</li><li>One-shot chat / agent / think modes</li><li>IDE pairing via MCP (stdio + HTTP)</li><li>Service install (systemd --user)</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li><code>jebat</code> → open REPL</li><li><code>/</code> → list all commands</li><li><code>@FILE</code> → attach a file to context</li><li><code>!CMD</code> → run shell command in conversation</li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>Input classified by safety tier (auto/confirm/dangerous)</li><li>Gate blocks confirm/dangerous until approved</li><li>Every run recorded in hash-chained ledger</li><li>Memory persists across sessions</li></ul>
+            </div>
+          </div>
 
           <div class="tour-grid">
             <div class="tour-col">
@@ -436,12 +521,62 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
     <section class="buf" id="install" data-file="install.md" aria-labelledby="install-title">
       <div class="md">
         <h2 id="install-title"><span class="mk" aria-hidden="true">##</span>Install.</h2>
-        <p>Zero-install via the npm launcher (bootstraps the Python core on first run):</p>
+
+        <!-- Auto-install card -->
+        <div class="install-card" aria-live="polite">
+          <div class="install-head">
+            <h3><span class="mk" aria-hidden="true">###</span>One-command install</h3>
+            <span id="install-status" class="install-status">checking…</span>
+          </div>
+          <div class="install-body">
+            <p class="install-hint">Detects workstation, IDEs, CLI tools and existing JEBAT — then installs if missing.</p>
+            <div class="fence">
+              <div class="fence-head"><span aria-hidden="true">```bash</span><button type="button" class="btn copy" data-copy="install-cmd">Copy</button><button type="button" class="btn btn-primary install" data-install="install-cmd" onclick="openInstallModal()">Install</button></div>
+              <pre id="install-cmd"><code>curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/scripts/autoinstall.sh | bash</code></pre>
+              <div class="fence-tail" aria-hidden="true"><span>```</span></div>
+            </div>
+            <p class="install-note">Non-interactive (CI) installs automatically. Pass flags: <code>bash &lt;(curl -fsSL ...) --cli --ide=kiro</code></p>
+          </div>
+        </div>
+
+        <!-- Install modal popup -->
+        <dialog class="install-modal" id="install-modal">
+          <div class="install-modal-inner">
+            <button type="button" class="install-modal-close" onclick="closeInstallModal()" aria-label="Close">×</button>
+            <h3><span class="mk" aria-hidden="true">###</span>Install JEBAT</h3>
+            <p class="install-modal-step"><strong>Step 1 — Copy the command:</strong></p>
+            <div class="install-modal-fence">
+              <pre id="install-modal-cmd"><code>curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/scripts/autoinstall.sh | bash</code></pre>
+              <button type="button" class="btn copy" data-copy="install-modal-cmd">Copy</button>
+            </div>
+            <p class="install-modal-step"><strong>Step 2 — Open your terminal and paste it:</strong></p>
+            <ul class="install-modal-steps">
+              <li><strong>Linux:</strong> Ctrl+Alt+T or search "Terminal"</li>
+              <li><strong>macOS:</strong> Cmd+Space, type "Terminal", Enter</li>
+              <li><strong>WSL:</strong> Open "Ubuntu" from Start menu</li>
+            </ul>
+            <p class="install-modal-step"><strong>Step 3 — Press Enter and wait:</strong></p>
+            <ul class="install-modal-steps">
+              <li>The installer detects your OS, IDEs, CLI tools, and existing JEBAT</li>
+              <li>It prompts before installing anything (say Y)</li>
+              <li>It provisions a venv and the <code>jebat</code> launcher in <code>~/.local</code> (no sudo)</li>
+            </ul>
+            <div class="install-modal-actions">
+              <button type="button" class="btn" onclick="closeInstallModal()">Done</button>
+              <button type="button" class="btn btn-primary" onclick="checkInstallStatus()">Check JEBAT</button>
+            </div>
+            <p id="install-modal-result" class="install-modal-result"></p>
+          </div>
+        </dialog>
+
+        <h4><span class="mk" aria-hidden="true">####</span>Alternative: npm launcher</h4>
         <pre><code>npx @nusabyte/jebat quickstart</code></pre>
-        <p>Or clone and run the installer:</p>
+
+        <h4><span class="mk" aria-hidden="true">####</span>Alternative: clone + install.sh</h4>
         <pre><code>git clone https://github.com/nusabyte-my/jebat-core.git
 cd jebat-core
 bash install.sh</code></pre>
+
         <p class="meta">Python ≥ 3.11; Node.js ≥ 18 for the npm launcher. The installer provisions a venv and the <code>jebat</code> launcher in <code>~/.local</code> (no sudo).</p>
       </div>
     </section>
@@ -493,6 +628,7 @@ bash install.sh</code></pre>
               <li><a href="vs/aider.html">vs Aider</a></li>
               <li><a href="learn/mcp-approval-gate.html">MCP approval gate</a></li>
               <li><a href="learn/hash-chained-audit-log.html">Hash-chained audit log</a></li>
+              <li><a href="learn/agent-approval-gate.html">Agent approval gate</a></li>
               <li><a href="use/pentest-approval-queue.html">Pentest approval queue</a></li>
             </ul>
           </details>
@@ -581,6 +717,6 @@ bash install.sh</code></pre>
   <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
   <dl class="wk-grid" id="wk-grid"></dl>
 </div>
-<script type="module" src="assets/jebat-buffer.js?v=0e1d75c4"></script>
+<script type="module" src="assets/jebat-buffer.js?v=9d8416ea"></script>
 </body>
 </html>
