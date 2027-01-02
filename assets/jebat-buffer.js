@@ -320,6 +320,47 @@ function initCopy() {
   });
 }
 
+/* ================= install ================= */
+function initInstall() {
+  const PROTOCOLS = ['xterm://', 'terminal://', 'iterm://', 'cmd://'];
+  $$("[data-install]").forEach((btn) => {
+    let t;
+    btn.addEventListener("click", async () => {
+      clearTimeout(t);
+      const src = document.getElementById(btn.dataset.install);
+      const text = src ? src.innerText.trim() : '';
+      if (!text) return;
+      btn.textContent = 'Installing…';
+      btn.disabled = true;
+      try {
+        if (navigator.clipboard) await navigator.clipboard.writeText(text);
+        let opened = false;
+        for (const proto of PROTOCOLS) {
+          try {
+            const u = new URL(proto + encodeURIComponent(text));
+            window.location.href = u.toString();
+            opened = true;
+            break;
+          } catch { /* try next protocol */ }
+        }
+        if (opened) {
+          notify('install', 'Terminal opened — paste the command if needed.', 'ok', 2000);
+        } else {
+          notify('install', 'Command copied. Paste it into your terminal to run the installer.', 'ok', 2500);
+        }
+      } catch {
+        notify('install', 'Copy blocked — select the command and copy it by hand.', 'err');
+      } finally {
+        t = setTimeout(() => { btn.textContent = 'Install'; btn.disabled = false; }, 2400);
+      }
+    });
+  });
+}
+
+/* wire up on DOM ready */
+initCopy();
+initInstall();
+
 /* ================= the editor ================= */
 const PAGES = [
   ["jebat.md", "landing/", "Agents that ask before they act. The gate demo, rules, sessions, install."],

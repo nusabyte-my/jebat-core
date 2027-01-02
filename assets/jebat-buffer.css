@@ -895,3 +895,5 @@ body { isolation: isolate; }
 .install-hint { font-size: 13px; color: var(--text-muted); margin: 0; }
 .install-note { font-size: 12px; color: var(--text-muted); margin: 0; }
 .install-card .fence { margin: 0; }
+.install-card .fence-head { display: flex; gap: var(--s2); }
+.install-card .fence-head .btn { min-height: 40px; padding: 6px 12px; font-size: 13px; }
