@@ -897,3 +897,21 @@ body { isolation: isolate; }
 .install-card .fence { margin: 0; }
 .install-card .fence-head { display: flex; gap: var(--s2); }
 .install-card .fence-head .btn { min-height: 40px; padding: 6px 12px; font-size: 13px; }
+
+/* install modal dialog */
+.install-modal { padding: 0; border: none; border-radius: var(--r-panel); box-shadow: 0 20px 60px rgba(0,0,0,0.5); max-width: 640px; width: min(92vw, 640px); background: var(--surface); }
+.install-modal::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+.install-modal-inner { padding: var(--s5); display: flex; flex-direction: column; gap: var(--s4); }
+.install-modal-inner h3 { margin: 0; font-size: 1.1rem; }
+.install-modal-inner .install-modal-close { position: absolute; right: var(--s3); top: var(--s3); background: none; border: none; font-size: 1.5rem; line-height: 1; color: var(--text-muted); padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.install-modal-inner .install-modal-close:hover { color: var(--accent-bright); }
+.install-modal-step { margin: 0 0 var(--s2) 0; font-size: 13px; color: var(--text); }
+.install-modal-fence { background: var(--canvas); border: 1px solid var(--border); border-radius: var(--r-panel); padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); }
+.install-modal-fence pre { margin: 0; font-size: 13px; }
+.install-modal-steps { margin: 0 0 var(--s3) 0; padding-left: var(--s3); color: var(--text); font-size: 13px; line-height: 1.6; }
+.install-modal-steps li { margin-bottom: 6px; }
+.install-modal-steps strong { color: var(--accent-bright); }
+.install-modal-actions { display: flex; gap: var(--s2); justify-content: flex-end; margin-top: var(--s2); }
+.install-modal-result { margin: var(--s2) 0 0 0; font-size: 12px; font-family: var(--font-mono); }
+.install-modal-result.ok { color: var(--accent); }
+.install-modal-result.err { color: var(--danger); }

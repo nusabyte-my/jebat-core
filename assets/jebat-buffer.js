@@ -321,45 +321,37 @@ function initCopy() {
 }
 
 /* ================= install ================= */
-function initInstall() {
-  const PROTOCOLS = ['xterm://', 'terminal://', 'iterm://', 'cmd://'];
-  $$("[data-install]").forEach((btn) => {
-    let t;
-    btn.addEventListener("click", async () => {
-      clearTimeout(t);
-      const src = document.getElementById(btn.dataset.install);
-      const text = src ? src.innerText.trim() : '';
-      if (!text) return;
-      btn.textContent = 'Installing…';
-      btn.disabled = true;
-      try {
-        if (navigator.clipboard) await navigator.clipboard.writeText(text);
-        let opened = false;
-        for (const proto of PROTOCOLS) {
-          try {
-            const u = new URL(proto + encodeURIComponent(text));
-            window.location.href = u.toString();
-            opened = true;
-            break;
-          } catch { /* try next protocol */ }
-        }
-        if (opened) {
-          notify('install', 'Terminal opened — paste the command if needed.', 'ok', 2000);
-        } else {
-          notify('install', 'Command copied. Paste it into your terminal to run the installer.', 'ok', 2500);
-        }
-      } catch {
-        notify('install', 'Copy blocked — select the command and copy it by hand.', 'err');
-      } finally {
-        t = setTimeout(() => { btn.textContent = 'Install'; btn.disabled = false; }, 2400);
-      }
+function openInstallModal() {
+  const d = document.getElementById('install-modal');
+  if (d && typeof d.showModal === 'function') d.showModal();
+  const result = document.getElementById('install-modal-result');
+  if (result) { result.textContent = ''; result.className = 'install-modal-result'; }
+}
+
+function closeInstallModal() {
+  const d = document.getElementById('install-modal');
+  if (d && typeof d.close === 'function') d.close();
+}
+
+function checkInstallStatus() {
+  const result = document.getElementById('install-modal-result');
+  if (!result) return;
+  result.className = 'install-modal-result';
+  result.textContent = 'Run this in your terminal to verify: jebat --version';
+  // Best-effort: check if jebat CLI is reachable via a local probe (won't work cross-origin, but try)
+  fetch('/.well-known/jebat-version', { cache: 'no-store', mode: 'no-cors' })
+    .then(() => {
+      result.textContent = 'JEBAT detected — run `jebat --version` in your terminal to confirm.';
+      result.className = 'install-modal-result ok';
+    })
+    .catch(() => {
+      result.textContent = 'Not detected yet. Run the installer, then `jebat --version` to verify.';
+      result.className = 'install-modal-result';
     });
-  });
 }
 
 /* wire up on DOM ready */
 initCopy();
-initInstall();
 
 /* ================= the editor ================= */
 const PAGES = [

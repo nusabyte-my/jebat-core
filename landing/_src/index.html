@@ -463,13 +463,43 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
           <div class="install-body">
             <p class="install-hint">Detects workstation, IDEs, CLI tools and existing JEBAT — then installs if missing.</p>
             <div class="fence">
-              <div class="fence-head"><span aria-hidden="true">```bash</span><button type="button" class="btn copy" data-copy="install-cmd">Copy</button><button type="button" class="btn btn-primary install" data-install="install-cmd">Install</button></div>
+              <div class="fence-head"><span aria-hidden="true">```bash</span><button type="button" class="btn copy" data-copy="install-cmd">Copy</button><button type="button" class="btn btn-primary install" data-install="install-cmd" onclick="openInstallModal()">Install</button></div>
               <pre id="install-cmd"><code>curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/scripts/autoinstall.sh | bash</code></pre>
               <div class="fence-tail" aria-hidden="true"><span>```</span></div>
             </div>
             <p class="install-note">Non-interactive (CI) installs automatically. Pass flags: <code>bash &lt;(curl -fsSL ...) --cli --ide=kiro</code></p>
           </div>
         </div>
+
+        <!-- Install modal popup -->
+        <dialog class="install-modal" id="install-modal">
+          <div class="install-modal-inner">
+            <button type="button" class="install-modal-close" onclick="closeInstallModal()" aria-label="Close">×</button>
+            <h3><span class="mk" aria-hidden="true">###</span>Install JEBAT</h3>
+            <p class="install-modal-step"><strong>Step 1 — Copy the command:</strong></p>
+            <div class="install-modal-fence">
+              <pre id="install-modal-cmd"><code>curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/scripts/autoinstall.sh | bash</code></pre>
+              <button type="button" class="btn copy" data-copy="install-modal-cmd">Copy</button>
+            </div>
+            <p class="install-modal-step"><strong>Step 2 — Open your terminal and paste it:</strong></p>
+            <ul class="install-modal-steps">
+              <li><strong>Linux:</strong> Ctrl+Alt+T or search "Terminal"</li>
+              <li><strong>macOS:</strong> Cmd+Space, type "Terminal", Enter</li>
+              <li><strong>WSL:</strong> Open "Ubuntu" from Start menu</li>
+            </ul>
+            <p class="install-modal-step"><strong>Step 3 — Press Enter and wait:</strong></p>
+            <ul class="install-modal-steps">
+              <li>The installer detects your OS, IDEs, CLI tools, and existing JEBAT</li>
+              <li>It prompts before installing anything (say Y)</li>
+              <li>It provisions a venv and the <code>jebat</code> launcher in <code>~/.local</code> (no sudo)</li>
+            </ul>
+            <div class="install-modal-actions">
+              <button type="button" class="btn" onclick="closeInstallModal()">Done</button>
+              <button type="button" class="btn btn-primary" onclick="checkInstallStatus()">Check JEBAT</button>
+            </div>
+            <p id="install-modal-result" class="install-modal-result"></p>
+          </div>
+        </dialog>
 
         <h4><span class="mk" aria-hidden="true">####</span>Alternative: npm launcher</h4>
         <pre><code>npx @nusabyte/jebat quickstart</code></pre>
