@@ -51,6 +51,26 @@ def mock_config(tmp_path, monkeypatch):
     return cfg
 
 
+def test_console_mcp_checks_only_enabled_servers(mock_config, capsys):
+    from jebat_cli_new import jebat, repl_console
+
+    with mock_config.open("a") as config:
+        config.write("  broken:\n    command: /missing/test-server\n    args: ['private-argument']\n")
+    st = repl_console.ReplState(None, None, None, None, cmd="/mcp")
+    repl_console._dispatch_command(st)
+    listing = capsys.readouterr().out
+    assert "configured" in listing and "offline" in listing and "reachable" not in listing
+    st.arg = "check"
+    repl_console._dispatch_command(st)
+    report = capsys.readouterr().out
+    assert report.count("reachable") == 2 and "disabled" in report and "failed" in report
+    assert "private-argument" not in report and "test-server" not in report
+    st.arg = "check mock"
+    repl_console._dispatch_command(st)
+    single = capsys.readouterr().out
+    assert "reachable" in single and "gated" not in single
+
+
 def test_list_servers_reports_transport_and_flags(mock_config):
     names = {s["name"]: s for s in mcp_bridge.list_servers()}
     assert set(names) == {"mock", "gated", "offline"}

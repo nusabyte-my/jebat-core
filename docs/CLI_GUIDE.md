@@ -97,17 +97,26 @@ Use `--profile NAME` to isolate all of it under
 
 Start with `jebat repl` (or bare `jebat`).
 
-The home screen shows MCP servers from `~/.jebat/config.yaml` (or
-`JEBAT_MCP_CONFIG`) and skills loaded into the current session. Disabled
-servers are marked. The list reflects configuration, not a connection check.
-On smaller terminals the lists move below the logo. Use `/skills` to load a
-skill or `/banner auto` to see the panel again during a conversation.
+The right panel stays beside the prompt and replies. It shows loaded skills
+and MCP servers from `~/.jebat/config.yaml` (or `JEBAT_MCP_CONFIG`). Disabled
+servers are marked. This is configuration, not a connection check. On small
+terminals, the lists appear below the welcome line instead. Use `/banner compact`
+to use the compact layout or `/banner auto` to restore it. **Ctrl+B** toggles
+the panel without changing your draft. Context is an estimate of prompt text
+in tokens. The meter shows a percentage only for known model windows.
+
+During a turn, the activity view shows the current request, tool calls,
+elapsed time, and completed calls out of the batch. **Ctrl+O** expands the
+latest output preview during inference or opens tool cards at the prompt.
+`/details` increases the output preview to 20 lines.
 
 ### Command palette
 
 Type `/` to see commands and descriptions immediately. Keep typing to filter,
 move with **Up/Down** or **Tab**, then press **Enter** to run the command.
-**Escape** dismisses suggestions. Type `/skill ` to complete a skill name.
+**Escape** dismisses suggestions. Type `/skill` to see available skills, or
+`/skill:part` to filter by name. **Tab** fills the name and **Enter** loads
+it. Submitting `/skill` without a name opens the searchable picker.
 For the full searchable palette, press **Ctrl+P** or submit `/` by itself.
 
 ### Input forms
@@ -135,6 +144,9 @@ Run `/help` for the live list. The common ones:
 | `/provider` | pick a provider; `add`/`remove`/`test`/`<id>` |
 | `/model` | pick a provider, then a model |
 | `/skills` | pick a skill and load it |
+| `/unskill [name]` | unload a skill from this session without deleting its files |
+| `/mcp` | list all configured MCP servers, including disabled ones |
+| `/mcp check [server]` | check one or all enabled servers by initializing MCP connections; this starts configured local commands but calls no tools |
 | `/agents` | list specialist delegation profiles |
 | `/delegate PROFILE:TASK` | delegate a focused task |
 | `/swarm TASK` | auto-orchestrate a task |

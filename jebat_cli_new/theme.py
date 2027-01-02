@@ -13,6 +13,7 @@ import re
 import sys
 import threading
 import time
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 # ─── Rich backend (optional, graceful fallback) ──────────────────
@@ -399,61 +400,88 @@ def _pixel_rows(width: int, version) -> list[str]:
     return rows
 
 
-def home_screen(width: int, height: int, version: str, servers, skills: list[str]) -> str:
-    """Render an interactive home snapshot; server state is configuration, not a probe."""
+def _fit_label(text: str, cells: int) -> str:
     from prompt_toolkit.utils import get_cwidth
 
-    def fit(text, cells):
-        text = "".join(c for c in text if c.isprintable())
-        if get_cwidth(text) <= cells:
-            return text
-        end = 0
-        used = 0
-        for c in text:
-            used += get_cwidth(c)
-            if used >= cells:
-                break
-            end += 1
-        return text[:end] + "…"
+    text = "".join(c for c in text if c.isprintable())
+    if get_cwidth(text) <= cells:
+        return text
+    used = 0
+    for i, char in enumerate(text):
+        used += get_cwidth(char)
+        if used >= cells:
+            return text[:i] + "…"
+    return text
 
-    reset = C.RESET if USE_COLOR else ""
-    mcp = [name if enabled else f"{name} (disabled)" for name, enabled in servers or ()]
-    mcp_empty = "Config unreadable" if servers is None else "None configured"
-    skill_empty = "None loaded · /skills"
-    side_width = min(40, max(28, width // 4))
-    left_width = width - side_width - 5
-    art = _pixel_rows(left_width, version) if height >= 25 else []
-    if not art:
-        rows = _pixel_rows(width, version) if height >= 28 else []
-        if not rows:
-            rows = [f"{theme.accent}{fit(f'  JEBAT  v{version}', width - 1)}{reset}"]
-        for title, names, empty in (("MCP", mcp, mcp_empty), ("Skills", skills, skill_empty)):
-            summary = ", ".join(names) or empty
-            rows.append(f"{theme.accent}{fit(f'  {title}  ', width - 1)}{reset}"
-                        + (fit(summary, width - len(title) - 5) if width > len(title) + 5 else ""))
-        return "\n".join(rows)
 
-    def group(title, names, empty, limit):
-        lines = [f"{theme.accent}{title}{reset}  {theme.muted}{len(names)}{reset}"]
-        if not names:
-            return lines + [f"{theme.muted}{empty}{reset}"]
-        visible = limit if len(names) <= limit else limit - 1
-        for name in names[:visible]:
-            lines.append(f"{theme.muted}·{reset} {fit(name, side_width - 2)}")
-        if len(names) > limit:
-            lines.append(f"{theme.muted}+{len(names) - visible} more{reset}")
-        return lines
+@dataclass
+class SessionPanel:
+    version: str
+    servers: list[str] | None
+    skills: list[str]
 
-    slots = len(art) - 3
-    mcp_slots = max(1, min(len(mcp), slots - min(max(1, len(skills)), slots // 2)))
-    panel = group("MCP servers", mcp, mcp_empty, mcp_slots)
-    panel.append("")
-    panel += group("Loaded skills", skills, skill_empty, slots - mcp_slots)
-    panel = [""] * ((len(art) - len(panel)) // 2) + panel
-    return "\n".join(
-        f"{_pad(row, left_width)}{theme.border}│{reset}  {panel[i]}" if i < len(panel) and panel[i] else row
-        for i, row in enumerate(art)
-    )
+    context_tokens: int = 0
+    context_limit: int = 0
+    hidden: bool = False
+
+    def width(self, columns: int, rows: int) -> int:
+        if self.hidden or columns < 104 or rows < 14:
+            return 0
+        return min(40, max(28, columns // 4))
+
+    def context_rows(self, width: int) -> list[str]:
+        used, limit = self.context_tokens, self.context_limit
+        if not limit:
+            return [f"Context  ~{used:,} tok", "Window unknown"]
+        percent = used * 100 // limit
+        length = min(16, width - 8)
+        fill = min(length, used * length // limit)
+        bar = "━" * fill + "─" * (length - fill)
+        return [f"Context  ~{used:,}/{limit:,}", f"{bar} {percent}%"]
+
+    def groups(self):
+        empty = "Config unreadable" if self.servers is None else "None configured"
+        return (
+            ("MCP servers", self.servers or [], empty),
+            ("Loaded skills", self.skills, "None loaded · /skill"),
+        )
+
+    def sidebar(self, width: int, height: int) -> str:
+        reset = C.RESET if USE_COLOR else ""
+        rule = f"{theme.border}│{reset}  "
+        slots = height - 6
+        skill_space = min(max(1, len(self.skills)), slots // 2)
+        mcp_space = max(1, min(len(self.servers or []), slots - skill_space))
+        lines = []
+        for (title, names, empty), limit in zip(self.groups(), (mcp_space, slots - mcp_space)):
+            if lines:
+                lines.append(rule)
+            lines.append(f"{rule}{theme.accent}{title}{reset}  {theme.muted}{len(names)}{reset}")
+            if not names:
+                lines.append(f"{rule}{theme.muted}{empty}{reset}")
+                continue
+            visible = limit if len(names) <= limit else limit - 1
+            for name in names[:visible]:
+                lines.append(f"{rule}{theme.muted}·{reset} {_fit_label(name, width - 6)}")
+            if len(names) > limit:
+                hint = " · /mcp" if title == "MCP servers" else " · /unskill"
+                lines.append(f"{rule}{theme.muted}+{len(names) - visible} more{hint}{reset}")
+        lines.append(rule)
+        title, meter = self.context_rows(width - 4)
+        color = theme.warning if self.context_limit and self.context_tokens * 5 >= self.context_limit * 4 else theme.accent
+        lines.append(f"{rule}{theme.accent}{_fit_label(title, width - 4)}{reset}")
+        lines.append(f"{rule}{color}{_fit_label(meter, width - 4)}{reset}")
+        return "\n".join(lines)
+
+    def welcome(self, width: int, height: int, *, compact: bool = False) -> str:
+        reset = C.RESET if USE_COLOR else ""
+        art = _pixel_rows(width, self.version) if height >= 25 else []
+        if not art:
+            art = [f"{theme.accent}{_fit_label(f'  JEBAT  v{self.version}', width - 1)}{reset}"]
+        if compact and not self.hidden:
+            for label, (_, names, empty) in zip(("MCP", "Skills"), self.groups()):
+                art.append(_fit_label(f"  {label}  {', '.join(names) or empty}", width - 1))
+        return "\n".join(art)
 
 
 def _welcome_card(width: int, version, subtitle) -> None:

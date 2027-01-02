@@ -105,11 +105,12 @@ def server_requires_approval(name: str) -> bool:
     return bool(raw.get("require_approval", False))
 
 
-def _server_config(name: str):
+def _server_config(name: str, servers=None):
     """Build an MCPServerConfig for `name` (env refs expanded like the canonical parser)."""
     from jebat.mcp.client import MCPServerConfig, TransportType
 
-    servers = _load_mcp_section()
+    if servers is None:
+        servers = _load_mcp_section()
     raw = servers.get(name)
     if raw is None:
         known = ", ".join(sorted(servers)) or "(none configured)"
@@ -166,20 +167,25 @@ class _Session:
             self.transport = StdioTransport(self.cfg)
         else:
             self.transport = HTTPTransport(self.cfg)
-        await self.transport.start()
-        response = await self.transport.send_request(
-            _make_request(
-                "initialize",
-                {
-                    "protocolVersion": MCP_PROTOCOL_VERSION,
-                    "capabilities": {"tools": {}, "resources": {}},
-                    "clientInfo": {"name": CLIENT_NAME, "version": CLIENT_VERSION},
-                },
+        try:
+            await self.transport.start()
+            response = await self.transport.send_request(
+                _make_request(
+                    "initialize",
+                    {
+                        "protocolVersion": MCP_PROTOCOL_VERSION,
+                        "capabilities": {"tools": {}, "resources": {}},
+                        "clientInfo": {"name": CLIENT_NAME, "version": CLIENT_VERSION},
+                    },
+                )
             )
-        )
-        self.server_info = _extract_result(response) or {}
-        await self.transport.send_request(_make_notification("notifications/initialized"))
-        return self
+            self.server_info = _extract_result(response) or {}
+            await self.transport.send_request(_make_notification("notifications/initialized"))
+            return self
+        except BaseException:
+            # A failed or cancelled __aenter__ does not trigger __aexit__.
+            await self.__aexit__()
+            raise
 
     async def __aexit__(self, *exc: Any) -> None:
         if self.transport is not None:
@@ -289,6 +295,37 @@ def _run_sync(coro: Any) -> Any:
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
         return pool.submit(asyncio.run, coro).result()
+
+
+def check_servers(names: List[str]) -> Dict[str, str]:
+    """Probe only the MCP handshake. Never invoke tools or disclose transport errors."""
+    from jebat.mcp.client import MCPError
+
+    async def run():
+        slots = asyncio.Semaphore(4)
+        servers = _load_mcp_section()
+
+        async def probe(name):
+            async with slots:
+                try:
+                    cfg = _server_config(name, servers)
+                    async with asyncio.timeout(min(8, cfg.timeout)):
+                        async with _Session(cfg) as session:
+                            info = session.server_info
+                            if not isinstance(info, dict) or not info.get("protocolVersion"):
+                                return "invalid handshake"
+                            return "reachable"
+                except TimeoutError:
+                    return "timeout"
+                except MCPError as exc:
+                    return "timeout" if "timeout" in str(exc).lower() else "failed"
+                except (MCPBridgeError, OSError, ValueError, TypeError, AttributeError):
+                    return "failed"
+
+        results = await asyncio.gather(*(probe(name) for name in names))
+        return dict(zip(names, results))
+
+    return _run_sync(run())
 
 
 def describe_server(server: str) -> Dict[str, Any]:

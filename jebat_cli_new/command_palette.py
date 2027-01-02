@@ -10,6 +10,10 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from jebat_cli_new.theme import SessionPanel
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,13 +78,13 @@ def pick_from_list(
         query = text.strip().lower()
         if not query:
             return items
-        return [row for row in items if query in row[1].lower() or query in row[0].lower()] or items
+        return [row for row in items if query in row[1].lower() or query in row[0].lower()]
 
     @bindings.add("up")
     @bindings.add("c-p")
     def _up(event) -> None:
         nonlocal selected
-        selected = (selected - 1) % len(matches(event.current_buffer.text))
+        selected = (selected - 1) % max(1, len(matches(event.current_buffer.text)))
         event.app.invalidate()
 
     @bindings.add("down")
@@ -88,13 +92,14 @@ def pick_from_list(
     @bindings.add("tab")
     def _down(event) -> None:
         nonlocal selected
-        selected = (selected + 1) % len(matches(event.current_buffer.text))
+        selected = (selected + 1) % max(1, len(matches(event.current_buffer.text)))
         event.app.invalidate()
 
     @bindings.add("enter")
     def _accept(event) -> None:
         rows = matches(event.current_buffer.text)
-        event.app.exit(result=rows[min(selected, len(rows) - 1)][0] if rows else None)
+        if rows:
+            event.app.exit(result=rows[min(selected, len(rows) - 1)][0])
 
     @bindings.add("c-c")
     @bindings.add("escape")
@@ -106,6 +111,9 @@ def pick_from_list(
         lines = FormattedText()
         if title:
             lines.append(("bold", f"{title}\n"))
+        if not rows:
+            lines.append(("fg:ansired", "No matches · Backspace to edit · Esc cancel"))
+            return lines
         window = 10
         selected_row = min(selected, len(rows) - 1)
         start = max(0, min(selected_row - window // 2, max(0, len(rows) - window)))
@@ -188,6 +196,8 @@ ARGUMENTS = {
     "/scan": "[path]",
     "/search": "<query>",
     "/skill": "<name>",
+    "/unskill": "[name]",
+    "/mcp": "[check [server]]",
     "/skin": "<skin>",
     "/studio": "build|spec|ideas|character|npc|balance|audit|godot|export|playtest|tools ...",
     "/cyber": "scan|orchestrate|subs|dns|headers|ssl|cve|secrets|sbom|shodan|breach <target>",
@@ -352,7 +362,9 @@ def prompt_with_autocomplete(
     arg_completers: dict[str, Callable[[], Sequence[str]]] | None = None,
     busy_flag: dict | None = None,
     queued_buffer: list | None = None,
-    home: Callable[[int, int], str] | None = None,
+    panel: SessionPanel | None = None,
+    show_home: bool = False,
+    answer: str = "",
 ) -> str:
     """Read a line with inline suggestions for `/commands` and `@files`.
 
@@ -368,9 +380,10 @@ def prompt_with_autocomplete(
     """
     try:
         from prompt_toolkit import PromptSession
-        from prompt_toolkit.application import get_app
+        from prompt_toolkit.application import get_app, run_in_terminal
         from prompt_toolkit.completion import merge_completers, Completer, Completion
-        from prompt_toolkit.filters import Condition, has_completions
+        from prompt_toolkit.filters import Condition, has_completions, is_done
+        from prompt_toolkit.layout import ConditionalContainer, FormattedTextControl, VSplit, Window
         from prompt_toolkit.formatted_text import ANSI
         from prompt_toolkit.styles import Style
         from prompt_toolkit.history import InMemoryHistory
@@ -380,18 +393,47 @@ def prompt_with_autocomplete(
 
     from functools import lru_cache
 
+    def side_width():
+        size = get_app().output.get_size()
+        return panel.width(size.columns, size.rows) if panel else 0
+
     @lru_cache(maxsize=1)
-    def welcome(columns, rows):
-        return ANSI(f"{home(columns, rows)}\n\n{prompt}")
+    def sidebar(width, height):
+        return ANSI(panel.sidebar(width, height))
+
+    def side_text():
+        size = get_app().output.get_size()
+        return sidebar(side_width(), min(13, size.rows - 4))
+
+    @lru_cache(maxsize=1)
+    def welcome(columns, rows, side, hidden):
+        title = panel.welcome(columns - side, rows, compact=not side)
+        return ANSI(f"{title}\n\n{prompt}")
+
+    reply = ANSI(f"{answer}\n\n{prompt}") if answer else prompt
 
     def message():
         app = get_app()
-        if home is None or app.is_done:
-            return prompt
+        if app.is_done:
+            return reply
         size = app.output.get_size()
-        return welcome(size.columns, size.rows)
+        if busy_flag is not None:
+            from prompt_toolkit.formatted_text import to_formatted_text
 
-    first = ("/skills", "/model", "/resume", "/provider", "/skill", "/help")
+            activity = busy_flag["activity"]
+            text = activity.thinking(size.columns - side_width(), size.rows)
+            fragments = to_formatted_text(ANSI(text))
+            preview = busy_flag.get("preview", "")
+            if preview and not activity.expanded:
+                tail = preview.splitlines()[-min(6, max(1, size.rows // 3)):]
+                fragments.append(("", "\n" + "\n".join(tail)))
+            fragments.append(("", f"\n\n{prompt}"))
+            return fragments
+        if show_home and panel and not app.current_buffer.text.startswith("/"):
+            return welcome(size.columns, size.rows, side_width(), panel.hidden)
+        return reply
+
+    first = ("/skill", "/model", "/resume", "/provider", "/mcp", "/unskill", "/skills", "/help")
     ordered = sorted(entries, key=lambda row: first.index(row[0]) if row[0] in first else len(first))
 
     class SlashCompleter(Completer):
@@ -401,11 +443,30 @@ def prompt_with_autocomplete(
             text = document.text_before_cursor
             if not text.startswith("/"):
                 return
+            command = text.partition(" ")[0].partition(":")[0]
+            if command in ("/skill", "/unskill"):
+                source = (arg_completers or {}).get(command)
+                if source is None:
+                    return
+                query = text[len(command) + 1:].strip().lower()
+                for name in source():
+                    if fuzzy_match(query, name):
+                        label = "Loaded" if panel and name in panel.skills else "Load skill"
+                        yield Completion(
+                            f"{command} {name}", start_position=-len(text), display=name,
+                            display_meta="Unload skill" if command == "/unskill" else label,
+                        )
+                return
             if " " not in text:
                 prefix = text.lower()
                 for name, description in ordered:
-                    if name.startswith(prefix):
-                        yield Completion(name, start_position=-len(text), display_meta=description)
+                    if not name.startswith(prefix):
+                        continue
+                    if name == "/skill" and arg_completers and name in arg_completers:
+                        count = len(arg_completers[name]())
+                        description = f"{count} skills · type to filter"
+                        name = "/skill:"
+                    yield Completion(name, start_position=-len(text), display_meta=description)
                 return
             cmd, _, partial = text.partition(" ")
             if " " in partial:
@@ -440,15 +501,20 @@ def prompt_with_autocomplete(
     bindings = KeyBindings()
     if on_viewer is not None:
         @bindings.add("c-o")
-        def _viewer(event) -> None:
-            # Redraw the prompt after the viewer closes.
-            on_viewer()
-            event.app.invalidate()
+        async def _viewer(event) -> None:
+            await run_in_terminal(on_viewer, in_executor=True)
 
     # Omnipresent input (Kiro's pattern): typing arrives while a turn is
     # running. Esc interrupts the run; Enter queues the next message — the
     # buffer is shared with the REPL loop so nothing typed is lost.
     if busy_flag is not None and queued_buffer is not None:
+        @bindings.add("c-o")
+        def _expand_output(event) -> None:
+            activity = busy_flag["activity"]
+            if activity.output:
+                activity.expanded = not activity.expanded
+            event.app.invalidate()
+
         @bindings.add("escape")
         def _interrupt(event) -> None:
             busy_flag["interrupt"] = True
@@ -463,6 +529,12 @@ def prompt_with_autocomplete(
             event.current_buffer.reset()
             if text:
                 queued_buffer.append(text)
+            event.app.invalidate()
+
+    if panel:
+        @bindings.add("c-b")
+        def _toggle_sidebar(event) -> None:
+            panel.hidden = not panel.hidden
             event.app.invalidate()
 
     @bindings.add("c-p")
@@ -493,20 +565,22 @@ def prompt_with_autocomplete(
         style=menu_style,
         key_bindings=bindings,
         bottom_toolbar=status_bar,
-        refresh_interval=0.25 if busy_flag is not None else None,
+        erase_when_done=busy_flag is not None,
+        refresh_interval=0.1 if busy_flag is not None else None,
     )
+    if panel:
+        side = Window(FormattedTextControl(side_text), width=side_width, wrap_lines=False)
+        layout = session.app.layout
+        layout.container = VSplit([
+            layout.container,
+            ConditionalContainer(side, filter=~is_done & Condition(lambda: side_width() > 0)),
+        ])
+    if busy_flag is not None:
+        def end_reader(app):
+            if not busy_flag["busy"] and not app.is_done:
+                app.exit(result="")
+
+        session.app.before_render += end_reader
     return session.prompt(message)
 
 
-# ── Omnipresent input state ────────────────────────────────────────────────
-#
-# The REPL sets `busy_state["busy"]` while a turn runs. A background reader
-# thread (see `start_busy_reader`) keeps the prompt alive while busy: what the
-# user types is queued, Esc sets `interrupt`, and Ctrl+C raises through the
-# normal path so the running turn is cancelled.
-
-class BusyState(dict):
-    """Shared dict: busy flag, interrupt request, queued prompts."""
-    def __init__(self, **kw):
-        super().__init__(busy=False, interrupt=False, queued=[])
-        self.update(kw)

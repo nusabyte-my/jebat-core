@@ -666,7 +666,7 @@ class ThinkingSpinner:
 # MARKDOWN ANSWER RENDERER
 # ═══════════════════════════════════════════════════════════════════
 
-def _print_answer(text):
+def _print_answer(text, *, emit=None):
     """Print answer with markdown-style formatting, no box."""
     if not text:
         return
@@ -674,44 +674,31 @@ def _print_answer(text):
         # Piped one-shot: the answer is the payload, emit it verbatim.
         print(text)
         return
-    lines = text.split("\n")
+    emit = emit or cprint
     in_code_block = False
-    for line in lines:
+    for line in text.split("\n"):
         stripped = line.strip()
-        # Code block toggle
         if stripped.startswith("```"):
             in_code_block = not in_code_block
             if in_code_block:
-                cprint(f"  {C.DIM}{stripped}{C.RESET}")
-            continue
-        if in_code_block:
-            cprint(f"  {C.DIM}{line}{C.RESET}")
-            continue
-        # Headers
-        if stripped.startswith("### "):
-            cprint(f"  {C.CYAN}{C.BOLD}{stripped}{C.RESET}")
-        elif stripped.startswith("## "):
-            cprint(f"  {C.CYAN}{C.BOLD}{stripped}{C.RESET}")
-        elif stripped.startswith("# "):
-            cprint(f"  {C.CYAN}{C.BOLD}{stripped}{C.RESET}")
-        # Bold
+                emit(f"  {C.DIM}{stripped}{C.RESET}")
+        elif in_code_block:
+            emit(f"  {C.DIM}{line}{C.RESET}")
+        elif stripped.startswith(("### ", "## ", "# ")):
+            emit(f"  {C.CYAN}{C.BOLD}{stripped}{C.RESET}")
         elif "**" in stripped:
-            # Simple bold rendering
             clean = re.sub(r'\*\*(.+?)\*\*', rf"{C.BOLD}\1{C.RESET}", stripped)
-            cprint(f"  {clean}")
-        # Inline code
-        elif "`" in stripped and not stripped.startswith("```"):
+            emit(f"  {clean}")
+        elif "`" in stripped:
             clean = re.sub(r'`(.+?)`', rf"{C.CYAN}\1{C.RESET}", stripped)
-            cprint(f"  {clean}")
-        # List items
+            emit(f"  {clean}")
         elif re.match(r'^[-*]\s', stripped):
-            cprint(f"  {C.GREEN}•{C.RESET} {stripped[2:]}")
-        # Numbered lists
+            emit(f"  {C.GREEN}•{C.RESET} {stripped[2:]}")
         elif re.match(r'^\d+\.\s', stripped):
             num = re.match(r'^(\d+\.)', stripped).group(1)
-            cprint(f"  {C.GREEN}{num}{C.RESET} {stripped[len(num)+1:]}")
+            emit(f"  {C.GREEN}{num}{C.RESET} {stripped[len(num)+1:]}")
         else:
-            cprint(f"  {line}")
+            emit(f"  {line}")
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -2701,7 +2688,16 @@ class Agent:
         if ok:
             print(f"  {C.GREEN}✓{C.RESET} Auto-committed: {msg}")
 
-    def step(self, task: str, provider=None, model=None, fallback=None, on_token=None) -> AgentStep:
+    def _prompt_history(self):
+        for message in self.messages[-8:]:
+            if isinstance(message, dict):
+                role, content = message.get("role"), message.get("content")
+            else:
+                role, content = message.role, message.content
+            if content:
+                yield {"role": role or "user", "content": str(content)[:4000]}
+
+    def step(self, task: str, provider=None, model=None, fallback=None, on_token=None, activity=None) -> AgentStep:
         """Execute a single task with tool loop."""
         self.iterations = 0
         self.truncated = False  # True when the tool-round cap stopped the turn
@@ -2727,11 +2723,7 @@ class Agent:
         # Prior turns ride along so follow-ups ("now refactor that") have the
         # conversation they refer to. Bounded to the last few turns: this is
         # history for coherence, not a replacement for /compact.
-        for m in self.messages[-8:]:
-            role = getattr(m, "role", None) or (m.get("role") if isinstance(m, dict) else "user")
-            content = getattr(m, "content", None) or (m.get("content", "") if isinstance(m, dict) else "")
-            if content:
-                messages.append({"role": role, "content": str(content)[:4000]})
+        messages.extend(self._prompt_history())
         messages.append({"role": "user", "content": task})
 
         # Optional planning phase
@@ -2745,6 +2737,11 @@ class Agent:
         max_rounds = int(getattr(self, "max_tool_rounds", 10) or 10)
         while self.iterations < max_rounds:
             self.iterations += 1
+            context_tokens = self._estimate_context_tokens(messages)
+            if activity:
+                activity.round = self.iterations
+                if activity.panel:
+                    activity.panel.context_tokens = context_tokens
             # Advertise tools natively when the provider speaks the dialect;
             # the text parser below stays as the fallback for the rest.
             tool_schemas = self._native_tools()
@@ -2758,8 +2755,7 @@ class Agent:
             self.total_latency += resp.latency_ms
             tracker = getattr(self, "context_tracker", None)
             if tracker is not None:
-                tracker.track_turn(self._estimate_context_tokens(messages),
-                                   resp.tokens_used)
+                tracker.track_turn(context_tokens, resp.tokens_used)
 
             # Native tool calls win when present; otherwise parse them out of
             # the text the way every non-tool provider still expects.
@@ -2771,6 +2767,8 @@ class Agent:
             else:
                 calls = [{"tool": tc.get("tool", ""), "args": tc.get("args", {})}
                          for tc in _parse_tool_calls(text)]
+            if activity and calls:
+                activity.begin_batch(calls)
             for _i, tc in enumerate(calls):
                 name = tc.get("tool", "")
                 args = tc.get("args", {})
@@ -2778,9 +2776,13 @@ class Agent:
                     _set_turn_tool(name, total=len(calls), done=_i)
                 except Exception:
                     pass
+                if activity:
+                    activity.start()
                 if self.allowed_tools is not None and name not in self.allowed_tools:
-                    # A role may only use the tools its profile declares.
-                    cprint(f"  {C.RED}✗{C.RESET} {name} {C.DIM}not allowed for this agent profile{C.RESET}")
+                    if activity:
+                        activity.finish(name, "Not allowed for this agent profile", 0, False)
+                    else:
+                        cprint(f"  {C.RED}✗{C.RESET} {name} {C.DIM}not allowed for this agent profile{C.RESET}")
                     denied = (f"TOOL_DENIED[{name}]: not in this agent's tool profile. "
                               f"Allowed: {', '.join(sorted(self.allowed_tools)) or 'none'}.")
                     if tc.get("id"):
@@ -2789,13 +2791,15 @@ class Agent:
                         messages.append({"role": "assistant", "content": text})
                         messages.append({"role": "user", "content": denied})
                     continue
-                cprint(f"  {C.DIM}⚙️  {name}{C.RESET} {C.DIM}{self._summarize_tool_args(name, args)}{C.RESET}")
-                tool_start = time.time()
+                from jebat_cli_new.tool_cards import tool_failed
+                from jebat.repl.redact import redact
+
+                if not activity:
+                    cprint(f"  {C.DIM}⚙️  {name}{C.RESET} {C.DIM}{self._summarize_tool_args(name, args)}{C.RESET}")
+                tool_start = time.monotonic()
                 result = execute_tool(name, args, yolo=self.yolo)
-                tool_ms = (time.time() - tool_start) * 1000
-                # Smart summary line
-                summary_line = _tool_summary(name, args, result, tool_ms)
-                is_err = result.startswith("Error:") or result.startswith("BLOCKED:")
+                tool_ms = (time.monotonic() - tool_start) * 1000
+                is_err = tool_failed(name, result)
                 # /ctx used to show an always-empty tracker because nothing
                 # ever fed it. Record the tool and any touched file here.
                 tracker = getattr(self, "context_tracker", None)
@@ -2807,22 +2811,21 @@ class Agent:
                          else tracker.track_file_read)(path_arg)
                     if is_err:
                         tracker.track_error(result[:200])
-                status = f"{C.RED}✗{C.RESET}" if is_err else f"{C.GREEN}✓{C.RESET}"
-                # Tool card: one summary row by default, the output folded
-                # beneath it. /details (or Ctrl+O in a full TUI) expands it;
-                # the full text always lives in the _TOOL_LOG ring buffer.
-                lines_out = result.count("\n") + 1 if result else 0
-                fold = (f" {C.TEXT_MUTED}▸ {lines_out} line{'s' if lines_out != 1 else ''}{C.RESET}"
-                        if lines_out > 1 and not _DETAIL_MODE else "")
-                cprint(f"  {status}  {name} {C.DIM}{summary_line} ({tool_ms:.0f}ms){C.RESET}{fold}")
-                # Detail mode — show full output
-                if _DETAIL_MODE and result and not is_err:
-                    for rl in result.splitlines()[:20]:
-                        cprint(f"    {C.DIM}{rl}{C.RESET}")
-                    if result.count('\n') > 20:
-                        cprint(f"    {C.DIM}... {result.count(chr(10)) - 20} more lines{C.RESET}")
-                # Store in tool log ring buffer
-                _TOOL_LOG.append({"name": name, "args": args, "result": result[:2000], "ms": tool_ms})
+                if activity:
+                    activity.finish(name, result, tool_ms, not is_err, _DETAIL_MODE)
+                else:
+                    status = f"{C.RED}✗{C.RESET}" if is_err else f"{C.GREEN}✓{C.RESET}"
+                    summary_line = _tool_summary(name, args, result, tool_ms)
+                    lines_out = result.count("\n") + 1 if result else 0
+                    fold = (f" {C.TEXT_MUTED}▸ {lines_out} lines{C.RESET}"
+                            if lines_out > 1 and not _DETAIL_MODE else "")
+                    cprint(f"  {status}  {name} {C.DIM}{summary_line} ({tool_ms:.0f}ms){C.RESET}{fold}")
+                    if _DETAIL_MODE and result and not is_err:
+                        for rl in result.splitlines()[:20]:
+                            cprint(f"    {C.DIM}{rl}{C.RESET}")
+                        if lines_out > 20:
+                            cprint(f"    {C.DIM}... {lines_out - 20} more lines{C.RESET}")
+                _TOOL_LOG.append({"name": name, "args": args, "result": redact(result[:2000]), "ms": tool_ms})
                 if len(_TOOL_LOG) > 50:
                     _TOOL_LOG.pop(0)
                 tool_actions.append(f"{name}({self._summarize_tool_args(name, args)})")
@@ -2831,7 +2834,7 @@ class Agent:
                 tool_log.append({
                     "tool": name, "args": args if isinstance(args, dict) else {},
                     "ms": int(tool_ms),
-                    "ok": not (result.startswith(("[TOOL_SCHEMA_ERROR", "Unknown", "There is no `")) or result[:20].startswith("Error")),
+                    "ok": not is_err,
                     "out": result[:600],
                 })
                 if tc.get("id"):
@@ -3256,6 +3259,8 @@ COMMANDS = [
     ("/version",    "Show JEBAT version"),
     ("/skills",     "List bundled + installed skills"),
     ("/skill",      "Load a skill into this session"),
+    ("/unskill",    "Unload a session skill"),
+    ("/mcp",        "List MCP servers · /mcp check [server]"),
     ("/status",     "Show agent status"),
     ("/ping",       "Test provider connectivity"),
     ("/export-md",  "Export chat as markdown"),
@@ -3445,11 +3450,11 @@ def _print_categorized_help():
     cmd_map = {cmd: desc for cmd, desc in _all_commands()}
     sections = [
         ("⚡ Session",      ["/clear", "/exit", "/banner", "/version", "/fork", "/continue"]),
-        ("🔌 Providers",    ["/provider", "/model", "/providers", "/health", "/ping"]),
+        ("🔌 Providers",    ["/provider", "/model", "/providers", "/health", "/ping", "/mcp"]),
         ("🧠 Memory",       ["/memory", "/remember", "/mem+", "/mem", "/memory+", "/recall", "/dream", "/mimpi"]),
         ("📋 Tasks",        ["/tasks", "/task", "/agentdb", "/search"]),
         ("🎮 Modes",        ["/mode", "/brainstorm", "/scan", "/audit", "/ports", "/detect", "/scaffold", "/pentest", "/studio", "/cyber", "/menu"]),
-        ("🛠️  Skills",       ["/skills", "/skill"]),
+        ("🛠️  Skills",       ["/skills", "/skill", "/unskill"]),
         ("📊 Info",         ["/status", "/ctx", "/context", "/history", "/diff", "/cost", "/advisor"]),
         ("💾 Export",        ["/export", "/export-md", "/commit"]),
         ("🤖 Agent",        ["/agents", "/swarm", "/delegate", "/auth", "/apikey"]),

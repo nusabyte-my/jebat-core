@@ -57,12 +57,13 @@ def test_home_shows_config_and_budgeted_skills_only(tmp_path, monkeypatch):
     manager.BUDGET_CHARS = 5
     (tmp_path / "notes.md").write_text("hello")
     (tmp_path / "large.md").write_text("longer")
-    agent = SimpleNamespace(active_skill_names=["large"])
+    agent = J.Agent(registry=SimpleNamespace(), skills=manager)
+    agent.active_skill_names = ["large"]
     st = repl_console.ReplState(agent, None, None, manager, arg="notes")
     repl_console._cmd_skill(st)
-    panel = theme._clean(repl_console._home_snapshot(agent, manager)(140, 36))
-    assert any("█" in line and "MCP servers" in line for line in panel.splitlines())
-    assert "docs" in panel and "local (disabled)" in panel and "private.test" not in panel
+    panel = theme._clean(repl_console._session_panel(agent, manager).sidebar(35, 13))
+    assert "MCP servers" in panel
+    assert "docs" in panel and "(disabled) local" in panel and "private.test" not in panel
     assert "Loaded skills" in panel and "notes" in panel and "large" not in panel
     assert manager.render_context(agent.active_skill_names) == '<skill name="notes">\nhello\n</skill>'
 
@@ -70,16 +71,59 @@ def test_home_shows_config_and_budgeted_skills_only(tmp_path, monkeypatch):
 def test_home_fits_small_terminals_and_long_lists():
     from prompt_toolkit.utils import get_cwidth
 
-    servers = [("docs", True), ("資料" * 40, False)] + [(str(i), True) for i in range(20)]
+    servers = ["docs", "資料" * 40] + [str(i) for i in range(20)]
     skills = ["notes", "long" * 40] + [f"skill-{i}" for i in range(20)]
+    panel = theme.SessionPanel("9.4.0", servers, skills)
     for width, height in [(35, 18), (80, 30), (120, 30), (180, 42)]:
-        screen = theme._clean(theme.home_screen(width, height, "9.4.0", servers, skills))
-        assert all(get_cwidth(line) <= width for line in screen.splitlines())
+        side = panel.width(width, height)
+        screen = theme._clean(panel.sidebar(side, 13) if side else panel.welcome(width, height, compact=True))
+        assert all(get_cwidth(line) <= (side or width) for line in screen.splitlines())
         assert "docs" in screen and "notes" in screen
         if width >= 120:
             assert screen.count("more") == 2
-    assert "None configured" in theme.home_screen(140, 32, "9.4.0", [], [])
-    assert "Config unreadable" in theme.home_screen(140, 32, "9.4.0", None, [])
+    assert "None configured" in theme.SessionPanel("9.4.0", [], []).sidebar(35, 13)
+    assert "Config unreadable" in theme.SessionPanel("9.4.0", None, []).sidebar(35, 13)
+
+
+def test_context_meter_uses_prompt_history_and_known_window(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("JEBAT_MCP_CONFIG", str(tmp_path / "missing.yaml"))
+    monkeypatch.setattr(J, "MODEL_CATALOG", {"test": [("small", "Small", 2000)]})
+    manager = J.SkillManager()
+    agent = J.Agent(registry=SimpleNamespace(), skills=manager)
+    agent.active_skill_names = []
+    agent._tools_prompt = lambda: ""
+    agent.messages = [J.AgentMessage(role="user", content="a" * 6000)]
+    panel = repl_console._session_panel(agent, manager, "small")
+    assert "50%" in panel.sidebar(35, 13)
+    assert "~1,000/2,000" in panel.sidebar(35, 13)
+    assert "%" not in repl_console._session_panel(agent, manager, "unknown").sidebar(35, 13)
+    agent.messages.clear()
+    assert "~0/2,000" in repl_console._session_panel(agent, manager, "small").sidebar(35, 13)
+
+
+def test_bare_skill_opens_picker_and_loads_selection(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    manager = J.SkillManager()
+    manager.skills_dir = tmp_path
+    manager._WORKSPACE_DIR = tmp_path
+    (tmp_path / "notes.md").write_text("my notes")
+    agent = SimpleNamespace(active_skill_names=[])
+    monkeypatch.setattr("jebat_cli_new.command_palette.pick_from_list", lambda rows, title: rows[0][0])
+    st = repl_console.ReplState(agent, None, None, manager)
+    repl_console._cmd_skill(st)
+    assert agent.active_skill_names == ["notes"]
+    assert "my notes" in manager.render_context(agent.active_skill_names)
+    st.cmd = "/unskill"
+    st.arg = "unknown"
+    repl_console._dispatch_command(st)
+    assert agent.active_skill_names == ["notes"]
+    st.arg = "notes"
+    repl_console._dispatch_command(st)
+    assert manager.render_context(agent.active_skill_names) == ""
+    assert (tmp_path / "notes.md").exists()
 
 
 def test_welcome_card_style():

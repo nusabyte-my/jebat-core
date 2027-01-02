@@ -111,6 +111,7 @@ def print_status(state: Dict[str, Any], segments: List[str] | None = None,
 # prompt and only cancels while a run is in progress.
 HINT_SEGMENTS: List[tuple[str, str]] = [
     ("/", "commands"),
+    ("Ctrl+B", "panel"),
     ("@", "files"),
     ("!", "shell"),
     ('"""', "multi-line"),
@@ -141,7 +142,7 @@ def fit_hint(width: int, available: str = "", segments: List[tuple[str, str]] | 
         if len(candidate) > budget:
             break
         kept.append((key, label))
-    return hint_text(kept)
+    return hint_text(kept) if kept else ""
 
 
 def render_hint(segments: List[tuple[str, str]] | None = None, use_color: bool = True) -> str:

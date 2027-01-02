@@ -10,8 +10,101 @@ a terminal; only browse() needs one, and it falls back to printing.
 """
 from __future__ import annotations
 
+import re
 import sys
 from typing import Any, Dict, List
+
+from jebat.repl.redact import redact
+from jebat_cli_new.theme import C, USE_COLOR, _fit_label, _terminal_width, cprint, theme
+
+
+def tool_failed(name: str, result: str) -> bool:
+    if name == "terminal":
+        code = re.search(r"\[exit (-?\d+)\]\s*$", result)
+        if code:
+            return int(code[1]) != 0
+    if result.startswith(("Error", "Unknown tool:", "Tool error", "Timeout after", "BLOCKED:",
+                          "[TOOL_SCHEMA_ERROR", "[MCP_ERROR]", "There is no `")):
+        return True
+    if " blocked by " in result[:60]:
+        return True
+    return name == "mcp_call" and "is_error=True" in result.partition("\n")[0]
+
+
+def _label(call):
+    name = call["tool"]
+    args = call["args"]
+    field = {"read_file": "path", "write_file": "path", "list_dir": "path",
+             "terminal": "command", "search_files": "pattern", "mcp_call": "tool",
+             "mcp_describe": "server"}.get(name)
+    detail = args.get(field, "") if field and isinstance(args, dict) else ""
+    return _fit_label(redact(f"{name}  {detail}".rstrip()), 180)
+
+
+class TurnActivity:
+    """Progress is based on calls the model actually issued, never predicted steps."""
+
+    def __init__(self, panel=None):
+        self.panel = panel
+        self.tasks = []
+        self.finished = []
+        self.round = 0
+        self.output = []
+        self.expanded = False
+
+    def begin_batch(self, calls):
+        self.tasks.extend(_label(call) for call in calls)
+        if len(calls) > 1:
+            width = _terminal_width()
+            cprint(f"  {theme.accent}TODO{C.RESET}  Tools · {len(self.finished)}/{len(self.tasks)}")
+            for label in self.tasks[len(self.finished):][:6]:
+                cprint(f"  {theme.muted}├─ □{C.RESET} {_fit_label(label, width - 9)}")
+            if len(calls) > 6:
+                cprint(f"  {theme.muted}└─ … {len(calls) - 6} more{C.RESET}")
+
+    def start(self):
+        number = len(self.finished) + 1
+        label = self.tasks[number - 1]
+        width = max(12, _terminal_width() - 4)
+        title = _fit_label(f"{number}/{len(self.tasks)}  {label}", width - 4)
+        cprint(f"  {theme.border}╭─ {theme.accent}{title}{C.RESET}", flush=True)
+
+    def finish(self, name, result, ms, ok, details=False):
+        self.finished.append(ok)
+        width = max(12, _terminal_width() - 6)
+        total = result.count("\n") + 1 if result else 0
+        preview = details or not ok or name in ("terminal", "search_files", "list_dir")
+        self.output = []
+        self.expanded = False
+        if preview and result:
+            limit = 20 if details else 6
+            rows = redact(result).rstrip("\n").rsplit("\n", 20)
+            self.output = [_fit_label(row, width) for row in rows[-20:]]
+            if total > limit:
+                cprint(f"  {theme.border}│ {theme.muted}… {total - limit} earlier lines · Ctrl+O cards{C.RESET}")
+            for row in self.output[-limit:]:
+                cprint(f"  {theme.border}│ {C.RESET}{row}")
+        mark = f"{theme.success}✓" if ok else f"{theme.error}✗"
+        unit = "line" if total == 1 else "lines"
+        cprint(f"  {theme.border}╰─ {mark}{C.RESET} {ms:.0f} ms · {total} {unit}")
+
+    def thinking(self, width, height):
+        reset = C.RESET if USE_COLOR else ""
+        rows = [f"  {theme.accent}Thinking…{reset}  {theme.muted}request {self.round}{reset}"]
+        if self.tasks:
+            done = len(self.finished)
+            rows.append(f"  {theme.accent}TODO{reset}  Tools · {done}/{len(self.tasks)}")
+            start = max(0, done - min(5, max(1, height // 5)))
+            for i in range(start, done):
+                mark = f"{theme.success}✓" if self.finished[i] else f"{theme.error}✗"
+                branch = "└─" if i == done - 1 else "├─"
+                rows.append(f"  {branch} {mark}{reset} {_fit_label(self.tasks[i], width - 9)}")
+            if self.output:
+                rows.append(f"  {theme.muted}Ctrl+O {'collapse' if self.expanded else 'expand'} output{reset}")
+                if self.expanded:
+                    count = max(1, height // 2 - len(rows))
+                    rows.extend("    " + _fit_label(row, width - 6) for row in self.output[-count:])
+        return "\n".join(rows)
 
 
 def render_cards(entries: List[Dict[str, Any]], selected: int, expanded: set,
