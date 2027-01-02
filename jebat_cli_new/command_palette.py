@@ -364,7 +364,7 @@ def prompt_with_autocomplete(
     queued_buffer: list | None = None,
     panel: SessionPanel | None = None,
     show_home: bool = False,
-    answer: str = "",
+    transcript=None,
     startup=None,
 ) -> str:
     """Read a line with inline suggestions for `/commands` and `@files`.
@@ -385,8 +385,8 @@ def prompt_with_autocomplete(
         from prompt_toolkit.completion import merge_completers, Completer, Completion
         from prompt_toolkit.filters import Condition, has_completions, is_done
         from prompt_toolkit.layout import ConditionalContainer, FormattedTextControl, HSplit, VSplit, Window
-        from prompt_toolkit.layout.containers import VerticalAlign
-        from prompt_toolkit.formatted_text import ANSI
+        from prompt_toolkit.layout.dimension import Dimension
+        from prompt_toolkit.formatted_text import ANSI, to_formatted_text
         from prompt_toolkit.styles import Style
         from prompt_toolkit.history import InMemoryHistory
         from prompt_toolkit.key_binding import KeyBindings
@@ -406,7 +406,7 @@ def prompt_with_autocomplete(
 
     def side_text():
         size = get_app().output.get_size()
-        return sidebar(side_width(), min(16, size.rows - 4), panel.mcp.status if panel.mcp else "")
+        return sidebar(side_width(), size.rows, panel.mcp.status if panel.mcp else "")
 
     @lru_cache(maxsize=1)
     def welcome(columns, rows, side, hidden, update, mcp):
@@ -418,32 +418,45 @@ def prompt_with_autocomplete(
         if rows >= 27 and width >= 64:
             tip = "Tip: Type /skill to filter skills or @ to pick a file."
             title += "\n\n" + tip.center(width - 1).rstrip()
-        return ANSI(f"{title}\n\n▎  " if title else "▎  ")
+        return title
 
-    reply = ANSI(f"{answer}\n\n{prompt}") if answer else prompt
-    composer = ANSI(f"{answer}\n\n▎  ") if answer else "▎  "
+    fullscreen = panel is not None and transcript is not None
+    offset = 0
 
-    def message():
+    @lru_cache(maxsize=1)
+    def history_rows(rows, skip):
+        return to_formatted_text(ANSI(transcript.tail(rows, skip)))
+
+    def body():
         app = get_app()
-        if app.is_done:
-            return reply
         size = app.output.get_size()
-        if busy_flag is not None:
-            from prompt_toolkit.formatted_text import to_formatted_text
-
+        width = size.columns - side_width()
+        height = max(1, size.rows - 4)
+        fragments = []
+        if fullscreen and show_home and not offset and not app.current_buffer.text.startswith("/"):
+            title = welcome(size.columns, size.rows, side_width(), panel and panel.hidden,
+                            startup and startup.update, startup and startup.mcp.summary())
+            spare = height - title.count("\n") - 1 - len(transcript.lines)
+            if title and spare >= 0:
+                fragments.extend(to_formatted_text(ANSI("\n" * (spare // 2) + title + "\n\n")))
+        if fullscreen:
+            fragments.extend(history_rows(height, offset))
+        if busy_flag is not None and not offset:
             activity = busy_flag["activity"]
-            text = activity.thinking(size.columns - side_width(), size.rows)
-            fragments = to_formatted_text(ANSI(text))
+            fragments.extend(to_formatted_text(ANSI("\n\n" + activity.thinking(width, size.rows))))
             preview = busy_flag.get("preview", "")
             if preview and not activity.expanded:
                 tail = preview.splitlines()[-min(6, max(1, size.rows // 3)):]
                 fragments.append(("", "\n" + "\n".join(tail)))
-            fragments.append(("", "\n\n▎  "))
-            return fragments
-        if show_home and not app.current_buffer.text.startswith("/"):
-            return welcome(size.columns, size.rows, side_width(), panel and panel.hidden,
-                           startup and startup.update, startup and startup.mcp.summary())
-        return composer
+        fragments.append(("[SetCursorPosition]", ""))
+        return fragments
+
+    def inline_message():
+        if get_app().is_done:
+            return prompt
+        if busy_flag is None:
+            return "▎  "
+        return body() + [("", "\n▎  ")]
 
     first = ("/skill", "/model", "/resume", "/provider", "/mcp", "/unskill", "/skills", "/help")
     ordered = sorted(entries, key=lambda row: first.index(row[0]) if row[0] in first else len(first))
@@ -543,6 +556,16 @@ def prompt_with_autocomplete(
                 queued_buffer.append(text)
             event.app.invalidate()
 
+    if fullscreen:
+        @bindings.add("pageup", filter=~has_completions)
+        @bindings.add("pagedown", filter=~has_completions)
+        def _scroll(event):
+            nonlocal offset
+            step = max(1, event.app.output.get_size().rows - 6)
+            delta = step if event.key_sequence[0].key == "pageup" else -step
+            offset = min(max(0, len(transcript.lines) - 1), max(0, offset + delta))
+            event.app.invalidate()
+
     if panel:
         @bindings.add("c-b")
         def _toggle_sidebar(event) -> None:
@@ -574,6 +597,8 @@ def prompt_with_autocomplete(
     def shortcuts():
         width = get_app().output.get_size().columns - side_width() - 1
         parts = ["Ctrl+P commands"]
+        if fullscreen and len(transcript.lines) > get_app().output.get_size().rows - 4:
+            parts.insert(0, f"PgDn live · {offset} lines up" if offset else "PgUp history")
         if panel:
             parts.append("Ctrl+B show panel" if panel.hidden else "Ctrl+B panel")
         if on_viewer:
@@ -600,21 +625,35 @@ def prompt_with_autocomplete(
         style=menu_style,
         key_bindings=bindings,
         placeholder=placeholder,
-        erase_when_done=busy_flag is not None,
+        erase_when_done=fullscreen or busy_flag is not None,
         refresh_interval=0.1 if busy_flag is not None else None,
     )
     layout = session.app.layout
     layout.current_window.style = lambda: "" if get_app().is_done else "class:composer"
     layout.current_window.dont_extend_height = ~has_completions
+    if fullscreen:
+        session.app.full_screen = session.app.renderer.full_screen = True
+
+        def input_height():
+            rows = get_app().output.get_size().rows
+            if has_completions():
+                return min(13, max(1, rows // 3))
+            return Dimension(min=1, max=max(1, min(6, rows // 3)))
+
+        layout.current_window.height = input_height
     if status_bar:
         status = Window(FormattedTextControl(lambda: "▎  " + status_bar()),
                         style="class:composer", height=1, wrap_lines=False)
         keys = Window(FormattedTextControl(shortcuts), height=1, wrap_lines=False)
-        layout.container = HSplit([
+        children = []
+        if fullscreen:
+            children.append(Window(FormattedTextControl(body, show_cursor=False), wrap_lines=True))
+        children.extend([
             layout.container,
-            ConditionalContainer(status, filter=~is_done),
+            ConditionalContainer(status, filter=~is_done & Condition(lambda: get_app().output.get_size().rows > 2)),
             ConditionalContainer(keys, filter=~is_done & Condition(lambda: get_app().output.get_size().rows >= 12)),
-        ], align=VerticalAlign.TOP)
+        ])
+        layout.container = HSplit(children)
     if panel:
         side = Window(FormattedTextControl(side_text), width=side_width, wrap_lines=False)
         layout.container = VSplit([
@@ -630,7 +669,7 @@ def prompt_with_autocomplete(
     if startup:
         startup.invalidate = startup.mcp.invalidate = session.app.invalidate
     try:
-        return session.prompt(message)
+        return session.prompt("▎  " if fullscreen else inline_message)
     finally:
         if startup:
             startup.invalidate = startup.mcp.invalidate = None

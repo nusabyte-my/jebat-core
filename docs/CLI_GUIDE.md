@@ -97,6 +97,10 @@ Use `--profile NAME` to isolate all of it under
 
 Start with `jebat repl` (or bare `jebat`).
 
+The default interactive console fills the terminal. The composer stays at the
+bottom as you resize it. Use **Page Up** and **Page Down** to review the last
+1,000 lines of output. `/banner compact` switches back to inline prompts.
+
 The right panel stays beside the prompt and replies. It shows loaded skills
 and MCP servers from `~/.jebat/config.yaml` (or `JEBAT_MCP_CONFIG`). The
 JEBAT server shows live startup status. Other servers are listed without

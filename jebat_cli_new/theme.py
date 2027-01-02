@@ -473,7 +473,7 @@ class SessionPanel:
             if len(names) > limit:
                 hint = " · /mcp" if title == "MCP servers" else " · /unskill"
                 lines.append(f"{rule}{theme.muted}+{len(names) - visible} more{hint}{reset}")
-        lines.append(rule)
+        lines.extend([rule] * max(1, height - len(lines) - 2))
         title, meter = self.context_rows(width - 4)
         color = theme.warning if self.context_limit and self.context_tokens * 5 >= self.context_limit * 4 else theme.accent
         lines.append(f"{rule}{theme.accent}{_fit_label(title, width - 4)}{reset}")

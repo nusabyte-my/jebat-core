@@ -14,8 +14,11 @@ bare NameError.
 from __future__ import annotations
 
 import os
+import re
 import sys
 import time
+from collections import deque
+from contextlib import redirect_stdout
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -2126,7 +2129,7 @@ class _TurnReader:
                     _all_commands(), prompt="  ❯ ",
                     status_bar=toolbar,
                     busy_flag=busy, queued_buffer=busy["queued"], panel=busy["panel"],
-                    arg_completers=busy["completions"],
+                    arg_completers=busy["completions"], transcript=busy["transcript"],
                 )
             except (EOFError, KeyboardInterrupt):
                 busy["interrupt"] = True
@@ -2149,6 +2152,43 @@ def _drain_queued(busy: dict, queued_prompt) -> Optional[str]:
     return queued_prompt
 
 
+class _Transcript:
+    """Mirror normal console output for the alternate screen, not terminal control traffic."""
+
+    def __init__(self, stream):
+        self.stream = stream
+        self.lines = deque(maxlen=1000)
+        self.partial = ""
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def write(self, text):
+        written = self.stream.write(text)
+        if not text or "\r" in text or "\x00" in text:
+            return written
+        parts = (self.partial + text).split("\n")
+        self.partial = parts.pop()[-8192:]
+        for line in parts:
+            self.lines.append(line[:8192])
+        return written
+
+    def reset(self, messages=()):
+        self.lines.clear()
+        self.partial = ""
+        for message in messages[-20:]:
+            self.lines.extend(f"  {message.role}  {message.content}".splitlines())
+
+    def tail(self, height, offset):
+        from itertools import islice
+
+        lines = list(islice(reversed(self.lines), offset, offset + height))
+        # Only replay SGR styles. In particular, never replay cursor movement
+        # or prompt_toolkit's zero-width escape delimiters from a tool result.
+        return re.sub(r"\x1b(?!\[[0-9;]*m)|[\x00-\x08\x0b-\x1a\x1c-\x1f\x7f-\x9f]",
+                      "", "\n".join(reversed(lines)))
+
+
 def repl(*args, **kwargs):
     """Keep the local MCP connection alive for this console only."""
     _bind()
@@ -2157,38 +2197,16 @@ def repl(*args, **kwargs):
     from jebat_cli_new.load_jebat import Startup
     from jebat_cli_new.mcp_bridge import ConsoleMCP
 
-    with ConsoleMCP() as mcp:
-        return _repl(*args, **kwargs, startup=Startup(mcp))
+    from prompt_toolkit.application.current import get_app_session
+
+    # Bind prompt_toolkit directly to the terminal before capturing console prints.
+    _ = get_app_session().output
+    transcript = _Transcript(sys.stdout)
+    with ConsoleMCP() as mcp, redirect_stdout(transcript):
+        return _repl(*args, **kwargs, startup=Startup(mcp), transcript=transcript)
 
 
-def _answer_for_prompt(text, panel):
-    """Keep a short tail beside the sidebar, committing older lines to scrollback."""
-    from prompt_toolkit.utils import get_cwidth
-    from jebat_cli_new.theme import USE_COLOR, _clean
-
-    size = os.get_terminal_size()
-    side = panel.width(size.columns, size.lines)
-    if not side:
-        _print_answer(text)
-        return ""
-    lines = []
-    _print_answer(text, emit=lines.append)
-    remaining = min(12, size.lines - 11)
-    start = len(lines)
-    width = size.columns - side - 1
-    while start:
-        cells = get_cwidth(_clean(lines[start - 1]))
-        remaining -= max(1, (cells + width - 1) // width)
-        if remaining < 0:
-            break
-        start -= 1
-    for i in range(start):
-        cprint(lines[i])
-    tail = "\n".join(lines[start:])
-    return tail if USE_COLOR else _clean(tail)
-
-
-def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=None):
+def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=None, transcript=None):
     """Interactive REPL, preserving an existing agent's conversation when supplied."""
     from jebat_cli_new import jebat as _j
 
@@ -2233,14 +2251,16 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
     # Status line state, carried between turns (see status_line.py).
     status_state = {"model": "", "mode": "", "cwd": str(Path.cwd()),
                     "tokens": 0, "ctx_max": 0, "cost_usd": 0.0}
+    if interactive:
+        transcript.reset(agent.messages)
     if dream_id:
         from jebat_cli_new import jobs
 
         status_state["dream_job"] = jobs.get(dream_id)
         cprint(f"  {C.DIM}Auto-Mimpi running in the background · /status{C.RESET}")
     busy = {"busy": False, "interrupt": False, "queued": []}
-    answer = ""
     if interactive:
+        busy["transcript"] = transcript
         from functools import cache
         from jebat_cli_new.theme import _fit_label
 
@@ -2322,13 +2342,12 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                     busy.update(panel=panel, completions=completions, status=status)
                     prompt = prompt_with_autocomplete(
                         commands, prompt=plain_prompt, panel=panel,
-                        show_home=not agent.messages, answer=answer, startup=startup,
+                        show_home=not agent.messages, transcript=transcript, startup=startup,
                         history=[m.content for m in agent.messages[-20:] if m.role == "user"],
                         on_viewer=lambda: _browse_cards(_j._TOOL_LOG),
                         status_bar=_toolbar,
                         arg_completers=completions,
                     ).strip()
-                    answer = ""
                 else:
                     from jebat_cli_new.status_line import print_status
 
@@ -2351,6 +2370,10 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
 
         if not prompt:
             continue
+        if interactive and busy["panel"]:
+            if not agent.messages:
+                transcript.reset()
+            cprint(f"  {C.CYAN}❯{C.RESET} {prompt}")
 
         # CQ-4: ! shell prefix — run inline, show output, inject into context
         if prompt.startswith("!"):
@@ -2397,7 +2420,12 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                 show_thinking=show_thinking, persist_session=persist_session,
                 checkpointer=_CHECKPOINTER, status_state=status_state, startup=startup,
             )
+            previous = agent.messages
             outcome = _dispatch_command(st)
+            if transcript and cmd == "/clear" and not agent.messages:
+                transcript.reset()
+            elif transcript and cmd in ("/resume", "/continue") and agent.messages is not previous:
+                transcript.reset(agent.messages)
             # Handlers may change session state; carry it back to the loop.
             show_thinking = st.show_thinking
             queued_prompt = st.queued_prompt
@@ -2480,9 +2508,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
         cost = estimate_cost(model_str, step.tokens)
         status_state.update(tokens=step.tokens, cost_usd=cost, ctx_max=_context_window(model_str))
         cprint()
-        if interactive and not queued_prompt and busy["panel"]:
-            answer = _answer_for_prompt(step.response.text, busy["panel"])
-        else:
-            _print_answer(step.response.text)
+        _print_answer(step.response.text)
+        if not interactive or queued_prompt or not busy["panel"]:
             bottom_bar(cfg.kind if cfg else "unknown", model_str, tokens=step.tokens,
                        tool_count=len(step.tool_actions), elapsed_s=elapsed, cost_usd=cost)
