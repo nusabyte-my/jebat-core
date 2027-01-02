@@ -10,7 +10,9 @@ _RULES = {
     'web-developer': r'frontend|responsive|css|react|vue|html|mobile dashboard',
     'database': r'sql|postgres(?:ql)?|sqlite|database|query plan|queries|schema migration',
     'cybersecurity': r'security review|hardening|review security|secure defaults',
-    'jebat-harness': r'jebat harness|pencak',
+    'jebat-harness': r'jebat harness|pencak|pencak harness|governed autonomy|evidence gate|audit trail',
+    'jebat-memory': r'auto[- ]?mimpi|self[- ]?learn|dream consolidation|memory system|forgetting curve|learning profile|knowledge base|consolidate memory',
+    'jebat-wiki': r'jebat wiki|wiki search|wiki lint|wiki page|project documentation|knowledge base|rag retrieval|full.text search',
 }
 
 
