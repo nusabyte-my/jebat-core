@@ -3,7 +3,7 @@
   <title>JEBAT news</title>
   <link>https://jebat.online/news/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Sat, 02 Jan 2027 04:09:15 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 10:08:23 +0000</lastBuildDate>
   <item>
     <title>[VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats</title>
     <link>https://jebat.online/news/news/virtual-event-know-your-attack-surface-getting-ahead-of-cybe.html</link>
@@ -13,19 +13,27 @@
     <description>A virtual event on cybersecurity was held to discuss attack surface awareness.</description>
   </item>
   <item>
+    <title>Why AI isn&#x27;t out to take over the world, according to a Google Deepmind researcher</title>
+    <link>https://jebat.online/news/ai/why-ai-isn-t-out-to-take-over-the-world-according-to-a-googl.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/why-ai-isn-t-out-to-take-over-the-world-according-to-a-googl.html</guid>
+    <category>AI</category>
+    <pubDate>Sat, 02 Jan 2027 09:46:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>No more trivial problems</title>
+    <link>https://jebat.online/news/ai/no-more-trivial-problems.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/no-more-trivial-problems.html</guid>
+    <category>AI</category>
+    <pubDate>Sat, 02 Jan 2027 09:01:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
     <title>New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction</title>
     <link>https://jebat.online/news/news/new-d0wnp0ur-exploit-kit-targets-ios-27-users-through-hacked.html</link>
     <guid isPermaLink="true">https://jebat.online/news/news/new-d0wnp0ur-exploit-kit-targets-ios-27-users-through-hacked.html</guid>
     <category>News</category>
     <pubDate>Sat, 02 Jan 2027 01:52:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>2026 in LLMs: The year of tools in a loop</title>
-    <link>https://jebat.online/news/ai/2026-in-llms-the-year-of-tools-in-a-loop.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/2026-in-llms-the-year-of-tools-in-a-loop.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 23:58:00 +0000</pubDate>
     <description></description>
   </item>
   <item>
@@ -45,14 +53,6 @@
     <description>Plaud announces a data breach where hackers may have accessed private recordings and transcriptions from voice recorder users.</description>
   </item>
   <item>
-    <title>Hackers had a busy holiday season as AI made cyberattacks cheaper and easier to automate</title>
-    <link>https://jebat.online/news/ai/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-ch.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/ai/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-ch.html</guid>
-    <category>AI</category>
-    <pubDate>Fri, 01 Jan 2027 17:12:00 +0000</pubDate>
-    <description>Dozens of cyberattacks hit businesses and government agencies over the holidays, with AI making attacks cheaper and easier.</description>
-  </item>
-  <item>
     <title>Anthropic says it ‘unintentionally’ sent chat and location data to a third party</title>
     <link>https://jebat.online/news/ai/anthropic-says-it-unintentionally-sent-chat-and-location-dat.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ai/anthropic-says-it-unintentionally-sent-chat-and-location-dat.html</guid>
@@ -67,14 +67,6 @@
     <category>AI</category>
     <pubDate>Fri, 01 Jan 2027 16:01:00 +0000</pubDate>
     <description>SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic.</description>
-  </item>
-  <item>
-    <title>Another site impersonating a legitimate software company to distribute malware</title>
-    <link>https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/another-site-impersonating-a-legitimate-software-company-to.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Fri, 01 Jan 2027 13:20:00 +0000</pubDate>
-    <description>A website has been identified as an impersonation scam, distributing malware under a legitimate software company&#x27;s name.</description>
   </item>
   <item>
     <title>AI-Powered Autonomous Pentesting in 2027: Why Proof of Exploit Beats Vulnerability Count</title>
@@ -165,14 +157,6 @@
     <description></description>
   </item>
   <item>
-    <title>SANS Wouldn&#x27;t Fire Me, So I Fired Myself</title>
-    <link>https://jebat.online/news/hands_on/sans-wouldn-t-fire-me-so-i-fired-myself.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/sans-wouldn-t-fire-me-so-i-fired-myself.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Thu, 31 Dec 2026 12:39:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
     <title>Big Bad Wolf’s Hidden Download</title>
     <link>https://jebat.online/news/tools/big-bad-wolf-s-hidden-download.html</link>
     <guid isPermaLink="true">https://jebat.online/news/tools/big-bad-wolf-s-hidden-download.html</guid>
@@ -213,14 +197,6 @@
     <description></description>
   </item>
   <item>
-    <title>People Remember how you Make them Feel</title>
-    <link>https://jebat.online/news/hands_on/people-remember-how-you-make-them-feel.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/people-remember-how-you-make-them-feel.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Wed, 30 Dec 2026 15:45:00 +0000</pubDate>
-    <description>The author decides to write sincerely about Dr. J instead of a harsh rant as initially planned.</description>
-  </item>
-  <item>
     <title>CryptoClipper (syncx)</title>
     <link>https://jebat.online/news/tools/cryptoclipper-syncx.html</link>
     <guid isPermaLink="true">https://jebat.online/news/tools/cryptoclipper-syncx.html</guid>
@@ -250,14 +226,6 @@
     <guid isPermaLink="true">https://jebat.online/news/ideas/meeting-the-moment-how-eff-defended-the-right-to-speak-out-o.html</guid>
     <category>Ideas</category>
     <pubDate>Tue, 29 Dec 2026 17:26:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary]</title>
-    <link>https://jebat.online/news/hands_on/scan-or-attack-51-toolshell-requests-hit-my-honeypot-guest-d.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/scan-or-attack-51-toolshell-requests-hit-my-honeypot-guest-d.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Tue, 29 Dec 2026 11:22:00 +0000</pubDate>
     <description></description>
   </item>
   <item>
@@ -309,19 +277,51 @@
     <description></description>
   </item>
   <item>
-    <title>Wireshark 5.0.1 Released</title>
-    <link>https://jebat.online/news/hands_on/wireshark-5-0-1-released.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-5-0-1-released.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Sun, 27 Dec 2026 09:37:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
     <title>Meeting the Moment: Reclaiming Control of Your Data</title>
     <link>https://jebat.online/news/ideas/meeting-the-moment-reclaiming-control-of-your-data.html</link>
     <guid isPermaLink="true">https://jebat.online/news/ideas/meeting-the-moment-reclaiming-control-of-your-data.html</guid>
     <category>Ideas</category>
     <pubDate>Sat, 26 Dec 2026 13:46:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Meeting the Moment: A Global Fight for a Free Internet</title>
+    <link>https://jebat.online/news/ideas/meeting-the-moment-a-global-fight-for-a-free-internet.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/meeting-the-moment-a-global-fight-for-a-free-internet.html</guid>
+    <category>Ideas</category>
+    <pubDate>Fri, 25 Dec 2026 17:01:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Meeting the Moment: Standing Up to Online Intimidation</title>
+    <link>https://jebat.online/news/ideas/meeting-the-moment-standing-up-to-online-intimidation.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/meeting-the-moment-standing-up-to-online-intimidation.html</guid>
+    <category>Ideas</category>
+    <pubDate>Thu, 24 Dec 2026 17:16:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Fake Muse apps kicked out of App Store over Facebook hijacking scheme</title>
+    <link>https://jebat.online/news/ideas/fake-muse-apps-kicked-out-of-app-store-over-facebook-hijacki.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ideas/fake-muse-apps-kicked-out-of-app-store-over-facebook-hijacki.html</guid>
+    <category>Ideas</category>
+    <pubDate>Thu, 24 Dec 2026 08:58:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>2026 Wrapped: Unit 42 Insights Edition</title>
+    <link>https://jebat.online/news/tools/2026-wrapped-unit-42-insights-edition.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/tools/2026-wrapped-unit-42-insights-edition.html</guid>
+    <category>Tools</category>
+    <pubDate>Wed, 23 Dec 2026 23:00:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Meet the new tech laws of 2027</title>
+    <link>https://jebat.online/news/ai/meet-the-new-tech-laws-of-2027.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/ai/meet-the-new-tech-laws-of-2027.html</guid>
+    <category>AI</category>
+    <pubDate>Wed, 23 Dec 2026 22:19:00 +0000</pubDate>
     <description></description>
   </item>
 </channel></rss>
