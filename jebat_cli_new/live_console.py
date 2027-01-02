@@ -108,8 +108,10 @@ class LiveConsole:
         self.foreground = []
         self.agent_tasks = set()
         self.last_prompt = ''
-        self.focus = False
-        self.rounds = 40
+        self.focus = self.sidebar_hidden = False
+        self.autofold = True
+        self.rounds = 120
+        self.card_mode = 'preview'
         self.handoff = ''
         self.paused_task = ''
         self.retry = self.failure = ''
@@ -122,7 +124,24 @@ class LiveConsole:
             except (OSError, UnicodeError) as exc:
                 cprint(f'  Could not load pinned instructions: {exc}')
         self.recalled = 0
-        self.motion = os.environ.get('JEBAT_REDUCED_MOTION') != '1'
+        self.display_file = self.workspace.home / 'display.json'
+        self.motion = True
+        if self.display_file.is_file() and not self.display_file.is_symlink():
+            try:
+                prefs = json.loads(self.display_file.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                prefs = None
+            if isinstance(prefs, dict):
+                for key in ('focus', 'motion', 'sidebar_hidden', 'autofold'):
+                    if type(prefs.get(key)) is bool:
+                        setattr(self, key, prefs[key])
+                if prefs.get('card_mode') in ('compact', 'preview', 'full'):
+                    self.card_mode = prefs['card_mode']
+                if type(prefs.get('rounds')) is int and 1 <= prefs['rounds'] <= 500:
+                    self.rounds = prefs['rounds']
+        self.reduced_motion = os.environ.get('JEBAT_REDUCED_MOTION') == '1'
+        if self.reduced_motion:
+            self.motion = False
         self.settings = cli._JEBAT_HOME / 'onboarding.json'
         if self.settings.is_file():
             try:
@@ -135,6 +154,22 @@ class LiveConsole:
                 if saved.get('swarm') in ('on', 'off', 'ask'):
                     self.team.mode = saved['swarm']
         self.refresh()
+
+    def save_display(self):
+        from jebat_cli_new.workspace import atomic_file
+        keys = ('focus', 'sidebar_hidden', 'card_mode', 'rounds', 'autofold', 'motion')
+        prefs = {key: getattr(self, key) for key in keys}
+        try:
+            if self.reduced_motion:
+                prefs.pop('motion')
+                if self.display_file.is_file() and not self.display_file.is_symlink():
+                    saved = json.loads(self.display_file.read_text(encoding='utf-8'))
+                    if isinstance(saved, dict) and type(saved.get('motion')) is bool:
+                        prefs['motion'] = saved['motion']
+            atomic_file(self.display_file, json.dumps(prefs).encode())
+        except (OSError, ValueError):
+            return 'Could not save preferences. Changes apply to this session only.'
+        return ''
 
     def attach(self, agent, manager, persist):
         from jebat_cli_new.chat_agents import ChatAgents

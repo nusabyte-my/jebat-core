@@ -105,6 +105,11 @@ def test_thread_rollback_reports_no_checkpoints_explicitly(client, tmp_path):
     repo.mkdir()
     _git(repo, "init", "-q")
     thread = client.post("/webui/api/conversations", json={"user_id": "webui", "cwd": str(repo)}).json()
+    from jebat_cli_new import jebat as cli
+    import os
+    cli._JEBAT_HOME = tmp_path / ".jebat"
+    cli._JEBAT_HOME.mkdir(parents=True)
+    os.environ["JEBAT_HOME"] = str(cli._JEBAT_HOME)
     result = client.post(f"/webui/api/threads/{thread['id']}/rollback", json={})
     assert result.status_code == 400
     assert "no_checkpoints" in result.json()["detail"]

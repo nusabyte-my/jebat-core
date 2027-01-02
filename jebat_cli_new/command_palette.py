@@ -460,6 +460,7 @@ def prompt_with_autocomplete(
 
     live = panel.live if panel else None
     from jebat_cli_new.inspectors import Inspector
+    from jebat_cli_new.work_display import ActionRow
     from jebat_cli_new.chat_render import linked_row
     inspector = Inspector(live, panel, entries, busy_flag is not None) if live else None
     composer = live.composer if live else None
@@ -553,9 +554,9 @@ def prompt_with_autocomplete(
         width, height = view_size()
         old = history_rows(width)
         y = max(0, index - max(0, len(old) - height - offset))
-        if getattr(card, "has_more", False):
+        if hasattr(card, 'preview'):
             card.preview = False
-        else:
+        if not getattr(card, 'has_more', False):
             card.expanded = not card.expanded
         history_rows.cache_clear()
         size = len(history_rows(width))
@@ -571,6 +572,41 @@ def prompt_with_autocomplete(
                 disclose(card, index)
             return None
         return click
+
+    def card_action(target):
+        def handle(event):
+            nonlocal notice
+            if event.event_type != MouseEventType.MOUSE_UP or event.button != MouseButton.LEFT:
+                return
+            op, *args = target
+            if op == 'source':
+                open_view('sources', args[0])
+                return
+            if busy_flag is not None:
+                notice = 'Review edits when the current turn finishes.'
+                get_app().invalidate()
+                return
+            item, change, span = args
+            pending = transcript.pending_hunk
+            transcript.pending_hunk = None
+            if op == 'inspect':
+                open_view('git', (change, span))
+                return
+            if op == 'reject':
+                transcript.pending_hunk = (item, change, span)
+            elif op == 'keep' or (op == 'restore' and pending == (item, change, span)):
+                from weakref import ref
+                try:
+                    notice = live.workspace.review_hunk(change, span, reject=op == 'restore')
+                    item.change_ref = ref(live.workspace.changes[change.path])
+                    item.narration = notice.partition('. Backup:')[0] + ' · original diff'
+                    live.workspace.git = live.workspace.git_files()
+                except (ValueError, OSError) as error:
+                    from jebat_cli_new.workspace import safe_text
+                    notice = safe_text(error)
+            history_rows.cache_clear()
+            get_app().invalidate()
+        return handle
 
     class TranscriptControl(FormattedTextControl):
         def mouse_handler(self, event):
@@ -612,6 +648,9 @@ def prompt_with_autocomplete(
                 if card:
                     handler = toggle(card, index)
                     fragments.extend((style, text, handler) for style, text in row)
+                elif inspector and isinstance(row, ActionRow):
+                    for i, fragment in enumerate(row):
+                        fragments.append((*fragment, card_action(row.actions[i])) if i in row.actions else fragment)
                 elif inspector:
                     fragments.extend(linked_row(row, lambda ref: open_mouse("file", ref), links))
                 else:
@@ -632,7 +671,7 @@ def prompt_with_autocomplete(
         if live and not offset and not app.current_buffer.text.startswith("/"):
             if task_rows and size.rows >= 14:
                 fragments.append(("class:action bold", "\n\n  TODO"))
-                fragments.append(("bold", "\n  ├─ " + task_rows[0].removeprefix("TODO · ")))
+                fragments.append(("bold", "\n  ├─ " + task_rows[0].removeprefix("TODO · ") + f' · {len(live.pending)} remaining'))
                 for row in task_rows[1:]:
                     mark = row.split()[1]
                     style = {"●": "class:action bold", "✓": "class:success strike",
@@ -902,7 +941,11 @@ def prompt_with_autocomplete(
     if panel:
         @bindings.add("c-b")
         def _toggle_sidebar(event) -> None:
+            nonlocal notice
             panel.hidden = not panel.hidden
+            if live:
+                live.sidebar_hidden = panel.hidden
+                notice = live.save_display()
             event.app.invalidate()
 
     def switch_agent():
@@ -1032,6 +1075,7 @@ def prompt_with_autocomplete(
             bind_view(kind, key)
         for key, kind in (("q", "queue"), ("d", "git"), ("t", "tasks"),
                           ("a", "agents"), ("s", "skills"), ("m", "mcp"), ("l", "timeline"),
+                          ("u", "sources"),
                           ("w", "pulse"), ("i", "model"), ("r", "memory"), ("p", "phases")):
             bind_view(kind, "escape", key)
 

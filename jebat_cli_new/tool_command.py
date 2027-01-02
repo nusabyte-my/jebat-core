@@ -65,6 +65,7 @@ def run_tool_command(tokens: Sequence[str]) -> int:
         from jebat_cli_new.tool_cards import record_work, tool_failed
         ok = not tool_failed(name, result)
         edit = workspace.observe(name, arguments, result, ok, snapshot) if workspace else None
-        if not record_work(name, arguments, edit or result, started, ok):
+        change = workspace.changes.get(snapshot[0]) if edit and snapshot else None
+        if not record_work(name, arguments, edit or result, started, ok, change=change):
             print(result)
     return 0

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List
 
 from jebat.repl.redact import redact
+from jebat_cli_new.work_display import ActionRow, FRAMES, TestProgress, describe, first_change, phase, sources
 from jebat_cli_new.theme import C, USE_COLOR, _fit_label, _terminal_width, cprint, theme
 
 
@@ -121,6 +122,12 @@ class ToolCard:
     source: str = ""
     preview: bool = False
     has_more: bool = False
+    citations: tuple = ()
+    change_ref: Any = None
+    line: int | None = None
+    narration: str = ''
+    batch: str = ''
+    tests: str = ''
 
     def header(self, width):
         count = self.output.count("\n") + 1 if self.output else 0
@@ -145,6 +152,8 @@ class ToolCard:
             title = "Git " + git[1] if git else ("Run tests" if is_check(self.source) else "Shell")
         elif self.expanded and self.name == "execute_code":
             title = "Python"
+        if self.line:
+            title += f':{self.line}'
         label = _fit_label(title, max(1, width - len(suffix) - 12))
         if self.expanded and width >= 24:
             from prompt_toolkit.utils import get_cwidth
@@ -187,17 +196,35 @@ def _display_result(name, result):
     return result
 
 
-def work_card(name, label, result, ms, ok, source="", *, mode="preview"):
+def work_card(name, label, result, ms, ok, source="", *, mode="preview", change=None):
     text = display_text(_display_result(name, result)).rstrip("\n")
     if len(source) > 65536:
         source = source[:65536] + "\n… source truncated"
     if len(text) > 65536:
         text = text[:49152] + "\n… middle omitted · display limit 64 KiB\n" + text[-16384:]
     preview = ok and mode == "preview" and (name in _WORK or name.startswith("git_"))
-    return ToolCard(label, text, ms, ok, preview or mode == "full" or not ok, name, source, preview)
+    card = ToolCard(label, text, ms, ok, preview or mode == "full" or not ok, name, source, preview)
+    card.narration = describe(name, source, label)
+    if ok and name in _WEB:
+        card.citations = tuple(sources(_payload(result)))
+    if change is not None:
+        from weakref import ref
+        card.change_ref = ref(change)
+    if name in _EDITS:
+        card.line = first_change(text)
+    elif name in ('read_file', 'file_read'):
+        match = re.match(r'\s*(\d+)\s*\|', text)
+        if match:
+            card.line = int(match[1])
+    if name in _SHELL and phase(name, source) == 'Testing':
+        tests = TestProgress()
+        for line in text.splitlines():
+            tests.feed(line)
+        card.tests = tests.summary()
+    return card
 
 
-def record_work(name, args, result, started, ok):
+def record_work(name, args, result, started, ok, *, change=None):
     """Direct REPL commands have no model turn to publish their results."""
     from jebat_cli_new.session_screen import current_screen
 
@@ -209,8 +236,11 @@ def record_work(name, args, result, started, ok):
     label = _label({"tool": name, "args": args})
     source = args.get("code") or args.get("command") or ""
     card = work_card(name, label, result, (time.monotonic() - started) * 1000, ok,
-                     display_text(source), mode=jebat._CARD_MODE)
-    screen.reader.busy["transcript"].add_card(card)
+                     display_text(source), mode=jebat._CARD_MODE, change=change)
+    transcript = screen.reader.busy["transcript"]
+    transcript.add_card(card)
+    if transcript.live:
+        transcript.live.workspace.record('Command', f'{card.label} · {"ok" if ok else "failed"} · {card.ms:.0f} ms\n{card.output[:3200]}')
     return True
 
 
@@ -259,7 +289,10 @@ def _output_rows(card, text):
             else:
                 yield [("class:placeholder", gutter), *_source_tokens(line[1:])]
         elif card.name in ("read_file", "file_read") and len(line) < 1000:
-            yield list(_source_tokens(line))
+            if card.line and line.lstrip().startswith((f'{card.line} |', f'{card.line}|')):
+                yield [('class:action bold', '▶ '), *_source_tokens(line)]
+            else:
+                yield list(_source_tokens(line))
         elif git_diff and line.startswith(("+", "-")):
             yield [("class:success" if line[0] == "+" else "class:failed", line)]
         elif card.name in _WEB and line.startswith(("https://", "http://")):
@@ -295,6 +328,8 @@ def detail_rows(card, width):
             for line in wrapped:
                 yield box(line)
 
+    if card.tests and card.name not in _SHELL:
+        yield box([('class:literal bold', _fit_label(card.tests, inner))])
     if card.source:
         yield from section((_source_tokens(line) for line in card.source.splitlines()), 5)
     heading = "Changes" if card.output.startswith("--- before\n") else "Output"
@@ -303,7 +338,17 @@ def detail_rows(card, width):
     if card.name == "find_code":
         heading = "Matches"
     yield [(border, f"  ├─ {heading} " + "─" * max(0, width - 7 - len(heading)) + "┤")]
-    if card.output:
+    if card.citations:
+        for i, (number, source) in enumerate(card.citations):
+            if card.preview and i == 3:
+                card.has_more = True
+                yield box([(border, _fit_label('… more sources · Alt+U', inner))])
+                break
+            for label, style in ((f'[{number}] {source.title}', 'class:action bold'), (source.url, 'class:action underline')):
+                yield ActionRow(box([(style, _fit_label(label, inner))]), {1: ('source', number)})
+            if source.excerpt:
+                yield box([('', _fit_label(source.excerpt, inner))])
+    if card.output and (not card.citations or not card.preview or card.name not in ('web_search', 'search_web')):
         if card.preview and card.name in _SHELL and card.output.count("\n") >= 9:
             tail = card.output.rsplit("\n", 6)[-6:]
             card.has_more = True
@@ -311,7 +356,7 @@ def detail_rows(card, width):
             yield from section(_output_rows(card, "\n".join(tail)), 9)
         else:
             yield from section(_output_rows(card, card.output), 9)
-    else:
+    elif not card.citations:
         yield box([(border, _fit_label("No output", inner))])
     yield [(border, "  ╰" + "─" * max(0, width - 4) + "╯")]
 
@@ -328,6 +373,10 @@ class TurnActivity:
         self.running = False
         self.recalled = 0
         self.tasks = []
+        self.names = []
+        self.batches = {}
+        self.tests = None
+        self.location = ''
         self.finished = []
         self.round = 0
         self.round_budget = 0
@@ -336,6 +385,11 @@ class TurnActivity:
         self.source = ""
 
     def begin_batch(self, calls):
+        edits = [i for i, call in enumerate(calls) if call['tool'] in _EDITS]
+        if len(edits) > 1:
+            for pos, index in enumerate(edits):
+                self.batches[len(self.tasks) + index] = f'Edit {pos + 1}/{len(edits)}'
+        self.names.extend(call['tool'] for call in calls)
         self.tasks.extend(_label(call) for call in calls)
         if len(calls) > 1 and not self.panel:
             width = _terminal_width()
@@ -349,17 +403,14 @@ class TurnActivity:
     def operation(self):
         if not self.running or len(self.finished) >= len(self.tasks):
             return "Thinking…"
-        label = self.tasks[len(self.finished)]
-        name = label.partition(" ")[0]
-        if name in _SHELL and re.match(r"^\s*git\s+(commit|push)\b", self.source):
-            return "Committing" if self.source.strip().split()[1] == "commit" else "Pushing"
-        if name in _SHELL and re.search(r"\b(test|pytest|jest|vitest|unittest|check|spec)\b", label):
-            return "Testing"
-        return {"read_file": "Reading", "list_dir": "Listing", "search_files": "Searching",
-                "write_file": "Editing", "patch": "Editing", "file_patch": "Editing",
-                "terminal": "Running command", "shell_exec": "Running command", "Find:": "Searching",
-                "Research:": "Researching", "Extract:": "Reading page", "Git": "Git",
-                "Edit:": "Editing"}.get(name, "Working")
+        return phase(self.names[len(self.finished)], self.source)
+
+    def stream_line(self, line):
+        line = display_text(line.rstrip())
+        if self.tests is not None:
+            self.tests.feed(line)
+        self.output = [*self.output[-11:], line[:160]]
+        self.last_activity = time.monotonic()
 
     def start(self, args=None):
         self.running = True
@@ -371,6 +422,14 @@ class TurnActivity:
                 source = args.get("message")
             if isinstance(source, str):
                 self.source = display_text(source)
+        self.location = ''
+        if isinstance(args, dict) and self.operation in ('Reading', 'Editing'):
+            path = args.get('path') or args.get('filename')
+            if path:
+                self.location = display_text(path)
+                if self.operation == 'Reading' and type(args.get('offset', 1)) is int:
+                    self.location += f":{max(1, args.get('offset', 1))}"
+        self.tests = TestProgress() if self.operation == 'Testing' else None
         self.output = []
         self.expanded = False
         if self.transcript is not None:
@@ -409,7 +468,7 @@ class TurnActivity:
         rows.append((accent, "\n  ╰─" + extra + "─" * max(0, width - 6 - len(extra)) + "╯"))
         return rows
 
-    def finish(self, name, result, ms, ok, details=False):
+    def finish(self, name, result, ms, ok, details=False, *, change=None):
         self.finished.append(ok)
         self.last_activity = time.monotonic()
         self.running = False
@@ -417,7 +476,8 @@ class TurnActivity:
             from jebat_cli_new import jebat
             source = self.source if name in _SHELL or name == "execute_code" else ""
             card = work_card(name, self.tasks[len(self.finished)-1], result, ms, ok, source,
-                             mode="full" if details else jebat._CARD_MODE)
+                             mode="full" if details else jebat._CARD_MODE, change=change)
+            card.batch = self.batches.get(len(self.finished)-1, '')
             self.output = card.output.rsplit("\n", 20)[-20:] if card.output else []
             self.expanded = False
             self.transcript.add_card(card)
@@ -442,7 +502,9 @@ class TurnActivity:
     def short_status(self):
         done, total = len(self.finished), len(self.tasks)
         if self.running and done < total:
-            yield self.tasks[done]
+            yield self.location or self.tasks[done]
+            if self.tests and (summary := self.tests.summary()):
+                yield summary
         else:
             yield f"Thinking · request {self.round}"
         if total:
@@ -453,10 +515,14 @@ class TurnActivity:
     def indicator(self, width):
         reset = C.RESET if USE_COLOR else ""
         elapsed = time.monotonic() - self.started
-        spin = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[int(elapsed * 8) % 10] if self.motion else "●"
         phase = self.operation
+        frames = FRAMES.get(phase, '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏')
+        spin = frames[int(elapsed * 8) % len(frames)] if self.motion else '●'
+        if self.running and self.location:
+            phase += ' · ' + _fit_label(self.location, max(8, width - 72))
         if self.running and phase != "Working":
             phase = "Working · " + phase
+        phase = _fit_label(phase, max(8, width - 8))
         budget = f"/{self.round_budget}" if self.round_budget else ""
         idle = int(time.monotonic() - self.last_activity)
         status = f"{elapsed:.1f}s · request {self.round}{budget}" if width >= 56 else f"{elapsed:.0f}s"
@@ -471,6 +537,12 @@ class TurnActivity:
             fill = done * 10 // total
             bar = "━" * fill + "─" * (10 - fill)
             rows.append(f"  {theme.accent}Tools · {done}/{total}{reset}  {bar}")
+            if self.running and self.tests and (summary := self.tests.summary()):
+                rows.append(f'  {theme.accent}Tests{reset}  ' + _fit_label(summary, width - 10))
+            if self.running and self.transcript is not None:
+                reason = describe(self.names[done], self.source, self.tasks[done])
+                if reason:
+                    rows.append('  ' + _fit_label(reason, width - 4))
             if focus:
                 if self.running and done < total:
                     rows.append("  └─ " + _fit_label(self.tasks[done], width - 6))
@@ -494,6 +566,30 @@ class TurnActivity:
                 if self.expanded:
                     count = max(1, height // 2 - len(rows))
                     rows.extend("    " + _fit_label(row, width - 6) for row in self.output[-count:])
+        # Todo / swarm display
+        live = None
+        if self.transcript is not None and hasattr(self.transcript, 'live'):
+            live = self.transcript.live
+        if live and live.pending:
+            rows.append(f"  {theme.accent}TODO · {len(live.pending)} open{reset}")
+            for task_row in live.task_rows[:4]:
+                rows.append(f"  {theme.muted}├─ {task_row}{reset}")
+            if len(live.pending) > 4:
+                rows.append(f"  {theme.muted}└─ … {len(live.pending) - 4} more · /todo{reset}")
+        if live:
+            run = swarm.current()
+            if run and run.tasks:
+                active = [t for t in run.tasks if t.state() == 'running']
+                waiting = [t for t in run.tasks if t.state() == 'waiting']
+                if active or waiting:
+                    rows.append(f"  {theme.accent}Swarm · {len(run.tasks)} tasks ({len(active)} running){reset}")
+                    for task in active[:3]:
+                        rows.append(f"  {theme.success}├─ ● {task.id} · {_fit_label(task.prompt[:60], width - 16)}{reset}")
+                    for task in waiting[:2]:
+                        rows.append(f"  {theme.accent}├─ □ {task.id} · {_fit_label(task.prompt[:60], width - 16)}{reset}")
+                    remaining = len(run.tasks) - len(active[:3]) - len(waiting[:2])
+                    if remaining > 0:
+                        rows.append(f"  {theme.muted}└─ … {remaining} more · /swarm status{reset}")
         return "\n".join(rows)
 
 

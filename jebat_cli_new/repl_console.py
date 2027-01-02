@@ -962,31 +962,17 @@ def _cmd_agentdb(st: "ReplState") -> str | None:
 
 
 def _cmd_commit(st: "ReplState") -> str | None:
-    """/commit"""
-    if not st.arg:
-        cprint(f"  {C.DIM}Usage: /commit <message>{C.RESET}")
-    else:
-        import subprocess
-        from jebat_cli_new.tool_cards import record_work
-        start = time.monotonic()
-        args = {"message": st.arg}
+    from jebat_cli_new.commit_review import commit_staged
+    from jebat_cli_new.session_screen import current_screen
+    from jebat_cli_new.workspace import safe_text
 
-        def commit_changes():
-            staged = subprocess.run(["git", "add", "-A"], capture_output=True, text=True)
-            return staged if staged.returncode else subprocess.run(
-                ["git", "commit", "-m", st.arg], capture_output=True, text=True
-            )
-
-        try:
-            live = st.status_state.get("live")
-            result = live.reader.run_command("git_commit", args, commit_changes) if live else commit_changes()
-            output, ok = result.stdout + result.stderr, result.returncode == 0
-        except OSError as exc:
-            output, ok = f"Commit failed: {exc}", False
-        if not record_work("git_commit", args, output, start, ok):
-            panel("Git Commit", output)
-
-    return None
+    screen = current_screen.get()
+    if not screen or not screen.active or not screen.reader:
+        cprint('  Open the fullscreen console with /banner auto to review staged files.')
+        return
+    ok, message = commit_staged(screen, st.arg)
+    if not ok:
+        cprint('  ' + safe_text(message))
 
 
 def _cmd_live(st: "ReplState"):
@@ -995,7 +981,7 @@ def _cmd_live(st: "ReplState"):
         cprint("  Open an interactive JEBAT session to use this command.")
         return
     mode = st.arg.strip().lower()
-    views = {"/timeline": "timeline", "/changes": "git", "/pulse": "pulse", "/mimpi-recall": "memory",
+    views = {"/timeline": "timeline", "/sources": "sources", "/changes": "git", "/pulse": "pulse", "/mimpi-recall": "memory",
              "/pendekar": "agents", "/pencak-live": "phases", "/search": "search", "/review": "git",
              "/shortcuts": "shortcuts", "/rewind": "rewind", "/favorites": "favorites", "/queue": "queue"}
     if st.cmd in views:
@@ -1020,6 +1006,14 @@ def _cmd_live(st: "ReplState"):
             return
         live.focus = mode == "on" if mode else not live.focus
         cprint("  Focus on · /focus off restores tool history" if live.focus else "  Focus off")
+        if warning := live.save_display():
+            cprint(warning)
+    elif st.cmd == "/autofold":
+        if mode in ("on", "off"):
+            live.autofold = mode == "on"
+            if warning := live.save_display():
+                cprint(warning)
+        cprint(f"  Auto-fold: {'on' if live.autofold else 'off'} · /autofold on|off")
     elif st.cmd == "/pin":
         try:
             cprint("  " + live.pin(st.arg))
@@ -1036,10 +1030,12 @@ def _cmd_live(st: "ReplState"):
             cprint("  No failed turn to retry.")
     elif st.cmd == "/rounds":
         if mode:
-            if not mode.isdecimal() or len(mode) > 3 or not 1 <= int(mode) <= 200:
-                cprint("  Use /rounds 1–200.")
+            if not mode.isdecimal() or len(mode) > 3 or not 1 <= int(mode) <= 500:
+                cprint("  Use /rounds 1–500.")
                 return
             live.rounds = int(mode)
+            if warning := live.save_display():
+                cprint(warning)
         unit = "round" if live.rounds == 1 else "rounds"
         cprint(f"  Tool budget: {live.rounds} {unit} per turn · /more resumes a pause")
     elif st.cmd == "/more":
@@ -1080,8 +1076,13 @@ def _cmd_live(st: "ReplState"):
                 live.skills.release(st.agent)
         cprint(f"  Auto Skill: {live.skills.mode} · /autoskill on|ask|off · /skill why")
     elif st.cmd == "/motion":
+        if live.reduced_motion:
+            cprint("  Motion off · JEBAT_REDUCED_MOTION=1")
+            return
         if mode in ("on", "off"):
             live.motion = mode == "on"
+            if warning := live.save_display():
+                cprint(warning)
         cprint("  Motion: " + ("on" if live.motion else "off") + " · /motion on|off")
     elif st.cmd == "/todo":
         cprint(live.todo(st.arg))
@@ -2019,6 +2020,10 @@ def _cmd_details(st: "ReplState") -> str | None:
         cprint("  Usage: /details preview | full | compact")
         return
     _j._CARD_MODE = mode
+    if live := st.status_state.get("live"):
+        live.card_mode = mode
+        if warning := live.save_display():
+            cprint(warning)
     cprint(f"  New tool cards: {C.CYAN}{mode}{C.RESET}")
 
     return None
@@ -2210,6 +2215,8 @@ _DISPATCH = {
     '/agentdb': _cmd_agentdb,
     '/autoskill': _cmd_live,
     '/timeline': _cmd_live,
+    '/sources': _cmd_live,
+    '/autofold': _cmd_live,
     '/review': _cmd_live,
     '/shortcuts': _cmd_live,
     '/queue': _cmd_live,
@@ -2443,6 +2450,8 @@ def _arg_completers(registry) -> dict:
         "/swarm": lambda: ["board", "results", "stop"],
         "/todo": lambda: ["add", "start", "done", "reopen"],
         "/motion": lambda: ["off", "on"],
+        "/autofold": lambda: ["on", "off"],
+        "/rounds": lambda: ["60", "120", "200", "500"],
         "/secret": lambda: ["set", "list", "show", "delete"],
         "/name": lambda: ["--clear"],
         "/pin": lambda: ["--remove", "--clear"],
@@ -2483,7 +2492,8 @@ class _TurnReader:
         activity = self.busy.get("activity")
         direct = not (activity and activity.running)
         if direct:
-            activity = TurnActivity(self.busy["panel"], transcript=self.busy["transcript"])
+            panel = self.busy["panel"]
+            activity = TurnActivity(panel, panel.live.motion if panel and panel.live else False, self.busy["transcript"])
             activity.begin_batch([{"tool": name, "args": arguments}])
             activity.start(arguments)
             self.busy.update(activity=activity, interrupt=False)
@@ -2556,6 +2566,9 @@ class _Transcript:
         self.stream = stream
         self.screen = screen
         self.lines = deque(maxlen=1000)
+        self.live = None
+        self.source_number = 0
+        self.pending_hunk = None
         self.partial = ""
         self.paused = None
         self.unread = False
@@ -2564,6 +2577,17 @@ class _Transcript:
         from jebat_cli_new.tool_cards import ToolCard, ToolGroup
         if self.paused is not None:
             self.unread = True
+        if card.citations:
+            card.citations = tuple(enumerate(card.citations, self.source_number + 1))
+            self.source_number += len(card.citations)
+        if card.preview and self.live and self.live.autofold and self.paused is None:
+            recent = 0
+            for previous in reversed(self.lines):
+                if isinstance(previous, ToolCard) and previous.preview and previous.expanded:
+                    recent += 1
+                    if recent >= 4:
+                        previous.expanded = previous.preview = previous.has_more = False
+                        break
         last = self.lines[-1] if self.lines else None
         if not card.expanded and isinstance(last, (ToolCard, ToolGroup)) and not last.expanded and last.name == card.name:
             if isinstance(last, ToolGroup) and len(last.cards) < 50:
@@ -2600,6 +2624,7 @@ class _Transcript:
 
     def reset(self, messages=()):
         self.lines.clear()
+        self.pending_hunk = None
         self.paused = None
         self.unread = False
         self.partial = ""
@@ -2612,6 +2637,40 @@ class _Transcript:
                 self.lines.append(speaker(message.role, user_name))
                 text = clean_reply(message.content) if message.role == "assistant" else message.content
                 self.lines.extend(text.splitlines())
+
+    def research(self):
+        from jebat_cli_new.tool_cards import ToolCard, ToolGroup
+        for entry in reversed(self.lines):
+            if isinstance(entry, ToolGroup):
+                for card in reversed(entry.cards):
+                    yield from card.citations
+            elif isinstance(entry, ToolCard):
+                yield from entry.citations
+
+    def review_rows(self, item, width):
+        from jebat_cli_new.work_display import ActionRow
+        from jebat_cli_new.theme import _fit_label
+        change = item.change_ref()
+        if not change or change.accepted or self.live.workspace.changes.get(change.path) is not change:
+            return
+        for index, (span, _) in enumerate(change.hunks()):
+            if item.preview and index == 3:
+                item.has_more = True
+                yield [('class:placeholder', _fit_label('  … click header for more hunks', width))]
+                break
+            target = (item, change, span)
+            pending = self.pending_hunk == target
+            label = f'  Hunk {index+1} · L{span[2]+1}'
+            if width < 46:
+                label = f' L{span[2]+1}'
+            options = [('cancel', 'Cancel'), ('restore', 'Confirm reject')] if pending else [('keep', 'Keep'), ('reject', 'Reject')]
+            row = [('class:action underline', label)]
+            actions = {0: ('inspect', *target)}
+            for op, text in options:
+                actions[len(row)] = (op, *target)
+                style = 'class:success' if op in ('keep', 'cancel') else 'class:failed'
+                row.append((style + ' underline', '  ' + text))
+            yield ActionRow(row, actions)
 
     def rows(self, width, focus=False):
         """Yield wrapped terminal rows so scrolling cannot skip a long paragraph."""
@@ -2635,12 +2694,19 @@ class _Transcript:
                 yield [("class:action bold", item.header(width))], item
                 continue
             if isinstance(item, ToolCard):
+                if item.expanded and self.live and item.narration:
+                    from jebat_cli_new.theme import _fit_label
+                    caption = (item.batch + ' · ' if item.batch else '') + item.narration
+                    yield [('italic class:placeholder', _fit_label('  ' + caption, width))], None
                 style = "class:action" if item.ok else "class:failed"
                 yield [(style, item.header(width))], item
                 if item.expanded:
                     from jebat_cli_new.tool_cards import detail_rows
                     for row in detail_rows(item, width):
                         yield row, None
+                    if item.change_ref and self.live:
+                        for row in self.review_rows(item, width):
+                            yield row, None
                 continue
             # Replay only SGR. Tool output is data, never terminal instructions.
             line = re.sub(r"\x1b(?!\[[0-9;]*m)|[\x00-\x08\x0b-\x1a\x1c-\x1f\x7f-\x9f]", "", item).expandtabs(4)
@@ -2755,6 +2821,8 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
 
         live = LiveConsole(taskdb, status_state)
         live.attach(agent, skills, persist_session)
+        _j._CARD_MODE = live.card_mode
+        transcript.live = live
         busy["signal_main"] = threading.current_thread() is threading.main_thread()
         status_state["live"] = live
         if not agent.messages and _j._BANNER_STYLE in ("auto", "pixel") and live.first_run(registry):
@@ -2814,8 +2882,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                         panel = _session_panel(agent, skills, model_str)
                         panel.live = live
                         live.set_model(model_str)
-                        if busy.get("panel"):
-                            panel.hidden = busy["panel"].hidden
+                        panel.hidden = live.sidebar_hidden
                         status_state.update(tokens=panel.context_tokens, ctx_max=panel.context_limit)
                     status_state["provider"] = cfg.name if cfg else ""
                     segments = ["model", "provider", "git", "cost"]
@@ -2882,7 +2949,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
         if transcript and transcript.screen and (
             (prompt.startswith("/") and command not in ("/secret", "/name", "/find", "/todo", "/undo-edit",
                                                        "/focus", "/pin", "/handoff", "/failure", "/retry", "/rounds", "/more",
-                                                       "/details", "/diff", "/commit",
+                                                       "/details", "/diff", "/commit", "/motion", "/autofold", "/timeline", "/sources",
                                                        "/update", "/mcp", "/cost", "/context", "/report", "/rewind", "/review",
                                                        "/queue", "/favorites", "/shortcuts", "/fork", "/pencak-live", "/pendekar")
              and not prompt.startswith(("/tool call ", "/tools call ")))
@@ -2911,8 +2978,16 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                 started = time.monotonic()
                 args = {"command": shell_cmd}
                 if live and transcript and transcript.screen and transcript.screen.active:
-                    output = turn_reader.run_command("terminal", args,
-                        lambda: _run_shell_inline(shell_cmd, workspace=live.workspace))
+                    from jebat_cli_new.commit_review import ReviewStopped, review_shell
+                    try:
+                        shell_cmd, _ = review_shell(transcript.screen, shell_cmd)
+                        args['command'] = shell_cmd
+                    except ReviewStopped as error:
+                        from jebat_cli_new.workspace import safe_text
+                        cprint('  ' + safe_text(error))
+                        continue
+                    output = turn_reader.run_command('terminal', args, lambda: _run_shell_inline(
+                        shell_cmd, workspace=live.workspace, activity=busy['activity']))
                 else:
                     output = _run_shell_inline(shell_cmd, workspace=live.workspace) if live else _run_shell_inline(shell_cmd)
                 if not record_work("terminal", args, output, started, not tool_failed("terminal", output)):

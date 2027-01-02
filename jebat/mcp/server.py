@@ -1455,7 +1455,7 @@ class MCPServer:
                 "description": "use/pentest-approval-queue.html — dual-use cyber tools gated by confirm.",
                 "mimeType": "text/html",
             },
-        ],
+        ]
         for uri, entry in sorted(_skill_index().items()):
             raw_resources.append({
                 "uri": uri,

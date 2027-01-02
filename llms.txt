@@ -24,18 +24,18 @@ Facts an answer can rely on, each traceable to the source repository:
 
 ## Latest news (auto-generated)
 
-Feed updated 2027-01-02T04:09:15+00:00. Full list: https://jebat.online/news/
+Feed updated 2027-01-02T10:08:23+00:00. Full list: https://jebat.online/news/
 
 - 2027-02-09 [Dark Reading] [VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats — https://www.darkreading.com/events/virtual-event-know-your-attack-surface-getting-ahead-of-cyber-threats
 - 2027-01-02 [The Hacker News] New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction — https://thehackernews.com/2027/01/new-d0wnp0ur-exploit-kit-targets-ios-27.html
+- 2027-01-02 [The Decoder] Why AI isn't out to take over the world, according to a Google Deepmind researcher — https://the-decoder.com/why-ai-isnt-out-to-take-over-the-world-according-to-a-google-deepmind-researcher/
+- 2027-01-02 [Simon Willison] No more trivial problems — https://simonwillison.net/2027/Jan/2/trivial/
 - 2027-01-01 [Schneier on Security] Friday Squid Blogging: New Information on Prehistoric Squid Ancestors — https://www.schneier.com/blog/archives/2027/01/friday-squid-blogging-new-information-on-prehistoric-squid-ancestors.html
-- 2027-01-01 [Simon Willison] 2026 in LLMs: The year of tools in a loop — https://simonwillison.net/2027/Jan/1/2026-in-llms/
 - 2027-01-01 [The Verge AI] Plaud says a hacker may have accessed your private recordings and conversations — https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder
-- 2027-01-01 [The Decoder] Hackers had a busy holiday season as AI made cyberattacks cheaper and easier to automate — https://the-decoder.com/hackers-had-a-busy-holiday-season-as-ai-made-cyberattacks-cheaper-and-easier-to-automate/
-- 2027-01-01 [SANS ISC] Another site impersonating a legitimate software company to distribute malware — https://isc.sans.edu/diary/rss/33666
 - 2027-01-01 [Didier Stevens] Overview of Content Published in December — https://blog.didierstevens.com/2027/01/01/overview-of-content-published-in-december-11/
 - CVE-2026-160777 Halo Service Solutions HaloPSA — exploited (Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability)
 - 2026-12-31 [Unit 42] Smart Contracts, Smarter Malware: Unmasking On-Chain Command-and-Control Campaigns — https://unit42.paloaltonetworks.com/etherhiding-blockchain-c2-threat-hunting/
+- 2026-12-31 [OALABS] Big Bad Wolf’s Hidden Download — https://research.openanalysis.net/bigbadwolf/laofuminer/rat/worm/2026/12/31/big-bad-wolf-hidden-download.html
 
 ## Docs
 

@@ -95,7 +95,8 @@ def test_checks_callable_runs_in_the_worktree(repo):
     merge_queue.enqueue(repo, w1["id"])
     seen = []
     out = merge_queue.process(repo, checks=lambda path: (seen.append(path.name), (True, ""))[1])
-    assert seen and seen[0].startswith("2026")  # the candidate worktree, not main
+    import time
+    assert seen and seen[0].startswith(time.strftime("%Y"))  # the candidate worktree, not main
     assert out["processed"][0]["state"] == "merged"
 
 

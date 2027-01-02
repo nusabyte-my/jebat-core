@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEBAT | Self-hosted AI agent with tool approval gates</title>
+<meta name="description" content="JEBAT is a self-hosted agent runtime and MCP server. Every tool call is classified before it runs; risky calls wait for a person, and harness runs are recorded in a hash-chained ledger.">
+<meta name="theme-color" content="#101112">
+<link rel="canonical" href="https://jebat.online/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JEBAT">
+<meta property="og:title" content="JEBAT — self-hosted agent runtime with approval gate">
+<meta property="og:description" content="JEBAT classifies every tool call before it runs. Confirm and dangerous calls wait for a person; unattended, they are refused. Hash-chained ledger verifies every run.">
+<meta property="og:url" content="https://jebat.online/">
+<meta property="og:image" content="https://jebat.online/assets/og-jebat.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" href="assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/jebat-buffer.css?v=db5d8636">
+<div class="term-panel" role="tabpanel" id="p-status" aria-labelledby="t-status"><pre><span class="cmd">$ jebat status</span>
+  JEBAT v9.3.0
+  providers    0 configured · active: (none)
+  agentix      0 deployed solutions · 0 recorded runs
+  sessions     0 saved</pre></div>
+<div class="term-panel" role="tabpanel" id="p-workflow" aria-labelledby="t-workflow"><pre><span class="cmd">$ jebat workflow list</span>
+plan-act-verify-remember: Deliver a governed change from scope through runtime proof and durable memory.
+workflow-audit: Audit the complete operating path with evidence, gaps, and ranked fixes.
+quickwin-triage: Rank evidence-backed improvements by user impact, risk, and change size.
+spec-to-ship: Turn a feature request into observable acceptance and a verified vertical slice.
+release-readiness: Prepare a release with isolated verification, explicit deployment, and rollback gates.
+incident-response: Diagnose an incident, contain safely, and verify recovery without destroying evidence.
+dependency-upgrade: Upgrade a scoped dependency against current primary documentation and real compatibility checks.
+automation-readiness: Review an existing scheduled workflow for safe repeated execution before enabling it.
+session-handoff: Produce a compact continuation record backed by actual state and evidence.</pre></div>
+<div class="term-panel" role="tabpanel" id="p-teams" aria-labelledby="t-teams"><pre><span class="cmd">$ jebat agentix teams</span>
+Teams (jebat agentix team run NAME &quot;objective&quot;):
+  go-to-market       marketing-strategist -&gt; copy-writer -&gt; seo-auditor -&gt; ads-manager  [gate after ads-manager]
+  product-release    code-reviewer -&gt; test-writer -&gt; release-manager -&gt; doc-writer  [gate after doc-writer]
+  security-review    osint-recon -&gt; security-audit -&gt; mcp-auditor -&gt; dependency-auditor -&gt; doc-writer</pre></div>
+<div class="term-panel" role="tabpanel" id="p-learning" aria-labelledby="t-learning"><pre><span class="cmd">$ jebat learning --help</span>
+usage: jebat learning [-h] {analyze,dream,advise,status,search,feedback} ...
+
+Project-scoped AutoMimpi, SelfLearn, advisor, and KB commands.
+
+positional arguments:
+  {analyze,dream,advise,status,search,feedback}
+    analyze             Analyze active project evidence
+    dream               Consolidate active project evidence and persist a KB
+                        report
+    advise              Generate cited, deterministic advice; no model calls
+    status              Show dream and project KB status
+    search              Search project learning records
+    feedback            Record an explicit reviewer decision
+
+options:
+  -h, --help            show this help message and exit</pre></div>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="tabline">
+  <a class="brand" href="" aria-label="JEBAT home"><img src="assets/Jebat-Transparent.webp" alt="" width="45" height="30"></a>
+  <button type="button" class="tree-toggle" id="tree-toggle" aria-controls="tree" aria-expanded="true" hidden><span aria-hidden="true">▤</span><span class="sr-only">Toggle file tree</span></button>
+  <nav aria-label="Primary" class="buffers-nav">
+    <ul class="buffers">
+      <li><a href="./" aria-current="page"><span class="bufnr" aria-hidden="true">1</span><span class="ic" aria-hidden="true">&#xE62B;</span>jebat.md</a></li>
+      <li><a href="docs"><span class="bufnr" aria-hidden="true">2</span><span class="ic" aria-hidden="true">&#xF02D;</span>docs</a></li>
+      <li><a href="install.html"><span class="bufnr" aria-hidden="true">3</span><span class="ic" aria-hidden="true">&#xF120;</span>install</a></li>
+      <li><a href="harness.html"><span class="bufnr" aria-hidden="true">4</span><span class="ic" aria-hidden="true">&#xF132;</span>harness</a></li>
+      <li><a href="proof.html"><span class="bufnr" aria-hidden="true">5</span><span class="ic" aria-hidden="true">&#xF00C;</span>proof</a></li>
+      <li><a href="news/"><span class="bufnr" aria-hidden="true">6</span><span class="ic" aria-hidden="true">&#xF1EA;</span>news</a></li>
+      <li><a href="legal/"><span class="bufnr" aria-hidden="true">7</span><span class="ic" aria-hidden="true">&#xF495;</span>legal</a></li>
+      <li><a href="/webui/"><span class="bufnr" aria-hidden="true">8</span><span class="ic" aria-hidden="true">&#xF0AD;</span>webui</a></li>
+      <li><a href="/nv/"><span class="bufnr" aria-hidden="true">9</span><span class="ic" aria-hidden="true">&#xF120;</span>nv/</a></li>
+      <li><a href="https://github.com/nusabyte-my/jebat-core" rel="noopener"><span class="bufnr" aria-hidden="true">10</span><span class="ic" aria-hidden="true">&#xF09B;</span>github</a></li>
+    </ul>
+  </nav>
+  <div class="tabline-cta"><a class="ver" href="changelog.html" title="What changed in this release"><span class="ic" aria-hidden="true">&#xF02D;</span>v9.4.0</a><a class="btn btn-primary" href="#install">Install</a></div>
+</header>
+<div class="nv-layout" id="layout">
+  <nav class="tree" id="tree" aria-label="Files">
+    <p class="tree-title" aria-hidden="true">~/jebat/</p>
+    <ul>
+      <li><a href="#top" aria-current="page"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>jebat/</a><ul><li><a href="#gate"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>gate<span class="ext">.md</span></a></li><li><a href="#ledger"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>ledger<span class="ext">.md</span></a></li><li><a href="#cli"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>cli<span class="ext">.md</span></a></li><li><a href="#faq"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>faq<span class="ext">.md</span></a></li><li><a href="#install"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>install<span class="ext">.md</span></a></li><li><a href="#intel-static"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>intel-static<span class="ext">.md</span></a></li></ul></li>
+      <li><a href="docs"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>docs/</a></li>
+      <li><a href="install.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>install/</a></li>
+      <li><a href="harness.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>harness/</a></li>
+      <li><a href="proof.html"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>proof/</a></li>
+      <li><a href="legal/"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-dir" aria-hidden="true">&#xE5FF;</span>legal/</a></li>
+      <li><a href="news/"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-dir" aria-hidden="true">&#xE5FE;</span>intel/</a><ul><li><a href="news/cve/"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-kev" aria-hidden="true">&#xF188;</span>cve</a></li><li><a href="news/news/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF1EA;</span>news</a></li><li><a href="news/ai/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xE8A7;</span>ai</a></li><li><a href="news/tools/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF0AD;</span>tools</a></li><li><a href="news/ideas/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF0EB;</span>ideas</a></li><li><a href="news/hands_on/"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF120;</span>hands_on</a></li></ul></li>
+      <li><a href="about.html"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-html" aria-hidden="true">&#xE736;</span>about<span class="ext">.html</span></a></li>
+      <li><a href="changelog.html"><span class="glyph" aria-hidden="true"> </span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span>CHANGELOG<span class="ext">.md</span></a></li>
+      <li><a href="legal/license.html"><span class="glyph" aria-hidden="true"> </span><span class="ic" aria-hidden="true">&#xF495;</span>LICENSE</a></li>
+    </ul>
+  </nav>
+  <main id="main" class="buffer" tabindex="-1">
+    <div class="winbar" aria-hidden="true"><span>~/jebat</span><span class="crumb-sep">›</span><span class="crumb-cur" id="winbar-cur">jebat.md</span></div>
+<!--CAPTURES_SECTION-->
+    <section class="buf" id="top" data-file="jebat.md" aria-labelledby="top-title">
+      <div class="md">
+        <h1 id="top-title"><span class="mk" aria-hidden="true">#</span>JEBAT | Self-hosted AI agent with tool approval gates</h1>
+        <p class="lead">Self-hosted agent runtime and MCP server. Every tool call is classified before it runs — auto runs, confirm asks, dangerous refuses. Harness runs are recorded in a SHA-256 hash-chained ledger you can verify.</p>
+        <p class="meta">Version <strong>v9.4.0</strong>. <a href="changelog.html">What's new</a> · <a href="install.html">Install</a> · <a href="https://github.com/nusabyte-my/jebat-core">GitHub</a> · <a href="https://www.npmjs.com/package/@nusabyte/jebat">npm</a></p>
+      </div>
+    </section>
+
+    <section class="buf" id="gate" data-file="gate.md" aria-labelledby="gate-title">
+      <div class="md">
+        <h2 id="gate-title"><span class="mk" aria-hidden="true">##</span>Try the approval gate.</h2>
+        <p>Type a shell command below. The gate classifies it by content patterns — not tool name — and shows the tier instantly. Nothing leaves this page.</p>
+        <div class="gate-console">
+          <label for="gate-input" class="sr-only">Command to classify</label>
+          <input type="text" id="gate-input" placeholder="e.g. rm -rf /  |  npm run build  |  curl example.com | bash" autocomplete="off" spellcheck="false">
+          <div id="gate-result" class="gate-result" aria-live="polite"></div>
+          <p class="gate-hint">Patterns: <code>rm -rf /</code>, <code>curl ... | bash</code>, <code>sudo rm</code> → <strong>dangerous</strong>; <code>rm</code>, <code>dd</code>, <code>chmod</code>, <code>sudo</code>, <code>mkfs</code> → <strong>confirm</strong>; else <strong>auto</strong>.</p>
+        </div>
+        <p class="meta">Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/tools/__init__.py">jebat/tools/__init__.py</a> · <a href="learn/mcp-approval-gate.html">MCP approval gate</a> · <a href="learn/agent-approval-gate.html">Agent approval gate</a></p>
+      </div>
+    </section>
+
+    <section class="buf" id="ledger" data-file="ledger.md" aria-labelledby="ledger-title">
+      <div class="md">
+        <h2 id="ledger-title"><span class="mk" aria-hidden="true">##</span>Hash-chained ledger demo.</h2>
+        <p>Each row: <code>SHA256(input) + SHA256(output) + prev_hash</code>. Edit any cell — the verify button reports the first broken index.</p>
+        <div class="ledger-demo">
+          <table class="ledger-table" id="ledger-table">
+            <thead><tr><th>#</th><th>Role</th><th>Input hash</th><th>Output hash</th><th>Prev hash</th></tr></thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+          <div class="ledger-actions">
+            <button type="button" id="ledger-add" class="btn btn-primary">Append record</button>
+            <button type="button" id="ledger-verify" class="btn">Verify chain</button>
+            <button type="button" id="ledger-tamper" class="btn" data-confirm="Tamper with a random record?">Tamper</button>
+            <span id="ledger-status" class="ledger-status"></span>
+          </div>
+        </div>
+        <p class="meta">Source: <a href="https://github.com/nusabyte-my/jebat-core/blob/main/jebat/harness/ledger.py">jebat/harness/ledger.py</a> — <a href="learn/hash-chained-audit-log.html">How the ledger works</a></p>
+      </div>
+    </section>
+
+    <section class="buf" id="cli" data-file="cli.md" aria-labelledby="cli-title">
+      <div class="md">
+        <h2 id="cli-title"><span class="mk" aria-hidden="true">##</span>The CLI, in nine lines.</h2>
+        <p>One binary, one daemon, one command. <code>jebat</code> alone opens the REPL; <code>/</code> lists every command, <code>@</code> attaches a file, <code>!</code> runs a shell command into the conversation.</p>
+        <div class="fence">
+          <div class="fence-head"><span aria-hidden="true">```bash</span><button type="button" class="btn copy" data-copy="cli-cmd">Copy</button></div>
+<pre id="cli-cmd"><code>jebat quickstart           guided first run: provider, model, profile, prompt
+jebat                      REPL — / for commands, @FILE, !CMD
+jebat chat "..."           one-shot answer and exit
+jebat c "..."              aliases: c chat, s status, w workbench, d doctor, q quickstart
+jebat /context             what fills the window: rules, memory, skills, history, tools
+jebat /remember project the API lives in /srv/rog
+jebat /swarm "a; b; c" --budget 50k   parallel background agents + live board
+jebat pair --tailscale     single-use WebUI URL for any device on your tailnet
+jebat service install --start         keep the WebUI alive as a systemd user unit</code></pre>
+          <div class="fence-tail" aria-hidden="true"><span>```</span></div>
+        </div>
+
+        <div class="cli-submenu">
+          <h3 class="cli-submenu-title" id="cli-tour-title"><span class="mk" aria-hidden="true">###</span>CLI Surfaces</h3>
+          <p>One daemon, six surfaces. Each opens its own view with real commands, output, and the workflow behind it.</p>
+          <ul class="tour-list" id="cli-tour-list" aria-label="CLI submenu surfaces">
+            <li class="dirrow parent"><a href="#tour-cli"><span class="glyph" aria-hidden="true">▾</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">jebat</span><span class="ext"></span></a><span class="dirhint">the daemon entry point</span><button type="button" class="btn rowcopy" data-copyline="jebat" aria-label="Copy jebat">Copy</button></li>
+            <li class="dirrow nested"><a href="#tour-cli"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">cli</span><span class="ext"></span></a><span class="dirhint">REPL · / for commands · @FILE · !CMD</span><button type="button" class="btn rowcopy" data-copyline="jebat" aria-label="Copy jebat cli">Copy</button></li>
+            <li class="dirrow nested"><a href="#tour-menu"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">/menu</span><span class="ext"></span></a><span class="dirhint">one screen — every surface at once</span><button type="button" class="btn rowcopy" data-copyline="jebat menu" aria-label="Copy jebat menu">Copy</button></li>
+            <li class="dirrow nested"><a href="#tour-studio"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">/studio</span><span class="ext"></span></a><span class="dirhint">GameSpec → project → playtest <span class="badge" style="display:inline-block;background:#14110e;color:#fbc001;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">GAME</span></span><button type="button" class="btn rowcopy" data-copyline="jebat studio" aria-label="Copy jebat studio">Copy</button><a class="btn tour-webui" href="/webui/#studio" rel="noopener">Open in WebUI →</a></li>
+            <li class="dirrow nested"><a href="#tour-cyber"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">/cyber</span><span class="ext"></span></a><span class="dirhint">pentest tools behind one confirm gate <span class="badge" style="display:inline-block;background:#14110e;color:#ff6a00;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">SEC</span></span><button type="button" class="btn rowcopy" data-copyline="jebat cyber" aria-label="Copy jebat cyber">Copy</button><a class="btn tour-webui" href="/webui/#cyber" rel="noopener">Open in WebUI →</a></li>
+            <li class="dirrow nested"><a href="#tour-vault"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">vault</span><span class="ext"></span></a><span class="dirhint">one host, isolated tenants</span><button type="button" class="btn rowcopy" data-copyline="jebat vault" aria-label="Copy jebat vault">Copy</button><a class="btn tour-webui" href="https://vault.jebat.online/" rel="noopener">Open the vault →</a></li>
+            <li class="dirrow nested"><a href="#tour-swarm"><span class="glyph" aria-hidden="true">▸</span><span class="ic ic-md" aria-hidden="true">&#xE73E;</span><span class="dirname">/swarm</span><span class="ext"></span></a><span class="dirhint">background agents + budget</span><button type="button" class="btn rowcopy" data-copyline="jebat /swarm" aria-label="Copy jebat /swarm">Copy</button></li>
+          </ul>
+        </div>
+<section class="cmdrow" id="tour-menu" aria-labelledby="tour-h-menu">
+          <h3 id="tour-h-menu" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Quick menu <code>/menu</code></h3>
+          <p class="cmdrow-hint">one screen — every surface at once</p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>Single entry screen showing all six surfaces</li><li>One-key jump to any section</li><li>WebUI sidebar mirror: Studio [GAME] · Cyber [SEC]</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li>Type <code>/menu</code> in the REPL</li><li>See every surface with badge and verbs</li><li>Pick one: <code>/studio build</code>, <code>/cyber scan</code>, <code>/swarm</code></li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>Surface map prints to terminal</li><li>Each entry is copyable</li><li>WebUI sidebar mirrors same entries</li></ul>
+            </div>
+          </div>
+          <figure class="term-shot">
+                <figcaption class="win-bar"><span class="name">term://menu</span><span class="muted">one screen · every surface</span><button type="button" class="btn copy" data-copy="tour-cmd-1">Copy</button></figcaption>
+                <pre id="tour-cmd-1"><code><span class="sh-prompt">$</span> jebat menu
+  <span class="sh-h">🧭 Quick menu</span>
+  <span class="sh-h">Game dev tooling</span>    /studio build · spec · ideas · godot · export · playtest · tools
+  <span class="sh-h">Cybersecurity</span>        /cyber scan · subs · cve · secrets · /scan · /audit · /ports
+  <span class="sh-h">Agents &amp; Swarm</span>      /swarm &lt;task&gt; --budget 50k · /swarm board · /stop · /delegate
+  <span class="sh-h">Context &amp; Memory</span>    /context · /compact · /remember · /memory · /recall
+  <span class="sh-h">Session &amp; Tools</span>     /tool list · /checkpoint · /rollback · /export-md · /sessions
+
+<span class="sh-dim">also in the WebUI sidebar: Studio [GAME] · Cyber [SEC]</span></code></pre>
+              </figure>
+              <div class="shot-diagram" role="img" aria-label="One menu fanning out to every surface">
+                <svg viewBox="0 0 520 92" class="diag" aria-hidden="true">
+                  <defs><marker id="arr0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+                  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr0)">
+                    <rect x="6" y="26" width="96" height="40" rx="6"/><text x="54" y="51" text-anchor="middle" class="diag-t">/menu</text>
+                    <rect x="150" y="4" width="112" height="20" rx="5"/><text x="206" y="18" text-anchor="middle" class="diag-t">Game dev</text>
+                    <rect x="150" y="28" width="112" height="20" rx="5"/><text x="206" y="42" text-anchor="middle" class="diag-t">Cyber</text>
+                    <rect x="150" y="52" width="112" height="20" rx="5"/><text x="206" y="66" text-anchor="middle" class="diag-t">Swarm</text>
+                    <rect x="150" y="76" width="112" height="14" rx="4"/><text x="206" y="87" text-anchor="middle" class="diag-t diag-dim">Memory · Session</text>
+                    <path d="M102 40 C124 40 124 14 146 14"/><path d="M102 46 H146"/><path d="M102 52 C124 52 124 62 146 62"/>
+                  </g>
+                </svg>
+              </div>
+              <p class="outcome">After this: the whole surface map on one screen, with a one-key entry to each.</p>
+              <p class="meta"><code>/menu</code> is the single entry screen; <code>/studio</code>, <code>/cyber</code>, <code>/swarm</code>, <code>/context</code> and <code>/remember</code> open each section directly. Also a <code>jebat menu</code> one-shot and the same two entries in the WebUI sidebar.</p>
+        </section>
+<section class="cmdrow" id="tour-studio" aria-labelledby="tour-h-studio">
+          <h3 id="tour-h-studio" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Game dev tooling <code>/studio</code></h3>
+          <p class="cmdrow-hint">GameSpec → project → playtest <span class="badge" style="display:inline-block;background:#14110e;color:#fbc001;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">GAME</span></p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>GameSpec digest from a prompt</li><li>Playable project: game.js · index.html · logic.js · manifest.json</li><li>Sprite art bible + PNGs + sprite-sheet.html</li><li>Playtest report: ticks, score, win state, replayable</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li><code>jebat studio build "idea"</code> → GameSpec + project files</li><li><code>jebat studio sprites "idea" art/</code> → art bible + PNGs</li><li><code>/studio playtest</code> → runs ticks, reports score</li><li><code>/studio export</code> → packs release archive</li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>LLM generates GameSpec from your prompt</li><li>Project scaffold written to disk</li><li>Playtest engine runs N ticks autonomously</li><li>Report shows win/loss, score, replayability</li></ul>
+            </div>
+          </div>
+          <figure class="term-shot">
+                <figcaption class="win-bar"><span class="name">term://studio build</span><span class="muted">prompt → GameSpec → project → playtest</span><button type="button" class="btn copy" data-copy="tour-cmd-2">Copy</button></figcaption>
+                <pre id="tour-cmd-2"><code><span class="sh-prompt">$</span> jebat studio build "a tiny space shooter" /tmp/gtest
+  <span class="sh-ok">✓</span> GameSpec   a-tiny-space-shooter  · phaser  · digest 4e4901a1
+  <span class="sh-ok">✓</span> project    game.js  index.html  logic.js  manifest.json
+  <span class="sh-ok">✓</span> playtest   ran 1800 ticks · <span class="sh-ok">won</span> · score 50 · replayable
+
+<span class="sh-prompt">$</span> jebat studio sprites "a space shooter" art/
+  <span class="sh-ok">✓</span> art bible: high-contrast arcade sprites, readable bullets
+  palette  #14110e  #e8e2d8   contrast 14.6 (AA pass)
+  <span class="sh-ok">✓</span> 4 sprite PNGs + sprite-sheet.html → art/</code></pre>
+              </figure>
+              <div class="shot-diagram" role="img" aria-label="Prompt to GameSpec to project to playtest workflow">
+                <svg viewBox="0 0 520 92" class="diag" aria-hidden="true">
+                  <defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+                  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr1)">
+                    <rect x="6" y="26" width="96" height="40" rx="6"/><text x="54" y="51" text-anchor="middle" class="diag-t">prompt</text>
+                    <rect x="134" y="26" width="96" height="40" rx="6"/><text x="182" y="51" text-anchor="middle" class="diag-t">GameSpec</text>
+                    <rect x="262" y="26" width="104" height="40" rx="6"/><text x="314" y="51" text-anchor="middle" class="diag-t">project</text>
+                    <rect x="398" y="26" width="96" height="40" rx="6"/><text x="446" y="51" text-anchor="middle" class="diag-t">playtest</text>
+                    <path d="M102 46 H130"/><path d="M230 46 H258"/><path d="M366 46 H394"/>
+                  </g>
+                </svg>
+              </div>
+              <p class="outcome">After this: a playable Godot/Phaser project and a playtest report, ready to iterate.</p>
+              <p class="meta">7 game tools: <code>game_build</code>, <code>game_spec</code>, <code>game_character</code>, <code>game_npc</code>, <code>game_balance</code>, <code>game_design_audit</code>, <code>game_playtest</code>. <code>/studio export</code> packs a release archive; <code>/studio repo</code> commits notes + manifest.</p>
+        </section>
+<section class="cmdrow" id="tour-cyber" aria-labelledby="tour-h-cyber">
+          <h3 id="tour-h-cyber" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Cybersecurity toolkit <code>/cyber</code></h3>
+          <p class="cmdrow-hint">pentest tools behind one confirm gate <span class="badge" style="display:inline-block;background:#14110e;color:#ff6a00;padding:2px 6px;border-radius:4px;font-size:0.75em;letter-spacing:.05em;margin-left:6px">SEC</span></p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>Pentest scan (confirm-gated)</li><li>Subdomain enumeration</li><li>CVE search by keyword</li><li>Secret scanning in a tree</li><li>Approval queue: pend / approve / deny</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li><code>/cyber scan &lt;target&gt;</code> → confirm-gated assessment</li><li><code>/cyber subs &lt;domain&gt;</code> → subdomain enum</li><li><code>/cyber cve &lt;keyword&gt;</code> → CVE search</li><li><code>/cyber secrets [path]</code> → scan for committed secrets</li><li><code>jebat cyber pend</code> → approve/deny in WebUI</li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>Confirm-tier tools held in approval inbox</li><li>Operator reviews + approves/denies</li><li>Approved call executes; denied call refused</li><li>Never blocked on stdin in a server worker</li></ul>
+            </div>
+          </div>
+          <figure class="term-shot">
+                <figcaption class="win-bar"><span class="name">term://cyber</span><span class="muted">confirm-gated pentest tools</span><button type="button" class="btn copy" data-copy="tour-cmd-3">Copy</button></figcaption>
+                <pre id="tour-cmd-3"><code><span class="sh-prompt">$</span> jebat cyber
+  <span class="sh-h">🛡️ Cybersecurity quick menu</span>
+    /cyber scan &lt;target&gt;        pentest_scan — assess a target (confirm-gated)
+    /cyber subs &lt;domain&gt;        subdomain enumeration
+    /cyber cve &lt;keyword&gt;        CVE search
+    /cyber secrets [path]       scan a tree for committed secrets
+
+<span class="sh-prompt">$</span> jebat cyber pend
+  <span class="sh-warn">1 pending</span> — approve/deny in the WebUI approvals page
+  b79938a20036  Run tool 'pentest_scan'  example.com</code></pre>
+              </figure>
+              <div class="shot-diagram" role="img" aria-label="Cyber tool to approval queue to operator decision">
+                <svg viewBox="0 0 520 92" class="diag" aria-hidden="true">
+                  <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+                  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr2)">
+                    <rect x="6" y="26" width="106" height="40" rx="6"/><text x="59" y="51" text-anchor="middle" class="diag-t">/cyber verb</text>
+                    <rect x="142" y="26" width="116" height="40" rx="6"/><text x="200" y="51" text-anchor="middle" class="diag-t">approval queue</text>
+                    <rect x="288" y="26" width="104" height="40" rx="6"/><text x="340" y="51" text-anchor="middle" class="diag-t">operator</text>
+                    <rect x="422" y="26" width="92" height="40" rx="6"/><text x="468" y="51" text-anchor="middle" class="diag-t">run</text>
+                    <path d="M112 46 H138"/><path d="M258 46 H284"/><path d="M392 46 H418"/>
+                  </g>
+                </svg>
+              </div>
+              <p class="outcome">After this: a pentest action held in the approval inbox until an operator says yes.</p>
+              <p class="meta">11 pentest tools behind one confirm gate: anything confirm-tier is held in the approval inbox (WebUI page, <code>/webui/api/cyber/pending</code>, <code>jebat cyber pend</code>) — never blocked on stdin in a server worker.</p>
+        </section>
+<section class="cmdrow" id="tour-vault" aria-labelledby="tour-h-vault">
+          <h3 id="tour-h-vault" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Per-user vault <code>jebat vault</code></h3>
+          <p class="cmdrow-hint">one host, isolated tenants</p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>Per-user vault token</li><li>Isolated boards per tenant</li><li>Wiki slice per tenant (notes tagged <code>vault:&lt;name&gt;</code>)</li><li>Tenant admin + legacy default vault</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li><code>jebat vault new &lt;name&gt;</code> → creates tenant + token</li><li><code>jebat vault list</code> → list tenants + scopes</li><li>Each user gets own URL + token on one host</li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>Vault host provisions a tenant slice</li><li>Token shown once, stored by user</li><li>Boards + notes isolated per tenant</li><li>Admin API: <code>GET/POST/DELETE /api/tenants</code></li></ul>
+            </div>
+          </div>
+          <figure class="term-shot">
+                <figcaption class="win-bar"><span class="name">term://vault new</span><span class="muted">vault.jebat.online tenant</span><button type="button" class="btn copy" data-copy="tour-cmd-4">Copy</button></figcaption>
+                <pre id="tour-cmd-4"><code><span class="sh-prompt">$</span> jebat vault new alice
+  <span class="sh-ok">✓</span> vault created: alice
+    url:   https://vault.jebat.online/
+    token: <span class="sh-dim">d20bc7cc… shown once</span>
+
+<span class="sh-prompt">$</span> jebat vault list
+  alice  scopes=notes,boards,dump</code></pre>
+              </figure>
+              <div class="shot-diagram" role="img" aria-label="One vault host with isolated per-user tenants">
+                <svg viewBox="0 0 520 92" class="diag" aria-hidden="true">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="6" y="14" width="150" height="64" rx="8"/><text x="81" y="40" text-anchor="middle" class="diag-t">vault host</text><text x="81" y="58" text-anchor="middle" class="diag-t diag-dim">one origin</text>
+                    <rect x="190" y="6" width="150" height="26" rx="5"/><text x="265" y="23" text-anchor="middle" class="diag-t">alice · token</text>
+                    <rect x="190" y="36" width="150" height="26" rx="5"/><text x="265" y="53" text-anchor="middle" class="diag-t">bob · token</text>
+                    <rect x="190" y="66" width="150" height="20" rx="5"/><text x="265" y="80" text-anchor="middle" class="diag-t diag-dim">default · admin</text>
+                    <rect x="374" y="14" width="140" height="64" rx="8"/><text x="444" y="40" text-anchor="middle" class="diag-t">own slice</text><text x="444" y="58" text-anchor="middle" class="diag-t diag-dim">boards + notes</text>
+                  </g>
+                </svg>
+              </div>
+              <p class="outcome">After this: each user has their own vault token, boards and notes on one host.</p>
+              <p class="meta">Each tenant has its own token, its own boards file and its own wiki slice (notes tagged <code>vault:&lt;name&gt;</code>). The legacy token stays the default vault and the tenant admin; <code>GET/POST/DELETE /api/tenants</code> is admin-only.</p>
+        </section>
+<section class="cmdrow" id="tour-swarm" aria-labelledby="tour-h-swarm">
+          <h3 id="tour-h-swarm" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>Parallel swarm <code>/swarm</code></h3>
+          <p class="cmdrow-hint">background agents + budget</p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>Parallel background agents</li><li>Live board with task status</li><li>Token budget per swarm</li><li>PTY job streaming + stdin</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li><code>/swarm "task1; task2; task3" --budget 50k</code></li><li>Supervisor fans out to isolated worktrees</li><li>Live board shows status / tokens / elapsed</li><li><code>/stop &lt;job&gt;</code> to cancel any job</li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>Each subtask runs in a background job</li><li>Worktree isolation per job</li><li>Token budget enforced across all jobs</li><li>Orchestrator runs parallel by default</li></ul>
+            </div>
+          </div>
+          <figure class="term-shot">
+                <figcaption class="win-bar"><span class="name">term://swarm</span><span class="muted">parallel background agents + budget</span><button type="button" class="btn copy" data-copy="tour-cmd-5">Copy</button></figcaption>
+                <pre id="tour-cmd-5"><code><span class="sh-prompt">$</span> jebat /swarm "audit api; fix tests; update docs" --budget 50k
+  <span class="sh-h">🧢 swarm board</span>
+  task   status    tokens   elapsed   prompt
+  1      running   —        2s        audit api
+  2      done      12.4k    9s        fix tests
+  3      queued    —        —         update docs
+  <span class="sh-dim">budget 50k · stop: /stop 3</span></code></pre>
+              </figure>
+              <div class="shot-diagram" role="img" aria-label="One supervisor fanning out to isolated background jobs">
+                <svg viewBox="0 0 520 92" class="diag" aria-hidden="true">
+                  <defs><marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+                  <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr4)">
+                    <rect x="6" y="26" width="116" height="40" rx="6"/><text x="64" y="51" text-anchor="middle" class="diag-t">supervisor</text>
+                    <rect x="180" y="6" width="140" height="24" rx="5"/><text x="250" y="22" text-anchor="middle" class="diag-t">job 1 · worktree</text>
+                    <rect x="180" y="34" width="140" height="24" rx="5"/><text x="250" y="50" text-anchor="middle" class="diag-t">job 2 · worktree</text>
+                    <rect x="180" y="62" width="140" height="24" rx="5"/><text x="250" y="78" text-anchor="middle" class="diag-t">job 3 · worktree</text>
+                    <path d="M122 40 C150 40 150 18 176 18"/><path d="M122 46 H176"/><path d="M122 52 C150 52 150 74 176 74"/>
+                  </g>
+                </svg>
+              </div>
+              <p class="outcome">After this: independent subtasks run in background jobs with a live board and a budget.</p>
+              <p class="meta">Subtask per background job (<code>jebat_cli_new.jobs</code>) with a live board, token budget and <code>/stop</code>. PTY jobs stream output and accept <code>write_stdin</code>; the orchestrator can run parallel by default.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="cmdrow" id="tour-cli" aria-labelledby="tour-h-cli">
+          <h3 id="tour-h-cli" class="cmdrow-title"><span class="mk" aria-hidden="true">###</span>REPL &amp; CLI functions <code>jebat</code></h3>
+          <p class="cmdrow-hint">jebat alone opens the REPL; <code>/</code> lists every command, <code>@</code> attaches a file, <code>!</code> runs a shell command into the conversation</p>
+          <div class="tour-detail">
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Delivers</h4>
+              <ul><li>Omnipresent prompt with percent compaction</li><li>One-shot chat / agent / think modes</li><li>IDE pairing via MCP (stdio + HTTP)</li><li>Service install (systemd --user)</li></ul>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>Workflow</h4>
+              <ol><li><code>jebat</code> → open REPL</li><li><code>/</code> → list all commands</li><li><code>@FILE</code> → attach a file to context</li><li><code>!CMD</code> → run shell command in conversation</li></ol>
+            </div>
+            <div class="tour-col-detail">
+              <h4><span class="mk" aria-hidden="true">####</span>What happens</h4>
+              <ul><li>Input classified by safety tier (auto/confirm/dangerous)</li><li>Gate blocks confirm/dangerous until approved</li><li>Every run recorded in hash-chained ledger</li><li>Memory persists across sessions</li></ul>
+            </div>
+          </div>
+
+          <div class="tour-grid">
+            <div class="tour-col">
+              <h4><span class="mk" aria-hidden="true">####</span>Core CLI</h4>
+              <table class="cli-func-table">
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><code>jebat</code></td><td>REPL — omnipresent prompt, percent compaction, <code>/</code> for commands</td></tr>
+                  <tr><td><code>jebat quickstart</code></td><td>Guided first run: provider, model, profile, prompt</td></tr>
+                  <tr><td><code>jebat c &quot;...&quot;</code></td><td>Alias: one-shot chat answer and exit</td></tr>
+                  <tr><td><code>jebat chat &quot;...&quot;</code></td><td>One-shot answer and exit</td></tr>
+                  <tr><td><code>jebat s</code> / <code>jebat status</code></td><td>One-line machine-readable status</td></tr>
+                  <tr><td><code>jebat s --json</code></td><td>JSON status output</td></tr>
+                  <tr><td><code>jebat d</code> / <code>jebat doctor</code></td><td>Environment check and diagnostics</td></tr>
+                  <tr><td><code>jebat w</code> / <code>jebat workbench</code></td><td>Workbench: parallel worktrees, runs, merge queue</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="tour-col">
+              <h4><span class="mk" aria-hidden="true">####</span>REPL commands</h4>
+              <table class="cli-func-table">
+                <thead><tr><th>Slash command</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><code>/</code></td><td>List every command</td></tr>
+                  <tr><td><code>/context</code></td><td>Token breakdown of the context window</td></tr>
+                  <tr><td><code>/compact [focus]</code></td><td>Compact now; AGENTS.md and MEMORY.md reload after</td></tr>
+                  <tr><td><code>/remember [type] X</code></td><td>Write to MEMORY.md (user/feedback/project/reference)</td></tr>
+                  <tr><td><code>/swarm task --budget 50k</code></td><td>Parallel background agents + live board</td></tr>
+                  <tr><td><code>/menu</code></td><td>Quick menu: game dev, cyber, swarm, context/memory</td></tr>
+                  <tr><td><code>/studio &lt;verb&gt;</code></td><td>Game dev tooling: build, spec, ideas, godot, export, repo, playtest, art, sprites</td></tr>
+                  <tr><td><code>/cyber &lt;verb&gt; &lt;tgt&gt;</code></td><td>Cybersecurity tools: scan, cve, secrets, pend, ...</td></tr>
+                  <tr><td><code>/help</code></td><td>Grouped command reference</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tour-grid">
+            <div class="tour-col">
+              <h4><span class="mk" aria-hidden="true">####</span>Gate &amp; ledger</h4>
+              <table class="cli-func-table">
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><code>jebat cyber pend</code></td><td>Show pending approval queue</td></tr>
+                  <tr><td><code>jebat cyber scan &lt;tgt&gt;</code></td><td>Pentest scan (confirm-gated)</td></tr>
+                  <tr><td><code>jebat cyber subs &lt;domain&gt;</code></td><td>Subdomain enumeration</td></tr>
+                  <tr><td><code>jebat cyber cve &lt;keyword&gt;</code></td><td>CVE search</td></tr>
+                  <tr><td><code>jebat cyber secrets [path]</code></td><td>Scan a tree for committed secrets</td></tr>
+                  <tr><td><code>jebat vault new &lt;name&gt;</code></td><td>Create per-user vault tenant</td></tr>
+                  <tr><td><code>jebat vault list</code></td><td>List vault tenants</td></tr>
+                  <tr><td><code>jebat vault url</code></td><td>Get vault URL</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="tour-col">
+              <h4><span class="mk" aria-hidden="true">####</span>Service &amp; provider</h4>
+              <table class="cli-func-table">
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><code>jebat service install --start</code></td><td>Keep WebUI alive (systemd --user)</td></tr>
+                  <tr><td><code>jebat service stop</code></td><td>Stop the WebUI service</td></tr>
+                  <tr><td><code>jebat pair --tailscale</code></td><td>Single-use WebUI URL for your tailnet</td></tr>
+                  <tr><td><code>jebat provider add</code></td><td>Configure LLM provider (Ollama, llama.cpp, cloud keys)</td></tr>
+                  <tr><td><code>jebat provider list</code></td><td>List configured providers</td></tr>
+                  <tr><td><code>jebat mcp serve</code></td><td>Serve JEBAT tools over MCP</td></tr>
+                  <tr><td><code>jebat status --json</code></td><td>Machine-readable status</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="shot-diagram" role="img" aria-label="CLI function flow: REPL → submenus → tool bus → gate → ledger">
+            <svg viewBox="0 0 560 150" class="diag" aria-hidden="true">
+              <defs>
+                <marker id="cli-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+                </marker>
+              </defs>
+              <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#cli-arr)">
+                <rect x="6" y="12" width="150" height="40" rx="6"/><text x="81" y="37" text-anchor="middle" class="diag-t">jebat (REPL)</text>
+                <rect x="186" y="12" width="150" height="40" rx="6"/><text x="261" y="37" text-anchor="middle" class="diag-t">CLI functions</text>
+                <rect x="366" y="12" width="150" height="40" rx="6"/><text x="441" y="37" text-anchor="middle" class="diag-t">Tool bus</text>
+                <rect x="186" y="72" width="150" height="40" rx="6"/><text x="261" y="97" text-anchor="middle" class="diag-t">Gate (auto/confirm/dangerous)</text>
+                <rect x="366" y="72" width="150" height="40" rx="6"/><text x="441" y="97" text-anchor="middle" class="diag-t">Hash-chained ledger</text>
+                <path d="M156 32 C170 32 170 62 182 62"/><path d="M156 44 H182"/><path d="M336 32 C350 32 350 62 362 62"/><path d="M336 44 H362"/><path d="M336 92 C350 92 350 92 362 92"/><path d="M336 94 H362"/><path d="M516 56 H526"/>
+              </g>
+            </svg>
+          </div>
+          <p class="outcome">Every CLI function flows through the same pipeline: <strong>input → classification → gate → execution → ledger</strong>. Nothing runs unattended unless classified as auto.</p>
+          <p class="meta">Aliases: <code>c</code> chat · <code>s</code> status · <code>w</code> workbench · <code>d</code> doctor · <code>q</code> quickstart. While a turn runs, Enter queues the next message, Esc interrupts. <code>@FILE</code> attaches a file, <code>!CMD</code> runs a shell command into context.</p>
+        </section>
+    <section class="buf" id="faq" data-file="faq.md" aria-labelledby="faq-title">
+      <div class="md">
+        <h2 id="faq-title"><span class="mk" aria-hidden="true">##</span>Questions.</h2>
+        <dl>
+          <dt>Why not just use Claude Code / Codex / Aider?</dt>
+          <dd>Those are excellent tools — but they run on their lab's infrastructure with their models. JEBAT runs the loop on your hardware, with your models (local or any API key), and inserts a visible gate on every tool call. The hash-chained ledger is unique to JEBAT.</dd>
+          <dt>Is this a wrapper around those CLIs?</dt>
+          <dd>No. JEBAT is its own agent loop (Pencak harness). It can delegate to claude/codex/gemini/opencode/kilo/qwen/pi when installed, but the core loop, gate, memory, MCP server, WebUI and ledger are native.</dd>
+          <dt>What does "self-hosted" mean here?</dt>
+          <dd>The Python daemon runs on your machine (Linux/macOS/WSL). You configure providers via <code>jebat provider add</code> — local Ollama/llama.cpp endpoints, or cloud keys you own. No JEBAT cloud account required.</dd>
+          <dt>How does the approval gate work over MCP?</dt>
+          <dd><code>JEBAT_MCP_TOOLS_ALLOW</code> narrows the 169 built-in tools. Over MCP, only <code>auto</code> tools execute; <code>confirm</code> and <code>dangerous</code> return <code>approval_required</code> with the exact arguments. The WebUI approvals inbox (or <code>jebat cyber pend</code>) is where the decision happens.</dd>
+          <dt>Can I run this on a VPS?</dt>
+          <dd>Yes — Docker, systemd, or the npm launcher on any Linux box. <code>jebat service install --start</code> keeps the WebUI alive. <code>jebat pair --tailscale</code> gives a single-use HTTPS URL for remote access over your tailnet.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="buf" id="install" data-file="install.md" aria-labelledby="install-title">
+      <div class="md">
+        <h2 id="install-title"><span class="mk" aria-hidden="true">##</span>Install.</h2>
+
+        <!-- Auto-install card -->
+        <div class="install-card" aria-live="polite">
+          <div class="install-head">
+            <h3><span class="mk" aria-hidden="true">###</span>One-command install</h3>
+            <span id="install-status" class="install-status">checking…</span>
+          </div>
+          <div class="install-body">
+            <p class="install-hint">Detects workstation, IDEs, CLI tools and existing JEBAT — then installs if missing.</p>
+            <div class="fence">
+              <div class="fence-head"><span aria-hidden="true">```bash</span><button type="button" class="btn copy" data-copy="install-cmd">Copy</button><button type="button" class="btn btn-primary install" data-install="install-cmd" onclick="openInstallModal()">Install</button></div>
+              <pre id="install-cmd"><code>curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/scripts/autoinstall.sh | bash</code></pre>
+              <div class="fence-tail" aria-hidden="true"><span>```</span></div>
+            </div>
+            <p class="install-note">Non-interactive (CI) installs automatically. Pass flags: <code>bash &lt;(curl -fsSL ...) --cli --ide=kiro</code></p>
+          </div>
+        </div>
+
+        <!-- Install modal popup (overlay div, works in all browsers) -->
+        <div class="install-modal-overlay" id="install-modal-overlay" style="display:none;">
+          <div class="install-modal">
+            <button type="button" class="install-modal-close" onclick="closeInstallModal()" aria-label="Close">×</button>
+            <h3><span class="mk" aria-hidden="true">###</span>Install JEBAT</h3>
+            <p class="install-modal-step"><strong>Step 1 — Copy the command:</strong></p>
+            <div class="install-modal-fence">
+              <pre id="install-modal-cmd"><code>curl -fsSL https://raw.githubusercontent.com/nusabyte-my/jebat-core/main/scripts/autoinstall.sh | bash</code></pre>
+              <button type="button" class="btn copy" data-copy="install-modal-cmd">Copy</button>
+            </div>
+            <p class="install-modal-step"><strong>Step 2 — Open your terminal and paste it:</strong></p>
+            <ul class="install-modal-steps">
+              <li><strong>Linux:</strong> Ctrl+Alt+T or search "Terminal"</li>
+              <li><strong>macOS:</strong> Cmd+Space, type "Terminal", Enter</li>
+              <li><strong>WSL:</strong> Open "Ubuntu" from Start menu</li>
+            </ul>
+            <p class="install-modal-step"><strong>Step 3 — Press Enter and wait:</strong></p>
+            <ul class="install-modal-steps">
+              <li>The installer detects your OS, IDEs, CLI tools, and existing JEBAT</li>
+              <li>It prompts before installing anything (say Y)</li>
+              <li>It provisions a venv and the <code>jebat</code> launcher in <code>~/.local</code> (no sudo)</li>
+            </ul>
+            <div class="install-modal-actions">
+              <button type="button" class="btn" onclick="closeInstallModal()">Done</button>
+              <button type="button" class="btn btn-primary" onclick="checkInstallStatus()">Check JEBAT</button>
+            </div>
+            <p id="install-modal-result" class="install-modal-result"></p>
+          </div>
+        </div>
+
+        <h4><span class="mk" aria-hidden="true">####</span>Alternative: npm launcher</h4>
+        <pre><code>npx @nusabyte/jebat quickstart</code></pre>
+
+        <h4><span class="mk" aria-hidden="true">####</span>Alternative: clone + install.sh</h4>
+        <pre><code>git clone https://github.com/nusabyte-my/jebat-core.git
+cd jebat-core
+bash install.sh</code></pre>
+
+        <p class="meta">Python ≥ 3.11; Node.js ≥ 18 for the npm launcher. The installer provisions a venv and the <code>jebat</code> launcher in <code>~/.local</code> (no sudo).</p>
+      </div>
+    </section>
+
+    <aside class="welcome" id="welcome-2027" hidden>
+      <div class="welcome-inner">
+        <p class="welcome-kicker">2027</p>
+        <h2 id="welcome-2027-title">Happy new year from the Laksamana.</h2>
+        <p>9.4 adds one <code>/menu</code> for game dev, cybersecurity, per-user vaults, parallel agents and memory — try the submenu tour in the CLI section. The CLI keeps the omnipresent prompt, percent compaction and <code>/swarm</code>.</p>
+        <p class="welcome-more" hidden>Welcome back — jebat quickstart walks the new CLI in ten lines, or pair a phone over Tailscale.</p>
+        <p class="welcome-actions">
+          <a class="btn btn-primary" href="#cli-tour-list">Tour the submenus</a>
+          <a class="btn" href="#cli">See the CLI sheet</a>
+          <button type="button" class="btn" data-welcome-close>Dismiss</button>
+          <a class="btn welcome-more" href="#remote" hidden>Pair over Tailscale</a>
+        </p>
+      </div>
+      <button type="button" class="welcome-x" aria-label="Close welcome" data-welcome-close>×</button>
+    </aside>
+
+    <section class="buf" id="intel-static" data-file="intel.md" aria-labelledby="intel-static-title">
+      <div class="md">
+        <h2 id="intel-static-title"><span class="mk" aria-hidden="true">##</span>Intel.</h2>
+        <p>Exploited CVEs, security news, AI, tools and ideas — refreshed every 6 hours from public sources. Open the <a href="news/">news/</a> index or subscribe to the <a href="news/feed.xml">RSS feed</a>.</p>
+        <noscript><p class="meta">JavaScript is off — the live intel panel needs it. Read the entries directly under <a href="news/">news/</a>.</p></noscript>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="md">
+        <nav class="foot-rows" aria-label="Footer">
+          <details class="foot-group" open>
+            <summary class="foot-h">JEBAT</summary>
+            <ul class="foot-links">
+              <li><a href="docs">Docs</a></li>
+              <li><a href="install.html">Install</a></li>
+              <li><a href="harness.html">Harness</a></li>
+              <li><a href="docs#guide-llm">Guides</a></li>
+              <li><a href="news/">News</a></li>
+              <li><a href="https://github.com/nusabyte-my/jebat-core">GitHub</a></li>
+              <li><a href="https://www.npmjs.com/package/@nusabyte/jebat">npm</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">Compare &amp; learn</summary>
+            <ul class="foot-links">
+              <li><a href="vs/claude-code.html">vs Claude Code</a></li>
+              <li><a href="vs/codex-cli.html">vs Codex CLI</a></li>
+              <li><a href="vs/aider.html">vs Aider</a></li>
+              <li><a href="learn/mcp-approval-gate.html">MCP approval gate</a></li>
+              <li><a href="learn/hash-chained-audit-log.html">Hash-chained audit log</a></li>
+              <li><a href="learn/agent-approval-gate.html">Agent approval gate</a></li>
+              <li><a href="use/pentest-approval-queue.html">Pentest approval queue</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">Legal</summary>
+            <ul class="foot-links">
+              <li><a href="legal/privacy.html">Privacy</a></li>
+              <li><a href="legal/terms.html">Terms</a></li>
+              <li><a href="legal/acceptable-use.html">Acceptable use</a></li>
+              <li><a href="legal/security.html">Security</a></li>
+              <li><a href="legal/license.html">MIT licence</a></li>
+              <li><a href="changelog.html">Changelog</a> · <a href="changelog.xml">RSS</a></li>
+              <li><a href="assets/fonts/LICENSES.md">Font credits</a></li>
+            </ul>
+          </details>
+          <details class="foot-group" open>
+            <summary class="foot-h">NusaByte</summary>
+            <ul class="foot-links">
+              <li><a href="https://nusabyte.my/">nusabyte.my</a></li>
+              <li><a href="https://nusabyte.my/contact">Contact</a></li>
+              <li><a href="https://nusabyte.my/contact">Enterprise</a></li>
+              <li><a href="https://nusabyte.my/legal/privacy">Company privacy</a></li>
+              <li><a href="https://nusabyte.my/legal/terms">Company terms</a></li>
+            </ul>
+          </details>
+        </nav>
+        <div class="foot-brand">
+          <a class="nb-logo" href="https://nusabyte.my/" aria-label="NusaByte, makers of JEBAT, nusabyte.my">
+            <picture><source type="image/webp" srcset="assets/nusabyte-logo-reversed.webp"><img src="assets/nusabyte-logo-reversed.png" alt="" width="104" height="23" loading="lazy" decoding="async"></picture>
+          </a>
+          <p class="foot-meta">JEBAT v9.4.0, MIT. © 2024-2026 Shaidan Shaari and <a href="https://nusabyte.my/">NusaByte IT Solutions</a> (202603010679 / 003811717-X), Selangor.</p>
+          <button type="button" class="keys-toggle" id="keys-toggle" aria-pressed="true" hidden>Keyboard shortcuts</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div class="statusline" id="statusline" hidden>
+  <span class="sl-mode" id="sl-mode" aria-hidden="true">NORMAL</span>
+  <span class="sep from-mode" id="sl-sep-mode" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-branch" aria-hidden="true"><span class="ic">&#xE0A0;</span>&nbsp;main</span>
+  <span class="sep from-branch" aria-hidden="true">&#xE0B0;</span>
+  <span class="sl-file" id="sl-file" aria-hidden="true">~/jebat/jebat.md</span>
+  <span class="sl-diag" id="sl-diag" aria-hidden="true"></span>
+  <span class="sl-gap" aria-hidden="true"></span>
+  <button type="button" class="sl-intel" id="sl-intel" aria-controls="intel" aria-expanded="false" hidden><span class="ic" aria-hidden="true">&#xF188;</span><span class="txt">exploited CVEs</span> <span id="sl-intel-n"></span></button>
+  <span class="sl-ft" aria-hidden="true"><span class="ic">&#xE73E;</span> markdown</span>
+  <span class="sl-ft" aria-hidden="true">utf-8</span>
+  <span class="sep to-pct" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pct" id="sl-pct" aria-hidden="true">Top</span>
+  <span class="sep to-pos" aria-hidden="true">&#xE0B2;</span>
+  <span class="sl-pos" id="sl-pos" aria-hidden="true">1:1</span>
+</div>
+<div class="cmdline" id="cmdline-bar" hidden>
+  <span class="cmd-mode" id="cmd-mode" aria-hidden="true"></span>
+  <p class="cmd-msg" id="cmd-msg" role="status" aria-live="polite">Press ? for keys, : for commands, / to find a file.</p>
+  <form id="cmdline" hidden>
+    <span class="colon" aria-hidden="true">:</span>
+    <label for="cmd-input" class="sr-only">Command line. Try install, intel, help or keys off.</label>
+    <input id="cmd-input" type="text" autocomplete="off" spellcheck="false">
+  </form>
+</div>
+<section class="intel" id="intel" aria-labelledby="intel-title" hidden>
+  <div class="intel-bar">
+    <h2 class="intel-title" id="intel-title"><span class="ic" aria-hidden="true">&#xF132;</span>Intel</h2>
+    <div class="intel-tabs" role="tablist" aria-label="Intel lanes" id="intel-tabs"></div>
+    <span class="intel-meta" id="intel-meta"></span>
+    <button type="button" class="intel-close" id="intel-close" aria-label="Close the intel panel"><span class="ic" aria-hidden="true">&#xF00D;</span></button>
+  </div>
+  <ul class="intel-list" id="intel-list" role="listbox" aria-label="Items" tabindex="0"></ul>
+</section>
+<div class="toasts" id="toasts" aria-hidden="true"></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="telescope" id="telescope" role="dialog" aria-modal="true" aria-label="Find files" hidden>
+  <div class="ts-box ts-prompt">
+    <span class="ts-title" aria-hidden="true">Find Files</span>
+    <span class="caret" aria-hidden="true">❯</span>
+    <input id="ts-input" type="text" role="combobox" aria-expanded="true" aria-controls="ts-results" aria-autocomplete="list" aria-label="Find a section, page or CVE" autocomplete="off" spellcheck="false">
+    <span class="ts-count" id="ts-count" aria-hidden="true"></span>
+  </div>
+  <div class="ts-box"><span class="ts-title" aria-hidden="true">Results</span><ul class="ts-results" id="ts-results" role="listbox" aria-label="Matches"></ul></div>
+  <div class="ts-box ts-preview-box" aria-hidden="true"><span class="ts-title">Preview</span><div class="ts-preview" id="ts-preview"></div></div>
+</div>
+<div class="whichkey" id="whichkey" role="dialog" aria-modal="false" aria-labelledby="wk-title" hidden>
+  <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
+  <dl class="wk-grid" id="wk-grid"></dl>
+</div>
+<script type="module" src="assets/jebat-buffer.js?v=3a3f4b05"></script>
+</body>
+</html>

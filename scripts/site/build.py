@@ -761,6 +761,11 @@ def build_llms():
 
 if __name__ == "__main__":
     build_home()
+    # the install modal's "Check JEBAT" button fetches this; keep it in lockstep
+    # with pyproject so the site never advertises a stale version
+    wk = ROOT / ".well-known"
+    wk.mkdir(exist_ok=True)
+    (wk / "jebat-version").write_text(VERSION + "\n")
     counts = {n: build_doc_page(n) for n in DOC_PAGES}
     content_counts = {n: build_content_page(n) for n in CONTENT_PAGES}
     n = build_legal()

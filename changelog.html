@@ -24,7 +24,7 @@
 <link rel="preload" href="assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jebat-neon-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/jebat-buffer.css?v=db5d8636">
-<meta name="jebat-news-v" content="168a88c">
+<meta name="jebat-news-v" content="adc5fd8">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -153,7 +153,7 @@
 <h3><span class="mk" aria-hidden="true">###</span>Vault</h3>
 <ul><li><span class="mk" aria-hidden="true">-</span>Per-user vaults: <code>tenants.py</code> registry in the vault app (<code>GET/POST/DELETE /api/tenants</code>, admin-only legacy token); each tenant gets its own token, boards file and wiki slice (<code>vault:&lt;name&gt;</code>). CLI: <code>jebat vault new|list|del|url</code>.</li></ul>
 <h3><span class="mk" aria-hidden="true">###</span>CLI</h3>
-<ul><li><span class="mk" aria-hidden="true">-</span><code>jebat menu</code> / <code>/menu</code> quick menu, <code>/studio</code> (game dev tooling: build, spec, ideas, godot, export, repo, playtest, art, sprites), <code>/cyber</code> (confirm-gated pentest tools, pending queue), and the WebUI <code>#studio</code> / <code>#cyber</code> pages with endpoints.</li><li><span class="mk" aria-hidden="true">-</span>MCP approval gates and the pentest approval queue route into the WebUI approval inbox (<code>/webui/api/approvals</code>).</li><li><span class="mk" aria-hidden="true">-</span>Chat-path tool-policy enforcement (<code>POST /webui/api/chat</code> and <code>/chat/stream</code> return <code>TOOL_DENIED[...]</code> before the LLM is called).</li></ul>
+<ul><li><span class="mk" aria-hidden="true">-</span><code>/menu</code> opens shortcuts for Studio, Cyber, swarms and memory.</li><li><span class="mk" aria-hidden="true">-</span>Run <code>jebat menu</code> from the shell, or open <code>/studio</code> for game development tools (build, spec, ideas, Godot, export, repo, playtest, art and sprites).</li><li><span class="mk" aria-hidden="true">-</span><code>/cyber</code> lists tools that require confirmation and pending approvals. The WebUI adds <code>#studio</code> and <code>#cyber</code> pages and endpoints.</li><li><span class="mk" aria-hidden="true">-</span>MCP approval gates and the pentest approval queue route into the WebUI approval inbox (<code>/webui/api/approvals</code>).</li><li><span class="mk" aria-hidden="true">-</span>Chat-path tool-policy enforcement (<code>POST /webui/api/chat</code> and <code>/chat/stream</code> return <code>TOOL_DENIED[...]</code> before the LLM is called).</li></ul>
 <h3><span class="mk" aria-hidden="true">###</span>Technical</h3>
 <ul><li><span class="mk" aria-hidden="true">-</span>Article JSON-LD: <code>author</code> (Shaidan Shaari) + <code>keywords</code> from source on all 7 new pages + doc pages</li><li><span class="mk" aria-hidden="true">-</span>Changelog JSON-LD: <code>CollectionPage</code> with <code>SoftwareVersion</code> + <code>datePublished</code> for each release</li><li><span class="mk" aria-hidden="true">-</span><code>llms.txt</code>: Compare &amp; learn section + changelog RSS link</li><li><span class="mk" aria-hidden="true">-</span><code>sitemap.xml</code>: 7 new URLs (32 total)</li><li><span class="mk" aria-hidden="true">-</span><code>auto-deploy.sh</code>: mirrors <code>vs/</code>, <code>learn/</code>, <code>use/</code> directories</li><li><span class="mk" aria-hidden="true">-</span>npm: <code>@nusabyte/jebat@9.4.0</code> published</li></ul>
       </div>
@@ -331,6 +331,6 @@
   <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
   <dl class="wk-grid" id="wk-grid"></dl>
 </div>
-<script type="module" src="assets/jebat-buffer.js?v=9b69597b"></script>
+<script type="module" src="assets/jebat-buffer.js?v=3a3f4b05"></script>
 </body>
 </html>

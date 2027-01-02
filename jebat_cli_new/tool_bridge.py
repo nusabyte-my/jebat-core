@@ -85,9 +85,30 @@ def execute_shared_tool(name: str, arguments: dict[str, Any], *, yolo: bool) -> 
     if tool is None or tool.handler is None:
         return f"Unknown shared tool: {name}"
 
-    if not yolo and classify_tool_call(name, arguments) != "auto":
-        from jebat_cli_new.safety import CONFIRM_HOOK, confirm_action
-        from jebat_cli_new.session_screen import current_screen
+    from jebat_cli_new.safety import CONFIRM_HOOK, confirm_action
+    from jebat_cli_new.session_screen import current_screen
+    from jebat_cli_new.commit_review import ReviewStopped, review, review_shell
+    screen = current_screen.get()
+    reviewed = False
+    if screen and screen.active:
+        try:
+            if name == 'git_commit':
+                message = review(screen, arguments.get('message') or '', amend=arguments.get('amend', False))
+                arguments = dict(arguments, message=message)
+                reviewed = True
+            elif name == 'shell_exec':
+                command, reviewed = review_shell(screen, arguments['command'], arguments.get('workdir'))
+                if reviewed:
+                    arguments = dict(arguments, command=command)
+            if reviewed and screen.reader:
+                from jebat_cli_new.tool_cards import display_text
+                activity = screen.reader.busy.get('activity')
+                if activity and activity.running:
+                    activity.source = display_text(arguments.get('message') or arguments.get('command'))
+        except ReviewStopped as exc:
+            return f'Tool call cancelled: {exc}'
+
+    if not yolo and (not reviewed or CONFIRM_HOOK is not None) and classify_tool_call(name, arguments) != "auto":
 
         detail = json.dumps(arguments, ensure_ascii=False)
         if name in ("shell_exec", "execute_code"):
@@ -103,11 +124,16 @@ def execute_shared_tool(name: str, arguments: dict[str, Any], *, yolo: bool) -> 
             return "Tool call cancelled by user."
 
     async def invoke() -> Any:
+        if name == 'shell_exec' and screen and screen.active and screen.reader:
+            from jebat.features.shell.shell_tools import terminal_output
+            token = terminal_output.set(screen.reader.busy['activity'].stream_line)
+            try:
+                return await call_tool(name, **arguments)
+            finally:
+                terminal_output.reset(token)
         return await call_tool(name, **arguments)
 
     try:
-        from jebat_cli_new.session_screen import current_screen
-        screen = current_screen.get()
         if (name in ("shell_exec", "execute_code", "search_web", "web_search", "web_extract", "web_fetch",
                      "browser_navigate", "browser_snapshot", "git_commit", "git_push", "git_diff", "file_read")
                 and screen and screen.active and screen.reader):

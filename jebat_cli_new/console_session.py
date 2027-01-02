@@ -23,6 +23,7 @@ SHORTCUTS = {
     'Inspect': [('Alt+D / Ctrl+G', 'Review changes and hunks'), ('Ctrl+Z', 'Undo last edit after confirmation'),
                 ('Alt+T / Ctrl+T', 'Tasks'), ('Alt+M', 'MCP servers'), ('Alt+S', 'Skills'), ('Alt+A', 'Pendekar board'),
                 ('Alt+F', 'Fork conversation'), ('Alt+P', 'Pencak evidence'), ('Alt+L', 'Timeline'),
+                ('Alt+U', 'Research sources · Enter preview · ←→ previous/next'),
                 ('Alt+W', 'Workspace pulse'), ('Alt+I', 'Model and context'), ('Alt+R', 'Recalled memory')],
 }
 

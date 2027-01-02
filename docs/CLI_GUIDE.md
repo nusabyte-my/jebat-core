@@ -142,10 +142,20 @@ heading for details or use these shortcuts:
 | Alt+I / Alt+W | Model rates, capabilities and context / Workspace Pulse |
 | Alt+R | Mimpi Recall: see why a memory was included, **E** to correct or **X** then Enter to forget |
 | Alt+P / Alt+L | Pencak Live phases / session timeline |
+| Alt+U | Numbered research sources and previews |
 
 In search or skills, **Ctrl+F** pins or unpins a command or skill. Pinned
 items appear first in completions and in `/favorites`. Click a file reference
 to preview it. Press **O** to open the line in VS Code Insiders.
+
+Click a numbered research source to read the returned excerpt without opening
+an external website. In `/sources` and `/timeline`, filter by typing, press
+**Enter** for details and use **←/→** to move between entries.
+
+After an edit, click the hunk number to inspect it, **Keep** to accept it,
+or **Reject** and then **Confirm reject** to restore just that hunk.
+The card is a record of the original edit. The review actions apply to the
+remaining session changes for that file. They don't stage anything.
 
 In `/review`, open a session edit or hunk with **Enter**. **A** keeps it without
 staging; **R** then **Enter** restores the pre-edit contents and saves a
@@ -181,8 +191,20 @@ Click a card header to reveal omitted lines or fold an open card. **Ctrl+O**
 does the same for the latest card, or expands live output during a command.
 Use **PgUp/PgDn** to scroll and **Ctrl+End** to follow new output. `/tool open`
 opens the tool log. Choose `/details full`, `/details compact` (one line), or
-`/details preview` for new cards this session. Failures open in every mode.
-If successful calls are hidden, use `/focus off`.
+`/details preview` for new cards. Failures open in every mode. Preview mode
+keeps four recent successful previews open. `/autofold off` leaves them open.
+If successful calls are hidden, use `/focus off`. Card mode, automatic folding,
+focus, sidebar visibility, motion and round budget are saved in the profile.
+`JEBAT_REDUCED_MOTION=1` overrides animations without changing the saved choice.
+
+JEBAT shows public progress updates, the current operation, file and line when
+known, plus the active task and remaining count. Test counters reflect runner
+output as it arrives; a buffered runner may only report final counts.
+
+For a fullscreen commit, stage only the intended files with `!git add -- path`.
+Use `/commit MESSAGE` to review the staged paths, edit the message or cancel.
+A changed index requires another review. The interactive auto-commit option also
+requires staged files and confirmation. No files are automatically staged there.
 
 Tool approvals open below the conversation, with your draft and sidebar still
 visible. `file_patch` shows the proposed replacement as a diff. Scroll the
@@ -212,8 +234,8 @@ bodies, file attachments, memory and tool exchanges.
   sessions in the current profile. `/pin` lists instructions, `/pin --remove 1`
   removes one, and `/pin --clear` removes all. Pins are plain text sent to the
   model when memory is enabled outside ghost mode. Use `/secret` for secrets.
-- `/rounds` shows the interactive allowance (40 requests by default).
-  `/rounds 60` changes it for this session (1–200). More requests may cost
+- `/rounds` shows the interactive allowance (120 model requests by default).
+  `/rounds 200` saves a new limit (1–500). More requests may cost
   more. Three consecutive failures of the same tool batch pause work early.
   Use `/more` or type `continue` to resume the paused request with recent
   tool results in this session. `/continue` still loads a saved session.
@@ -316,7 +338,7 @@ Run `/help` for the live list. The common ones:
 | `/tool list` | discover shared tools |
 | `/yolo [on\|off]` | control automatic tool approvals |
 | `/diff` | inspect repository changes |
-| `/commit MESSAGE` | create a Git commit |
+| `/commit [MESSAGE]` | review staged files, edit the message and confirm |
 | `/resume` | restore a saved conversation, with this branch and project first |
 | `/fork` | save the original conversation and keep working on a copy |
 | `/rewind` | preview and confirm removal of chat turns, without changing files |

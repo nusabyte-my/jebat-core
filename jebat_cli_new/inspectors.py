@@ -24,7 +24,7 @@ TITLES = {'menu': 'Quick menu', 'search': 'Search workspace', 'history': 'Conver
           'memory': 'Mimpi Recall', 'model': 'Model & context', 'pulse': 'Workspace Pulse',
           'phases': 'Pencak Live', 'file': 'File preview', 'queue': 'Message queue',
           'suggest': 'Suggestions', 'favorites': 'Favorites', 'shortcuts': 'Keyboard shortcuts',
-          'pastes': 'Pasted text', 'rewind': 'Rewind conversation'}
+          'pastes': 'Pasted text', 'rewind': 'Rewind conversation', 'sources': 'Research sources'}
 
 
 def menu_items(sections):
@@ -86,6 +86,13 @@ class Inspector:
         if kind == 'file':
             self.matches = self.items = [Item('Files', reference, 'file', reference)]
             self.select()
+        elif reference and kind in ('git', 'sources'):
+            for index, item in enumerate(self.matches):
+                if ((item.action == 'hunk' and item.value[0] is reference[0] and item.value[1] == reference[1]) or
+                        (item.action == 'citation' and item.value[0] == reference)):
+                    self.index = index
+                    self.select()
+                    break
 
     def favorite_key(self, item):
         if item.section in ('Skills', 'Loaded skills'):
@@ -204,9 +211,12 @@ class Inspector:
             for msg in reversed(live.agent.messages):
                 if msg.role in ('user', 'assistant'):
                     yield Item(user_name if msg.role == 'user' else 'JEBAT', safe_text(msg.content), 'draft' if msg.role == 'user' else 'show', msg.content)
+        if kind == 'sources' and live.reader:
+            for number, source in live.reader.busy['transcript'].research():
+                yield Item(f'[{number}]', source.title + ' · ' + source.url, 'citation', (number, source))
         if kind == 'timeline':
-            for event, text in reversed(ws.events):
-                yield Item(event, text.split('\n')[0], 'show', text)
+            for number, (event, text) in enumerate(reversed(ws.events)):
+                yield Item(event, f'#{len(ws.events)-number}  ' + text.partition('\n')[0], 'show', text)
         if kind == 'tasks':
             for key, prompt, state in live.tasks:
                 verb = 'reopen' if state == 'done' else 'done' if state == 'running' else 'start'
@@ -284,6 +294,10 @@ class Inspector:
         self.index = min(self.index, max(0, len(self.matches) - 1))
 
     def move(self, delta, section=False):
+        if self.detail and section and self.kind in ('timeline', 'sources'):
+            self.index = (self.index + delta) % len(self.matches)
+            self.select()
+            return
         if self.detail:
             self.offset = max(0, self.offset + delta)
         elif self.matches:
@@ -354,6 +368,9 @@ class Inspector:
                 self.detail = safe_text(self.ws.git_diff(value))
             elif op == 'job':
                 self.detail = safe_text(value.details())
+            elif op == 'citation':
+                number, source = value
+                self.detail = f'[{number}] {source.url}\n\n{source.excerpt or "No excerpt returned."}'
             elif op == 'memory':
                 self.detail = value[1] or '(empty)'
             else:
@@ -424,6 +441,8 @@ class Inspector:
         if self.detail:
             item = self.matches[self.index]
             hint = '↑↓ scroll · PgUp/PgDn · Esc back'
+            if self.kind in ('timeline', 'sources'):
+                hint = '←→ previous/next · ' + hint
             if not self.busy or item.action in ('file', 'job'):
                 if item.action == 'file':
                     hint = 'O open in VS Code Insiders · ' + hint

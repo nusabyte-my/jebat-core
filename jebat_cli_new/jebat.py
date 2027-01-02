@@ -975,22 +975,30 @@ def _expand_file_refs(prompt: str) -> str:
 # CQ-4: ! SHELL PREFIX EXECUTION
 # ═══════════════════════════════════════════════════════════════════
 
-def _run_shell_inline(cmd: str, *, workspace=None) -> str:
+def _run_shell_inline(cmd: str, *, workspace=None, activity=None) -> str:
     """Run a shell command and return output for display + context injection."""
     import subprocess
     try:
-        result = subprocess.run(
-            cmd, shell=True, capture_output=True, text=True,
-            stdin=subprocess.DEVNULL if workspace else None,
-            timeout=30, encoding="utf-8", errors="replace",
-        )
+        if activity is not None:
+            import anyio
+            from jebat.features.shell.shell_tools import terminal_exec, terminal_output
+            token = terminal_output.set(activity.stream_line)
+            try:
+                result = anyio.run(terminal_exec, cmd, 30)
+                code = result.exit_code
+            finally:
+                terminal_output.reset(token)
+        else:
+            result = subprocess.run(cmd, shell=True, capture_output=True, text=True,
+                                    timeout=30, encoding='utf-8', errors='replace')
+            code = result.returncode
         output = (result.stdout + result.stderr).strip()
         if workspace:
-            workspace.observe("terminal", {"command": cmd}, output[-16000:], result.returncode == 0, None)
+            workspace.observe("terminal", {"command": cmd}, output[-16000:], code == 0, None)
         if len(output) > 4000:
             output = output[:4000] + "\n... (truncated)"
-        if result.returncode:
-            return f"{output}\n[exit {result.returncode}]".lstrip("\n")
+        if code:
+            return f"{output}\n[exit {code}]".lstrip("\n")
         return output or "(no output)"
     except subprocess.TimeoutExpired:
         return "Error: command timed out after 30s"
@@ -2539,6 +2547,9 @@ class Agent:
         if self._can_manage_tasks():
             prompt += ("\nFor multi-step tasks use todo(action, task, id) to add each step, start it, then mark it done "
                        "only after verifying it. Use list to check IDs. Do not create tasks for simple replies.")
+            prompt += (" Before a significant batch of work, give a short public update about the concrete "
+                       "action and its purpose. Do not include internal reasoning or repeat tool arguments. "
+                       "For commits stage only the intended files, then use git_commit or a separate git commit -m command.")
         if self.system_prompt:
             prompt += f"\n\nChat agent: {self.profile_name}\n{self.system_prompt}"
         return prompt
@@ -2749,6 +2760,15 @@ class Agent:
             return
         if not git_has_changes():
             return
+        from jebat_cli_new.session_screen import current_screen
+        from jebat_cli_new.commit_review import commit_staged
+        screen = current_screen.get()
+        if screen and screen.active and screen.reader:
+            ok, msg = commit_staged(screen, f'JEBAT: {task[:80]}')
+            if not ok:
+                from jebat_cli_new.workspace import safe_text
+                cprint('  ' + safe_text(msg))
+            return
         from jebat_cli_new.tool_cards import record_work
         started = time.monotonic()
         diff = tool_diff_preview()
@@ -2907,6 +2927,13 @@ class Agent:
                 calls = [{"tool": tc.get("tool", ""), "args": tc.get("args", {})}
                          for tc in _parse_tool_calls(text)]
             if activity and calls:
+                if activity.transcript is not None and text:
+                    from jebat_cli_new.tool_cards import display_text
+                    public = re.split(r'(?i)<(?:think|analysis|tool_call|function_call)\b|```|\{\s*"tool"', text, maxsplit=1)[0].strip()
+                    if public:
+                        activity.transcript.answer(display_text(public), activity.panel)
+                        if workspace:
+                            workspace.record('Update', display_text(public))
                 activity.begin_batch(calls)
             batch_start = len(tool_log)
             for _i, tc in enumerate(calls):
@@ -2941,6 +2968,11 @@ class Agent:
                 if not activity:
                     cprint(f"  {C.DIM}⚙️  {name}{C.RESET} {C.DIM}{self._summarize_tool_args(name, args)}{C.RESET}")
                 snapshot = workspace.snapshot(name, args) if workspace else None
+                if snapshot and activity and name in ('patch', 'file_patch'):
+                    old = args.get('old_string')
+                    original = snapshot[1] or b''
+                    if isinstance(old, str) and old and (pos := original.find(old.encode('utf-8', 'replace'))) >= 0:
+                        activity.location += ':' + str(1 + original.count(b'\n', 0, pos))
                 if workspace:
                     workspace.phase = "Verify" if activity.operation == "Testing" else "Execute"
                     operation = activity.tasks[len(activity.finished)]
@@ -2982,7 +3014,8 @@ class Agent:
                     if is_err:
                         tracker.track_error(result[:200])
                 if activity:
-                    activity.finish(name, edit or result, tool_ms, not is_err, _CARD_MODE == "full")
+                    change = workspace.changes.get(snapshot[0]) if edit and snapshot else None
+                    activity.finish(name, edit or result, tool_ms, not is_err, _CARD_MODE == "full", change=change)
                 else:
                     status = f"{C.RED}✗{C.RESET}" if is_err else f"{C.GREEN}✓{C.RESET}"
                     summary_line = _tool_summary(name, args, result, tool_ms)
@@ -3445,7 +3478,9 @@ COMMANDS = [
     ("/failure",    "Inspect the last tool failure and recovery advice"),
     ("/retry",      "Draft a recovery request for review"),
     ("/undo-edit",  "Undo one session edit · Ctrl+Z"),
-    ("/rounds",     "Show or set this session’s tool rounds per turn · 1–200"),
+    ("/rounds",     "Save tool rounds per turn · default 120 · 1–500"),
+    ("/autofold",   "Fold older previews · on or off"),
+    ("/sources",    "Browse numbered research sources · Alt+U"),
     ("/more",       "Resume a paused turn with recent tool results"),
     ("/recover",    "Restore interrupted work without resending"),
     ("/changes",    "Review session edits or Git diffs · Ctrl+G"),
@@ -3491,7 +3526,7 @@ COMMANDS = [
     ("/yolo",       "Toggle or set automatic tool approvals"),
     ("/compact",    "Summarize and compress conversation context"),
     ("/agentdb",    "Show agent run database"),
-    ("/commit",     "Git commit with message"),
+    ("/commit",     "Review staged files and confirm the commit message"),
     ("/cost",       "Session usage by provider and estimated cost"),
     ("/queue",      "Edit and reorder queued messages"),
     ("/shortcuts",  "Search keyboard shortcuts"),

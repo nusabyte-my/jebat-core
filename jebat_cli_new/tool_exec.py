@@ -112,8 +112,17 @@ def execute_tool(name: str, args: Dict[str, Any], yolo: bool = False) -> str:
         from jebat_cli_new.safety import CONFIRM_HOOK, classify_command_action
         screen = current_screen.get()
         if screen and screen.active and screen.reader:
+            from jebat_cli_new.commit_review import ReviewStopped, review_shell
             command = args.get('command', '')
-            if not yolo and CONFIRM_HOOK is None and not is_dangerous(command) and classify_command_action(command) != 'read':
+            try:
+                reviewed, approved = review_shell(screen, command, args.get('workdir'))
+            except ReviewStopped as error:
+                return _ext.after_tool(name, args, 'Tool call cancelled: ' + str(error))
+            if reviewed != command:
+                args['command'] = reviewed
+                from jebat_cli_new.tool_cards import display_text
+                live_activity.get().source = display_text(reviewed)
+            if not approved and not yolo and CONFIRM_HOOK is None and not is_dangerous(command) and classify_command_action(command) != 'read':
                 if not screen.approve(name, args, command):
                     return _ext.after_tool(name, args, 'Command blocked by user.')
             result = screen.reader.run_command(name, args, lambda: _execute_tool_inner(name, args, yolo=yolo))
@@ -216,9 +225,7 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                             lines.append(f"[timed out after {timeout}s]\n")
                             break
                         if activity:
-                            from jebat_cli_new.tool_cards import display_text
-                            activity.output = [*activity.output[-11:], display_text(line.rstrip())[:160]]
-                            activity.last_activity = time.monotonic()
+                            activity.stream_line(line)
                         else:
                             _cprint(f"  {_color('BORDER')}│{_color('RESET')} {line.rstrip()[:110]}")
                     proc.wait()

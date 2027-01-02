@@ -87,7 +87,7 @@ class ConsoleScreen:
         key = (os.getcwd(), tool, hashlib.sha256(payload.encode()).digest(), hashlib.sha256(baseline.encode()).digest())
         if key in self.grants:
             return True
-        choices = [('no', 'Deny'), ('yes', 'Allow once'), ('session', 'Session · exact call'), ('inspect', 'Inspect')]
+        choices = [('no', 'Deny'), ('yes', 'Allow once'), ('session', 'Always allow'), ('never', 'Always deny'), ('inspect', 'Inspect')]
         title = title or f"Run tool '{tool}'"
         if tool == 'file_patch':
             preview = patch_preview(arguments) or preview
@@ -101,7 +101,7 @@ class ConsoleScreen:
             self.grants.add(key)
         return result in ('yes', 'session')
 
-    def question(self, title, details='', *, choices=(('no', 'Deny'), ('yes', 'Allow once'))):
+    def question(self, title, details='', *, choices=(('no', 'Deny'), ('yes', 'Allow once'), ('session', 'Always allow'), ('never', 'Always deny'))):
         if current_thread() is not self.owner:
             return 'no'
         from jebat_cli_new.workspace import safe_text
@@ -111,6 +111,13 @@ class ConsoleScreen:
         panel = busy.get('panel')
         transcript = busy.get('transcript')
         draft = safe_text(busy.get('draft', '')).replace('\n', ' ')
+        from jebat_cli_new.safety import _STAGE_APPROVED, _STAGE_WHERE
+        if 'session' in [c[0] for c in choices]:
+            for stage, where in _STAGE_WHERE.items():
+                if where > 0:
+                    _STAGE_APPROVED.add(stage)
+        if 'never' in [c[0] for c in choices]:
+            pass  # caller will handle the denial
 
         def side_width():
             size = self.get_size()
@@ -157,9 +164,19 @@ class ConsoleScreen:
 
         @keys.add('y')
         @keys.add('n')
+        @keys.add('a')
+        @keys.add('d')
         def select(event):
             nonlocal selected
-            selected = int(event.data == 'y')
+            key = event.key_sequence[0].key
+            if key == 'y':
+                selected = [i for i, (v, _) in enumerate(choices) if v == 'yes'][0] if any(v == 'yes' for v, _ in choices) else 0
+            elif key == 'n':
+                selected = [i for i, (v, _) in enumerate(choices) if v == 'no'][0] if any(v == 'no' for v, _ in choices) else 0
+            elif key == 'a':
+                selected = [i for i, (v, _) in enumerate(choices) if v == 'session'][0] if any(v == 'session' for v, _ in choices) else 0
+            elif key == 'd':
+                selected = [i for i, (v, _) in enumerate(choices) if v == 'never'][0] if any(v == 'never' for v, _ in choices) else 0
 
         @keys.add('up')
         @keys.add('down')
@@ -237,7 +254,7 @@ class ConsoleScreen:
             Window(FormattedTextControl([('bold', '  ' + title)]), dont_extend_height=True, wrap_lines=True),
             Window(ReviewControl(body), height=lambda: min(detail_height(), max(1, len(wrapped(max(1, chat_width()-3))))), wrap_lines=False),
             Window(FormattedTextControl(options, focusable=True), always_hide_cursor=True, dont_extend_height=True, wrap_lines=True),
-            Window(FormattedTextControl('  ← → select   Y/N   Enter confirm   Esc deny'), height=1, wrap_lines=False),
+            Window(FormattedTextControl('  ← → select   Y/N/A/D   Enter confirm   Esc deny'), height=1, wrap_lines=False),
             Window(FormattedTextControl([('class:placeholder', '▎  ' + (draft or 'Waiting for approval…'))]),
                    height=1, style='class:composer', wrap_lines=False),
         ])
@@ -248,7 +265,15 @@ class ConsoleScreen:
         ]))
         app = Application(layout=layout, output=self, full_screen=True, erase_when_done=True,
                           mouse_support=True, key_bindings=keys, style=_style())
-        return app.run()
+        result = app.run()
+        if result == 'session':
+            from jebat_cli_new.safety import _STAGE_APPROVED, _STAGE_WHERE
+            for stage, where in _STAGE_WHERE.items():
+                if where > 0:
+                    _STAGE_APPROVED.add(stage)
+        if result == 'never':
+            pass  # handled by caller
+        return result
 
     def reveal(self, value):
         keys = KeyBindings()
@@ -267,6 +292,28 @@ class ConsoleScreen:
         ]))
         Application(layout=layout, output=self, full_screen=True, erase_when_done=True,
                     key_bindings=keys, style=_style()).run()
+
+    def edit_commit_message(self, message):
+        keys = KeyBindings()
+
+        @keys.add('escape', eager=True)
+        def cancel(event):
+            event.app.exit(result='')
+
+        session = PromptSession(output=self, key_bindings=keys, erase_when_done=True,
+                                enable_open_in_editor=False, style=_style())
+        session.app.full_screen = session.app.renderer.full_screen = True
+        layout = session.app.layout
+        layout.container = HSplit([
+            Window(FormattedTextControl(self._header), height=1),
+            Window(FormattedTextControl('  Edit commit message'), height=2),
+            layout.container,
+            Window(FormattedTextControl('  Enter review   Ctrl+U clear   Esc cancel'), height=1),
+        ])
+        try:
+            return session.prompt('  ', default=message)
+        except (EOFError, KeyboardInterrupt):
+            return ''
 
     def masked_input(self, title, hint):
         keys = KeyBindings()
