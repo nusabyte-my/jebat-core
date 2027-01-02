@@ -128,6 +128,10 @@ class DeployHandler(BaseHTTPRequestHandler):
         try:
             repo_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(DEPLOY_SCRIPT))))
             rel = os.path.relpath(DEPLOY_SCRIPT, repo_dir)
+            # refresh the ref first: the webhook fires right after the push, so
+            # the local origin/main may still point at the previous commit
+            subprocess.run(["git", "-C", repo_dir, "fetch", "--quiet", "origin", "main"],
+                           capture_output=True, timeout=60)
             fetched = subprocess.run(
                 ["git", "-C", repo_dir, "show", f"origin/main:{rel.replace(os.sep, '/')}"],
                 capture_output=True, timeout=30,
