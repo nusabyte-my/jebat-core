@@ -1,13 +1,17 @@
 """Share one alternate screen across the prompt, tool loop and local dialogs."""
 from __future__ import annotations
 
+from collections import deque
+from functools import lru_cache
 from contextvars import ContextVar
 from threading import current_thread
 
 from prompt_toolkit import Application, PromptSession
 from prompt_toolkit.application import get_app
 from prompt_toolkit.key_binding import KeyBindings
-from prompt_toolkit.layout import FormattedTextControl, HSplit, Layout, Window
+from prompt_toolkit.filters import Condition
+from prompt_toolkit.formatted_text import ANSI
+from prompt_toolkit.layout import ConditionalContainer, FormattedTextControl, HSplit, Layout, VSplit, Window
 from prompt_toolkit.mouse_events import MouseButton, MouseEventType
 from prompt_toolkit.styles import Style
 
@@ -15,6 +19,25 @@ from jebat_cli_new.theme import USE_COLOR, _fit_label
 
 
 current_screen = ContextVar('jebat_screen', default=None)
+
+
+def patch_preview(arguments):
+    """Show the proposed replacement, not fabricated file line numbers."""
+    import difflib
+    from itertools import islice
+    old, new = arguments.get('old_string'), arguments.get('new_string')
+    if not isinstance(old, str) or not isinstance(new, str):
+        return ''
+    scope = 'all matches' if arguments.get('replace_all') else 'one match'
+    lines = [f"{arguments.get('path', '')} · {scope}"]
+    diff = difflib.unified_diff(old.splitlines(True), new.splitlines(True), n=3, lineterm='')
+    for row in islice(diff, 2, None):
+        if row.startswith('@@'):
+            lines.append('@@ Replacement')
+        else:
+            ending = '' if row.endswith('\n') else ' [no newline]'
+            lines.append(row.removesuffix('\n').replace('\r', '\\r') + ending)
+    return '\n'.join(lines) if len(lines) > 1 else ''
 
 
 class ConsoleScreen:
@@ -26,6 +49,7 @@ class ConsoleScreen:
         self.owner = current_thread()
         self.status = ''
         self.reader = None
+        self.grants = set()
 
     def __getattr__(self, name):
         return getattr(self.output, name)
@@ -55,12 +79,67 @@ class ConsoleScreen:
     def _header(self):
         return [('class:accent', _fit_label('  JEBAT    ' + self.status, self.get_size().columns - 1))]
 
+    def approve(self, tool, arguments, preview='', *, title='', baseline=''):
+        import hashlib
+        import json
+        import os
+        payload = json.dumps(arguments, ensure_ascii=False, sort_keys=True, indent=2)
+        key = (os.getcwd(), tool, hashlib.sha256(payload.encode()).digest(), hashlib.sha256(baseline.encode()).digest())
+        if key in self.grants:
+            return True
+        choices = [('no', 'Deny'), ('yes', 'Allow once'), ('session', 'Session · exact call'), ('inspect', 'Inspect')]
+        title = title or f"Run tool '{tool}'"
+        if tool == 'file_patch':
+            preview = patch_preview(arguments) or preview
+        details = preview or payload
+        while True:
+            result = self.question(title, details, choices=choices)
+            if result != 'inspect':
+                break
+            details = 'Exact arguments · sensitive values masked\n' + payload
+        if result == 'session':
+            self.grants.add(key)
+        return result in ('yes', 'session')
+
     def question(self, title, details='', *, choices=(('no', 'Deny'), ('yes', 'Allow once'))):
         if current_thread() is not self.owner:
             return 'no'
         from jebat_cli_new.workspace import safe_text
         title = safe_text(title).replace('\n', ' ')
-        details = safe_text(details).expandtabs(4).strip()
+        details = safe_text(details).expandtabs(4).strip('\n')
+        busy = self.reader.busy if self.reader else {}
+        panel = busy.get('panel')
+        transcript = busy.get('transcript')
+        draft = safe_text(busy.get('draft', '')).replace('\n', ' ')
+
+        def side_width():
+            size = self.get_size()
+            return panel.width(size.columns, size.rows) if panel else 0
+
+        def chat_width():
+            return max(1, self.get_size().columns - side_width() - 1)
+
+        @lru_cache(maxsize=1)
+        def recent(width, height):
+            rows = deque(transcript.rows(width, focus=bool(panel and panel.live and panel.live.focus)), maxlen=height)
+            fragments = []
+            for row, _ in rows:
+                if fragments:
+                    fragments.append(('', '\n'))
+                fragments.extend(row)
+            return fragments
+
+        def chat():
+            size = self.get_size()
+            return recent(chat_width(), max(1, size.rows - detail_height() - 9))
+
+        def sidebar():
+            sections = panel.live.sidebar() if panel.live else ()
+            return ANSI(panel.sidebar(side_width(), self.get_size().rows - 1, sections))
+
+        def detail_height():
+            rows = self.get_size().rows
+            return max(1, min(rows - 9, rows // 2))
         if details in ('{}', '[]'):
             details = 'No arguments supplied.'
         selected = 0
@@ -89,7 +168,7 @@ class ConsoleScreen:
         def page(event):
             nonlocal scroll
             key = event.key_sequence[0].key
-            step = max(1, self.get_size().rows - 8) if key in ('pageup', 'pagedown') else 1
+            step = max(1, detail_height() - 1) if key in ('pageup', 'pagedown') else 1
             scroll = max(0, scroll + (-step if key in ('up', 'pageup') else step))
 
         @keys.add('enter')
@@ -112,32 +191,60 @@ class ConsoleScreen:
             return [('class:choice' if i == selected else '', f'  {label}  ', click(i))
                     for i, (_, label) in enumerate(choices)]
 
-        def body():
-            nonlocal scroll
-            from textwrap import wrap
-            size = self.get_size()
-            count = max(1, size.rows - 8)
-            width = max(1, size.columns - 6)
+        @lru_cache(maxsize=1)
+        def wrapped(width):
+            from jebat_cli_new.repl_console import _wrap_fragments
             rows = []
             for line in details.splitlines():
                 style = 'class:added' if line.startswith('+') else 'class:removed' if line.startswith('-') else ''
                 if line.startswith(('@@', '+++ ', '--- ')):
                     style = 'class:accent'
-                for chunk in wrap(line, width, replace_whitespace=False, drop_whitespace=False) or ['']:
-                    rows.append((style, '  ' + chunk + '\n'))
+                for row, _ in _wrap_fragments([(style, line)], width):
+                    rows.append((style, '  ' + (row[0][1] if row else '')))
+            return rows
+
+        def body():
+            nonlocal scroll
+            rows = wrapped(max(1, chat_width() - 3))
+            count = detail_height()
+            if len(rows) > count:
+                count = max(1, count - 1)
             scroll = min(scroll, max(0, len(rows) - count))
-            visible = rows[scroll:scroll + count]
+            visible = [(style, text + '\n') for style, text in rows[scroll:scroll + count]]
             if len(rows) > count:
                 visible.append(('class:accent', f'  ↑↓ details · {scroll + 1}–{scroll + count} of {len(rows)}'))
+            elif visible:
+                visible[-1] = rows[-1]
             return visible
 
-        layout = Layout(HSplit([
-            Window(FormattedTextControl(self._header), height=1, wrap_lines=False),
-            Window(FormattedTextControl([('class:accent', '  Permission requested')]), height=1),
-            Window(FormattedTextControl([('bold', '  ' + title)]), height=2, wrap_lines=True),
-            Window(FormattedTextControl(body), wrap_lines=True),
-            Window(FormattedTextControl(options, focusable=True), always_hide_cursor=True, height=2, wrap_lines=True),
+        class ReviewControl(FormattedTextControl):
+            def mouse_handler(self, event):
+                nonlocal scroll
+                if event.event_type in (MouseEventType.SCROLL_UP, MouseEventType.SCROLL_DOWN):
+                    scroll = max(0, scroll + (-3 if event.event_type == MouseEventType.SCROLL_UP else 3))
+                    get_app().invalidate()
+                    return None
+                return super().mouse_handler(event)
+
+        def rule():
+            return [('class:accent', '  ╭─ Permission requested ' + '─' * max(0, chat_width() - 27))]
+
+        main = []
+        if transcript is not None:
+            main.append(Window(FormattedTextControl(chat), wrap_lines=False))
+        main.extend([
+            Window(FormattedTextControl(rule), height=1, wrap_lines=False),
+            Window(FormattedTextControl([('bold', '  ' + title)]), dont_extend_height=True, wrap_lines=True),
+            Window(ReviewControl(body), height=lambda: min(detail_height(), max(1, len(wrapped(max(1, chat_width()-3))))), wrap_lines=False),
+            Window(FormattedTextControl(options, focusable=True), always_hide_cursor=True, dont_extend_height=True, wrap_lines=True),
             Window(FormattedTextControl('  ← → select   Y/N   Enter confirm   Esc deny'), height=1, wrap_lines=False),
+            Window(FormattedTextControl([('class:placeholder', '▎  ' + (draft or 'Waiting for approval…'))]),
+                   height=1, style='class:composer', wrap_lines=False),
+        ])
+        layout = Layout(HSplit([
+            Window(FormattedTextControl(self._header), height=1, wrap_lines=False, style='class:composer'),
+            VSplit([HSplit(main), ConditionalContainer(Window(FormattedTextControl(sidebar),
+                    width=side_width, wrap_lines=False), filter=Condition(lambda: side_width() > 0))]),
         ]))
         app = Application(layout=layout, output=self, full_screen=True, erase_when_done=True,
                           mouse_support=True, key_bindings=keys, style=_style())
@@ -185,6 +292,12 @@ class ConsoleScreen:
 
 def _style():
     return Style.from_dict({'accent': 'fg:#73d7ed bold' if USE_COLOR else 'bold',
+                            'action': 'fg:#73d7ed' if USE_COLOR else 'underline',
+                            'success': 'fg:#7ad99a' if USE_COLOR else 'bold',
+                            'failed': 'fg:#ff9494 bold' if USE_COLOR else 'bold',
+                            'literal': 'fg:#e9c475' if USE_COLOR else 'italic',
+                            'placeholder': 'fg:#bcbcbc' if USE_COLOR else 'italic',
+                            'composer': 'bg:#303030 fg:#eeeeee' if USE_COLOR else '',
                             'added': 'fg:#7ad99a' if USE_COLOR else 'bold',
                             'removed': 'fg:#ff9494' if USE_COLOR else 'italic',
                             'choice': 'bg:#164454 fg:#c6f6ff bold' if USE_COLOR else 'reverse bold'})

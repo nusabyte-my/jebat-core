@@ -35,7 +35,8 @@ def confirm(text):
     from jebat_cli_new.session_screen import current_screen
     screen = current_screen.get()
     if screen and screen.active:
-        return screen.question(text) == 'yes'
+        title, _, detail = text.partition('\n')
+        return screen.question(title, detail) == 'yes'
     try:
         return input(f'  {text} [y/N] ').strip().lower() in ('y', 'yes')
     except (EOFError, KeyboardInterrupt):
@@ -86,6 +87,11 @@ class LiveConsole:
         from jebat_cli_new import jebat as cli
         from jebat_cli_new.workspace import Workspace
         self.workspace = Workspace(cli._JEBAT_HOME)
+        from jebat_cli_new.console_session import Composer, Usage
+        self.composer = Composer(self.workspace.home)
+        self.usage = Usage()
+        self.report = []
+        self.file_chars = 0
         self.reader = None
         self.recovery = None
         self.open_view = self.draft = ''
@@ -98,7 +104,6 @@ class LiveConsole:
         self.team = swarm.AutoSwarm()
         self.actions = []
         self.activity = None
-        self.finished = 0
         self.summary = ''
         self.foreground = []
         self.agent_tasks = set()
@@ -137,6 +142,8 @@ class LiveConsole:
         self.agent, self.manager = agent, manager
         self.chat_agents = ChatAgents(agent, self.workspace.home)
         self.recovery = Recovery(self.workspace.home, persist and not agent.ghost_mode)
+        if self.recovery.enabled:
+            self.workspace.load_checks()
         for message in agent.messages:
             self.workspace.record(message.role.title(), message.content)
 
@@ -185,8 +192,8 @@ class LiveConsole:
         if self.workspace.changes:
             paths = list(self.workspace.changes)[-6:]
             rows.append('Edited: ' + ', '.join(safe_text(p.relative_to(self.workspace.root)) for p in paths))
-        if self.workspace.tests:
-            rows.append('Latest test: ' + self.workspace.tests[-1])
+        rows.extend('Test: ' + text for text in self.workspace.tests[-3:])
+        rows.extend(f'{title}: {detail[:320]}' for title, detail in self.report if detail != 'none observed')
         if self.failure:
             rows.append('Recovery: ' + self.retry)
         if self.paused_task:
@@ -195,6 +202,11 @@ class LiveConsole:
 
     def reset_turn(self):
         self.last_prompt = self.handoff = self.paused_task = self.retry = self.failure = ''
+        self.report = []
+        self.usage.context = {}
+        self.workspace.recalled = {}
+        self.workspace.phase = ''
+        self.actions = []
 
     def is_continuation(self, task):
         return bool(self.paused_task) and (
@@ -354,7 +366,6 @@ class LiveConsole:
         return actions[:4]
 
     def complete(self, step, elapsed, truncated):
-        self.finished = time.monotonic()
         activity = self.activity
         errors = activity.finished.count(False)
         failed = step.response.text.lower().startswith('error:')
@@ -366,6 +377,8 @@ class LiveConsole:
         if errors:
             parts.append(f'{errors} failed')
         self.summary = ' · '.join(parts)
+        from jebat_cli_new.console_session import completion_report
+        self.report = completion_report(activity, step, failed, truncated)
         self.workspace.speed = f'{step.tokens / elapsed:.1f} tokens/s · turn avg' if elapsed > 0 and step.tokens else ''
         self.workspace.usage = ''
         if step.tokens and len(self.catalog) >= 7:
@@ -381,9 +394,10 @@ class LiveConsole:
         self.retry = self.failure = ''
         if failed or errors:
             failure = next((item for item in reversed(getattr(step, 'tool_log', ())) if not item['ok']), None)
-            self.failure_actions(failure)
-            if 'no provider configured' in step.response.text.lower():
-                self.actions = [Action('Connect model', '/provider add'), Action('Setup', '/onboard')]
+            if failed:
+                self.provider_failure(step.response.text)
+            else:
+                self.failure_actions(failure)
         elif truncated:
             self.actions = [Action('Review diff', '/changes')]
         elif any(item['tool'] in {'write_file','patch','file_patch','terminal'} for item in step.tool_log):
@@ -395,6 +409,38 @@ class LiveConsole:
             self.actions.insert(0, Action('Continue', '/more'))
         return failed or errors or truncated
 
+    def provider_failure(self, error):
+        from jebat_cli_new.console_session import recovery_hint
+        label, hint, command = recovery_hint(error)
+        self.failure = f'{label}: {safe_text(error)[:500]}\n{hint}'
+        self.retry = self.last_prompt
+        self.actions = [Action(label + ' · ' + command, command), Action('Retry…', self.retry, True)]
+        return hint
+
+    def rewind(self, index):
+        from jebat_cli_new import jebat as cli
+        messages = self.agent.messages
+        if self.recovery.enabled:
+            cli._fork_session(messages, self.model)
+        self.agent.messages = messages[:index]
+        self.reset_turn()
+        self.workspace.events.clear()
+        for message in self.agent.messages:
+            self.workspace.record(message.role.title(), message.content)
+        self.reader.busy['transcript'].reset(self.agent.messages)
+        self.save()
+
+    def briefing(self):
+        ws = self.workspace
+        if self.recovery and self.recovery.previous:
+            yield 'Interrupted turn · /recover'
+        if self.pending:
+            yield f'{len(self.pending)} unfinished · {self.task_rows[0]}'
+        if ws.recent_failure:
+            yield 'Last test failed · ' + ws.recent_failure
+        if ws.git:
+            yield safe_text(f'{len(ws.git)} changes · ' + ', '.join(row[3:] for row in ws.git[:3]) + ' · /review')
+
     def failure_actions(self, failure=None):
         if not failure:
             self.failure = ''
@@ -404,7 +450,13 @@ class LiveConsole:
             return
         name = failure['tool']
         out = failure['out'].lower()
-        if any(word in out for word in ('denied', 'rejected', 'cancelled', 'blocked', 'permission')):
+        from jebat_cli_new.console_session import recovery_hint
+        category, suggestion, _ = recovery_hint(out)
+        if name.startswith('mcp_') and category != 'Request failed':
+            hint = f'{category}: check this server with /mcp check before retrying.'
+        elif category != 'Request failed' and category != 'Network':
+            hint = suggestion
+        elif any(word in out for word in ('denied', 'rejected', 'cancelled', 'blocked', 'permission')):
             hint = 'Explain the restriction and propose a permitted alternative. Do not retry the blocked operation.'
         elif 'timeout' in out or 'timed out' in out:
             hint = 'Check for partial results and narrow the request before retrying.'

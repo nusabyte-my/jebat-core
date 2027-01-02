@@ -270,10 +270,9 @@ def test_folded_tool_can_expand_without_replaying_controls_or_reexecuting():
     activity.begin_batch([{'tool': 'terminal', 'args': {'command': 'list'}}])
     activity.start()
     activity.finish('terminal', 'first\n\x1b[2Jsecond\nAPI_KEY=private-value\nlast', 4, False)
-    [(header, card)] = transcript.rows(80)
-    assert '▸ ✗' in header[0][1] and '4 lines' in header[0][1]
-    card.expanded = True
     rows = list(transcript.rows(80))
+    header, card = rows[0]
+    assert '▾ ✗' in header[0][1] and '4 lines' in header[0][1]
     text = ''.join(text for row, _ in rows for _, text in row)
     assert 'first' in text and 'last' in text and 'private-value' not in text and '\x1b' not in text
     card.expanded = False

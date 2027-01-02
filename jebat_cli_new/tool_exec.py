@@ -107,6 +107,17 @@ def execute_tool(name: str, args: Dict[str, Any], yolo: bool = False) -> str:
     from jebat_cli_new import extensions as _ext
 
     args = _ext.before_tool(name, dict(args))
+    if name == 'terminal' and live_activity.get() is not None:
+        from jebat_cli_new.session_screen import current_screen
+        from jebat_cli_new.safety import CONFIRM_HOOK, classify_command_action
+        screen = current_screen.get()
+        if screen and screen.active and screen.reader:
+            command = args.get('command', '')
+            if not yolo and CONFIRM_HOOK is None and not is_dangerous(command) and classify_command_action(command) != 'read':
+                if not screen.approve(name, args, command):
+                    return _ext.after_tool(name, args, 'Command blocked by user.')
+            result = screen.reader.run_command(name, args, lambda: _execute_tool_inner(name, args, yolo=yolo))
+            return _ext.after_tool(name, args, result)
     result = _execute_tool_inner(name, args, yolo=yolo)
     return _ext.after_tool(name, args, result)
 
@@ -157,7 +168,16 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                     preview = "\n".join(line.rstrip("\r\n") for line in diff[:100])
                     if len(diff) > 100:
                         preview += f"\n… {len(diff) - 100} more lines"
-                    if not confirm_action(f"Apply changes to {safe_text(path)}", summary + "\n" + safe_text(preview)):
+                    from jebat_cli_new.safety import CONFIRM_HOOK
+                    from jebat_cli_new.session_screen import current_screen
+                    screen = current_screen.get()
+                    title = f'Apply changes to {safe_text(path)}'
+                    detail = summary + '\n' + safe_text(preview)
+                    if screen and screen.active and CONFIRM_HOOK is None:
+                        allowed = screen.approve(name, args, detail, title=title, baseline=original)
+                    else:
+                        allowed = confirm_action(title, detail)
+                    if not allowed:
                         return f"REJECTED: write to {path} cancelled by user"
             with open(path, "w", encoding="utf-8") as f:
                 f.write(content)
@@ -198,6 +218,7 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                         if activity:
                             from jebat.repl.redact import redact
                             activity.output = [*activity.output[-11:], redact(line.rstrip()[:160])]
+                            activity.last_activity = time.monotonic()
                         else:
                             _cprint(f"  {_color('BORDER')}│{_color('RESET')} {line.rstrip()[:110]}")
                     proc.wait()

@@ -168,6 +168,7 @@ class TurnActivity:
         self.transcript = transcript if panel else None
         self.motion = motion
         self.started = time.monotonic()
+        self.last_activity = self.started
         self.running = False
         self.recalled = 0
         self.tasks = []
@@ -202,6 +203,7 @@ class TurnActivity:
 
     def start(self, args=None):
         self.running = True
+        self.last_activity = time.monotonic()
         self.source = ""
         if self.transcript is not None and isinstance(args, dict):
             from jebat_cli_new.workspace import safe_text
@@ -240,6 +242,7 @@ class TurnActivity:
 
     def finish(self, name, result, ms, ok, details=False):
         self.finished.append(ok)
+        self.last_activity = time.monotonic()
         self.running = False
         if self.transcript is not None:
             if name == "execute_code" and result.startswith("{"):
@@ -257,7 +260,7 @@ class TurnActivity:
             self.output = text.rsplit("\n", 20)[-20:] if text else []
             self.expanded = False
             self.transcript.add_card(ToolCard(self.tasks[len(self.finished)-1], text, ms, ok,
-                                              details or name == "find_code", name, self.source))
+                                              details or not ok, name, self.source))
             return
         width = max(12, _terminal_width() - 6)
         total = result.count("\n") + 1 if result else 0
@@ -287,7 +290,7 @@ class TurnActivity:
         if self.recalled:
             yield f"{self.recalled} recalled"
 
-    def thinking(self, width, height, *, focus=False):
+    def indicator(self, width):
         reset = C.RESET if USE_COLOR else ""
         elapsed = time.monotonic() - self.started
         spin = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[int(elapsed * 8) % 10] if self.motion else "●"
@@ -295,7 +298,14 @@ class TurnActivity:
         if self.running and phase != "Working":
             phase = "Working · " + phase
         budget = f"/{self.round_budget}" if self.round_budget else ""
-        rows = [f"  {theme.accent}{spin} {phase}{reset}  {theme.muted}{elapsed:.1f}s · request {self.round}{budget}{reset}"]
+        idle = int(time.monotonic() - self.last_activity)
+        status = f"{elapsed:.1f}s · request {self.round}{budget}" if width >= 56 else f"{elapsed:.0f}s"
+        last = f" · last activity {idle}s ago" if width >= 86 else f" · idle {idle}s"
+        return f"  {theme.accent}{spin} {phase}{reset}  {theme.muted}{status}{last}{reset}"
+
+    def thinking(self, width, height, *, focus=False, indicator=True):
+        reset = C.RESET if USE_COLOR else ""
+        rows = [self.indicator(width)] if indicator else []
         if self.tasks:
             done, total = len(self.finished), len(self.tasks)
             fill = done * 10 // total
@@ -312,7 +322,7 @@ class TurnActivity:
                 if i < done:
                     mark = f"{theme.success}✓" if self.finished[i] else f"{theme.error}✗"
                 elif self.running and i == done:
-                    mark = f"{theme.accent}{spin}"
+                    mark = f"{theme.accent}●"
                 else:
                     mark = f"{theme.muted}□"
                 branch = "└─" if i == total - 1 else "├─"

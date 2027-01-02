@@ -129,15 +129,25 @@ heading for details or use these shortcuts:
 | Shortcut | View |
 |---|---|
 | Ctrl+K | Search commands, workspace files, skills and recent sessions |
-| Ctrl+R / Ctrl+T | Conversation history / tasks |
-| Ctrl+G | Session edits and Git changes |
+| F1 | Search keyboard shortcuts |
+| Ctrl+Space | Next actions and AutoSkill preview, or complete a command or file |
+| Ctrl+R / Ctrl+T or Alt+T | Conversation history / tasks |
+| Ctrl+G or Alt+D | Session edits, individual hunks and Git changes |
+| Alt+Q | Queue and saved drafts. Enter returns an item to the composer, Ctrl+↑/↓ moves it, Delete removes it |
+| Alt+Enter / Ctrl+Y | Insert a newline / copy the last reply to the system clipboard |
+| F2 | Preview long pastes. The full text is sent with your message, not run as a command |
+| Alt+F | Fork while keeping the current draft |
 | Alt+S / Alt+M | Skills / MCP servers |
 | Alt+A | Pendekar: inspect agent output, **X** then **Enter** to stop a worker |
 | Alt+I / Alt+W | Model rates, capabilities and context / Workspace Pulse |
-| Alt+R | Mimpi Recall: view memory and press **E** on an entry to correct it |
+| Alt+R | Mimpi Recall: see why a memory was included, **E** to correct or **X** then Enter to forget |
 | Alt+P / Alt+L | Pencak Live phases / session timeline |
 
-In **Ctrl+G**, open a session edit with **Enter**. **A** keeps it without
+In search or skills, **Ctrl+F** pins or unpins a command or skill. Pinned
+items appear first in completions and in `/favorites`. Click a file reference
+to preview it. Press **O** to open the line in VS Code Insiders.
+
+In `/review`, open a session edit or hunk with **Enter**. **A** keeps it without
 staging; **R** then **Enter** restores the pre-edit contents and saves a
 backup under `~/.jebat/rejected/`. JEBAT refuses to overwrite subsequent
 edits. Other Git changes are read-only. Pulse reports observed commands
@@ -151,7 +161,9 @@ sessions without persistence skip recovery.
 
 The right panel stays beside the prompt and replies. It shows loaded skills
 and MCP servers from `~/.jebat/config.yaml` (or `JEBAT_MCP_CONFIG`). The
-sidebar shows discovered tool counts and puts failing servers first.
+sidebar summarizes healthy servers and shows failures first. **Alt+M**
+opens the full inventory. The home screen highlights unfinished tasks,
+changed files and recent failed checks for the workspace.
 Disabled servers are marked and never started. On small
 terminals, the lists appear below the welcome line instead. Use `/banner compact`
 to use the compact layout or `/banner auto` to restore it. **Ctrl+B** toggles
@@ -161,14 +173,25 @@ in tokens. The meter shows a percentage only for known model windows.
 During a turn, the activity view shows the current request, tool calls,
 elapsed time, and completed calls out of the batch. **Ctrl+O** expands the
 latest output preview during inference or opens tool cards at the prompt.
-Tool output starts folded. Click the **▸** row to open it inline and **▾**
+Successful output starts folded. Failures open automatically. Click **▸** to expand and **▾**
 to fold it again. `/details` starts new cards expanded instead.
 Longer Python and shell calls show the executing code in a live panel.
 
-Tool approvals stay on the JEBAT screen. Review the command and arguments,
+Tool approvals open below the conversation, with your draft and sidebar still
+visible. `file_patch` shows the proposed replacement as a diff. Scroll the
+preview with the wheel or **PgUp/PgDn**. Review the command and arguments,
 use **←/→** or **Y/N**, then press **Enter**. **Esc** denies. Edit cards
 show the affected line numbers with `+` for additions and `-` for deletions.
 A follow-up draft stays in the composer across tool calls until you send it.
+Choose **Inspect** for arguments or **Session · exact call** to approve the
+same tool, arguments and working directory until exit. File replacements
+also require the same original contents. Separate safety checks still apply.
+
+Use **Alt+P** to inspect timings and output. `/report` separates completed
+operations, observed checks, skipped actions and blockers. `/cost` groups
+chat usage by provider and model. Prices are estimates, not charges.
+`/context` estimates the space used by the latest request, including skill
+bodies, file attachments, memory and tool exchanges.
 
 - **Ctrl+Z** in the idle composer, or `/undo-edit`, asks before restoring
   one tracked edit. JEBAT keeps the most recent 20 edits and refuses to
@@ -228,6 +251,9 @@ or `JEBAT_REDUCED_MOTION=1` stops the animation without hiding progress.
   estimated input reserve; provider token accounting may vary. **Alt+A**
   expands the agent rows. `/swarm board`, `/swarm results` and `/stop [id]`
   inspect or cancel a run. Automation overrides last for this session.
+  For explicit dependencies use `/swarm --parallel Review @app.py; after:t1 Review @test_app.py`.
+  The second assignment waits for a successful first job. `@` labels file
+  assignments, not access restrictions. Waiting jobs can also be cancelled.
 
 ### Finish a word
 
@@ -284,8 +310,9 @@ Run `/help` for the live list. The common ones:
 | `/yolo [on\|off]` | control automatic tool approvals |
 | `/diff` | inspect repository changes |
 | `/commit MESSAGE` | create a Git commit |
-| `/resume` | pick and restore a saved session |
-| `/fork` | fork the current session |
+| `/resume` | restore a saved conversation, with this branch and project first |
+| `/fork` | save the original conversation and keep working on a copy |
+| `/rewind` | preview and confirm removal of chat turns, without changing files |
 | `/compact` | compact conversation context |
 | `/clear` | wipe the conversation (asks first) |
 | `/ctx` | show context per turn (`sent → spent` + growth) |

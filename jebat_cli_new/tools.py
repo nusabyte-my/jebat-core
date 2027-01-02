@@ -631,13 +631,7 @@ def prompt_tool_approval(tool: str, preview: str, command: str = "") -> str:
     from jebat_cli_new.session_screen import current_screen
     screen = current_screen.get()
     if screen and screen.active:
-        options = [('no', 'Deny'), ('yes', 'Allow once'), ('always', 'Always this tool')]
-        if command:
-            options.append(('always_command', 'Always this command'))
-        verdict = screen.question(f"Run tool '{tool}'", preview, choices=options)
-        if verdict == 'always_command':
-            _remember_command(command)
-        return verdict
+        return screen.question(f"Run tool '{tool}'", preview)
 
     choices = "y = once, a = always this tool, c = always this command, n = no"
     if not command:
@@ -719,6 +713,16 @@ def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> st
             is_dangerous_file,
         )
 
+        from jebat_cli_new.safety import CONFIRM_HOOK
+        from jebat_cli_new.session_screen import current_screen
+        screen = current_screen.get() if CONFIRM_HOOK is None else None
+        fullscreen = screen and screen.active
+
+        def approve(preview, **kwargs):
+            if fullscreen:
+                return 'yes' if screen.approve(name, arguments, preview) else 'no'
+            return prompt_tool_approval(name, preview, **kwargs)
+
         if name == "terminal":
             cmd = arguments.get("command", "")
             dangerous, reason = is_dangerous_command(cmd)
@@ -729,12 +733,16 @@ def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> st
             # write/execute commands confirm once per stage per session. A
             # command approved with "always this command" skips the stage gate.
             stage = classify_command_action(cmd)
-            if stage and not _stage_approved(stage) and not command_allowed(cmd):
+            if fullscreen and stage and stage != 'read':
+                if not screen.approve(name, arguments, cmd):
+                    return 'Command blocked by user.'
+            elif not fullscreen and stage and not _stage_approved(stage) and not command_allowed(cmd):
                 if not confirm_action(
                     f"[staged:{stage}] first {stage} command this session", f"Command: {cmd}"
                 ):
                     return f"Command blocked by safety: staged approval denied for '{stage}'"
-            _remember_stage(stage, cmd)
+            if not fullscreen:
+                _remember_stage(stage, cmd)
 
         if name.startswith("desktop_"):
             # Governed computer use: observing is a read; acting is a write.
@@ -746,8 +754,7 @@ def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> st
                     and name not in _ALWAYS_APPROVED
                     and not command_allowed(f"{name} {json.dumps(arguments, sort_keys=True)}")):
                 preview = json.dumps(arguments, ensure_ascii=False)[:400]
-                verdict = prompt_tool_approval(name, preview,
-                                               command=json.dumps(arguments, sort_keys=True))
+                verdict = approve(preview, command=json.dumps(arguments, sort_keys=True))
                 if verdict == "no":
                     return f"Desktop action blocked by user ({name})"
                 if verdict == "always":
@@ -763,7 +770,7 @@ def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> st
             # 'always' for this tool skips the prompt entirely.
             if "write_file" not in _ALWAYS_APPROVED:
                 preview = _preview_write_card(path, arguments.get("content", ""))
-                verdict = prompt_tool_approval("write_file", preview)
+                verdict = approve(preview)
                 if verdict == "no":
                     return "File write blocked by user (preview declined)"
                 if verdict == "always":
@@ -786,7 +793,7 @@ def execute_tool(name: str, arguments: Dict[str, Any], yolo: bool = False) -> st
                     },
                     ensure_ascii=False,
                 )[:400]
-                verdict = prompt_tool_approval("mcp_call", preview)
+                verdict = approve(preview)
                 if verdict == "no":
                     return "MCP call blocked by user (server requires approval)"
                 if verdict == "always":

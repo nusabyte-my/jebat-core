@@ -51,6 +51,17 @@ class AutoSkills:
             skills._WORKSPACE_DIR / 'skills', skills._WORKSPACE_DIR / 'jebat-tokguru' / 'skills')
         return any(not root.is_symlink() and path.resolve().is_relative_to(root.resolve()) for root in roots)
 
+    def preview(self, prompt, agent, skills):
+        from copy import copy
+        from types import SimpleNamespace
+        if self.mode == 'off' or not prompt.strip():
+            return []
+        selection = copy(self)
+        selection.automatic = self.automatic.copy()
+        selection.reasons = self.reasons.copy()
+        trial = SimpleNamespace(active_skill_names=list(agent.active_skill_names))
+        return selection.apply(prompt, trial, skills, lambda _: True)
+
     def apply(self, prompt, agent, skills, confirm):
         if not skills or not prompt:
             return []
@@ -83,11 +94,12 @@ class AutoSkills:
             if name in self.automatic:
                 continue
             trial = [*agent.active_skill_names, *(n for n, _ in chosen), name]
-            if any(n == name for n, _ in skills.context_skills(trial)):
-                chosen.append((name, reason))
+            body = next((body for n, body in skills.context_skills(trial) if n == name), None)
+            if body is not None:
+                chosen.append((name, f'{reason} · ~{(len(body) + 3) // 4:,} tokens'))
             if len(chosen) == 2:
                 break
-        if chosen and self.mode == 'ask' and not confirm('Load skills: ' + ', '.join(n for n, _ in chosen) + '?'):
+        if chosen and self.mode == 'ask' and not confirm('Load skills?\n' + '\n'.join(f'{n}: {r}' for n, r in chosen)):
             return []
         self.reasons.update(chosen)
         self.automatic.update(n for n, _ in chosen)

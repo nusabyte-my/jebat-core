@@ -602,6 +602,9 @@ def _cmd_mem_plus(st: "ReplState") -> str | None:
         key = parts[0]
         value = parts[1] if len(parts) > 1 else ""
         memory_store(key, value)
+        live = st.status_state.get('live')
+        if live:
+            live.workspace.recalled.pop(key, None)
         cprint(f"  {C.GREEN}Stored:{C.RESET} {key}")
 
     return None
@@ -863,14 +866,12 @@ def _cmd_swarm(st: "ReplState") -> str | None:
     run = _swarm.current()
     if lower == "results":
         from jebat.repl.redact import redact
-        from jebat_cli_new import jobs
-
         if run is None:
             cprint("  No swarm run in this session.")
             return
         for task in run.tasks:
             cprint(f"  {C.CYAN}{task.id}  {task.role or 'agent'} · {task.state()}{C.RESET}")
-            cprint(redact(jobs.output(task.job_id, tail=16000)))
+            cprint(redact(task.details()))
         return
     if lower in ("status", "board"):
         if run is None:
@@ -900,7 +901,7 @@ def _cmd_swarm(st: "ReplState") -> str | None:
     # supervisor (background jobs + worktree board).
     orch = AutoOrchestrator(lambda: Agent(st.registry, st.taskdb, st.skills, yolo=st.agent.yolo, verbose=st.agent.verbose, plan_first=False))
     if budget or "--parallel" in arg:
-        if run and any(task.state() == "running" for task in run.tasks):
+        if run and any(task.state() in ('running', 'waiting') for task in run.tasks):
             cprint("  A swarm is running. Use /swarm board or /stop.")
             return
         prompts = [part.strip() for part in arg.replace("--parallel", "").split(";") if part.strip()]
@@ -908,8 +909,12 @@ def _cmd_swarm(st: "ReplState") -> str | None:
             cprint("  Supply at least one assignment.")
             return
         run = _swarm.SwarmRun(budget_tokens=budget, label="repl")
+        try:
+            run.launch(prompts)
+        except ValueError as exc:
+            cprint(f'  {exc}')
+            return
         _swarm.set_current(run)
-        run.launch(prompts)
         cprint(f"  {C.GREEN}✓{C.RESET} Swarm started: {len(run.tasks)} task(s) (budget {budget:,} tok)")
         panel("Swarm Board", run.board())
         return None
@@ -982,12 +987,18 @@ def _cmd_live(st: "ReplState"):
         return
     mode = st.arg.strip().lower()
     views = {"/timeline": "timeline", "/changes": "git", "/pulse": "pulse", "/mimpi-recall": "memory",
-             "/pendekar": "agents", "/pencak-live": "phases", "/search": "search"}
+             "/pendekar": "agents", "/pencak-live": "phases", "/search": "search", "/review": "git",
+             "/shortcuts": "shortcuts", "/rewind": "rewind", "/favorites": "favorites", "/queue": "queue"}
     if st.cmd in views:
         if live.reader.busy.get("panel"):
             live.open_view = views[st.cmd]
         else:
             cprint("  Switch to /banner auto to open this inspector.")
+    elif st.cmd == "/report":
+        if not live.report:
+            cprint("  No turn to report yet.")
+        for label, detail in live.report:
+            cprint(f"  {label}: {detail}")
     elif st.cmd == "/undo-edit":
         from jebat_cli_new.live_console import confirm
         try:
@@ -1355,6 +1366,9 @@ def _context_breakdown(st: "ReplState") -> str:
     if tools:
         parts.append((f"tools ({len(tools)})", _tokens(",".join(str(t) for t in tools))))
 
+    live = st.status_state.get('live')
+    if live and live.usage.context:
+        parts = list(live.usage.context.items())
     total = sum(v for _, v in parts)
     limit = int(getattr(st.agent, "_context_window", 0) or 0)
     if not limit:
@@ -1371,7 +1385,8 @@ def _context_breakdown(st: "ReplState") -> str:
                         break
         except Exception:
             limit = 0
-    lines = [f"  {C.CYAN}Context breakdown{C.RESET} ({total:,} est. tokens)"]
+    scope = 'last request' if live and live.usage.context else 'local inventory'
+    lines = [f"  {C.CYAN}Context breakdown{C.RESET} · {scope} ({total:,} est. tokens)"]
     for name, value in sorted(parts, key=lambda x: -x[1]):
         pct = (value * 100 // total) if total else 0
         bar = "█" * (pct // 5)
@@ -2011,9 +2026,18 @@ def _cmd_editor(st: "ReplState") -> str | None:
 def _cmd_fork(st: "ReplState") -> str | None:
     """/fork"""
     if st.agent.messages:
-        fork_path = _fork_session(st.agent.messages)
-        cprint(f"  {C.GREEN}✓{C.RESET} Session forked to: {C.DIM}{fork_path}{C.RESET}")
-        cprint(f"  {C.DIM}Continuing in forked session.{C.RESET}")
+        cfg = st.registry.get_active()
+        try:
+            fork_path = _fork_session(st.agent.messages, cfg.model if cfg else '')
+        except OSError as exc:
+            cprint(f"  Could not fork: {exc}")
+            return
+        st.agent.messages = list(st.agent.messages)
+        cprint(f"  {C.GREEN}✓{C.RESET} Fork started. Return to the original with /resume {Path(fork_path).stem}")
+        live = st.status_state.get('live')
+        if live:
+            live.workspace.record('Fork', Path(fork_path).stem)
+            live.save()
     else:
         cprint(f"  {C.DIM}No conversation to fork.{C.RESET}")
 
@@ -2057,7 +2081,7 @@ def _cmd_resume(st: "ReplState") -> str | None:
         from jebat_cli_new.command_palette import pick_from_list
 
         arg = pick_from_list(
-            [(s["name"], f"{_age_label(s['age_s']):>7} · {s['turns']:>3} turns · {s['preview']}")
+            [(s["name"], f"{s['scope']} · {_age_label(s['age_s']):>7} · {s['turns']:>3} messages · {s['preview']}")
              for s in sessions],
             title="Resume a session") or ""
         if not arg:
@@ -2143,7 +2167,12 @@ def _cmd_thinking(st: "ReplState") -> str | None:
 def _cmd_cost(st: "ReplState") -> str | None:
     """/cost"""
     if not st.arg:
-        cprint(f"  {C.DIM}Usage: /cost <model> <tokens>{C.RESET}")
+        live = st.status_state.get('live')
+        if live:
+            for row in live.usage.rows():
+                cprint('  ' + row)
+        else:
+            cprint('  Usage: /cost <model> <tokens>')
     else:
         parts = st.arg.split()
         model = parts[0] if len(parts) > 0 else "unknown"
@@ -2169,6 +2198,12 @@ _DISPATCH = {
     '/agentdb': _cmd_agentdb,
     '/autoskill': _cmd_live,
     '/timeline': _cmd_live,
+    '/review': _cmd_live,
+    '/shortcuts': _cmd_live,
+    '/queue': _cmd_live,
+    '/rewind': _cmd_live,
+    '/favorites': _cmd_live,
+    '/report': _cmd_live,
     '/decision': _cmd_live,
     '/undo-edit': _cmd_live,
     '/focus': _cmd_live,
@@ -2793,6 +2828,8 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                     if transcript.screen:
                         transcript.screen.status = f"{live.chat_agents.label} · {status}"
                     draft, live.draft = live.draft or busy.pop("draft", ""), ""
+                    if not draft and live.composer.drafts:
+                        draft = live.composer.drafts.pop()
                     prompt = prompt_with_autocomplete(
                         commands, prompt=plain_prompt, panel=panel, initial=draft,
                         show_home=not agent.messages, transcript=transcript, startup=startup,
@@ -2832,14 +2869,14 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
         if transcript and transcript.screen and (
             (prompt.startswith("/") and command not in ("/secret", "/name", "/find", "/todo", "/undo-edit",
                                                        "/focus", "/pin", "/handoff", "/failure", "/retry", "/rounds", "/more",
-                                                       "/update", "/mcp")
+                                                       "/update", "/mcp", "/cost", "/context", "/report", "/rewind", "/review",
+                                                       "/queue", "/favorites", "/shortcuts", "/fork", "/pencak-live", "/pendekar")
              and not prompt.startswith("/tool call "))
             or prompt.startswith("!") or prompt == '"""' or (agent.plan_first and not prompt.startswith("/"))
         ):
             transcript.screen.release()
         if live and not selecting:
             live.actions = []
-            live.finished = 0
             live.foreground.clear()
         if interactive and busy["panel"] and not selecting:
             if not agent.messages and transcript.paused is None:
@@ -2906,7 +2943,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                 if target and (target.id, target.model) != origin:
                     live.handoff = summary
                     cprint(f"  {C.CYAN}Handoff · {target.model}{C.RESET}\n{summary}")
-            if live and cmd in ("/mem+", "/remember", "/memory+", "/dream", "/mimpi", "/session", "/clear"):
+            if live and cmd in ("/mem+", "/remember", "/memory+", "/dream", "/mimpi", "/session", "/clear", "/fork"):
                 live.refresh()
             if live and cmd in ("/delegate", "/swarm"):
                 st.queued_prompt = _drain_queued(busy, st.queued_prompt)
@@ -2956,7 +2993,12 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
             if agent.plan_first:
                 live.workspace.record("Plan", prompt)
             live.save(prompt)
+        original = prompt
         prompt = _expand_file_refs(prompt)
+        if live:
+            live.file_chars = max(0, len(prompt) - len(original))
+            prompt = live.composer.expand(prompt)
+            live.report = []
 
         # Regular prompt — run agent
         cfg = registry.get_active()
@@ -2986,6 +3028,7 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
                     if busy["interrupt"]:
                         raise KeyboardInterrupt
                     busy["preview"] = (busy["preview"] + chunk)[-480:]
+                    busy["activity"].last_activity = time.monotonic()
                     if transcript and transcript.paused is not None:
                         transcript.unread = True
 
@@ -3009,8 +3052,9 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
             live.workspace.phase = "Failed"
             live.workspace.record("Failed", str(exc))
             live.save(live.last_prompt)
-            live.failure_actions()
-            cprint(f"  {C.RED}Request failed:{C.RESET} {redact(str(exc))[:320]}")
+            hint = live.provider_failure(str(exc))
+            live.report = [('Blocked', live.failure)]
+            cprint(f"  {C.RED}Request failed:{C.RESET} {redact(str(exc))[:320]}\n  {hint}")
             continue
         except KeyboardInterrupt:
             if live:
@@ -3053,6 +3097,13 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
             warning = live.complete(step, elapsed, agent.truncated)
             mark = f"{C.YELLOW}!" if warning else f"{C.GREEN}✓"
             cprint(f"  {mark}{C.RESET} {C.DIM}{live.summary}{C.RESET}")
+            if step.tool_actions or warning:
+                for (title, detail), color in zip(live.report, (C.CYAN, C.GREEN, C.YELLOW, C.RED)):
+                    if detail == 'none observed':
+                        continue
+                    if detail.startswith('no successful'):
+                        color = C.DIM
+                    cprint(f'  {color}{title}{C.RESET}  {detail[:160]}')
         else:
             _print_answer(step.response.text)
         if not interactive or not busy["panel"]:

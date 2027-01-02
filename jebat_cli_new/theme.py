@@ -450,6 +450,17 @@ class SessionPanel:
             ("Loaded skills", self.skills, "None loaded · /skill"),
         )
 
+    def connected_summary(self):
+        health = getattr(self.mcp, "health", None)
+        if not health or health.failures:
+            return ""
+        enabled = [name for name in self.servers or () if not name.startswith("(disabled) ")]
+        states = health.states
+        if enabled and all(self.mcp.status == "connected" if name == self.mcp.name
+                           else states.get(name, "").endswith(" tools") for name in enabled):
+            return f"{len(enabled)}/{len(enabled)} connected"
+        return ""
+
     def sidebar(self, width: int, height: int, sections=()) -> str:
         reset = C.RESET if USE_COLOR else ""
         rule = f"{theme.border}│{reset}  "
@@ -463,33 +474,38 @@ class SessionPanel:
                 lines.append(f"{rule}{_fit_label(row, width - 4)}")
         slots = height - 6 - len(lines) - bool(lines)
         skill_space = min(max(1, len(self.skills)), slots // 2)
-        mcp_space = max(1, min(len(self.servers or []), slots - skill_space))
+        summary = self.connected_summary()
+        mcp_space = 0 if summary else max(1, min(len(self.servers or []), slots - skill_space))
         if self.live:
             mcp_space = min(6, mcp_space)
         for (title, names, empty), limit in zip(self.groups(), (mcp_space, slots - mcp_space)):
             if lines:
                 lines.append(rule)
+            if title == "MCP servers" and summary:
+                lines.append(f"{rule}{theme.accent}MCP{reset}  {theme.success}{summary}{reset}")
+                continue
             lines.append(f"{rule}{theme.accent}{title}{reset}  {theme.muted}{len(names)}{reset}")
             if not names:
                 lines.append(f"{rule}{theme.muted}{empty}{reset}")
                 continue
-            visible = limit if len(names) <= limit else limit - 1
+            visible = max(0, limit if len(names) <= limit else limit - 1)
             health = getattr(self.mcp, "health", None) if title == "MCP servers" else None
             states = health.states if health else {}
             if health and health.failures:
                 failed = set(health.failures)
                 names = sorted(names, key=lambda name: (name not in failed, name != self.mcp.name))
+                visible = max(visible, min(len(failed), limit))
             for name in names[:visible]:
                 if title == "MCP servers" and self.mcp and (name == self.mcp.name or name in states):
                     state = self.mcp.status if name == self.mcp.name else states[name]
                     if state == "connected":
                         state = f"{self.mcp.count} tools"
-                    color = theme.success if state.endswith(" tools") else theme.warning
+                    color = theme.success if state.endswith(" tools") else theme.warning if state in ("checking", "starting") else theme.error
                     detail = _fit_label(f"{name} · {state}", width - 6)
                     lines.append(f"{rule}{color}●{reset} {detail}")
                 else:
                     lines.append(f"{rule}{theme.muted}·{reset} {_fit_label(name, width - 6)}")
-            if len(names) > limit:
+            if len(names) > limit and visible < limit:
                 hint = " · /mcp" if title == "MCP servers" else " · /unskill"
                 lines.append(f"{rule}{theme.muted}+{len(names) - visible} more{hint}{reset}")
         lines.extend([rule] * max(1, height - len(lines) - 2))
@@ -506,7 +522,10 @@ class SessionPanel:
             art = [f"{theme.accent}{_fit_label(f'  JEBAT  v{self.version}', width - 1)}{reset}"]
         if compact and not self.hidden:
             for label, (_, names, empty) in zip(("MCP", "Skills"), self.groups()):
-                art.append(_fit_label(f"  {label}  {', '.join(names) or empty}", width - 1))
+                summary = self.connected_summary() if label == "MCP" else ""
+                if label == "MCP" and getattr(self.mcp, "health", None) and self.mcp.health.failures:
+                    summary = "Failed: " + ", ".join(self.mcp.health.failures)
+                art.append(_fit_label(f"  {label}  {summary or ', '.join(names) or empty}", width - 1))
         return "\n".join(art)
 
 

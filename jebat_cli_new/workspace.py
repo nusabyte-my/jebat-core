@@ -108,10 +108,30 @@ class Change:
         new = self.after.decode('utf-8', 'replace').splitlines()
         return '\n'.join(difflib.unified_diff(old, new, 'before', 'after', lineterm='')) or 'No text changes.'
 
+    def hunks(self):
+        if self.before is None or b'\0' in self.before or b'\0' in self.after:
+            return
+        old, new = self.before.splitlines(True), self.after.splitlines(True)
+        for group in difflib.SequenceMatcher(None, old, new).get_grouped_opcodes(3):
+            _, a, _, b, _ = group[0]
+            _, _, c, _, d = group[-1]
+            lines = [f'@@ -{a+1},{c-a} +{b+1},{d-b} @@']
+            for op, i, j, k, l in group:
+                if op != 'insert':
+                    lines.extend((' ' if op == 'equal' else '-') + repr_line(s) for s in old[i:j])
+                if op in ('insert', 'replace'):
+                    lines.extend('+' + repr_line(s) for s in new[k:l])
+            yield (a, c, b, d), '\n'.join(lines)
+
     def verify(self):
         if (self.path.resolve() != self.path or self.path.is_symlink() or not self.path.is_file()
                 or self.path.read_bytes() != self.after):
             raise ValueError('File changed outside this edit. No changes applied.')
+
+
+def repr_line(line):
+    text = line.decode('utf-8', 'replace')
+    return text.removesuffix('\n').replace('\r', '\\r') + ('' if text.endswith('\n') else ' [no newline]')
 
 
 class Workspace:
@@ -128,6 +148,19 @@ class Workspace:
         self.speed = ''
         self.recalled = {}
         self.usage = ''
+        self.test_file = home / 'checks' / (hashlib.sha256(os.fsencode(self.root)).hexdigest()[:20] + '.json')
+        self.persist_checks = False
+        self.recent_failure = ''
+
+    def load_checks(self):
+        self.persist_checks = True
+        try:
+            result = json.loads(self.test_file.read_text(encoding='utf-8'))
+            if isinstance(result, str):
+                self.recent_failure = safe_text(result)[:120]
+        except (ValueError, OSError):
+            pass
+
 
     def record(self, kind, text):
         self.events.append((kind, safe_text(text)[:4000]))
@@ -177,14 +210,21 @@ class Workspace:
                 count = f'+{added} −{removed}' if lines else 'line endings only'
                 self.record('Edit', f'{path.relative_to(self.root)} · {count}\n{diff}')
                 return diff if change is edit else edit.diff()
-        if name != 'terminal' or not isinstance(args, dict):
+        if name not in ('terminal', 'shell_exec') or not isinstance(args, dict):
             return
         command = str(args.get('command', ''))
-        if re.search(r'(?:^|[\s/])(?:pytest|unittest|vitest|jest|rspec|(?:npm|cargo|go|bun|pnpm|yarn) (?:run )?test)\b', command):
+        from jebat_cli_new.console_session import is_check
+        if is_check(command):
             results = re.findall(r'\b\d+ (?:passed|failed|skipped|errors?)\b', output[-1024:])
             summary = ', '.join(results[-4:])
             self.tests.append(safe_text(('✓ ' if ok else '✗ ') + (summary or command))[:200])
             del self.tests[:-10]
+            self.recent_failure = '' if ok else summary or 'Test command failed'
+            if self.persist_checks:
+                try:
+                    atomic_file(self.test_file, json.dumps(self.recent_failure).encode())
+                except OSError:
+                    self.record('Warning', 'Could not save test status.')
         if not ok or re.search(r'\b(lint|ruff|eslint|tsc|mypy|pyright|clippy)\b', command):
             found = [safe_text(line)[:220] for line in output.splitlines() if re.search(r'error|warning|failed|:\d+:\d+', line, re.I)]
             if not ok and not found:
@@ -222,6 +262,28 @@ class Workspace:
         else:
             atomic_file(path, change.before, path.stat().st_mode & 0o777)
         return backup
+
+    def review_hunk(self, change, span, reject=False):
+        path = change.path
+        if self.changes.get(path) is not change or change.accepted:
+            raise ValueError('Review changed. Reopen /review.')
+        change.verify()
+        old, new = change.before.splitlines(True), change.after.splitlines(True)
+        a, c, b, d = span
+        if reject:
+            new[b:d] = old[a:c]
+            updated = Change(path, change.before, b''.join(new))
+            backup = self._restore(Change(path, updated.after, change.after))
+            message = f'Restored hunk. Backup: {backup}'
+        else:
+            old[a:c] = new[b:d]
+            updated = Change(path, b''.join(old), change.after)
+            message = 'Kept hunk. Git index unchanged.'
+        self._forget_edits(path)
+        updated.accepted = updated.before == updated.after
+        self.changes[path] = updated
+        self.record('Review', f'{path}\n{message}')
+        return message
 
     def review(self, path, reject=False):
         change = self.changes[path]

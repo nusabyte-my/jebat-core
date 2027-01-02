@@ -462,6 +462,8 @@ def prompt_with_autocomplete(
     from jebat_cli_new.inspectors import Inspector
     from jebat_cli_new.chat_render import linked_row
     inspector = Inspector(live, panel, entries, busy_flag is not None) if live else None
+    composer = live.composer if live else None
+    notice = ''
     inspecting = Condition(lambda: bool(inspector and inspector.kind))
     links = {}
     selected = None
@@ -488,7 +490,7 @@ def prompt_with_autocomplete(
         if not inspector:
             return rendered
         from prompt_toolkit.formatted_text.utils import split_lines
-        targets = {'Loaded skills': 'skills', 'MCP servers': 'mcp', 'TODO': 'tasks',
+        targets = {'Loaded skills': 'skills', 'MCP': 'mcp', 'TODO': 'tasks',
                    'Subagents': 'agents', 'Session': 'memory', 'Context': 'model',
                    'Workspace Pulse': 'pulse', 'Pencak': 'phases', 'Model': 'model'}
         result = []
@@ -507,17 +509,17 @@ def prompt_with_autocomplete(
         return result
 
     @lru_cache(maxsize=1)
-    def welcome(columns, rows, side, hidden, update, mcp):
+    def welcome(columns, rows, side, hidden, update, mcp, briefing):
         width = columns - side
         title = panel.welcome(width, rows, compact=not side) if panel else ""
         if startup and rows >= 12:
             report = startup.report(width, brief=rows < 18)
             title = f"{title}\n\n{report}" if title else report
-        if rows >= 27 and width >= 64:
-            tip = "Tip: Type /skill to filter skills or @ to pick a file."
-            if live and live.pending:
-                tip = _fit_label("Continue · " + live.task_rows[0], width - 4)
-            title += "\n\n" + tip.center(width - 1).rstrip()
+        if briefing and rows >= 13:
+            room = max(1, rows - title.count('\n') - 7)
+            title += '\n\n' + '\n'.join('  ' + _fit_label(row, width - 4) for row in briefing[:room])
+        elif rows >= 27 and width >= 64:
+            title += '\n\n' + 'Tip: Type /skill to filter skills or @ to pick a file.'.center(width - 1).rstrip()
         return title
 
     fullscreen = panel is not None and transcript is not None
@@ -587,7 +589,7 @@ def prompt_with_autocomplete(
         fragments = []
         if fullscreen and show_home and not offset and not app.current_buffer.text.startswith("/"):
             title = welcome(size.columns, size.rows, side_width(), panel and panel.hidden,
-                            startup and startup.update, inventory_state())
+                            startup and startup.update, inventory_state(), tuple(live.briefing()) if live else ())
             spare = height - title.count("\n") - 1 - len(transcript.lines)
             if title and spare >= 0:
                 fragments.extend(to_formatted_text(ANSI("\n" * (spare // 2) + title + "\n\n")))
@@ -612,7 +614,9 @@ def prompt_with_autocomplete(
                     fragments.append(("", "\n"))
         if busy_flag is not None and not offset:
             activity = busy_flag["activity"]
-            fragments.extend(to_formatted_text(ANSI("\n\n" + activity.thinking(width, size.rows, focus=focus))))
+            progress = activity.thinking(width, size.rows, focus=focus, indicator=not fullscreen)
+            if progress:
+                fragments.extend(to_formatted_text(ANSI("\n\n" + progress)))
             fragments.extend(activity.running_panel(width, size.rows))
             preview = clean_reply(busy_flag.get("preview", ""))
             if preview and not activity.expanded:
@@ -638,7 +642,7 @@ def prompt_with_autocomplete(
                 fragments.append(("class:placeholder", "   Alt+A inspect", open_mouse("agents")))
                 count = min(len(agents), 3)
                 for index, (state, label) in enumerate(agents[:count]):
-                    mark = {"running": "◉", "done": "✓", "cancelled": "–"}.get(state, "✗")
+                    mark = {"running": "◉", "done": "✓", "cancelled": "–", "waiting": "○"}.get(state, "✗")
                     branch = "└─" if index == len(agents) - 1 else "├─"
                     text = f"  {branch} {mark} {state} · {label}"
                     style = "class:action" if state == "running" else "class:placeholder"
@@ -656,6 +660,7 @@ def prompt_with_autocomplete(
         return body() + [("", "\n▎  ")]
 
     first = ("/skill", "/model", "/agent", "/resume", "/provider", "/mcp", "/unskill", "/skills", "/help")
+    favorites = composer.favorites if composer else set()
     ordered = sorted(entries, key=lambda row: first.index(row[0]) if row[0] in first else len(first))
 
     class SlashCompleter(Completer):
@@ -673,9 +678,14 @@ def prompt_with_autocomplete(
                 query = text[len(command) + 1:].strip().lower()
                 if command == "/skill" and query and "why".startswith(query):
                     yield Completion("/skill why", start_position=-len(text), display_meta="Explain loaded skills")
-                for name in source():
+                names = source()
+                if favorites:
+                    names = sorted(names, key=lambda n: '/skill ' + n not in favorites)
+                for name in names:
                     if fuzzy_match(query, name):
                         label = "Loaded" if panel and name in panel.skills else "Load skill"
+                        if '/skill ' + name in favorites:
+                            label = '★ ' + label
                         yield Completion(
                             f"{command} {name}", start_position=-len(text), display=name,
                             display_meta="Unload skill" if command == "/unskill" else label,
@@ -683,9 +693,12 @@ def prompt_with_autocomplete(
                 return
             if " " not in text:
                 prefix = text.lower()
-                for name, description in ordered:
+                commands = sorted(ordered, key=lambda row: row[0] not in favorites) if favorites else ordered
+                for name, description in commands:
                     if not name.startswith(prefix):
                         continue
+                    if name in favorites:
+                        description = '★ ' + description
                     if name == "/skill" and arg_completers and name in arg_completers:
                         count = len(arg_completers[name]())
                         description = f"{count} skills · type to filter"
@@ -734,10 +747,6 @@ def prompt_with_autocomplete(
         size = get_app().output.get_size()
         width = size.columns - side_width() - 1
         prefix = "  ← →  " if selected is None else "  Enter  "
-        if live and live.motion and live.finished and selected is None:
-            frame = int((time.monotonic() - live.finished) * 8)
-            if 0 <= frame < 4:
-                prefix = f"  {'◌○◎◉'[frame]}    "
         rows = [("class:placeholder", prefix)]
         remaining = width - len(prefix)
         # Keep the focused action visible even on a phone-sized terminal.
@@ -779,6 +788,7 @@ def prompt_with_autocomplete(
 
     def close_view():
         inspector.kind = ""
+        history_rows.cache_clear()
         get_app().current_buffer.document = inspector.saved
         get_app().invalidate()
 
@@ -787,6 +797,7 @@ def prompt_with_autocomplete(
             get_app().invalidate()
             return
         close_view()
+        composer.protect(get_app().current_buffer.text)
         if item.action == "run":
             get_app().exit(result=item.value)
         else:
@@ -918,7 +929,12 @@ def prompt_with_autocomplete(
 
     @bindings.add("c-p", filter=~inspecting)
     def _palette(event) -> None:
-        event.app.exit(result="/")
+        if on_switch:
+            on_switch(event.current_buffer.text)
+        if busy_flag is None:
+            event.app.exit(result="/")
+        elif inspector:
+            open_view('search')
 
     @bindings.add("escape", filter=has_completions)
     def _dismiss(event) -> None:
@@ -941,9 +957,59 @@ def prompt_with_autocomplete(
                 else:
                     open_view(kind)
 
+        from prompt_toolkit.keys import Keys
+        from jebat_cli_new.console_session import copy_reply
+
+        @bindings.add(Keys.BracketedPaste, filter=~inspecting)
+        def _paste(event):
+            event.current_buffer.insert_text(composer.paste(event.data))
+
+        @bindings.add('escape', 'enter', filter=~inspecting)
+        def _newline(event):
+            if event.current_buffer.complete_state:
+                event.current_buffer.cancel_completion()
+            event.current_buffer.insert_text('\n')
+
+        @bindings.add('c-space', filter=~inspecting)
+        def _suggest(event):
+            buf = event.current_buffer
+            if buf.text.startswith('/') or re.search(r'(?:^|\s)@\S*$', buf.document.text_before_cursor):
+                if not buf.complete_state:
+                    buf.start_completion(select_first=False)
+            else:
+                open_view('suggest')
+
+        @bindings.add('c-y', filter=~inspecting)
+        def _copy(event):
+            nonlocal notice
+            notice = copy_reply(live.agent.messages)
+
+        @bindings.add('c-f', filter=inspecting)
+        def _pin(event):
+            inspector.pin()
+
+        queue_view = Condition(lambda: inspector.kind == 'queue')
+
+        @bindings.add('c-up', filter=queue_view)
+        @bindings.add('c-down', filter=queue_view)
+        @bindings.add('delete', filter=queue_view)
+        def _arrange(event):
+            inspector.filter(event.current_buffer.text)
+            inspector.move_queue({'c-up': -1, 'c-down': 1, 'delete': 0}[event.key_sequence[0].key])
+
+        if busy_flag is None:
+            @bindings.add('escape', 'f', filter=~inspecting)
+            def _fork(event):
+                if on_switch:
+                    on_switch(event.current_buffer.text)
+                event.app.exit(result='/fork')
+
+        bind_view('shortcuts', 'f1')
+        bind_view('pastes', 'f2')
         for key, kind in (("c-k", "search"), ("c-r", "history"), ("c-g", "git"), ("c-t", "tasks")):
             bind_view(kind, key)
-        for key, kind in (("a", "agents"), ("s", "skills"), ("m", "mcp"), ("l", "timeline"),
+        for key, kind in (("q", "queue"), ("d", "git"), ("t", "tasks"),
+                          ("a", "agents"), ("s", "skills"), ("m", "mcp"), ("l", "timeline"),
                           ("w", "pulse"), ("i", "model"), ("r", "memory"), ("p", "phases")):
             bind_view(kind, "escape", key)
 
@@ -984,6 +1050,7 @@ def prompt_with_autocomplete(
         @bindings.add("r", filter=inspecting & Condition(lambda: bool(inspector.detail)))
         @bindings.add("x", filter=inspecting & Condition(lambda: bool(inspector.detail)))
         @bindings.add("e", filter=inspecting & Condition(lambda: bool(inspector.detail)))
+        @bindings.add("o", filter=inspecting & Condition(lambda: bool(inspector.detail)))
         @bindings.add("<any>", filter=inspecting & Condition(lambda: bool(inspector.detail)))
         def _detail(event):
             choose(inspector.action(event.data.lower()))
@@ -1040,7 +1107,13 @@ def prompt_with_autocomplete(
 
     def shortcuts():
         width = get_app().output.get_size().columns - side_width() - 1
-        parts = ["Ctrl+K search", "Ctrl+P commands"]
+        parts = ["F1 keys", "Ctrl+K search", "Ctrl+P commands"]
+        if notice:
+            parts.insert(0, notice)
+        if composer and composer.drafts:
+            parts.insert(0, f'Alt+Q · {len(composer.drafts)} drafts')
+        if busy_flag is not None:
+            parts.insert(0, f'Alt+Q · {len(queued_buffer or ())} queued')
         if fullscreen and (offset or len(history_rows(view_size()[0])) > view_size()[1]):
             parts.insert(0, f"New messages · Ctrl+End live · {offset} lines up" if offset and transcript.unread
                          else f"Ctrl+End live · {offset} lines up" if offset else "Wheel / PgUp history")
@@ -1105,9 +1178,7 @@ def prompt_with_autocomplete(
                     return
                 session.app.invalidate()
                 job = live.status.get("dream_job")
-                if live.motion and live.finished and time.monotonic() - live.finished < .5:
-                    loop.call_later(.125, update)
-                elif (job and job.status() == "running") or any(state == "running" for state, _ in live.agents()):
+                if (job and job.status() == "running") or any(state in ("running", "waiting") for state, _ in live.agents()):
                     loop.call_later(.5, update)
 
             update()
@@ -1129,8 +1200,9 @@ def prompt_with_autocomplete(
             session.app.pre_run_callables.append(lambda: open_view(initial_view))
 
         def _clear_selection(buffer):
-            nonlocal selected
+            nonlocal selected, notice
             selected = None
+            notice = ''
 
         session.default_buffer.on_text_changed += _clear_selection
     layout.current_window.style = lambda: "" if get_app().is_done else "class:composer"
@@ -1150,7 +1222,18 @@ def prompt_with_autocomplete(
         keys = Window(FormattedTextControl(shortcuts), height=1, wrap_lines=False)
         children = []
         if fullscreen:
+            if busy_flag is not None and live:
+                from jebat_cli_new.workspace import safe_text
+                request = ' '.join(safe_text(live.last_prompt[:500]).split())
+                if request:
+                    children.append(ConditionalContainer(Window(FormattedTextControl(
+                        lambda: [('class:placeholder', '  Request  '), ('', _fit_label(request, max(1, view_size()[0]-12)))]),
+                        height=1, wrap_lines=False), filter=~inspecting & Condition(lambda: get_app().output.get_size().rows >= 14)))
             children.append(Window(TranscriptControl(body, show_cursor=False), wrap_lines=True))
+            if busy_flag is not None:
+                children.append(ConditionalContainer(Window(FormattedTextControl(
+                    lambda: ANSI(busy_flag['activity'].indicator(view_size()[0]))), height=1, wrap_lines=False),
+                    filter=~inspecting))
             if actions:
                 children.append(ConditionalContainer(
                     Window(FormattedTextControl(action_line), height=1, wrap_lines=False), filter=show_actions))

@@ -15,6 +15,7 @@ import json
 import re
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -42,10 +43,28 @@ class SwarmTask:
         self.cancelled = False
         self.role = ""
         self.model = ""
+        self.requires = ()
+        self.files = tuple(dict.fromkeys(re.findall(r'(?<!\S)@([\w./-]+)', prompt)))
+        self.launched = threading.Event()
+        self.blocked = ''
+
+    def assignment(self):
+        return ' · '.join(filter(None, (self.id, self.role, self.model,
+            'after ' + ', '.join(t.id for t in self.requires) if self.requires else 'independent',
+            ', '.join(self.files), self.prompt)))
+
+    def details(self):
+        elapsed = (self.finished or time.time()) - self.started
+        output = jobs.output(self.job_id, tail=16000) if self.job_id else self.blocked or self.state()
+        return f'{self.assignment()}\n{self.state()} · {elapsed:.1f}s\nFiles: {", ".join(self.files) or "none specified"}\n\n{output}'
 
     def state(self):
         if self.cancelled:
             return "cancelled"
+        if self.blocked:
+            return 'blocked'
+        if self.requires and not self.job_id:
+            return 'waiting'
         job = jobs.get(self.job_id) if self.job_id else None
         status = job.status() if job and job.proc is not None else "unknown"
         if status != "running" and self.finished is None:
@@ -76,6 +95,7 @@ class SwarmRun:
         self.tasks: List[SwarmTask] = []
         self.started = time.time()
         self.stopped = False
+        self.lock = threading.Lock()
 
     # ── launch ──────────────────────────────────────────────────────────
     def launch(self, prompts: List[str], *, task_builder: Any = None,
@@ -86,11 +106,47 @@ class SwarmRun:
         production passes the jebat CLI invocation.
         """
         command_for = task_builder or (lambda p: [python_bin or sys.executable, "-m", "jebat_cli_new", "-p", "--quiet", p])
+        planned = {}
         for index, prompt in enumerate(prompts, 1):
-            command = command_for(prompt)
-            job_id = jobs.start(command, workdir=cwd, label=f"swarm:{self.label}:{index}")
-            task = SwarmTask(f"t{index}", prompt, job_id=job_id)
-            self.tasks.append(task)
+            requires = ()
+            if prompt.startswith('after:'):
+                prefix, _, prompt = prompt.partition(' ')
+                ids = prefix[6:].split(',')
+                if not prompt.strip() or any(key not in planned for key in ids):
+                    raise ValueError('Use after:t1,t2 followed by a task. Only earlier IDs are allowed.')
+                requires = tuple(planned[key] for key in ids)
+            task = SwarmTask(f't{index}', prompt)
+            task.requires = requires
+            planned[task.id] = task
+        self.tasks.extend(planned.values())
+
+        def start(task):
+            for dep in task.requires:
+                dep.launched.wait()
+                job = jobs.get(dep.job_id) if dep.job_id else None
+                if job and job.proc:
+                    job.proc.wait()
+                if dep.state() != 'done':
+                    task.blocked = f'{dep.id} did not succeed.'
+                    break
+            with self.lock:
+                try:
+                    if not task.cancelled and not task.blocked:
+                        task.started = time.time()
+                        task.job_id = jobs.start(command_for(task.prompt), workdir=cwd,
+                                                 label=f'swarm:{self.label}:{task.id}')
+                except OSError as exc:
+                    task.blocked = f'Cannot start worker: {exc.strerror}'
+                finally:
+                    if task.blocked:
+                        task.finished = time.time()
+                    task.launched.set()
+
+        for task in planned.values():
+            if task.requires:
+                threading.Thread(target=start, args=(task,), daemon=True).start()
+            else:
+                start(task)
         return self.tasks
 
     # ── observation ────────────────────────────────────────────────────
@@ -131,19 +187,19 @@ class SwarmRun:
     # ── stop ────────────────────────────────────────────────────────────
     def stop(self, task_id: str = "") -> List[str]:
         """Stop one task or the whole run; cancels budgets and running jobs."""
-        stopped = []
-        for task in self.tasks:
-            if task_id and task.id != task_id:
-                continue
-            if task.state() != "running":
-                continue
-            jobs.stop(task.job_id)
-            task.cancelled = True
-            task.finished = time.time()
-            stopped.append(task.id)
-        if not task_id:
-            self.stopped = True
-        return stopped
+        with self.lock:
+            targets = [t for t in self.tasks if (not task_id or t.id == task_id)
+                       and t.state() in ('waiting', 'running')]
+            for task in targets:
+                task.cancelled = True
+                task.finished = time.time()
+                task.launched.set()
+            if not task_id:
+                self.stopped = True
+        for task in targets:
+            if task.job_id:
+                jobs.stop(task.job_id)
+        return [task.id for task in targets]
 
 
 def independent_tasks(prompt: str, limit: int):
@@ -203,7 +259,7 @@ class AutoSwarm:
         if not tasks:
             return ""
         cfg = agent.registry.get_active()
-        if not cfg or (current() and any(t.state() == "running" for t in current().tasks)):
+        if not cfg or (current() and any(t.state() in ('running', 'waiting') for t in current().tasks)):
             return ""
         share = self.budget // len(tasks)
         plan = "\n".join(f"  {role} · up to {share:,} tokens: {task}" for role, task in tasks)

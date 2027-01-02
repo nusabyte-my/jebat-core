@@ -86,14 +86,20 @@ def execute_shared_tool(name: str, arguments: dict[str, Any], *, yolo: bool) -> 
         return f"Unknown shared tool: {name}"
 
     if not yolo and classify_tool_call(name, arguments) != "auto":
-        from jebat_cli_new.safety import confirm_action
+        from jebat_cli_new.safety import CONFIRM_HOOK, confirm_action
+        from jebat_cli_new.session_screen import current_screen
 
         detail = json.dumps(arguments, ensure_ascii=False)
         if name in ("shell_exec", "execute_code"):
             field = "command" if name == "shell_exec" else "code"
             other = {key: value for key, value in arguments.items() if key != field}
             detail = str(arguments.get(field, "")) + ("\n" + json.dumps(other, ensure_ascii=False) if other else "")
-        if not confirm_action(f"Run tool '{name}'", detail):
+        screen = current_screen.get()
+        if CONFIRM_HOOK is None and screen and screen.active:
+            allowed = screen.approve(name, arguments, detail)
+        else:
+            allowed = confirm_action(f"Run tool '{name}'", detail)
+        if not allowed:
             return "Tool call cancelled by user."
 
     async def invoke() -> Any:
