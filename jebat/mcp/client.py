@@ -480,26 +480,27 @@ class HTTPTransport:
 
 # ── MCPClient — the main client orchestrator ────────────────────────────────
 
-def _expand_env_value(value: Any) -> str:
+def _expand_env_value(value: Any, *, required: bool = False) -> str:
     """Expand environment references in a config value.
 
     Accepts both template spellings because the config sources differ:
       ${VAR}   — JEBAT's own convention (also written by `jebat config import`)
       {env:VAR}— omp / opencode convention, common in imported header maps
 
-    An undefined variable expands to "" rather than the raw placeholder: a
-    literal "{env:FOO}" in an Authorization header produces a confusing 401
-    from the far end instead of an obvious missing credential.
+    Missing subprocess variables default to empty. Headers must resolve
+    before connecting, and credential contents are never expanded again.
     """
     if not isinstance(value, str):
         return str(value)
 
     def _sub(match: re.Match[str]) -> str:
-        return os.environ.get(match.group(1), "")
+        name = match.group(1)
+        resolved = os.environ.get(name, "")
+        if required and not resolved:
+            raise ValueError(f"Missing MCP header environment variable: {name}")
+        return resolved
 
-    out = re.sub(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}", _sub, value)
-    out = re.sub(r"\{env:([A-Za-z_][A-Za-z0-9_]*)\}", _sub, out)
-    return out
+    return re.sub(r"(?:\$\{|\{env:)([A-Za-z_][A-Za-z0-9_]*)\}", _sub, value)
 
 
 class MCPClient:
@@ -564,7 +565,7 @@ class MCPClient:
         env_overrides = raw.get("env", {}) or raw.get("environment", {})
         resolved_env = {k: _expand_env_value(v) for k, v in env_overrides.items()}
         resolved_headers = {
-            str(k): _expand_env_value(v) for k, v in (raw.get("headers") or {}).items()
+            str(k): _expand_env_value(v, required=True) for k, v in (raw.get("headers") or {}).items()
         }
 
         return MCPServerConfig(

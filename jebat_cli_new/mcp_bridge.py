@@ -163,7 +163,7 @@ def server_requires_approval(name: str) -> bool:
 
 def _server_config(name: str, servers=None):
     """Build an MCPServerConfig for `name` (env refs expanded like the canonical parser)."""
-    from jebat.mcp.client import MCPServerConfig, TransportType
+    from jebat.mcp.client import MCPServerConfig, TransportType, _expand_env_value
 
     if servers is None:
         servers = _load_mcp_section()
@@ -173,20 +173,21 @@ def _server_config(name: str, servers=None):
         raise MCPBridgeError(f"unknown MCP server {name!r} — configured: {known}")
     if not bool(raw.get("enabled", True)):
         raise MCPBridgeError(f"MCP server {name!r} is disabled in {config_path()}")
-    env: Dict[str, str] = {}
-    for key, value in (raw.get("env") or {}).items():
-        value = str(value)
-        if value.startswith("${") and value.endswith("}"):
-            value = os.environ.get(value[2:-1], "")
-        env[key] = value
+    env = raw.get("env") or raw.get("environment") or {}
+    try:
+        headers = {
+            str(k): _expand_env_value(v, required=True) for k, v in (raw.get("headers") or {}).items()
+        }
+    except ValueError as exc:
+        raise MCPBridgeError(f"{name}: {exc}") from exc
     return MCPServerConfig(
         name=name,
         transport=TransportType(str(raw.get("transport", "stdio")).lower()),
         command=str(raw.get("command", "")),
         args=[str(a) for a in raw.get("args", [])],
-        env=env,
+        env={k: _expand_env_value(v) for k, v in env.items()},
         url=str(raw.get("url", "")),
-        headers=dict(raw.get("headers") or {}),
+        headers=headers,
         enabled=True,
         timeout=int(raw.get("timeout", 30)),
     )

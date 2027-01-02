@@ -52,6 +52,40 @@ def mock_config(tmp_path, monkeypatch):
     return cfg
 
 
+@pytest.mark.parametrize("reference", ["${MCP_TEST_TOKEN}", "{env:MCP_TEST_TOKEN}"])
+@pytest.mark.asyncio
+async def test_http_credentials_expand_once_in_both_clients(mock_config, monkeypatch, reference):
+    from jebat.mcp.client import HTTPTransport, MCPClient
+
+    entry = {"transport": "http", "url": "https://example.invalid/mcp",
+             "headers": {"Authorization": "Bearer " + reference, "X-Client": "literal"}}
+    config = {"mcp": {"demo": entry}}
+    mock_config.write_text(json.dumps(config))
+    monkeypatch.setenv("MCP_TEST_TOKEN", "opaque{env:OTHER}")
+    monkeypatch.setenv("OTHER", "must-not-expand")
+    for cfg in (mcp_bridge._server_config("demo"), MCPClient(config)._servers["demo"]):
+        transport = HTTPTransport(cfg)
+        await transport.start()
+        try:
+            assert transport.client.headers["Authorization"] == "Bearer opaque{env:OTHER}"
+            assert transport.client.headers["X-Client"] == "literal"
+        finally:
+            await transport.stop()
+
+
+@pytest.mark.parametrize("empty", [False, True])
+def test_missing_header_variable_fails_before_connection(mock_config, monkeypatch, empty):
+    monkeypatch.delenv("MCP_TEST_TOKEN", raising=False)
+    if empty:
+        monkeypatch.setenv("MCP_TEST_TOKEN", "")
+    entry = {"transport": "http", "url": "https://example.invalid/mcp",
+             "headers": {"Authorization": "private-prefix ${MCP_TEST_TOKEN}"}}
+    mock_config.write_text(json.dumps({"mcp": {"demo": entry}}))
+    error = mcp_bridge.handle_mcp_describe({"server": "demo"})
+    assert "Missing MCP header environment variable: MCP_TEST_TOKEN" in error
+    assert "private-prefix" not in error
+
+
 def test_console_reuses_jebat_connection_and_closes_it(mock_config, monkeypatch):
     mock_config.write_text(mock_config.read_text().replace("  mock:", "  jebat-mcp:"))
     with mcp_bridge.ConsoleMCP() as console:
