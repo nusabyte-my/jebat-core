@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-02T10:08:23+00:00",
+  "updated": "2027-01-02T16:09:25+00:00",
   "cve": [
     {
       "id": "CVE-2026-160777",
@@ -74,21 +74,39 @@
   ],
   "ai": [
     {
-      "title": "Why AI isn't out to take over the world, according to a Google Deepmind researcher",
-      "url": "https://the-decoder.com/why-ai-isnt-out-to-take-over-the-world-according-to-a-google-deepmind-researcher/",
+      "title": "Letting AI suggest research topics could narrow the scope of science",
+      "url": "https://the-decoder.com/letting-ai-suggest-research-topics-could-narrow-the-scope-of-science/",
       "source": "The Decoder",
-      "date": "2027-01-02T09:46+00:00",
+      "date": "2027-01-02T15:11+00:00",
       "category": "Research",
-      "quote": "Google Deepmind's S\u00e9bastien Krier argues that we should treat AI as a resource we can control rather than a rival species.",
+      "quote": "Vanderbilt University researchers warn of an \"epistemic collapse\" after analyzing 496,000 AI-generated research ideas.",
       "summary": ""
     },
     {
-      "title": "No more trivial problems",
-      "url": "https://simonwillison.net/2027/Jan/2/trivial/",
-      "source": "Simon Willison",
-      "date": "2027-01-02T09:01+00:00",
+      "title": "New US limits on China's access to advanced AI chip technology take effect",
+      "url": "https://the-decoder.com/new-us-limits-on-chinas-access-to-advanced-ai-chip-technology-take-effect/",
+      "source": "The Decoder",
+      "date": "2027-01-02T14:26+00:00",
+      "category": "Products & tools",
+      "quote": "Donald Trump let a new US law restricting China's access to advanced AI chip technology take effect without signing or vetoing it.",
+      "summary": ""
+    },
+    {
+      "title": "OpenAI reportedly lets AI agents research math and computer science without fixed goals",
+      "url": "https://the-decoder.com/openai-reportedly-lets-ai-agents-research-math-and-computer-science-without-fixed-goals/",
+      "source": "The Decoder",
+      "date": "2027-01-02T14:12+00:00",
       "category": "Research",
-      "quote": "I used to joke that if a programmer said something was \"trivial\" it meant they knew how to build it, and \"non-trivial\" meant they did not know how to build it.",
+      "quote": "OpenAI is letting its AI agents decide which problems to tackle in math and computer science, according to The New York Times.",
+      "summary": ""
+    },
+    {
+      "title": "Developers keep rubber-stamping requests from AI agents, so Google Deepmind is automating the checks",
+      "url": "https://the-decoder.com/developers-keep-rubber-stamping-requests-from-ai-agents-so-google-is-automating-the-checks/",
+      "source": "The Decoder",
+      "date": "2027-01-02T13:14+00:00",
+      "category": "Models",
+      "quote": "Google Deepmind's new Security Oversight Agent combines fixed rules with a language model to review potentially risky actions before AI agents take them.",
       "summary": ""
     },
     {
@@ -108,24 +126,6 @@
       "category": "Models",
       "quote": "Anthropic said it \"unintentionally\" sent Claude chat titles and location data to the third-party fraud prevention platform, Sift, for more than two years.",
       "summary": "Anthropic admitted to unintentionally sending chat and location data to third-party fraud prevention platform Sift for over two years."
-    },
-    {
-      "title": "SpaceXSI launches Grok 5 in beta narrowing the gap with OpenAI and Anthropic",
-      "url": "https://the-decoder.com/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-openai-and-anthropic/",
-      "source": "The Decoder",
-      "date": "2027-01-01T16:01+00:00",
-      "category": "Models",
-      "quote": "Grok 5 is launching as the new flagship AI model for coding, engineering, and knowledge work on SpaceX's platform.",
-      "summary": "SpaceXSI launches AI model Grok 5 in beta, aiming to compete with OpenAI and Anthropic."
-    },
-    {
-      "title": "unkernel",
-      "url": "https://simonwillison.net/2026/Dec/31/unkernel/",
-      "source": "Simon Willison",
-      "date": "2026-12-31T23:47+00:00",
-      "category": "Products & tools",
-      "quote": "",
-      "summary": "unkernel launches as a real Linux kernel compiled to WebAssembly."
     },
     {
       "title": "Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock",
@@ -175,12 +175,39 @@
       "summary": "A virtual event on cybersecurity was held to discuss attack surface awareness."
     },
     {
+      "title": "Alby Confirms Bitcoin Theft From Cloud Wallets, Tells Linked Self-Hosted Hubs to Shut Down",
+      "url": "https://thehackernews.com/2027/01/alby-confirms-bitcoin-theft-from-cloud.html",
+      "source": "The Hacker News",
+      "date": "2027-01-02T12:30+00:00",
+      "category": "",
+      "quote": "Attackers have broken into the systems of Alby, the company behind the self-custodial Alby Hub bitcoin Lightning wallet, and \"funds have been drained\" from some customers of its Alby Cloud hosting service, it said today.",
+      "summary": ""
+    },
+    {
+      "title": "Hackers Harvest 23,900+ WhatsApp Business Tokens to Text Customers as Real Businesses",
+      "url": "https://thehackernews.com/2027/01/hackers-harvest-23900-whatsapp-business.html",
+      "source": "The Hacker News",
+      "date": "2027-01-02T12:25+00:00",
+      "category": "",
+      "quote": "A message sent with a stolen credential lands in the customer's existing chat with that organization, under its real name and, on verified",
+      "summary": ""
+    },
+    {
+      "title": "Hackers Breach AlmaLinux Bug Tracker via Suspected Zero-Day in MantisBT Software",
+      "url": "https://thehackernews.com/2027/01/hackers-breach-almalinux-bug-tracker.html",
+      "source": "The Hacker News",
+      "date": "2027-01-02T12:00+00:00",
+      "category": "",
+      "quote": "Those users must set a new password before they can sign in to their central AlmaLinux account again.",
+      "summary": ""
+    },
+    {
       "title": "New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction",
       "url": "https://thehackernews.com/2027/01/new-d0wnp0ur-exploit-kit-targets-ios-27.html",
       "source": "The Hacker News",
       "date": "2027-01-02T01:52+00:00",
       "category": "",
-      "quote": "The first known exploit chain targeting iOS 27 has emerged and threat actors are actively using it to infect targets via Apple's Safari web browser, according to new findings from iVerify and Report URI.",
+      "quote": "The first known exploit chain targeting iOS 27 has emerged, and threat actors are actively using it to infect targets via Apple's Safari web browser, according to new findings from iVerify and Report URI.",
       "summary": ""
     },
     {
@@ -225,34 +252,7 @@
       "source": "The Hacker News",
       "date": "2027-01-01T07:02+00:00",
       "category": "",
-      "quote": "Foxit has disclosed that it has been the target of a coordinated cyber attack targeting its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications.",
-      "summary": ""
-    },
-    {
-      "title": "Zapier Breach Exposes Customer Records and May Have Compromised API Keys and Access Tokens",
-      "url": "https://thehackernews.com/2027/01/zapier-breach-exposes-customer-records.html",
-      "source": "The Hacker News",
-      "date": "2027-01-01T06:54+00:00",
-      "category": "",
-      "quote": "Business process automation platform Zapier has disclosed a security incident involving customer records and configuration data.",
-      "summary": ""
-    },
-    {
-      "title": "CISA Orders Federal Agencies to Patch HaloPSA by January 3 Amid Active Exploitation",
-      "url": "https://thehackernews.com/2027/01/cisa-orders-federal-agencies-to-patch.html",
-      "source": "The Hacker News",
-      "date": "2027-01-01T05:47+00:00",
-      "category": "",
-      "quote": "Cybersecurity and Infrastructure Security Agency (CISA) has confirmed that threat actors are actively exploiting a newly patched security flaw in the HaloPSA platform.",
-      "summary": ""
-    },
-    {
-      "title": "ThreatsDay: FBI Data Breach, Record OpenSSH Fixes, AI-Run Ransomware and 17 More Stories",
-      "url": "https://thehackernews.com/2027/01/threatsday-fbi-data-breach-record.html",
-      "source": "The Hacker News",
-      "date": "2027-01-01T02:03+00:00",
-      "category": "",
-      "quote": "Some of the software showing up in this week's crime reports is stuff you'd happily pay for.",
+      "quote": "Foxit has disclosed that it has been the target of a coordinated cyber attack aimed at its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications.",
       "summary": ""
     }
   ],
@@ -451,12 +451,57 @@
       "summary": "Blog posts and diary entries about software updates and releases were published in December."
     },
     {
+      "title": "SANS Wouldn't Fire Me, So I Fired Myself",
+      "url": "https://isc.sans.edu/diary/rss/33664",
+      "source": "SANS ISC",
+      "date": "2026-12-31T12:39+00:00",
+      "category": "",
+      "quote": "As I announced a few weeks ago on the podcast, my tenure as Director of the Internet Storm Center and Dean of Research for the SANS.edu college will end at the end of the year.",
+      "summary": ""
+    },
+    {
+      "title": "Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary]",
+      "url": "https://isc.sans.edu/diary/rss/33658",
+      "source": "SANS ISC",
+      "date": "2026-12-29T11:22+00:00",
+      "category": "",
+      "quote": "[This is a Guest Diary by Trevor Baumann, an ISC intern as part of the SANS.edu BACS program]",
+      "summary": ""
+    },
+    {
+      "title": "Wireshark 5.0.1 Released",
+      "url": "https://isc.sans.edu/diary/rss/33656",
+      "source": "SANS ISC",
+      "date": "2026-12-27T09:37+00:00",
+      "category": "",
+      "quote": "Wireshark release 5.0.1 fixes 17 vulnerabilities and 8 bugs.",
+      "summary": ""
+    },
+    {
+      "title": "Wireshark's Distribution Feature",
+      "url": "https://isc.sans.edu/diary/rss/33654",
+      "source": "SANS ISC",
+      "date": "2026-12-25T10:15+00:00",
+      "category": "",
+      "quote": "Wireshark has a new, nifty feature: distribution statistics.",
+      "summary": ""
+    },
+    {
       "title": "All I want for Christmas is a secure Bluetooth butt plug",
       "url": "https://www.pentestpartners.com/security-blog/all-i-want-for-christmas-is-a-secure-bluetooth-butt-plug/",
       "source": "Pen Test Partners",
       "date": "2026-12-22T15:15+00:00",
       "category": "",
       "quote": "It wouldn\u2019t be Christmas at Pen Test Partners without investigating the security of something slightly weird.",
+      "summary": ""
+    },
+    {
+      "title": "1.1.1.1 Leaves Belgium: What About Your IoT Devices?",
+      "url": "https://isc.sans.edu/diary/rss/33648",
+      "source": "SANS ISC",
+      "date": "2026-12-22T06:48+00:00",
+      "category": "",
+      "quote": "From January 9, 2027, Cloudflare's public resolver (1.1.1.1) will stop giving valid answers to Belgian IP addresses[ 1 ].",
       "summary": ""
     },
     {
@@ -484,51 +529,6 @@
       "date": "2026-12-16T17:00+00:00",
       "category": "",
       "quote": "TL;DR \u2013 From discovering BloodHound at DEF CON 24 to finding unexpected attack paths and watching the tool evolve, Scottie Austin (a.k.a, Checkymander) reflects on 10 years of BloodHound and the community behind it.",
-      "summary": ""
-    },
-    {
-      "title": "Introducing macOS Offensive Security Tradecraft",
-      "url": "https://specterops.io/blog/2026/12/15/macos-offensive-security-tradecraft-course/",
-      "source": "SpecterOps",
-      "date": "2026-12-15T17:15+00:00",
-      "category": "",
-      "quote": "TL;DR: macOS Offensive Security Tradecraft is a new on-demand course covering how to assess and attack macOS environments using adversary tradecraft drawn from SpecterOps client engagements.",
-      "summary": ""
-    },
-    {
-      "title": "2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign",
-      "url": "https://www.malware-traffic-analysis.net/2026/12/10/index.html",
-      "source": "Malware-Traffic-Analysis",
-      "date": "2026-12-10T17:12+00:00",
-      "category": "",
-      "quote": "",
-      "summary": "DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign."
-    },
-    {
-      "title": "Introducing the OpenGraph PingOne Extension",
-      "url": "https://specterops.io/blog/2026/12/08/introducing-the-opengraph-pingone-extension/",
-      "source": "SpecterOps",
-      "date": "2026-12-08T13:00+00:00",
-      "category": "",
-      "quote": "TL;DR: Last year we documented six PingOne abuse primitives.",
-      "summary": ""
-    },
-    {
-      "title": "Introducing Attack Path Management for HashiCorp Vault",
-      "url": "https://specterops.io/blog/2026/12/08/introducing-attack-path-management-for-hashicorp-vault/",
-      "source": "SpecterOps",
-      "date": "2026-12-08T13:00+00:00",
-      "category": "",
-      "quote": "TL;DR: HashiCorp Vault is commonly treated as a secure place to store secrets, but modern Vault deployments do much more than return values from a key-value store.",
-      "summary": ""
-    },
-    {
-      "title": "What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight",
-      "url": "https://specterops.io/blog/2026/12/07/aws-attack-paths-in-practice/",
-      "source": "SpecterOps",
-      "date": "2026-12-07T13:00+00:00",
-      "category": "",
-      "quote": "The AWS extension is now generally available on the BloodHound platform.",
       "summary": ""
     }
   ]

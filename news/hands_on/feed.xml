@@ -3,7 +3,7 @@
   <title>JEBAT news: Hands-on</title>
   <link>https://jebat.online/news/hands_on/index.html</link>
   <description>AI, tools, ideas and CVEs from the sovereign AI workstation.</description>
-  <lastBuildDate>Sat, 02 Jan 2027 10:08:23 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 16:09:25 +0000</lastBuildDate>
   <item>
     <title>Overview of Content Published in December</title>
     <link>https://jebat.online/news/hands_on/overview-of-content-published-in-december.html</link>
@@ -13,11 +13,51 @@
     <description>Blog posts and diary entries about software updates and releases were published in December.</description>
   </item>
   <item>
+    <title>SANS Wouldn&#x27;t Fire Me, So I Fired Myself</title>
+    <link>https://jebat.online/news/hands_on/sans-wouldn-t-fire-me-so-i-fired-myself.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/sans-wouldn-t-fire-me-so-i-fired-myself.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Thu, 31 Dec 2026 12:39:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary]</title>
+    <link>https://jebat.online/news/hands_on/scan-or-attack-51-toolshell-requests-hit-my-honeypot-guest-d.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/scan-or-attack-51-toolshell-requests-hit-my-honeypot-guest-d.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Tue, 29 Dec 2026 11:22:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Wireshark 5.0.1 Released</title>
+    <link>https://jebat.online/news/hands_on/wireshark-5-0-1-released.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-5-0-1-released.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Sun, 27 Dec 2026 09:37:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>Wireshark&#x27;s Distribution Feature</title>
+    <link>https://jebat.online/news/hands_on/wireshark-s-distribution-feature.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/wireshark-s-distribution-feature.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Fri, 25 Dec 2026 10:15:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
     <title>All I want for Christmas is a secure Bluetooth butt plug</title>
     <link>https://jebat.online/news/hands_on/all-i-want-for-christmas-is-a-secure-bluetooth-butt-plug.html</link>
     <guid isPermaLink="true">https://jebat.online/news/hands_on/all-i-want-for-christmas-is-a-secure-bluetooth-butt-plug.html</guid>
     <category>Hands-on</category>
     <pubDate>Tue, 22 Dec 2026 15:15:00 +0000</pubDate>
+    <description></description>
+  </item>
+  <item>
+    <title>1.1.1.1 Leaves Belgium: What About Your IoT Devices?</title>
+    <link>https://jebat.online/news/hands_on/1-1-1-1-leaves-belgium-what-about-your-iot-devices.html</link>
+    <guid isPermaLink="true">https://jebat.online/news/hands_on/1-1-1-1-leaves-belgium-what-about-your-iot-devices.html</guid>
+    <category>Hands-on</category>
+    <pubDate>Tue, 22 Dec 2026 06:48:00 +0000</pubDate>
     <description></description>
   </item>
   <item>
@@ -42,46 +82,6 @@
     <guid isPermaLink="true">https://jebat.online/news/hands_on/10-years-10-voices-checkymander-on-a-decade-of-bloodhound.html</guid>
     <category>Hands-on</category>
     <pubDate>Wed, 16 Dec 2026 17:00:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Introducing macOS Offensive Security Tradecraft</title>
-    <link>https://jebat.online/news/hands_on/introducing-macos-offensive-security-tradecraft.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-macos-offensive-security-tradecraft.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Tue, 15 Dec 2026 17:15:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>2026-12-10: DowntheDRAIN infostealer infection from Macfinger ClickFix Campaign</title>
-    <link>https://jebat.online/news/hands_on/2026-12-10-downthedrain-infostealer-infection-from-macfinger.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/2026-12-10-downthedrain-infostealer-infection-from-macfinger.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Thu, 10 Dec 2026 17:12:00 +0000</pubDate>
-    <description>DowntheDRAIN infostealer infects systems in Macfinger ClickFix campaign.</description>
-  </item>
-  <item>
-    <title>Introducing the OpenGraph PingOne Extension</title>
-    <link>https://jebat.online/news/hands_on/introducing-the-opengraph-pingone-extension.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-the-opengraph-pingone-extension.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Tue, 08 Dec 2026 13:00:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>Introducing Attack Path Management for HashiCorp Vault</title>
-    <link>https://jebat.online/news/hands_on/introducing-attack-path-management-for-hashicorp-vault.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/introducing-attack-path-management-for-hashicorp-vault.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Tue, 08 Dec 2026 13:00:00 +0000</pubDate>
-    <description></description>
-  </item>
-  <item>
-    <title>What AWS Beta Customers Found: Complicated Permissions and Attack Paths in Plain Sight</title>
-    <link>https://jebat.online/news/hands_on/what-aws-beta-customers-found-complicated-permissions-and-at.html</link>
-    <guid isPermaLink="true">https://jebat.online/news/hands_on/what-aws-beta-customers-found-complicated-permissions-and-at.html</guid>
-    <category>Hands-on</category>
-    <pubDate>Mon, 07 Dec 2026 13:00:00 +0000</pubDate>
     <description></description>
   </item>
 </channel></rss>
