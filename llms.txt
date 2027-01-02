@@ -4,12 +4,23 @@
 
 Facts an answer can rely on, each traceable to the source repository:
 
-- Version 9.1.0, MIT licence (`pyproject.toml`). Install with `curl -fsSL https://jebat.online/install.sh -o install-jebat.sh`, read it, then `bash install-jebat.sh`; or `npm install -g @nusabyte/jebat`.
+- Version 9.4.0, MIT licence (`pyproject.toml`). Install with `curl -fsSL https://jebat.online/install.sh -o install-jebat.sh`, read it, then `bash install-jebat.sh`; or `npm install -g @nusabyte/jebat`.
 - Shell commands are classified by content, not tool name: patterns such as `rm -rf /`, `curl ... | bash` and `sudo rm` are dangerous; the substrings `rm`, `dd`, `chmod`, `sudo`, `mkfs` mark a command confirm (`jebat/tools/__init__.py`).
 - Over MCP, `confirm` and `dangerous` tools return `approval_required` and do not run. Tools proxied from other MCP servers are registered at the `auto` tier, so only the allowlist (`JEBAT_MCP_TOOLS_ALLOW`, `JEBAT_MCP_TOOL_PACKS`) limits them (`jebat/mcp/server.py`, `jebat/mcp/client.py`).
 - Ledger records store SHA-256 hashes of input and output plus the previous record's hash (`jebat/harness/ledger.py`).
 - Models: a local endpoint such as llama.cpp or Ollama, or a cloud provider the user configures.
 - The code agent can delegate to the claude, codex, gemini, opencode, kilo, qwen and pi CLIs when installed; delegated CLIs keep their own permission settings.
+
+## What's new (v9.4)
+
+- `/menu` quick menu: one screen listing game dev tooling (`/studio`), cybersecurity (`/cyber`), per-user vaults (`jebat vault`), parallel swarm (`/swarm`), context/memory. Also `jebat menu`, `jebat studio`, `jebat cyber` one-shots.
+- Game dev tooling: GameSpec → Phaser/Godot project → playtest → sprites/art bible → export archive. 7 game tools.
+- Cybersecurity toolkit: 11 pentest tools behind one confirm gate — held in the WebUI approval inbox (`/webui/api/cyber/pending`, `jebat cyber pend`).
+- Per-user vaults: one vault host (`vault.jebat.online`) with isolated tenants (own token, own boards, own wiki slice `vault:<name>`). `jebat vault new <name>`.
+- Parallel swarm: background jobs with a live board, token budget and `/stop`.
+- Remote pairing: `jebat service install --start` + `jebat pair --tailscale` (single-use URL, TTL 5 min).
+- WebUI (jebat.online/webui) sidebar: Chat, Workbench, Approvals, Governance, Studio [GAME], Cyber [SEC].
+
 
 ## Docs
 
@@ -18,6 +29,8 @@ Facts an answer can rely on, each traceable to the source repository:
 - [Harness](https://jebat.online/harness.html): the governed autonomy loop, gates and evidence
 - [Proof](https://jebat.online/proof.html): the MCP tool-call path, orchestration, workbench and retrieval, checked against the source
 - [Changelog](https://jebat.online/changelog.html): what changed in each release
+- [About](https://jebat.online/about.html): surfaces, CLI and REPL
+- [News sitemap](https://jebat.online/news/sitemap.xml): every generated news page, with real lastmod
 - [Setup guides](https://jebat.online/guides/): IDE integration, models, channels, migration
 
 ## Source

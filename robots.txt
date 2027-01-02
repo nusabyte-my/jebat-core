@@ -2,6 +2,7 @@
 # https://jebat.online
 
 Sitemap: https://jebat.online/sitemap.xml
+Sitemap: https://jebat.online/news/sitemap.xml
 
 User-agent: *
 Allow: /
@@ -9,6 +10,12 @@ Disallow: /api/
 Disallow: /webui/
 Disallow: /tmp/
 Disallow: /legal/_src/
+Disallow: /landing/_src/
+
+# Public entry points that are intentionally indexable
+Allow: /news/
+Allow: /docs
+Allow: /browse/
 
 # AI Search Crawlers — explicitly allowed for Answer Engine Optimization
 User-agent: GPTBot
@@ -36,6 +43,36 @@ User-agent: Google-Extended
 Allow: /
 
 User-agent: Yandex
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Gemini-Deep-Research
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: DuckAssistBot
 Allow: /
 
 # Block aggressive crawlers

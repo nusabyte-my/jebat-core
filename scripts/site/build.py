@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PARTIALS = ROOT / "scripts" / "site" / "partials"
 PAGES = ROOT / "scripts" / "site" / "pages"
 UPDATED = "22 December 2026"
+UPDATED_DATE = "2027-01-01"
 # one version for the whole site, read from the package itself
 VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)
 
@@ -179,8 +180,13 @@ SHELL = """<!DOCTYPE html>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title} | JEBAT">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="https://jebat.online/assets/og-jebat.png">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="icon" type="image/png" href="{P}assets/favicon.png">
 <link rel="preload" href="{P}assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{P}assets/fonts/jebat-neon-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{P}assets/jebat-buffer.css">
 <meta name="jebat-news-v" content="">
 {jsonld}</head>
@@ -390,8 +396,14 @@ def build_changelog():
         inner = f'<h2 id="{r["id"]}-title">{r["title"]}</h2>\n' + "\n".join(r["body"])
         content.append(sections_to_buffers(mark_markdown(f'<section id="{r["id"]}" data-file="CHANGELOG/{r["id"]}.md">\n{inner}\n</section>')))
     outline = [(None, [(r["id"], r["title"]) for r in rels])]
+    cl_ld = ld({"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "name": "JEBAT changelog", "url": "https://jebat.online/changelog.html", "inLanguage": "en",
+         "about": {"@type": "SoftwareApplication", "name": "JEBAT", "softwareVersion": VERSION, "applicationCategory": "DeveloperApplication"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
+            {"@type": "ListItem", "position": 2, "name": "Changelog", "item": "https://jebat.online/changelog.html"}]}]})
     html = SHELL.format(title="Changelog", desc=f"What changed in each JEBAT release. Current: v{VERSION}.", url="https://jebat.online/changelog.html",
-                        ogtype="article", P=P, jsonld="", tabline=tabline("", P), tree=tree_html(P, "changelog", outline), crumb="",
+                        ogtype="article", P=P, jsonld=cl_ld, tabline=tabline("", P), tree=tree_html(P, "changelog", outline), crumb="",
                         file="CHANGELOG.md", content="\n".join(content), footer=footer(P), chrome=chrome("~/jebat/CHANGELOG.md", P))
     (ROOT / "changelog.html").write_text(_stamp(html))
     return len(rels)
@@ -406,8 +418,15 @@ def build_license():
             f'        <p class="meta">The licence for the JEBAT source code, exactly as in <a href="https://github.com/nusabyte-my/jebat-core/blob/main/LICENSE">LICENSE</a>. It covers the code, not the JEBAT name or logo; see the <a href="terms.html">terms of use</a>.</p>\n'
             f'        <div class="fence"><div class="fence-head" aria-hidden="true"><span>LICENSE</span></div><pre class="license-text">{escape(rest.strip())}</pre></div>\n'
             f"      </div>\n    </article>")
+    li_ld = ld({"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "name": "MIT licence", "url": "https://jebat.online/legal/license.html", "inLanguage": "en",
+         "license": "https://opensource.org/licenses/MIT"},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
+            {"@type": "ListItem", "position": 2, "name": "Legal", "item": "https://jebat.online/legal/"},
+            {"@type": "ListItem", "position": 3, "name": "MIT licence", "item": "https://jebat.online/legal/license.html"}]}]})
     html = SHELL.format(title="MIT licence", desc="The MIT licence for the JEBAT source code.", url="https://jebat.online/legal/license.html",
-                        ogtype="article", P=P, jsonld="", tabline=tabline("legal", P), tree=tree_html(P, "legal-license", None), crumb="/legal",
+                        ogtype="article", P=P, jsonld=li_ld, tabline=tabline("legal", P), tree=tree_html(P, "legal-license", None), crumb="/legal",
                         file="LICENSE", content=body, footer=footer(P), chrome=chrome("~/jebat/LICENSE", P))
     (ROOT / "legal" / "license.html").write_text(_stamp(html))
 
@@ -472,13 +491,56 @@ def build_about():
         <p class="meta">While a turn runs the prompt stays alive: Enter queues the next message, Esc interrupts. <code>@FILE</code> attaches a file, <code>!CMD</code> runs a shell command into context.</p>
       </div>
     </section>"""
+    about_ld = ld({"@context": "https://schema.org", "@graph": [
+        {"@type": "AboutPage", "name": "About JEBAT", "url": "https://jebat.online/about.html", "inLanguage": "en",
+         "about": {"@type": "SoftwareApplication", "name": "JEBAT", "softwareVersion": VERSION, "applicationCategory": "DeveloperApplication",
+                   "license": "https://opensource.org/licenses/MIT", "url": "https://jebat.online/",
+                   "publisher": {"@type": "Organization", "name": "NusaByte IT Solutions", "url": "https://nusabyte.my/"}}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "JEBAT", "item": "https://jebat.online/"},
+            {"@type": "ListItem", "position": 2, "name": "About", "item": "https://jebat.online/about.html"}]}]})
     html = SHELL.format(title="About", desc="What JEBAT is: surfaces, the CLI, and the REPL.", url="https://jebat.online/about.html",
-                        ogtype="article", P=P, jsonld="", tabline=tabline("about.html", P),
+                        ogtype="article", P=P, jsonld=about_ld, tabline=tabline("about.html", P),
                         tree=tree_html(P, "about.html", [("surfaces", "Surfaces"), ("cli", "CLI"), ("repl", "In the REPL")]),
                         crumb="", file="about.html", content=body, footer=footer(P),
                         chrome=chrome("~/jebat/about.html", P))
     (ROOT / "about.html").write_text(_stamp(html))
     return 1
+
+
+def build_sitemap():
+    """Authoritative sitemap over the pages this build owns. lastmod is the file mtime (UTC date),
+    so a rebuild after a change is reflected and pages that never change stay accurate."""
+    from datetime import datetime, timezone
+    def mod(rel):
+        p = ROOT / rel
+        try:
+            return datetime.fromtimestamp(p.stat().st_mtime, timezone.utc).date().isoformat()
+        except OSError:
+            return UPDATED_DATE
+    rows = []
+    def add(loc, rel):
+        rows.append((loc, mod(rel)))
+    add("https://jebat.online/", "index.html")
+    add("https://jebat.online/docs", "docs.html")
+    add("https://jebat.online/install.html", "install.html")
+    add("https://jebat.online/harness.html", "harness.html")
+    add("https://jebat.online/proof.html", "proof.html")
+    add("https://jebat.online/about.html", "about.html")
+    add("https://jebat.online/changelog.html", "changelog.html")
+    add("https://jebat.online/news/", "news/index.html")
+    for lane, _l, _i, _c in LANES:
+        if lane != "cve":
+            add(f"https://jebat.online/news/{lane}/", f"news/{lane}/index.html")
+    for slug, _t, _d in LEGAL:
+        add(f"https://jebat.online/legal/{slug}.html", f"legal/{slug}.html")
+    add("https://jebat.online/legal/", "legal/index.html")
+    add("https://jebat.online/legal/license.html", "legal/license.html")
+    entries = "\n".join(f"  <url><loc>{escape(loc)}</loc><lastmod>{m}</lastmod></url>" for loc, m in rows)
+    out = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "\n</urlset>\n")
+    (ROOT / "sitemap.xml").write_text(out)
+    return len(rows)
 
 
 def sync_webnv():
@@ -497,6 +559,17 @@ def sync_webnv():
     return len(files) + len(fonts)
 
 
+def build_llms():
+    """llms.txt is the answer-engine map: stamp the version so it never drifts."""
+    p = ROOT / "llms.txt"
+    if not p.exists():
+        return 0
+    text = p.read_text()
+    if "{VERSION}" in text:
+        p.write_text(text.replace("{VERSION}", VERSION))
+    return 1
+
+
 if __name__ == "__main__":
     build_home()
     counts = {n: build_doc_page(n) for n in DOC_PAGES}
@@ -505,4 +578,6 @@ if __name__ == "__main__":
     w = sync_webnv()
     c = build_changelog()
     build_about()
-    print("built index.html,", ", ".join(f"{DOC_PAGES[k][0]} ({v} sections)" for k, v in counts.items()), f"{n} legal pages, the licence and the changelog ({c} releases) at v{VERSION}; synced {w} theme files into the WebUI")
+    sm = build_sitemap()
+    build_llms()
+    print("built index.html,", ", ".join(f"{DOC_PAGES[k][0]} ({v} sections)" for k, v in counts.items()), f"{n} legal pages, the licence and the changelog ({c} releases) at v{VERSION}; sitemap {sm} urls; synced {w} theme files into the WebUI")
