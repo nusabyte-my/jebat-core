@@ -178,14 +178,27 @@ def _cmd_load_jebat(st: "ReplState") -> str | None:
 
 
 def _cmd_changelog(st: "ReplState") -> None:
-    from jebat_cli_new.load_jebat import release_notes
+    from jebat_cli_new.load_jebat import changelog_topics, cli_section, release_notes
 
     notes = release_notes()
     cprint(f"  {C.BOLD}What's new · v{VERSION}{C.RESET}")
-    for note in notes:
-        cprint(f"  · {note}")
     if not notes:
         cprint("  https://jebat.online/changelog.html")
+        return
+    topics = changelog_topics()
+    query = st.arg.strip().lower().replace(" ", "-")
+    if query and query != "all" and query not in topics:
+        cprint(f"  Usage: /changelog [all | {' | '.join(topics)}]")
+        return
+    selected = topics.get(query) if query else cli_section(notes)
+    for section, entries in notes.items():
+        if selected and section != selected:
+            continue
+        cprint(f"  {C.CYAN}{section}{C.RESET}")
+        for entry in entries:
+            cprint(f"    · {entry}")
+    if selected and len(notes) > 1:
+        cprint(f"  {C.DIM}/changelog all · Type /changelog and a space to choose a section.{C.RESET}")
 
 
 def _cmd_help(st: "ReplState") -> str | None:
@@ -2070,6 +2083,8 @@ def _arg_completers(registry) -> dict:
     (curated, no network) and the agent profiles. Completing `/model` with
     a live fetch would block the keystroke, so it isn't done.
     """
+    from jebat_cli_new.load_jebat import changelog_topics
+
     def models():
         cfg = registry.get_active()
         if not cfg:
@@ -2084,6 +2099,7 @@ def _arg_completers(registry) -> dict:
 
     return {
         "/model": models,
+        "/changelog": lambda: ["all", *changelog_topics()],
         "/mcp": lambda: ["check", "list"],
         "/delegate": lambda: sorted(AGENT_PROFILES),
         "/themes": themes,

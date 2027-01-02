@@ -46,6 +46,43 @@ def test_startup_checks_even_with_fresh_cache_and_labels_offline(tmp_path, monke
     assert loader.latest_release(refresh=True) is None
 
 
+def test_release_preview_prefers_cli_and_keeps_other_topics(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from jebat_cli_new import load_jebat as loader
+
+    monkeypatch.setattr(loader, "__file__", str(tmp_path / "cli" / "load_jebat.py"))
+    monkeypatch.setenv("JEBAT_NO_UPDATE_CHECK", "1")
+    (tmp_path / "CHANGELOG.md").write_text(
+        f"## {J.VERSION} (current)\nWebsite copy\n### News feed\n- Feed refresh\n"
+        "### CLI interface\n- `/menu` opens shortcuts.\n- Updated picker\n"
+        "## 1.0.0\n### CLI\n- Old commands\n"
+    )
+    loader.release_notes.cache_clear()
+    try:
+        startup = loader.Startup(SimpleNamespace(summary=lambda: "connected"))
+        home = theme._clean(startup.report(90))
+        assert "/menu opens shortcuts." in home and "Website copy" not in home
+        narrow = theme._clean(startup.report(35))
+        assert "2 CLI changes" in narrow and "/changelog" in narrow
+        assert all(len(row) <= 35 for row in narrow.splitlines())
+        st = repl_console.ReplState(None, None, None, None, cmd="/changelog")
+
+        def show():
+            return _capture(lambda: repl_console._dispatch_command(st))
+
+        default = show()
+        assert "Updated picker" in default and "Feed refresh" not in default
+        assert "news-feed" in repl_console._arg_completers(None)["/changelog"]()
+        st.arg = "news-feed"
+        section = show()
+        assert "Feed refresh" in section and "Updated picker" not in section
+        st.arg = "all"
+        full = show()
+        assert "Website copy" in full and "Feed refresh" in full and "Old commands" not in full
+    finally:
+        loader.release_notes.cache_clear()
+
+
 def test_compact_header_has_both_marks():
     out = _capture(lambda: theme.banner(version="9.0.1", style="compact"))
     assert "JEBAT" in out and "NUSABYTE" in out

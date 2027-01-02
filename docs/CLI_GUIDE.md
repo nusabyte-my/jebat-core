@@ -477,7 +477,9 @@ subcommand, and `/help` inside the console.
 ### Startup loading
 
 Each interactive start checks for updates in the background. **What's new**
-shows the installed release and update status above the chat composer. The
+shows the installed release, update status and a CLI highlight. `/changelog`
+shows CLI changes first. Type `/changelog ` to pick a section or use
+`/changelog all` for the full release. The
 composer shows the mode, model, provider and keyboard shortcuts. Set
 `JEBAT_NO_UPDATE_CHECK=1` to skip automatic checks. `jebat load-jebat` runs
 an explicit check. Checks use GitHub releases, then npm, and label offline

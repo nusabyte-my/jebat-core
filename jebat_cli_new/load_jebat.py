@@ -108,23 +108,35 @@ def update_summary(current: str = __version__, release: Optional[Dict[str, Any]]
 
 
 @lru_cache(maxsize=1)
-def release_notes() -> tuple[str, ...]:
+def release_notes() -> dict[str, list[str]]:
     path = Path(__file__).resolve().parents[1] / "CHANGELOG.md"
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeError):
-        return ()
-    notes = []
+        return {}
+    notes = {}
+    section = "Overview"
     current = False
     for line in text.splitlines():
         if line.startswith("## "):
             if current:
                 break
             current = line[3:].partition(" ")[0].strip("[]v") == __version__
-        elif current and line and not line.startswith("#"):
+        elif current and line.startswith("### "):
+            section = line[4:].strip()
+        elif current and line.strip() and not line.startswith("#"):
             clean = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", line)
-            notes.append(clean.removeprefix("- ").replace("**", "").replace("`", ""))
-    return tuple(notes)
+            note = clean.removeprefix("- ").replace("**", "").replace("`", "")
+            notes.setdefault(section, []).append(note)
+    return notes
+
+
+def cli_section(notes):
+    return next((title for title in notes if title.partition(" ")[0].lower() == "cli"), None)
+
+
+def changelog_topics():
+    return {re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-"): title for title in release_notes()}
 
 
 class Startup:
@@ -162,11 +174,25 @@ class Startup:
 
         reset = C.RESET if USE_COLOR else ""
         title = f"What's new · v{__version__}"
+        if width < len(title) + 19:
+            title = f"v{__version__}"
         rows = [f"  {theme.accent}{title}{reset}  {_fit_label(self.update, width - len(title) - 5)}"]
-        notes = release_notes()
         if not brief:
-            note = notes[0] if notes else "Release notes"
-            rows.append(f"  {theme.muted}{_fit_label(note, width - 17)} · /changelog{reset}")
+            notes = release_notes()
+            section = cli_section(notes)
+            label = "/changelog"
+            if section:
+                change = notes[section][0]
+                count = len(notes[section])
+                summary = "1 CLI change" if count == 1 else f"{count} CLI changes"
+                if _fit_label(change, width - 17) == change:
+                    summary = change
+            else:
+                summary = "Release notes"
+            if width < len(summary) + 17:
+                rows.append(f"  {theme.accent}{label}{reset}")
+            else:
+                rows.append(f"  {summary}  {theme.accent}{label}{reset}")
         rows.append(f"  {theme.accent}MCP{reset}  {_fit_label(self.mcp.summary(), width - 8)}")
         return "\n".join(rows)
 
