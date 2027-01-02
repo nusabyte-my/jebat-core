@@ -174,7 +174,7 @@ class Workspace:
         return [text for kind, text in self.events if kind == 'Decision']
 
     def snapshot(self, name, args):
-        if name not in ('write_file', 'file_patch', 'patch') or not isinstance(args, dict):
+        if name not in ('write_file', 'file_write', 'file_patch', 'patch') or not isinstance(args, dict):
             return None
         raw = args.get('path') or args.get('filename')
         if not isinstance(raw, str) or not raw:

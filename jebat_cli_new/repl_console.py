@@ -515,16 +515,12 @@ def _cmd_secret(st: "ReplState"):
 
 def _cmd_find(st: "ReplState"):
     from jebat_cli_new.code_search import search
-    from jebat_cli_new.tool_cards import ToolCard
+    from jebat_cli_new.tool_cards import record_work
     start = time.monotonic()
     result = search(st.arg)
     live = st.status_state.get("live")
-    if live and not live.focus and live.reader.busy.get("panel"):
-        from jebat_cli_new.workspace import safe_text
-        live.reader.busy["transcript"].add_card(ToolCard(
-            "Find: " + safe_text(st.arg), result, (time.monotonic() - start) * 1000,
-            not result.startswith("Error:"), True, "find_code"))
-    else:
+    if (live and live.focus) or not record_work("find_code", {"query": st.arg}, result, start,
+                                               not result.startswith("Error:")):
         cprint(result)
 
 
@@ -769,8 +765,11 @@ def _cmd_providers(st: "ReplState") -> str | None:
 
 def _cmd_diff(st: "ReplState") -> str | None:
     """/diff"""
+    from jebat_cli_new.tool_cards import record_work
+    start = time.monotonic()
     result = tool_diff_preview(st.arg if st.arg else None)
-    panel("Git Diff", result)
+    if not record_work("git_diff", {"target": st.arg or "unstaged"}, result, start, not result.startswith("Error:")):
+        panel("Git Diff", result)
 
     return None
 
@@ -968,14 +967,24 @@ def _cmd_commit(st: "ReplState") -> str | None:
         cprint(f"  {C.DIM}Usage: /commit <message>{C.RESET}")
     else:
         import subprocess
-        try:
+        from jebat_cli_new.tool_cards import record_work
+        start = time.monotonic()
+        args = {"message": st.arg}
+
+        def commit_changes():
             staged = subprocess.run(["git", "add", "-A"], capture_output=True, text=True)
-            result = staged if staged.returncode else subprocess.run(
+            return staged if staged.returncode else subprocess.run(
                 ["git", "commit", "-m", st.arg], capture_output=True, text=True
             )
-            panel("Git Commit", result.stdout + result.stderr)
+
+        try:
+            live = st.status_state.get("live")
+            result = live.reader.run_command("git_commit", args, commit_changes) if live else commit_changes()
+            output, ok = result.stdout + result.stderr, result.returncode == 0
         except OSError as exc:
-            panel("Git Commit", f"Commit failed: {exc}")
+            output, ok = f"Commit failed: {exc}", False
+        if not record_work("git_commit", args, output, start, ok):
+            panel("Git Commit", output)
 
     return None
 
@@ -2005,9 +2014,12 @@ def _cmd_details(st: "ReplState") -> str | None:
     """/details"""
     from jebat_cli_new import jebat as _j
 
-    _j._DETAIL_MODE = not _j._DETAIL_MODE
-    state = "ON" if _j._DETAIL_MODE else "OFF"
-    cprint(f"  Detail mode: {C.CYAN}{state}{C.RESET}")
+    mode = st.arg.strip().lower() or ("preview" if _j._CARD_MODE == "full" else "full")
+    if mode not in ("preview", "full", "compact"):
+        cprint("  Usage: /details preview | full | compact")
+        return
+    _j._CARD_MODE = mode
+    cprint(f"  New tool cards: {C.CYAN}{mode}{C.RESET}")
 
     return None
 
@@ -2435,6 +2447,7 @@ def _arg_completers(registry) -> dict:
         "/name": lambda: ["--clear"],
         "/pin": lambda: ["--remove", "--clear"],
         "/focus": lambda: ["on", "off"],
+        "/details": lambda: ["preview", "full", "compact"],
         "/update": lambda: ["check"],
         "/mcp": lambda: ["check", "list"],
         "/delegate": lambda: sorted(AGENT_PROFILES),
@@ -2624,10 +2637,10 @@ class _Transcript:
             if isinstance(item, ToolCard):
                 style = "class:action" if item.ok else "class:failed"
                 yield [(style, item.header(width))], item
-                if item.expanded and item.output:
+                if item.expanded:
                     from jebat_cli_new.tool_cards import detail_rows
                     for row in detail_rows(item, width):
-                        yield from _wrap_fragments(row, width)
+                        yield row, None
                 continue
             # Replay only SGR. Tool output is data, never terminal instructions.
             line = re.sub(r"\x1b(?!\[[0-9;]*m)|[\x00-\x08\x0b-\x1a\x1c-\x1f\x7f-\x9f]", "", item).expandtabs(4)
@@ -2869,10 +2882,11 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
         if transcript and transcript.screen and (
             (prompt.startswith("/") and command not in ("/secret", "/name", "/find", "/todo", "/undo-edit",
                                                        "/focus", "/pin", "/handoff", "/failure", "/retry", "/rounds", "/more",
+                                                       "/details", "/diff", "/commit",
                                                        "/update", "/mcp", "/cost", "/context", "/report", "/rewind", "/review",
                                                        "/queue", "/favorites", "/shortcuts", "/fork", "/pencak-live", "/pendekar")
-             and not prompt.startswith("/tool call "))
-            or prompt.startswith("!") or prompt == '"""' or (agent.plan_first and not prompt.startswith("/"))
+             and not prompt.startswith(("/tool call ", "/tools call ")))
+            or prompt == '"""' or (agent.plan_first and not prompt.startswith(("/", "!")))
         ):
             transcript.screen.release()
         if live and not selecting:
@@ -2882,17 +2896,28 @@ def _repl(registry, taskdb, skills, agent=None, persist_session=True, startup=No
             if not agent.messages and transcript.paused is None:
                 transcript.reset()
             display = command + " [hidden]" if command in ("/apikey", "/secret", "/pin") else prompt
-            if prompt.startswith("/tool call "):
+            if prompt.startswith(("/tool call ", "/tools call ")):
                 display = " ".join(prompt.split()[:3])
+            elif prompt.startswith(("!", "/commit ")):
+                from jebat_cli_new.tool_cards import display_text
+                display = display_text(prompt)
             cprint(f"{speaker('user', read_name())}  {display}")
 
         # CQ-4: ! shell prefix — run inline, show output, inject into context
         if prompt.startswith("!"):
             shell_cmd = prompt[1:].strip()
             if shell_cmd:
-                cprint(f"  {C.DIM}$ {shell_cmd}{C.RESET}")
-                output = _run_shell_inline(shell_cmd, workspace=live.workspace) if live else _run_shell_inline(shell_cmd)
-                cprint(f"  {C.DIM}{output}{C.RESET}")
+                from jebat_cli_new.tool_cards import record_work, tool_failed
+                started = time.monotonic()
+                args = {"command": shell_cmd}
+                if live and transcript and transcript.screen and transcript.screen.active:
+                    output = turn_reader.run_command("terminal", args,
+                        lambda: _run_shell_inline(shell_cmd, workspace=live.workspace))
+                else:
+                    output = _run_shell_inline(shell_cmd, workspace=live.workspace) if live else _run_shell_inline(shell_cmd)
+                if not record_work("terminal", args, output, started, not tool_failed("terminal", output)):
+                    cprint(f"  {C.DIM}$ {shell_cmd}{C.RESET}")
+                    cprint(f"  {C.DIM}{output}{C.RESET}")
                 # Inject into agent context for follow-up questions
                 agent.messages.append(AgentMessage(role="user", content=f"Shell output of `{shell_cmd}`:\n{output}"))
             continue

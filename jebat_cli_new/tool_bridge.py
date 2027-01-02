@@ -108,7 +108,9 @@ def execute_shared_tool(name: str, arguments: dict[str, Any], *, yolo: bool) -> 
     try:
         from jebat_cli_new.session_screen import current_screen
         screen = current_screen.get()
-        if name in ("shell_exec", "execute_code") and screen and screen.active and screen.reader:
+        if (name in ("shell_exec", "execute_code", "search_web", "web_search", "web_extract", "web_fetch",
+                     "browser_navigate", "browser_snapshot", "git_commit", "git_push", "git_diff", "file_read")
+                and screen and screen.active and screen.reader):
             result = screen.reader.run_command(name, arguments, partial(anyio.run, invoke))
         else:
             result = anyio.run(invoke)

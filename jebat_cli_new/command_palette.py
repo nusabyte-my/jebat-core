@@ -548,21 +548,27 @@ def prompt_with_autocomplete(
             transcript.unread = False
         get_app().invalidate()
 
+    def disclose(card, index):
+        nonlocal offset
+        width, height = view_size()
+        old = history_rows(width)
+        y = max(0, index - max(0, len(old) - height - offset))
+        if getattr(card, "has_more", False):
+            card.preview = False
+        else:
+            card.expanded = not card.expanded
+        history_rows.cache_clear()
+        size = len(history_rows(width))
+        # Keep the disclosure row and the first lines of output together.
+        y = min(y, height // 3) if card.expanded else y
+        offset = max(0, size - height - max(0, index - y))
+        transcript.paused = size - offset if offset else None
+        get_app().invalidate()
+
     def toggle(card, index):
         def click(event):
-            nonlocal offset
             if event.event_type == MouseEventType.MOUSE_UP and event.button == MouseButton.LEFT:
-                width, height = view_size()
-                old = history_rows(width)
-                y = max(0, index - max(0, len(old) - height - offset))
-                card.expanded = not card.expanded
-                history_rows.cache_clear()
-                size = len(history_rows(width))
-                # Keep the disclosure row and the first lines of output together.
-                y = min(y, height // 3) if card.expanded else y
-                offset = max(0, size - height - max(0, index - y))
-                transcript.paused = size - offset if offset else None
-                get_app().invalidate()
+                disclose(card, index)
             return None
         return click
 
@@ -836,10 +842,24 @@ def prompt_with_autocomplete(
             else:
                 event.app.exit(result=item.text)
 
+    def disclose_latest():
+        if not fullscreen or inspecting():
+            return False
+        rows = history_rows(view_size()[0])
+        for index in range(len(rows) - 1, -1, -1):
+            row, card = rows[index]
+            if any("Loaded skill://" in text for _, text in row):
+                return False
+            if card:
+                disclose(card, index)
+                return True
+        return False
+
     if on_viewer is not None:
         @bindings.add("c-o")
         async def _viewer(event) -> None:
-            await run_in_terminal(on_viewer, in_executor=True)
+            if not disclose_latest():
+                await run_in_terminal(on_viewer, in_executor=True)
 
     # Omnipresent input (Kiro's pattern): typing arrives while a turn is
     # running. Esc interrupts the run; Enter queues the next message — the
@@ -848,6 +868,8 @@ def prompt_with_autocomplete(
         @bindings.add("c-o")
         def _expand_output(event) -> None:
             activity = busy_flag["activity"]
+            if not activity.running and disclose_latest():
+                return
             if activity.output:
                 activity.expanded = not activity.expanded
             event.app.invalidate()

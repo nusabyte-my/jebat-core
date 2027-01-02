@@ -279,6 +279,72 @@ def test_folded_tool_can_expand_without_replaying_controls_or_reexecuting():
     assert len(list(transcript.rows(80))) == 1
 
 
+def test_work_preview_preserves_code_and_tail_without_grouping_or_replay(monkeypatch):
+    from jebat_cli_new.repl_console import _Transcript
+    from prompt_toolkit.utils import get_cwidth
+
+    transcript = _Transcript(None)
+    activity = TurnActivity(panel=object(), transcript=transcript)
+    calls = [{'tool': 'terminal', 'args': {'command': 'pytest tests'}}] * 2
+    activity.begin_batch(calls)
+    for call in calls:
+        activity.start(call['args'])
+        activity.finish('terminal', 'first line\n' + '界' * 1500 + '\n' + 'ok\n' * 10 + '12 passed', 25, True)
+    rows = list(transcript.rows(54))
+    lines = [''.join(chunk for _, chunk in row) for row, _ in rows]
+    assert sum('╭─' in line for line in lines) == 2
+    assert sum('pytest tests' in line for line in lines) == 2
+    assert sum('Run tests' in line for line in lines) == 2
+    assert sum('12 passed' in line and '│' in line for line in lines) == 2
+    assert all(get_cwidth(line) == 54 for line in lines)
+    assert len(rows) <= 24 and 'first line' not in ''.join(lines)
+    card = rows[0][1]
+    assert card.has_more
+    card.preview = False
+    full = ''.join(text for row, _ in transcript.rows(54) for _, text in row)
+    assert full.count('界') == 1500 and 'first line' in full
+
+    monkeypatch.setattr(cli, '_CARD_MODE', 'compact')
+    activity.begin_batch(calls[:1])
+    activity.start(calls[0]['args'])
+    activity.finish('terminal', 'not shown by default', 4, True)
+    assert not transcript.lines[-1].expanded
+
+
+def test_research_card_shows_readable_sources_and_masks_url_credentials():
+    from jebat_cli_new.repl_console import _Transcript
+
+    transcript = _Transcript(None)
+    activity = TurnActivity(panel=object(), transcript=transcript)
+    args = {'query': 'git workflow'}
+    activity.begin_batch([{'tool': 'search_web', 'args': args}])
+    activity.start(args)
+    result = {'results': [{'title': 'Git manual', 'snippet': 'Create a commit.',
+                           'url': 'https://demo:private@docs.test/git?token=hidden'}]}
+    activity.finish('search_web', json.dumps(result), 5, True)
+    text = '\n'.join(''.join(s for _, s in row) for row, _ in transcript.rows(90))
+    assert 'Research:  git workflow' in text and 'Sources' in text and 'Git manual' in text
+    assert 'docs.test/git' in text and 'Create a commit.' in text
+    assert 'private' not in text and 'hidden' not in text and '"snippet"' not in text
+
+
+def test_git_result_does_not_claim_success_when_commit_rejected():
+    from jebat_cli_new.repl_console import _Transcript
+
+    transcript = _Transcript(None)
+    activity = TurnActivity(panel=object(), transcript=transcript)
+    call = {'tool': 'git_commit', 'args': {'message': 'Update settings'}}
+    activity.begin_batch([call, call])
+    for result in ({'success': False, 'exit_code': 1, 'stderr': 'hook rejected'},
+                   {'success': True, 'commit_sha': 'abc1234', 'stdout': '1 file changed'}):
+        activity.start(call['args'])
+        output = json.dumps(result)
+        activity.finish('git_commit', output, 30, not tool_failed('git_commit', output))
+    text = '\n'.join(''.join(s for _, s in row) for row, _ in transcript.rows(90))
+    assert '✗ Git commit:' in text and 'hook rejected' in text
+    assert '✓ Git commit:' in text and 'abc1234' in text and '1 file changed' in text
+
+
 def test_wrapped_transcript_preserves_unicode_and_anchor_on_resize():
     from jebat_cli_new.repl_console import _Transcript
     transcript = _Transcript(None)

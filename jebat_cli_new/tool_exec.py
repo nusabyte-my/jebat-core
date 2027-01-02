@@ -216,8 +216,8 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                             lines.append(f"[timed out after {timeout}s]\n")
                             break
                         if activity:
-                            from jebat.repl.redact import redact
-                            activity.output = [*activity.output[-11:], redact(line.rstrip()[:160])]
+                            from jebat_cli_new.tool_cards import display_text
+                            activity.output = [*activity.output[-11:], display_text(line.rstrip())[:160]]
                             activity.last_activity = time.monotonic()
                         else:
                             _cprint(f"  {_color('BORDER')}│{_color('RESET')} {line.rstrip()[:110]}")

@@ -21,6 +21,26 @@ from jebat.repl.redact import redact
 from jebat_cli_new.theme import C, USE_COLOR, _fit_label, _terminal_width, cprint, theme
 
 
+_EDITS = {"write_file", "file_write", "file_patch", "patch"}
+_WEB = {"search_web", "web_search", "web_extract", "web_fetch", "browser_navigate", "browser_snapshot"}
+_SHELL = {"terminal", "shell_exec"}
+_WORK = _EDITS | _WEB | _SHELL | {
+    "execute_code", "find_code", "read_file", "file_read", "search_files", "file_search",
+    "diff_preview", "mcp_call",
+}
+
+
+def _payload(result):
+    if result.startswith("{"):
+        try:
+            data = json.loads(result)
+        except ValueError:
+            return {}
+        if isinstance(data, dict):
+            return data
+    return {}
+
+
 def tool_failed(name: str, result: str) -> bool:
     if name == "execute_code" and result.startswith("{"):
         try:
@@ -28,7 +48,11 @@ def tool_failed(name: str, result: str) -> bool:
         except ValueError:
             return True
         return payload.get("status") != "ok" or bool(payload.get("exit_code"))
-    if name in ("terminal", "shell_exec"):
+    if name.startswith("git_") or name in _WEB or name in ("file_read", "file_write", "file_patch"):
+        data = _payload(result)
+        if data.get("error") or data.get("success") is False or data.get("exit_code"):
+            return True
+    if name in _SHELL:
         code = re.search(r"\[exit (-?\d+)\]\s*$", result)
         if code:
             return int(code[1]) != 0
@@ -40,16 +64,34 @@ def tool_failed(name: str, result: str) -> bool:
     return name == "mcp_call" and "is_error=True" in result.partition("\n")[0]
 
 
+def display_text(value):
+    from jebat_cli_new.workspace import safe_text
+    text = re.sub(r"(?i)(https?://)[^/\s@]+@", r"\1[redacted]@", str(value))
+    text = re.sub(r"(?i)([?&](?:token|key|api_key|access_token|signature)=)[^&\s]+", r"\1[redacted]", text)
+    text = re.sub(r"(?i)(\b(?:\w+_)?(?:password|token|secret|api_key)=)\S+", r"\1[redacted]", text)
+    return safe_text(text).expandtabs(4)
+
+
 def _label(call):
     name = call["tool"]
     args = call["args"]
     field = {"read_file": "path", "write_file": "path", "list_dir": "path",
              "terminal": "command", "shell_exec": "command", "search_files": "pattern", "mcp_call": "tool",
              "patch": "path", "file_patch": "path", "find_code": "query", "todo": "action",
-             "mcp_describe": "server"}.get(name)
+             "file_read": "path", "file_write": "path", "file_search": "pattern",
+             "search_web": "query", "web_search": "query", "web_extract": "url",
+             "web_fetch": "url", "browser_navigate": "url", "git_commit": "message",
+             "git_diff": "target", "mcp_describe": "server"}.get(name)
     detail = args.get(field, "") if field and isinstance(args, dict) else ""
-    title = {"find_code": "Find:", "write_file": "Edit:", "patch": "Edit:", "file_patch": "Edit:"}.get(name, name)
-    return _fit_label(redact(f"{title}  {detail}".rstrip()), 180)
+    title = "Edit:" if name in _EDITS else {"find_code": "Find:", "search_web": "Research:",
+            "web_search": "Research:", "web_extract": "Extract:", "git_commit": "Git commit:"}.get(name, name)
+    if name == "mcp_call" and isinstance(args, dict):
+        nested = args.get("arguments")
+        if isinstance(nested, str):
+            nested = _payload(nested)
+        query = (nested.get("query") or nested.get("url")) if isinstance(nested, dict) else ""
+        detail = f"{args.get('server', '')}/{detail}" + (f" · {query}" if query else "")
+    return _fit_label(display_text(f"{title}  {detail}".rstrip()), 180)
 
 
 @dataclass(eq=False)
@@ -77,6 +119,8 @@ class ToolCard:
     expanded: bool = False
     name: str = ""
     source: str = ""
+    preview: bool = False
+    has_more: bool = False
 
     def header(self, width):
         count = self.output.count("\n") + 1 if self.output else 0
@@ -86,7 +130,7 @@ class ToolCard:
         suffix = f" · {self.ms:.0f} ms · {count} {unit}"
         if self.name == "find_code" and self.ok:
             suffix = " · " + self.output.partition("\n")[0]
-        elif self.name in ("write_file", "patch", "file_patch") and self.output.startswith("--- before\n"):
+        elif self.name in _EDITS and self.output.startswith("--- before\n"):
             suffix = f" · +{self.output.count(chr(10) + '+') - 1} −{self.output.count(chr(10) + '-')} · {self.ms:.0f} ms"
         elif self.name in ("terminal", "shell_exec"):
             results = re.findall(r"\b\d+ (?:passed|failed|skipped|errors?)\b", self.output[-1024:])
@@ -94,8 +138,80 @@ class ToolCard:
                 suffix += " · " + ", ".join(results[-4:])
         if width < 44:
             suffix = f" · {count}L"
-        label = _fit_label(self.label, max(1, width - len(suffix) - 7))
+        title = self.label
+        if self.expanded and self.source and self.name in _SHELL:
+            from jebat_cli_new.console_session import is_check
+            git = re.match(r"^\s*git\s+(commit|push|diff|add|status|log)\b", self.source)
+            title = "Git " + git[1] if git else ("Run tests" if is_check(self.source) else "Shell")
+        elif self.expanded and self.name == "execute_code":
+            title = "Python"
+        label = _fit_label(title, max(1, width - len(suffix) - 12))
+        if self.expanded and width >= 24:
+            from prompt_toolkit.utils import get_cwidth
+            text = _fit_label(f"  ╭─ {toggle} {mark} {label}{suffix} ", width - 1)
+            return text + "─" * (width - 1 - get_cwidth(text)) + "╮"
         return _fit_label(f"  {toggle} {mark} {label}{suffix}", width)
+
+
+def _display_result(name, result):
+    if name not in _WEB and name not in ("file_read", "execute_code") and not name.startswith("git_"):
+        return result
+    data = _payload(result)
+    if not data:
+        return result
+    if name == "execute_code":
+        parts = [str(data[k]) for k in ("output", "error") if data.get(k)]
+        if "exit_code" in data:
+            parts.append(f"[exit {data['exit_code']}]")
+        return "\n".join(parts) or result
+    if data.get("error"):
+        return f"Error: {data['error']}"
+    if name == "file_read" and isinstance(data.get("lines"), list):
+        return "\n".join(map(str, data["lines"]))
+    if name.startswith("git_"):
+        parts = [str(data[k]).rstrip() for k in ("stdout", "stderr") if data.get(k)]
+        if data.get("commit_sha") and str(data["commit_sha"]) not in str(data.get("stdout", "")):
+            parts.insert(0, f"{data['commit_sha']}  {data.get('message', '')}")
+        return "\n".join(parts) or result
+    if name in _WEB:
+        if isinstance(data.get("results"), list):
+            rows = []
+            for hit in data["results"]:
+                if isinstance(hit, dict):
+                    rows.extend(str(hit[k]) for k in ("title", "url", "snippet") if hit.get(k))
+                else:
+                    rows.append(str(hit))
+            return "\n".join(rows) or "No results"
+        return "\n".join(str(data[k]) for k in ("title", "url", "content", "elements")
+                         if data.get(k)) or result
+    return result
+
+
+def work_card(name, label, result, ms, ok, source="", *, mode="preview"):
+    text = display_text(_display_result(name, result)).rstrip("\n")
+    if len(source) > 65536:
+        source = source[:65536] + "\n… source truncated"
+    if len(text) > 65536:
+        text = text[:49152] + "\n… middle omitted · display limit 64 KiB\n" + text[-16384:]
+    preview = ok and mode == "preview" and (name in _WORK or name.startswith("git_"))
+    return ToolCard(label, text, ms, ok, preview or mode == "full" or not ok, name, source, preview)
+
+
+def record_work(name, args, result, started, ok):
+    """Direct REPL commands have no model turn to publish their results."""
+    from jebat_cli_new.session_screen import current_screen
+
+    screen = current_screen.get()
+    if not screen or not screen.active or not screen.reader:
+        return False
+    from jebat_cli_new import jebat
+
+    label = _label({"tool": name, "args": args})
+    source = args.get("code") or args.get("command") or ""
+    card = work_card(name, label, result, (time.monotonic() - started) * 1000, ok,
+                     display_text(source), mode=jebat._CARD_MODE)
+    screen.reader.busy["transcript"].add_card(card)
+    return True
 
 
 def _source_tokens(text):
@@ -111,13 +227,7 @@ def _source_tokens(text):
         yield style, token
 
 
-def detail_rows(card, width):
-    """A card is rendered from saved output, never from another tool invocation."""
-    from jebat_cli_new.workspace import safe_text
-
-    text = safe_text(card.output).expandtabs(4)
-    border = "class:placeholder"
-    prefix = "  │ "
+def _output_rows(card, text):
     if card.name == "find_code" and card.ok:
         for line in text.splitlines()[1:]:
             score = re.match(r"^([0-9]\.\d\d) (.+)$", line)
@@ -125,39 +235,85 @@ def detail_rows(card, width):
                 value = float(score[1])
                 style = "class:success" if value >= .75 else "class:literal"
                 bar = "━" * max(1, round(6 * value))
-                yield [(border, "  ├─ "), (style, f"{bar:<6} {score[1]} "),
-                       ("class:action underline", _fit_label(score[2], max(1, width - 18)))]
+                yield [(style, f"{bar:<6} {score[1]} "), ("class:action underline", score[2])]
             else:
-                yield [(border, "  │  └─ "), *_source_tokens(_fit_label(line.strip(), max(1, width - 9)))]
+                yield [("class:placeholder", "└─ "), *_source_tokens(line.strip())]
         return
-    if card.source and card.name in ("execute_code", "terminal", "shell_exec"):
-        for line in card.source.splitlines():
-            yield [(border, prefix), *_source_tokens(line)]
-    yield [(border, "  ├─ Output " + "─" * max(0, width - 13))]
     diff = text.startswith("--- before\n+++ after\n")
+    git_diff = card.name == "git_diff" or text.startswith("diff --git ")
     old = new = 0
     for line in text.splitlines()[2 if diff else 0:]:
         if diff:
             hunk = re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)", line)
             if hunk:
                 old, new = int(hunk[1]), int(hunk[2])
-                yield [(border, prefix + line)]
+                yield [("class:placeholder", line)]
                 continue
             sign = line[:1]
             number = old if sign == "-" else new
             old += sign != "+"
             new += sign != "-"
-            gutter = f"{prefix}{sign}{number:4} │ "
+            gutter = f"{sign}{number:4} │ "
             if sign in ("+", "-"):
                 yield [("class:success" if sign == "+" else "class:failed", gutter + line[1:])]
             else:
-                yield [(border, gutter), *_source_tokens(line[1:])]
+                yield [("class:placeholder", gutter), *_source_tokens(line[1:])]
         elif card.name in ("read_file", "file_read") and len(line) < 1000:
-            yield [(border, prefix), *_source_tokens(line)]
+            yield list(_source_tokens(line))
+        elif git_diff and line.startswith(("+", "-")):
+            yield [("class:success" if line[0] == "+" else "class:failed", line)]
+        elif card.name in _WEB and line.startswith(("https://", "http://")):
+            yield [("class:action underline", line)]
         else:
-            style = "class:failed" if line.startswith(("Error:", "FAILED", "✗")) else ""
-            yield [(border, prefix), (style, line)]
-    yield [(border, f"  ╰─ {card.ms:.0f} ms · click header to fold")]
+            style = "class:failed" if line.startswith(("Error:", "FAILED", "✗", "fatal:")) else ""
+            yield [(style, line)]
+
+
+def detail_rows(card, width):
+    """Bound previews in terminal cells, including long single-line results."""
+    from prompt_toolkit.utils import get_cwidth
+    from jebat_cli_new.repl_console import _wrap_fragments
+
+    border = "class:placeholder"
+    inner = max(1, width - 6)
+    card.has_more = False
+
+    def box(parts):
+        cells = sum(get_cwidth(value) for _, value in parts)
+        return [(border, "  │ "), *parts, (border, " " * (inner - cells + 1) + "│")]
+
+    def section(rows, limit):
+        from itertools import islice
+        wrapped = (line for row in rows for line, _ in _wrap_fragments(row, inner))
+        if card.preview:
+            for line in islice(wrapped, limit):
+                yield box(line)
+            if next(wrapped, None) is not None:
+                card.has_more = True
+                yield box([("class:literal", _fit_label("… more · click header to expand", inner))])
+        else:
+            for line in wrapped:
+                yield box(line)
+
+    if card.source:
+        yield from section((_source_tokens(line) for line in card.source.splitlines()), 5)
+    heading = "Changes" if card.output.startswith("--- before\n") else "Output"
+    if card.name in _WEB:
+        heading = "Sources"
+    if card.name == "find_code":
+        heading = "Matches"
+    yield [(border, f"  ├─ {heading} " + "─" * max(0, width - 7 - len(heading)) + "┤")]
+    if card.output:
+        if card.preview and card.name in _SHELL and card.output.count("\n") >= 9:
+            tail = card.output.rsplit("\n", 6)[-6:]
+            card.has_more = True
+            yield box([("class:literal", _fit_label("… earlier output · click header to expand", inner))])
+            yield from section(_output_rows(card, "\n".join(tail)), 9)
+        else:
+            yield from section(_output_rows(card, card.output), 9)
+    else:
+        yield box([(border, _fit_label("No output", inner))])
+    yield [(border, "  ╰" + "─" * max(0, width - 4) + "╯")]
 
 
 class TurnActivity:
@@ -195,21 +351,26 @@ class TurnActivity:
             return "Thinking…"
         label = self.tasks[len(self.finished)]
         name = label.partition(" ")[0]
-        if name == "terminal" and re.search(r"\b(test|pytest|jest|vitest|unittest|check|spec)\b", label):
+        if name in _SHELL and re.match(r"^\s*git\s+(commit|push)\b", self.source):
+            return "Committing" if self.source.strip().split()[1] == "commit" else "Pushing"
+        if name in _SHELL and re.search(r"\b(test|pytest|jest|vitest|unittest|check|spec)\b", label):
             return "Testing"
         return {"read_file": "Reading", "list_dir": "Listing", "search_files": "Searching",
                 "write_file": "Editing", "patch": "Editing", "file_patch": "Editing",
-                "terminal": "Running command", "Find:": "Searching", "Edit:": "Editing"}.get(name, "Working")
+                "terminal": "Running command", "shell_exec": "Running command", "Find:": "Searching",
+                "Research:": "Researching", "Extract:": "Reading page", "Git": "Git",
+                "Edit:": "Editing"}.get(name, "Working")
 
     def start(self, args=None):
         self.running = True
         self.last_activity = time.monotonic()
         self.source = ""
         if self.transcript is not None and isinstance(args, dict):
-            from jebat_cli_new.workspace import safe_text
-            source = args.get("code") or args.get("command")
+            source = args.get("code") or args.get("command") or args.get("query") or args.get("url")
+            if self.tasks[len(self.finished)].startswith("Git commit:"):
+                source = args.get("message")
             if isinstance(source, str):
-                self.source = safe_text(source).expandtabs(4)[:8192]
+                self.source = display_text(source)
         self.output = []
         self.expanded = False
         if self.transcript is not None:
@@ -225,18 +386,26 @@ class TurnActivity:
             return []
         from prompt_toolkit.utils import get_cwidth
         tool = self.tasks[len(self.finished)].partition(" ")[0]
-        language = "Python" if tool == "execute_code" else "Shell"
+        language = {"execute_code": "Python", "Git": "Git commit", "Research:": "Research",
+                    "Find:": "Find", "Extract:": "Extract", "browser_navigate": "Browser"}.get(tool, "Shell")
+        if self.operation in ("Committing", "Pushing", "Testing"):
+            language = self.operation
         title = f"  ╭─ {language} · running "
         accent = "class:action"
         rows = [(accent, "\n" + title + "─" * max(0, width - len(title) - 2) + "╮")]
-        lines = self.source.splitlines()
+        lines = self.source.split("\n", 10)
         limit = max(1, min(9, height // 4))
         for line in lines[:limit]:
             line = _fit_label(line, width - 7)
             rows.append((accent, "\n  │ "))
             rows.extend(_source_tokens(line))
             rows.append((accent, " " * max(0, width - 6 - get_cwidth(line)) + "│"))
-        extra = f" {len(lines) - limit} more lines " if len(lines) > limit else ""
+        if self.output and not self.expanded:
+            rows.append((accent, "\n  ├─ Output " + "─" * (width - 13) + "┤"))
+            for line in self.output[-min(4, max(1, height // 7)):]:
+                line = _fit_label(line, width - 7)
+                rows.extend([(accent, "\n  │ "), ("", line), (accent, " " * (width - 6 - get_cwidth(line)) + "│")])
+        extra = " more lines " if len(lines) > limit else ""
         rows.append((accent, "\n  ╰─" + extra + "─" * max(0, width - 6 - len(extra)) + "╯"))
         return rows
 
@@ -245,22 +414,13 @@ class TurnActivity:
         self.last_activity = time.monotonic()
         self.running = False
         if self.transcript is not None:
-            if name == "execute_code" and result.startswith("{"):
-                try:
-                    payload = json.loads(result)
-                except ValueError:
-                    pass
-                else:
-                    result = "\n".join(str(payload[k]) for k in ("output", "error") if payload.get(k))
-                    if "exit_code" in payload:
-                        result += f"\n[exit {payload['exit_code']}]"
-            text = redact(result[:65536]).rstrip("\n")
-            if len(result) > 65536:
-                text += "\n… output limited to 64 KiB"
-            self.output = text.rsplit("\n", 20)[-20:] if text else []
+            from jebat_cli_new import jebat
+            source = self.source if name in _SHELL or name == "execute_code" else ""
+            card = work_card(name, self.tasks[len(self.finished)-1], result, ms, ok, source,
+                             mode="full" if details else jebat._CARD_MODE)
+            self.output = card.output.rsplit("\n", 20)[-20:] if card.output else []
             self.expanded = False
-            self.transcript.add_card(ToolCard(self.tasks[len(self.finished)-1], text, ms, ok,
-                                              details or not ok, name, self.source))
+            self.transcript.add_card(card)
             return
         width = max(12, _terminal_width() - 6)
         total = result.count("\n") + 1 if result else 0

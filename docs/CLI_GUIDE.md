@@ -171,11 +171,18 @@ the panel without changing your draft. Context is an estimate of prompt text
 in tokens. The meter shows a percentage only for known model windows.
 
 During a turn, the activity view shows the current request, tool calls,
-elapsed time, and completed calls out of the batch. **Ctrl+O** expands the
-latest output preview during inference or opens tool cards at the prompt.
-Successful output starts folded. Failures open automatically. Click **▸** to expand and **▾**
-to fold it again. `/details` starts new cards expanded instead.
-Longer Python and shell calls show the executing code in a live panel.
+elapsed time, and completed calls out of the batch. Coding, research, and
+Git calls show a bordered preview by default. File edits show a numbered
+diff, web searches show sources, and long shell output shows the last lines.
+Running terminal calls show output as it arrives. Other tools may return
+their results only when they finish.
+
+Click a card header to reveal omitted lines or fold an open card. **Ctrl+O**
+does the same for the latest card, or expands live output during a command.
+Use **PgUp/PgDn** to scroll and **Ctrl+End** to follow new output. `/tool open`
+opens the tool log. Choose `/details full`, `/details compact` (one line), or
+`/details preview` for new cards this session. Failures open in every mode.
+If successful calls are hidden, use `/focus off`.
 
 Tool approvals open below the conversation, with your draft and sidebar still
 visible. `file_patch` shows the proposed replacement as a diff. Scroll the
@@ -279,7 +286,7 @@ For the full searchable palette, press **Ctrl+P** or submit `/` by itself.
 | `!COMMAND` | run a shell command inline; output joins the context |
 | `"""` | enter multi-line input mode |
 | `/editor` | open `$EDITOR` for a multi-line prompt |
-| Ctrl+O | browse tool cards |
+| Ctrl+O | expand or fold the latest tool card |
 | Ctrl+P | open the command palette at the prompt |
 | Ctrl+C | cancel a running turn; at the prompt, save and close |
 | Ctrl+D | save and exit |

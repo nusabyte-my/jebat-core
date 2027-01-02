@@ -981,6 +981,7 @@ def _run_shell_inline(cmd: str, *, workspace=None) -> str:
     try:
         result = subprocess.run(
             cmd, shell=True, capture_output=True, text=True,
+            stdin=subprocess.DEVNULL if workspace else None,
             timeout=30, encoding="utf-8", errors="replace",
         )
         output = (result.stdout + result.stderr).strip()
@@ -988,11 +989,13 @@ def _run_shell_inline(cmd: str, *, workspace=None) -> str:
             workspace.observe("terminal", {"command": cmd}, output[-16000:], result.returncode == 0, None)
         if len(output) > 4000:
             output = output[:4000] + "\n... (truncated)"
+        if result.returncode:
+            return f"{output}\n[exit {result.returncode}]".lstrip("\n")
         return output or "(no output)"
     except subprocess.TimeoutExpired:
-        return "(command timed out after 30s)"
+        return "Error: command timed out after 30s"
     except Exception as e:
-        return f"(error: {e})"
+        return f"Error: {e}"
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -1227,7 +1230,7 @@ def _load_session_by_id(session_id: str) -> list:
 # CQ-7: COLLAPSIBLE TOOL OUTPUT
 # ═══════════════════════════════════════════════════════════════════
 
-_DETAIL_MODE = False  # toggled by /details
+_CARD_MODE = "preview"
 
 # Skills selected by --skills. Process-wide because every entry path (one-shot,
 # repl, chat, code) builds its own Agent and none of them share a constructor.
@@ -1334,19 +1337,6 @@ def _detect_ide_environment():
 # ═══════════════════════════════════════════════════════════════════
 # GIT TOOLS
 # ═══════════════════════════════════════════════════════════════════
-
-def git_auto_commit(message: str, path: str = ".") -> tuple[bool, str]:
-    import subprocess
-    try:
-        r = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, cwd=path)
-        if not r.stdout.strip():
-            return False, "No changes"
-        subprocess.run(["git", "add", "-A"], capture_output=True, cwd=path)
-        r = subprocess.run(["git", "commit", "-m", message], capture_output=True, text=True, cwd=path)
-        return True, r.stdout.strip().split("\n")[0] if r.stdout else "Committed"
-    except Exception as e:
-        return False, str(e)
-
 
 def git_has_changes(path: str = ".") -> bool:
     import subprocess
@@ -2759,14 +2749,22 @@ class Agent:
             return
         if not git_has_changes():
             return
-        # Show diff preview first
+        from jebat_cli_new.tool_cards import record_work
+        started = time.monotonic()
         diff = tool_diff_preview()
         if diff and diff != "No changes to preview":
-            print(f"\n  {C.DIM}── Diff Preview ──{C.RESET}")
-            print(f"  {C.DIM}{diff[:500]}{C.RESET}")
-        ok, msg = git_auto_commit(f"JEBAT: {task[:80]}")
-        if ok:
-            print(f"  {C.GREEN}✓{C.RESET} Auto-committed: {msg}")
+            if not record_work("git_diff", {"target": "unstaged"}, diff, started, not diff.startswith("Error:")):
+                print(f"\n  {C.DIM}── Diff Preview ──{C.RESET}")
+                print(f"  {C.DIM}{diff[:500]}{C.RESET}")
+        message = f"JEBAT: {task[:80]}"
+        started = time.monotonic()
+        from jebat_cli_new.git import auto_commit
+        ok, msg = auto_commit(message)
+        if not record_work("git_commit", {"message": message}, msg, started, ok):
+            if ok:
+                print(f"  {C.GREEN}✓{C.RESET} Auto-committed: {msg}")
+            else:
+                print(f"  {C.RED}Auto-commit failed:{C.RESET} {msg}")
 
     def _prompt_history(self):
         compacted = self.messages[0] if self.messages else None
@@ -2979,20 +2977,20 @@ class Agent:
                     tracker.track_tool(name, success=not is_err)
                     path_arg = args.get("path") if isinstance(args, dict) else None
                     if path_arg:
-                        (tracker.track_file_write if name in ("write_file", "patch", "file_patch")
+                        (tracker.track_file_write if name in ("write_file", "file_write", "patch", "file_patch")
                          else tracker.track_file_read)(path_arg)
                     if is_err:
                         tracker.track_error(result[:200])
                 if activity:
-                    activity.finish(name, edit or result, tool_ms, not is_err, _DETAIL_MODE)
+                    activity.finish(name, edit or result, tool_ms, not is_err, _CARD_MODE == "full")
                 else:
                     status = f"{C.RED}✗{C.RESET}" if is_err else f"{C.GREEN}✓{C.RESET}"
                     summary_line = _tool_summary(name, args, result, tool_ms)
                     lines_out = result.count("\n") + 1 if result else 0
                     fold = (f" {C.TEXT_MUTED}▸ {lines_out} lines{C.RESET}"
-                            if lines_out > 1 and not _DETAIL_MODE else "")
+                            if lines_out > 1 and _CARD_MODE != "full" else "")
                     cprint(f"  {status}  {name} {C.DIM}{summary_line} ({tool_ms:.0f}ms){C.RESET}{fold}")
-                    if _DETAIL_MODE and result and not is_err:
+                    if _CARD_MODE == "full" and result and not is_err:
                         for rl in result.splitlines()[:20]:
                             cprint(f"    {C.DIM}{rl}{C.RESET}")
                         if lines_out > 20:
@@ -3533,7 +3531,7 @@ COMMANDS = [
     ("/db",         "Database operations"),
     ("/search",     "Search tasks in DB"),
     # New — CQ quickwins
-    ("/details",    "Toggle detailed tool output"),
+    ("/details",    "Tool cards: preview, full or compact"),
     ("/editor",     "Open $EDITOR for multi-line prompt"),
     ("/fork",       "Fork current session into a new branch"),
     ("/continue",   "Continue from last saved session"),
