@@ -826,6 +826,10 @@ body { isolation: isolate; }
 .tour-list .dirrow a:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; border-radius: 4px; }
 .tour-list .dirrow .glyph { color: var(--nv-gutter); width: 1ch; }
 .tour-list .dirrow .ic { color: var(--accent-bright); }
+/* nested dirrows (jebat > cli > surfaces) */
+.tour-list .dirrow.nested { padding-left: var(--s5); border-left: 1px solid var(--border-muted); margin-left: var(--s2); }
+.tour-list .dirrow.parent .glyph::after { content: "▾"; }
+.tour-list .dirrow .glyph { color: var(--nv-gutter); width: 1ch; }
 .tour-list .dirname { font-family: var(--font-mono); }
 .tour-list .dirhint { position: relative; z-index: 1; pointer-events: none; color: var(--text-muted); font-size: 13px; }
 .tour-list .dirhint code { color: var(--accent-bright); }
