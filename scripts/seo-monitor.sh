@@ -18,7 +18,8 @@ ll=$(curl -s -m 10 "$SITE/llms.txt" | grep -oE 'Version [0-9]+\.[0-9]+\.[0-9]+' 
 # the bare URL is CDN-cached for 24h; pages fetch assets/news.json?v=<meta stamp>. Use the stamp.
 nv=$(curl -s -m 10 "$SITE/" | grep -o 'name="jebat-news-v" content="[^"]*"' | sed 's/.*content="//;s/"//')
 up=$(curl -s -m 10 "$SITE/assets/news.json?v=${nv}" | python3 -c "import json,sys;print(json.load(sys.stdin).get('updated','')[:16])" 2>/dev/null)
-age=$(( ( $(date +%s) - $(date -d "$up" +%s 2>/dev/null || echo 0) ) / 3600 )); if [ -n "$up" ] && [ "$age" -lt 8 ]; then printf 'ok   %-28s %s (%sh old)\n' "news updated" "$up" "$age"; else printf 'FAIL %-28s %s (age %sh)\n' "news updated" "${up:-none}" "$age"; fail=1; fi
+# news.json updated is UTC without a zone suffix; parse it as UTC, not local time
+age=$(( ( $(date +%s) - $(date -u -d "${up}Z" +%s 2>/dev/null || echo 0) ) / 3600 )); if [ -n "$up" ] && [ "$age" -lt 8 ] && [ "$age" -ge 0 ]; then printf 'ok   %-28s %s (%sh old)\n' "news updated" "$up" "$age"; else printf 'FAIL %-28s %s (age %sh)\n' "news updated" "${up:-none}" "$age"; fail=1; fi
 ld=$(curl -s -m 10 "$SITE/" | python3 -c "import re,json,sys;d=sys.stdin.read();[json.loads(m) for m in re.findall(r'<script type=\"application/ld\\+json\">(.*?)</script>',d,re.S)];print('ok')" 2>/dev/null); chk "home json-ld parses" ok "$ld"
 for u in PITCH_DECK.html v3.html landing/ agent/; do
   c=$(curl -s -o /dev/null -w '%{http_code}' -m 10 "$SITE/$u"); chk "301 $u" 301 "$c"
