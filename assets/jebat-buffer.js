@@ -322,36 +322,51 @@ function initCopy() {
 
 /* ================= install ================= */
 function openInstallModal() {
-  const d = document.getElementById('install-modal');
-  if (d && typeof d.showModal === 'function') d.showModal();
+  const overlay = document.getElementById('install-modal-overlay');
   const result = document.getElementById('install-modal-result');
+  // Re-parent to <body>: the overlay ships inside a scroll-reveal section whose
+  // transform makes it the containing block for position:fixed, pinning the
+  // "fullscreen" overlay to the section instead of the viewport.
+  if (overlay && overlay.parentElement !== document.body) document.body.appendChild(overlay);
+  if (overlay) { overlay.style.display = 'flex'; }
   if (result) { result.textContent = ''; result.className = 'install-modal-result'; }
 }
 
 function closeInstallModal() {
-  const d = document.getElementById('install-modal');
-  if (d && typeof d.close === 'function') d.close();
+  const overlay = document.getElementById('install-modal-overlay');
+  if (overlay) { overlay.style.display = 'none'; }
 }
 
 function checkInstallStatus() {
   const result = document.getElementById('install-modal-result');
   if (!result) return;
   result.className = 'install-modal-result';
-  result.textContent = 'Run this in your terminal to verify: jebat --version';
-  // Best-effort: check if jebat CLI is reachable via a local probe (won't work cross-origin, but try)
-  fetch('/.well-known/jebat-version', { cache: 'no-store', mode: 'no-cors' })
-    .then(() => {
-      result.textContent = 'JEBAT detected — run `jebat --version` in your terminal to confirm.';
+  result.textContent = 'Checking the latest published version…';
+  fetch('/.well-known/jebat-version', { cache: 'no-store' })
+    .then((res) => {
+      if (!res.ok) throw new Error('version endpoint missing');
+      return res.text();
+    })
+    .then((txt) => {
+      const v = txt.trim();
+      result.textContent = `Latest published: ${v} — run \`jebat --version\` in your terminal and compare.`;
       result.className = 'install-modal-result ok';
     })
     .catch(() => {
-      result.textContent = 'Not detected yet. Run the installer, then `jebat --version` to verify.';
+      result.textContent = 'Version check unavailable. Run `jebat --version` in your terminal to verify your install.';
       result.className = 'install-modal-result';
     });
 }
 
 /* wire up on DOM ready */
 initCopy();
+
+/* This file loads as <script type="module">, so its functions live in module
+   scope — invisible to the inline onclick="" handlers in the HTML. Publish the
+   three modal handlers on window so those handlers resolve. */
+window.openInstallModal = openInstallModal;
+window.closeInstallModal = closeInstallModal;
+window.checkInstallStatus = checkInstallStatus;
 
 /* ================= the editor ================= */
 const PAGES = [

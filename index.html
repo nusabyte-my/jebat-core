@@ -18,44 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/iosevka-aile-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/jebat-buffer.css?v=3c0f1401">
-<div class="term-panel" role="tabpanel" id="p-status" aria-labelledby="t-status"><pre><span class="cmd">$ jebat status</span>
-  JEBAT v9.3.0
-  providers    0 configured · active: (none)
-  agentix      0 deployed solutions · 0 recorded runs
-  sessions     0 saved</pre></div>
-<div class="term-panel" role="tabpanel" id="p-workflow" aria-labelledby="t-workflow"><pre><span class="cmd">$ jebat workflow list</span>
-plan-act-verify-remember: Deliver a governed change from scope through runtime proof and durable memory.
-workflow-audit: Audit the complete operating path with evidence, gaps, and ranked fixes.
-quickwin-triage: Rank evidence-backed improvements by user impact, risk, and change size.
-spec-to-ship: Turn a feature request into observable acceptance and a verified vertical slice.
-release-readiness: Prepare a release with isolated verification, explicit deployment, and rollback gates.
-incident-response: Diagnose an incident, contain safely, and verify recovery without destroying evidence.
-dependency-upgrade: Upgrade a scoped dependency against current primary documentation and real compatibility checks.
-automation-readiness: Review an existing scheduled workflow for safe repeated execution before enabling it.
-session-handoff: Produce a compact continuation record backed by actual state and evidence.</pre></div>
-<div class="term-panel" role="tabpanel" id="p-teams" aria-labelledby="t-teams"><pre><span class="cmd">$ jebat agentix teams</span>
-Teams (jebat agentix team run NAME &quot;objective&quot;):
-  go-to-market       marketing-strategist -&gt; copy-writer -&gt; seo-auditor -&gt; ads-manager  [gate after ads-manager]
-  product-release    code-reviewer -&gt; test-writer -&gt; release-manager -&gt; doc-writer  [gate after doc-writer]
-  security-review    osint-recon -&gt; security-audit -&gt; mcp-auditor -&gt; dependency-auditor -&gt; doc-writer</pre></div>
-<div class="term-panel" role="tabpanel" id="p-learning" aria-labelledby="t-learning"><pre><span class="cmd">$ jebat learning --help</span>
-usage: jebat learning [-h] {analyze,dream,advise,status,search,feedback} ...
-
-Project-scoped AutoMimpi, SelfLearn, advisor, and KB commands.
-
-positional arguments:
-  {analyze,dream,advise,status,search,feedback}
-    analyze             Analyze active project evidence
-    dream               Consolidate active project evidence and persist a KB
-                        report
-    advise              Generate cited, deterministic advice; no model calls
-    status              Show dream and project KB status
-    search              Search project learning records
-    feedback            Record an explicit reviewer decision
-
-options:
-  -h, --help            show this help message and exit</pre></div>
+<link rel="stylesheet" href="assets/jebat-buffer.css?v=db5d8636">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -539,9 +502,9 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
           </div>
         </div>
 
-        <!-- Install modal popup -->
-        <dialog class="install-modal" id="install-modal">
-          <div class="install-modal-inner">
+        <!-- Install modal popup (overlay div, works in all browsers) -->
+        <div class="install-modal-overlay" id="install-modal-overlay" style="display:none;">
+          <div class="install-modal">
             <button type="button" class="install-modal-close" onclick="closeInstallModal()" aria-label="Close">×</button>
             <h3><span class="mk" aria-hidden="true">###</span>Install JEBAT</h3>
             <p class="install-modal-step"><strong>Step 1 — Copy the command:</strong></p>
@@ -567,7 +530,7 @@ jebat service install --start         keep the WebUI alive as a systemd user uni
             </div>
             <p id="install-modal-result" class="install-modal-result"></p>
           </div>
-        </dialog>
+        </div>
 
         <h4><span class="mk" aria-hidden="true">####</span>Alternative: npm launcher</h4>
         <pre><code>npx @nusabyte/jebat quickstart</code></pre>
@@ -717,6 +680,6 @@ bash install.sh</code></pre>
   <p class="wk-title" id="wk-title">Keys. Shortcuts never fire while you type in a field. Esc closes.</p>
   <dl class="wk-grid" id="wk-grid"></dl>
 </div>
-<script type="module" src="assets/jebat-buffer.js?v=9d8416ea"></script>
+<script type="module" src="assets/jebat-buffer.js?v=3a3f4b05"></script>
 </body>
 </html>

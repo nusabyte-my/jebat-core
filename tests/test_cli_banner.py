@@ -24,6 +24,65 @@ def _capture(fn):
     return buf.getvalue()
 
 
+def test_startup_checks_even_with_fresh_cache_and_labels_offline(tmp_path, monkeypatch):
+    import json
+    import time
+    from jebat_cli_new import load_jebat as loader
+
+    cache = tmp_path / "release.json"
+    cache.write_text(json.dumps({"version": J.VERSION, "checked_at": time.time()}))
+    monkeypatch.setattr(loader, "cache_path", lambda: cache)
+    monkeypatch.setattr(loader, "fetch_latest_release", lambda: {"version": "999.0.0"})
+    assert loader.latest_release()["version"] == J.VERSION
+    assert loader.latest_release(refresh=True)["version"] == "999.0.0"
+
+    def offline():
+        raise OSError("offline")
+
+    monkeypatch.setattr(loader, "fetch_latest_release", offline)
+    release = loader.latest_release(refresh=True)
+    assert release["cached"] and release["version"] == "999.0.0"
+    cache.unlink()
+    assert loader.latest_release(refresh=True) is None
+
+
+def test_release_preview_prefers_cli_and_keeps_other_topics(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from jebat_cli_new import load_jebat as loader
+
+    monkeypatch.setattr(loader, "__file__", str(tmp_path / "cli" / "load_jebat.py"))
+    monkeypatch.setenv("JEBAT_NO_UPDATE_CHECK", "1")
+    (tmp_path / "CHANGELOG.md").write_text(
+        f"## {J.VERSION} (current)\nWebsite copy\n### News feed\n- Feed refresh\n"
+        "### CLI interface\n- `/menu` opens shortcuts.\n- Updated picker\n"
+        "## 1.0.0\n### CLI\n- Old commands\n"
+    )
+    loader.release_notes.cache_clear()
+    try:
+        startup = loader.Startup(SimpleNamespace(summary=lambda: "connected"))
+        home = theme._clean(startup.report(90))
+        assert "/menu opens shortcuts." in home and "Website copy" not in home
+        narrow = theme._clean(startup.report(35))
+        assert "2 CLI changes" in narrow and "/changelog" in narrow
+        assert all(len(row) <= 35 for row in narrow.splitlines())
+        st = repl_console.ReplState(None, None, None, None, cmd="/changelog")
+
+        def show():
+            return _capture(lambda: repl_console._dispatch_command(st))
+
+        default = show()
+        assert "Updated picker" in default and "Feed refresh" not in default
+        assert "news-feed" in repl_console._arg_completers(None)["/changelog"]()
+        st.arg = "news-feed"
+        section = show()
+        assert "Feed refresh" in section and "Updated picker" not in section
+        st.arg = "all"
+        full = show()
+        assert "Website copy" in full and "Feed refresh" in full and "Old commands" not in full
+    finally:
+        loader.release_notes.cache_clear()
+
+
 def test_compact_header_has_both_marks():
     out = _capture(lambda: theme.banner(version="9.0.1", style="compact"))
     assert "JEBAT" in out and "NUSABYTE" in out
@@ -44,6 +103,86 @@ def test_default_banner_is_the_pixel_identity():
     # never wider than a conservative 80-column terminal
     for line in out.splitlines():
         assert len(theme._clean(line)) <= 80, line
+
+
+def test_home_shows_config_and_budgeted_skills_only(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    config = tmp_path / "config.yaml"
+    config.write_text("mcp:\n  docs:\n    url: https://private.test\n  local:\n    enabled: false\n")
+    monkeypatch.setenv("JEBAT_MCP_CONFIG", str(config))
+    manager = J.SkillManager()
+    manager.skills_dir = tmp_path
+    manager.BUDGET_CHARS = 5
+    (tmp_path / "notes.md").write_text("hello")
+    (tmp_path / "large.md").write_text("longer")
+    agent = J.Agent(registry=SimpleNamespace(), skills=manager)
+    agent.active_skill_names = ["large"]
+    st = repl_console.ReplState(agent, None, None, manager, arg="notes")
+    repl_console._cmd_skill(st)
+    panel = theme._clean(repl_console._session_panel(agent, manager).sidebar(35, 13))
+    assert "MCP servers" in panel
+    assert "docs" in panel and "(disabled) local" in panel and "private.test" not in panel
+    assert "Loaded skills" in panel and "notes" in panel and "large" not in panel
+    assert manager.render_context(agent.active_skill_names) == '<skill name="notes">\nhello\n</skill>'
+
+
+def test_home_fits_small_terminals_and_long_lists():
+    from prompt_toolkit.utils import get_cwidth
+
+    servers = ["docs", "資料" * 40] + [str(i) for i in range(20)]
+    skills = ["notes", "long" * 40] + [f"skill-{i}" for i in range(20)]
+    panel = theme.SessionPanel("9.4.0", servers, skills)
+    for width, height in [(35, 18), (80, 30), (120, 30), (180, 42)]:
+        side = panel.width(width, height)
+        screen = theme._clean(panel.sidebar(side, 13) if side else panel.welcome(width, height, compact=True))
+        assert all(get_cwidth(line) <= (side or width) for line in screen.splitlines())
+        assert "docs" in screen and "notes" in screen
+        if width >= 120:
+            assert screen.count("more") == 2
+    assert "None configured" in theme.SessionPanel("9.4.0", [], []).sidebar(35, 13)
+    assert "Config unreadable" in theme.SessionPanel("9.4.0", None, []).sidebar(35, 13)
+
+
+def test_context_meter_uses_prompt_history_and_known_window(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("JEBAT_MCP_CONFIG", str(tmp_path / "missing.yaml"))
+    monkeypatch.setattr(J, "MODEL_CATALOG", {"test": [("small", "Small", 2000)]})
+    manager = J.SkillManager()
+    agent = J.Agent(registry=SimpleNamespace(), skills=manager)
+    agent.active_skill_names = []
+    agent._tools_prompt = lambda: ""
+    agent.messages = [J.AgentMessage(role="user", content="a" * 6000)]
+    panel = repl_console._session_panel(agent, manager, "small")
+    assert "50%" in panel.sidebar(35, 13)
+    assert "~1,000/2,000" in panel.sidebar(35, 13)
+    assert "%" not in repl_console._session_panel(agent, manager, "unknown").sidebar(35, 13)
+    agent.messages.clear()
+    assert "~0/2,000" in repl_console._session_panel(agent, manager, "small").sidebar(35, 13)
+
+
+def test_bare_skill_opens_picker_and_loads_selection(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    manager = J.SkillManager()
+    manager.skills_dir = tmp_path
+    manager._WORKSPACE_DIR = tmp_path
+    (tmp_path / "notes.md").write_text("my notes")
+    agent = SimpleNamespace(active_skill_names=[])
+    monkeypatch.setattr("jebat_cli_new.command_palette.pick_from_list", lambda rows, title: rows[0][0])
+    st = repl_console.ReplState(agent, None, None, manager)
+    repl_console._cmd_skill(st)
+    assert agent.active_skill_names == ["notes"]
+    assert "my notes" in manager.render_context(agent.active_skill_names)
+    st.cmd = "/unskill"
+    st.arg = "unknown"
+    repl_console._dispatch_command(st)
+    assert agent.active_skill_names == ["notes"]
+    st.arg = "notes"
+    repl_console._dispatch_command(st)
+    assert manager.render_context(agent.active_skill_names) == ""
+    assert (tmp_path / "notes.md").exists()
 
 
 def test_welcome_card_style():

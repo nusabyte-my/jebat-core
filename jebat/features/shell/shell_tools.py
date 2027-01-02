@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -36,6 +37,26 @@ class TerminalResult:
     exit_code: int
     duration_ms: float = 0.0
     truncated: bool = False
+
+
+terminal_output = ContextVar('terminal_output', default=None)
+
+
+async def _stream_output(proc, emit):
+    async def read(pipe):
+        data = bytearray()
+        start = 0
+        while chunk := await pipe.read(16384):
+            data.extend(chunk)
+            while (end := data.find(b'\n', start)) != -1:
+                emit(data[start:end].decode('utf-8', errors='replace'))
+                start = end + 1
+        if start < len(data):
+            emit(data[start:].decode('utf-8', errors='replace'))
+        return data
+
+    stdout, stderr, _ = await asyncio.gather(read(proc.stdout), read(proc.stderr), proc.wait())
+    return stdout, stderr
 
 
 async def terminal_exec(
@@ -65,8 +86,10 @@ async def terminal_exec(
     cwd = workdir or os.getcwd()
 
     try:
+        emit = terminal_output.get()
         proc = await asyncio.create_subprocess_shell(
             command,
+            stdin=asyncio.subprocess.DEVNULL if emit else None,
             stdout=asyncio.subprocess.PIPE if capture else asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.PIPE if capture else asyncio.subprocess.DEVNULL,
             cwd=cwd,
@@ -75,7 +98,8 @@ async def terminal_exec(
 
         import time
         start = time.monotonic()
-        stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout)
+        output = _stream_output(proc, emit) if emit and capture else proc.communicate()
+        stdout, stderr = await asyncio.wait_for(output, timeout=timeout)
         duration = (time.monotonic() - start) * 1000
 
         out_str = stdout.decode("utf-8", errors="replace") if stdout else ""

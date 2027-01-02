@@ -7,6 +7,9 @@ restores the chosen conversation into the live REPL.
 from __future__ import annotations
 
 import json
+import hashlib
+import os
+import subprocess
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -18,9 +21,39 @@ def _sessions_dir() -> Path:
     return _jebat.SESSIONS_DIR
 
 
+def _location():
+    project = hashlib.sha256(os.fsencode(Path.cwd())).hexdigest()[:16]
+    try:
+        head = subprocess.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], timeout=1, capture_output=True)
+        branch = head.stdout.strip() if head.returncode == 0 else b''
+    except (OSError, subprocess.TimeoutExpired):
+        branch = b''
+    return project, hashlib.sha256(branch).hexdigest()[:16]
+
+
+def session_path(*, fork=False):
+    from datetime import datetime
+    project, branch = _location()
+    stamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+    suffix = '_fork' if fork else ''
+    return _sessions_dir() / f'session_{stamp}_{project}_{branch}{suffix}.json'
+
+
 def _sessions() -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
-    for f in sorted(_sessions_dir().glob("session_*.json"), reverse=True)[:10]:
+    files = sorted(_sessions_dir().glob("session_*.json"), reverse=True)
+    if not files:
+        return []
+    project, branch = _location()
+
+    def rank(path):
+        if f'_{project}_{branch}' in path.stem:
+            return 0
+        return 1 if f'_{project}_' in path.stem else 2
+
+    for f in sorted(files, key=rank):
+        if len(out) == 10:
+            break
         try:
             data = json.loads(f.read_text(encoding="utf-8"))
         except Exception:
@@ -37,7 +70,8 @@ def _sessions() -> List[Dict[str, Any]]:
                 "file": f,
                 "name": f.stem,
                 "age_s": time.time() - f.stat().st_mtime,
-                "turns": len(data),
+                "turns": sum(isinstance(m, dict) and 'role' in m for m in data),
+                "scope": ('This branch', 'This project', 'Other or older')[rank(f)],
                 "preview": preview,
             }
         )

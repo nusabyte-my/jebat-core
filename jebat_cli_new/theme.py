@@ -13,6 +13,7 @@ import re
 import sys
 import threading
 import time
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 # ─── Rich backend (optional, graceful fallback) ──────────────────
@@ -305,7 +306,11 @@ def banner(subtitle=None, version=None, style: str = "auto", animate: bool = Fal
         print()
         return
     if style in ("auto", "pixel"):
-        _pixel_banner(width, version)
+        rows = _pixel_rows(width, version)
+        if rows:
+            print("\n".join(rows))
+        else:
+            _identity_header(width, version)
         print()
         return
     if style == "card":
@@ -349,12 +354,11 @@ _NUSABYTE_MARK = (
 )
 
 
-def _pixel_banner(width: int, version) -> None:
+def _pixel_rows(width: int, version) -> list[str]:
     """Block JEBAT beside the Nusabyte mark, inside corner brackets.
 
     Two columns of block art, vertically aligned, with the welcome line
-    above and the version below -- the identity at a glance. Falls back to
-    the one-line header when the terminal is too narrow for the art.
+    above and the version below. Return no rows if the art won't fit.
     """
     left, right = list(_PIXEL_WORDMARK), list(_NUSABYTE_MARK)
     left_w = max(len(r) for r in left)
@@ -364,8 +368,7 @@ def _pixel_banner(width: int, version) -> None:
     block_w = left_w + gap + right_w
     # The bracket row is indent + block_w + 4 wide, with at least 2 of indent.
     if width < block_w + 6:
-        _identity_header(width, version)
-        return
+        return []
 
     def align(rows, w):
         top = (height - len(rows)) // 2
@@ -378,8 +381,10 @@ def _pixel_banner(width: int, version) -> None:
     dim, reset = (C.DIM, C.RESET) if USE_COLOR else ("", "")
     border = C.BORDER if USE_COLOR else ""
 
-    print(f"{indent}{border}⌜{' ' * (block_w + 2)}⌝{reset}")
-    print(f"{indent}  {dim}Welcome to Nusabyte{reset}")
+    rows = [
+        f"{indent}{border}⌜{' ' * (block_w + 2)}⌝{reset}",
+        f"{indent}  {dim}Welcome to Nusabyte{reset}",
+    ]
     last = max(1, height - 1)
     for i in range(height):
         if USE_COLOR:
@@ -389,9 +394,139 @@ def _pixel_banner(width: int, version) -> None:
             rrow = f"\033[38;5;{rcol}m\033[1m{right[i]}\033[0m"
         else:
             lrow, rrow = left[i], right[i]
-        print(f"{indent}  {lrow}{' ' * gap}{rrow}")
-    print(f"{indent}  {dim}CLI Version {version}{reset}" if version else "")
-    print(f"{indent}{border}⌞{' ' * (block_w + 2)}⌟{reset}")
+        rows.append(f"{indent}  {lrow}{' ' * gap}{rrow}")
+    rows.append(f"{indent}  {dim}CLI Version {version}{reset}" if version else "")
+    rows.append(f"{indent}{border}⌞{' ' * (block_w + 2)}⌟{reset}")
+    return rows
+
+
+def _fit_label(text: str, cells: int) -> str:
+    from prompt_toolkit.utils import get_cwidth
+
+    text = "".join(c for c in text if c.isprintable())
+    if get_cwidth(text) <= cells:
+        return text
+    used = 0
+    for i, char in enumerate(text):
+        used += get_cwidth(char)
+        if used >= cells:
+            return text[:i] + "…"
+    return text
+
+
+@dataclass
+class SessionPanel:
+    version: str
+    servers: list[str] | None
+    skills: list[str]
+
+    context_tokens: int = 0
+    context_limit: int = 0
+    hidden: bool = False
+    mcp: Any = None
+    live: Any = None
+
+    def width(self, columns: int, rows: int) -> int:
+        if self.hidden or columns < 104 or rows < 14:
+            return 0
+        return min(40, max(28, columns // 4))
+
+    def context_rows(self, width: int) -> list[str]:
+        used, limit = self.context_tokens, self.context_limit
+        if not limit:
+            return [f"Context  ~{used:,} tok", "Window unknown"]
+        percent = used * 100 // limit
+        length = min(16, width - 8)
+        fill = min(length, used * length // limit)
+        bar = "━" * fill + "─" * (length - fill)
+        if percent >= 70:
+            return [f"Context {percent}% · /compact", f"~{max(0, limit-used):,} tokens left"]
+        return [f"Context  ~{used:,}/{limit:,}", f"{bar} {percent}%"]
+
+    def groups(self):
+        empty = "Config unreadable" if self.servers is None else "None configured"
+        return (
+            ("MCP servers", self.servers or [], empty),
+            ("Loaded skills", self.skills, "None loaded · /skill"),
+        )
+
+    def connected_summary(self):
+        health = getattr(self.mcp, "health", None)
+        if not health or health.failures:
+            return ""
+        enabled = [name for name in self.servers or () if not name.startswith("(disabled) ")]
+        states = health.states
+        if enabled and all(self.mcp.status == "connected" if name == self.mcp.name
+                           else states.get(name, "").endswith(" tools") for name in enabled):
+            return f"{len(enabled)}/{len(enabled)} connected"
+        return ""
+
+    def sidebar(self, width: int, height: int, sections=()) -> str:
+        reset = C.RESET if USE_COLOR else ""
+        rule = f"{theme.border}│{reset}  "
+        lines = []
+        for heading, items in sections:
+            room = height - len(lines) - 13
+            if room < 1:
+                break
+            lines.append(f"{rule}{theme.accent}{heading}{reset}")
+            for row in items[:min(4, room)]:
+                lines.append(f"{rule}{_fit_label(row, width - 4)}")
+        slots = height - 6 - len(lines) - bool(lines)
+        skill_space = min(max(1, len(self.skills)), slots // 2)
+        summary = self.connected_summary()
+        mcp_space = 0 if summary else max(1, min(len(self.servers or []), slots - skill_space))
+        if self.live:
+            mcp_space = min(6, mcp_space)
+        for (title, names, empty), limit in zip(self.groups(), (mcp_space, slots - mcp_space)):
+            if lines:
+                lines.append(rule)
+            if title == "MCP servers" and summary:
+                lines.append(f"{rule}{theme.accent}MCP{reset}  {theme.success}{summary}{reset}")
+                continue
+            lines.append(f"{rule}{theme.accent}{title}{reset}  {theme.muted}{len(names)}{reset}")
+            if not names:
+                lines.append(f"{rule}{theme.muted}{empty}{reset}")
+                continue
+            visible = max(0, limit if len(names) <= limit else limit - 1)
+            health = getattr(self.mcp, "health", None) if title == "MCP servers" else None
+            states = health.states if health else {}
+            if health and health.failures:
+                failed = set(health.failures)
+                names = sorted(names, key=lambda name: (name not in failed, name != self.mcp.name))
+                visible = max(visible, min(len(failed), limit))
+            for name in names[:visible]:
+                if title == "MCP servers" and self.mcp and (name == self.mcp.name or name in states):
+                    state = self.mcp.status if name == self.mcp.name else states[name]
+                    if state == "connected":
+                        state = f"{self.mcp.count} tools"
+                    color = theme.success if state.endswith(" tools") else theme.warning if state in ("checking", "starting") else theme.error
+                    detail = _fit_label(f"{name} · {state}", width - 6)
+                    lines.append(f"{rule}{color}●{reset} {detail}")
+                else:
+                    lines.append(f"{rule}{theme.muted}·{reset} {_fit_label(name, width - 6)}")
+            if len(names) > limit and visible < limit:
+                hint = " · /mcp" if title == "MCP servers" else " · /unskill"
+                lines.append(f"{rule}{theme.muted}+{len(names) - visible} more{hint}{reset}")
+        lines.extend([rule] * max(1, height - len(lines) - 2))
+        title, meter = self.context_rows(width - 4)
+        color = theme.warning if self.context_limit and self.context_tokens * 10 >= self.context_limit * 7 else theme.accent
+        lines.append(f"{rule}{theme.accent}{_fit_label(title, width - 4)}{reset}")
+        lines.append(f"{rule}{color}{_fit_label(meter, width - 4)}{reset}")
+        return "\n".join(lines)
+
+    def welcome(self, width: int, height: int, *, compact: bool = False) -> str:
+        reset = C.RESET if USE_COLOR else ""
+        art = _pixel_rows(width, self.version) if height >= 25 else []
+        if not art:
+            art = [f"{theme.accent}{_fit_label(f'  JEBAT  v{self.version}', width - 1)}{reset}"]
+        if compact and not self.hidden:
+            for label, (_, names, empty) in zip(("MCP", "Skills"), self.groups()):
+                summary = self.connected_summary() if label == "MCP" else ""
+                if label == "MCP" and getattr(self.mcp, "health", None) and self.mcp.health.failures:
+                    summary = "Failed: " + ", ".join(self.mcp.health.failures)
+                art.append(_fit_label(f"  {label}  {summary or ', '.join(names) or empty}", width - 1))
+        return "\n".join(art)
 
 
 def _welcome_card(width: int, version, subtitle) -> None:

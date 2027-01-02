@@ -1,8 +1,4 @@
-"""The status line under the prompt.
-
-omp and opencode keep a persistent row of state next to the prompt
-(model, mode, path, git, context, cost) instead of burying it in boxed
-panels. This is JEBAT's version: a small, segment-configurable line.
+"""Session metadata for the console header and plain-text status line.
 
     model │ mode │ branch* │ ctx 42% │ $0.0123
 
@@ -64,6 +60,7 @@ def _tool_segment(state: Dict[str, Any]) -> str:
 _SEGMENTS: Dict[str, Callable[[Any, Dict[str, Any]], str]] = {
     "model": lambda ctx, st: str(st.get("model") or ""),
     "mode": lambda ctx, st: str(st.get("mode") or ""),
+    "provider": lambda ctx, st: str(st.get("provider") or ""),
     "git": lambda ctx, st: _git_segment(str(st.get("cwd") or ".")),
     "ctx": lambda ctx, st: _ctx_segment(st),
     "cost": lambda ctx, st: _cost_segment(st),
@@ -111,6 +108,7 @@ def print_status(state: Dict[str, Any], segments: List[str] | None = None,
 # prompt and only cancels while a run is in progress.
 HINT_SEGMENTS: List[tuple[str, str]] = [
     ("/", "commands"),
+    ("Ctrl+B", "panel"),
     ("@", "files"),
     ("!", "shell"),
     ('"""', "multi-line"),
@@ -141,7 +139,7 @@ def fit_hint(width: int, available: str = "", segments: List[tuple[str, str]] | 
         if len(candidate) > budget:
             break
         kept.append((key, label))
-    return hint_text(kept)
+    return hint_text(kept) if kept else ""
 
 
 def render_hint(segments: List[tuple[str, str]] | None = None, use_color: bool = True) -> str:

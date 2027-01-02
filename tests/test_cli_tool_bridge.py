@@ -16,6 +16,15 @@ def test_cli_tool_definitions_include_shared_registry_tools() -> None:
     assert {"file_read", "memory_search", "browser_snapshot"} <= names
 
 
+def test_empty_shell_exec_does_not_prompt_or_run(monkeypatch):
+    from jebat_cli_new import safety
+    from jebat_cli_new.tool_bridge import execute_shared_tool, shared_tool_definitions
+    monkeypatch.setattr(safety, 'CONFIRM_HOOK', lambda *_: pytest.fail('empty command requested approval'))
+    shell = next(tool for tool in shared_tool_definitions() if tool['name'] == 'shell_exec')
+    assert 'command' in shell['parameters']['required']
+    assert 'nonempty command' in execute_shared_tool('shell_exec', {}, yolo=False)
+
+
 @pytest.mark.unit
 def test_tool_registry_bootstrap_is_silent_for_machine_consumers() -> None:
     """Given a clean interpreter, loading shared tools writes no protocol noise."""

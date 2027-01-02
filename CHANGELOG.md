@@ -29,7 +29,9 @@ Releases of JEBAT core (`jebat` Python package, `jebat` CLI, MCP server) and the
 - Per-user vaults: `tenants.py` registry in the vault app (`GET/POST/DELETE /api/tenants`, admin-only legacy token); each tenant gets its own token, boards file and wiki slice (`vault:<name>`). CLI: `jebat vault new|list|del|url`.
 
 ### CLI
-- `jebat menu` / `/menu` quick menu, `/studio` (game dev tooling: build, spec, ideas, godot, export, repo, playtest, art, sprites), `/cyber` (confirm-gated pentest tools, pending queue), and the WebUI `#studio` / `#cyber` pages with endpoints.
+- `/menu` opens shortcuts for Studio, Cyber, swarms and memory.
+- Run `jebat menu` from the shell, or open `/studio` for game development tools (build, spec, ideas, Godot, export, repo, playtest, art and sprites).
+- `/cyber` lists tools that require confirmation and pending approvals. The WebUI adds `#studio` and `#cyber` pages and endpoints.
 - MCP approval gates and the pentest approval queue route into the WebUI approval inbox (`/webui/api/approvals`).
 - Chat-path tool-policy enforcement (`POST /webui/api/chat` and `/chat/stream` return `TOOL_DENIED[...]` before the LLM is called).
 

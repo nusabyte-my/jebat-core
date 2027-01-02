@@ -101,6 +101,28 @@ def test_command_option_only_offered_with_a_command(monkeypatch):
 
 
 # ── tool log ──────────────────────────────────────────────────────────
+def test_live_tool_activity_tracks_failures_and_folds_output(capsys):
+    from jebat_cli_new.tool_cards import TurnActivity, tool_failed
+
+    activity = TurnActivity()
+    activity.begin_batch([{"tool": "read_file", "args": {"path": "a.py"}},
+                          {"tool": "terminal", "args": {"command": "test"}}])
+    activity.start()
+    activity.finish("read_file", "file body", 3, True)
+    activity.start()
+    result = "out\n" * 20 + "API_KEY=private-value\n[exit 2]"
+    assert tool_failed("terminal", result)
+    assert not tool_failed("terminal", "Error count: 0\n[exit 0]")
+    activity.finish("terminal", result, 40, False)
+    out = capsys.readouterr().out
+    assert "0/2" in out and "a.py" in out and "earlier lines" in out and "exit 2" in out
+    assert "file body" not in out and "private-value" not in out
+    progress = activity.thinking(90, 36)
+    assert "2/2" in progress and "✗" in progress and "✓" in progress
+    activity.expanded = True
+    assert "exit 2" in activity.thinking(90, 36)
+
+
 def test_tool_log_reopens_folded_output(capsys):
     from jebat_cli_new import jebat as J
     from jebat_cli_new import repl_console
@@ -174,6 +196,7 @@ def test_status_text_survives_narrowing():
     status = "model │ code"
     fitted = status_line.fit_hint(70, status)
     assert len(status) + len(fitted) + 3 <= 70
+    assert status_line.fit_hint(len(status), status) == ""
 
 
 def test_rendered_hint_has_key_chips():

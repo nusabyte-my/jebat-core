@@ -9,9 +9,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from jebat_cli_new import jebat as J  # noqa: E402
+from jebat_cli_new.chat_agents import ChatAgents
 from jebat_cli_new.models import CompletionResponse  # noqa: E402
 
 
@@ -67,14 +70,50 @@ def test_create_agent_sets_allowlist():
     assert agent.allowed_tools == set(J.AGENT_PROFILES["reviewer"]["tools"])
 
 
+def test_chat_profile_survives_restart_without_switching_unasked(tmp_path):
+    agent = RecordingAgent([_tool_call("terminal"), "FINAL_ANSWER: OK"])
+    key = ChatAgents(agent, tmp_path).create("Docs Guide", "Check every example.", "chat")
+    profiles = ChatAgents(agent, tmp_path)
+    assert profiles.current == "code"
+    profiles.select(key)
+    assert profiles.label == "Docs Guide"
+    assert not agent._native_tools() and "- terminal(" not in agent._tools_prompt()
+    agent.step("Look at the docs")
+    assert "Check every example." in agent.prompts[0]
+    assert "TOOL_DENIED[terminal]" in agent.prompts[1]
+    profiles.select("reviewer")
+    assert "senior code reviewer" in agent._tools_prompt()
+    assert "Check every example." not in agent._tools_prompt()
+    assert agent.messages[0].content == "Look at the docs"
+    profiles.select("code")
+    assert agent._tools_prompt() == J.SYSTEM_PROMPT
+    assert agent.allowed_tools is None
+
+
+def test_chat_profile_cannot_broaden_launch_permissions(tmp_path):
+    agent = RecordingAgent([])
+    agent.allowed_tools = {"read_file"}
+    profiles = ChatAgents(agent, tmp_path)
+    for key in ("coder", profiles.create("Writer", "Write guides", "edit"), "code"):
+        profiles.select(key)
+        assert agent.allowed_tools == {"read_file"}
+        assert {schema["name"] for schema in agent._native_tools()} == {"read_file"}
+
+
+def test_invalid_profiles_cannot_replace_working_agents(tmp_path):
+    agent = RecordingAgent([])
+    store = ChatAgents(agent, tmp_path)
+    store.create("Guide", "Read docs", "read")
+    for name in ("Code", "../outside", "new", "guide"):
+        with pytest.raises(ValueError):
+            store.create(name, "Wrong role", "session")
+    (store.home / "broken.json").write_text('{"name":"broken","instructions":"Run commands","access":"unknown"}')
+    restored = ChatAgents(agent, tmp_path)
+    assert "broken" not in restored.profiles
+    restored.select("guide")
+    assert "Read docs" in agent._tools_prompt()
+    assert "write_file" not in agent.allowed_tools
+
+
 if __name__ == "__main__":
-    failures = 0
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            try:
-                fn()
-                print(f"PASS {name}")
-            except AssertionError as exc:
-                failures += 1
-                print(f"FAIL {name}: {exc}")
-    sys.exit(1 if failures else 0)
+    sys.exit(pytest.main([__file__]))

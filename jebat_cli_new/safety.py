@@ -59,6 +59,10 @@ def confirm_action(action: str, details: str = "") -> bool:
     """Prompt user for confirmation. Returns True if approved."""
     if CONFIRM_HOOK is not None:
         return bool(CONFIRM_HOOK(action, details))
+    from jebat_cli_new.session_screen import current_screen
+    screen = current_screen.get()
+    if screen and screen.active:
+        return screen.question(action, details) == "yes"
     prompt = f"JEBAT: {action}"
     if details:
         prompt += f"\n  {details}"

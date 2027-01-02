@@ -9,7 +9,10 @@ from __future__ import annotations
 import json
 import os
 import time
+from contextvars import ContextVar
 from typing import Any, Dict
+
+live_activity = ContextVar("live_activity", default=None)
 
 
 def _checkpointer():
@@ -104,6 +107,26 @@ def execute_tool(name: str, args: Dict[str, Any], yolo: bool = False) -> str:
     from jebat_cli_new import extensions as _ext
 
     args = _ext.before_tool(name, dict(args))
+    if name == 'terminal' and live_activity.get() is not None:
+        from jebat_cli_new.session_screen import current_screen
+        from jebat_cli_new.safety import CONFIRM_HOOK, classify_command_action
+        screen = current_screen.get()
+        if screen and screen.active and screen.reader:
+            from jebat_cli_new.commit_review import ReviewStopped, review_shell
+            command = args.get('command', '')
+            try:
+                reviewed, approved = review_shell(screen, command, args.get('workdir'))
+            except ReviewStopped as error:
+                return _ext.after_tool(name, args, 'Tool call cancelled: ' + str(error))
+            if reviewed != command:
+                args['command'] = reviewed
+                from jebat_cli_new.tool_cards import display_text
+                live_activity.get().source = display_text(reviewed)
+            if not approved and not yolo and CONFIRM_HOOK is None and not is_dangerous(command) and classify_command_action(command) != 'read':
+                if not screen.approve(name, args, command):
+                    return _ext.after_tool(name, args, 'Command blocked by user.')
+            result = screen.reader.run_command(name, args, lambda: _execute_tool_inner(name, args, yolo=yolo))
+            return _ext.after_tool(name, args, result)
     result = _execute_tool_inner(name, args, yolo=yolo)
     return _ext.after_tool(name, args, result)
 
@@ -134,53 +157,37 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                     _checkpointer().capture(path)
                 except Exception:
                     pass  # a checkpoint failure must never block the write
-            # CQ-6: Show diff preview before writing
             if not yolo and os.path.isfile(path):
                 import difflib
-                try:
-                    with open(path, "r", encoding="utf-8", errors="replace") as f:
-                        old = f.read()
-                    diff_lines = list(difflib.unified_diff(
-                        old.splitlines(keepends=True),
-                        content.splitlines(keepends=True),
-                        fromfile=f"a/{path}", tofile=f"b/{path}", lineterm=""
-                    ))
-                    if diff_lines:
-                        adds = sum(1 for l in diff_lines if l.startswith('+') and not l.startswith('+++'))
-                        dels = sum(1 for l in diff_lines if l.startswith('-') and not l.startswith('---'))
-                        _cprint(f"\n  {C.NEON_AMBER}{C.BOLD}Diff: {path}{C.RESET} {C.GREEN}+{adds}{C.RESET} {C.RED}-{dels}{C.RESET}")
-                        _cprint(f"  {C.BORDER}{'─' * 70}{C.RESET}")
-                        for dl in diff_lines[:40]:
-                            dl = dl.rstrip('\n')
-                            if dl.startswith('+++') or dl.startswith('---'):
-                                _cprint(f"  {C.BOLD}{dl}{C.RESET}")
-                            elif dl.startswith('@@'):
-                                _cprint(f"  {C.CYAN}{dl}{C.RESET}")
-                            elif dl.startswith('+'):
-                                _cprint(f"  {C.GREEN}{dl}{C.RESET}")
-                            elif dl.startswith('-'):
-                                _cprint(f"  {C.RED}{dl}{C.RESET}")
-                            else:
-                                _cprint(f"  {C.DIM}{dl}{C.RESET}")
-                        if len(diff_lines) > 40:
-                            _cprint(f"  {C.DIM}... {len(diff_lines) - 40} more lines{C.RESET}")
-                        _cprint(f"  {C.BORDER}{'─' * 70}{C.RESET}")
-                        try:
-                            from jebat_cli_new.safety import confirm_action
+                from jebat_cli_new.safety import confirm_action
+                from jebat_cli_new.workspace import safe_text
 
-                            checkpoint = None
-                            checkpointer = _checkpointer()
-                            if checkpointer is not None and checkpointer.current is not None:
-                                checkpoint = checkpointer.current.dir.name
-                            detail = f"+{adds} -{dels}"
-                            if checkpoint:
-                                detail += f" · checkpoint {checkpoint} (/undo restores)"
-                            if not confirm_action(f"Apply changes to {path}", detail):
-                                return f"REJECTED: write to {path} cancelled by user"
-                        except Exception:
-                            return f"REJECTED: write to {path} cancelled"
-                except Exception:
-                    pass  # Fall through to write if diff fails
+                with open(path, "r", encoding="utf-8", newline="") as f:
+                    original = f.read()
+                if original != content:
+                    diff = list(difflib.unified_diff(
+                        original.splitlines(keepends=True), content.splitlines(keepends=True),
+                        fromfile="before", tofile="after", lineterm=""))
+                    added = sum(line.startswith("+") for line in diff[2:])
+                    removed = sum(line.startswith("-") for line in diff[2:])
+                    summary = f"+{added} -{removed}"
+                    checkpoint = _checkpointer()
+                    if checkpoint and checkpoint.current:
+                        summary += f" · checkpoint {checkpoint.current.dir.name} (/undo restores)"
+                    preview = "\n".join(line.rstrip("\r\n") for line in diff[:100])
+                    if len(diff) > 100:
+                        preview += f"\n… {len(diff) - 100} more lines"
+                    from jebat_cli_new.safety import CONFIRM_HOOK
+                    from jebat_cli_new.session_screen import current_screen
+                    screen = current_screen.get()
+                    title = f'Apply changes to {safe_text(path)}'
+                    detail = summary + '\n' + safe_text(preview)
+                    if screen and screen.active and CONFIRM_HOOK is None:
+                        allowed = screen.approve(name, args, detail, title=title, baseline=original)
+                    else:
+                        allowed = confirm_action(title, detail)
+                    if not allowed:
+                        return f"REJECTED: write to {path} cancelled by user"
             with open(path, "w", encoding="utf-8") as f:
                 f.write(content)
             return f"Written {len(content)} bytes to {path}"
@@ -200,11 +207,13 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                     and not os.environ.get("JEBAT_NO_STREAM"))
             if live:
                 started = time.time()
-                _cprint(f"  {_color('BORDER')}╭─ {cmd[:70]}{_color('RESET')}")
+                activity = live_activity.get()
+                if not activity:
+                    _cprint(f"  {_color('BORDER')}╭─ {cmd[:70]}{_color('RESET')}")
                 proc = subprocess.Popen(
                     cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     text=True, cwd=workdir, encoding="utf-8", errors="replace",
-                    bufsize=1,
+                    bufsize=1, stdin=subprocess.DEVNULL if activity else None,
                 )
                 lines = []
                 try:
@@ -215,21 +224,28 @@ def _execute_tool_inner(name: str, args: Dict[str, Any], yolo: bool = False) -> 
                             proc.kill()
                             lines.append(f"[timed out after {timeout}s]\n")
                             break
-                        _cprint(f"  {_color('BORDER')}│{_color('RESET')} {line.rstrip()[:110]}")
+                        if activity:
+                            activity.stream_line(line)
+                        else:
+                            _cprint(f"  {_color('BORDER')}│{_color('RESET')} {line.rstrip()[:110]}")
                     proc.wait()
                 finally:
                     if proc.poll() is None:
                         proc.kill()
                 output = "".join(lines)
-                _cprint(f"  {_color('BORDER')}╰─ exit {proc.returncode}{_color('RESET')}")
+                if not activity:
+                    _cprint(f"  {_color('BORDER')}╰─ exit {proc.returncode}{_color('RESET')}")
             else:
                 result = subprocess.run(
                     cmd, shell=True, capture_output=True, text=True,
                     timeout=timeout, cwd=workdir, encoding="utf-8", errors="replace",
                 )
                 output = result.stdout + result.stderr
-            if len(output) > 2000:
+            if not live_activity.get() and len(output) > 2000:
                 output = output[:2000] + "... (truncated)"
+            code = proc.returncode if live else result.returncode
+            if code:
+                return f"{output.rstrip()}\n[exit {code}]".lstrip("\n")
             return output or "(no output)"
 
         elif name == "search_files":

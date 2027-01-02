@@ -97,12 +97,208 @@ Use `--profile NAME` to isolate all of it under
 
 Start with `jebat repl` (or bare `jebat`).
 
+The session header shows the active agent, model and provider. Click the
+agent name or press **F4** between turns. Type to filter, move with **↑/↓**
+and press **Enter** to switch. The conversation, unsent text, loaded skills
+and model stay in place. **Esc** closes the picker.
+
+Choose **Create agent** or run `/agent new`. Name the agent, describe its
+job, choose tool access and review the settings. **Esc** goes back one step.
+**Save and switch** stores the profile under `~/.jebat/chat-agents/` and
+activates it in this chat. Profiles store instructions as plain text, so
+leave out credentials. A new chat starts with Code. Use `/agent list` to
+find saved names and `/agent <name>` to switch directly.
+
+New agents default to reading, listing and searching files. **Chat only**
+disables tool calls, **Edit files** adds file writes without a shell, and
+**Session tools** uses the session's original permissions. These choices
+limit model tool calls, not commands you enter yourself. Switching does not
+launch a subagent.
+
+The default interactive console fills the terminal. The composer stays at the
+bottom as you resize it. Scroll with the wheel or **Page Up/Down** and press
+**Ctrl+End** to return to live chat. The console keeps the last 1,000 transcript
+lines and tool cards. Hold **Shift** to select text in terminals that support it.
+`/banner compact` switches back to inline prompts.
+
+`/menu` opens a keyboard picker. Use **↑/↓** to select, **←/→** to jump
+between sections, or type to filter. **Enter** opens a read-only view or
+puts a command in the composer for editing. **Esc** backs out. Click a panel
+heading for details or use these shortcuts:
+
+| Shortcut | View |
+|---|---|
+| Ctrl+K | Search commands, workspace files, skills and recent sessions |
+| F1 | Search keyboard shortcuts |
+| Ctrl+Space | Next actions and AutoSkill preview, or complete a command or file |
+| Ctrl+R / Ctrl+T or Alt+T | Conversation history / tasks |
+| Ctrl+G or Alt+D | Session edits, individual hunks and Git changes |
+| Alt+Q | Queue and saved drafts. Enter returns an item to the composer, Ctrl+↑/↓ moves it, Delete removes it |
+| Alt+Enter / Ctrl+Y | Insert a newline / copy the last reply to the system clipboard |
+| F2 | Preview long pastes. The full text is sent with your message, not run as a command |
+| Alt+F | Fork while keeping the current draft |
+| Alt+S / Alt+M | Skills / MCP servers |
+| Alt+A | Pendekar: inspect agent output, **X** then **Enter** to stop a worker |
+| Alt+I / Alt+W | Model rates, capabilities and context / Workspace Pulse |
+| Alt+R | Mimpi Recall: see why a memory was included, **E** to correct or **X** then Enter to forget |
+| Alt+P / Alt+L | Pencak Live phases / session timeline |
+| Alt+U | Numbered research sources and previews |
+
+In search or skills, **Ctrl+F** pins or unpins a command or skill. Pinned
+items appear first in completions and in `/favorites`. Click a file reference
+to preview it. Press **O** to open the line in VS Code Insiders.
+
+Click a numbered research source to read the returned excerpt without opening
+an external website. In `/sources` and `/timeline`, filter by typing, press
+**Enter** for details and use **←/→** to move between entries.
+
+After an edit, click the hunk number to inspect it, **Keep** to accept it,
+or **Reject** and then **Confirm reject** to restore just that hunk.
+The card is a record of the original edit. The review actions apply to the
+remaining session changes for that file. They don't stage anything.
+
+In `/review`, open a session edit or hunk with **Enter**. **A** keeps it without
+staging; **R** then **Enter** restores the pre-edit contents and saves a
+backup under `~/.jebat/rejected/`. JEBAT refuses to overwrite subsequent
+edits. Other Git changes are read-only. Pulse reports observed commands
+and active jobs, not a background test run.
+
+Use `/decision <text>` to pin a decision across compaction. At 70% of a
+known context window the sidebar suggests `/compact`. If a session is
+interrupted, `/recover` restores its saved chat and puts unfinished input in
+the composer for review. It does not replay tools. Ghost sessions and
+sessions without persistence skip recovery.
+
+The right panel stays beside the prompt and replies. It shows loaded skills
+and MCP servers from `~/.jebat/config.yaml` (or `JEBAT_MCP_CONFIG`). The
+sidebar summarizes healthy servers and shows failures first. **Alt+M**
+opens the full inventory. The home screen highlights unfinished tasks,
+changed files and recent failed checks for the workspace.
+Disabled servers are marked and never started. On small
+terminals, the lists appear below the welcome line instead. Use `/banner compact`
+to use the compact layout or `/banner auto` to restore it. **Ctrl+B** toggles
+the panel without changing your draft. Context is an estimate of prompt text
+in tokens. The meter shows a percentage only for known model windows.
+
+During a turn, the activity view shows the current request, tool calls,
+elapsed time, and completed calls out of the batch. Coding, research, and
+Git calls show a bordered preview by default. File edits show a numbered
+diff, web searches show sources, and long shell output shows the last lines.
+Running terminal calls show output as it arrives. Other tools may return
+their results only when they finish.
+
+Click a card header to reveal omitted lines or fold an open card. **Ctrl+O**
+does the same for the latest card, or expands live output during a command.
+Use **PgUp/PgDn** to scroll and **Ctrl+End** to follow new output. `/tool open`
+opens the tool log. Choose `/details full`, `/details compact` (one line), or
+`/details preview` for new cards. Failures open in every mode. Preview mode
+keeps four recent successful previews open. `/autofold off` leaves them open.
+If successful calls are hidden, use `/focus off`. Card mode, automatic folding,
+focus, sidebar visibility, motion and round budget are saved in the profile.
+`JEBAT_REDUCED_MOTION=1` overrides animations without changing the saved choice.
+
+JEBAT shows public progress updates, the current operation, file and line when
+known, plus the active task and remaining count. Test counters reflect runner
+output as it arrives; a buffered runner may only report final counts.
+
+For a fullscreen commit, stage only the intended files with `!git add -- path`.
+Use `/commit MESSAGE` to review the staged paths, edit the message or cancel.
+A changed index requires another review. The interactive auto-commit option also
+requires staged files and confirmation. No files are automatically staged there.
+
+Tool approvals open below the conversation, with your draft and sidebar still
+visible. `file_patch` shows the proposed replacement as a diff. Scroll the
+preview with the wheel or **PgUp/PgDn**. Review the command and arguments,
+use **←/→** or **Y/N**, then press **Enter**. **Esc** denies. Edit cards
+show the affected line numbers with `+` for additions and `-` for deletions.
+A follow-up draft stays in the composer across tool calls until you send it.
+Choose **Inspect** for arguments or **Session · exact call** to approve the
+same tool, arguments and working directory until exit. File replacements
+also require the same original contents. Separate safety checks still apply.
+
+Use **Alt+P** to inspect timings and output. `/report` separates completed
+operations, observed checks, skipped actions and blockers. `/cost` groups
+chat usage by provider and model. Prices are estimates, not charges.
+`/context` estimates the space used by the latest request, including skill
+bodies, file attachments, memory and tool exchanges.
+
+- **Ctrl+Z** in the idle composer, or `/undo-edit`, asks before restoring
+  one tracked edit. JEBAT keeps the most recent 20 edits and refuses to
+  overwrite a file changed outside the edit. `/undo` still rolls back a checkpoint.
+- `/focus` hides successful calls, not errors. `/focus off` restores the cards.
+- `/failure` explains the last failed tool. `/retry` prepares an editable
+  recovery request. Review it and press Enter to send; nothing runs automatically.
+- `/handoff` previews the request, outstanding tasks, decisions, edits and
+  latest test. Switching model or provider attaches this summary to the next request.
+- `/pin Prefer pytest for Python tests` saves a personal instruction across
+  sessions in the current profile. `/pin` lists instructions, `/pin --remove 1`
+  removes one, and `/pin --clear` removes all. Pins are plain text sent to the
+  model when memory is enabled outside ghost mode. Use `/secret` for secrets.
+- `/rounds` shows the interactive allowance (120 model requests by default).
+  `/rounds 200` saves a new limit (1–500). More requests may cost
+  more. Three consecutive failures of the same tool batch pause work early.
+  Use `/more` or type `continue` to resume the paused request with recent
+  tool results in this session. `/continue` still loads a saved session.
+
+### Personal settings and local secrets
+
+- `/name Sam` changes your chat label and tells the model how to address
+  you. `/name` checks the profile and `/name --clear` forgets the preference.
+  The `preferred_name` tool asks before saving or clearing a name.
+- `/secret set LABEL` opens a masked prompt. Enter the value there, never
+  in the command. The first save asks for a new passphrase. Keep it safe:
+  there is no recovery. `/secret list` lists labels, `/secret show LABEL`
+  reveals a value on your terminal until Enter, and `/secret delete LABEL`
+  asks before deleting. Anyone recording your terminal can see a reveal.
+  The local vault (`~/.jebat/local-secrets.enc`) is separate from provider
+  keys and hosted vaults. JEBAT does not send vault contents to the model.
+- `/find KEYWORDS` ranks project source by matching words in lines and
+  paths. Scores are keyword coverage, not probabilities. A partial scan
+  means the search reached a file or size limit. Select a `path:line` to
+  inspect it. The model can search with `find_code` and use `todo` in
+  unrestricted chat to track steps. It can update only tasks it created
+  in the current session.
+
+
+**First launch.** Choose a local or hosted model, decide when JEBAT should
+load skills and ask for parallel work, then choose a first step. Esc skips
+setup. Replay with `/onboard`, or set `JEBAT_NO_ONBOARDING=1` to bypass it.
+
+With an empty composer, **Left/Right** selects a suggestion, **Enter** opens
+it and **Esc** hides the row. Suggestions that send a task or commit changes
+only fill the draft. `/changelog` links to relevant commands. `/motion off`
+or `JEBAT_REDUCED_MOTION=1` stops the animation without hiding progress.
+
+- `/skill why` explains loaded skills. `/autoskill on|ask|off` controls matching
+  before file expansion. `/unskill NAME` excludes a skill until manually reloaded.
+  **Ctrl+O** opens the skill card; use **PgUp/PgDn** to read more.
+- `/todo add TEXT`, `/todo start ID`, `/todo done ID` and `/todo reopen ID`
+  update the task tree. `/unfinished` lists open tasks across sessions.
+- `/autoswarm ask --max 3 --budget 50k` offers read-only parallel analysis for
+  independent requests such as `Review routes; explain caching`. `on` skips
+  the offer, `off` disables it. Budgets are divided among agents with an
+  estimated input reserve; provider token accounting may vary. **Alt+A**
+  expands the agent rows. `/swarm board`, `/swarm results` and `/stop [id]`
+  inspect or cancel a run. Automation overrides last for this session.
+  For explicit dependencies use `/swarm --parallel Review @app.py; after:t1 Review @test_app.py`.
+  The second assignment waits for a successful first job. `@` labels file
+  assignments, not access restrictions. Waiting jobs can also be cancelled.
+
+### Finish a word
+
+After three letters, a muted ending may appear at the cursor. Press **Tab**
+or click **Tab complete** to insert just that ending. Keep typing to ignore
+it. This uses recent words from your messages and a local vocabulary, with
+no model calls. **Enter** sends only the text you accepted or typed.
+
 ### Command palette
 
-Type `/` and press **Enter** to open the palette. Type to filter, move with
-**Up/Down** or **Tab**, select with **Enter**, cancel with **Escape**.
-Argument-taking commands stay open for completion. Palette selections and
-typed commands use the same handlers.
+Type `/` to see commands and descriptions immediately. Keep typing to filter,
+move with **Up/Down** or **Tab**, then press **Enter** to run the command.
+**Escape** dismisses suggestions. Type `/skill` to see available skills, or
+`/skill:part` to filter by name. **Tab** fills the name and **Enter** loads
+it. Submitting `/skill` without a name opens the searchable picker.
+For the full searchable palette, press **Ctrl+P** or submit `/` by itself.
 
 ### Input forms
 
@@ -112,9 +308,9 @@ typed commands use the same handlers.
 | `!COMMAND` | run a shell command inline; output joins the context |
 | `"""` | enter multi-line input mode |
 | `/editor` | open `$EDITOR` for a multi-line prompt |
-| Ctrl+O | browse tool cards |
+| Ctrl+O | expand or fold the latest tool card |
 | Ctrl+P | open the command palette at the prompt |
-| Ctrl+C | cancel the current turn (session survives) |
+| Ctrl+C | cancel a running turn; at the prompt, save and close |
 | Ctrl+D | save and exit |
 
 ### Slash commands
@@ -125,19 +321,27 @@ Run `/help` for the live list. The common ones:
 |---------|---------|
 | `/help` | show all commands |
 | `/plan` | toggle plan-before-execution |
+| `/agent` | switch chat agents or create a new one |
 | `/mode` | switch operating mode |
 | `/provider` | pick a provider; `add`/`remove`/`test`/`<id>` |
 | `/model` | pick a provider, then a model |
 | `/skills` | pick a skill and load it |
+| `/unskill [name]` | unload a skill from this session without deleting its files |
+| `load jebat` or `/load-jebat` | show startup status, reconnect if needed and load the installed `jebat-harness` or `jebat` skill if present |
+| `/changelog` | read the current release notes |
+| `/mcp` | list all configured MCP servers, including disabled ones |
+| `/mcp check [server]` | initialize one or all enabled servers and validate their tool catalogs |
+| `/update` | review unavailable tools, failed servers and upgrade instructions; `/update check` rechecks discovery |
 | `/agents` | list specialist delegation profiles |
 | `/delegate PROFILE:TASK` | delegate a focused task |
 | `/swarm TASK` | auto-orchestrate a task |
 | `/tool list` | discover shared tools |
 | `/yolo [on\|off]` | control automatic tool approvals |
 | `/diff` | inspect repository changes |
-| `/commit MESSAGE` | create a Git commit |
-| `/resume` | pick and restore a saved session |
-| `/fork` | fork the current session |
+| `/commit [MESSAGE]` | review staged files, edit the message and confirm |
+| `/resume` | restore a saved conversation, with this branch and project first |
+| `/fork` | save the original conversation and keep working on a copy |
+| `/rewind` | preview and confirm removal of chat turns, without changing files |
 | `/compact` | compact conversation context |
 | `/clear` | wipe the conversation (asks first) |
 | `/ctx` | show context per turn (`sent → spent` + growth) |
@@ -451,10 +655,38 @@ subcommand, and `/help` inside the console.
 
 ### Startup loading
 
-`jebat load-jebat` prints the current version, the latest published release and
-whether an update is available. It reads GitHub releases first, then the npm
-registry, and falls back to a cache under `~/.jebat/latest-release.json` when
-offline. It never forces an update.
+Each interactive start checks for updates in the background. **What's new**
+shows the installed release, update status and a CLI highlight. `/changelog`
+shows CLI changes first. Type `/changelog ` to pick a section or use
+`/changelog all` for the full release. The
+composer shows the mode, model, provider and keyboard shortcuts. Set
+`JEBAT_NO_UPDATE_CHECK=1` to skip automatic checks. `jebat load-jebat` runs
+an explicit check. Checks use GitHub releases, then npm, and label offline
+results from `~/.jebat/latest-release.json`. No update is installed automatically.
+
+The console starts `jebat-mcp`, initializes MCP and discovers its tools without
+calling any. A configured `jebat-mcp` or `jebat` entry takes precedence, including
+`enabled: false` to opt out. Otherwise JEBAT uses its own local stdio server,
+with approval required for tool calls. The connection closes when you exit.
+If a local `jebat` or `jebat-mcp` HTTP server refuses the connection, the
+console uses the bundled stdio server under the same name for that session.
+Tool calls require approval. The next launch tries HTTP again. This applies
+only to plain `http://127.0.0.1:PORT/mcp` endpoints (also `localhost` and
+`[::1]`), without credentials or custom transport options. Set
+`allow_stdio_fallback: false` on the entry to require HTTP.
+
+At startup JEBAT also checks local tool definitions and handlers, and probes
+the catalogs of other enabled MCP servers in the background, four at a time.
+This starts configured local commands and connects to configured remote
+servers. Only enable trusted servers. These probes close after discovery;
+a tool count means discovery succeeded, not that every operation was run.
+If discovery fails, use `/update` to see what needs attention. JEBAT never
+installs updates or changes server settings during these checks.
+
+Auto-Mimpi runs in the background when five sessions have accumulated and
+the last successful cycle was at least 24 hours ago. You can type immediately
+or exit while it finishes. `/status` shows the job state and log path. `/dream`
+runs consolidation manually unless this session already has a cycle running.
 
 
 ## 9.3 quick wins
@@ -481,7 +713,7 @@ run in a pty (`job_start(pty=True)`) stream output and accept `job_write`.
 
 | Command | Effect |
 |---|---|
-| `/menu` | one quick menu: game dev, cybersecurity, swarm, context/memory, session/tools |
+| `/menu` | browse shortcuts with arrow keys, type to filter, Enter to select |
 | `/studio build <prompt> [out]` | prompt → GameSpec → engine project → headless playtest (or Godot structural check) |
 | `/studio spec <prompt>` | compile a prompt to a validated GameSpec |
 | `/studio ideas <prompt>` | seeded game ideas |

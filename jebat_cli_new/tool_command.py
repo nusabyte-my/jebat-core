@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from typing import Sequence
 
 from jebat_cli_new.tool_bridge import execute_shared_tool, shared_tool_definitions
@@ -47,9 +48,24 @@ def run_tool_command(tokens: Sequence[str]) -> int:
         print("Tool arguments error: --args must contain a JSON object", file=sys.stderr)
         return 2
 
+    workspace = None
+    if not machine_output and name in ("file_patch", "file_write"):
+        from jebat_cli_new.session_screen import current_screen
+        screen = current_screen.get()
+        if screen and screen.active and screen.reader:
+            panel = screen.reader.busy.get("panel")
+            if panel and panel.live:
+                workspace = panel.live.workspace
+    snapshot = workspace.snapshot(name, arguments) if workspace else None
+    started = time.monotonic()
     result = execute_shared_tool(name, arguments, yolo="--yolo" in tokens)
     if machine_output:
         print(json.dumps({"tool": name, "result": result}, ensure_ascii=False))
     else:
-        print(result)
+        from jebat_cli_new.tool_cards import record_work, tool_failed
+        ok = not tool_failed(name, result)
+        edit = workspace.observe(name, arguments, result, ok, snapshot) if workspace else None
+        change = workspace.changes.get(snapshot[0]) if edit and snapshot else None
+        if not record_work(name, arguments, edit or result, started, ok, change=change):
+            print(result)
     return 0
